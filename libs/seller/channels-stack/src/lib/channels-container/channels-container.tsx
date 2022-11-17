@@ -14,6 +14,7 @@ import {
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelItems,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';

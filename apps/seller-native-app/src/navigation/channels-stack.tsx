@@ -10,6 +10,7 @@ import {
   PrincipalChannelScreen,
   ThreadsScreen,
 } from '../screens';
+import { ChannelDetailsScreen } from '../screens/channels-stack/channelDetails-screen/ChannelDeatilsScreen';
 
 const Stack = createNativeStackNavigator<ChannelsStackParamList>();
 type ChannelsStackProps = {};
@@ -45,6 +46,11 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN}
         component={AddChannelScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN}
+        component={ChannelDetailsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

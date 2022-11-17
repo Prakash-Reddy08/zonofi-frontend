@@ -1,0 +1,446 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Text,
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+import { useTheme } from 'react-native-paper';
+import _ from 'lodash';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { Header } from './header';
+import Icon from 'react-native-easy-icon';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {
+  dispatch,
+  getChannelById,
+  getChannelMembers,
+  getWorkspace,
+  getWorkspaceId,
+  leaveChannel,
+  makeMemberAsAdmin,
+  removeChannelMember,
+} from '@zonofi/seller-rtk-store';
+import ChannelMemberItem from './channelMemberItem';
+import MobileActionModal from '../MobileActionModal';
+
+const STATUS_BAR_HEIGHT = 0;
+const HEADER_HEIGHT = 68;
+const NAV_BAR_HEIGHT = HEADER_HEIGHT - STATUS_BAR_HEIGHT;
+const HEADER_MAX_HEIGHT = 330;
+
+export const ChannelDetails = (props) => {
+  const { route } = props;
+  const navigation = useNavigation();
+  const linkTo = useLinkTo();
+  const theme = useTheme();
+  const { colors, fonts, fontSize } = theme;
+  const channelId = route?.params?.channelId ?? ' ';
+  const channelDetails = channelId && getChannelById(channelId);
+  const workspaceData = useAppSelector(getWorkspace);
+
+  useEffect(() => {
+    dispatch(getChannelMembers({ id: channelId }));
+  }, [channelId]);
+
+
+  const [showModal, setShowModal] = useState(false);
+  const [isChannelDetailsModal, setIsChannelDetailsModal] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const backgroundColor = '#1ec17f';
+  const navbarColor = '#020203';
+
+  let role = '';
+  let isMemberNotPresent = '';
+
+  if (channelDetails && channelDetails.members) {
+    const members = channelDetails.members;
+    const channelMember = members.filter(
+      (member) => member.user?.id === workspaceData.userId
+    );
+    if (channelMember && channelMember[0]) {
+      role = channelMember[0].role;
+      isMemberNotPresent =
+        channelMember[0]?.hasLeft || channelMember[0]?.isRemoved;
+    }
+  }
+  const headerCount =
+    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
+
+  const membersCountChannel =
+    channelDetails?.accessType === 'PVT' ? headerCount : 0;
+
+  const renderHeader = () => {
+    const name = channelDetails?.channelName ?? 'unknown';
+    return (
+      <View>
+        <View style={{ marginTop: 5 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text
+              style={[
+                fontSize.p0,
+                {
+                  color: '#9295a5',
+                  letterSpacing: 1.3,
+                  alignItems: 'center',
+                  lineHeight: 14,
+                },
+              ]}
+            >
+              GROUP DESCRIPTION
+            </Text>
+            <View style={styles.divider} />
+          </View>
+          <View>
+            {channelDetails?.description ? (
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: 'white' },
+                ]}
+              >
+                {channelDetails?.description}
+              </Text>
+            ) : (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginVertical: 10,
+                }}
+              >
+                <Text
+                  style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}
+                >
+                  There is no group description.{' '}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    // linkTo(
+                    //   `/admin/channels/editChannel?channelID=${channelDetails.id}`
+                    // );
+                  }}
+                  disabled={!isMemberNotPresent ? false : true}
+                >
+                  <Text
+                    style={[
+                      fontSize.p0,
+                      { color: '#87e2bd', letterSpacing: 1.2 },
+                    ]}
+                  >
+                    ADD NEW
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {role === 'admin' && (
+              <View
+                style={{
+                  width: '100%',
+                  height: 1,
+                  backgroundColor: '#292933',
+                  marginVertical: 10,
+                }}
+              />
+            )}
+          </View>
+        </View>
+        {channelDetails?.accessType === 'PVT' && (
+          <View>
+            {role === 'admin' && !isMemberNotPresent && (
+              <TouchableOpacity
+                style={styles.addmemberView}
+                onPress={() => {
+                  linkTo(
+                    `/admin/channels/addMember?channelID=${channelDetails.id}`
+                  );
+                }}
+              >
+                <Icon
+                  type="material-community"
+                  name="plus"
+                  size={24}
+                  color="#9295a5"
+                />
+                <Text style={[fontSize.p2, { color: '#9295a5' }]}>
+                  Add Member
+                </Text>
+              </TouchableOpacity>
+            )}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginVertical: 12,
+              }}
+            >
+              <Text
+                style={[
+                  fonts.semiBold,
+                  fontSize.p0,
+                  {
+                    color: '#9295a5',
+                    letterSpacing: 1.3,
+                    alignItems: 'center',
+                    lineHeight: 14,
+                  },
+                ]}
+              >
+                {membersCountChannel} TEAM MEMBERS
+              </Text>
+              <View style={styles.divider} />
+            </View>
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  const onClickActions = (item) => {
+    setSelectedItem(item);
+    setShowModal(true);
+  };
+
+  const renderContent = () => {
+    return (
+      <View
+      style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}
+      >
+        {renderHeader()}
+
+        {channelDetails?.members?.map((item, index) => (
+          <ChannelMemberItem
+            key={index}
+            item={item}
+            onClickActions={onClickActions}
+            userId={workspaceData.userId}
+            userRole={role}
+          />
+        ))}
+      </View>
+    );
+  };
+
+  const makeAdmin = () => {
+    const channelObj = {
+      userRole: 'admin',
+      channelId: channelId,
+      //@ts-ignore
+      userId: selectedItem?.user?.id,
+    };
+    dispatch(makeMemberAsAdmin({ channelObj }));
+    setShowModal(false);
+  };
+
+  const removeMember = () => {
+    dispatch(
+      removeChannelMember({
+        channelId: channelId,
+        //@ts-ignore
+        userId: selectedItem?.user?.id,
+      })
+    );
+    setShowModal(false);
+  };
+
+  const leaveChannel1 = () => {
+    const channelObj = {
+      channelId: channelDetails.id,
+      userId: user.id,
+      workspaceId: channelDetails.workspaceId,
+      linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
+    };
+    dispatch(leaveChannel(channelObj));
+    setIsChannelDetailsModal(false);
+  };
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Header
+        title={channelDetails?.channelName ?? 'unknown'}
+        membersCount={membersCountChannel ?? 0}
+        goBack={() => navigation.goBack()}
+        accessType={channelDetails?.accessType ?? 'PVT'}
+        onPressEdit={() => {
+          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          //   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
+          //   params: { channelId: channelDetails.id, channelName: channelDetails.name },
+          // });
+        }}
+        // profilePic={profilePic}
+        isDefaultChannel={!channelDetails?.isDefault}
+        onShowChannelDetailsModal={() => setIsChannelDetailsModal(true)}
+        role={role}
+      />
+      <ScrollView>{renderContent()}</ScrollView>
+
+      {
+        //@ts-ignore
+        selectedItem?.user?.id !== workspaceData.userId &&
+          role === 'admin' &&
+          showModal && (
+            <MobileActionModal
+              isModalVisible={showModal}
+              onModalClose={() => {
+                setShowModal(false);
+              }}
+              makeAdmin={makeAdmin}
+              removeMember={removeMember}
+              //@ts-ignore
+              title={selectedItem?.user?.firstName ?? 'unknown'}
+              //@ts-ignore
+              subTitle={selectedItem?.user?.mobile.slice(3)}
+              isTitle={true}
+              actionButton={[
+                //@ts-ignore
+                selectedItem?.role !== 'admin' && {
+                  title: 'Promote As Admin',
+                  type: 'admin',
+                },
+                {
+                  title: 'Remove Member',
+                  type: 'remove',
+                },
+                { title: 'Cancel', type: 'cancel' },
+              ]}
+            />
+          )
+      }
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    flex: 1,
+    backgroundColor: '#1b1c23',
+  },
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#292933',
+    marginLeft: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textStyle: {
+    lineHeight: 20,
+    paddingVertical: 15,
+  },
+  addmemberView: {
+    flexDirection: 'row',
+    height: 50,
+    backgroundColor: '#25262f',
+    borderRadius: 6,
+    marginVertical: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999,
+  },
+  imageStyle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    borderColor: '#21222b',
+    borderWidth: 4,
+    backgroundColor: '#9295a5',
+  },
+  navContainer: {
+    height: HEADER_HEIGHT,
+    marginHorizontal: 10,
+  },
+  statusBar: {
+    height: STATUS_BAR_HEIGHT,
+    backgroundColor: 'transparent',
+  },
+  navBar: {
+    height: NAV_BAR_HEIGHT,
+    // justifyContent: 'space-between',
+    alignItems: 'center',
+    flexDirection: 'row',
+    backgroundColor: 'transparent',
+  },
+  titleStyle: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 18,
+  },
+  headerImageStyle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginTop: 20,
+  },
+  headerMobileImageStyle: {
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: 25,
+  },
+  linearGradient: {
+    width: '120%',
+    height: 75,
+    marginLeft: '-4%',
+    paddingTop: 5,
+    paddingLeft: '20rem',
+  },
+  channelPrivateStyle: {
+    backgroundColor: '#e85b49',
+    paddingHorizontal: 5,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    borderRadius: 3,
+    marginTop: 3,
+    marginLeft: '3%',
+  },
+  channelMemberCountStyle: {
+    color: 'white',
+    letterSpacing: 1.2,
+    opacity: 0.5,
+    marginTop: -13,
+    paddingVertical: 20,
+  },
+  channelPrivateText: {
+    color: 'white',
+    letterSpacing: 1,
+    paddingLeft: 5,
+    marginTop: 2,
+  },
+  editChannelStyle: { flexDirection: 'row', width: '30%', textAlign: 'center' },
+  channelNameTextStyle: {
+    color: 'white',
+    width: '100%',
+  },
+  subMainHeaderForNameMember: {
+    width: '85%',
+  },
+  mainHeaderForNameMember: {
+    marginTop: 20,
+    flexDirection: 'row',
+  },
+});
+
+export default ChannelDetails;
