@@ -113,5 +113,9 @@ export const getFeedsScreenLastVisitedTime = createSelector(
   getUserAuthState,
   (state) => state.feedsScreenLastVisitedTime
 );
+export const getLastMessageTimeToken = createSelector(
+  getUserAuthState,
+  (state) => state.lastMessageTimeToken
+);
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
