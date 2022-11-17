@@ -55,7 +55,7 @@ export const userSlice = createSlice({
       console.log(action?.payload, 'action?.payload');
       state.feedsScreenLastVisitedTime = action?.payload;
     },
-    updateLastMessageTimeTime(state, action: PayloadAction<number>) {
+    updateLastMessageTimeToken(state, action: PayloadAction<number>) {
       state.lastMessageTimeToken = action?.payload;
     },
   },
@@ -83,7 +83,7 @@ export const {
   logOut,
   authenticate,
   updateFeedsScreenLastVisitedTime,
-  updateLastMessageTimeTime,
+  updateLastMessageTimeToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
