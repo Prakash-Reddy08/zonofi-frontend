@@ -163,6 +163,8 @@ function LedgerTable({
                 style={{
                   justifyContent: 'center',
                   alignItems: 'center',
+                  overflowY: 'scroll',
+                  maxHeight: '85%',
                 }}
                 {...getTableBodyProps()}
               >
