@@ -1,16 +1,26 @@
 import React from 'react';
-
-import { View, Text, StyleSheet } from 'react-native';
-import { Avatar, Header } from '@zonofi/shared';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Avatar, Header, SearchBar } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
+import {
+  filterList,
+  getCustomerSearch,
+  getFilterText,
+  getWorkspace,
+  setCustomerSearch,
+} from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import Icon from 'react-native-easy-icon';
+import { Strings } from '@zonofi/shared';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface CustomerSideStackHeaderProps {}
@@ -19,7 +29,38 @@ export const CustomerSideStackHeader: React.FC<
   CustomerSideStackHeaderProps
 > = ({}) => {
   const workspace = useAppSelector(getWorkspace);
-  return (
+  const [searchText, setSearchText] = React.useState(
+    useAppSelector(getFilterText)
+  );
+  const searchOpen = useAppSelector(getCustomerSearch);
+  const dispatch = useDispatch();
+
+  return searchOpen ? (
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.richBlack.color,
+        paddingTop: hp(2),
+      }}
+    >
+      <SearchBar
+        defaultValue={searchText}
+        placeholder={Strings.SEARCH_CUSTOMER}
+        setSearchTerm={setSearchText}
+        width={wp(75)}
+        searchText={() => {
+          dispatch(filterList(searchText));
+        }}
+        onCancel={() => {
+          dispatch(setCustomerSearch(false));
+          setSearchText('');
+          dispatch(filterList(''));
+        }}
+      />
+    </View>
+  ) : (
     <Header
       leftContainer={
         <View style={styles.rowContainer}>
@@ -34,13 +75,18 @@ export const CustomerSideStackHeader: React.FC<
       }
       rightContainer={
         <View style={[styles.rowContainer, styles.margin]}>
-          <View style={styles.padding}>
+          <TouchableOpacity
+            style={styles.padding}
+            onPress={() => {
+              dispatch(setCustomerSearch(true));
+            }}
+          >
             <Z_SVGS.Search
               //@ts-ignore
               height={20}
               width={20}
             />
-          </View>
+          </TouchableOpacity>
           <View style={styles.padding}>
             <Z_SVGS.Filter
               //@ts-ignore
