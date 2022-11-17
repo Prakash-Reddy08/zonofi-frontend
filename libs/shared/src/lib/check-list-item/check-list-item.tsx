@@ -1,31 +1,35 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import  {colors} from '../colors/colors';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 interface CheckListItemProps {
   listItem: {
-    selected: boolean;
-    // id: string;
+    selected?: boolean;
+    id: string;
     value: string;
   };
+  selectedId: string;
+  onPress: (id: string) => void;
   // setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
 }
 
 export const CheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
   // setSelectedValue,
+  selectedId,
+  onPress,
 }) => {
-  const [select, setSelect] = React.useState(listItem.selected);
+  // const [select, setSelect] = React.useState(listItem.selected);
   return (
     <TouchableOpacity
-      style={styles.container}
       onPress={() => {
-        // setSelectedValue(listItem.id, listItem.value, !select);
-        setSelect(!select);
+        onPress(listItem.id);
       }}
+      style={styles.container}
     >
-      <Text style={styles.lightText}>{listItem.value}</Text>
-      {select ? (
+      <Text style={styles.regularText}>{listItem.value}</Text>
+      {selectedId === listItem.id ? (
         <Icon
           type="material"
           name="check-circle"
@@ -45,9 +49,9 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  lightText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 16,
     color: colors.white.color,
   },
   container: {

@@ -13,6 +13,7 @@ export interface PaymentState {
   paymentDate?: Date;
   manualPaymentFormValid: boolean;
   manualPaymentForm: FormValue[];
+  bottomSheetModalState?: boolean;
 }
 
 export const initialPaymentState: PaymentState = {
@@ -22,6 +23,7 @@ export const initialPaymentState: PaymentState = {
   paymentDate: new Date(),
   manualPaymentFormValid: false,
   manualPaymentForm: [],
+  bottomSheetModalState: false,
 };
 
 export const paymentSlice = createSlice({
@@ -46,6 +48,9 @@ export const paymentSlice = createSlice({
     updateManualPaymentForm(state, action: PayloadAction<FormValue[]>) {
       state.manualPaymentForm = action.payload;
     },
+    toggleBottomSheetModal(state, action: PayloadAction<boolean>) {
+      state.bottomSheetModalState = action.payload;
+    },
   },
 });
 
@@ -58,6 +63,7 @@ export const {
   updatePaymentDate,
   updateFormValid,
   updateManualPaymentForm,
+  toggleBottomSheetModal,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -90,4 +96,9 @@ export const getManualFormValid = createSelector(
 export const getManualPaymentForm = createSelector(
   getPaymentSliceState,
   (state) => state.manualPaymentForm
+);
+
+export const getBottomSheetModalState = createSelector(
+  getPaymentSliceState,
+  (state) => state.bottomSheetModalState
 );

@@ -8,6 +8,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   CustomerPaymentList,
+  FiltersBottomModalSheet,
   PaymentSummaryCard,
 } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
@@ -48,6 +49,7 @@ export const PaymentsScreen: React.FC<
           endDate: dateFilterDates.endDate,
         }}
       />
+      <FiltersBottomModalSheet />
     </GradientView>
   );
 };
