@@ -22,7 +22,7 @@ export const channelsSlice = createSlice({
     addChannel: channelsAdapter.addOne,
     addChannels: channelsAdapter.addMany,
     updateChannel: channelsAdapter.upsertOne,
-    updateChannelsLatestSentMessageTime: channelsAdapter.upsertMany,
+    updateChannelsPropsById: channelsAdapter.upsertMany,
     updateChannels(state, action: PayloadAction<Channel[]>) {
       const channels: Channel[] = [];
       action?.payload.forEach((item) => {
@@ -60,7 +60,7 @@ export const {
   addChannels,
   updateChannel,
   updateChannels,
-  updateChannelsLatestSentMessageTime,
+  updateChannelsPropsById,
   replaceChannels,
   modifyAndUpdateChannels,
   getChannelsFailed,

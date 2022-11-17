@@ -7,7 +7,7 @@ import {
   Text,
 } from 'react-native';
 import { Avatar, useTheme } from 'react-native-paper';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   getAllChannels,
   getSelectedPrincipal,
@@ -51,7 +51,15 @@ export const ChannelsContainer = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const customerGroupChannels = useAppSelector(getCustomerChannelItems);
-  const [fetchCustomerGroups] = useLazyGetCustomerGroupChannelsQuery();
+  const [fetchCustomerGroups, customerGroupResponse] =
+    useLazyGetCustomerGroupChannelsQuery();
+  const { updateUnreadMessageCounts } = usePubNubService();
+
+  React.useEffect(() => {
+    if (customerGroupResponse?.isSuccess) {
+      updateUnreadMessageCounts();
+    }
+  }, [customerGroupResponse]);
 
   const actions = [
     {

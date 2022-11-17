@@ -93,9 +93,7 @@ export const usePubNubService = () => {
           messages: messages,
         })
       );
-      dispatch(
-        channelsOperations.updateChannelsLatestSentMessageTime(channels)
-      );
+      dispatch(channelsOperations.updateChannelsPropsById(channels));
     }
   };
   const processTimeLineMessages = (data: Event) => {
@@ -125,9 +123,7 @@ export const usePubNubService = () => {
                 messages: messages,
               })
             );
-            dispatch(
-              channelsOperations.updateChannelsLatestSentMessageTime(channels)
-            );
+            dispatch(channelsOperations.updateChannelsPropsById(channels));
           }
         }
       );

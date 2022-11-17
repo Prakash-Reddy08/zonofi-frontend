@@ -6,6 +6,7 @@ import {
   addChannels,
   updateChannels,
   updateChannel,
+  updateChannelsPropsById,
   removeChannel,
 } from './ChannelsReducer';
 import { initializeChannel } from './Utils';
@@ -201,9 +202,8 @@ export const editChannel = (payload) => async (dispatch) => {
 
 export const updateUnreadMessageCounts = (payload) => async (dispatch) => {
   const unreadMessageCounts = payload;
-  console.log('in update unread message counts', unreadMessageCounts);
   try {
-    const channels = [];
+    const channels: any = [];
     Object.entries(unreadMessageCounts).forEach(([key, value]) => {
       if (value) {
         channels.push({
@@ -215,7 +215,7 @@ export const updateUnreadMessageCounts = (payload) => async (dispatch) => {
 
     console.log('channels xxx', channels);
 
-    dispatch(updateChannels(channels));
+    dispatch(updateChannelsPropsById(channels));
   } catch (err) {
     if (err && err.response && err.response.status !== 401) {
       console.log(err);
