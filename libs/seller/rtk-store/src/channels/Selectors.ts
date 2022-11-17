@@ -1,6 +1,6 @@
-import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
+// import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
 
-import { channelsAdapter } from './ChannelsReducer';
+import { channelsAdapter } from './slice';
 import { dispatch, RootState, store } from '../root';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
@@ -109,7 +109,7 @@ export const unreadMessegeCountChannel = () => {
         countState++;
       }
     });
-    dispatch(updateTotalChannelUnreadCount(countState));
+    //dispatch(updateTotalChannelUnreadCount(countState));
   }
 };
 

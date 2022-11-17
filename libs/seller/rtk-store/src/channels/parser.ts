@@ -1,13 +1,21 @@
+import { ChannelAccessType } from '@zonofi/shared';
 import _ from 'lodash';
-import { channel } from './model';
+import {
+  AddChannelMembersResponse,
+  Channel,
+  CreateChannelResponse,
+  CreateCustomerChannel,
+  EditChannel,
+} from './model';
+import { getChannelById } from './Selectors';
 
-export const channelParser = (channel: channel, existingChannel: channel) => {
+export const channelParser = (channel: Channel, existingChannel?: Channel) => {
   return initializeChannel(channel, existingChannel);
 };
 
-export const initializeChannel = (channel: channel, oldChannel?: channel) => {
+export const initializeChannel = (channel: Channel, oldChannel?: Channel) => {
   const isChannelExists = !_.isUndefined(oldChannel);
-  const channelObj = {
+  const channelObj: Channel = {
     accessType: channel?.accessType ?? '',
     id: channel?.id ?? '',
     appChannelIds: channel?.appChannelIds ?? null,
@@ -32,4 +40,181 @@ export const initializeChannel = (channel: channel, oldChannel?: channel) => {
   };
 
   return channelObj;
+};
+
+export const parseCreateChannelData = (
+  createChannelResponse: CreateChannelResponse
+) => {
+  const response: Channel = {
+    ...createChannelResponse,
+    linkedWorkspaceId: '',
+    membersCount: 0,
+    unreadMessageCount: 0,
+    updatedBy: null,
+    customerGroupId: '',
+    parentChannelId: null,
+    appId: '',
+  };
+  return [channelParser(response)];
+};
+export const parseAddChannelMembersResponse = (
+  addChannelMembersResponse: AddChannelMembersResponse,
+  channelId: string
+) => {
+  const channelData = getChannelById(addChannelMembersResponse.channelId);
+  if (channelData) {
+    const members = [
+      ...(channelData?.members || []),
+      ...addChannelMembersResponse.members,
+    ];
+    const channel: Channel = {
+      id: channelId,
+      members,
+      membersCount: addChannelMembersResponse.membersCount.count,
+      accessType: '',
+      channelName: '',
+      createdDate: '',
+      description: '',
+      isDefault: false,
+      linkedWorkspaceId: '',
+      ownerId: '',
+      unreadMessageCount: 0,
+      updatedBy: null,
+      updatedDate: '',
+      workspaceId: '',
+      customerGroupId: '',
+      parentChannelId: null,
+      appId: '',
+      channelType: '',
+    };
+    return [channel];
+  }
+  return [];
+};
+export const parseChangeAccessTypeData = (
+  accessType: string,
+  channelId: string,
+  response: Channel
+) => {
+  if (accessType === ChannelAccessType.Private) {
+    const channel: Channel = {
+      id: channelId,
+      members: response?.members,
+      membersCount: response?.membersCount,
+      accessType: 'PVT',
+      channelName: '',
+      createdDate: '',
+      description: '',
+      isDefault: false,
+      linkedWorkspaceId: '',
+      ownerId: '',
+      unreadMessageCount: 0,
+      updatedBy: null,
+      updatedDate: '',
+      workspaceId: '',
+      customerGroupId: '',
+      parentChannelId: null,
+      appId: '',
+      channelType: '',
+    };
+    return [channel];
+  } else {
+    const channel: Channel = {
+      id: channelId,
+      members: [],
+      membersCount: 0,
+      accessType: 'ALL',
+      channelName: '',
+      createdDate: '',
+      description: '',
+      isDefault: false,
+      linkedWorkspaceId: '',
+      ownerId: '',
+      unreadMessageCount: 0,
+      updatedBy: null,
+      updatedDate: '',
+      workspaceId: '',
+      customerGroupId: '',
+      parentChannelId: null,
+      appId: '',
+      channelType: '',
+    };
+    return [channel];
+  }
+};
+export const parseCreateCustomerChannelData = (
+  createCustomerChannel: CreateCustomerChannel
+) => {
+  const response: Channel = {
+    ...createCustomerChannel,
+    accessType: '',
+    id: '',
+    createdDate: '',
+    isDefault: false,
+    linkedWorkspaceId: '',
+    membersCount: 0,
+    ownerId: '',
+    unreadMessageCount: 0,
+    updatedBy: null,
+    updatedDate: '',
+    parentChannelId: null,
+    appId: '',
+    channelType: '',
+  };
+  return [channelParser(response)];
+};
+export const parseEditChannelData = (editChannel: EditChannel) => {
+  const response: Channel = {
+    ...editChannel,
+    accessType: '',
+    createdDate: '',
+    isDefault: false,
+    linkedWorkspaceId: '',
+    membersCount: 0,
+    ownerId: '',
+    unreadMessageCount: 0,
+    updatedBy: null,
+    updatedDate: '',
+    workspaceId: '',
+    customerGroupId: '',
+    parentChannelId: null,
+    appId: '',
+    channelType: '',
+    id: editChannel.channelId,
+  };
+  return [channelParser(response)];
+};
+export const parseRemoveChannelMemberData = (
+  channelId: string,
+  userId: string
+) => {
+  const channelData = getChannelById(channelId);
+  const members = channelData?.members;
+  const modifiedMembers = members?.filter((member) => {
+    return member.user.id !== userId;
+  });
+  if (channelData) {
+    const channel: Channel = {
+      id: channelData?.id,
+      members: modifiedMembers,
+      membersCount: modifiedMembers?.length || 0,
+      accessType: '',
+      channelName: '',
+      createdDate: '',
+      description: '',
+      isDefault: false,
+      linkedWorkspaceId: '',
+      ownerId: '',
+      unreadMessageCount: 0,
+      updatedBy: null,
+      updatedDate: '',
+      workspaceId: '',
+      customerGroupId: '',
+      parentChannelId: null,
+      appId: '',
+      channelType: '',
+    };
+    return [channel];
+  }
+  return [];
 };

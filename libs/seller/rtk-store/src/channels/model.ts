@@ -74,3 +74,109 @@ interface address {
   stateDistrict: string;
   suburb: string;
 }
+
+export interface CreateCustomerChannel {
+  channelName: string;
+  workspaceId: string;
+  customerGroupId: string;
+  description: string;
+}
+
+export interface CreateChannel {
+  channelName: string;
+  workspaceId: string;
+  accessType: string;
+  description: string;
+}
+
+export interface CreateChannelResponse {
+  id: string;
+  channelName: string;
+  accessType: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  description: string;
+  ownerId: string;
+  isDefault: boolean;
+  channelType: string;
+}
+
+export interface EditChannel {
+  channelName: string;
+  description: string;
+  channelId: string;
+}
+
+export interface AdminRequest {
+  userRole: string;
+  channelId: string;
+  userId: string;
+}
+
+export interface AddChannelMembers {
+  channelId: string;
+  channelMembers: ChannelMember[];
+}
+export interface AddChannelMembersResponse {
+  channelId: string;
+  members: Member[];
+  membersCount: MembersCount;
+}
+
+export interface Member {
+  user: User;
+  role: string;
+  id: string;
+}
+
+export interface User {
+  mobile: string;
+  firstName: string;
+  lastName: any;
+  city: any;
+  email: any;
+  id: string;
+  userType: any;
+  profilePic: any;
+  subtitle: any;
+  address: any;
+}
+
+export interface MembersCount {
+  count: number;
+}
+
+export interface ChannelMember {
+  addedUser: string;
+  role: string;
+}
+
+export interface ChangeAccessTypeResponse {
+  channelId: string;
+  members: Member[];
+  membersCount: MembersCount;
+}
+
+export interface Member {
+  user: User;
+  role: string;
+  id: string;
+}
+
+export interface User {
+  mobile: string;
+  firstName: string;
+  lastName: any;
+  city: any;
+  email: string;
+  id: string;
+  userType: any;
+  profilePic: any;
+  subtitle: any;
+  address: any;
+}
+
+export interface MembersCount {
+  count: number;
+}
