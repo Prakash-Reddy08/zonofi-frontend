@@ -83,6 +83,7 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
           }}
           searchText={() => dispatch(updateCustomerLedgerSearchKey(searchText))}
           width={wp(75)}
+          variant={'oncancel'}
         />
       ) : (
         <View style={styles.container}>

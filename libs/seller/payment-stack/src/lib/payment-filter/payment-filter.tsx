@@ -159,6 +159,7 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
               setSearchTerm(term);
             }}
             width={wp(75)}
+            variant={'notcancel'}
           />
           {response.isFetching ? (
             <LoadingSpinner size={'small'} />

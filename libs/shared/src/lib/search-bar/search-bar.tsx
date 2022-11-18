@@ -1,6 +1,12 @@
-import { Strings } from '@zonofi/shared';
+import { SearchBarVariants, Strings } from '@zonofi/shared';
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+} from 'react-native';
 
 import Icon from 'react-native-easy-icon';
 import {
@@ -12,6 +18,7 @@ import { FloatingLabelInput } from '../floating-label-input/floating-label-input
 import { fontConfig } from '../fonts/fonts';
 
 interface SearchBarProps {
+  variant: 'oncancel' | 'notcancel';
   placeholder: string;
   setSearchTerm: (term: string) => void;
   defaultValue?: string;
@@ -19,10 +26,10 @@ interface SearchBarProps {
   searchText?: () => void;
   collapsable?: boolean;
   onCancel?: () => void;
-  cancelVisible?: boolean;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
+  variant,
   placeholder,
   setSearchTerm,
   defaultValue,
@@ -30,25 +37,50 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   searchText,
   onCancel,
   collapsable = true,
-  cancelVisible,
 }) => {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <View style={{ width: width }}>
-        <FloatingLabelInput
-          initialValue=""
-          validationRules={[]}
-          label={placeholder}
-          prefixIcon="magnify"
-          prefixIconColor={colors.white.color}
-          onChangeText={(text) => {
-            setSearchTerm(text);
-          }}
-          prefixIconStyle={{ marginTop: 10 }}
-        />
-      </View>
-      {cancelVisible && (
-        <>
+  switch (variant) {
+    case SearchBarVariants.NOTCANCEL:
+      return (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ width: width }}>
+            <FloatingLabelInput
+              initialValue=""
+              validationRules={[]}
+              label={placeholder}
+              prefixIcon="magnify"
+              prefixIconColor={colors.white.color}
+              onChangeText={(text) => {
+                setSearchTerm(text);
+              }}
+              prefixIconStyle={{ marginTop: 10 }}
+            />
+          </View>
+        </View>
+      );
+    case SearchBarVariants.CANCEL:
+      return (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={[styles.container, { width: width }]}>
+            <TextInput
+              defaultValue={defaultValue}
+              placeholder={placeholder}
+              placeholderTextColor={colors.manatee.color}
+              autoFocus
+              returnKeyType="search"
+              style={styles.regularText}
+              onChangeText={(text) => {
+                setSearchTerm(text);
+              }}
+            />
+            <TouchableOpacity onPress={searchText}>
+              <Icon
+                type="material"
+                name="search"
+                color={colors.manatee.color}
+                size={20}
+              />
+            </TouchableOpacity>
+          </View>
           {collapsable && (
             <TouchableOpacity onPress={onCancel}>
               <Text style={styles.cancelText}>
@@ -56,10 +88,42 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               </Text>
             </TouchableOpacity>
           )}
-        </>
-      )}
-    </View>
-  );
+        </View>
+      );
+    default:
+      return (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={[styles.container, { width: width }]}>
+            <TextInput
+              defaultValue={defaultValue}
+              placeholder={placeholder}
+              placeholderTextColor={colors.manatee.color}
+              autoFocus
+              returnKeyType="search"
+              style={styles.regularText}
+              onChangeText={(text) => {
+                setSearchTerm(text);
+              }}
+            />
+            <TouchableOpacity onPress={searchText}>
+              <Icon
+                type="material"
+                name="search"
+                color={colors.manatee.color}
+                size={20}
+              />
+            </TouchableOpacity>
+          </View>
+          {collapsable && (
+            <TouchableOpacity onPress={onCancel}>
+              <Text style={styles.cancelText}>
+                {Strings.CANCEL.toLocaleUpperCase()}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      );
+  }
 };
 
 const styles = StyleSheet.create({
@@ -73,5 +137,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 1,
     ...fontConfig.default.regular,
+  },
+  container: {
+    flexDirection: 'row',
+    borderColor: '#373941',
+    borderWidth: 1,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: wp(3),
+    paddingHorizontal: wp(3),
+    marginVertical: hp(1),
   },
 });
