@@ -1,9 +1,10 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { RecordPaymentForms } from '@zonofi/seller-payment-stack';
 import {
   InputKeyboardType,
+  minAmountValidate,
   onlyDigits,
   SELLER_NATIVE_APP_ROUTES,
   Strings,
@@ -22,20 +23,20 @@ export const ManualPaymentScreen: React.FC<
   const dispatch = useDispatch();
   const navigate = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
-    });
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN);
   };
+  const [valid, setvalid] = useState(true);
+
   const amountToPay = useAppSelector(getAmountToPay);
   return (
-    <GradientView style={{ flex: 1 }}>
+    <GradientView>
       <ScrollView>
         <ManualPaymentInfoCard />
         <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
         <FloatingLabelInput
           label={Strings.ENTER_AMOUNT}
           initialValue={amountToPay.toString()}
-          validationRules={[onlyDigits]}
+          validationRules={[onlyDigits, minAmountValidate]}
           keyboardType={InputKeyboardType.NUMBER}
           onChangeText={(value) => {
             const parsedAmount = parseFloat(value);
@@ -43,11 +44,13 @@ export const ManualPaymentScreen: React.FC<
               dispatch(updateAmountToPay(parsedAmount));
             }
           }}
+          onValidate={(isValid, text) => {
+            setvalid(isValid);
+          }}
+          cursorHidden={false}
         />
-        {/* <View style={{ flex: 1 }}> */}
         <Text style={styles.regularText}>{Strings.MODE_OF_PAYMENT}</Text>
-        <RecordPaymentForms navigate={navigate} manual={true} />
-        {/* </View> */}
+        <RecordPaymentForms navigate={navigate} manual={true} isValid={valid} />
       </ScrollView>
     </GradientView>
   );

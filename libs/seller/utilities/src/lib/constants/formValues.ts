@@ -1,5 +1,5 @@
-import { colors } from '@zonofi/seller-design-system';
 import {
+  colors,
   chequeNumberValidate,
   dateValidation,
   InputKeyboardType,
@@ -7,7 +7,7 @@ import {
   RecordPaymentInputFormKeys,
   Strings,
   valueRequired,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 export const InputFormValuesCheque: Inputs[] = [
   {
     key: RecordPaymentInputFormKeys.CHQNUMBER,

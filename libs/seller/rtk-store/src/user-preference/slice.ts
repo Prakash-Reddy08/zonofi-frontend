@@ -24,6 +24,12 @@ export const initialUserPreferenceState: userPreferenceState = {
       startDate: `${moment().format(DATE_FORMAT)} 00:00:00`,
       endDate: `${moment().format(DATE_FORMAT)} 23:59:59`,
     },
+    [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY]: {
+      segment: SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY,
+      type: FilterType.TODAY,
+      startDate: `${moment().format(DATE_FORMAT)} 00:00:00`,
+      endDate: `${moment().format(DATE_FORMAT)} 23:59:59`,
+    },
   },
 };
 

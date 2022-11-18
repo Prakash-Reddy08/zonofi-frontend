@@ -1,3 +1,4 @@
+export * from './lib/ledger-tab-options/ledger-tab-options';
 export * from './lib/payment-link-menu/payment-link-menu';
 export * from './lib/customer-stack-header/customer-stack-header';
 export * from './lib/customer-side-stack-header/customer-side-stack-header';

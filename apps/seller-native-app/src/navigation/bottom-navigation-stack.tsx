@@ -11,6 +11,7 @@ import { Header } from '@zonofi/seller-home-stack';
 import { Svgs } from '../assets/svgs';
 import { PaymentStack } from './payment-stack';
 import { SettingsStack } from './settings-stack';
+import { ChannelsStack } from './channels-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -103,7 +104,7 @@ export const BottomNavigationStack: React.FC<
             ),
         }}
       />
-      {/* <Tab.Screen
+      <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
         options={{
@@ -113,7 +114,7 @@ export const BottomNavigationStack: React.FC<
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.ConnectivityFocus /> : <Svgs.Connectivity />,
         }}
-      /> */}
+      />
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK}
         component={SettingsStack}

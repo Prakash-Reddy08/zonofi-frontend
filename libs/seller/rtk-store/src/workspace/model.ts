@@ -1,3 +1,5 @@
+import { Channel } from '../channels';
+
 export interface Workspace {
   id: string;
   spaceName: string;
@@ -18,6 +20,7 @@ export interface Workspace {
   client: Client[];
   principal: Principal[];
   role: string;
+
 }
 
 export interface Address {
@@ -68,7 +71,7 @@ export interface WorkspaceMember {
   workspaceId: string;
 }
 
-export interface Channel {
+export interface WorkspaceChannel {
   id: string;
   channelName: string;
   linkedWorkspaceId: string;
@@ -110,7 +113,7 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: Channel2[];
+  channels: Channel[];
   inviteId: string;
 }
 

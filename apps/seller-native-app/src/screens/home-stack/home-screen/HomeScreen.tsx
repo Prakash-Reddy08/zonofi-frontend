@@ -1,4 +1,4 @@
-import {  HomeStackNavProps } from '../../../navigation';
+import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
@@ -14,7 +14,12 @@ import {
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
-import { getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import {
+  getAllChannelIds,
+  getWorkspaceId,
+  useLazyGetEventsQuery,
+  getAllMessages,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
@@ -26,13 +31,14 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'PrincipalScreen', title: 'Principal' },
     { key: 'DashboardScreen', title: 'Dashboard' },
   ]);
-  const { addListenersAndSubscribers, removeListenersAndSubscribers } =
+  const { addListenersAndSubscribers, updateUnreadMessageCounts } =
     usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  
+
   React.useEffect(() => {
     addListenersAndSubscribers();
+    updateUnreadMessageCounts();
     fetchEvents({
       workspaceId: workspaceId,
       params: {

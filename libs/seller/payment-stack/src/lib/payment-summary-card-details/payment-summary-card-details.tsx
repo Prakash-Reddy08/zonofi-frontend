@@ -11,7 +11,7 @@ import { getFormattedAmount } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface PaymentSummaryCardDetailsProps {
   ContentLoading?: boolean;
-  amount: number;
+  amount?: number;
   ContentColor?: string;
   heading: string;
 }

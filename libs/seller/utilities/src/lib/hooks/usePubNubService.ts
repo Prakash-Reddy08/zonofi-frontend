@@ -1,23 +1,32 @@
-/* eslint-disable @nrwl/nx/enforce-module-boundaries */
+import {
+  Channel,
+  getUserData,
+  addEvent,
+  store,
+  Event,
+  updateLastMessageTimeToken,
+  workspaceApi,
+} from '@zonofi/seller-rtk-store';
+import { messagesOperations, Api, dispatch } from '@zonofi/seller-rtk-store';
+import * as channelsOperations from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
-import { useDispatch } from 'react-redux';
-import { getUserData } from '../../../../rtk-store/src/auth';
-import { addEvent } from '../../../../rtk-store/src/events';
-import { store } from '../../../../rtk-store/src/root';
+import {
+  processPubNubMessage,
+  updateHistoryUnreadMessageCounts,
+} from '../functions';
+import { Entity, Message, MessageType } from '../types';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
   const user = getUserData(store.getState());
-  const dispatch = useDispatch();
 
   const listener = {
-    message: (event: any) => {
-      if (event.message.type === 'ChatMessage') {
-        processChatMessages(event.message);
-      }
+    message: (message: any) => {
+      processRealTimeMessages(message.message, message?.timeToken);
     },
   };
-  const addListenersAndSubscribers = () => {
+  const addListenersAndSubscribers = async () => {
     pubNub.addListener(listener);
 
     const channelGroup = `${user?.id}_CGD`;
@@ -29,18 +38,110 @@ export const usePubNubService = () => {
     });
   };
 
+  const updateUnreadMessageCounts = async () => {
+    if (user) await updateHistoryUnreadMessageCounts(pubNub, user?.id);
+  };
+
   const removeListenersAndSubscribers = () => {
     pubNub.removeListener(listener);
     pubNub.unsubscribeAll();
   };
 
-  const processChatMessages = (message: any) => {
-    if (message?.entity?.messageType === 'TMLN') {
-      dispatch(addEvent(message?.entity?.data));
+  const processRealTimeMessages = (message: Message, timeToken: number) => {
+    dispatch(updateLastMessageTimeToken(timeToken));
+
+    switch (message?.entity?.messageType) {
+      case MessageType.TIMELINE:
+        processTimeLineMessages(message?.entity?.data as Event);
+        break;
+      case MessageType.TEXT_MESSAGE:
+        processTextMessages(message?.entity, timeToken);
+        break;
+      case MessageType.CHANNEL_CREATED || MessageType.WORK_SPACE_MEMBER_UPDATED:
+        processChannelCreated();
+        break;
+      case MessageType.WORK_SPACE_INVITE_SENT:
+        processWorkspaceInvite();
+        break;
+      case MessageType.WORK_SPACE_MEMBER_REMOVED:
+        processWorkspaceMemberRemoved();
+        break;
+      default:
+        break;
     }
   };
+  const processChannelCreated = async () => {
+    await fetchWorkspace();
+  };
+  const fetchWorkspace = async () => {
+    await dispatch(
+      workspaceApi.endpoints.getWorkspace.initiate(undefined, {
+        forceRefetch: true,
+      })
+    );
+  };
+
+  const processTextMessages = (data: Entity, timeToken: number) => {
+    if (user) {
+      const { messages, channels } = processPubNubMessage(
+        [data],
+        timeToken,
+        user?.id
+      );
+      dispatch(
+        messagesOperations.updateMessagesWithoutChannelID({
+          messages: messages,
+        })
+      );
+      dispatch(channelsOperations.updateChannelsPropsById(channels));
+    }
+  };
+  const processTimeLineMessages = (data: Event) => {
+    dispatch(addEvent(data));
+  };
+
+  const getHistoryMessages = async (channel: Channel) => {
+    if (user) {
+      await pubNub.fetchMessages(
+        {
+          channels: [channel?.id],
+          count: 20,
+        },
+        async (status, response) => {
+          if (response && !_.isEmpty(response.channels)) {
+            const channelData = response?.channels[channel?.id]
+              ?.filter((x) => x.message?.entity.isChannel)
+              ?.map((y) => y.message.entity);
+
+            const { channels, messages } = processPubNubMessage(
+              channelData,
+              channelData[0].timetoken,
+              user.id
+            );
+            dispatch(
+              messagesOperations.updateMessagesWithoutChannelID({
+                messages: messages,
+              })
+            );
+            dispatch(channelsOperations.updateChannelsPropsById(channels));
+          }
+        }
+      );
+    }
+  };
+
+  const processWorkspaceInvite = () => {
+    //TODO: InviteOperations
+  };
+  const processWorkspaceMemberRemoved = () => {
+    fetchWorkspace();
+    //TODO: InviteOperations
+  };
+
   return {
     addListenersAndSubscribers,
     removeListenersAndSubscribers,
+    getHistoryMessages,
+    updateUnreadMessageCounts,
   };
 };

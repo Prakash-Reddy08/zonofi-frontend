@@ -113,8 +113,6 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     );
     return dateDiff <= -8 ? (
       <Tag variant={StatusVariants.NEUTRAL} text="OVERDUE" />
-    ) : dateDiff >= 8 ? (
-      <Tag variant={StatusVariants.ERROR} text="Due" />
     ) : (
       <View></View>
     );
@@ -189,9 +187,10 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
       </View>
       <Divider style={styles.divider} />
       <View style={styles.lowerSection}>
-        {collectionDetails.map((item) => {
+        {collectionDetails.map((item, key) => {
           return (
             <CollectionItemDetails
+              key={key}
               heading={item.heading}
               value={item.value}
               isLoading={isLoading}

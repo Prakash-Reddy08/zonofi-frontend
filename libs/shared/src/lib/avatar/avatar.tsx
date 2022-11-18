@@ -1,5 +1,6 @@
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';import React from 'react';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
+import React from 'react';
 
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
@@ -43,7 +44,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       size={hvp(size)}
       labelStyle={{
         ...fontConfig.default.bold,
-        fontSize: size - 5,
+        lineHeight: hvp(size) * 0.55,
         color: colors.white.color,
       }}
       style={{ backgroundColor: bgColor }}
