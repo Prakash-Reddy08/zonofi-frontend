@@ -14,6 +14,9 @@ export interface PaymentState {
   manualPaymentFormValid: boolean;
   manualPaymentForm: FormValue[];
   bottomSheetModalState?: boolean;
+  customerPaymentSearch: boolean;
+  customerNameFilterText: string;
+  customerCodeFilterText: string;
 }
 
 export const initialPaymentState: PaymentState = {
@@ -24,6 +27,9 @@ export const initialPaymentState: PaymentState = {
   manualPaymentFormValid: false,
   manualPaymentForm: [],
   bottomSheetModalState: false,
+  customerPaymentSearch: false,
+  customerNameFilterText: '',
+  customerCodeFilterText: '',
 };
 
 export const paymentSlice = createSlice({
@@ -51,6 +57,15 @@ export const paymentSlice = createSlice({
     toggleBottomSheetModal(state, action: PayloadAction<boolean>) {
       state.bottomSheetModalState = action.payload;
     },
+    setCustomerPaymentSearch(state, action: PayloadAction<boolean>) {
+      state.customerPaymentSearch = action.payload;
+    },
+    customerNameFilterList(state, action: PayloadAction<string>) {
+      state.customerNameFilterText = action.payload;
+    },
+    customerCodeFilterList(state, action: PayloadAction<string>) {
+      state.customerCodeFilterText = action.payload;
+    },
   },
 });
 
@@ -64,6 +79,9 @@ export const {
   updateFormValid,
   updateManualPaymentForm,
   toggleBottomSheetModal,
+  setCustomerPaymentSearch,
+  customerNameFilterList,
+  customerCodeFilterList,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -101,4 +119,19 @@ export const getManualPaymentForm = createSelector(
 export const getBottomSheetModalState = createSelector(
   getPaymentSliceState,
   (state) => state.bottomSheetModalState
+);
+
+export const getCustomerPaymentSearch = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerPaymentSearch
+);
+
+export const getCustomerNameFilterList = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerNameFilterText
+);
+
+export const getCustomerCodeFilterList = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerCodeFilterText
 );

@@ -148,7 +148,10 @@ export const CustomerProfileScreen: React.FC<
         renderTabBar={({ jumpTo, layout, navigationState, position }) => (
           <>
             {index === 2 && (
-              <LedgerTabOptions customerInviteId={customerItem?.inviteId} />
+              <LedgerTabOptions
+                customerInviteId={customerItem?.inviteId}
+                search={false}
+              />
             )}
             <TabBar
               jumpTo={jumpTo}

@@ -23,7 +23,9 @@ import { Switch } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Picker } from '@react-native-picker/picker';
 import {
+  getCustomerPaymentSearch,
   getWorkspaceId,
+  setCustomerPaymentSearch,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -32,6 +34,7 @@ import {
   BottomSheetFlatList,
   BottomSheetScrollView,
 } from '@gorhom/bottom-sheet';
+import { useDispatch } from 'react-redux';
 
 interface PaymentFilterProps {}
 export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
@@ -41,6 +44,8 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
   const [searchText, setSearchText] = useState('');
   const [searchPaymentId, setSearchPaymentId] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const dispatch = useDispatch();
   const PaymentStatusList = [
     { value: 'Success', id: 'P' },
     { value: 'Failed', id: 'F' },
@@ -54,6 +59,7 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
   ];
   const customerCodes = [
     { value: '#55677899', selected: true },
+    dispatch,
     { value: '#55677899', selected: false },
   ];
   const [filterInputs, setFilterInputs] = useState();
@@ -234,7 +240,9 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
         <Button
           variant={'gradient'}
           text={'Apply Filters'}
-          onPress={() => {}}
+          onPress={() => {
+            dispatch(setCustomerPaymentSearch(false));
+          }}
         />
       </View>
     </View>

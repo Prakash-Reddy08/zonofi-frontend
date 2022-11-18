@@ -67,7 +67,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       }
     }
   }, [pageNo, searchKey, selectedDates]);
-  console.warn(response);
 
   React.useEffect(() => {
     if (response.isSuccess && response.data) {

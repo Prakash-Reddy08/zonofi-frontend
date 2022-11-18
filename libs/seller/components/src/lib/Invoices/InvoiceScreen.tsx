@@ -234,6 +234,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       );
     }
   }, [
+    date,
     date.type,
     route,
     sortValue,

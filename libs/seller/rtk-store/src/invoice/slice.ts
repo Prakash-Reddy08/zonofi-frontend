@@ -9,6 +9,7 @@ export interface InitialState {
   selectedInvoiceItems: SelectedInvoices[];
   amountToPay: number;
   filterText: string;
+  customerSearch: boolean;
 }
 
 export const initialState: InitialState = {
@@ -36,6 +37,7 @@ export const initialState: InitialState = {
   selectedInvoiceItems: [],
   amountToPay: 0,
   filterText: '',
+  customerSearch: false,
 };
 
 export const invoiceSlice = createSlice({
@@ -57,6 +59,9 @@ export const invoiceSlice = createSlice({
     filterList(state, action: PayloadAction<string>) {
       state.filterText = action.payload;
     },
+    setCustomerSearch(state, action: PayloadAction<boolean>) {
+      state.customerSearch = action.payload;
+    },
   },
 });
 
@@ -67,6 +72,7 @@ export const {
   updateAmountToPay,
   updateSelectedInvoiceItems,
   filterList,
+  setCustomerSearch,
 } = invoiceSlice.actions;
 
 export const getInvoiceSliceState = (rootState: RootState): InitialState =>
@@ -90,4 +96,9 @@ export const getAmountToPay = createSelector(
 export const getFilterText = createSelector(
   getInvoiceSliceState,
   (state) => state.filterText
+);
+
+export const getCustomerSearch = createSelector(
+  getInvoiceSliceState,
+  (state) => state.customerSearch
 );

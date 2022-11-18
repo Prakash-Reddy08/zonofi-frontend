@@ -7,6 +7,8 @@ import {
   getWorkspace,
   getBottomSheetModalState,
   toggleBottomSheetModal,
+  getCustomerPaymentSearch,
+  setCustomerPaymentSearch,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -35,6 +37,7 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
   const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
   const toggleBottomSheet = () => {
     dispatch(toggleBottomSheetModal(true));
+    dispatch(setCustomerPaymentSearch(true));
   };
   return (
     <Header
