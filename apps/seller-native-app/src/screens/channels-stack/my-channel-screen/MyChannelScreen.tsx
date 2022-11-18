@@ -4,6 +4,9 @@ import { SafeAreaView, Text, TouchableOpacity } from 'react-native';
 import { Treemap } from '@zonofi/seller-home-stack';
 import { useDispatch } from 'react-redux';
 import { logOut } from '@zonofi/seller-rtk-store';
+import {ChannelsContainer} from  '@zonofi/seller-channels-stack'
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+
 
 export const MyChannelScreen: React.FC<
   ChannelsStackNavProps<'MyChannelScreen'>
@@ -37,9 +40,9 @@ export const MyChannelScreen: React.FC<
   // const graphWidth = widthPercentageToDP(78);
   const dispatch = useDispatch();
   return (
-    <TouchableOpacity onPress={() => dispatch(logOut())}>
-      <Text>LOGOUT</Text>
-    </TouchableOpacity>
+    <GradientView>
+      <ChannelsContainer/>
+      </GradientView>
     // <SafeAreaView style={{ flex: 1 }}></SafeAreaView>
   );
 };

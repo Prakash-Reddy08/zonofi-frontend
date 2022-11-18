@@ -2,7 +2,7 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import {  persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/shared';
@@ -12,7 +12,8 @@ import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
-
+import { ZonoDarkTheme } from './themes';
+ 
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -34,7 +35,7 @@ const App = () => {
       <PersistGate loading={null} persistor={persistor}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <BottomSheetModalProvider>
-            <ThemeProvider theme={theme}>
+            <ThemeProvider theme={ZonoDarkTheme}>
               <PubNubProvider client={pubNubClient}>
                 <RootNavigator />
               </PubNubProvider>

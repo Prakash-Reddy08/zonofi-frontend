@@ -17,6 +17,7 @@
     "seller": "libs/seller",
     "seller-apps-web-view": "libs/seller/apps-web-view",
     "seller-auth-stack": "libs/seller/auth-stack",
+    "seller-channels-stack": "libs/seller/channels-stack",
     "seller-components": "libs/seller/components",
     "seller-customer-stack": "libs/seller/customer-stack",
     "seller-design-system": "libs/seller/design-system",

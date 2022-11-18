@@ -6,11 +6,13 @@ import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
 import thunk from 'redux-thunk';
+import { channelsSlice } from '../channels';
 
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['Api', userSlice.name, workspaceSlice.name],
+  whitelist: ['Api', userSlice.name, workspaceSlice.name, channelsSlice.name],
+  blacklist: ['messagesData'],
 };
 
 const rootReducer = (state: any, action: any) => {

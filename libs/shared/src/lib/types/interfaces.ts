@@ -1,5 +1,5 @@
 import { InputKeyboardType } from './enum';
-import { ValidationRule } from './function-types';
+import { ValidationRule } from '../helpers/function-types';
 
 export interface ValidationResult {
   error?: string;
@@ -10,6 +10,21 @@ export interface InputValueResult {
   isValid: boolean;
   result: ValidationResult[];
   value: string;
+}
+export interface Font {
+  fontFamily: string;
+  fontWeight:
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {

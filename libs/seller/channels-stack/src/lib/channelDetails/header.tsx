@@ -1,0 +1,172 @@
+import React from 'react';
+import { Text, Pressable, View, Platform, StyleSheet } from 'react-native';
+//todo
+import { Appbar, useTheme } from 'react-native-paper';
+//todo
+import Icon from 'react-native-easy-icon';
+import { imageTitle, titleTruncate } from '@zonofi/shared';
+import { Avatar } from 'react-native-paper';
+
+export const Header = (props) => {
+  const {
+    goBack = () => {},
+    title,
+    membersCount,
+    accessType,
+    onPressEdit,
+    onShowChannelDetailsModal,
+    isDefaultChannel,
+    role,
+    isMemberNotPresent,
+  } = props;
+
+  // Style definition
+  const theme = useTheme() as any;
+  const { colors, fonts, fontSize } = theme;
+  const { h3 } = fontSize;
+  console.log('role', role);
+
+  return (
+    <View>
+      <View
+        style={{
+          backgroundColor: '#020203',
+          height: 70,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        <Pressable onPress={goBack}>
+          <Icon
+            type="ionicon"
+            name="chevron-back"
+            color={colors.white}
+            size={32}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: 8,
+            }}
+          />
+        </Pressable>
+
+        <Avatar.Text
+          size={36}
+          style={[styles.imageStyle]}
+          label={title ? imageTitle(title) : 'U'}
+        />
+
+        <Pressable
+          style={{
+            width: '62%',
+          }}
+        >
+          <View style={{ flexDirection: 'row' }}>
+            <Text
+              style={[
+                fonts.regular,
+                h3,
+                styles.marginLeftStyles,
+                { color: colors.white },
+              ]}
+            >
+              {titleTruncate(title, 20)}
+            </Text>
+            {accessType === 'PVT' && (
+              <Icon
+                type="material"
+                name="lock"
+                size={18}
+                color="#fff"
+                style={styles.iconstyle}
+              />
+            )}
+          </View>
+          {accessType === 'PVT' && (
+            <Text
+              style={[
+                fonts.semiBold,
+                styles.subTitleTextStyle,
+                fontSize.p10,
+                { color: '#9295a5', letterSpacing: 1.2 },
+              ]}
+            >
+              {membersCount} TEAM MEMBERS
+            </Text>
+          )}
+        </Pressable>
+
+        {!isMemberNotPresent && (
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '16%',
+            }}
+          >
+            <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
+              {role === 'admin' && (
+                <Icon type="material" name="mode-edit" size={24} color="#fff" />
+              )}
+            </Pressable>
+            {isDefaultChannel && (
+              <Pressable
+                onPress={onShowChannelDetailsModal}
+                style={styles.verticalDotStyle}
+              >
+                <Icon
+                  type="material-community"
+                  name="dots-vertical"
+                  size={24}
+                  color="#fff"
+                />
+              </Pressable>
+            )}
+          </View>
+        )}
+
+        <Appbar.Content title="" />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  searchIconView: {
+    width: 32,
+    height: 32,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    marginLeft: 7,
+  },
+  marginLeftStyles: {
+    marginLeft: 12,
+  },
+  subTitleTextStyle: {
+    marginLeft: 12,
+    marginTop: Platform.select({
+      web: 4,
+      android: -4,
+    }),
+  },
+  imageStyle: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    marginLeft: 5,
+  },
+  iconstyle: {
+    paddingLeft: 5,
+    alignSelf: 'center',
+  },
+  editIconStyle: {
+    marginLeft: 9,
+    width: '50%',
+  },
+  verticalDotStyle: {
+    // marginLeft: '2.7%',
+  },
+});

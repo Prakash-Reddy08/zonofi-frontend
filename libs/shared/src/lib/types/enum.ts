@@ -1,12 +1,22 @@
+export enum ThreadTypesEnum {
+  Thread = 'TH',
+  IssueThread = 'THT',
+  SingleThread = 'THS',
+  GroupThread = 'THG',
+}
+export enum FCButtonVariants {
+  PLAIN = 'plain',
+  GRADIENT = 'gradient',
+}
+export enum ChannelAccessType {
+  Private = 'PVT',
+  Public = 'ALL',
+}
 export enum InputErrorType {
   ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
   NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
   VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
   VALUE_REQUIRED = 'VALUE_REQUIRED',
-}
-export enum FCButtonVariants {
-  PLAIN = 'plain',
-  GRADIENT = 'gradient',
 }
 export enum InputKeyboardType {
   TEXT = 'default',

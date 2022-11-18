@@ -146,48 +146,7 @@ export default class ChatMessageProcessor {
     if (['WSMC', 'WSIS', 'DWLD'].includes(this.msg.messageType)) {
       return true;
     }
-    // if (this.msg.contentType === 'image') {
-    //   // downloadMedia(this.msg, this.notification.shouldNotify);
-    //   const media = [...this.msg.data.items];
-    //   const mediaIDs = this.msg.data.items.map((item) => item.mediaID);
-    //   this.msg.data.items = mediaIDs;
-    //   dispatch(mediaOperations.updateMediaItems(media));
-    //   return false;
-    // }
-    // if (
-    //   [
-    //     'WSMU',
-    //     'CLMC',
-    //     'EXPR',
-    //     'EXPI',
-    //     'RJCT',
-    //     'PAID',
-    //     'PCON',
-    //     // 'INVO',
-    //     'ONBD',
-    //     'CTLG',
-    //     'MODF',
-    //     'GRPU',
-    //     '',
-    //   ].includes(this.msg.messageType)
-    // ) {
-    //   //ChatMessages.create(this.msg);
-    //   console.log('msg check', this.msg, this.notification.shouldNotify);
-    //   if (this.msg.isGroup || this.msg.isChannel) {
-    //     dispatch(
-    //       messagesOperations.addChannelMessages({
-    //         channelID: this.msg.channelID,
-    //         // groupID: '5f561b3ed8851337d9719bdf',
-    //         messages: [this.msg],
-    //         updateCount: this.notification.shouldNotify,
-    //       }),
-    //     );
-    //   }
-    // } else {
-    //   const text =
-    //     'Message type is not supported. Please update app to the latest version.';
-    //   this.handleUnsupportedMsgType(this.msg, text);
-    // }
+
     if (this.msg.isGroup || this.msg.isChannel) {
       dispatch(
         messagesOperations.addChannelMessages({

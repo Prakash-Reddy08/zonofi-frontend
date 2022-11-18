@@ -20,7 +20,6 @@ const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   return (
     <NavigationContainer
@@ -34,7 +33,7 @@ export const RootNavigator = () => {
       />
 
       <Stack.Navigator>
-        {isAuthenticated && !_.isEmpty(workspaceId)
+        {isAuthenticated 
           ? AppNavigator()
           : AuthNavigator()}
       </Stack.Navigator>

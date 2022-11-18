@@ -14,6 +14,15 @@ export enum StatusVariants {
   NEUTRAL = 'neutral',
 }
 
+export enum MessageType {
+  TIMELINE = 'TMLN',
+  TEXT_MESSAGE = '',
+  CHANNEL_CREATED = 'CLMC',
+  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
+  WORK_SPACE_INVITE_SENT = 'WSIS',
+  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
+}
+
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',

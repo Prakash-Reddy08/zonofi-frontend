@@ -1,0 +1,1 @@
+export {default as ChannelDetails} from "./channel-details"

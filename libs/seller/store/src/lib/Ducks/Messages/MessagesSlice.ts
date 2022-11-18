@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { messagesCRUD } from './Adapter';
 
-let initialState = { entities: {}, byChannelID: {} };
+const initialState = { entities: {}, byChannelID: {} };
 
 export const messagesSlice = createSlice({
   name: 'messages',
@@ -43,7 +43,7 @@ export const messagesSlice = createSlice({
     updateMessagesWithoutChannelID(state, action) {
       console.log('in update channel Message start', action.payload);
       const { messages } = action.payload;
-      let channelMessages = {};
+      const channelMessages = {};
 
       for (
         let messageIndex = 0;
