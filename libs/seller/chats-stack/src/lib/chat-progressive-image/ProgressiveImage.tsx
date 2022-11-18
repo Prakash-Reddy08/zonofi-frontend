@@ -7,7 +7,6 @@ import {
   getMediaItemById,
   updateMediaItem,
 } from '@zonofi/seller-rtk-store';
-// import {  mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { isWeb, FastImage } from '@zonofi/shared';
 

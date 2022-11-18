@@ -10,7 +10,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
+import { isWeb, imageTitle, titleTruncate } from '@zonofi/shared';
 import { ProgressiveImage, CustomAvatar, PreviewImageWrapper } from '../../lib';
 import { useLinkTo } from '@react-navigation/native';
 import { getMediaItemById, writeSessionData } from '@zonofi/seller-rtk-store';

@@ -3,7 +3,7 @@ import { View, Text, Platform } from 'react-native';
 import { SystemMessage, OrderCard, ClaimCard } from '../../lib';
 import _ from 'lodash';
 import moment from 'moment';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 export const RenderSystemMessage = (props) => {

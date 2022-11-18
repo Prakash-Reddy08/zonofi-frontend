@@ -1,8 +1,5 @@
-import Config from 'react-native-config';
-import { ToastAndroid } from 'react-native';
-import { Api } from '@zonofi/seller-helpers';
+import { axiosApi as Api } from '../api';
 import { Platform } from 'react-native';
-import { bugsnagService } from '@zonofi/seller-helpers';
 
 const VersionNumber = {};
 
@@ -13,7 +10,6 @@ export const sendFcmToServer = (payload) => async (dispatch) => {
       console.log('fcmSentToServer');
     }
   } catch (err) {
-    bugsnagService.notify({ error: 'Error in fcm sent to server' });
     console.log('error fcm  api', err);
   }
 };
@@ -38,7 +34,6 @@ export const sendLoginInfoToServer = (payload) => async (dispatch) => {
       console.log('LoginInfoSentToServer');
     }
   } catch (err) {
-    bugsnagService.notify({ error: 'Error in sending login info to server' });
     console.log('error Login Info  api', err);
   }
 };

@@ -39,11 +39,11 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
         component={ThreadsScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN}
         component={ChatBoxScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN}
         component={CreateChannelScreen}

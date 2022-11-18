@@ -59,13 +59,7 @@ export const ProgressiveDocuments = (props) => {
   //   convertBytesToSize(mediaItem?.size)
   // );
   return isWeb() ? (
-    <a
-      href={pdfUrl}
-      target="_blank"
-      style={{
-        textDecorationLine: 'none',
-      }}
-    >
+    <View>
       <View
         style={{
           flexDirection: 'row',
@@ -113,7 +107,7 @@ export const ProgressiveDocuments = (props) => {
         </View>
         {/* <Icon type='antdesign' name="download" size={20} color="#a1a3b4" /> */}
       </View>
-    </a>
+    </View>
   ) : (
     <TouchableOpacity
       onPress={() => {

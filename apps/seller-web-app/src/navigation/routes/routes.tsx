@@ -685,7 +685,7 @@ export const AppStackNavigator = ({
 
   useEffect(() => {
     chatUtils.initialize();
-    //PushNotificationsHandler.setUpFirebase(linkTo);
+    PushNotificationsHandler.setUpFirebase(linkTo);
     NavigationService.setUpLinkTo(linkTo);
   }, [linkTo]);
 
