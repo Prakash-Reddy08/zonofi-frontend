@@ -15,12 +15,8 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getChannelById,
-  getChannelMembers,
   getWorkspace,
-  getWorkspaceId,
-  leaveChannel,
-  makeMemberAsAdmin,
-  removeChannelMember,
+  useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
@@ -37,13 +33,16 @@ export const ChannelDetails = (props) => {
   const theme = useTheme();
   const { colors, fonts, fontSize } = theme;
   const channelId = route?.params?.channelId ?? ' ';
-  const channelDetails = channelId && getChannelById(channelId);
+  const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
+  const [fetchChannelMembers, fetchChannelMembersResponse] =
+    useLazyGetChannelMembersQuery();
 
   useEffect(() => {
-    dispatch(getChannelMembers({ id: channelId }));
+    fetchChannelMembers({
+      id: channelId,
+    });
   }, [channelId]);
-
 
   const [showModal, setShowModal] = useState(false);
   const [isChannelDetailsModal, setIsChannelDetailsModal] = useState(false);
@@ -214,7 +213,7 @@ export const ChannelDetails = (props) => {
   const renderContent = () => {
     return (
       <View
-      style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}
+        style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}
       >
         {renderHeader()}
 

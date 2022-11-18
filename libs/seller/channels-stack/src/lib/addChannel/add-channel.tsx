@@ -21,6 +21,7 @@ import { Button, useTheme } from 'react-native-paper';
 import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { useCreateChannelMutation } from '@zonofi/seller-rtk-store';
 
 const AddChannel = (props) => {
   const theme = useTheme();
@@ -44,6 +45,7 @@ const AddChannel = (props) => {
     workspaceData?.businessDetails?.legalName;
   const id = route?.params?.channelId ?? '';
   const name = route?.params?.channelName ?? '';
+  const [addChannel, addChannelResponse] = useCreateChannelMutation();
 
   const handleDescription = (text: string) => {
     setDescription(text);
@@ -53,13 +55,12 @@ const AddChannel = (props) => {
     setChannelName(text);
   };
 
-  const addChannelToChannels = async ()=>{
+  const addChannelToChannels = async () => {
     let accessType = isSwitchOn ? 'PVT' : 'ALL';
     const id = route?.params?.channelId ?? '';
     if (id !== workspaceId) {
       accessType = 'PVT';
     }
-
 
     if (id === workspaceId) {
       const channelObj = {
@@ -70,6 +71,12 @@ const AddChannel = (props) => {
         // contentType: images[0]?.mime,
         // localPath: images[0]?.path,
       };
+      addChannel({
+        channelName,
+        workspaceId: workspaceId,
+        accessType,
+        description,
+      });
       // await createChannel({channelObj});
     } else {
       const channelObj = {
@@ -85,7 +92,7 @@ const AddChannel = (props) => {
       screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
       params: { channelId: id, channelName: name },
     });
-  }
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -146,8 +153,6 @@ const AddChannel = (props) => {
           <Text style={styles.textStyle}>Choose channel picture</Text>
         </View>
 
-
-      
         {/* <FloatingTextInput 
         containerStyle={[ fonts.regular]}
         placeholderTextstyle={fonts.regular}
@@ -202,7 +207,11 @@ const AddChannel = (props) => {
               >
                 <Text
                   style={[
-                    { color: !isSwitchOn ? '#1a1b23' : '#fff', fontSize: 16, fontWeight:"bold"},
+                    {
+                      color: !isSwitchOn ? '#1a1b23' : '#fff',
+                      fontSize: 16,
+                      fontWeight: 'bold',
+                    },
                   ]}
                 >
                   PUBLIC
@@ -217,7 +226,11 @@ const AddChannel = (props) => {
               >
                 <Text
                   style={[
-                    { color: isSwitchOn ? '#1a1b23' : '#fff', fontSize: 16 ,fontWeight:"bold"},
+                    {
+                      color: isSwitchOn ? '#1a1b23' : '#fff',
+                      fontSize: 16,
+                      fontWeight: 'bold',
+                    },
                   ]}
                 >
                   PRIVATE
@@ -305,8 +318,12 @@ const AddChannel = (props) => {
           >
             <Text
               style={[
-                { color: "white", letterSpacing: 0 ,    fontFamily: 'FiraSans-SemiBold',
-                fontSize: 16,},
+                {
+                  color: 'white',
+                  letterSpacing: 0,
+                  fontFamily: 'FiraSans-SemiBold',
+                  fontSize: 16,
+                },
               ]}
             >
               Add Channel
@@ -315,8 +332,7 @@ const AddChannel = (props) => {
         </View>
       )}
 
-
-{/* {isActionSheet && (
+      {/* {isActionSheet && (
         <ActionSheetForMobile
           isModalVisible={isActionSheet}
           onPressGallery={() => {
