@@ -399,6 +399,7 @@ const Conversation = (props) => {
     return <ChatFooter {...props}></ChatFooter>;
   };
   const renderMessage = (props) => {
+    console.log(props, 'PROPSW123');
     return (
       <View>
         <ChatMessage
@@ -443,9 +444,10 @@ const Conversation = (props) => {
   const renderInputToolbar = () => {
     const channelTypeCheck = ['C', 'T', 'P', 'TH'];
     if (
-      (channelItem?.appId !== 'ORDAPP01' &&
-        channelItem?.appId !== 'CLMAPP01') ||
-      channelTypeCheck.includes(channelItem?.channelType)
+      channelItem?.appId !== 'ORDAPP01' &&
+      channelItem?.appId !== 'CLMAPP01'
+      //   ||
+      // channelTypeCheck.includes(channelItem?.channelType)
     ) {
       return (
         <CustomInputToolbar
@@ -539,7 +541,10 @@ const Conversation = (props) => {
             ? messages.filter((m) => m.storageStatus !== 'DEL2')
             : []
         }
-        renderMessage={renderMessage}
+        renderMessage={(props) => {
+          console.log(props, 'PROPSEE');
+          return renderMessage(props);
+        }}
         renderAvatar={null}
         onSend={onSend}
         user={{

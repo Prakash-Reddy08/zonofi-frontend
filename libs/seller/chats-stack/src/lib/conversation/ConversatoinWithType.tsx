@@ -1,4 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { View, Platform, Text } from 'react-native';
+
+import moment from 'moment';
+import { GiftedChat } from 'react-native-gifted-chat';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
 import {
   createUUID,
   isWeb,
@@ -9,25 +16,78 @@ import {
   AnalyticsService,
   envConfig,
   DocumentPickerWeb,
-} from '@zonofi/shared';
-import { GiftedChat } from 'react-native-gifted-chat';
-import { View, Text } from 'react-native';
+} from '@zonofi/seller-helpers';
+import CustomInputToolbar from './ChatComponents/CustomInputToolbar';
+import MobileActionModal from '../MobileActionModal';
+import { useTheme } from 'react-native-paper';
+// import ImagePicker from 'react-native-image-crop-picker';
+import ImageModal from './ChatComponents/ImageModal';
+import { mediaOperations } from '@zonofi/seller-store';
+import PreviewImageOverlay from './ChatComponents/PreviewImageOverlay';
+import { useLinkTo } from '@react-navigation/native';
+import DocumentPreview from './ChatComponents/DocumentPreview';
+import LoadEarlier from './ChatComponents/LoadEarlier';
+import ChatMessage from './ChatComponents/ChatMessage';
+import ChatFooter from './ChatComponents/ChatFooter';
+import ThreadAvtar from './ThreadAvtar';
+import {
+  filePickerWeb,
+  parseAndDispatchMessage,
+  parseFilesToMediaArray,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
+import {
+  addChannelMessages,
+  getChannelById,
+  getMessagesByChannelID,
+  getUserData,
+  MessageModel,
+  sampleThreadsData,
+  deleteChannelMessagesFromUI,
+  getMediaItemById,
+} from '@zonofi/seller-rtk-store';
 
-/* eslint-disable-next-line */
-export interface ConversationProps {}
+export interface ConversationProps {
+  channelID: string;
+}
 
-export const Conversation: React.FC<ConversationProps> = () => {
+export const Conversation: React.FC<ConversationProps> = ({ channelID }) => {
+  const theme = useTheme();
+  const linkTo = useLinkTo();
+  const channel = getChannelById(channelID);
+  const user = useAppSelector(getUserData);
+  const threadsData = sampleThreadsData;
+  const messages = getMessagesByChannelID(channelID).map(
+    (message: MessageModel) => {
+      return {
+        ...message,
+        user: { ...message?.user, _id: message?.user?.id },
+      };
+    }
+  );
+  const [isHovered, setIsHovered] = useState(false);
+  const [selectedMsgId, setSelectedMsgId] = useState('');
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [imageText, setImageText] = useState('');
+  const [previewImages, setPreviewImages] = useState([]);
+  const [isActionSheet, setIsActionSheet] = useState(false);
+
+  const onChangeImageText = (text: string) => {
+    setImageText(text);
+  };
+
   let {
-    messages,
-    user,
-    navigation,
-    channelItem,
+    // messages,
+    // user,
+    // navigation,
+    // channel,
     handleSelectedMessage,
     selectedMessage,
     handleReply,
     replyingFor,
     resetReplyingFor,
-    deleteChannelMessagesFromUI,
+    // deleteChannelMessagesFromUI,
     onShowOverlay,
     isModalImage,
     onShowPreviewImage,
@@ -36,17 +96,9 @@ export const Conversation: React.FC<ConversationProps> = () => {
     setIsDocumentModalActive,
     isPreviewDocuments,
     modeType,
-    threadsData,
+    // threadsData,
     hideInput,
   } = props;
-
-  const [isHovered, setIsHovered] = React.useState(false);
-  // const [selectedMsgId, setSelectedMsgId] = React.useState('');
-  // const [isModalVisible, setIsModalVisible] = React.useState(false);
-  const [selectedImages, setSelectedImages] = React.useState([]);
-  const [imageText, setImageText] = React.useState('');
-  // const [previewImages, setPreviewImages] = React.useState([]);
-  // const [isActionSheet, setIsActionSheet] = React.useState(false);
 
   var viewThread;
   var validateDelete =
@@ -60,117 +112,29 @@ export const Conversation: React.FC<ConversationProps> = () => {
       viewThread = true;
     }
   }
-  const formatAndStoreMessage = (message = {}, channelID) => {
-    const userData = user;
-    const userToContactData = {
-      mobile: userData.mobile,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-      company: userData.company,
-      email: userData.email,
-      id: userData.id,
-      avatar: userData.avatar,
-      name: userData.name,
-      isTappitUser: true,
-      inPhoneBook: true,
-      systemFirstName: userData.firstName,
-      systemLastName: '',
-      lastAccessedTime: 0,
-      city: userData.city,
-      subtitle: userData.subtitle,
-      workspaceId: userData.workspaceId,
-    };
-    const buildRecipients = [];
-    //@ts-ignore
-    const newMsgID = message._id || createUUID();
-    const createdAt = moment().valueOf();
-    const newMessage = {
-      _id: newMsgID,
-      //@ts-ignore
-      text: message.text || '',
-      //@ts-ignore
-      location: message.location
-        ? //@ts-ignore
-          [message.location.latitude, message.location.longitude]
-        : [],
-      //@ts-ignore
-      messageType: message.messageType || '',
-      channelID,
-      //@ts-ignore
-      createdAt: Number(message.createdAt) || createdAt,
-      senderID: user.id,
-      //@ts-ignore
-      contentType: message.contentType || 'text',
-      status: 'toBeSent',
-      //@ts-ignore
-      additionalInfo: message.additionalInfo ? message.additionalInfo : [],
-      user: userToContactData,
-      memberIds:
-        channelItem.channelType === 'C' && !!replyingFor
-          ? [replyingFor.user?.id]
-          : [],
-      //@ts-ignore
-      system: message.system ? message.system : !!message.messageType,
-      isChannel: true,
-      repliedFor: replyingFor?._id || '',
-      //@ts-ignore
-      data: { ...message.data, channelType: channelItem.channelType } || {},
-    };
-    console.log('before broadcasting', newMessage);
-    props.addChannelMessages({
-      channelID: props.channelItem.id,
-      messages: [newMessage],
-      updateCount: false,
-    });
-    if (replyingFor) {
-      resetReplyingFor();
-    }
-  };
-  const onSend = (messages = []) => {
-    console.log('msgs21313', messages);
+
+  const onSend = (messages: MessageModel[]) => {
     messages.map((message) =>
-      formatAndStoreMessage(message, props.channelItem.id)
+      parseAndDispatchMessage(
+        user,
+        message,
+        channelID,
+        channel.channelType,
+        replyingFor,
+        resetReplyingFor
+      )
     );
   };
-  const onChangeImageText = (text) => {
-    setImageText(text);
-  };
+
   //storeAndSendFiles
   const storeAndSendImages = (selectedFiles = []) => {
-    console.log('store and send images', selectedFiles);
-    selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
-    // setIsModalVisible(false);
-    let media = [];
-    let messageID = createUUID();
-    //selectedFiles
-    selectedFiles.map((image, index) => {
-      console.log('image path url', image);
-      const lastIndex = image.path.lastIndexOf('.');
-      const fileExt = image.path.substr(lastIndex + 1);
-      let contentUrl = `${image.contentUrl}`;
-      if (image.mime.startsWith('image')) {
-        const imageIndex = mediaService.convertIntTo2DigitStr(index + 1);
-        contentUrl = `${imageIndex}.${fileExt}`;
-        console.log('imageIndex', imageIndex);
-      }
-      console.log('imageIndex contentUrl', contentUrl, image);
-      const contentType =
-        image.mime === 'application/pdf' ? 'document' : 'image';
-      console.log('Chats', contentUrl);
-      media.push({
-        mediaID: createUUID(),
-        contentUrl,
-        localPath: `${image.path}`,
-        storageStatus: 'P',
-        mimeType: image.mime,
-        contentType: contentType,
-        isLoading: true,
-        messageID,
-        channelID: props.channelItem.id,
-        size: image.size,
-        channelType: props.channelItem.channelType,
-      });
-    });
+    const { media, messageID } = parseFilesToMediaArray(
+      selectedFiles,
+      channelID,
+      channel.channelType,
+      selectedImages,
+      false
+    );
     onSend([
       {
         _id: messageID,
@@ -181,7 +145,7 @@ export const Conversation: React.FC<ConversationProps> = () => {
         status: 'unseen',
         data: {
           items: media,
-          channelType: props.channelItem.channelType,
+          channelType: channel.channelType,
         },
         messageType: '',
       },
@@ -191,38 +155,13 @@ export const Conversation: React.FC<ConversationProps> = () => {
     setImageText('');
   };
   const storeAndSendWebImages = (selectedFiles = []) => {
-    console.log('store and send web images', selectedImages);
-    selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
-    let media = [];
-    let messageID = createUUID();
-    selectedFiles.map((image, index) => {
-      const lastIndex = image.contentUrl.lastIndexOf('.');
-      const fileExt = image.contentUrl.substr(lastIndex + 1);
-      let contentUrl = `${image.contentUrl.substr(0, lastIndex)}.${fileExt}`;
-      if (image.mime.startsWith('image')) {
-        const imageIndex = mediaService.convertIntTo2DigitStr(index + 1);
-        contentUrl = `${imageIndex}.${fileExt}`;
-        console.log('imageIndex', imageIndex);
-      }
-      console.log('imageIndex contentUrl', contentUrl, image);
-      const contentType =
-        image.mime === 'application/pdf' ? 'document' : 'image';
-      // image.path is base64 image
-      media.push({
-        mediaID: createUUID(),
-        contentUrl: contentUrl,
-        localPath: `${image.path}`,
-        storageStatus: 'P',
-        mimeType: image.mime,
-        contentType: contentType,
-        isLoading: true,
-        messageID,
-        channelID: props.channelItem.id,
-        channelType: props.channelItem.channelType,
-        size: image.size,
-      });
-    });
-    console.log('storeAndSendWebImages', media);
+    const { media, messageID } = parseFilesToMediaArray(
+      selectedFiles,
+      channelID,
+      channel.channelType,
+      selectedImages,
+      true
+    );
     if (media.length) {
       onSend([
         {
@@ -243,39 +182,37 @@ export const Conversation: React.FC<ConversationProps> = () => {
       setImageText('');
     }
   };
-  const onDeleteMessage = (msg) => {
+  const onDeleteMessage = (message: MessageModel) => {
     deleteChannelMessagesFromUI({
-      channelID: channelItem.id,
-      messagesMap: [msg],
+      channelID: channel.id,
+      messagesMap: [message],
       deleteForEveryone: true,
     });
     setIsModalVisible(false);
     setIsHovered(false);
   };
-  const onForwardMessage = (msg) => {
-    console.log('sel messages in forward', msg);
-    const selectedMsgId = msg._id;
+  const onForwardMessage = (message: MessageModel) => {
+    const selectedMsgId = message._id;
     if (!isWeb()) {
       linkTo(`/admin/channels/forward?messageID=${selectedMsgId}`);
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
       let url = `/forward?messageID=${selectedMsgId}`;
-      props.openForwardModal({
-        param: 'rootModal',
-        value: { visible: true, url },
-      });
+      //NEED TO CHECK
+      //   props.openForwardModal({
+      //     param: 'rootModal',
+      //     value: { visible: true, url },
+      //   });
     }
   };
 
-  const onShareToWhatsapp = (msg, mediaId = null) => {
+  const onShareToWhatsapp = (message: MessageModel, mediaId = null) => {
     AnalyticsService.logEvent({
       category: 'Chat',
       action: 'chat_share_to_whatsapp_clicked',
     });
-    console.log('sel messages in share', msg);
     const onShareSuccess = () => {
-      console.log('onShareSuccess was called');
       AnalyticsService.logEvent({
         category: 'Chat',
         action: 'chat_share_to_whatsapp_success',
@@ -292,18 +229,19 @@ export const Conversation: React.FC<ConversationProps> = () => {
       setIsModalVisible(false);
       setIsHovered(false);
     };
-    if (msg?.contentType === 'text') {
+
+    if (message?.contentType === 'text') {
       DocumentDownloader.shareTextMessages(
-        msg.text,
+        message.text,
         onShareSuccess,
         onShareFailure
       );
     } else {
-      mediaId = msg?.data?.items[0] ?? mediaId;
+      //Check type of items
+      mediaId = message?.data?.items[0] ?? mediaId;
       if (mediaId) {
-        //@ts-ignore
-        const mediaItem = mediaOperations.getMediaItemById(mediaId);
-        const onSuccess = (url) => {
+        const mediaItem = getMediaItemById(mediaId);
+        const onSuccess = (url: string) => {
           DocumentDownloader.downloadAndShareFile(
             {
               linkSource: url,
@@ -317,52 +255,46 @@ export const Conversation: React.FC<ConversationProps> = () => {
         const onError = (err) => {
           console.log('Error signing url', err);
         };
-        mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
+        //TO-DO
+        // mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
       } else {
-        console.log("Couldn't download file");
+        //TO-DO
+        //Show Modal
       }
     }
   };
 
   const pickImage = async () => {
     console.log('in pick image', 1);
-    let result = await DocumentPickerWeb.getDocumentAsync({
+    const { getDocumentAsync } = filePickerWeb();
+    const result = await getDocumentAsync({
       type: 'image/*,.pdf',
       multiple: true,
     });
-    console.log('pick image result', result);
     if (result.type === 'success') {
       const { output } = result;
-      // setIsModalImage(true);
-      console.log('pick image result 1', output);
       let media = [];
       for (let index = 0; index < output.length; index++) {
-        // output.forEach(async (file) => {
         const file = output[index];
-        console.log('pick image result 2', file);
         let data = {
           path: file.uri,
-          // path: file.uri,
           mime: file.file.type,
           contentUrl: file.file.name,
           size: file.file.size,
         };
         if (file.file.type.startsWith('image')) {
           const resizedPics = await ResizeImages([file]);
-          console.log('resizedPics', resizedPics);
           //@ts-ignore
           data = {
             path: resizedPics[0].path,
-            // path: file.uri,
             mime: file.file.type,
             contentUrl: file.file.name,
           };
         }
-        console.log('pick data', data);
         media.push(data);
       }
       let array = [...selectedImages, ...media];
-      console.log('pick data 1', array);
+
       setSelectedImages(array);
       if (array[0].mime === 'application/pdf') {
         console.log('inside application', array, selectedImages);
@@ -378,6 +310,7 @@ export const Conversation: React.FC<ConversationProps> = () => {
     return <ChatFooter {...props}></ChatFooter>;
   };
   const renderMessage = (props) => {
+    console.log(props, 'PROPSW123');
     return (
       <View>
         <ChatMessage
@@ -394,10 +327,10 @@ export const Conversation: React.FC<ConversationProps> = () => {
           modeType={modeType}
           user={user}
           onShowPreviewImage={onShowPreviewImage}
-          channelItem={channelItem}
+          channel={channel}
           selectedMessage={selectedMessage}
           threadsData={threadsData}
-          renderReply={channelItem?.channelType !== 'C'}
+          renderReply={channel?.channelType !== 'C'}
         />
         <Text></Text>
       </View>
@@ -422,9 +355,10 @@ export const Conversation: React.FC<ConversationProps> = () => {
   const renderInputToolbar = () => {
     const channelTypeCheck = ['C', 'T', 'P', 'TH'];
     if (
-      (channelItem?.appId !== 'ORDAPP01' &&
-        channelItem?.appId !== 'CLMAPP01') ||
-      channelTypeCheck.includes(channelItem?.channelType)
+      channel?.appId !== 'ORDAPP01' &&
+      channel?.appId !== 'CLMAPP01'
+      //   ||
+      // channelTypeCheck.includes(channel?.channelType)
     ) {
       return (
         <CustomInputToolbar
@@ -436,7 +370,7 @@ export const Conversation: React.FC<ConversationProps> = () => {
           onOpenActionSheet={() => setIsActionSheet(true)}
           renderSend={true}
           storeAndSend={onSend}
-          channelItem={channelItem}
+          channel={channel}
           hideInput={hideInput}
         />
       );
@@ -445,7 +379,7 @@ export const Conversation: React.FC<ConversationProps> = () => {
     }
   };
   const renderLoadEarlier = () => {
-    if (channelItem.channelType === 'TH') {
+    if (channel.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
       return <LoadEarlier {...props} />;
@@ -518,15 +452,18 @@ export const Conversation: React.FC<ConversationProps> = () => {
             ? messages.filter((m) => m.storageStatus !== 'DEL2')
             : []
         }
-        renderMessage={renderMessage}
+        renderMessage={(props) => {
+          console.log(props, 'PROPSEE');
+          return renderMessage(props);
+        }}
         renderAvatar={null}
         onSend={onSend}
         user={{
           _id: user.id, // sent messages should have same user.id
         }}
         renderChatFooter={
-          channelItem?.appId !== 'ORDAPP01' &&
-          channelItem?.appId !== 'CLMAPP01' &&
+          channel?.appId !== 'ORDAPP01' &&
+          channel?.appId !== 'CLMAPP01' &&
           renderChatFooter
         }
         // renderChatEmpty={() => <View style={{ height: 50 }} />}
@@ -539,9 +476,29 @@ export const Conversation: React.FC<ConversationProps> = () => {
         renderLoadEarlier={renderLoadEarlier}
         loadEarlier={true}
         scrollToBottom={true}
+        scrollToBottomStyle={
+          isWeb() && {
+            opacity: 0.9,
+            elevation: 1,
+            position: 'absolute',
+            right: 10,
+            bottom: 26,
+            zIndex: 999,
+            height: 40,
+            width: 40,
+            borderRadius: 20,
+            backgroundColor: '#fff',
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: '#000',
+            shadowOpacity: 0.5,
+            shadowOffset: { width: 0, height: 0 },
+            shadowRadius: 1,
+          }
+        }
         scrollToBottomComponent={isWeb() && renderScrollToBottomComponent}
       />
-      {/* {isModalImage && (
+      {isModalImage && (
         <View
           style={{
             position: 'absolute',
@@ -557,10 +514,10 @@ export const Conversation: React.FC<ConversationProps> = () => {
             storeAndSendWebImages={storeAndSendWebImages}
             onChangeImageText={onChangeImageText}
             imageText={imageText}
-            avatar={channelItem?.avatar}
-            title={channelItem?.channelName ?? 'unknown'}
-            membersCount={channelItem?.membersCount ?? 0}
-            accessType={channelItem?.accessType}
+            avatar={channel?.avatar}
+            title={channel?.channelName ?? 'unknown'}
+            membersCount={channel?.membersCount ?? 0}
+            accessType={channel?.accessType}
             onCloseModal={() => {
               setSelectedImages([]);
               onShowOverlay(false);
@@ -595,10 +552,10 @@ export const Conversation: React.FC<ConversationProps> = () => {
         >
           <PreviewImageOverlay
             mediaIDs={previewImages}
-            avatar={channelItem?.avatar}
-            title={channelItem?.channelName ?? 'unknown'}
-            membersCount={channelItem?.membersCount ?? 0}
-            accessType={channelItem?.accessType}
+            avatar={channel?.avatar}
+            title={channel?.channelName ?? 'unknown'}
+            membersCount={channel?.membersCount ?? 0}
+            accessType={channel?.accessType}
             onCloseModal={() => onShowPreviewImage(false)}
             // onForward={() => {}}
             onDownload={downloadFile}
@@ -677,9 +634,53 @@ export const Conversation: React.FC<ConversationProps> = () => {
               storeAndSendWebImages();
             }
           }}
-          title={channelItem?.channelName ?? 'unknown'}
+          title={channel?.channelName ?? 'unknown'}
         />
-      )} */}
+      )}
     </View>
   );
 };
+const styles = EStyleSheet.create({
+  headerText: {
+    fontSize: 14,
+    margin: 10,
+  },
+  menuContent: {
+    color: '#000',
+    padding: 2,
+    fontSize: 14,
+  },
+  footerInputStyle: {
+    marginTop: isWeb() ? '30rem' : 30,
+  },
+  footerLeftLine: {
+    // height: 65,
+    // width: 5,
+    // backgroundColor: '#3683c1',
+  },
+  closeIcon: {
+    paddingTop: Platform.select({
+      android: '15rem',
+      web: '5rem',
+    }),
+  },
+  time: {
+    fontSize: Platform.select({
+      ios: '12rem',
+      android: '12rem',
+      web: '10rem',
+    }),
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#9295a5',
+    fontFamily: Platform.select({
+      ios: 'FiraSans-Regular',
+      android: 'FiraSans-Regular',
+      web: 'Fira Sans, sans-serif',
+    }),
+    letterSpacing: '1.2rem',
+  },
+  editIcon: {
+    marginRight: '10rem',
+  },
+});

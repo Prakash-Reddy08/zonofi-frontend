@@ -14,3 +14,7 @@ export * from './events';
 export * from './channels';
 export * from './customer-channel-groups';
 export * from './messages';
+export * from './threads';
+export * from './media';
+export * from './sessions';
+export * from './linked-workspaces';

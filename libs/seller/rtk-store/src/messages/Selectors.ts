@@ -23,10 +23,9 @@ export const getMessageIdsByChannelID = (channelID, messages) => {
   }
   return messagesNativeSelectors.selectIds(messages, channelID);
 };
-export const getMessageById = (id, messages) => {
-  if (!messages) {
-    messages = store.getState().messagesData.messages;
-  }
+export const getMessageById = (id: string) => {
+  const messages = store.getState().messagesData.messages;
+
   return messagesNativeSelectors.selectById(messages, id);
 };
 export const getMessagesCount = (channelID, messages) => {

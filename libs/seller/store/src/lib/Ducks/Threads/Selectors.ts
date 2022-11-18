@@ -16,7 +16,12 @@ export const getAllThreads = (threads) => {
   if (!threads) {
     threads = store.getState().threadsData.threads;
   }
-  console.log(threads, '2', threadsNativeSelectors.selectAll(threads));
+  console.log(
+    threads,
+    '2',
+    'threads-thh',
+    threadsNativeSelectors.selectAll(threads)
+  );
   return threadsNativeSelectors.selectAll(threads);
 };
 export const getAllThreadsIds = (threads) => {
@@ -53,10 +58,10 @@ export const getTotalCountThreads = () =>
   store.getState().threadsData.threadsInfo.unreadCount;
 
 export const getThreadSorted = () => {
-  var data = store.getState().threadsData?.threads;
-  var threads = threadsNativeSelectors.selectAll(data);
+  const data = store.getState().threadsData?.threads;
+  const threads = threadsNativeSelectors.selectAll(data);
 
-  let sortedThreads = _orderBy(
+  const sortedThreads = _orderBy(
     threads,
     [
       (channel) => {
@@ -84,8 +89,8 @@ export const getThreadSorted = () => {
 };
 
 export const unreadMessegeCountThread = () => {
-  var result = Object.values(store.getState().threadsData?.threads.entities);
-  var countState = 0;
+  const result = Object.values(store.getState().threadsData?.threads.entities);
+  let countState = 0;
   if (result) {
     result.map((el) => {
       //@ts-ignore

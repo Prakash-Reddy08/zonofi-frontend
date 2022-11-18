@@ -211,6 +211,7 @@ const Bubble = (props) => {
           ]}
         />
         <View style={{ justifyContent: 'center' }}>
+          <Text style={{ fontSize: 48, color: 'red' }}>{'oisndfisnfkd'}</Text>
           {renderUsername()}
           {renderFirmName()}
           {renderMessageText()}

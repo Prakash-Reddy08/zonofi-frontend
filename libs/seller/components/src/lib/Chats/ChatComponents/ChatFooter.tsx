@@ -43,6 +43,20 @@ const ChatFooter = (props) => {
                 fontSize.p1,
                 styles.footerText,
                 {
+                  color: 'red',
+                },
+              ]}
+            >
+              {replyingFor.user?.firstName}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={[
+                //@ts-ignore
+                fonts.semiBold,
+                fontSize.p1,
+                styles.footerText,
+                {
                   color: '#fff',
                 },
               ]}

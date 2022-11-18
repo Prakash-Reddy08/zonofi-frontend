@@ -133,3 +133,37 @@ export interface Android {
 export interface Params {
   channelId: string;
 }
+
+export interface ImageFile {
+  contentUrl: string;
+  mime: string;
+  path: string;
+  size?: number;
+}
+
+export interface Media {
+  channelID: string;
+  channelType: string;
+  contentType: string;
+  contentUrl: string;
+  isLoading: boolean;
+  localPath: string;
+  mediaID: string;
+  messageID: string;
+  mimeType: string;
+  size?: number;
+  storageStatus: string;
+}
+
+export interface FinalDataFile {
+  uri: string | ArrayBuffer | null;
+  name: string;
+  file: File;
+  lastModified: number;
+  size: number;
+}
+
+export interface FinalDataFileEx {
+  data: string;
+  name: string;
+}

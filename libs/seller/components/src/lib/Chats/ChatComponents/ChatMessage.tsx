@@ -64,7 +64,7 @@ const ChatMessage = (props) => {
 
   const renderWebActions = (props) => {
     const { currentMessage } = props;
-    console.log('cm in webaction', currentMessage);
+    console.log('cm in webaction 1234PP', currentMessage);
     return (
       <WebActions
         handleSelectedMessages={() => {
@@ -74,6 +74,7 @@ const ChatMessage = (props) => {
         onDeleteMessage={() => onDeleteMessage(currentMessage)}
         onForwardMessage={() => onForwardMessage(currentMessage)}
         handleReply={() => {
+          console.log('cm in webaction current', currentMessage);
           handleReply(currentMessage);
         }}
         renderReply={renderReply}

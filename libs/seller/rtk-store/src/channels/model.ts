@@ -46,6 +46,8 @@ interface members {
   user: user;
   subscriptionDate?: string;
   unSubscriptionDate?: string;
+  isRemoved: boolean;
+  hasLeft: boolean;
 }
 
 interface user {

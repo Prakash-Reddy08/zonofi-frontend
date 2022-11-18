@@ -10,6 +10,9 @@ import { toastSlice } from '../toast';
 import { workspaceSlice } from '../workspace';
 import { customerChannelGroupsSlice } from '../customer-channel-groups';
 import { messagesReducer } from '../messages';
+import { mediaReducer } from '../media';
+import { sessionReducer } from '../sessions';
+import { linkedWorkspacesReducer } from '../linked-workspaces';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -24,6 +27,9 @@ const appReducer = combineReducers({
   [channelsSlice.name]: channelsSlice.reducer,
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   messagesData: messagesReducer,
+  mediaData: mediaReducer,
+  sessionData: sessionReducer,
+  linkedWorkspacesData: linkedWorkspacesReducer,
 });
 
 export default appReducer;
