@@ -11,8 +11,10 @@ export * from './workspace';
 export * from './chequebook';
 export * from './ledger';
 export * from './events';
+export * from './user-preference';
 export * from './channels';
 export * from './customer-channel-groups';
+export * from "./customer-group-groups"
 export * from './messages';
 export * from './threads';
 export * from './media';

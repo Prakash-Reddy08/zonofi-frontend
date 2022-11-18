@@ -13,15 +13,15 @@ import {
 
 export const ledgerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getCustomerLedger: builder.query<
+    getCustomerLedger: builder.mutation<
       CustomerLedgerResponse,
       CustomerLedgerRequest
     >({
-      query(params: CustomerLedgerRequest) {
+      query(CustomerLedgerRequest: CustomerLedgerRequest) {
         return {
-          url: 'invoiceservice/partyAccountBook/list',
+          url: `invoiceservice/partyAccountBook/list`,
           method: 'GET',
-          params: params,
+          params: CustomerLedgerRequest,
         };
       },
     }),
@@ -81,7 +81,8 @@ export const ledgerApi = Api.injectEndpoints({
 });
 
 export const {
-  useLazyGetCustomerLedgerQuery,
+  // useLazyGetCustomerLedgerQuery,
+  useGetCustomerLedgerMutation,
   useLazyGetPartyLedgerQuery,
   useLazyGetLedgerTransactionsQuery,
   useLazyGetLedgerSummaryQuery,

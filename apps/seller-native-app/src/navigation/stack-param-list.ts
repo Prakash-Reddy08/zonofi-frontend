@@ -57,6 +57,9 @@ export type ChannelsStackParamList = {
   ChatBoxScreen: {
     channelID: string;
   };
+  CreateChannelScreen: undefined;
+  AddChannelScreen: { channelId: string; channelName: string };
+  ChannelDetailsScreen: { channelId: string };
 };
 export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   navigation: NativeStackNavigationProp<ChannelsStackParamList, T>;

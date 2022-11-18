@@ -31,19 +31,14 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'PrincipalScreen', title: 'Principal' },
     { key: 'DashboardScreen', title: 'Dashboard' },
   ]);
-  const { addListenersAndSubscribers, getHistoryMessages } = usePubNubService();
+  const { addListenersAndSubscribers, updateUnreadMessageCounts } =
+    usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const getAllChannels = useAppSelector(getAllChannelIds);
-  const allMesages = useAppSelector(getAllMessages);
-
-  React.useEffect(() => {
-    console.log(allMesages, 'getAllChannelsgetAllChannels');
-  }, [allMesages]);
-
   React.useEffect(() => {
     addListenersAndSubscribers();
+    updateUnreadMessageCounts();
     fetchEvents({
       workspaceId: workspaceId,
       params: {
@@ -51,10 +46,6 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
         pageNo: 1,
       },
     });
-    getHistoryMessages(
-      null,
-      '{"channels":["28b9633f-a2e3-425a-a020-68c93d7f40d8"],"count":20}'
-    );
   }, []);
 
   const Principal = () => (

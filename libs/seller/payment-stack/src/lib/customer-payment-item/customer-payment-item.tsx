@@ -10,6 +10,7 @@ import {
   getFormattedAmount,
   getFormattedDate,
   PaymentModeVariants,
+  PaymentStatus,
   StatusVariants,
 } from '@zonofi/seller-utilities';
 import {
@@ -34,6 +35,7 @@ export interface CustomerPaymentItemProps {
   paymentMode: string;
   navigate: (id: string) => void;
   invoiceId: string;
+  status: string;
 }
 
 export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
@@ -48,6 +50,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   name,
   paymentMode,
   invoiceId,
+  status,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
@@ -79,6 +82,46 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
     { heading: count, value: invoiceId },
   ];
 
+  const getStatusStyle = (paymentStatus: string) => {
+    switch (paymentStatus) {
+      case PaymentStatus.PENDING:
+        return (
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag variant={StatusVariants.WARNING} text={'Pending'} />
+          </ShimmerView>
+        );
+
+      case PaymentStatus.UNSUCCESSFUL:
+        return (
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag variant={StatusVariants.ERROR} text={'Unsuccessful'} />
+          </ShimmerView>
+        );
+      case PaymentStatus.CANCELLED:
+        return (
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag variant={StatusVariants.ERROR} text={'Cancelled'} />
+          </ShimmerView>
+        );
+      case PaymentStatus.SETTLED:
+        return (
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag variant={StatusVariants.WAITING} text={'Settled'} />
+          </ShimmerView>
+        );
+      case PaymentStatus.SETTLMENT_INITIATED:
+        return (
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag
+              variant={StatusVariants.WARNING}
+              text={'Settlement Initiated'}
+            />
+          </ShimmerView>
+        );
+      default:
+        return null;
+    }
+  };
   const getPaymentMode = (paymentMode: string) => {
     switch (paymentMode) {
       case PaymentModeVariants.CASH:
@@ -126,20 +169,15 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer20}
           />
-          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag
-              variant={StatusVariants.SUCCESS}
-              text={'Successful'}
-              padding={15}
-            />
-          </ShimmerView>
+          {getStatusStyle(status)}
         </View>
       </View>
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
-        {paymentDetails.map((item) => {
+        {paymentDetails.map((item, key) => {
           return (
             <CustomerPaymentItemData
+              key={key}
               heading={item.heading}
               value={item.value}
               isLoading={isLoading}

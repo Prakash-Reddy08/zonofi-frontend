@@ -1,3 +1,4 @@
+import { User } from '../auth/model';
 export interface Channel {
   accessType: string;
   id: string;
@@ -43,36 +44,88 @@ interface avatar {
 interface members {
   id: string;
   role: string;
-  user: user;
+  user: User;
   subscriptionDate?: string;
   unSubscriptionDate?: string;
   isRemoved: boolean;
   hasLeft: boolean;
 }
 
-interface user {
-  address: address;
-  city: string;
-  email: string;
-  firstName: string;
-  id: string;
-  lastName: string;
-  mobile: string;
-  profilePic: string;
-  subtitle: string;
-  userType: string;
+export interface CreateCustomerChannel {
+  channelName: string;
+  workspaceId: string;
+  customerGroupId: string;
+  description: string;
 }
 
-interface address {
+export interface CreateChannel {
+  channelName: string;
+  workspaceId: string;
+  accessType: string;
+  description: string;
+}
+
+export interface CreateChannelResponse {
   id: string;
-  apartmentName: string;
-  buildingTowerName: string;
-  city: string;
-  county: string;
-  flatUnitNumber: string;
-  formatted: string;
-  neighbourhood: string;
-  postcode: string;
-  stateDistrict: string;
-  suburb: string;
+  channelName: string;
+  accessType: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  description: string;
+  ownerId: string;
+  isDefault: boolean;
+  channelType: string;
+}
+
+export interface EditChannel {
+  channelName: string;
+  description: string;
+  channelId: string;
+}
+
+export interface AdminRequest {
+  userRole: string;
+  channelId: string;
+  userId: string;
+}
+
+export interface AddChannelMembers {
+  channelId: string;
+  channelMembers: ChannelMember[];
+}
+export interface AddChannelMembersResponse {
+  channelId: string;
+  members: Member[];
+  membersCount: MembersCount;
+}
+
+export interface Member {
+  user: User;
+  role: string;
+  id: string;
+}
+
+export interface MembersCount {
+  count: number;
+}
+
+export interface ChannelMember {
+  addedUser: string;
+  role: string;
+}
+
+export interface ChangeAccessTypeResponse {
+  channelId: string;
+  members: Member[];
+  membersCount: MembersCount;
+}
+
+export interface Member {
+  user: User;
+  role: string;
+  id: string;
+}
+export interface MembersCount {
+  count: number;
 }

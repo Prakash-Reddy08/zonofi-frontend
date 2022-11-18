@@ -20,6 +20,7 @@ export interface Workspace {
   client: Client[];
   principal: Principal[];
   role: string;
+
 }
 
 export interface Address {

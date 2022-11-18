@@ -63,8 +63,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }, [sendOTPResponse]);
 
   return (
-    <View>
-      <View style={styles.container}>
+    <View style={styles.container}>
+      <View>
         <Text style={styles.titleText}>{Strings.LETS_GET_STARTED}</Text>
         <View style={{ paddingVertical: hp(2) }}>
           <FloatingLabelInput
@@ -157,7 +157,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { paddingVertical: hp(6) },
+  container: {
+    justifyContent: 'space-between',
+    flex: 1,
+  },
   center: { alignItems: 'center' },
   titleText: {
     ...fontConfig.default.regular,

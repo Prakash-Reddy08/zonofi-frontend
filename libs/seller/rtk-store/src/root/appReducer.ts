@@ -7,12 +7,22 @@ import { invoiceSlice } from '../invoice';
 import { ledgerSlice } from '../ledger';
 import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
+import { userPreferenceSlice } from '../user-preference';
 import { workspaceSlice } from '../workspace';
 import { customerChannelGroupsSlice } from '../customer-channel-groups';
+import { customerGroupSlice } from '../customer-group-groups';
 import { messagesReducer } from '../messages';
 import { mediaReducer } from '../media';
 import { sessionReducer } from '../sessions';
 import { linkedWorkspacesReducer } from '../linked-workspaces';
+import { persistReducer } from 'redux-persist';
+import { localAppStorage } from './local-storage';
+
+const messagesPersistConfig = {
+  key: 'messages',
+  storage: localAppStorage,
+  blacklist: ['messages'],
+};
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -24,12 +34,14 @@ const appReducer = combineReducers({
   [invoiceSlice.name]: invoiceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
+  [userPreferenceSlice.name]: userPreferenceSlice.reducer,
   [channelsSlice.name]: channelsSlice.reducer,
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
-  messagesData: messagesReducer,
   mediaData: mediaReducer,
   sessionData: sessionReducer,
   linkedWorkspacesData: linkedWorkspacesReducer,
+  [customerGroupSlice.name]: customerGroupSlice.reducer,
+  messagesData: persistReducer(messagesPersistConfig, messagesReducer),
 });
 
 export default appReducer;

@@ -1,11 +1,14 @@
+import { useNavigation } from '@react-navigation/native';
 import { titleTruncate } from '@zonofi/shared';
-import {StyleSheet} from 'react-native';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { Avatar, useTheme } from 'react-native-paper';
 
-export const ChannelList = (props : any) => {
+export const ChannelList = (props: any) => {
   const theme = useTheme();
-  const { channel} = props;
+  const navigation = useNavigation();
+  const { channel } = props;
 
   const channelName = channel?.channelName;
   const unreadMessageCountFontColor = channel?.unreadMessageCount
@@ -16,6 +19,12 @@ export const ChannelList = (props : any) => {
     <View>
       <TouchableOpacity
         style={styles.itemStyle}
+        onPress={() =>
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
+            params: { channelId: channel?.id },
+          })
+        }
         // isSelectedChannelId={isSelectedChannelId}
         // onPress={() => {
         //   AnalyticsService.logEvent({
@@ -39,7 +48,7 @@ export const ChannelList = (props : any) => {
         >
           <Avatar.Text
             style={styles.imageStyle}
-            label = {channelName ? "#" : channelName[0]}
+            label={channelName ? '#' : channelName[0]}
             size={20}
           />
           <Text
@@ -52,19 +61,16 @@ export const ChannelList = (props : any) => {
               },
             ]}
           >
-           
-              {titleTruncate(channelName, 32)}
+            {titleTruncate(channelName, 32)}
           </Text>
           {channel?.unreadMessageCount &&
           channel?.unreadMessageCount !== '0' ? (
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-            
                   theme.fonts.regular,
                   theme.fonts.thin,
                   {
-                   
                     color: theme.colors.primary,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -145,4 +151,3 @@ const styles = StyleSheet.create({
     borderRadius: 71,
   },
 });
-

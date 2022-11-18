@@ -26,10 +26,12 @@ import { RecordPaymentForm } from '../record-payment-form/record-payment-form';
 interface RecordPaymentFormsProps {
   navigate: () => void;
   manual?: boolean;
+  isValid?: boolean;
 }
 export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
   navigate,
   manual = false,
+  isValid = true,
 }) => {
   const [currIndex, setCurrIndex] = React.useState(0);
 
@@ -99,6 +101,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
           formKey={FormKeys.CashForm}
           navigate={navigate}
           manual={manual}
+          manualValid={isValid}
         />
 
         <RecordPaymentForm
@@ -106,6 +109,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
           formKey={FormKeys.ChequeForm}
           navigate={navigate}
           manual={manual}
+          manualValid={isValid}
         />
       </Animated.ScrollView>
     </React.Fragment>

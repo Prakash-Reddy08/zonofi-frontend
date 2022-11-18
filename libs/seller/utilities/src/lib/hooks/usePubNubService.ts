@@ -4,25 +4,28 @@ import {
   addEvent,
   store,
   Event,
+  updateLastMessageTimeToken,
+  workspaceApi,
 } from '@zonofi/seller-rtk-store';
-import { messagesOperations } from '@zonofi/seller-rtk-store';
+import { messagesOperations, dispatch } from '@zonofi/seller-rtk-store';
+import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
-import { useDispatch } from 'react-redux';
-import { processPubNubMessage } from '../functions';
-import { Message, MessageType } from '../types';
+import {
+  processPubNubMessage,
+  updateHistoryUnreadMessageCounts,
+} from '../functions';
+import { Entity, Message, MessageType } from '../types';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
   const user = getUserData(store.getState());
-  const dispatch = useDispatch();
-
   const listener = {
     message: (message: any) => {
-      processRealTimeMessages(message.message);
+      processRealTimeMessages(message.message, message?.timeToken);
     },
   };
-  const addListenersAndSubscribers = () => {
+  const addListenersAndSubscribers = async () => {
     pubNub.addListener(listener);
 
     const channelGroup = `${user?.id}_CGD`;
@@ -34,86 +37,107 @@ export const usePubNubService = () => {
     });
   };
 
+  const updateUnreadMessageCounts = async () => {
+    if (user) await updateHistoryUnreadMessageCounts(pubNub, user?.id);
+  };
+
   const removeListenersAndSubscribers = () => {
     pubNub.removeListener(listener);
     pubNub.unsubscribeAll();
   };
 
-  const processRealTimeMessages = (message: Message) => {
+  const processRealTimeMessages = (message: Message, timeToken: number) => {
+    dispatch(updateLastMessageTimeToken(timeToken));
     switch (message?.entity?.messageType) {
       case MessageType.TIMELINE:
         processTimeLineMessages(message?.entity?.data as Event);
         break;
-
+      case MessageType.TEXT_MESSAGE:
+        processTextMessages(message?.entity, timeToken);
+        break;
+      case MessageType.CHANNEL_CREATED || MessageType.WORK_SPACE_MEMBER_UPDATED:
+        fetchWorkspace();
+        break;
+      case MessageType.WORK_SPACE_INVITE_SENT:
+        processWorkspaceInvite();
+        break;
+      case MessageType.WORK_SPACE_MEMBER_REMOVED:
+        processWorkspaceMemberRemoved();
+        break;
       default:
         break;
     }
   };
 
+  const fetchWorkspace = async () => {
+    await dispatch(
+      workspaceApi.endpoints.getWorkspace.initiate(undefined, {
+        forceRefetch: true,
+      })
+    );
+  };
+
+  const processTextMessages = (data: Entity, timeToken: number) => {
+    if (user) {
+      const { messages, channels } = processPubNubMessage(
+        [data],
+        timeToken,
+        user?.id
+      );
+      dispatch(
+        messagesOperations.updateMessagesWithoutChannelID({
+          messages: messages,
+        })
+      );
+      dispatch(channelsOperations.updateChannelsPropsById(channels));
+    }
+  };
   const processTimeLineMessages = (data: Event) => {
     dispatch(addEvent(data));
   };
 
-  const getHistoryMessages = async (channel: Channel, payload: any) => {
-    channel = {
-      accessType: 'ALL',
-      id: '614e802e-dedb-4db4-9450-366781db7b09',
-      appChannelIds: null,
-      channelName: 'General',
-      createdDate: '2022-07-06T10:24:00.000Z',
-      description: 'Communication',
-      isDefault: true,
-      latestMessageId: '',
-      latestMessageTime: '',
-      linkedWorkspaceId: '',
-      membersCount: 0,
-      ownerId: '',
-      unreadMessageCount: 1,
-      updatedBy: '2dbe4cf1-7bae-4814-b104-f71e327023c6',
-      updatedDate: '2022-08-11T07:59:59.000Z',
-      workspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
-      customerGroupId: '',
-      parentChannelId: '',
-      appId: '',
-      channelType: 'T',
-      members: [],
-      latestSentMessageTime: 1668000528967,
-    };
+  const getHistoryMessages = async (channel: Channel) => {
     if (user) {
       await pubNub.fetchMessages(
         {
-          channels: ['614e802e-dedb-4db4-9450-366781db7b09'],
-          // end: '15343325004275466',
-          count: 100,
+          channels: [channel?.id],
+          count: 20,
         },
         async (status, response) => {
           if (response && !_.isEmpty(response.channels)) {
-            const filteredData = response?.channels[
-              '614e802e-dedb-4db4-9450-366781db7b09'
-            ].filter((x) => x.message?.entity.isChannel);
-            const { channelsData, messagesData } = processPubNubMessage(
-              filteredData,
-              channel,
+            const channelData = response?.channels[channel?.id]
+              ?.filter((x) => x.message?.entity.isChannel)
+              ?.map((y) => y.message.entity);
+
+            const { channels, messages } = processPubNubMessage(
+              channelData,
+              channelData[0].timetoken,
               user.id
             );
-            const messages = Object.values(messagesData)?.map((x: any) => {
-              return x.entity;
-            });
             dispatch(
               messagesOperations.updateMessagesWithoutChannelID({
                 messages: messages,
               })
             );
-            console.log(messagesData, channelsData);
+            dispatch(channelsOperations.updateChannelsPropsById(channels));
           }
         }
       );
     }
   };
 
+  const processWorkspaceInvite = () => {
+    //TODO: InviteOperations
+  };
+  const processWorkspaceMemberRemoved = () => {
+    fetchWorkspace();
+    //TODO: InviteOperations
+  };
+
   return {
     addListenersAndSubscribers,
     removeListenersAndSubscribers,
     getHistoryMessages,
+    updateUnreadMessageCounts,
   };
 };

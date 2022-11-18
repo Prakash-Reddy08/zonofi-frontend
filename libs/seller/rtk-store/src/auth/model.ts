@@ -1,4 +1,4 @@
-export interface VerifyOTPResponse {
+export interface User {
   mobile: string;
   firstName: string;
   lastName: string;

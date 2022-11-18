@@ -8,6 +8,10 @@ export enum FCButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
 }
+export enum ChannelAccessType {
+  Private = 'PVT',
+  Public = 'ALL',
+}
 export enum InputErrorType {
   ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
   NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',

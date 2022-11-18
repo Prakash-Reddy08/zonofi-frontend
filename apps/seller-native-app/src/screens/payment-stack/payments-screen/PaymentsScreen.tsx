@@ -1,17 +1,13 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
 import {
-  Button,
   colors,
+  DatePicker,
   fontConfig,
   GradientView,
 } from '@zonofi/seller-design-system';
 import {
-  CustomerPaymentDetailsCard,
   CustomerPaymentList,
-  PaidInvoiceItem,
-  PaymentDetailsCard,
-  PaymentGroupButton,
   PaymentSummaryCard,
 } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
@@ -20,24 +16,38 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import moment from 'moment';
+import {
+  getDateFilters,
+  SelectedDateFilterType,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
   const navigate = (id: string) => {
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN, {
       paymentId: id,
     });
   };
+  const dateFilterDates =
+    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
 
   return (
     <GradientView>
-      <PaymentSummaryCard />
+      <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
+      <PaymentSummaryCard dateFilterDates={dateFilterDates} />
       <View style={styles.textView}>
         <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
       </View>
-      <CustomerPaymentList navigate={navigate} />
+      <CustomerPaymentList
+        navigate={navigate}
+        dateFilterDates={{
+          startDate: dateFilterDates.startDate,
+          endDate: dateFilterDates.endDate,
+        }}
+      />
     </GradientView>
   );
 };

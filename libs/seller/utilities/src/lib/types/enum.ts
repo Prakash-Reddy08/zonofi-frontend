@@ -16,6 +16,11 @@ export enum StatusVariants {
 
 export enum MessageType {
   TIMELINE = 'TMLN',
+  TEXT_MESSAGE = '',
+  CHANNEL_CREATED = 'CLMC',
+  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
+  WORK_SPACE_INVITE_SENT = 'WSIS',
+  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
 }
 
 export enum DueCustomerSegments {
@@ -125,4 +130,23 @@ export enum PaymentModeVariants {
   NETBANKING = 'NET_BANKING',
   CARD = 'CARD',
   CREDITCARD = 'CREDIT_CARD',
+  CN = 'CN',
+}
+
+export enum PaymentStatus {
+  SUCCESSFUL = 'P',
+  PENDING = 'C',
+  UNSUCCESSFUL = 'F',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLMENT_INITIATED = 'SSI',
+}
+
+export enum PaymentStatus {
+  SUCCESSFUL = 'P',
+  PENDING = 'C',
+  UNSUCCESSFUL = 'F',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLMENT_INITIATED = 'SSI',
 }

@@ -165,7 +165,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
       };
       if (teamMemberIds?.length > 0) {
         payloadObj = {
-          collectionAgentTeamMemberId: teamMemberIds,
+          collectionAgentTeamMemberIds: teamMemberIds,
           ...payloadObj,
         };
       }

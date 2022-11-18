@@ -9,56 +9,58 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
-  getCustomerInvoiceItemData,
   getWorkspaceId,
-  useLazyGetPaymentDetailsQuery,
+  useLazyPaymentSummaryDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { PaymentModeVariants, useAppSelector } from '@zonofi/seller-utilities';
 import PaymentSummaryCardDetails from '../payment-summary-card-details/payment-summary-card-details';
 interface PaymentSummaryCardProps {
   ContentLoading?: boolean;
+  dateFilterDates: { startDate: string; endDate: string };
 }
 export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
   ContentLoading = false,
+  dateFilterDates,
 }) => {
-  const [request, response] = useLazyGetPaymentDetailsQuery();
+  const [request, response] = useLazyPaymentSummaryDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const customerItem = useAppSelector(getCustomerInvoiceItemData);
 
   useEffect(() => {
     request({
-      pageNo: 1,
-      pageSize: 20,
       sellerWorkspaceId: workspaceId,
-      includeSettlement: true,
-      inviteIds: customerItem?.inviteId,
+      startDate: dateFilterDates.startDate,
+      endDate: dateFilterDates.endDate,
     });
-  }, [request]);
+  }, [workspaceId, dateFilterDates]);
+
+  const getPaymentModeAmount = (mode: string) => {
+    return response?.data?.payments.find((x) => x.paymentMode === mode)?.amount;
+  };
   return (
     <View style={styles.container}>
       <PaymentSummaryCardDetails
-        amount={response?.data?.pendingPaymentAmount ?? Strings.EMPTY}
+        amount={getPaymentModeAmount(PaymentModeVariants.CASH)}
         heading={Strings.CASH}
         ContentColor={colors.persianOrange.color}
         ContentLoading={ContentLoading}
       />
       <Divider style={styles.verticalDivider} />
       <PaymentSummaryCardDetails
-        amount={response?.data?.pendingPaymentAmount ?? Strings.EMPTY}
+        amount={getPaymentModeAmount(PaymentModeVariants.UPI)}
         heading={Strings.UPI}
         ContentColor={colors.mayaBlue.color}
         ContentLoading={ContentLoading}
       />
       <Divider style={styles.verticalDivider} />
       <PaymentSummaryCardDetails
-        amount={response?.data?.pendingPaymentAmount ?? Strings.EMPTY}
+        amount={getPaymentModeAmount(PaymentModeVariants.CHEQUE)}
         heading={Strings.CHEQUE}
         ContentColor={colors.munsellGreen.color}
         ContentLoading={ContentLoading}
       />
       <Divider style={styles.verticalDivider} />
       <PaymentSummaryCardDetails
-        amount={response?.data?.pendingPaymentAmount ?? Strings.EMPTY}
+        amount={response?.data?.totalAmount}
         heading={Strings.TOTAL}
         ContentColor={colors.white.color}
         ContentLoading={ContentLoading}
