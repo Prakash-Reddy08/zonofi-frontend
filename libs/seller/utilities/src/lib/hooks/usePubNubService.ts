@@ -7,7 +7,7 @@ import {
   updateLastMessageTimeToken,
   workspaceApi,
 } from '@zonofi/seller-rtk-store';
-import { messagesOperations, Api, dispatch } from '@zonofi/seller-rtk-store';
+import { messagesOperations, dispatch } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
@@ -20,7 +20,6 @@ import { Entity, Message, MessageType } from '../types';
 export const usePubNubService = () => {
   const pubNub = usePubNub();
   const user = getUserData(store.getState());
-
   const listener = {
     message: (message: any) => {
       processRealTimeMessages(message.message, message?.timeToken);
@@ -49,7 +48,6 @@ export const usePubNubService = () => {
 
   const processRealTimeMessages = (message: Message, timeToken: number) => {
     dispatch(updateLastMessageTimeToken(timeToken));
-
     switch (message?.entity?.messageType) {
       case MessageType.TIMELINE:
         processTimeLineMessages(message?.entity?.data as Event);
@@ -58,7 +56,7 @@ export const usePubNubService = () => {
         processTextMessages(message?.entity, timeToken);
         break;
       case MessageType.CHANNEL_CREATED || MessageType.WORK_SPACE_MEMBER_UPDATED:
-        processChannelCreated();
+        fetchWorkspace();
         break;
       case MessageType.WORK_SPACE_INVITE_SENT:
         processWorkspaceInvite();
@@ -70,9 +68,7 @@ export const usePubNubService = () => {
         break;
     }
   };
-  const processChannelCreated = async () => {
-    await fetchWorkspace();
-  };
+
   const fetchWorkspace = async () => {
     await dispatch(
       workspaceApi.endpoints.getWorkspace.initiate(undefined, {

@@ -27,6 +27,7 @@ export const initializeChannel = (channel: Channel, oldChannel?: Channel) => {
     latestMessageTime: isChannelExists ? oldChannel?.latestMessageTime : '',
     linkedWorkspaceId: channel?.linkedWorkspaceId ?? '',
     membersCount: channel?.membersCount,
+    members: channel?.members || [],
     ownerId: channel?.ownerId ?? '',
     unreadMessageCount: isChannelExists ? oldChannel?.unreadMessageCount : 0,
     updatedBy: channel?.updatedBy ?? null,
