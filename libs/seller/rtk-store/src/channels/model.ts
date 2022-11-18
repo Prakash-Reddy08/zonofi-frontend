@@ -1,3 +1,4 @@
+import { User } from '../auth/model';
 export interface Channel {
   accessType: string;
   id: string;
@@ -43,36 +44,9 @@ interface avatar {
 interface members {
   id: string;
   role: string;
-  user: user;
+  user: User;
   subscriptionDate?: string;
   unSubscriptionDate?: string;
-}
-
-interface user {
-  address: address;
-  city: string;
-  email: string;
-  firstName: string;
-  id: string;
-  lastName: string;
-  mobile: string;
-  profilePic: string;
-  subtitle: string;
-  userType: string;
-}
-
-interface address {
-  id: string;
-  apartmentName: string;
-  buildingTowerName: string;
-  city: string;
-  county: string;
-  flatUnitNumber: string;
-  formatted: string;
-  neighbourhood: string;
-  postcode: string;
-  stateDistrict: string;
-  suburb: string;
 }
 
 export interface CreateCustomerChannel {
@@ -130,19 +104,6 @@ export interface Member {
   id: string;
 }
 
-export interface User {
-  mobile: string;
-  firstName: string;
-  lastName: any;
-  city: any;
-  email: any;
-  id: string;
-  userType: any;
-  profilePic: any;
-  subtitle: any;
-  address: any;
-}
-
 export interface MembersCount {
   count: number;
 }
@@ -163,20 +124,6 @@ export interface Member {
   role: string;
   id: string;
 }
-
-export interface User {
-  mobile: string;
-  firstName: string;
-  lastName: any;
-  city: any;
-  email: string;
-  id: string;
-  userType: any;
-  profilePic: any;
-  subtitle: any;
-  address: any;
-}
-
 export interface MembersCount {
   count: number;
 }

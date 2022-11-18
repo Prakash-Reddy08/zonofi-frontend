@@ -3,7 +3,7 @@ import {
   SendOTPRequest,
   SendOTPResponse,
   VerifyOTPRequest,
-  VerifyOTPResponse,
+  User,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -18,7 +18,7 @@ export const userApi = Api.injectEndpoints({
       },
     }),
 
-    verifyOTP: build.mutation<VerifyOTPResponse, VerifyOTPRequest>({
+    verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
         return {
           url: 'verifyotp',
