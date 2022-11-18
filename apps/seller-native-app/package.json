@@ -102,6 +102,7 @@
     "buffer": "*",
     "redux": "*",
     "react-native-parsed-text": "*",
-    "react-native-communications": "*"
+    "react-native-communications": "*",
+    "rn-fetch-blob": "*"
   }
 }
