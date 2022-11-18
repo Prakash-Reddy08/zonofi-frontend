@@ -43,7 +43,6 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
     useCreatePaymentWithOutTokenMutation();
   const dispatch = useDispatch();
   const customerDetails = useAppSelector(getCustomerInvoiceItemData);
-
   const onCollectPayment = () => {
     dispatch(updateAmountToPay(amount));
     dispatch(
@@ -71,28 +70,28 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
     if (
       createPaymentWithoutTokenResponse.isSuccess &&
       !areNil([
-        createPaymentWithoutTokenResponse.data,
-        createPaymentWithoutTokenResponse.data?.qrImage,
-        createPaymentWithoutTokenResponse.data.paymentRequestId,
+        createPaymentWithoutTokenResponse?.data,
+        createPaymentWithoutTokenResponse?.data?.qrImage,
+        createPaymentWithoutTokenResponse?.data?.paymentRequestId,
       ])
     ) {
-      if (createPaymentWithoutTokenResponse.data.qrImage) {
-        dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
+      if (createPaymentWithoutTokenResponse?.data?.qrImage) {
+        dispatch(addQRImage(createPaymentWithoutTokenResponse?.data?.qrImage));
         dispatch(
           updatePaymentRequestId(
-            createPaymentWithoutTokenResponse.data.paymentRequestId
+            createPaymentWithoutTokenResponse?.data?.paymentRequestId
           )
         );
         dispatch(updatePaymentMode(PaymentMode.ONLINE));
-        navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
+        navigate(createPaymentWithoutTokenResponse?.data?.paymentRequestId);
       }
-    } else if (createPaymentWithoutTokenResponse.isError) {
+    } else if (createPaymentWithoutTokenResponse?.isError) {
       dispatch(
         showToast({
           canDisplay: true,
           //@ts-ignore
           message: createPaymentWithoutTokenResponse?.error?.data?.message,
-          responseStatus: 'Error',
+          responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );

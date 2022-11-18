@@ -7,6 +7,7 @@ import { invoiceSlice } from '../invoice';
 import { ledgerSlice } from '../ledger';
 import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
+import { userPreferenceSlice } from '../user-preference';
 import { workspaceSlice } from '../workspace';
 import { customerChannelGroupsSlice } from '../customer-channel-groups';
 import { customerGroupSlice } from '../customer-group-groups';
@@ -30,6 +31,7 @@ const appReducer = combineReducers({
   [invoiceSlice.name]: invoiceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
+  [userPreferenceSlice.name]: userPreferenceSlice.reducer,
   [channelsSlice.name]: channelsSlice.reducer,
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   [customerGroupSlice.name]: customerGroupSlice.reducer,

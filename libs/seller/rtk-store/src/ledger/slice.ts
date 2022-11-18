@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { VoucherType } from './model';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 
@@ -8,12 +7,14 @@ export interface LedgerState {
   searchView: boolean;
   searchKey: string;
   filter: Map<string, string>;
+  customerLedgerSearchKey: string;
 }
 
 export const initialLedgerState: LedgerState = {
   searchView: false,
   searchKey: '',
   filter: new Map(),
+  customerLedgerSearchKey: '',
 };
 
 export const ledgerSlice = createSlice({
@@ -29,6 +30,9 @@ export const ledgerSlice = createSlice({
     updateLedgerFilter(state, action: PayloadAction<Map<string, string>>) {
       state.filter = action.payload;
     },
+    updateCustomerLedgerSearchKey(state, action: PayloadAction<string>) {
+      state.customerLedgerSearchKey = action.payload;
+    },
   },
 });
 
@@ -38,6 +42,7 @@ export const {
   updateLedgerSearchView,
   updateLedgerSearchKey,
   updateLedgerFilter,
+  updateCustomerLedgerSearchKey,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -56,4 +61,9 @@ export const getLedgerSearchKey = createSelector(
 export const getLedgerFilters = createSelector(
   getLedgerSliceState,
   (state) => state.filter
+);
+
+export const getCustomerLedgerSearchKey = createSelector(
+  getLedgerSliceState,
+  (state) => state.customerLedgerSearchKey
 );

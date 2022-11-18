@@ -42,9 +42,9 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
   return (
     <Snackbar
       borderRadius={10}
-      colors={'#OOOO'}
+      colors={variantToColors(toast.type)}
       delay={10000}
-      trigger={false}
+      trigger={toast.canDisplay}
       dismiss={() => {
         dispatch(hideToast());
       }}
@@ -54,7 +54,12 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
           <Text style={styles.headerText}>{toast.message}</Text>
           <Text style={styles.bodyText}>{toast.responseStatus}</Text>
         </View>
-        <TouchableOpacity style={styles.rightContainer}>
+        <TouchableOpacity
+          style={styles.rightContainer}
+          onPress={() => {
+            dispatch(hideToast());
+          }}
+        >
           <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
         </TouchableOpacity>
       </View>
@@ -73,6 +78,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'flex-start',
     flex: 1,
+    paddingRight: wp(2),
   },
   rightContainer: {
     alignItems: 'center',

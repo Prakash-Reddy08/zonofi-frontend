@@ -69,13 +69,11 @@ const LedgerDetails = (props) => {
     ? moment(date).endOf('month').toDate()
     : new Date();
 
-    const jnjPrincipalWorkspaceIds: string[] = envConfig
+  const jnjPrincipalWorkspaceIds: string[] = envConfig
     .getConfigValue('JNJ_PRINCIPAL_IDs')
     ?.split(',');
   const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-   
 
   let monthStartDate = new Date();
   monthStartDate.setDate(monthStartDate.getDate() - 29);
@@ -126,17 +124,16 @@ const LedgerDetails = (props) => {
     ) {
       setStartDate(moment().month(10).startOf('month').toDate());
       setEndDate(moment().toDate());
-    }else{
+    } else {
       setStartDate(getInitialStartDate);
       setEndDate(getInitialEndDate);
     }
-  }
+  };
   useEffect(() => {
-    if(selectedPrincipal?.principalWorkspaceId){
+    if (selectedPrincipal?.principalWorkspaceId) {
       getInitialDates();
     }
   }, [selectedPrincipal?.principalWorkspaceId]);
-
 
   useEffect(() => {
     if (isFocused) {
@@ -279,7 +276,7 @@ const LedgerDetails = (props) => {
   };
 
   const handleLedgerSummary = async () => {
-    if(startDate && endDate){
+    if (startDate && endDate) {
       let partyWorkspaceId = selectedPrincipal?.id;
 
       const summaryResponse = await getLedgerSummary({
@@ -294,7 +291,7 @@ const LedgerDetails = (props) => {
   };
 
   const handleLedgerTransactions = async (number = 1) => {
-    if(startDate && endDate){
+    if (startDate && endDate) {
       let partyWorkspaceId = selectedPrincipal?.id;
       let payloadObj = {
         workspaceId: workspaceData.id,
@@ -306,7 +303,7 @@ const LedgerDetails = (props) => {
         toDate: moment(endDate).format('DD/MM/YYYY'),
         filter: '',
       };
-  
+
       if (selectedFilter?.size) {
         payloadObj.filter = JSON.stringify({
           voucherType: Array.from(selectedFilter.keys()),
@@ -327,8 +324,11 @@ const LedgerDetails = (props) => {
         setStopFetching(true);
       } else {
         setStopFetching(false);
+        setTotalRecords(0);
+        setStartRecord(0);
+        setEndRecord(0);
       }
-  
+
       setIsLoading(false);
     }
   };

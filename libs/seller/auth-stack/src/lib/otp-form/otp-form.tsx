@@ -28,7 +28,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface OtpFormProps {
   mobileNumber: string;
-  navigateToHomeScreen: () => void;
+  // navigateToHomeScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -36,7 +36,7 @@ const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   mobileNumber,
-  navigateToHomeScreen,
+  // navigateToHomeScreen,
 }) => {
   const [value, setValue] = useState('');
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -59,7 +59,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       sendOTPResponse?.isSuccess &&
       sendOTPResponse?.data &&
       //@ts-ignore
-      sendOTPResponse?.data?.message === Strings.SELLER_OTP_MAX_LIMIT_MSG
+      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
     ) {
       InitializeToast(
         sendOTPResponse?.data?.loginAttemptsLeftMessage,
@@ -72,10 +72,24 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (fetchWorkspaceResponse?.isSuccess) {
       dispatch(authenticate());
-      navigateToHomeScreen();
+      // navigateToHomeScreen();
     }
   }, [fetchWorkspaceResponse]);
-
+  console.warn(verifyUserResponse);
+  const InitializeToast = (
+    errorMsg: string,
+    errorType: ErrorVariants,
+    responseStatus: string
+  ) => {
+    dispatch(
+      showToast({
+        message: errorMsg,
+        type: errorType,
+        canDisplay: true,
+        responseStatus: responseStatus,
+      })
+    );
+  };
   useEffect(() => {
     if (verifyUserResponse) {
       if (verifyUserResponse.isSuccess) {
@@ -139,21 +153,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [value]);
 
-  const InitializeToast = (
-    errorMsg: string,
-    errorType: ErrorVariants,
-    responseStatus: string
-  ) => {
-    dispatch(
-      showToast({
-        message: errorMsg,
-        type: errorType,
-        canDisplay: true,
-        responseStatus: responseStatus,
-      })
-    );
-  };
-
   const variantToContent = (variant: string) => {
     switch (variant) {
       case ErrorVariants.DANGER:
@@ -190,7 +189,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   };
 
   return (
-    <View>
+    <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <View style={styles.container}>
         <Text style={styles.regularText16}>{Strings.START_COLLECTING}</Text>
         <View style={{ paddingVertical: hp(2) }}>
