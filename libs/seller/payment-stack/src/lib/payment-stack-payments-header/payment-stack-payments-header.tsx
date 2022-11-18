@@ -34,10 +34,9 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
   //   bottomSheetModalRef.current?.present();
   // }, []);
   const dispatch = useDispatch();
-  const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
   const toggleBottomSheet = () => {
     dispatch(toggleBottomSheetModal(true));
-    dispatch(setCustomerPaymentSearch(true));
+    // dispatch(setCustomerPaymentSearch(true));
   };
   return (
     <Header

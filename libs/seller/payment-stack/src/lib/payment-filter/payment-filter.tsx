@@ -23,28 +23,22 @@ import { Switch } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Picker } from '@react-native-picker/picker';
 import {
-  getCustomerPaymentSearch,
+  CustomerPaymentFilter,
+  customerPaymentFilterList,
   getWorkspaceId,
-  setCustomerPaymentSearch,
+  toggleBottomSheetModal,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import {
-  BottomSheetFlatList,
-  BottomSheetScrollView,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { useDispatch } from 'react-redux';
 
 interface PaymentFilterProps {}
 export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [fetch, response] = useLazyGetCustomerSearchRecordsQuery();
-  const [selectedItem, setSelectedItem] = useState('');
-  const [searchText, setSearchText] = useState('');
-  const [searchPaymentId, setSearchPaymentId] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const dispatch = useDispatch();
   const PaymentStatusList = [
     { value: 'Success', id: 'P' },
@@ -52,7 +46,6 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
     { value: 'Cancelled', id: 'N' },
   ];
 
-  const getPaymentStatus = () => {};
   const routesList = [
     { value: 'Route 01', selected: true },
     { value: 'Route 02', selected: false },
@@ -62,8 +55,39 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
     dispatch,
     { value: '#55677899', selected: false },
   ];
-  const [filterInputs, setFilterInputs] = useState();
+  const [filter, setFilter] = useState<CustomerPaymentFilter>({
+    customerName: [],
+    customerCode: '',
+    pendingAmount: {
+      value: '',
+      key: '',
+    },
+    paymentId: '',
+    status: [],
+    includePendingPayments: false,
+  });
 
+  const onItemPress = (id: string) => {
+    if (filter.status.includes(id)) {
+      const temp = filter.status;
+      const filtered = temp.filter((val) => val !== id);
+      setFilter({ ...filter, status: filtered });
+    } else {
+      const updated = [...filter.status, id];
+      setFilter({ ...filter, status: updated });
+    }
+  };
+
+  const onCustomerPress = (id: string) => {
+    if (filter.customerName.includes(id)) {
+      const temp = filter.customerName;
+      const filtered = temp.filter((val) => val !== id);
+      setFilter({ ...filter, customerName: filtered });
+    } else {
+      const updated = [...filter.customerName, id];
+      setFilter({ ...filter, customerName: updated });
+    }
+  };
   React.useEffect(() => {
     if (searchTerm.length > 2) {
       fetch({
@@ -90,6 +114,7 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
     {
       title: 'Payment Status',
       icon: <Z_SVGS.Boxes />,
+      selectedIcon: <Z_SVGS.BoxFocussed />,
       contents: (
         <>
           <FlatList
@@ -97,8 +122,9 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
             renderItem={({ item }) => (
               <CheckListItem
                 listItem={item}
-                selectedId={selectedItem}
-                onPress={(id) => setSelectedItem(id)}
+                // selectedId={selectedItem}
+                onPress={(id) => onItemPress(id)}
+                selectedIds={filter.status}
               />
             )}
           />
@@ -112,6 +138,15 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
           type={'font-awesome'}
           name={'user'}
           color={colors.manatee.color}
+          size={25}
+          style={{ marginHorizontal: 2 }}
+        />
+      ),
+      selectedIcon: (
+        <Icon
+          type={'font-awesome'}
+          name={'user'}
+          color={colors.mediumAquamarine.color}
           size={25}
           style={{ marginHorizontal: 2 }}
         />
@@ -133,13 +168,12 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
                 <BottomSheetFlatList
                   style={{ maxHeight: hp(30) }}
                   data={response.data?.records}
-                  // data={customerNameList}
                   renderItem={({ item }) => (
                     <CheckListItem
-                      selectedId={selectedItem}
+                      selectedIds={filter.customerName}
                       onPress={(id) => {
                         console.log('id', id);
-                        setSelectedItem(id);
+                        onCustomerPress(id);
                       }}
                       listItem={{ value: item.companyName, id: item.id }}
                     />
@@ -163,14 +197,22 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
           size={25}
         />
       ),
+      selectedIcon: (
+        <Icon
+          type={'feather'}
+          name={'at-sign'}
+          color={colors.mediumAquamarine.color}
+          size={25}
+        />
+      ),
       contents: (
         <>
           <View style={styles.inputBox}>
             <TextInput
-              value={searchText}
+              value={filter.customerCode}
               style={styles.lightTextGrey}
               onChangeText={(text) => {
-                setSearchText(text);
+                setFilter({ ...filter, customerCode: text });
               }}
             />
           </View>
@@ -180,14 +222,16 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
     {
       title: 'Payment Id',
       icon: <Z_SVGS.RupeeSymbol height={25} width={25} />,
+      selectedIcon: <Z_SVGS.RupeeFocussed height={25} width={25} />,
+
       contents: (
         <>
           <View style={styles.inputBox}>
             <TextInput
-              value={searchPaymentId}
+              value={filter.paymentId}
               style={styles.lightTextGrey}
               onChangeText={(text) => {
-                setSearchPaymentId(text);
+                setFilter({ ...filter, paymentId: text });
               }}
             />
           </View>
@@ -204,21 +248,49 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
           size={25}
         />
       ),
+      selectedIcon: (
+        <Icon
+          type={'antdesign'}
+          name={'checkcircle'}
+          color={colors.mediumAquamarine.color}
+          size={25}
+        />
+      ),
       contents: (
         <>
           <Picker
-            selectedValue={filterInputs}
-            onValueChange={(itemValue, itemIndex) => setFilterInputs(itemValue)}
+            selectedValue={filter.pendingAmount.key}
+            onValueChange={(itemValue) =>
+              setFilter({
+                ...filter,
+                pendingAmount: {
+                  key: itemValue,
+                  value: filter.pendingAmount.value,
+                },
+              })
+            }
             mode="dropdown"
             style={styles.dropDownStyle}
-            itemStyle={{ backgroundColor: 'red' }}
           >
             <Picker.Item label="less than" value={'lt'} />
             <Picker.Item label="equal to" value={'eq'} />
             <Picker.Item label="greater than" value={'gt'} />
           </Picker>
           <View style={styles.inputBox}>
-            <TextInput value={''} style={styles.lightTextGrey} />
+            <TextInput
+              value={filter.pendingAmount.value}
+              style={styles.lightTextGrey}
+              onChangeText={(text) => {
+                const value = parseFloat(text.replace(/[^0-9\.]+/g, ''));
+                setFilter({
+                  ...filter,
+                  pendingAmount: {
+                    key: filter.pendingAmount.key,
+                    value: isNaN(value) ? '0' : value?.toString(),
+                  },
+                });
+              }}
+            />
           </View>
         </>
       ),
@@ -230,7 +302,12 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
     <View style={styles.filterContainer}>
       <View style={styles.filterSubContainer}>
         <Text style={styles.text18}>{Strings.INCLUDE_PENDING_PAYMENTS}</Text>
-        <Switch value={isSwitchOn} onValueChange={onToggleSwitch} />
+        <Switch
+          value={filter.includePendingPayments}
+          onValueChange={(changedValue) =>
+            setFilter({ ...filter, includePendingPayments: changedValue })
+          }
+        />
       </View>
       <View style={styles.container}>
         <Text style={styles.semiBoldText}>{Strings.ALL_FILTERS}</Text>
@@ -241,7 +318,8 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
           variant={'gradient'}
           text={'Apply Filters'}
           onPress={() => {
-            dispatch(setCustomerPaymentSearch(false));
+            dispatch(customerPaymentFilterList(filter));
+            dispatch(toggleBottomSheetModal(false));
           }}
         />
       </View>
@@ -269,13 +347,13 @@ const styles = StyleSheet.create({
   },
   lightText: {
     fontSize: 12,
-    fontFamily: 'Fira Sans',
     color: colors.white.color,
+    ...fontConfig.default.regular,
   },
   lightTextGrey: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
-    color: colors.manatee.color,
+    fontSize: 14,
+    color: colors.white.color,
+    ...fontConfig.default.regular,
   },
   container: {
     backgroundColor: colors.onyx.color,
@@ -298,6 +376,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
     marginBottom: 10,
+    borderWidth: 1,
+    borderColor: colors.manatee.color,
   },
   dropDownStyle: {
     backgroundColor: colors.onyx.secondary,

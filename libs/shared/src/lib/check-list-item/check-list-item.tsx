@@ -9,18 +9,21 @@ interface CheckListItemProps {
     id: string;
     value: string;
   };
-  selectedId: string;
+  // selectedId: string;
   onPress: (id: string) => void;
+  selectedIds: string[];
   // setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
 }
 
 export const CheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
   // setSelectedValue,
-  selectedId,
+  // selectedId,
   onPress,
+  selectedIds,
 }) => {
   // const [select, setSelect] = React.useState(listItem.selected);
+
   return (
     <TouchableOpacity
       onPress={() => {
@@ -29,7 +32,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       style={styles.container}
     >
       <Text style={styles.regularText}>{listItem.value}</Text>
-      {selectedId === listItem.id ? (
+      {selectedIds.includes(listItem.id) ? (
         <Icon
           type="material"
           name="check-circle"

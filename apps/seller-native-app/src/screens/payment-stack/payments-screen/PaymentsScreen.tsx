@@ -1,5 +1,5 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   colors,
   DatePicker,
@@ -18,10 +18,14 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
+  getBottomSheetModalState,
+  getCustomerNameFilterList,
   getDateFilters,
   SelectedDateFilterType,
+  toggleBottomSheetModal,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
@@ -32,9 +36,14 @@ export const PaymentsScreen: React.FC<
       paymentId: id,
     });
   };
+  const dispatch = useDispatch();
   const dateFilterDates =
     useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
+  const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
 
+  useEffect(() => {
+    dispatch(toggleBottomSheetModal(false));
+  }, []);
   return (
     <GradientView>
       <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
@@ -49,7 +58,7 @@ export const PaymentsScreen: React.FC<
           endDate: dateFilterDates.endDate,
         }}
       />
-      <FiltersBottomModalSheet />
+      {bottomSheetModalState && <FiltersBottomModalSheet />}
     </GradientView>
   );
 };

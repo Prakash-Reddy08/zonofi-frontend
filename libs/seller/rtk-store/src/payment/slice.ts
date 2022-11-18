@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { PaymentMode } from './model';
+import { CustomerPaymentFilter, PaymentMode } from './model';
 import { RootState } from '../root';
 import { FormValue } from '@zonofi/shared';
 
@@ -15,8 +15,7 @@ export interface PaymentState {
   manualPaymentForm: FormValue[];
   bottomSheetModalState?: boolean;
   customerPaymentSearch: boolean;
-  customerNameFilterText: string;
-  customerCodeFilterText: string;
+  customerPaymentFilter: CustomerPaymentFilter;
 }
 
 export const initialPaymentState: PaymentState = {
@@ -28,8 +27,18 @@ export const initialPaymentState: PaymentState = {
   manualPaymentForm: [],
   bottomSheetModalState: false,
   customerPaymentSearch: false,
-  customerNameFilterText: '',
-  customerCodeFilterText: '',
+  customerPaymentFilter: {
+    customerName: [],
+    customerCode: '',
+    pendingAmount: {
+      value: '',
+      key: 'lt',
+    },
+    paymentId: '',
+    // status: ['P', 'F', 'N'],
+    status: [],
+    includePendingPayments: false,
+  },
 };
 
 export const paymentSlice = createSlice({
@@ -60,11 +69,16 @@ export const paymentSlice = createSlice({
     setCustomerPaymentSearch(state, action: PayloadAction<boolean>) {
       state.customerPaymentSearch = action.payload;
     },
-    customerNameFilterList(state, action: PayloadAction<string>) {
-      state.customerNameFilterText = action.payload;
-    },
-    customerCodeFilterList(state, action: PayloadAction<string>) {
-      state.customerCodeFilterText = action.payload;
+    customerPaymentFilterList(
+      state,
+      action: PayloadAction<CustomerPaymentFilter>
+    ) {
+      state.customerPaymentFilter = {
+        ...action.payload,
+        status: action.payload.includePendingPayments
+          ? [...action.payload.status, 'C']
+          : action.payload.status,
+      };
     },
   },
 });
@@ -80,8 +94,7 @@ export const {
   updateManualPaymentForm,
   toggleBottomSheetModal,
   setCustomerPaymentSearch,
-  customerNameFilterList,
-  customerCodeFilterList,
+  customerPaymentFilterList,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -128,10 +141,5 @@ export const getCustomerPaymentSearch = createSelector(
 
 export const getCustomerNameFilterList = createSelector(
   getPaymentSliceState,
-  (state) => state.customerNameFilterText
-);
-
-export const getCustomerCodeFilterList = createSelector(
-  getPaymentSliceState,
-  (state) => state.customerCodeFilterText
+  (state) => state.customerPaymentFilter
 );

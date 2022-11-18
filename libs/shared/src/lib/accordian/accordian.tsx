@@ -11,6 +11,7 @@ interface AccordionProps {
     // icon?: React.ReactChild;
     icon?: JSX.Element;
     contents: React.ReactNode;
+    selectedIcon?: JSX.Element;
   }[];
 }
 
@@ -32,10 +33,12 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
               return (
                 <TouchableOpacity
                   onPress={() => {
-                    console.log(color, 'COLOR');
+                    // console.log(color, 'COLOR');
                   }}
                 >
-                  {item.icon}
+                  {expandedId === index.toString()
+                    ? item.selectedIcon
+                    : item.icon}
                 </TouchableOpacity>
               );
             }}

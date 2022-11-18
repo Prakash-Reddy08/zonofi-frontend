@@ -465,3 +465,15 @@ export interface CustomerSearchRecordsRequest {
   searchKey: string | undefined;
   workspaceId: string;
 }
+
+export interface CustomerPaymentFilter {
+  customerName: string[];
+  customerCode: string;
+  pendingAmount: {
+    value: string;
+    key: string;
+  };
+  paymentId: string;
+  status: string[];
+  includePendingPayments: boolean;
+}

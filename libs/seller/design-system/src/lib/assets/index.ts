@@ -46,6 +46,8 @@ import ShareGrey from './svgs/shareGrey.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import SearchGrey from './svgs/searchGrey.svg';
 import FilterGrey from './svgs/filterGrey.svg';
+import BoxFocussed from './svgs/boxesfocussed.svg';
+import RupeeFocussed from './svgs/rupeeGreen.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -96,4 +98,6 @@ export const Z_SVGS = {
   DownloadGrey: DownloadGrey,
   SearchGrey: SearchGrey,
   FilterGrey: FilterGrey,
+  BoxFocussed: BoxFocussed,
+  RupeeFocussed: RupeeFocussed,
 };
