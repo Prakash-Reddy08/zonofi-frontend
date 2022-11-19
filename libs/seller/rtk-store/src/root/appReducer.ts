@@ -14,6 +14,8 @@ import { customerGroupSlice } from '../customer-group-groups';
 import { messagesReducer } from '../messages';
 import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
+import { linkedWorkspacesReducer } from '../linked-workspaces';
+import { mediaReducer } from '../media';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -36,6 +38,8 @@ const appReducer = combineReducers({
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   [customerGroupSlice.name]: customerGroupSlice.reducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
+  mediaData: mediaReducer,
+  linkedWorkspacesData: linkedWorkspacesReducer,
 });
 
 export default appReducer;

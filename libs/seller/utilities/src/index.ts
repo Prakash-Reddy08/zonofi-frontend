@@ -7,3 +7,4 @@ export * from './lib/assits';
 export * from './lib/constants/voucherType';
 export * from './lib/constants/formValues';
 export * from './lib/hooks';
+export * from './lib/functions';

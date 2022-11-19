@@ -6,8 +6,10 @@ import {
   Event,
   updateLastMessageTimeToken,
   workspaceApi,
+  updateMessagesWithoutChannelID,
+  updateChannelsPropsById,
 } from '@zonofi/seller-rtk-store';
-import { messagesOperations, dispatch } from '@zonofi/seller-rtk-store';
+import { dispatch } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
@@ -85,11 +87,11 @@ export const usePubNubService = () => {
         user?.id
       );
       dispatch(
-        messagesOperations.updateMessagesWithoutChannelID({
+        updateMessagesWithoutChannelID({
           messages: messages,
         })
       );
-      dispatch(channelsOperations.updateChannelsPropsById(channels));
+      dispatch(updateChannelsPropsById(channels));
     }
   };
   const processTimeLineMessages = (data: Event) => {
@@ -115,11 +117,11 @@ export const usePubNubService = () => {
               user.id
             );
             dispatch(
-              messagesOperations.updateMessagesWithoutChannelID({
+              updateMessagesWithoutChannelID({
                 messages: messages,
               })
             );
-            dispatch(channelsOperations.updateChannelsPropsById(channels));
+            dispatch(updateChannelsPropsById(channels));
           }
         }
       );
