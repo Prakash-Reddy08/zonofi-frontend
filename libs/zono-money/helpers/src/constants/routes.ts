@@ -123,4 +123,6 @@ export const SELLER_NATIVE_APP_ROUTES = {
   CREATE_CHANNEL_SCREEN:'CreateChannel',
   ADD_CHANNEL_SCREEN:"AddChannel",
   CHANNEL_DETAILS_SCREEN:"ChannelDetails",
+  EDIT_CHANNEL_SCREEN:"EditChannel",
+  ADD_MEMBER_SCREEN:"AddMember"
 };

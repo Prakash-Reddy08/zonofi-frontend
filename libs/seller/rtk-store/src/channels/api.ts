@@ -147,4 +147,11 @@ export const {
   useEditChannelMutation,
   useChangeAccessTypeMutation,
   useCreateChannelMutation,
+  useMakeMemberAsAdminMutation,
 } = channelsApi;
+
+
+
+
+
+

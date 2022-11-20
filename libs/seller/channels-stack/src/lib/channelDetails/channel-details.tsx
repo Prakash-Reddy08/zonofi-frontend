@@ -13,13 +13,15 @@ import { Header } from './header';
 import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
-  dispatch,
   getChannelById,
   getWorkspace,
   useLazyGetChannelMembersQuery,
+  useMakeMemberAsAdminMutation,
+  useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
@@ -37,6 +39,9 @@ export const ChannelDetails = (props) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [fetchChannelMembers, fetchChannelMembersResponse] =
     useLazyGetChannelMembersQuery();
+  const [addMemberAsAdmin, fetchAddMember] = useMakeMemberAsAdminMutation();
+  const [removeMemberChannel, fetchChannelMember] =
+    useRemoveChannelMemberMutation();
 
   useEffect(() => {
     fetchChannelMembers({
@@ -52,6 +57,38 @@ export const ChannelDetails = (props) => {
 
   let role = '';
   let isMemberNotPresent = '';
+  const privateChannelActions = [
+    { title: 'Make Channel Public', type: 'changeChannelType' },
+    { title: 'Leave Channel', type: 'leave' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
+  const publicChannelActions = [
+    { title: 'Make Channel Private', type: 'changeChannelType' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
+  const linkedWorkSpaceChannelActions = [
+    { title: 'Leave Channel', type: 'leave' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
+  const headerCount =
+    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
+
+  const membersCountChannel =
+    channelDetails?.accessType === 'PVT' ? headerCount : 0;
+  const count = membersCountChannel
+    ? `${membersCountChannel} TEAM MEMBERS`
+    : '0 TEAM MEMBERS';
+  const button =
+    channelDetails?.accessType === 'PVT'
+      ? privateChannelActions
+      : publicChannelActions;
+  const actionButton =
+    channelDetails?.linkedWorkspaceId !== ''
+      ? linkedWorkSpaceChannelActions
+      : button;
 
   if (channelDetails && channelDetails.members) {
     const members = channelDetails.members;
@@ -64,11 +101,6 @@ export const ChannelDetails = (props) => {
         channelMember[0]?.hasLeft || channelMember[0]?.isRemoved;
     }
   }
-  const headerCount =
-    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
-
-  const membersCountChannel =
-    channelDetails?.accessType === 'PVT' ? headerCount : 0;
 
   const renderHeader = () => {
     const name = channelDetails?.channelName ?? 'unknown';
@@ -124,9 +156,16 @@ export const ChannelDetails = (props) => {
                 </Text>
                 <TouchableOpacity
                   onPress={() => {
-                    // linkTo(
-                    //   `/admin/channels/editChannel?channelID=${channelDetails.id}`
-                    // );
+                    navigation.navigate(
+                      SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                      {
+                        screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+                        params: {
+                          channelId: channelDetails?.id,
+                          channelName: channelDetails?.name,
+                        },
+                      }
+                    );
                   }}
                   disabled={!isMemberNotPresent ? false : true}
                 >
@@ -159,9 +198,14 @@ export const ChannelDetails = (props) => {
               <TouchableOpacity
                 style={styles.addmemberView}
                 onPress={() => {
-                  linkTo(
-                    `/admin/channels/addMember?channelID=${channelDetails.id}`
-                  );
+
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
+                    params: {
+                      channelId: channelDetails?.id,
+                    },
+                  });
+                
                 }}
               >
                 <Icon
@@ -231,35 +275,75 @@ export const ChannelDetails = (props) => {
   };
 
   const makeAdmin = () => {
+    //@ts-ignore
+    console.log(selectedItem?.user?.id, 'kokolop9090');
     const channelObj = {
       userRole: 'admin',
       channelId: channelId,
       //@ts-ignore
       userId: selectedItem?.user?.id,
     };
-    dispatch(makeMemberAsAdmin({ channelObj }));
+
+    console.log(channelObj, 'addMemberAsAdmin');
+    addMemberAsAdmin({
+      userRole: 'admin',
+      channelId: channelId,
+      //@ts-ignore
+      userId: selectedItem?.user?.id,
+    });
+    // dispatch(makeMemberAsAdmin({ channelObj }));
     setShowModal(false);
   };
+
+  useEffect(() => {
+    console.log(fetchAddMember, 'fetchAddMemberfetchAddMember');
+  }, [fetchAddMember]);
+
+  useEffect(() => {
+    console.log(fetchChannelMember, 'fetchChannelMember');
+  }, [fetchChannelMember]);
 
   const removeMember = () => {
-    dispatch(
-      removeChannelMember({
-        channelId: channelId,
-        //@ts-ignore
-        userId: selectedItem?.user?.id,
-      })
-    );
+    // dispatch(
+    //   removeChannelMember({
+    //     channelId: channelId,
+    //     //@ts-ignore
+    //     userId: selectedItem?.user?.id,
+    //   })
+    // );
+
+    // removeMemberChannel({
+    //   channelId: channelId,
+    //   //@ts-ignore
+    //   userId: selectedItem?.user?.id,
+    // });
     setShowModal(false);
   };
 
-  const leaveChannel1 = () => {
+  const changeChannelType = (type: string) => {
     const channelObj = {
-      channelId: channelDetails.id,
-      userId: user.id,
-      workspaceId: channelDetails.workspaceId,
-      linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
+      accessType: type,
+      channelId: channelDetails?.id,
     };
-    dispatch(leaveChannel(channelObj));
+    // changeChannelAccessType({channelObj});
+    setIsChannelDetailsModal(false);
+  };
+
+  const leaveChannel = () => {
+    // const channelObj = {
+    //   channelId: channelDetails.id,
+    //   userId: user.id,
+    //   workspaceId: channelDetails.workspaceId,
+    //   linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
+    // };
+
+    // leaveMember({
+    //   channelId: channelDetails.id,
+    //   userId: user.id,
+    //   workspaceId: channelDetails.workspaceId,
+    //   linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
+    // });
+    // dispatch(leaveChannel(channelObj));
     setIsChannelDetailsModal(false);
   };
 
@@ -271,10 +355,13 @@ export const ChannelDetails = (props) => {
         goBack={() => navigation.goBack()}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
-          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-          //   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
-          //   params: { channelId: channelDetails.id, channelName: channelDetails.name },
-          // });
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+            params: {
+              channelId: channelDetails?.id,
+              channelName: channelDetails?.name,
+            },
+          });
         }}
         // profilePic={profilePic}
         isDefaultChannel={!channelDetails?.isDefault}
@@ -315,6 +402,22 @@ export const ChannelDetails = (props) => {
             />
           )
       }
+
+      {isChannelDetailsModal && (
+        <MobileActionModal
+          isModalVisible={isChannelDetailsModal}
+          onModalClose={() => {
+            setIsChannelDetailsModal(false);
+          }}
+          changeChannelType={changeChannelType}
+          leaveChannel={leaveChannel}
+          isTitle={true}
+          title={channelDetails?.channelName ?? 'unknown'}
+          subTitle={count}
+          channelType={channelDetails?.accessType}
+          actionButton={actionButton}
+        />
+      )}
     </View>
   );
 };

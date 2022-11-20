@@ -65,6 +65,12 @@ export const channelsSlice = createSlice({
       }
     );
     builder.addMatcher(
+      channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannels(state, action);
+      }
+    );
+    builder.addMatcher(
       channelsApi.endpoints.getChannelMembers.matchFulfilled,
       (state, action) => {
         channelsSlice.caseReducers.updateChannels(state, action);
