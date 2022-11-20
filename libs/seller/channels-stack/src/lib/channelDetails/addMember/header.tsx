@@ -5,8 +5,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 
 export default (props) => {
   const { goBack } = props;
-
-  // Style definition
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const { h1 } = fontSize;

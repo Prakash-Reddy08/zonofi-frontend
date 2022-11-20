@@ -3,8 +3,17 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 
-const MembersList = (props) => {
-  const { item, selectMember, itemClicked } = props;
+export interface MemberListProps {
+  item: any;
+  selectMember: any;
+  itemClicked: (item:any)=> void;
+}
+
+const MembersList: React.FC<MemberListProps> = ({
+  item,
+  selectMember,
+  itemClicked,
+}) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const name = item?.name ?? 'unknown';

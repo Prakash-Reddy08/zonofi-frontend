@@ -1,25 +1,32 @@
 import React from 'react';
 import { Text, Pressable, View, Platform, StyleSheet } from 'react-native';
-//todo
 import { Appbar, useTheme } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
 import { imageTitle, titleTruncate } from '@zonofi/shared';
 import { Avatar } from 'react-native-paper';
 
-export const Header = (props) => {
-  const {
-    goBack = () => {},
-    title,
-    membersCount,
-    accessType,
-    onPressEdit,
-    onShowChannelDetailsModal,
-    isDefaultChannel,
-    role,
-    isMemberNotPresent,
-  } = props;
-
+export interface HeaderProps {
+  goBack: () => void;
+  title: string;
+  membersCount: number;
+  accessType: string;
+  onPressEdit: any;
+  onShowChannelDetailsModal: () => void;
+  isDefaultChannel: any;
+  role: string;
+  isMemberNotPresent?: string;
+}
+export const Header: React.FC<HeaderProps> = ({
+  goBack,
+  title,
+  membersCount,
+  accessType,
+  onPressEdit,
+  onShowChannelDetailsModal,
+  isDefaultChannel,
+  role,
+  isMemberNotPresent,
+}) => {
   // Style definition
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;

@@ -7,41 +7,57 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import _ from 'lodash';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { Header } from './header';
 import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getChannelById,
   getWorkspace,
+  useChangeAccessTypeMutation,
   useLazyGetChannelMembersQuery,
+  useLeaveChannelMutation,
   useMakeMemberAsAdminMutation,
+  User,
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
+export interface ChannelDetailsProps {
+  route: any;
+}
+
+export interface itemProps {
+  hasLeft: boolean;
+  id: string;
+  isRemoved: boolean;
+  role: string;
+  subscriptionDate: Date;
+  unSubscriptionDate?: any;
+  user: User;
+}
 const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
 const NAV_BAR_HEIGHT = HEADER_HEIGHT - STATUS_BAR_HEIGHT;
-const HEADER_MAX_HEIGHT = 330;
 
-export const ChannelDetails = (props) => {
-  const { route } = props;
+export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const navigation = useNavigation();
-  const linkTo = useLinkTo();
   const theme = useTheme();
-  const { colors, fonts, fontSize } = theme;
+  const { fonts } = theme;
   const channelId = route?.params?.channelId ?? ' ';
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
+
   const [fetchChannelMembers, fetchChannelMembersResponse] =
     useLazyGetChannelMembersQuery();
   const [addMemberAsAdmin, fetchAddMember] = useMakeMemberAsAdminMutation();
   const [removeMemberChannel, fetchChannelMember] =
     useRemoveChannelMemberMutation();
+  const [leaveChannel, fetchLeaveChannel] = useLeaveChannelMutation();
+  const [changeChannelAccessType, fetchChangedChannelAccessType] =
+    useChangeAccessTypeMutation();
 
   useEffect(() => {
     fetchChannelMembers({
@@ -51,9 +67,7 @@ export const ChannelDetails = (props) => {
 
   const [showModal, setShowModal] = useState(false);
   const [isChannelDetailsModal, setIsChannelDetailsModal] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const backgroundColor = '#1ec17f';
-  const navbarColor = '#020203';
+  const [selectedItem, setSelectedItem] = useState<itemProps>();
 
   let role = '';
   let isMemberNotPresent = '';
@@ -103,7 +117,6 @@ export const ChannelDetails = (props) => {
   }
 
   const renderHeader = () => {
-    const name = channelDetails?.channelName ?? 'unknown';
     return (
       <View>
         <View style={{ marginTop: 5 }}>
@@ -116,7 +129,6 @@ export const ChannelDetails = (props) => {
           >
             <Text
               style={[
-                fontSize.p0,
                 {
                   color: '#9295a5',
                   letterSpacing: 1.3,
@@ -132,12 +144,7 @@ export const ChannelDetails = (props) => {
           <View>
             {channelDetails?.description ? (
               <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  { color: 'white' },
-                ]}
+                style={[fonts.regular, styles.textStyle, { color: 'white' }]}
               >
                 {channelDetails?.description}
               </Text>
@@ -149,9 +156,7 @@ export const ChannelDetails = (props) => {
                   marginVertical: 10,
                 }}
               >
-                <Text
-                  style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}
-                >
+                <Text style={[fonts.regular, { color: '#9295a5' }]}>
                   There is no group description.{' '}
                 </Text>
                 <TouchableOpacity
@@ -169,12 +174,7 @@ export const ChannelDetails = (props) => {
                   }}
                   disabled={!isMemberNotPresent ? false : true}
                 >
-                  <Text
-                    style={[
-                      fontSize.p0,
-                      { color: '#87e2bd', letterSpacing: 1.2 },
-                    ]}
-                  >
+                  <Text style={[{ color: '#87e2bd', letterSpacing: 1.2 }]}>
                     ADD NEW
                   </Text>
                 </TouchableOpacity>
@@ -198,14 +198,12 @@ export const ChannelDetails = (props) => {
               <TouchableOpacity
                 style={styles.addmemberView}
                 onPress={() => {
-
                   navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
                     screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
                     params: {
                       channelId: channelDetails?.id,
                     },
                   });
-                
                 }}
               >
                 <Icon
@@ -214,9 +212,7 @@ export const ChannelDetails = (props) => {
                   size={24}
                   color="#9295a5"
                 />
-                <Text style={[fontSize.p2, { color: '#9295a5' }]}>
-                  Add Member
-                </Text>
+                <Text style={[{ color: '#9295a5' }]}>Add Member</Text>
               </TouchableOpacity>
             )}
             <View
@@ -229,8 +225,6 @@ export const ChannelDetails = (props) => {
             >
               <Text
                 style={[
-                  fonts.semiBold,
-                  fontSize.p0,
                   {
                     color: '#9295a5',
                     letterSpacing: 1.3,
@@ -249,7 +243,8 @@ export const ChannelDetails = (props) => {
     );
   };
 
-  const onClickActions = (item) => {
+  const onClickActions = (item: any) => {
+    console.log(item, '0909090909ui');
     setSelectedItem(item);
     setShowModal(true);
   };
@@ -275,24 +270,17 @@ export const ChannelDetails = (props) => {
   };
 
   const makeAdmin = () => {
-    //@ts-ignore
-    console.log(selectedItem?.user?.id, 'kokolop9090');
-    const channelObj = {
-      userRole: 'admin',
-      channelId: channelId,
-      //@ts-ignore
-      userId: selectedItem?.user?.id,
-    };
+    if (selectedItem?.user?.id && channelId) {
+      const channelObj = {
+        userRole: 'admin',
+        channelId: channelId,
+        userId: selectedItem?.user?.id,
+      };
 
-    console.log(channelObj, 'addMemberAsAdmin');
-    addMemberAsAdmin({
-      userRole: 'admin',
-      channelId: channelId,
-      //@ts-ignore
-      userId: selectedItem?.user?.id,
-    });
-    // dispatch(makeMemberAsAdmin({ channelObj }));
-    setShowModal(false);
+      // Make Admin Call
+      addMemberAsAdmin(channelObj);
+      setShowModal(false);
+    }
   };
 
   useEffect(() => {
@@ -304,47 +292,38 @@ export const ChannelDetails = (props) => {
   }, [fetchChannelMember]);
 
   const removeMember = () => {
-    // dispatch(
-    //   removeChannelMember({
-    //     channelId: channelId,
-    //     //@ts-ignore
-    //     userId: selectedItem?.user?.id,
-    //   })
-    // );
-
-    // removeMemberChannel({
-    //   channelId: channelId,
-    //   //@ts-ignore
-    //   userId: selectedItem?.user?.id,
-    // });
-    setShowModal(false);
+    if (selectedItem?.user?.id) {
+      removeMemberChannel({
+        channelId: channelId,
+        userId: selectedItem?.user?.id,
+      });
+      setShowModal(false);
+    }
   };
 
   const changeChannelType = (type: string) => {
-    const channelObj = {
-      accessType: type,
-      channelId: channelDetails?.id,
-    };
-    // changeChannelAccessType({channelObj});
-    setIsChannelDetailsModal(false);
+    if (channelDetails?.id) {
+      const channelObj = {
+        accessType: type,
+        id: channelDetails?.id,
+      };
+      changeChannelAccessType(channelObj);
+      setIsChannelDetailsModal(false);
+    }
   };
 
-  const leaveChannel = () => {
-    // const channelObj = {
-    //   channelId: channelDetails.id,
-    //   userId: user.id,
-    //   workspaceId: channelDetails.workspaceId,
-    //   linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
-    // };
+  const leaveTheChannel = () => {
+    if (selectedItem?.user?.id && channelDetails?.id) {
+      const channelObj = {
+        channelId: channelDetails?.id,
+        userId: selectedItem?.user?.id,
+        workspaceId: channelDetails?.workspaceId,
+        linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
+      };
 
-    // leaveMember({
-    //   channelId: channelDetails.id,
-    //   userId: user.id,
-    //   workspaceId: channelDetails.workspaceId,
-    //   linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
-    // });
-    // dispatch(leaveChannel(channelObj));
-    setIsChannelDetailsModal(false);
+      leaveChannel(channelObj);
+      setIsChannelDetailsModal(false);
+    }
   };
 
   return (
@@ -359,7 +338,7 @@ export const ChannelDetails = (props) => {
             screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
             params: {
               channelId: channelDetails?.id,
-              channelName: channelDetails?.name,
+              channelName: channelDetails?.channelName,
             },
           });
         }}
@@ -369,39 +348,32 @@ export const ChannelDetails = (props) => {
         role={role}
       />
       <ScrollView>{renderContent()}</ScrollView>
-
-      {
-        //@ts-ignore
-        selectedItem?.user?.id !== workspaceData.userId &&
-          role === 'admin' &&
-          showModal && (
-            <MobileActionModal
-              isModalVisible={showModal}
-              onModalClose={() => {
-                setShowModal(false);
-              }}
-              makeAdmin={makeAdmin}
-              removeMember={removeMember}
-              //@ts-ignore
-              title={selectedItem?.user?.firstName ?? 'unknown'}
-              //@ts-ignore
-              subTitle={selectedItem?.user?.mobile.slice(3)}
-              isTitle={true}
-              actionButton={[
-                //@ts-ignore
-                selectedItem?.role !== 'admin' && {
-                  title: 'Promote As Admin',
-                  type: 'admin',
-                },
-                {
-                  title: 'Remove Member',
-                  type: 'remove',
-                },
-                { title: 'Cancel', type: 'cancel' },
-              ]}
-            />
-          )
-      }
+      {selectedItem?.user?.id !== workspaceData.userId &&
+        role === 'admin' &&
+        showModal && (
+          <MobileActionModal
+            isModalVisible={showModal}
+            onModalClose={() => {
+              setShowModal(false);
+            }}
+            makeAdmin={makeAdmin}
+            removeMember={removeMember}
+            title={selectedItem?.user?.firstName ?? 'unknown'}
+            subTitle={selectedItem?.user?.mobile.slice(3)}
+            isTitle={true}
+            actionButton={[
+              selectedItem?.role !== 'admin' && {
+                title: 'Promote As Admin',
+                type: 'admin',
+              },
+              {
+                title: 'Remove Member',
+                type: 'remove',
+              },
+              { title: 'Cancel', type: 'cancel' },
+            ]}
+          />
+        )}
 
       {isChannelDetailsModal && (
         <MobileActionModal
@@ -410,7 +382,7 @@ export const ChannelDetails = (props) => {
             setIsChannelDetailsModal(false);
           }}
           changeChannelType={changeChannelType}
-          leaveChannel={leaveChannel}
+          leaveChannel={leaveTheChannel}
           isTitle={true}
           title={channelDetails?.channelName ?? 'unknown'}
           subTitle={count}
