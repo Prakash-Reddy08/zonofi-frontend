@@ -1,5 +1,3 @@
-import { Channel } from '@zonofi/seller-rtk-store';
-import { ThreadTypesEnum } from '@zonofi/shared';
 import { Entity } from '../types';
 
 export interface ChannelEntity {

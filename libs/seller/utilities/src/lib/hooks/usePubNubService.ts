@@ -6,6 +6,8 @@ import {
   Event,
   updateLastMessageTimeToken,
   workspaceApi,
+  parseRemoveChannelMemberData,
+  parseMakeMemberAsAdminData,
 } from '@zonofi/seller-rtk-store';
 import { messagesOperations, dispatch } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
@@ -55,7 +57,18 @@ export const usePubNubService = () => {
       case MessageType.TEXT_MESSAGE:
         processTextMessages(message?.entity, timeToken);
         break;
-      case MessageType.CHANNEL_CREATED || MessageType.WORK_SPACE_MEMBER_UPDATED:
+      case MessageType.CHANNEL_MEMBER_CREATED:
+        processTextMessages(message?.entity, timeToken);
+        fetchWorkspace();
+        break;
+      case MessageType.CHANNEL_MEMBER_REMOVED:
+        processChannelMemberRemoved(message?.entity, timeToken);
+        break;
+      case MessageType.CHANNEL_MEMBER_UPDATED:
+        processChannelMemberUpdated(message?.entity, timeToken);
+        break;
+      case MessageType.WORK_SPACE_MEMBER_UPDATED:
+        processTextMessages(message?.entity, timeToken);
         fetchWorkspace();
         break;
       case MessageType.WORK_SPACE_INVITE_SENT:
@@ -75,6 +88,26 @@ export const usePubNubService = () => {
         forceRefetch: true,
       })
     );
+  };
+
+  const processChannelMemberUpdated = (entity: Entity, timeToken: number) => {
+    processTextMessages(entity, timeToken);
+    if (entity?.data?.role === 'admin') {
+      const channelData = parseMakeMemberAsAdminData(
+        entity.channelID,
+        user?.id
+      );
+      dispatch(channelsOperations.updateChannel(channelData));
+    }
+  };
+
+  const processChannelMemberRemoved = (entity: Entity, timeToken: number) => {
+    processTextMessages(entity, timeToken);
+    const channelData = parseRemoveChannelMemberData(
+      entity?.channelID,
+      user?.id
+    );
+    dispatch(channelsOperations.updateChannel(channelData));
   };
 
   const processTextMessages = (data: Entity, timeToken: number) => {

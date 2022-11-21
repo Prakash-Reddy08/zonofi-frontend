@@ -35,7 +35,7 @@ export interface Entity {
   messageType: string;
   system: boolean;
   user: User;
-  data: Data;
+  data: any;
   _v?: string;
   isChannel: boolean;
   messageSubType?: string;
