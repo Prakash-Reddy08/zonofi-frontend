@@ -33,28 +33,24 @@ export default (props) => {
     openEvents,
   } = props;
 
-  const [isHovered, setIsHovered] = useState(false);
-  const [iconName, setIconName] = useState('');
   // Style definition
   const theme = useTheme();
-  const navigation = useNavigation();
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts } = theme;
   const linkTo = useLinkTo();
-  const { h3 } = fontSize;
 
-  const navigateTo = (screen, appId, id) => {
-    navigation.reset({
-      routes: [{ name: 'principal' }],
-    });
-    navigation.navigate('principal', {
-      screen: screen,
-      params: {
-        appId: appId,
-        id: id,
-        // principal: true,
-      },
-    });
-  };
+  // const navigateTo = (screen, appId, id) => {
+  //   navigation.reset({
+  //     routes: [{ name: 'principal' }],
+  //   });
+  //   navigation.navigate('principal', {
+  //     screen: screen,
+  //     params: {
+  //       appId: appId,
+  //       id: id,
+  //       // principal: true,
+  //     },
+  //   });
+  // };
 
   //TO-DO
   //This is temporary
@@ -80,339 +76,108 @@ export default (props) => {
 
   return (
     <View>
-      {!isWeb() && <StatusBar backgroundColor="#020203" />}
-      {isWeb() ? (
-        <Pressable
-          onPress={navigateToChannelDetailsScreen}
-          style={{
-            backgroundColor: '#20212a',
-            height: 65,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingLeft: 20,
-            borderLeftColor: '#34353e',
-            borderLeftWidth: 1,
-            borderRightColor: '#34353e',
-            borderRightWidth: 1,
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <CustomAvatar
-              style={[styles.imageStyle]}
-              userName={title}
-              source={avatar}
-              title={imageTitle(title, 1)}
-              channelID={channelID}
-              contentType={contentType}
-            />
-            <Pressable onPress={navigateToChannelDetailsScreen}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    h3,
-                    styles.marginLeftStyles,
-                    { color: colors.white, alignItems: 'center' },
-                  ]}
-                >
-                  {isWeb()
-                    ? titleTruncate(title, 45)
-                    : titleTruncate(title, 22)}
-                </Text>
-                {accessType === 'PVT' && (
-                  <Icon
-                    type="material"
-                    name="lock"
-                    size={18}
-                    color="#fff"
-                    style={styles.iconstyle}
-                  />
-                )}
-              </View>
-              {accessType === 'PVT' && (
-                <Text
-                  style={[
-                    fonts.semiBold,
-                    styles.subTitleTextStyle,
-                    fontSize.p10,
-                    { color: '#9295a5', letterSpacing: 1.2 },
-                  ]}
-                >
-                  {membersCount} TEAM MEMBERS
-                </Text>
-              )}
-            </Pressable>
-          </View>
+      {<StatusBar backgroundColor="#020203" />}
+
+      <Appbar.Header
+        style={{
+          backgroundColor: '#020203',
+          height: 65,
+        }}
+      >
+        <Pressable onPress={goBack}>
+          <Icon
+            type="ionicon"
+            name="chevron-back"
+            // color={colors.white}
+            size={32}
+            style={{ alignItems: 'center', justifyContent: 'center' }}
+          />
+        </Pressable>
+        <CustomAvatar
+          style={[styles.imageStyle]}
+          userName={title}
+          source={avatar}
+          title={imageTitle(title, 1)}
+          channelID={channelID}
+          contentType={contentType}
+        />
+        <Pressable onPress={navigateToChannelDetailsScreen}>
           <View style={{ flexDirection: 'row' }}>
-            {isOrder ? (
-              <TouchableOpacity
-                onMouseEnter={() => {
-                  setIconName('Order View');
-                  setIsHovered(true);
-                }}
-                onMouseLeave={() => {
-                  setIconName('');
-                  setIsHovered(false);
-                }}
-                style={{
-                  paddingRight: 16,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: -4,
-                  width: 50,
-                  position: 'relative',
-                }}
-                onPress={() => {
-                  navigateTo('order', appId, id);
-                  AnalyticsService.logEvent({
-                    category: 'Orders',
-                    action: 'orders_page',
-                  });
-                }}
-              >
-                <OrderIcon />
-                {isHovered && iconName === 'Order View' && (
-                  <Text
-                    style={{
-                      position: 'absolute',
-                      color: 'white',
-                      top: 40,
-                      zIndex: 2,
-                      fontSize: 10,
-                      textAlign: 'center',
-                      width: '110%',
-                    }}
-                  >
-                    {iconName}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            ) : null}
-            {isClaim ? (
-              <TouchableOpacity
-                onMouseEnter={() => {
-                  setIconName('Claim View');
-                  setIsHovered(true);
-                }}
-                onMouseLeave={() => {
-                  setIconName('');
-                  setIsHovered(false);
-                }}
-                style={{
-                  paddingRight: 16,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: -4,
-                  width: 50,
-                  position: 'relative',
-                }}
-                onPress={() => {
-                  navigateTo('claims', appId, id);
-                  AnalyticsService.logEvent({
-                    category: 'Claims',
-                    action: 'claims_page',
-                  });
-                }}
-              >
-                <OrderIcon />
-                {isHovered && iconName === 'Claim View' && (
-                  <Text
-                    style={{
-                      position: 'absolute',
-                      color: 'white',
-                      top: 40,
-                      zIndex: 2,
-                      fontSize: 10,
-                      textAlign: 'center',
-                      width: '110%',
-                    }}
-                  >
-                    {iconName}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            ) : null}
-            <Pressable
-              onMouseEnter={() => {
-                setIconName('Add Team');
-                setIsHovered(true);
-              }}
-              onMouseLeave={() => {
-                setIconName('');
-                setIsHovered(false);
-              }}
-              onPress={navigateToChannelDetailsScreen}
+            <Text
+              style={[
+                fonts.regular,
+
+                styles.marginLeftStyles,
+                // { color: colors.white },
+              ]}
+            >
+              {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 22)}
+            </Text>
+            {accessType === 'PVT' && (
+              <Icon
+                type="material"
+                name="lock"
+                size={18}
+                color="#fff"
+                style={styles.iconstyle}
+              />
+            )}
+          </View>
+          {accessType === 'PVT' && (
+            <Text
+              style={[
+                // fonts.semiBold,
+                styles.subTitleTextStyle,
+                { color: '#9295a5', letterSpacing: 1.2 },
+              ]}
+            >
+              {membersCount} TEAM MEMBERS
+            </Text>
+          )}
+        </Pressable>
+
+        <Appbar.Content title="" />
+
+        <View style={{ flexDirection: 'row' }}>
+          {isOrder ? (
+            <TouchableOpacity
               style={{
-                position: 'relative',
+                marginRight: 30,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onPress={() => {
+                linkTo(`/admin/channels/ordersappmobileview?id=${id}`);
               }}
             >
-              <Icon
-                type="material-community"
-                name="information-outline"
-                size={30}
-                color="#9295a5"
-                style={{ marginRight: 18 }}
-              />
-              {isHovered && iconName === 'Add Team' && (
-                <Text
-                  style={{
-                    position: 'absolute',
-                    color: 'white',
-                    top: 35,
-                    zIndex: 2,
-                    fontSize: 10,
-                    textAlign: 'center',
-                  }}
-                >
-                  {iconName}
-                </Text>
-              )}{' '}
-            </Pressable>
-            <Pressable onPress={navigateToChannelDetailsScreen}>
-              <Pressable
-                onMouseEnter={() => {
-                  setIconName('TimeLine');
-                  setIsHovered(true);
-                }}
-                onMouseLeave={() => {
-                  setIconName('');
-                  setIsHovered(false);
-                }}
-                onPress={openEvents}
-                style={{
-                  position: 'relative',
-                }}
-              >
-                <Icon
-                  type="entypo"
-                  name="back-in-time"
-                  size={30}
-                  color="#9295a5"
-                  style={{ marginRight: 18 }}
-                />
-                {isHovered && iconName === 'TimeLine' && (
-                  <Text
-                    style={{
-                      position: 'absolute',
-                      color: 'white',
-                      top: 35,
-                      // right: 2,
-                      zIndex: 2,
-                      fontSize: 10,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {iconName}
-                  </Text>
-                )}
-              </Pressable>
-            </Pressable>
-          </View>
-        </Pressable>
-      ) : (
-        <Appbar.Header
-          style={{
-            backgroundColor: '#020203',
-            height: 65,
-          }}
-        >
-          <Pressable onPress={goBack}>
+              <OrderIcon />
+            </TouchableOpacity>
+          ) : null}
+          {isClaim ? (
+            <TouchableOpacity
+              style={{
+                marginRight: 30,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onPress={() => {
+                linkTo(`/admin/channels/claimsappmobileview?id=${id}`);
+              }}
+            >
+              <OrderIcon />
+            </TouchableOpacity>
+          ) : null}
+          <Pressable onPress={navigateToChannelDetailsScreen}>
             <Icon
-              type="ionicon"
-              name="chevron-back"
-              color={colors.white}
-              size={32}
-              style={{ alignItems: 'center', justifyContent: 'center' }}
+              type="material-community"
+              name="information-outline"
+              size={30}
+              color="#9295a5"
+              style={{ marginRight: 18 }}
             />
           </Pressable>
-          <CustomAvatar
-            style={[styles.imageStyle]}
-            userName={title}
-            source={avatar}
-            title={imageTitle(title, 1)}
-            channelID={channelID}
-            contentType={contentType}
-          />
-          <Pressable onPress={navigateToChannelDetailsScreen}>
-            <View style={{ flexDirection: 'row' }}>
-              <Text
-                style={[
-                  fonts.regular,
-                  h3,
-                  styles.marginLeftStyles,
-                  { color: colors.white },
-                ]}
-              >
-                {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 22)}
-              </Text>
-              {accessType === 'PVT' && (
-                <Icon
-                  type="material"
-                  name="lock"
-                  size={18}
-                  color="#fff"
-                  style={styles.iconstyle}
-                />
-              )}
-            </View>
-            {accessType === 'PVT' && (
-              <Text
-                style={[
-                  fonts.semiBold,
-                  styles.subTitleTextStyle,
-                  fontSize.p10,
-                  { color: '#9295a5', letterSpacing: 1.2 },
-                ]}
-              >
-                {membersCount} TEAM MEMBERS
-              </Text>
-            )}
-          </Pressable>
-
-          <Appbar.Content title="" />
-
-          <View style={{ flexDirection: 'row' }}>
-            {isOrder ? (
-              <TouchableOpacity
-                style={{
-                  marginRight: 30,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                onPress={() => {
-                  linkTo(`/admin/channels/ordersappmobileview?id=${id}`);
-                }}
-              >
-                <OrderIcon />
-              </TouchableOpacity>
-            ) : null}
-            {isClaim ? (
-              <TouchableOpacity
-                style={{
-                  marginRight: 30,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                onPress={() => {
-                  linkTo(`/admin/channels/claimsappmobileview?id=${id}`);
-                }}
-              >
-                <OrderIcon />
-              </TouchableOpacity>
-            ) : null}
-            <Pressable onPress={navigateToChannelDetailsScreen}>
-              <Icon
-                type="material-community"
-                name="information-outline"
-                size={30}
-                color="#9295a5"
-                style={{ marginRight: 18 }}
-              />
-            </Pressable>
-          </View>
-        </Appbar.Header>
-      )}
+        </View>
+      </Appbar.Header>
     </View>
   );
 };

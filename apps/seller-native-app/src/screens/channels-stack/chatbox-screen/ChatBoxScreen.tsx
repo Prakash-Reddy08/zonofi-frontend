@@ -25,7 +25,8 @@ import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import { BackHandler, Dimensions, InteractionManager } from 'react-native';
 import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Conversation } from '@zonofi/seller-chats-stack';
+import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const ChatBoxScreen: React.FC<
   ChannelsStackNavProps<'ChatBoxScreen'>
@@ -224,16 +225,12 @@ export const ChatBoxScreen: React.FC<
         flex: 1,
       }}
     >
-      {/* {!(isPreviewImageModalActive || isImagesModalActive) && (
+      {!(isPreviewImageModalActive || isImagesModalActive) && (
         <ChatHeader
           title={channel?.channelName ?? 'Unknown'}
           membersCount={membersCountChannel ?? 0}
           goBack={() => {
-            if (isImagesModalActive) {
-              setIsImagesModalActive(false);
-            } else {
-              navigation.goBack();
-            }
+            navigation.goBack();
           }}
           isOrder={channel?.appId === 'ORDAPP01' ? true : false}
           isClaim={channel?.appId === 'CLMAPP01'}
@@ -246,22 +243,16 @@ export const ChatBoxScreen: React.FC<
             //TO-Do
           }}
           navigateToChannelDetailsScreen={() => {
-            if (!isWeb()) {
-              linkTo(
-                `/admin/${false ? 'threads' : 'channels'}/channelDetails?${
-                  false ? 'threadChannelID' : 'channelID'
-                }=${channel.id}`
-              );
-            } else {
-              linkTo(
-                `/admin/${false ? 'threads' : 'channels'}/chat/details?${
-                  false ? 'threadChannelID' : 'channelID'
-                }=${channel.id}`
-              );
-            }
+            //@ts-ignore
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
+              params: {
+                channelId: channel?.id,
+              },
+            });
           }}
         />
-      )} */}
+      )}
       <Conversation
         messages={messages}
         user={user}

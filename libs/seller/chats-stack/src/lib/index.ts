@@ -14,7 +14,7 @@ export * from './chat-claim-card/ClaimCard';
 export * from './chat-composer/CustomComposer';
 export * from './chat-current-system-message/SystemMessage';
 export * from './chat-day/Day';
-export * from './chat-header/ChatHeader';
+export { default as ChatHeader } from './chat-header/ChatHeader';
 export * from './chat-image-bubble/RenderImageBubble';
 export * from './chat-media-upload-modal/ActionSheetForMobile';
 export * from './chat-message-reply/RenderReply';

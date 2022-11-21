@@ -40,7 +40,7 @@ export const Conversation = (props) => {
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('props in chat', props);
-  let {
+  const {
     messages,
     user,
     navigation,
@@ -71,8 +71,8 @@ export const Conversation = (props) => {
   const [previewImages, setPreviewImages] = useState([]);
   const [isActionSheet, setIsActionSheet] = useState(false);
 
-  var viewThread;
-  var validateDelete =
+  let viewThread;
+  const validateDelete =
     selectedMessage?.user?.workspaceId === user?.workspaceId ? true : false;
   if (selectedMessage?.data?.channelType === 'TH') {
     viewThread = true;
@@ -163,8 +163,8 @@ export const Conversation = (props) => {
     console.log('store and send images', selectedFiles);
     selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
     // setIsModalVisible(false);
-    let media = [];
-    let messageID = uuidv4();
+    const media = [];
+    const messageID = uuidv4();
     //selectedFiles
     selectedFiles.map((image, index) => {
       console.log('image path url', image);
@@ -218,8 +218,8 @@ export const Conversation = (props) => {
   const storeAndSendWebImages = (selectedFiles = []) => {
     console.log('store and send web images', selectedImages);
     selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
-    let media = [];
-    let messageID = uuidv4();
+    const media = [];
+    const messageID = uuidv4();
     selectedFiles.map((image, index) => {
       const lastIndex = image.contentUrl.lastIndexOf('.');
       const fileExt = image.contentUrl.substr(lastIndex + 1);
@@ -287,7 +287,7 @@ export const Conversation = (props) => {
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
-      let url = `/forward?messageID=${selectedMsgId}`;
+      const url = `/forward?messageID=${selectedMsgId}`;
       props.openForwardModal({
         param: 'rootModal',
         value: { visible: true, url },
@@ -360,7 +360,7 @@ export const Conversation = (props) => {
     });
     if (result.type === 'success') {
       const { output } = result;
-      let media = [];
+      const media = [];
       for (let index = 0; index < output.length; index++) {
         const file = output[index];
         let data = {
@@ -380,7 +380,7 @@ export const Conversation = (props) => {
         }
         media.push(data);
       }
-      let array = [...selectedImages, ...media];
+      const array = [...selectedImages, ...media];
 
       setSelectedImages(array);
       if (array[0].mime === 'application/pdf') {
@@ -427,7 +427,7 @@ export const Conversation = (props) => {
     const { getDocumentAsync } = filePickerNative();
     const result = await getDocumentAsync();
     if (result) {
-      let media = [
+      const media = [
         {
           path: result.path,
           mime: result.mime,
@@ -476,7 +476,7 @@ export const Conversation = (props) => {
   const downloadFile = (mediaID) => {
     console.log('download', mediaID);
     const { downloadFile } = documentDownloaderWeb();
-    let mediaItem = getMediaItemById(mediaID);
+    const mediaItem = getMediaItemById(mediaID);
     if (isWeb()) {
       downloadFile(
         mediaItem.localPath,
@@ -497,7 +497,7 @@ export const Conversation = (props) => {
     }
   };
   const handleDeleteImage = (image) => {
-    let images = selectedImages.filter((item) => {
+    const images = selectedImages.filter((item) => {
       return item !== image;
     });
     setSelectedImages(images);
