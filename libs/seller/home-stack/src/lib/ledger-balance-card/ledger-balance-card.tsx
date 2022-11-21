@@ -45,7 +45,7 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
         params: {
           partyWorkspaceId: partyWorkspaceId,
           fromDate: getFormattedDate(range.startDate, 'slashed'),
-          toDate: getFormattedDate(range.startDate, 'slashed'),
+          toDate: getFormattedDate(range.endDate, 'slashed'),
         },
       });
     }

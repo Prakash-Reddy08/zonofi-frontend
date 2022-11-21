@@ -1,4 +1,5 @@
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   ClaimAddInfo,
   CustomerAddInfo,
@@ -27,9 +28,11 @@ import _ from 'lodash';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { useLinkTo } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface NotificationItemProps {
+  navigate: (stack: string, screen: string, params: any) => void;
   dateTime: string;
   type: string;
   read: boolean;
@@ -48,7 +51,9 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   type,
   read,
   info,
+  navigate,
 }) => {
+  const linkTo = useLinkTo();
   const IconList = {
     payment: read ? <Z_SVGS.PaymentFeed /> : <Z_SVGS.PaymentFeedGrey />,
     order: read ? <Z_SVGS.OrderFeed /> : <Z_SVGS.OrderFeedGrey />,
@@ -61,6 +66,73 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       <Z_SVGS.SettlementFeedGrey />
     ),
   };
+  const navigateTo = (type: string) => {
+    switch (type) {
+      case EntityType.Payment:
+        return getPaymentFeed();
+      case EntityType.Order:
+        return getOrderFeed();
+      case EntityType.Settlement:
+        return getSettlementFeed();
+      case EntityType.Claim:
+        return getClaimFeed();
+      case EntityType.Ledger:
+        return getLedgerFeed();
+      default:
+        return null;
+    }
+  };
+  const getPaymentFeed = () => {
+    const addInfo = info as PaymentAddInfo;
+    addInfo?.clientInfo?.buyer?.name
+      ? navigate(
+          SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK,
+          SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
+          { paymentId: addInfo.id }
+        )
+      : null;
+  };
+
+  const getOrderFeed = () => {
+    const addInfo = info as OrderAddInfo;
+    navigate(
+      SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+      SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+      { id: addInfo?.channelId, orderId: addInfo?.orderId }
+    );
+  };
+  const getLedgerFeed = () => {
+    const addInfo = info as LedgerAddInfo;
+    // navigate(
+    //   SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+    //   SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN,
+    //   {
+    //     id: addInfo?.partyWorkspaceId,
+    //     partyType: addInfo?.partyType,
+    //     date: dateTime,
+    //   }
+    // );
+  };
+  const getSettlementFeed = () => {
+    // navigate(
+    //   SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+    //   SELLER_NATIVE_APP_ROUTES.SETTLEMENT_SCREEN,
+    //   {}
+    // );
+  };
+  const getClaimFeed = () => {
+    const addInfo = info as ClaimAddInfo;
+    navigate(
+      SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+      SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+      {
+        claimId: addInfo?.claimId,
+        inviteId: addInfo?.inviteId,
+        workspaceId: addInfo?.principalWorkspaceId,
+      }
+    );
+  };
+
   const getIcon = (type: string) => {
     switch (type) {
       case EntityType.Payment:
@@ -194,7 +266,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     );
   };
   return (
-    <TouchableOpacity style={styles.container}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={() => {
+        navigateTo(type);
+      }}
+    >
       <View style={styles.leftContainer}>
         <Text style={styles.regularText}>
           {getFormattedDate(dateTime, 'date-time-dot-separated')}

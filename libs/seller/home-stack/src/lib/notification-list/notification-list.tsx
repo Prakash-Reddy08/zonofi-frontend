@@ -1,4 +1,10 @@
-import { Event, getEvents, getFeedsScreenLastVisitedTime, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import {
+  Event,
+  getEvents,
+  getFeedsScreenLastVisitedTime,
+  getWorkspaceId,
+  useLazyGetEventsQuery,
+} from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
@@ -8,10 +14,13 @@ import { FlatList } from 'react-native';
 import NotificationItem from '../notification-item/notification-item';
 
 /* eslint-disable-next-line */
-export interface NotificationListProps {}
+export interface NotificationListProps {
+  navigate: (stack: string, screen: string, params: any) => void;
+}
 
-export const NotificationList: React.FC<NotificationListProps> = () => {
-
+export const NotificationList: React.FC<NotificationListProps> = ({
+  navigate,
+}) => {
   const [fetch, response] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [pageNo, setPageNo] = useState(1);
@@ -27,21 +36,20 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
   };
 
   React?.useEffect(() => {
-   if(response?.isSuccess && !response?.data?.length){
-    setStopFetching(true);
-  }
-  }, [response])
+    if (response?.isSuccess && !response?.data?.length) {
+      setStopFetching(true);
+    }
+  }, [response]);
 
   React.useEffect(() => {
     setData(applyReadNotification(events));
-  }, [events])
+  }, [events]);
   const applyReadNotification = (data: Event[]) => {
     return data?.map((item) => ({
       ...item,
-       isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,
+      isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,
     }));
   };
-  
 
   React.useEffect(() => {
     fetch({
@@ -60,6 +68,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
       onEndReached={onFetchNewData}
       renderItem={({ item }) => (
         <NotificationItem
+          navigate={navigate}
           dateTime={item.date}
           type={item.entity}
           info={item.addInfo}
