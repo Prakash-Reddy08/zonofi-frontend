@@ -8,6 +8,7 @@ import {
   CreateChannelResponse,
   CreateCustomerChannel,
   EditChannel,
+  PublishMessageToChannelHierarchyRequest,
 } from './model';
 import _ from 'lodash';
 import {
@@ -136,6 +137,18 @@ export const channelsApi = Api.injectEndpoints({
         return parseRemoveChannelMemberData(args?.channelId, args?.userId);
       },
     }),
+    publishMessageToChannelHierarchy: builder.mutation<
+      any,
+      PublishMessageToChannelHierarchyRequest
+    >({
+      query: (params) => {
+        return {
+          url: 'channels/publishToHierarchy',
+          body: params,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -147,4 +160,5 @@ export const {
   useEditChannelMutation,
   useChangeAccessTypeMutation,
   useCreateChannelMutation,
+  usePublishMessageToChannelHierarchyMutation,
 } = channelsApi;

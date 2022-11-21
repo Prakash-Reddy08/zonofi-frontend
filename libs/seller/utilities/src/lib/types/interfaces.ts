@@ -133,3 +133,10 @@ export interface Android {
 export interface Params {
   channelId: string;
 }
+
+export interface ChannelMessagesUpdateOrAddProps {
+  messages: any;
+  updateCount: boolean;
+  channelID: string;
+  channelMsgType?: string;
+}

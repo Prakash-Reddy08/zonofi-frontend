@@ -20,11 +20,12 @@ import {
 } from '../../lib';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-import { addChannelMessages, getMediaItemById } from '@zonofi/seller-rtk-store';
+import { getMediaItemById } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
   AnalyticsService,
   filePickerNative,
+  usePubNubService,
 } from '@zonofi/seller-utilities';
 import {
   // documentDownloaderWeb,
@@ -35,6 +36,7 @@ import {
 export const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
+  const { addChannelMessages } = usePubNubService();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('props in chat', props);
@@ -395,7 +397,6 @@ export const Conversation = (props) => {
     return <ChatFooter {...props}></ChatFooter>;
   };
   const renderMessage = (props) => {
-    console.log(props, 'PROPSW123');
     return (
       <View>
         <ChatMessage
