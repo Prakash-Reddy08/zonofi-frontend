@@ -19,7 +19,8 @@ export interface ZonoLogoProps {
     | 'fieldCollectionColumn'
     | 'fieldCollection'
     | 'sellerApp'
-    | 'latest';
+    | 'latest'
+    | 'latest-title';
 }
 
 export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
@@ -94,7 +95,19 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
           {isWeb() ? (
             <img src={SVGS.ZonoLogoLatest} />
           ) : (
-            <SVGS.ZonoLogoLatest />
+            //@ts-ignore
+            <SVGS.ZonoLogoLatest height={95} width={95} />
+          )}
+        </View>
+      );
+    case 'latest-title':
+      return (
+        <View style={styles.logoContainer}>
+          {isWeb() ? (
+            <img src={SVGS.ZonoLogoWithTitle} />
+          ) : (
+            //@ts-ignore
+            <SVGS.ZonoLogoWithTitle height={165} width={120} />
           )}
         </View>
       );

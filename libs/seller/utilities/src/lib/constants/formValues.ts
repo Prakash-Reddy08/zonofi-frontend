@@ -7,7 +7,11 @@ import {
   RecordPaymentInputFormKeys,
   Strings,
   valueRequired,
+  UserCreationInfoFormKeys,
+  nameValidate,
+  emailValidate,
 } from '@zonofi/shared';
+
 export const InputFormValuesCheque: Inputs[] = [
   {
     key: RecordPaymentInputFormKeys.CHQNUMBER,
@@ -48,6 +52,7 @@ export const InputFormValuesCheque: Inputs[] = [
     cursorHidden: false,
   },
 ];
+
 export const InputFormValuesUPI: Inputs[] = [
   {
     key: RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
@@ -66,6 +71,7 @@ export const InputFormValuesUPI: Inputs[] = [
     cursorHidden: false,
   },
 ];
+
 export const InputFormValuesNote: Inputs[] = [
   {
     key: RecordPaymentInputFormKeys.NOTES,
@@ -73,6 +79,23 @@ export const InputFormValuesNote: Inputs[] = [
     initialValue: '',
     validationRules: [],
     backgroundColor: colors.charlestonGrey.color,
+    cursorHidden: false,
+  },
+];
+
+export const InputFormValuesUserCreation: Inputs[] = [
+  {
+    key: UserCreationInfoFormKeys.NAME,
+    label: Strings.YOUR_NAME,
+    initialValue: '',
+    validationRules: [valueRequired, nameValidate],
+    cursorHidden: false,
+  },
+  {
+    key: UserCreationInfoFormKeys.EMAIL,
+    label: Strings.ENTER_EMAIL,
+    initialValue: '',
+    validationRules: [emailValidate],
     cursorHidden: false,
   },
 ];

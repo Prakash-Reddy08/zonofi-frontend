@@ -37,10 +37,12 @@ export const workspaceSlice = createSlice({
   initialState: initialWorkspaceState,
   reducers: {
     addWorkspace(state, action: PayloadAction<Workspace[]>) {
-      state.workspace = action.payload[0];
-      state.selectedPrincipal = action.payload[0].principal.find(
-        (x) => x.clientWorkspaceId === action.payload[0].id
-      );
+      if (!_.isEmpty(action.payload)) {
+        state.workspace = action.payload[0];
+        state.selectedPrincipal = action.payload[0].principal.find(
+          (x) => x.clientWorkspaceId === action.payload[0].id
+        );
+      }
     },
     selectPrincipal(state, action: PayloadAction<Principal>) {
       state.selectedPrincipal = action?.payload;

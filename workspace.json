@@ -25,6 +25,7 @@
     "seller-home-stack": "libs/seller/home-stack",
     "seller-native-app": "apps/seller-native-app",
     "seller-native-app-e2e": "apps/seller-native-app-e2e",
+    "seller-onboarding-stack": "libs/seller/onboarding-stack",
     "seller-payment-stack": "libs/seller/payment-stack",
     "seller-rtk-store": "libs/seller/rtk-store",
     "seller-seller-test": "libs/seller/seller-test",

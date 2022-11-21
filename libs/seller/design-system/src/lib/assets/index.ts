@@ -46,6 +46,12 @@ import ShareGrey from './svgs/shareGrey.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import SearchGrey from './svgs/searchGrey.svg';
 import FilterGrey from './svgs/filterGrey.svg';
+import PaymentMethods from './svgs/paymentMethod.svg';
+import Reconcile from './svgs/reconcile.svg';
+import Reward from './svgs/rewards.svg';
+import SendPayment from './svgs/sendPayment.svg';
+import Location from './svgs/Location.svg';
+import LocationMarker from './svgs/LocationMarker.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -96,4 +102,10 @@ export const Z_SVGS = {
   DownloadGrey: DownloadGrey,
   SearchGrey: SearchGrey,
   FilterGrey: FilterGrey,
+  PaymentMethods: PaymentMethods,
+  Reconcile: Reconcile,
+  Reward: Reward,
+  SendPayment: SendPayment,
+  Location: Location,
+  LocationMarker: LocationMarker,
 };

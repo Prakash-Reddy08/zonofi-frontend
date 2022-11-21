@@ -72,10 +72,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (fetchWorkspaceResponse?.isSuccess) {
       dispatch(authenticate());
-      // navigateToHomeScreen();
     }
   }, [fetchWorkspaceResponse]);
-  console.warn(verifyUserResponse);
+
   const InitializeToast = (
     errorMsg: string,
     errorType: ErrorVariants,

@@ -181,3 +181,8 @@ export enum SellerButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
 }
+
+export enum UserCreationInfoFormKeys {
+  NAME = 'name',
+  EMAIL = 'email',
+}

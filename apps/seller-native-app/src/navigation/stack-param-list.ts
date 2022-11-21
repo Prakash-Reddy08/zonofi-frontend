@@ -55,8 +55,8 @@ export type ChannelsStackParamList = {
   CustomerScreen: undefined;
   ThreadsScreen: undefined;
   CreateChannelScreen: undefined;
-  AddChannelScreen: {channelId:string,channelName:string};
-  ChannelDetailsScreen:{channelId:string};
+  AddChannelScreen: { channelId: string; channelName: string };
+  ChannelDetailsScreen: { channelId: string };
 };
 export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   navigation: NativeStackNavigationProp<ChannelsStackParamList, T>;
@@ -105,3 +105,15 @@ export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;
   route: RouteProp<PaymentStackParamList, T>;
 };
+
+export type OnboardingStackParamList = {
+  GetStartedScreen: undefined;
+  UserCreationScreen: undefined;
+  FirmCreationScreen: undefined;
+  FirmLocationScreen: undefined;
+};
+export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
+    route: RouteProp<OnboardingStackParamList, T>;
+  };
