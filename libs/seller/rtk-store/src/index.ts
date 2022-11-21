@@ -16,4 +16,6 @@ export * from './channels';
 export * from './customer-channel-groups';
 export * from './customer-group-groups';
 export * from './messages';
+export * from './media';
+export * from './linked-workspaces';
 export * from './sent-team-invites';

@@ -44,7 +44,7 @@ function addOneMutably(channelID: string, entity: any, state: any): void {
   return addManyMutably(channelID, [entity], state);
 }
 function addManyMutably(channelID: string, newModels: any, state: any): void {
-  console.log('wer', newModels);
+  console.log('wer', newModels, channelID, state);
   if (!Array.isArray(newModels)) {
     newModels = Object.values(newModels);
   }

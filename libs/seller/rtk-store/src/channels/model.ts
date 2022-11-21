@@ -129,3 +129,9 @@ export interface Member {
 export interface MembersCount {
   count: number;
 }
+
+export interface PublishMessageToChannelHierarchyRequest {
+  channelId: string;
+  channelType: string;
+  message: any;
+}

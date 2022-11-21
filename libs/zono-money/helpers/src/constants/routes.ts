@@ -120,9 +120,10 @@ export const SELLER_NATIVE_APP_ROUTES = {
   CUSTOMERS_SCREEN: 'CustomerScreen',
   LOGOUT_SCREEN: 'LogoutScreen',
   PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
-  CREATE_CHANNEL_SCREEN:'CreateChannel',
-  ADD_CHANNEL_SCREEN:"AddChannel",
-  CHANNEL_DETAILS_SCREEN:"ChannelDetails",
-  EDIT_CHANNEL_SCREEN:"EditChannel",
-  ADD_MEMBER_SCREEN:"AddMember"
+  CREATE_CHANNEL_SCREEN: 'CreateChannel',
+  ADD_CHANNEL_SCREEN: 'AddChannel',
+  CHATBOX_SCREEN: 'ChatBoxScreen',
+  CHANNEL_DETAILS_SCREEN: 'ChannelDetails',
+  EDIT_CHANNEL_SCREEN: 'EditChannel',
+  ADD_MEMBER_SCREEN: 'AddMember',
 };

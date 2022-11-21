@@ -4,6 +4,7 @@ import React from 'react';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   AddChannelScreen,
+  ChatBoxScreen,
   AddMemberScreen,
   CreateChannelScreen,
   CustomerScreen,
@@ -38,6 +39,11 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.THREAD_SCREEN}
         component={ThreadsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN}
+        component={ChatBoxScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

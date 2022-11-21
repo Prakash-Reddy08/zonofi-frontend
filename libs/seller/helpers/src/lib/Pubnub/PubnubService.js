@@ -983,7 +983,6 @@ export const processMessagesToPubnub = (messages) => {
     }
   });
 
-  console.log('989', toBeSentMessages, toBeSentACKDMessages);
   sendMessages(toBeSentMessages, userId);
   publishACKD(toBeSentACKDMessages, userId);
 };
