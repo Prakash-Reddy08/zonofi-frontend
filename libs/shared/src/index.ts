@@ -23,3 +23,4 @@ export * from './lib/header-subheader/header-subheader';
 export * from './lib/icon-card/icon-card';
 export * from './lib/empty-check-wrapper/empty-check-wrapper';
 export * from './lib/check-indicator-button/check-indicator-button';
+export * from './lib/fast-image';

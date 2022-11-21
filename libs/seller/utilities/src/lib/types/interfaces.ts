@@ -35,7 +35,7 @@ export interface Entity {
   messageType: string;
   system: boolean;
   user: User;
-  data: Data;
+  data: any;
   _v?: string;
   isChannel: boolean;
   messageSubType?: string;
@@ -132,4 +132,11 @@ export interface Android {
 
 export interface Params {
   channelId: string;
+}
+
+export interface ChannelMessagesUpdateOrAddProps {
+  messages: any;
+  updateCount: boolean;
+  channelID: string;
+  channelMsgType?: string;
 }

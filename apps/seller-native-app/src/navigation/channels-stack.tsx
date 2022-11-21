@@ -4,8 +4,11 @@ import React from 'react';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   AddChannelScreen,
+  ChatBoxScreen,
+  AddMemberScreen,
   CreateChannelScreen,
   CustomerScreen,
+  EditChannelScreen,
   MyChannelScreen,
   PrincipalChannelScreen,
   ThreadsScreen,
@@ -39,6 +42,11 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN}
+        component={ChatBoxScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN}
         component={CreateChannelScreen}
         options={{ headerShown: false }}
@@ -51,6 +59,18 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN}
         component={ChannelDetailsScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN}
+        component={EditChannelScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN}
+        component={AddMemberScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

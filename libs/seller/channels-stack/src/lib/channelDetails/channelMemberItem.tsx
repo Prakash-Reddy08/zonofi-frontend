@@ -5,8 +5,21 @@ import Icon from 'react-native-easy-icon';
 import { Avatar } from 'react-native-paper';
 import { imageTitle } from '@zonofi/shared';
 
-const ChannelMemberItem = (props) => {
-  const { item, onClickActions, user, userRole, isMemberNotPresent,userId } = props;
+export interface ChannelMemberItemProps {
+  item: any;
+  onClickActions: any;
+  userRole: string;
+  isMemberNotPresent?: boolean;
+  userId: string;
+}
+
+const ChannelMemberItem: React.FC<ChannelMemberItemProps> = ({
+  item,
+  onClickActions,
+  userRole,
+  isMemberNotPresent,
+  userId,
+}) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const name = item?.user?.firstName ?? 'unknown';

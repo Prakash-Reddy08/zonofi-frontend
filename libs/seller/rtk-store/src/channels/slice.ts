@@ -49,49 +49,55 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.createChannel.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.addChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.createCustomerChannel.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.addChannels(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.editChannel.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.getChannelMembers.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.changeAccessType.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.removeChannelMember.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.leaveChannel.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.addChannelMembers.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannels(state, action);
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
   },

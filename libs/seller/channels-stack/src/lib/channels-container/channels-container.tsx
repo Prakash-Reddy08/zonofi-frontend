@@ -126,7 +126,7 @@ export const ChannelsContainer = () => {
     switch (channelType) {
       case ChannelType.MyChannels:
         return orderedChannels?.filter(
-          (x) => x.channelType === ChannelType.MyChannels
+          (x) => x?.channelType === ChannelType.MyChannels
         );
       case ChannelType.PrincipalChannels: {
         const principalChannels = orderedChannels?.filter(
