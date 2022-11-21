@@ -17,12 +17,13 @@ import {
   parseCreateChannelData,
   parseCreateCustomerChannelData,
   parseEditChannelData,
+  parseMakeMemberAsAdminData,
   parseRemoveChannelMemberData,
 } from './parser';
 
 export const channelsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createChannel: builder.mutation<Channel[], CreateChannel>({
+    createChannel: builder.mutation<Channel, CreateChannel>({
       query: (CreateChannel) => {
         return {
           url: 'channel',
@@ -34,7 +35,7 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateChannelData(response);
       },
     }),
-    addChannelMembers: builder.mutation<Channel[], AddChannelMembers>({
+    addChannelMembers: builder.mutation<Channel, AddChannelMembers>({
       query: (AddChannelMembers) => {
         return {
           url: 'channel/addMember',
@@ -58,16 +59,16 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateCustomerChannelData(response);
       },
     }),
-    getChannelMembers: builder.query<Channel[], { id: string }>({
+    getChannelMembers: builder.query<Channel, { id: string }>({
       query: (args) => ({
         url: `channel/${args.id}`,
         method: 'GET',
       }),
       transformResponse: (response: Channel) => {
-        return [channelParser(response)];
+        return channelParser(response);
       },
     }),
-    editChannel: builder.mutation<Channel[], EditChannel>({
+    editChannel: builder.mutation<Channel, EditChannel>({
       query: (EditChannel: EditChannel) => {
         return {
           url: 'channel',
@@ -81,7 +82,7 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     changeAccessType: builder.mutation<
-      Channel[],
+      Channel,
       { id: string; accessType: string }
     >({
       query: (args) => {
@@ -95,13 +96,13 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     removeChannelMember: builder.mutation<
-      Channel[],
+      Channel,
       { userId: string; channelId: string }
     >({
       query: (args) => {
         return {
           url: `channelmember/remove/${args.userId}?channelId=${args.channelId}`,
-          method: 'POST',
+          method: 'DELETE',
           responseHandler: (response) => response.text(),
         };
       },
@@ -110,7 +111,7 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     leaveChannel: builder.mutation<
-      Channel[],
+      Channel,
       { userId: string; channelId: string }
     >({
       query: (args) => {
@@ -124,16 +125,17 @@ export const channelsApi = Api.injectEndpoints({
         return parseRemoveChannelMemberData(args?.channelId, args?.userId);
       },
     }),
-    makeMemberAsAdmin: builder.mutation<Channel[], AdminRequest>({
+    makeMemberAsAdmin: builder.mutation<Channel, AdminRequest>({
       query: (AdminRequest: AdminRequest) => {
         return {
           url: `channelmember/role`,
           method: 'POST',
           body: AdminRequest,
+          responseHandler: (response) => response.text(),
         };
       },
-      transformErrorResponse: (response, meta, args) => {
-        return parseRemoveChannelMemberData(args?.channelId, args?.userId);
+      transformResponse: (response, meta, args) => {
+        return parseMakeMemberAsAdminData(args?.channelId, args?.userId);
       },
     }),
   }),
@@ -149,9 +151,3 @@ export const {
   useCreateChannelMutation,
   useMakeMemberAsAdminMutation,
 } = channelsApi;
-
-
-
-
-
-
