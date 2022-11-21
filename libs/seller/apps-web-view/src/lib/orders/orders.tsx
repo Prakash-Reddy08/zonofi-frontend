@@ -5,14 +5,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useRef, useState } from 'react';
-import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
+import { getConfigValue, LoadingSpinner, shareFilePost } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-
 
 /* eslint-disable-next-line */
 interface OrdersProps {
@@ -96,7 +95,7 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
       .join('&');
   };
 
-  const onReceiveMessage = (data: any) => {
+  const onReceiveMessage = async (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
       navigation.dispatch(
@@ -104,19 +103,38 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
           routes: [
             {
               name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
-              
             },
           ],
         })
       );
-    } else if (nativeData?.isDownload && token) {
+    }
+    if (nativeData?.isDownload && token) {
+      let body = {
+        orderId: parseInt(nativeData?.orderId),
+        downloadContentType: nativeData?.type,
+      };
       setLoading(true);
-      console.log(data, nativeData);
-      shareFile(
-        data?.orderId,
+      shareFilePost(
+        nativeData?.id,
         `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
         token,
-        setLoading
+        setLoading,
+        false,
+        body
+      );
+    } else if (nativeData?.isShare && token) {
+      let body = {
+        orderId: parseInt(nativeData?.orderId),
+        downloadContentType: nativeData?.type,
+      };
+      setLoading(true);
+      shareFilePost(
+        nativeData?.id,
+        `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
+        token,
+        setLoading,
+        true,
+        body
       );
     }
   };
@@ -146,7 +164,7 @@ const styles = StyleSheet.create({
   containerBox: {
     flex: 1,
     marginTop: StatusBar.currentHeight,
-    },
+  },
   container: {
     alignContent: 'center',
     justifyContent: 'center',

@@ -50,6 +50,46 @@ export const shareFile = (
     });
 };
 
+export const shareFilePost = (
+  fileName: string,
+  url: string,
+  accessToken: string,
+  setLoading: (state: boolean) => void,
+  download = false,
+  body: any
+) => {
+  const dirs = ReactNativeBlobUtil.fs.dirs;
+  requestPermission();
+
+  ReactNativeBlobUtil.config({
+    fileCache: true,
+    appendExt: 'pdf',
+    path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
+    addAndroidDownloads: {
+      useDownloadManager: true,
+      notification: true,
+      mime: 'application/pdf',
+      path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
+    },
+  })
+    .fetch(
+      'POST',
+      url,
+      {
+        'Content-Type': 'application/pdf',
+      },
+      JSON.stringify(body)
+    )
+    .then(async (res) => {
+      if (!download) {
+        const base64 = await res.base64();
+        const base64Data = `data:application/pdf;base64,` + base64;
+        Share.open({ url: base64Data });
+      }
+      setLoading(false);
+    });
+};
+
 export const shareMessage = (message: string) => {
   try {
     RNShare.share({

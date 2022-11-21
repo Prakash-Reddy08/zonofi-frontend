@@ -56,7 +56,7 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
     setPage(1);
     setList([]);
     setFetchData(true);
-  }, [searchView, viewLast30, listView, dateRange, selectedFilter]);
+  }, [listView, dateRange, selectedFilter]);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);

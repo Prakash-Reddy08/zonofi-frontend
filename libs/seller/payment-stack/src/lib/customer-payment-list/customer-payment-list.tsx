@@ -1,5 +1,6 @@
 import {
   getCustomerInvoiceItemData,
+  getCustomerNameFilterList,
   getWorkspaceId,
   PaymentList,
   useGetCustomerPaymentsMutation,
@@ -29,6 +30,8 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     useGetCustomerPaymentsMutation();
 
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const appliedFilter = useAppSelector(getCustomerNameFilterList);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const [page, setPage] = useState(1);
   const [list, setList] = useState<PaymentList[]>([]);
@@ -53,13 +56,37 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           };
           getPaymentDetailsRequest(payload);
         } else {
-          const payload = {
+          let payload: any = {
             sellerWorkspaceId: workspaceId,
             pageNo: page,
             includeSettlement: true,
             startDate: dateFilterDates.startDate,
             endDate: dateFilterDates.endDate,
           };
+          if (appliedFilter?.customerCode?.length > 0) {
+            payload = { customerCode: appliedFilter.customerCode, ...payload };
+          }
+          if (appliedFilter?.customerName?.length > 0) {
+            payload = { inviteIds: appliedFilter.customerName, ...payload };
+          }
+          if (appliedFilter?.paymentId?.length > 0) {
+            payload = { paymentIds: appliedFilter.paymentId, ...payload };
+          }
+          if (appliedFilter?.pendingAmount.value?.length > 0) {
+            payload = {
+              paidAmount: appliedFilter.pendingAmount.value,
+              ...payload,
+            };
+          }
+          if (appliedFilter?.pendingAmount.key?.length > 0) {
+            payload = {
+              paidAmountOperation: appliedFilter.pendingAmount.key,
+              ...payload,
+            };
+          }
+          if (appliedFilter?.status?.length > 0) {
+            payload = { status: appliedFilter.status, ...payload };
+          }
           getPaymentDetailsRequest(payload);
         }
       } else {

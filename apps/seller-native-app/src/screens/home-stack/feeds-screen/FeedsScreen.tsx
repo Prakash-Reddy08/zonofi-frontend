@@ -7,10 +7,17 @@ import { NotificationList } from '@zonofi/seller-home-stack';
 export const FeedsScreen: React.FC<HomeSideBarStackNavProps<'FeedsScreen'>> = ({
   navigation,
 }) => {
+  const navigate = (stack: string, screen: string, params: any) => {
+    //@ts-ignore
+    navigation.navigate(stack, {
+      screen: screen,
+      params: params,
+    });
+  };
 
   return (
     <GradientView>
-      <NotificationList />
+      <NotificationList navigate={navigate} />
     </GradientView>
   );
 };

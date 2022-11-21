@@ -13,9 +13,11 @@ import {
   PaymentIdRequest,
   PaymentSummaryDetailsRequest,
   PaymentSummaryDetailsResponse,
+  CustomerSearchRecordsResponse,
+  CustomerSearchRecordsRequest,
 } from './model';
-
 import { Api } from '../api';
+import _ from 'lodash';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -120,6 +122,27 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerSearchRecords: builder.query<
+      CustomerSearchRecordsResponse,
+      CustomerSearchRecordsRequest
+    >({
+      query(params: CustomerSearchRecordsRequest) {
+        const { workspaceId, ...updatedParams } = params;
+        const { searchKey, ...sepratedParams } = updatedParams;
+
+        return !_.isUndefined(params.searchKey)
+          ? {
+              url: `customers/${workspaceId}`,
+              method: 'GET',
+              params: updatedParams,
+            }
+          : {
+              url: `customers/${workspaceId}`,
+              method: 'GET',
+              params: sepratedParams,
+            };
+      },
+    }),
   }),
 });
 
@@ -134,4 +157,6 @@ export const {
   useLazyGetPaymentDetailsQuery,
   useLazyGetIndividualPaymentsQuery,
   useLazyPaymentSummaryDetailsQuery,
+  useGetCustomerSearchRecordsQuery,
+  useLazyGetCustomerSearchRecordsQuery,
 } = paymentApi;
