@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, Pressable, View, Platform, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { imageTitle, titleTruncate } from '@zonofi/shared';
 import { Avatar } from 'react-native-paper';
+import { getChannelById } from '@zonofi/seller-rtk-store';
 
 export interface HeaderProps {
   goBack: () => void;
@@ -15,6 +16,7 @@ export interface HeaderProps {
   isDefaultChannel: any;
   role: string;
   isMemberNotPresent?: string;
+  channelId: string;
 }
 export const Header: React.FC<HeaderProps> = ({
   goBack,
@@ -26,8 +28,11 @@ export const Header: React.FC<HeaderProps> = ({
   isDefaultChannel,
   role,
   isMemberNotPresent,
+  channelId,
 }) => {
   // Style definition
+  const channelDetails = getChannelById(channelId);
+
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const { h3 } = fontSize;

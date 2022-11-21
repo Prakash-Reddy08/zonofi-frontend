@@ -50,14 +50,11 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
 
-  const [fetchChannelMembers, fetchChannelMembersResponse] =
-    useLazyGetChannelMembersQuery();
-  const [addMemberAsAdmin, fetchAddMember] = useMakeMemberAsAdminMutation();
-  const [removeMemberChannel, fetchChannelMember] =
-    useRemoveChannelMemberMutation();
-  const [leaveChannel, fetchLeaveChannel] = useLeaveChannelMutation();
-  const [changeChannelAccessType, fetchChangedChannelAccessType] =
-    useChangeAccessTypeMutation();
+  const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
+  const [addMemberAsAdmin] = useMakeMemberAsAdminMutation();
+  const [removeMemberChannel] = useRemoveChannelMemberMutation();
+  const [leaveChannel] = useLeaveChannelMutation();
+  const [changeChannelAccessType] = useChangeAccessTypeMutation();
 
   useEffect(() => {
     fetchChannelMembers({
@@ -276,23 +273,14 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
         channelId: channelId,
         userId: selectedItem?.user?.id,
       };
-
       // Make Admin Call
       addMemberAsAdmin(channelObj);
       setShowModal(false);
     }
   };
 
-  useEffect(() => {
-    console.log(fetchAddMember, 'fetchAddMemberfetchAddMember');
-  }, [fetchAddMember]);
-
-  useEffect(() => {
-    console.log(fetchChannelMember, 'fetchChannelMember');
-  }, [fetchChannelMember]);
-
   const removeMember = () => {
-    if (selectedItem?.user?.id) {
+    if (selectedItem?.user?.id && channelId) {
       removeMemberChannel({
         channelId: channelId,
         userId: selectedItem?.user?.id,
@@ -313,7 +301,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   };
 
   const leaveTheChannel = () => {
-    if (selectedItem?.user?.id && channelDetails?.id) {
+    if (selectedItem && channelDetails) {
       const channelObj = {
         channelId: channelDetails?.id,
         userId: selectedItem?.user?.id,
@@ -346,6 +334,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
         isDefaultChannel={!channelDetails?.isDefault}
         onShowChannelDetailsModal={() => setIsChannelDetailsModal(true)}
         role={role}
+        channelId={channelId}
       />
       <ScrollView>{renderContent()}</ScrollView>
       {selectedItem?.user?.id !== workspaceData.userId &&

@@ -17,6 +17,7 @@ import {
   parseCreateChannelData,
   parseCreateCustomerChannelData,
   parseEditChannelData,
+  parseLeaveChannelMemberData,
   parseMakeMemberAsAdminData,
   parseRemoveChannelMemberData,
 } from './parser';
@@ -89,6 +90,7 @@ export const channelsApi = Api.injectEndpoints({
         return {
           url: `channels/access/${args.id}`,
           method: 'POST',
+          responseHandler: (response) => response.text(),
         };
       },
       transformResponse: (response: Channel, meta, arg) => {
@@ -122,7 +124,7 @@ export const channelsApi = Api.injectEndpoints({
         };
       },
       transformErrorResponse: (response, meta, args) => {
-        return parseRemoveChannelMemberData(args?.channelId, args?.userId);
+        return parseLeaveChannelMemberData(args?.channelId, args?.userId);
       },
     }),
     makeMemberAsAdmin: builder.mutation<Channel, AdminRequest>({

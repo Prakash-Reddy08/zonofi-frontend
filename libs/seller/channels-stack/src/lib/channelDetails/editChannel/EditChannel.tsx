@@ -25,9 +25,10 @@ import {
 
 export interface EditChannelProps {
   route: any;
+  navigation: any;
 }
 
-const EditChannel: React.FC<EditChannelProps> = ({ route }) => {
+const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
   const theme = useTheme() as any;
   const [updateChannelDetails, fetchUpdatedChannel] = useEditChannelMutation();
   const channelId = route?.params?.channelId ?? ' ';
@@ -78,7 +79,7 @@ const EditChannel: React.FC<EditChannelProps> = ({ route }) => {
       channelId: channelData?.id ? channelData?.id : channelId,
     };
     updateChannelDetails(channelObj);
-    props.navigation.goBack();
+    navigation.goBack();
   };
 
   useEffect(() => {
@@ -90,7 +91,7 @@ const EditChannel: React.FC<EditChannelProps> = ({ route }) => {
     <View style={{ flex: 1 }}>
       <Header
         goBack={() => {
-          props.navigation.goBack();
+          navigation.goBack();
         }}
       />
       <ScrollView
@@ -255,7 +256,7 @@ const EditChannel: React.FC<EditChannelProps> = ({ route }) => {
       <TouchableOpacity
         style={styles.cancelButton}
         onPress={() => {
-          props.navigation.goBack();
+          navigation.goBack();
         }}
       >
         <Text style={[fonts.semiBold, fontSize.p2, { color: colors.white }]}>
