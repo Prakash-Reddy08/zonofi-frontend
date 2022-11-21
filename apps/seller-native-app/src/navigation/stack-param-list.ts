@@ -66,6 +66,14 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   route: RouteProp<ChannelsStackParamList, T>;
 };
 
+export type ChatsStackParamList = {
+  ChatBoxScreen: { channelId: string };
+};
+export type ChatsStackNavProps<T extends keyof ChatsStackParamList> = {
+  navigation: NativeStackNavigationProp<ChatsStackParamList, T>;
+  route: RouteProp<ChatsStackParamList, T>;
+};
+
 export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;

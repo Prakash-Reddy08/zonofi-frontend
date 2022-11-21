@@ -24,7 +24,7 @@ export const ChannelList = (props: any) => {
           //   screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
           //   params: { channelId: channel?.id },
           // })
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
             screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
             params: { channelId: channel?.id },
           })
