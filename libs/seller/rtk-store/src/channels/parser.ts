@@ -56,92 +56,40 @@ export const parseCreateChannelData = (
     parentChannelId: null,
     appId: '',
   };
-  return [channelParser(response)];
+  return channelParser(response);
 };
 export const parseAddChannelMembersResponse = (
   addChannelMembersResponse: AddChannelMembersResponse,
   channelId: string
 ) => {
-  const channelData = getChannelById(addChannelMembersResponse.channelId);
+  const channelData = getChannelById(channelId);
+  const members = [
+    ...(channelData?.members || []),
+    ...addChannelMembersResponse.members,
+  ];
   if (channelData) {
-    const members = [
-      ...(channelData?.members || []),
-      ...addChannelMembersResponse.members,
-    ];
     const channel: Channel = {
-      id: channelId,
+      ...channelData,
       members,
       membersCount: addChannelMembersResponse.membersCount.count,
-      accessType: '',
-      channelName: '',
-      createdDate: '',
-      description: '',
-      isDefault: false,
-      linkedWorkspaceId: '',
-      ownerId: '',
-      unreadMessageCount: 0,
-      updatedBy: null,
-      updatedDate: '',
-      workspaceId: '',
-      customerGroupId: '',
-      parentChannelId: null,
-      appId: '',
-      channelType: '',
     };
-    return [channel];
+    return channel;
   }
-  return [];
+  return channelData;
 };
 export const parseChangeAccessTypeData = (
   accessType: string,
-  channelId: string,
-  response: Channel
+  channelId: string
 ) => {
-  if (accessType === ChannelAccessType.Private) {
+  const channelData = getChannelById(channelId);
+  if (channelData) {
     const channel: Channel = {
-      id: channelId,
-      members: response?.members,
-      membersCount: response?.membersCount,
-      accessType: 'PVT',
-      channelName: '',
-      createdDate: '',
-      description: '',
-      isDefault: false,
-      linkedWorkspaceId: '',
-      ownerId: '',
-      unreadMessageCount: 0,
-      updatedBy: null,
-      updatedDate: '',
-      workspaceId: '',
-      customerGroupId: '',
-      parentChannelId: null,
-      appId: '',
-      channelType: '',
+      ...channelData,
+      accessType: accessType,
     };
-    return [channel];
-  } else {
-    const channel: Channel = {
-      id: channelId,
-      members: [],
-      membersCount: 0,
-      accessType: 'ALL',
-      channelName: '',
-      createdDate: '',
-      description: '',
-      isDefault: false,
-      linkedWorkspaceId: '',
-      ownerId: '',
-      unreadMessageCount: 0,
-      updatedBy: null,
-      updatedDate: '',
-      workspaceId: '',
-      customerGroupId: '',
-      parentChannelId: null,
-      appId: '',
-      channelType: '',
-    };
-    return [channel];
+    return channel;
   }
+  return channelData;
 };
 export const parseCreateCustomerChannelData = (
   createCustomerChannel: CreateCustomerChannel
@@ -165,27 +113,21 @@ export const parseCreateCustomerChannelData = (
   return [channelParser(response)];
 };
 export const parseEditChannelData = (editChannel: EditChannel) => {
-  const response: Channel = {
-    ...editChannel,
-    accessType: '',
-    createdDate: '',
-    isDefault: false,
-    linkedWorkspaceId: '',
-    membersCount: 0,
-    ownerId: '',
-    unreadMessageCount: 0,
-    updatedBy: null,
-    updatedDate: '',
-    workspaceId: '',
-    customerGroupId: '',
-    parentChannelId: null,
-    appId: '',
-    channelType: '',
-    id: editChannel.channelId,
-  };
-  return [channelParser(response)];
+  const channelData = getChannelById(editChannel.channelId);
+
+  if (editChannel && channelData) {
+    const channel: Channel = {
+      ...channelData,
+      id: editChannel?.channelId ?? channelData?.id,
+      channelName: editChannel.channelName,
+      description: editChannel.description,
+    };
+    return channel;
+  }
+  return channelData;
 };
-export const parseRemoveChannelMemberData = (
+
+export const parseLeaveChannelMemberData = (
   channelId: string,
   userId: string
 ) => {
@@ -194,28 +136,66 @@ export const parseRemoveChannelMemberData = (
   const modifiedMembers = members?.filter((member) => {
     return member.user.id !== userId;
   });
+
+  const modifiedMembers2 = modifiedMembers?.filter((member) => {
+    return !member.hasLeft;
+  });
+
   if (channelData) {
     const channel: Channel = {
+      ...channelData,
+      id: channelData?.id,
+      members: modifiedMembers2,
+      membersCount: modifiedMembers2?.length || 0,
+    };
+    return channel;
+  }
+  return channelData;
+};
+
+export const parseRemoveChannelMemberData = (
+  channelId: string,
+  userId: string
+) => {
+  const channelData = getChannelById(channelId);
+  const members = channelData?.members;
+
+  const modifiedMembers = members?.filter((member) => {
+    return member.user.id !== userId && !member.isRemoved;
+  });
+  if (channelData) {
+    const channel: Channel = {
+      ...channelData,
       id: channelData?.id,
       members: modifiedMembers,
       membersCount: modifiedMembers?.length || 0,
-      accessType: '',
-      channelName: '',
-      createdDate: '',
-      description: '',
-      isDefault: false,
-      linkedWorkspaceId: '',
-      ownerId: '',
-      unreadMessageCount: 0,
-      updatedBy: null,
-      updatedDate: '',
-      workspaceId: '',
-      customerGroupId: '',
-      parentChannelId: null,
-      appId: '',
-      channelType: '',
     };
-    return [channel];
+    return channel;
   }
-  return [];
+  return channelData;
+};
+
+export const parseMakeMemberAsAdminData = (
+  channelId: string,
+  userId: string
+) => {
+  const channelData = getChannelById(channelId);
+  const members = channelData?.members;
+  const selectedMember =
+    members?.findIndex((member) => member?.user?.id === userId) ?? -1;
+  const modifiedMembers = [...(members ?? [])];
+  modifiedMembers[selectedMember] = {
+    ...modifiedMembers[selectedMember],
+    role: 'admin',
+  };
+
+  if (channelData) {
+    const channel: Channel = {
+      ...channelData,
+      id: channelData?.id ?? '',
+      members: modifiedMembers,
+    };
+    return channel;
+  }
+  return channelData;
 };

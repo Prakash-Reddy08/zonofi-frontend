@@ -5,3 +5,7 @@ export * from './threads-screen/ThreadsScreen';
 export * from './createChannel-screen/CreateChannelScreen';
 export * from './addChannel-screen/AddChannelScreen';
 export * from './chatbox-screen/ChatBoxScreen';
+export * from './createChannel-screen/CreateChannelScreen';
+export * from './addChannel-screen/AddChannelScreen';
+export * from './editChannel-screen/EditChannelScreen';
+export * from './addMember-screen/AddMemberScreen';
