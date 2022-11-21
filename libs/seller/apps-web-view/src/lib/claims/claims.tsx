@@ -13,6 +13,7 @@ import {
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import RNFetchBlob from 'rn-fetch-blob';
 
 /* eslint-disable-next-line */
 interface ClaimsProps {
@@ -41,6 +42,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const isFocused = useIsFocused();
   const apiEndPoint = getConfigValue('API_ENDPOINT');
   const appsEndPoint = getConfigValue('APPS_ENDPOINT');
+  //const appsEndPoint = 'http://localhost:3000/apps/';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
@@ -111,6 +113,29 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
         })
       );
     }
+    if (nativeData?.isDownload) {
+      downloadFile(nativeData?.url, nativeData?.filename);
+    }
+  };
+
+  const downloadFile = (fileUrl: any, fileName: any) => {
+    const { config, fs } = RNFetchBlob;
+    let RootDir = fs.dirs.PictureDir;
+    let options = {
+      fileCache: true,
+      addAndroidDownloads: {
+        path: RootDir + '/' + fileName,
+        description: 'downloading file...',
+        notification: true,
+        // useDownloadManager works with Android only
+        useDownloadManager: true,
+      },
+    };
+    config(options)
+      .fetch('GET', fileUrl)
+      .then((res: any) => {
+        // console.log('res -> ', JSON.stringify(res));
+      });
   };
 
   return (
@@ -142,7 +167,7 @@ const styles = StyleSheet.create({
   containerBox: {
     flex: 1,
     marginTop: StatusBar.currentHeight,
-    },
+  },
   container: {
     alignContent: 'center',
     justifyContent: 'center',
