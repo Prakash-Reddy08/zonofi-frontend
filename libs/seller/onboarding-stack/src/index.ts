@@ -1,3 +1,4 @@
+export * from './lib/workspace-success-info/workspace-success-info';
 export * from './lib/invite-info/invite-info';
 export * from './lib/workspace-success-info/workspace-success-info';
 export * from './lib/firm-location-map/firm-location-map';

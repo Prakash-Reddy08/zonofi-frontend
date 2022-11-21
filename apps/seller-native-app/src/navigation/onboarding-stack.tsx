@@ -24,7 +24,7 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
         component={TeamInviteScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN}
         component={GetStartedScreen}
         options={{ headerShown: false }}
