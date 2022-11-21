@@ -181,3 +181,8 @@ export enum SellerButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
 }
+
+export enum SearchBarVariants {
+  CANCEL = 'oncancel',
+  NOTCANCEL = 'notcancel',
+}

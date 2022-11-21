@@ -9,13 +9,8 @@ import {
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
-import {
-  InputKeyboardType,
-  
-} from '../types/enum';
-import {
-  useInput
-  } from '../hooks/'
+import { InputKeyboardType } from '../types/enum';
+import { useInput } from '../hooks/';
 import { ValidationRule, isNative } from '../helpers';
 import { fontConfig } from '../fonts/fonts';
 
@@ -57,6 +52,9 @@ export interface FloatingLabelInputProps {
   backgroundColor?: string;
   cursorHidden?: boolean;
   cursorColor?: string;
+  prefixIcon?: string | undefined;
+  prefixIconColor?: string;
+  prefixIconStyle?: StyleProp<ViewStyle>;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -88,13 +86,18 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   cursorHidden = true,
   cursorColor = colors.zonoWhite.color,
   backgroundColor = 'transparent',
+  prefixIcon = undefined,
+  prefixIconStyle,
+  prefixIconColor,
 }) => {
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
   const [isValid, setIsValid] = useState(false);
   const [focus, setFocus] = useState(false);
   // const [isDisabled,setIsDisabled]= useState(false);
-  const inputColor = focus ? colors.linkColor.color : colors.containerColor.color;
+  const inputColor = focus
+    ? colors.linkColor.color
+    : colors.containerColor.color;
   const { checkValue } = useInput();
   useEffect(() => {
     setValue(initialValue);
@@ -135,6 +138,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             label={<Text style={[styles.labelStyle, labelStyle]}>{label}</Text>}
             multiline={multiline}
             selectionColor={cursorColor}
+            underlineColor="transparent"
             theme={{
               colors: {
                 primary: 'transparent',
@@ -192,25 +196,36 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             autoCapitalize="none"
             disabled={!_.isUndefined(disabled) ? disabled : false}
             left={
-              !_.isUndefined(prefixText) &&
-              prefixText?.length > 0 && (
-                <TextInput.Affix
-                  text={prefixText}
-                  textStyle={[
-                    {
-                      fontFamily:
-                        fontConfig.default.circularStdMedium.fontFamily,
-                      fontSize: 16,
-                      lineHeight: 22,
-                      textAlign: 'left',
-                      color: disabled
-                        ? colors.disabledGrey.color
-                        : colors.zonoWhite.color,
-                      paddingRight: wp(1),
-                    },
-                  ]}
-                />
-              )
+              !_.isUndefined(prefixIcon)
+                ? prefixIcon.length > 0 &&
+                  focus && (
+                    <TextInput.Icon
+                      name={prefixIcon}
+                      animated
+                      color={prefixIconColor}
+                      size={22}
+                      style={prefixIconStyle}
+                    />
+                  )
+                : !_.isUndefined(prefixText) &&
+                  prefixText?.length > 0 && (
+                    <TextInput.Affix
+                      text={prefixText}
+                      textStyle={[
+                        {
+                          fontFamily:
+                            fontConfig.default.circularStdMedium.fontFamily,
+                          fontSize: 16,
+                          lineHeight: 22,
+                          textAlign: 'left',
+                          color: disabled
+                            ? colors.disabledGrey.color
+                            : colors.zonoWhite.color,
+                          paddingRight: wp(1),
+                        },
+                      ]}
+                    />
+                  )
             }
           />
         </View>
