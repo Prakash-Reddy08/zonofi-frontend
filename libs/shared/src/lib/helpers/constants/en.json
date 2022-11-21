@@ -469,5 +469,11 @@
   "NAME_YOUR_FIRM": "NAME YOUR FIRM",
   "CREATE_FIRM_DESC": "Legal name of the firm helps identify communication and notify documents",
   "ENTER_FIRM_NAME": "Enter the legal name of your firm",
-  "FIRM_LOCATION": "Firm Location"
+  "FIRM_LOCATION": "Firm Location",
+  "FIRM_INVITE": "You have been invited to the firm",
+  "PART_OF_TEAM": "Zono works best when you are a part of a team.",
+  "ACCEPT_INVITE": " Accept the invite and start collaborating with your team members from Johnson & Johnson India",
+  "ACCEPT_THE_INVITE": "Accept the Invite",
+  "CREATE_NEW_FIRM": "Create New Firm",
+  "TEAM_USER_NAME": "by X"
 }

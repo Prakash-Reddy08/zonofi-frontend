@@ -52,6 +52,8 @@ import Reward from './svgs/rewards.svg';
 import SendPayment from './svgs/sendPayment.svg';
 import Location from './svgs/Location.svg';
 import LocationMarker from './svgs/LocationMarker.svg';
+import TeamCycling from './svgs/TeamCycling.svg';
+import ZonoLogo from './svgs/ZonoLogo.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -108,4 +110,6 @@ export const Z_SVGS = {
   SendPayment: SendPayment,
   Location: Location,
   LocationMarker: LocationMarker,
+  TeamCycling: TeamCycling,
+  ZonoLogo: ZonoLogo,
 };

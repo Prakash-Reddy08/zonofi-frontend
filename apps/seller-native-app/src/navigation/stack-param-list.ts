@@ -107,6 +107,7 @@ export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
 };
 
 export type OnboardingStackParamList = {
+  TeamInviteScreen: undefined;
   GetStartedScreen: undefined;
   UserCreationScreen: undefined;
   FirmCreationScreen: undefined;

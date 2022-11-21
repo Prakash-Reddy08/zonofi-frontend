@@ -7,6 +7,7 @@ import {
   FirmCreationScreen,
   FirmLocationScreen,
   GetStartedScreen,
+  TeamInviteScreen,
   UserCreationScreen,
 } from '../screens';
 import { OnboardingStackParamList } from './stack-param-list';
@@ -17,6 +18,11 @@ type OnboardingStackProps = {};
 export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
   return (
     <Stack.Navigator>
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.TEAM_INVITE_SCREEN}
+        component={TeamInviteScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN}
         component={GetStartedScreen}
