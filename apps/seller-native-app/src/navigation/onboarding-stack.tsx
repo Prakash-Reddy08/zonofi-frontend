@@ -9,6 +9,7 @@ import {
   GetStartedScreen,
   TeamInviteScreen,
   UserCreationScreen,
+  WorkspaceSuccessScreen,
 } from '../screens';
 import { OnboardingStackParamList } from './stack-param-list';
 
@@ -18,7 +19,7 @@ type OnboardingStackProps = {};
 export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.TEAM_INVITE_SCREEN}
         component={TeamInviteScreen}
         options={{ headerShown: false }}
@@ -60,6 +61,11 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
             );
           },
         }}
+      /> */}
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.WORKSPACE_SUCCESS_SCREEN}
+        component={WorkspaceSuccessScreen}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

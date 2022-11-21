@@ -475,5 +475,8 @@
   "ACCEPT_INVITE": " Accept the invite and start collaborating with your team members from Johnson & Johnson India",
   "ACCEPT_THE_INVITE": "Accept the Invite",
   "CREATE_NEW_FIRM": "Create New Firm",
-  "TEAM_USER_NAME": "by X"
+  "TEAM_USER_NAME": "by X",
+  "FIRM_SUCCESS": "Firm Created Successfully",
+  "WORKSPACE_INTRO": "The workspace helps you organize the communication and transactions in your firm in one central space and also collaborate and share it with your team more effectively",
+  "COMPLETE_YOUR_KYC": "Complete Your KYC"
 }

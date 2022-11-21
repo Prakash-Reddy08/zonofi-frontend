@@ -112,6 +112,7 @@ export type OnboardingStackParamList = {
   UserCreationScreen: undefined;
   FirmCreationScreen: undefined;
   FirmLocationScreen: undefined;
+  WorkspaceSuccessScreen: undefined;
 };
 export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
   {
