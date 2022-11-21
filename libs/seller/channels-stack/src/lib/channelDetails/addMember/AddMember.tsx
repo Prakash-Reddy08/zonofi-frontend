@@ -6,8 +6,11 @@ import _differenceBy from 'lodash/differenceBy';
 import Header from './header';
 import MembersList from './MembersList';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
-import { useLazyGetChannelMembersSentInviteQuery } from 'libs/seller/rtk-store/src/SentTeamInvites';
+import {
+  getSentAcceptedTeamInvites,
+  getWorkspace,
+} from '@zonofi/seller-rtk-store';
+import { useLazyGetChannelMembersSentInviteQuery } from '@zonofi/seller-rtk-store';
 
 export interface AddMemberProps {
   navigation: any;
@@ -21,7 +24,7 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
   const [fetchSentmember, fetchResponseSentMember] =
     useLazyGetChannelMembersSentInviteQuery();
   const [selectMember, setSelectMember] = useState(new Map());
-  const addMembersList = [];
+  const addMembersList = useAppSelector(getSentAcceptedTeamInvites);
 
   useEffect(() => {
     fetchSentmember({ workspaceId: workspaceData.id });

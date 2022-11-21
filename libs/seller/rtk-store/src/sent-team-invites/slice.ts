@@ -3,9 +3,11 @@ import {
   createEntityAdapter,
   PayloadAction,
 } from '@reduxjs/toolkit';
+import { sentTeamsInvitesApi } from './api';
+import { sentTeamInvite } from './modal';
 
 export const sentTeamInvitesAdapter = createEntityAdapter({
-  selectId: (invite: any) => invite.id,
+  selectId: (invite: sentTeamInvite) => invite.id,
 });
 
 interface State {
@@ -16,15 +18,15 @@ const initialState: State = {
   isLoading: false,
 };
 
-export const sentTeamInviteSlice = createSlice({
+export const sentTeamInvitesSlice = createSlice({
   name: 'sentTeamInvites',
   initialState: sentTeamInvitesAdapter.getInitialState(initialState),
   reducers: {
     addSentTeamInvite: sentTeamInvitesAdapter.upsertMany,
     updateSentTeamInvite: sentTeamInvitesAdapter.upsertOne,
     removeSentTeamInvite: sentTeamInvitesAdapter.removeOne,
-    getSentTeamInvitesSuccess(state, action: PayloadAction<any>) {
-      sentTeamInvitesAdapter.setAll(state, action.payload.teamInvites);
+    getSentTeamInvitesSuccess(state, action: PayloadAction<sentTeamInvite[]>) {
+      sentTeamInvitesAdapter.setAll(state, action.payload);
       console.log('state in get team invite success', action.payload);
       return state;
     },
@@ -32,24 +34,20 @@ export const sentTeamInviteSlice = createSlice({
       console.log('in get team invite failure ', state, action);
     },
   },
-  extraReducers: {
-    
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      sentTeamsInvitesApi.endpoints.getChannelMembersSentInvite.matchFulfilled,
+      (state, action) => {
+        sentTeamInvitesSlice.caseReducers.addSentTeamInvite(state, action);
+      }
+    );
   },
 });
 
-
-
-export const {   getSentTeamInvitesFailed,
+export const {
+  getSentTeamInvitesFailed,
   getSentTeamInvitesSuccess,
   addSentTeamInvite,
   updateSentTeamInvite,
-  removeSentTeamInvite, } = sentTeamInviteSlice.actions;
-
-
-
-
-
-
-
-
-
+  removeSentTeamInvite,
+} = sentTeamInvitesSlice.actions;

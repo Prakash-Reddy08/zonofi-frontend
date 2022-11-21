@@ -36,18 +36,20 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateChannelData(response);
       },
     }),
-    addChannelMembers: builder.mutation<Channel, AddChannelMembers>({
-      query: (AddChannelMembers) => {
-        return {
-          url: 'channel/addMember',
-          body: AddChannelMembers,
-          method: 'POST',
-        };
-      },
-      transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
-        return parseAddChannelMembersResponse(response, arg.channelId);
-      },
-    }),
+    addChannelMembers: builder.mutation<Channel | undefined, AddChannelMembers>(
+      {
+        query: (AddChannelMembers) => {
+          return {
+            url: 'channel/addMember',
+            body: AddChannelMembers,
+            method: 'POST',
+          };
+        },
+        transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
+          return parseAddChannelMembersResponse(response, arg.channelId);
+        },
+      }
+    ),
     createCustomerChannel: builder.mutation<Channel[], CreateCustomerChannel>({
       query: (CustomerChannel) => {
         return {
@@ -69,7 +71,7 @@ export const channelsApi = Api.injectEndpoints({
         return channelParser(response);
       },
     }),
-    editChannel: builder.mutation<Channel, EditChannel>({
+    editChannel: builder.mutation<Channel | undefined, EditChannel>({
       query: (EditChannel: EditChannel) => {
         return {
           url: 'channel',
@@ -83,22 +85,22 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     changeAccessType: builder.mutation<
-      Channel,
+      Channel | undefined,
       { id: string; accessType: string }
     >({
       query: (args) => {
         return {
-          url: `channels/access/${args.id}`,
+          url: `channels/access/${args.id}/${args?.accessType}`,
           method: 'POST',
           responseHandler: (response) => response.text(),
         };
       },
       transformResponse: (response: Channel, meta, arg) => {
-        return parseChangeAccessTypeData(arg?.accessType, arg.id, response);
+        return parseChangeAccessTypeData(arg?.accessType, arg.id);
       },
     }),
     removeChannelMember: builder.mutation<
-      Channel,
+      Channel | undefined,
       { userId: string; channelId: string }
     >({
       query: (args) => {
@@ -127,7 +129,7 @@ export const channelsApi = Api.injectEndpoints({
         return parseLeaveChannelMemberData(args?.channelId, args?.userId);
       },
     }),
-    makeMemberAsAdmin: builder.mutation<Channel, AdminRequest>({
+    makeMemberAsAdmin: builder.mutation<Channel | undefined, AdminRequest>({
       query: (AdminRequest: AdminRequest) => {
         return {
           url: `channelmember/role`,

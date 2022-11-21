@@ -47,6 +47,8 @@ interface members {
   user: User;
   subscriptionDate?: string;
   unSubscriptionDate?: string;
+  isRemoved?: boolean;
+  hasLeft?: boolean;
 }
 
 export interface CreateCustomerChannel {

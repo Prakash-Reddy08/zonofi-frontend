@@ -1,12 +1,14 @@
+import { SenderWorkspace } from '../events';
+
 export interface SentTeamInvitesModel {
   id: string;
   phone: string;
   status: string;
   createdDate: string;
   updatedDate: string;
-  inviteeUSer: user;
+  inviteeUser: user;
   invitedUser: user;
-  senderWokspace: senderWokspace;
+  senderWorkspace: SenderWorkspace;
 }
 
 interface user {
@@ -36,26 +38,7 @@ interface address {
   suburb: string;
 }
 
-interface senderWokspace {
-  id: string;
-  spaceName: string;
-  profilePic: string;
-  gstin: string;
-  address: workspaceAddress;
-}
-
-interface workspaceAddress {
-  neighborhood: string;
-  suburb: string;
-  apartment: string;
-  postcode: string;
-  city: string;
-  state_district: string;
-  state: string;
-  country: string;
-}
-
-export interface sentTeamInviteModal {
+export interface sentTeamInvite {
   mobile: string;
   name: string;
   userId: string;
@@ -76,12 +59,4 @@ export interface sentTeamInviteModal {
 export interface CustomerGroup {
   customerGroupId: string;
   customerGroupName: string;
-}
-
-export interface SenderWorkspace {
-  id: string;
-  spaceName: string;
-  userName: string;
-  profilePic?: any;
-  companyName: string;
 }

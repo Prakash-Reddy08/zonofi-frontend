@@ -13,6 +13,7 @@ import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getChannelById,
+  getUserData,
   getWorkspace,
   useChangeAccessTypeMutation,
   useLazyGetChannelMembersQuery,
@@ -49,11 +50,12 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const channelId = route?.params?.channelId ?? ' ';
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
+  const user = useAppSelector(getUserData);
 
   const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
   const [addMemberAsAdmin] = useMakeMemberAsAdminMutation();
   const [removeMemberChannel] = useRemoveChannelMemberMutation();
-  const [leaveChannel] = useLeaveChannelMutation();
+  const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
   const [changeChannelAccessType] = useChangeAccessTypeMutation();
 
   useEffect(() => {
@@ -62,12 +64,21 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
     });
   }, [channelId]);
 
+  useEffect(() => {
+    if (leaveChannelResponse.isSuccess) {
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+        params: { channelId: channelId },
+      });
+    }
+  }, [leaveChannelResponse]);
+
   const [showModal, setShowModal] = useState(false);
   const [isChannelDetailsModal, setIsChannelDetailsModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState<itemProps>();
 
   let role = '';
-  let isMemberNotPresent = '';
+  let isMemberNotPresent = false;
   const privateChannelActions = [
     { title: 'Make Channel Public', type: 'changeChannelType' },
     { title: 'Leave Channel', type: 'leave' },
@@ -109,7 +120,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
     if (channelMember && channelMember[0]) {
       role = channelMember[0].role;
       isMemberNotPresent =
-        channelMember[0]?.hasLeft || channelMember[0]?.isRemoved;
+        (channelMember[0]?.hasLeft || channelMember[0]?.isRemoved) ?? false;
     }
   }
 
@@ -164,7 +175,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
                         screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
                         params: {
                           channelId: channelDetails?.id,
-                          channelName: channelDetails?.name,
+                          channelName: channelDetails?.channelName,
                         },
                       }
                     );
@@ -241,7 +252,6 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   };
 
   const onClickActions = (item: any) => {
-    console.log(item, '0909090909ui');
     setSelectedItem(item);
     setShowModal(true);
   };
@@ -249,7 +259,12 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const renderContent = () => {
     return (
       <View
-        style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}
+        style={{
+          marginBottom:
+            channelDetails?.members && channelDetails?.members?.length > 2
+              ? 400
+              : 0,
+        }}
       >
         {renderHeader()}
 
@@ -301,10 +316,10 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   };
 
   const leaveTheChannel = () => {
-    if (selectedItem && channelDetails) {
+    if (channelDetails) {
       const channelObj = {
         channelId: channelDetails?.id,
-        userId: selectedItem?.user?.id,
+        userId: user?.id,
         workspaceId: channelDetails?.workspaceId,
         linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
       };
