@@ -154,4 +154,5 @@ export const {
   useChangeAccessTypeMutation,
   useCreateChannelMutation,
   useMakeMemberAsAdminMutation,
+  useAddChannelMembersMutation,
 } = channelsApi;

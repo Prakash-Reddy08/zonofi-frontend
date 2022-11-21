@@ -9,6 +9,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getSentAcceptedTeamInvites,
   getWorkspace,
+  useAddChannelMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLazyGetChannelMembersSentInviteQuery } from '@zonofi/seller-rtk-store';
 
@@ -21,18 +22,14 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
   const { colors, fonts, fontSize } = theme;
   const workspaceData = useAppSelector(getWorkspace);
 
-  const [fetchSentmember, fetchResponseSentMember] =
-    useLazyGetChannelMembersSentInviteQuery();
+  const [fetchSentmember] = useLazyGetChannelMembersSentInviteQuery();
+  const [addChannelMembers] = useAddChannelMembersMutation();
   const [selectMember, setSelectMember] = useState(new Map());
   const addMembersList = useAppSelector(getSentAcceptedTeamInvites);
 
   useEffect(() => {
     fetchSentmember({ workspaceId: workspaceData.id });
   }, []);
-
-  useEffect(() => {
-    console.log(fetchResponseSentMember, 'fetchResponseSentMember');
-  }, [fetchResponseSentMember]);
 
   const itemClicked = (item) => {
     const selectedMember = new Map(selectMember);
@@ -50,11 +47,14 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
 
   const onSelect = () => {
     const channelMembers = Array.from(selectMember.values());
-    const channelObj = {
-      channelId: props.route?.params?.channelID,
-      channelMembers,
-    };
-    // addChannelMembers({ channelObj });
+
+    if (props.route?.params?.channelId && channelMembers) {
+      const channelObj = {
+        channelId: props.route?.params?.channelId,
+        channelMembers,
+      };
+      addChannelMembers(channelObj);
+    }
 
     props.navigation.goBack();
   };
