@@ -34,16 +34,11 @@ import {
   processPubNubMessage,
   updateHistoryUnreadMessageCounts,
 } from '../functions';
-import {
-  ChannelMessagesUpdateOrAddProps,
-  Entity,
-  Message,
-  MessageType,
-} from '../types';
+import { ChannelMessagesUpdateOrAddProps, Entity, MessageType } from '../types';
 import { ThreadTypesEnum } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
-import { useDispatch } from 'react-redux';
 import moment from 'moment';
+import { useState } from 'react';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
@@ -52,9 +47,13 @@ export const usePubNubService = () => {
   const [fetch, response] = usePublishMessageToChannelHierarchyMutation();
   const channelGroup = `${user?.id}_CGD`;
   const inboundChannel = `${user?.id}_inbound_v1`;
+
   const listener = {
-    message: (message: any) => {
-      processRealTimeMessages(message.message, message?.timeToken);
+    message: async (response: any) => {
+      await processRealTimeMessages(
+        response?.message?.entity,
+        response?.timeToken
+      );
     },
   };
   const addListenersAndSubscribers = async () => {
@@ -75,39 +74,12 @@ export const usePubNubService = () => {
     pubNub.removeListener(listener);
     pubNub.unsubscribeAll();
   };
-
-  const processRealTimeMessages = (message: Message, timeToken: number) => {
-    dispatch(updateLastMessageTimeToken(timeToken));
-    switch (message?.entity?.messageType) {
-      case MessageType.TIMELINE:
-        processTimeLineMessages(message?.entity?.data as Event);
-        break;
-      case MessageType.TEXT_MESSAGE:
-        processTextMessages(message?.entity, timeToken);
-        break;
-      case MessageType.CHANNEL_MEMBER_CREATED:
-        processTextMessages(message?.entity, timeToken);
-        fetchWorkspace();
-        break;
-      case MessageType.CHANNEL_MEMBER_REMOVED:
-        processChannelMemberRemoved(message?.entity, timeToken);
-        break;
-      case MessageType.CHANNEL_MEMBER_UPDATED:
-        processChannelMemberUpdated(message?.entity, timeToken);
-        break;
-      case MessageType.WORK_SPACE_MEMBER_UPDATED:
-        processTextMessages(message?.entity, timeToken);
-        fetchWorkspace();
-        break;
-      case MessageType.WORK_SPACE_INVITE_SENT:
-        processWorkspaceInvite();
-        break;
-      case MessageType.WORK_SPACE_MEMBER_REMOVED:
-        processWorkspaceMemberRemoved();
-        break;
-      default:
-        break;
+  const processRealTimeMessages = async (entity: Entity, timeToken: number) => {
+    await dispatch(updateLastMessageTimeToken(timeToken));
+    if (entity) {
+      return realTimeMessagesStack[entity?.messageType](entity, timeToken);
     }
+    return;
   };
 
   const fetchWorkspace = async () => {
@@ -118,30 +90,21 @@ export const usePubNubService = () => {
     );
   };
 
-  const processChannelMemberUpdated = (entity: Entity, timeToken: number) => {
+  const processChannelMemberRemoved = (entity: Entity, timeToken: number) => {
     processTextMessages(entity, timeToken);
-    if (entity?.data?.role === 'admin') {
-      const channelData = parseMakeMemberAsAdminData(
-        entity.channelID,
+    if (entity?.data && user) {
+      const channelData = parseRemoveChannelMemberData(
+        entity?.data?.channelID,
         user?.id
       );
       channelData && dispatch(channelsOperations.updateChannel(channelData));
     }
   };
 
-  const processChannelMemberRemoved = (entity: Entity, timeToken: number) => {
-    processTextMessages(entity, timeToken);
-    const channelData = parseRemoveChannelMemberData(
-      entity?.channelID,
-      user?.id
-    );
-    channelData && dispatch(channelsOperations.updateChannel(channelData));
-  };
-
-  const processTextMessages = (data: Entity, timeToken: number) => {
-    if (user) {
+  const processTextMessages = (entity: Entity, timeToken: number) => {
+    if (user && entity?.data) {
       const { messages, channels } = processPubNubMessage(
-        [data],
+        [entity?.data],
         timeToken,
         user?.id
       );
@@ -153,8 +116,19 @@ export const usePubNubService = () => {
       dispatch(updateChannelsPropsById(channels));
     }
   };
-  const processTimeLineMessages = (data: Event) => {
-    dispatch(addEvent(data));
+  const processTimeLineMessages = (entity: Entity) => {
+    entity?.data && dispatch(addEvent(entity?.data as Event));
+  };
+
+  const processChannelMemberUpdated = (entity: Entity, timeToken: number) => {
+    processTextMessages(entity, timeToken);
+    if (entity?.data?.role === 'admin' && user) {
+      const channelData = parseMakeMemberAsAdminData(
+        entity?.data?.channelID,
+        user?.id
+      );
+      channelData && dispatch(channelsOperations.updateChannel(channelData));
+    }
   };
 
   const getHistoryMessages = async (channel: Channel) => {
@@ -199,7 +173,7 @@ export const usePubNubService = () => {
     const processedArgs = parseMessageGetUpdatedData(args);
     processChannelMessage(processedArgs);
     setTimeout(() => {
-      processMessagesToPubnub(processedArgs.messagesObj, processedArgs.userId);
+      processMessagesToPubNub(processedArgs.messagesObj, processedArgs?.userId);
     }, 100);
   };
 
@@ -576,11 +550,23 @@ export const usePubNubService = () => {
     }
   }
 
-  const processMessagesToPubnub = (
+  const processMessagesToPubNub = (
     messages: MessageModel[],
     userId: string
   ) => {
     sendMessages(messages, userId);
+  };
+
+  const realTimeMessagesStack: {
+    [K: string]: (entity: Entity, timeToken: number) => void;
+  } = {
+    [MessageType.TEXT_MESSAGE]: processTextMessages,
+    [MessageType.TIMELINE]: processTimeLineMessages,
+    [MessageType.CHANNEL_MEMBER_CREATED]: processTextMessages,
+    [MessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
+    [MessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
+    [MessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
+    [MessageType.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
   };
 
   return {
