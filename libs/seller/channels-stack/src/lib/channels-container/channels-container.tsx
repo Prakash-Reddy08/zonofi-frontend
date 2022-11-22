@@ -13,7 +13,7 @@ import {
   getSelectedPrincipal,
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
-  getCustomerChannelItems,
+  getCustomerChannelGroups,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
 import { ChannelList } from '../channel-list/channel-list';
@@ -50,7 +50,7 @@ export const ChannelsContainer = () => {
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const customerGroupChannels = useAppSelector(getCustomerChannelItems);
+  const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
   const { updateUnreadMessageCounts } = usePubNubService();

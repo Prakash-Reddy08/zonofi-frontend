@@ -18,9 +18,9 @@ import Svg, { Path } from 'react-native-svg';
 
 export default (props) => {
   const {
-    goBack = () => {},
     title,
     membersCount,
+    goBack = () => {},
     accessType,
     avatar,
     navigateToChannelDetailsScreen,
@@ -75,7 +75,7 @@ export default (props) => {
   }
 
   return (
-    <View>
+    <View style={{ marginTop: 10 }}>
       {<StatusBar backgroundColor="#020203" />}
 
       <Appbar.Header
@@ -90,7 +90,12 @@ export default (props) => {
             name="chevron-back"
             // color={colors.white}
             size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginTop: 10,
+              color: 'white',
+            }}
           />
         </Pressable>
         <CustomAvatar
@@ -131,7 +136,7 @@ export default (props) => {
                 { color: '#9295a5', letterSpacing: 1.2 },
               ]}
             >
-              {membersCount} TEAM MEMBERS
+              {membersCount?.count} TEAM MEMBERS
             </Text>
           )}
         </Pressable>

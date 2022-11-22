@@ -145,12 +145,12 @@ export const channelsApi = Api.injectEndpoints({
     }),
     publishMessageToChannelHierarchy: builder.mutation<
       any,
-      PublishMessageToChannelHierarchyRequest
+      { request: PublishMessageToChannelHierarchyRequest; workspaceId: string }
     >({
       query: (params) => {
         return {
-          url: 'channels/publishToHierarchy',
-          body: params,
+          url: `channels/publishToHierarchy/${params.workspaceId}`,
+          body: params.request,
           method: 'POST',
         };
       },

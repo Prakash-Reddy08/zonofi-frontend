@@ -3,12 +3,12 @@ import _ from 'lodash';
 import moment from 'moment';
 import { RootState } from '../root';
 import { userApi } from './api';
-import { SendOTPResponse, UserTokens, VerifyOTPResponse } from './model';
+import { SendOTPResponse, UserTokens, User } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
 export interface UserAuthState {
-  userData?: VerifyOTPResponse;
+  userData?: User;
   isAuthenticated: boolean;
   error?: string;
   token?: string;
@@ -29,7 +29,7 @@ export const userSlice = createSlice({
   name: USERAUTH_FEATURE_KEY,
   initialState: initialUserAuthState,
   reducers: {
-    onAuthSuccess(state, action: PayloadAction<VerifyOTPResponse>) {
+    onAuthSuccess(state, action: PayloadAction<User>) {
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;

@@ -48,6 +48,7 @@ import moment from 'moment';
 export const usePubNubService = () => {
   const pubNub = usePubNub();
   const user = getUserData(store.getState());
+  const workspaceId = getWorkspaceId(store.getState());
   const [fetch, response] = usePublishMessageToChannelHierarchyMutation();
   const channelGroup = `${user?.id}_CGD`;
   const inboundChannel = `${user?.id}_inbound_v1`;
@@ -331,94 +332,95 @@ export const usePubNubService = () => {
       const copy = { ...msg };
       if (copy?.data?.items?.length) {
         copy.data = { items: [...copy.data.items] };
-
-        delete copy.memberIds;
-        if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
+      }
+      const memberIds = copy.memberIds;
+      delete copy.memberIds;
+      if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
+        const obj = {
+          channelId: msg?.channelID,
+          channelType: msg?.data?.channelType,
+          message: copy,
+        };
+        if (msg?.data?.channelType === 'C' && copy.repliedFor) {
+          const replyMessageUID = uuidv4();
           const obj = {
-            channelId: msg?.channelID,
-            channelType: msg?.data?.channelType,
-            message: copy,
+            memberIds: memberIds,
+            senderId: msg?.senderID,
+            conversation: {
+              message: {
+                type: 'ChatMessage',
+                //  entity: JSON.stringify(copy),
+                entity: { ...copy, repliedFor: replyMessageUID },
+              },
+              // message: copy,
+              repliedFor: {
+                type: 'ChatMessage',
+                //  entity: JSON.stringify(copy),
+                entity: copy.repliedFor,
+              },
+            },
+            workspaceId,
           };
-          if (msg?.data?.channelType === 'C' && copy.repliedFor) {
-            // const replyMessageUID = uuidv4();
-            // const workspaceId = getWorkspaceId(store?.getState());
-            // const obj = {
-            //   memberIds: memberIds,
-            //   senderId: msg?.senderID,
-            //   conversation: {
-            //     message: {
-            //       type: 'ChatMessage',
-            //       //  entity: JSON.stringify(copy),
-            //       entity: { ...copy, repliedFor: replyMessageUID },
-            //     },
-            //     // message: copy,
-            //     repliedFor: {
-            //       type: 'ChatMessage',
-            //       //  entity: JSON.stringify(copy),
-            //       entity: copy.repliedFor,
-            //     },
-            //   },
-            //   workspaceId,
-            // };
-            // const response = await Api.post(
-            //   `channels/publishToThread/${workspaceId}`,
-            //   obj
-            // );
-            // console.log('publish to thread', response?.data);
-            // if (response.status === 200) {
-            //   await dispatch(
-            //     threadOperations.updateThreadRecords([response.data])
-            //   );
-            //   const { channelID } = copy;
-            //   const ids = [copy._id];
-            //   // dispatch(
-            //   //   messagesOperations.updateMessages({
-            //   //     channelID,
-            //   //     messages: [{...repliedFor, threadId: response?.data?.id}],
-            //   //   }),
-            //   // );
-            //   // dispatch(messagesOperations.removeQueueMessage(copy._id));
-            //   // dispatch(messagesOperations.removeMessages({channelID, ids}));
-            //   console.log(
-            //     'thread path',
-            //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
-            //   );
-            //   NavigationService.navigateToPath(
-            //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
-            //   );
-            // }
-          } else {
-            fetch(obj);
+          // const response = dispatch()
+          // const response = await Api.post(
+          //   `channels/publishToThread/${workspaceId}`,
+          //   obj
+          // );
+          // fetch(obj);
+          console.log('publish to thread', response?.data);
+          // if (response.status === 200) {
+          //   await dispatch(
+          //     threadOperations.updateThreadRecords([response.data])
+          //   );
+          //   const { channelID } = copy;
+          //   const ids = [copy._id];
+          //   // dispatch(
+          //   //   messagesOperations.updateMessages({
+          //   //     channelID,
+          //   //     messages: [{...repliedFor, threadId: response?.data?.id}],
+          //   //   }),
+          //   // );
+          //   // dispatch(messagesOperations.removeQueueMessage(copy._id));
+          //   // dispatch(messagesOperations.removeMessages({channelID, ids}));
+          //   console.log(
+          //     'thread path',
+          //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
+          //   );
+          //   NavigationService.navigateToPath(
+          //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
+          //   );
+          // }
+        } else {
+          fetch({ request: obj, workspaceId: workspaceId });
 
-            console.log(
-              'customer group channels publishing to pubnub',
-              response?.data
-            );
-            if (response && response.isSuccess) {
-              const { channelID } = copy;
-              const ids = [copy._id];
+          console.log(
+            'customer group channels publishing to pubnub',
+            response?.data
+          );
+          if (response && response.isSuccess) {
+            const { channelID } = copy;
+            const ids = [copy._id];
 
-              if (['DEL1', 'DEL2'].includes(copy.storageStatus)) {
-                dispatch(removeMessages({ channelID, ids }));
-              } else {
-                const msgoBJ = {
-                  status: 'sent',
-                  sentTime: Number(response.data.timetoken / 10000),
-                  _id: copy._id,
-                  storageStatus: 'U',
-                };
-                dispatch(
-                  updateMessages({
-                    channelID,
-                    messages: [msgoBJ],
-                  })
-                );
-              }
+            if (['DEL1', 'DEL2'].includes(copy.storageStatus)) {
+              dispatch(removeMessages({ channelID, ids }));
+            } else {
+              const msgoBJ = {
+                status: 'sent',
+                sentTime: Number(response.data.timetoken / 10000),
+                _id: copy._id,
+                storageStatus: 'U',
+              };
+              dispatch(
+                updateMessages({
+                  channelID,
+                  messages: [msgoBJ],
+                })
+              );
             }
           }
-        } else {
-          publishMessage(userId, copy);
         }
+      } else {
+        publishMessage(userId, copy);
       }
     }
   };

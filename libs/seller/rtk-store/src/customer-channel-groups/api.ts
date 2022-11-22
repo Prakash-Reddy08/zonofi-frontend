@@ -17,7 +17,7 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          let customerGroups = _.cloneDeep(data)
+          let customerGroups = _.cloneDeep(data);
           if (data) {
             let channels: Channel[] = [];
             customerGroups = data.map((group) => {
