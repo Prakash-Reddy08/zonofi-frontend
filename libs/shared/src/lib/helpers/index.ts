@@ -9,3 +9,5 @@ export * from './platform-check';
 export * from './are-nil';
 export * from './image-title';
 export * from './validation-rules';
+export * from './resize-images';
+export * from './document-downloader';

@@ -1,4 +1,4 @@
-export interface messageModel {
+export interface MessageModel {
   status: string;
   additionalInfo: [];
   contentType: string;
@@ -7,31 +7,51 @@ export interface messageModel {
   senderID: string;
   system: boolean;
   messageType: string;
-  location: [];
+  // location: Location[];
   isChannel: boolean;
   repliedFor: string;
   _id: string;
   data: items;
   createdAt: number;
-  user: user;
+  user: MessagedUser;
   isInDB: boolean;
+}
+
+interface Location {
+  latitude: number;
+  longitude: number;
 }
 
 interface items {
   items: [];
 }
 
-interface user {
-  city: null;
+export interface MessagedUser {
+  city?: null;
   isTappitUser: boolean;
-  subtitle: string;
+  subtitle?: null;
   firstName: string;
   mobile: string;
   lastName: string;
   systemLastName: string;
   systemFirstName: string;
   id: string;
+  workspaceId: string;
+  avatar: UserAvatar;
   inPhoneBook: boolean;
   email: string;
   lastAccessedTime: number;
+  _id: string;
+}
+export interface UserAvatar {
+  mimeType: string;
+  contentUrl: string;
+  mediaID: string;
+  channelID: string;
+  userID: string;
+  localPath: string;
+  isLoading: boolean;
+  messageID: string;
+  contentType: string;
+  storageStatus: string;
 }

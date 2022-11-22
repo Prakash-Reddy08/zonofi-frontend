@@ -20,8 +20,12 @@ export const ChannelList = (props: any) => {
       <TouchableOpacity
         style={styles.itemStyle}
         onPress={() =>
+          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          //   screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
+          //   params: { channelId: channel?.id },
+          // })
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
+            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
             params: { channelId: channel?.id },
           })
         }

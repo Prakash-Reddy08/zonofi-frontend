@@ -103,6 +103,7 @@
     "redux": "*",
     "react-native-parsed-text": "*",
     "react-native-communications": "*",
-    "rn-fetch-blob": "*"
+    "rn-fetch-blob": "*",
+    "react-native-get-random-values": "*"
   }
 }

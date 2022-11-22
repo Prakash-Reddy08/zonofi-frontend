@@ -7,36 +7,56 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import _ from 'lodash';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { Header } from './header';
 import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
-  dispatch,
   getChannelById,
+  getUserData,
   getWorkspace,
+  useChangeAccessTypeMutation,
   useLazyGetChannelMembersQuery,
+  useLeaveChannelMutation,
+  useMakeMemberAsAdminMutation,
+  User,
+  useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
+export interface ChannelDetailsProps {
+  route: any;
+}
+
+export interface itemProps {
+  hasLeft: boolean;
+  id: string;
+  isRemoved: boolean;
+  role: string;
+  subscriptionDate: Date;
+  unSubscriptionDate?: any;
+  user: User;
+}
 const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
 const NAV_BAR_HEIGHT = HEADER_HEIGHT - STATUS_BAR_HEIGHT;
-const HEADER_MAX_HEIGHT = 330;
 
-export const ChannelDetails = (props) => {
-  const { route } = props;
+export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const navigation = useNavigation();
-  const linkTo = useLinkTo();
   const theme = useTheme();
-  const { colors, fonts, fontSize } = theme;
+  const { fonts } = theme;
   const channelId = route?.params?.channelId ?? ' ';
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
-  const [fetchChannelMembers, fetchChannelMembersResponse] =
-    useLazyGetChannelMembersQuery();
+  const user = useAppSelector(getUserData);
+
+  const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
+  const [addMemberAsAdmin] = useMakeMemberAsAdminMutation();
+  const [removeMemberChannel] = useRemoveChannelMemberMutation();
+  const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
+  const [changeChannelAccessType] = useChangeAccessTypeMutation();
 
   useEffect(() => {
     fetchChannelMembers({
@@ -44,14 +64,53 @@ export const ChannelDetails = (props) => {
     });
   }, [channelId]);
 
+  useEffect(() => {
+    if (leaveChannelResponse.isSuccess) {
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+        params: { channelId: channelId },
+      });
+    }
+  }, [leaveChannelResponse]);
+
   const [showModal, setShowModal] = useState(false);
   const [isChannelDetailsModal, setIsChannelDetailsModal] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const backgroundColor = '#1ec17f';
-  const navbarColor = '#020203';
+  const [selectedItem, setSelectedItem] = useState<itemProps>();
 
   let role = '';
-  let isMemberNotPresent = '';
+  let isMemberNotPresent = false;
+  const privateChannelActions = [
+    { title: 'Make Channel Public', type: 'changeChannelType' },
+    { title: 'Leave Channel', type: 'leave' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
+  const publicChannelActions = [
+    { title: 'Make Channel Private', type: 'changeChannelType' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
+  const linkedWorkSpaceChannelActions = [
+    { title: 'Leave Channel', type: 'leave' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
+  const headerCount =
+    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
+
+  const membersCountChannel =
+    channelDetails?.accessType === 'PVT' ? headerCount : 0;
+  const count = membersCountChannel
+    ? `${membersCountChannel} TEAM MEMBERS`
+    : '0 TEAM MEMBERS';
+  const button =
+    channelDetails?.accessType === 'PVT'
+      ? privateChannelActions
+      : publicChannelActions;
+  const actionButton =
+    channelDetails?.linkedWorkspaceId !== ''
+      ? linkedWorkSpaceChannelActions
+      : button;
 
   if (channelDetails && channelDetails.members) {
     const members = channelDetails.members;
@@ -61,17 +120,11 @@ export const ChannelDetails = (props) => {
     if (channelMember && channelMember[0]) {
       role = channelMember[0].role;
       isMemberNotPresent =
-        channelMember[0]?.hasLeft || channelMember[0]?.isRemoved;
+        (channelMember[0]?.hasLeft || channelMember[0]?.isRemoved) ?? false;
     }
   }
-  const headerCount =
-    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
-
-  const membersCountChannel =
-    channelDetails?.accessType === 'PVT' ? headerCount : 0;
 
   const renderHeader = () => {
-    const name = channelDetails?.channelName ?? 'unknown';
     return (
       <View>
         <View style={{ marginTop: 5 }}>
@@ -84,7 +137,6 @@ export const ChannelDetails = (props) => {
           >
             <Text
               style={[
-                fontSize.p0,
                 {
                   color: '#9295a5',
                   letterSpacing: 1.3,
@@ -100,12 +152,7 @@ export const ChannelDetails = (props) => {
           <View>
             {channelDetails?.description ? (
               <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  { color: 'white' },
-                ]}
+                style={[fonts.regular, styles.textStyle, { color: 'white' }]}
               >
                 {channelDetails?.description}
               </Text>
@@ -117,25 +164,25 @@ export const ChannelDetails = (props) => {
                   marginVertical: 10,
                 }}
               >
-                <Text
-                  style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}
-                >
+                <Text style={[fonts.regular, { color: '#9295a5' }]}>
                   There is no group description.{' '}
                 </Text>
                 <TouchableOpacity
                   onPress={() => {
-                    // linkTo(
-                    //   `/admin/channels/editChannel?channelID=${channelDetails.id}`
-                    // );
+                    navigation.navigate(
+                      SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                      {
+                        screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+                        params: {
+                          channelId: channelDetails?.id,
+                          channelName: channelDetails?.channelName,
+                        },
+                      }
+                    );
                   }}
                   disabled={!isMemberNotPresent ? false : true}
                 >
-                  <Text
-                    style={[
-                      fontSize.p0,
-                      { color: '#87e2bd', letterSpacing: 1.2 },
-                    ]}
-                  >
+                  <Text style={[{ color: '#87e2bd', letterSpacing: 1.2 }]}>
                     ADD NEW
                   </Text>
                 </TouchableOpacity>
@@ -159,9 +206,12 @@ export const ChannelDetails = (props) => {
               <TouchableOpacity
                 style={styles.addmemberView}
                 onPress={() => {
-                  linkTo(
-                    `/admin/channels/addMember?channelID=${channelDetails.id}`
-                  );
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
+                    params: {
+                      channelId: channelDetails?.id,
+                    },
+                  });
                 }}
               >
                 <Icon
@@ -170,9 +220,7 @@ export const ChannelDetails = (props) => {
                   size={24}
                   color="#9295a5"
                 />
-                <Text style={[fontSize.p2, { color: '#9295a5' }]}>
-                  Add Member
-                </Text>
+                <Text style={[{ color: '#9295a5' }]}>Add Member</Text>
               </TouchableOpacity>
             )}
             <View
@@ -185,8 +233,6 @@ export const ChannelDetails = (props) => {
             >
               <Text
                 style={[
-                  fonts.semiBold,
-                  fontSize.p0,
                   {
                     color: '#9295a5',
                     letterSpacing: 1.3,
@@ -205,7 +251,7 @@ export const ChannelDetails = (props) => {
     );
   };
 
-  const onClickActions = (item) => {
+  const onClickActions = (item: any) => {
     setSelectedItem(item);
     setShowModal(true);
   };
@@ -213,7 +259,12 @@ export const ChannelDetails = (props) => {
   const renderContent = () => {
     return (
       <View
-        style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}
+        style={{
+          marginBottom:
+            channelDetails?.members && channelDetails?.members?.length > 2
+              ? 400
+              : 0,
+        }}
       >
         {renderHeader()}
 
@@ -231,36 +282,51 @@ export const ChannelDetails = (props) => {
   };
 
   const makeAdmin = () => {
-    const channelObj = {
-      userRole: 'admin',
-      channelId: channelId,
-      //@ts-ignore
-      userId: selectedItem?.user?.id,
-    };
-    dispatch(makeMemberAsAdmin({ channelObj }));
-    setShowModal(false);
+    if (selectedItem?.user?.id && channelId) {
+      const channelObj = {
+        userRole: 'admin',
+        channelId: channelId,
+        userId: selectedItem?.user?.id,
+      };
+      // Make Admin Call
+      addMemberAsAdmin(channelObj);
+      setShowModal(false);
+    }
   };
 
   const removeMember = () => {
-    dispatch(
-      removeChannelMember({
+    if (selectedItem?.user?.id && channelId) {
+      removeMemberChannel({
         channelId: channelId,
-        //@ts-ignore
         userId: selectedItem?.user?.id,
-      })
-    );
-    setShowModal(false);
+      });
+      setShowModal(false);
+    }
   };
 
-  const leaveChannel1 = () => {
-    const channelObj = {
-      channelId: channelDetails.id,
-      userId: user.id,
-      workspaceId: channelDetails.workspaceId,
-      linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
-    };
-    dispatch(leaveChannel(channelObj));
-    setIsChannelDetailsModal(false);
+  const changeChannelType = (type: string) => {
+    if (channelDetails?.id) {
+      const channelObj = {
+        accessType: type,
+        id: channelDetails?.id,
+      };
+      changeChannelAccessType(channelObj);
+      setIsChannelDetailsModal(false);
+    }
+  };
+
+  const leaveTheChannel = () => {
+    if (channelDetails) {
+      const channelObj = {
+        channelId: channelDetails?.id,
+        userId: user?.id,
+        workspaceId: channelDetails?.workspaceId,
+        linkedWorkspaceId: channelDetails?.linkedWorkspaceId ?? '',
+      };
+
+      leaveChannel(channelObj);
+      setIsChannelDetailsModal(false);
+    }
   };
 
   return (
@@ -271,50 +337,63 @@ export const ChannelDetails = (props) => {
         goBack={() => navigation.goBack()}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
-          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-          //   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
-          //   params: { channelId: channelDetails.id, channelName: channelDetails.name },
-          // });
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+            params: {
+              channelId: channelDetails?.id,
+              channelName: channelDetails?.channelName,
+            },
+          });
         }}
         // profilePic={profilePic}
         isDefaultChannel={!channelDetails?.isDefault}
         onShowChannelDetailsModal={() => setIsChannelDetailsModal(true)}
         role={role}
+        channelId={channelId}
       />
       <ScrollView>{renderContent()}</ScrollView>
+      {selectedItem?.user?.id !== workspaceData.userId &&
+        role === 'admin' &&
+        showModal && (
+          <MobileActionModal
+            isModalVisible={showModal}
+            onModalClose={() => {
+              setShowModal(false);
+            }}
+            makeAdmin={makeAdmin}
+            removeMember={removeMember}
+            title={selectedItem?.user?.firstName ?? 'unknown'}
+            subTitle={selectedItem?.user?.mobile.slice(3)}
+            isTitle={true}
+            actionButton={[
+              selectedItem?.role !== 'admin' && {
+                title: 'Promote As Admin',
+                type: 'admin',
+              },
+              {
+                title: 'Remove Member',
+                type: 'remove',
+              },
+              { title: 'Cancel', type: 'cancel' },
+            ]}
+          />
+        )}
 
-      {
-        //@ts-ignore
-        selectedItem?.user?.id !== workspaceData.userId &&
-          role === 'admin' &&
-          showModal && (
-            <MobileActionModal
-              isModalVisible={showModal}
-              onModalClose={() => {
-                setShowModal(false);
-              }}
-              makeAdmin={makeAdmin}
-              removeMember={removeMember}
-              //@ts-ignore
-              title={selectedItem?.user?.firstName ?? 'unknown'}
-              //@ts-ignore
-              subTitle={selectedItem?.user?.mobile.slice(3)}
-              isTitle={true}
-              actionButton={[
-                //@ts-ignore
-                selectedItem?.role !== 'admin' && {
-                  title: 'Promote As Admin',
-                  type: 'admin',
-                },
-                {
-                  title: 'Remove Member',
-                  type: 'remove',
-                },
-                { title: 'Cancel', type: 'cancel' },
-              ]}
-            />
-          )
-      }
+      {isChannelDetailsModal && (
+        <MobileActionModal
+          isModalVisible={isChannelDetailsModal}
+          onModalClose={() => {
+            setIsChannelDetailsModal(false);
+          }}
+          changeChannelType={changeChannelType}
+          leaveChannel={leaveTheChannel}
+          isTitle={true}
+          title={channelDetails?.channelName ?? 'unknown'}
+          subTitle={count}
+          channelType={channelDetails?.accessType}
+          actionButton={actionButton}
+        />
+      )}
     </View>
   );
 };

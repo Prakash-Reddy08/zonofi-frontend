@@ -18,3 +18,6 @@ export * from './customer-group-groups';
 export * from './messages';
 export * from './invite';
 export * from './onboarding';
+export * from './media';
+export * from './linked-workspaces';
+export * from './sent-team-invites';

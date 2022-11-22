@@ -1,5 +1,6 @@
 import { messagesNativeSelectors } from './Adapter';
 import { store } from '../root';
+import { createSelector } from '@reduxjs/toolkit';
 // import { queueMessagesAdapter } from './QueueMessagesSlice';
 // const messagesNativeSelectors = {};
 // const store = {};
@@ -11,22 +12,30 @@ export const getAllMessages = () => {
   );
 };
 
+export const getMessagesByFilteringChannelId = createSelector(
+  [
+    // Usual first input - extract value from `state`
+    (state) => state.messagesData.messages,
+    // Take the second arg, `category`, and forward to the output selector
+    (state, channelId) => channelId,
+  ],
+  // Output selector gets (`items, category)` as args
+  (messages, channelId) =>
+    messagesNativeSelectors.selectAllByChannelID(messages, channelId)
+);
 export const getMessagesByChannelID = (channelID: string) => {
   return messagesNativeSelectors.selectAllByChannelID(
-    store?.getState(),
+    store?.getState().messagesData.messages,
     channelID
   );
 };
-export const getMessageIdsByChannelID = (channelID, messages) => {
-  if (!messages) {
-    messages = store.getState().messagesData.messages;
-  }
+export const getMessageIdsByChannelID = (channelID: string) => {
+  const messages = store.getState().messagesData.messages;
   return messagesNativeSelectors.selectIds(messages, channelID);
 };
-export const getMessageById = (id, messages) => {
-  if (!messages) {
-    messages = store.getState().messagesData.messages;
-  }
+export const getMessageById = (id: string) => {
+  const messages = store.getState().messagesData.messages;
+
   return messagesNativeSelectors.selectById(messages, id);
 };
 export const getMessagesCount = (channelID, messages) => {

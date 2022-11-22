@@ -16,6 +16,9 @@ import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
 import { onboardingSlice } from '../onboarding';
+import { linkedWorkspacesReducer } from '../linked-workspaces';
+import { mediaReducer } from '../media';
+import { sentTeamInvitesSlice } from '../sent-team-invites';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -40,6 +43,9 @@ const appReducer = combineReducers({
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   [inviteSlice.name]: inviteSlice.reducer,
   [onboardingSlice.name]: onboardingSlice.reducer,
+  mediaData: mediaReducer,
+  linkedWorkspacesData: linkedWorkspacesReducer,
+  [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
 });
 
 export default appReducer;

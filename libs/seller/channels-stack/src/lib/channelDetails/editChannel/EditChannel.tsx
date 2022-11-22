@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Text,
   View,
@@ -16,12 +16,23 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 // import { Styles } from '../../InviteCustomers/index.styles';
 import Header from './header';
-import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
+import {
+  getChannelById,
+  useEditChannelMutation,
+} from '@zonofi/seller-rtk-store';
 // import { ActionSheetForMobile } from '../../Chats';
 
-const EditChannel = (props) => {
-  const { onClose, channelData, editChannel } = props;
+export interface EditChannelProps {
+  route: any;
+  navigation: any;
+}
+
+const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
   const theme = useTheme() as any;
+  const [updateChannelDetails, fetchUpdatedChannel] = useEditChannelMutation();
+  const channelId = route?.params?.channelId ?? ' ';
+  const channelData = getChannelById(channelId);
   const { colors, fonts, fontSize } = theme;
   const [channelName, setChannelName] = useState(
     channelData?.channelName ?? ''
@@ -54,9 +65,8 @@ const EditChannel = (props) => {
     //   mimeType: media[0]?.mime,
     //   localPath: media[0]?.path,
     // };
-    // const isUploaded = isWeb()
-    //   ? await mediaService.uploadMediaWeb(mediaItem)
-    //   : await mediaService.uploadMedia(mediaItem);
+    // const isUploaded =
+    //   await mediaService.uploadMedia(mediaItem);
 
     console.log('isUploaded', isUploaded);
   };
@@ -65,28 +75,23 @@ const EditChannel = (props) => {
     const channelObj = {
       channelName,
       description,
-    //   contentType: images[0]?.mime ?? channelData?.avatar?.mimeType,
-      channelId: channelData.id,
+      //   contentType: images[0]?.mime ?? channelData?.avatar?.mimeType,
+      channelId: channelData?.id ? channelData?.id : channelId,
     };
-    const response = await editChannel({ channelObj });
-    if (response?.status === 200) {
-        props.navigation.goBack();
-    
-    }
+    updateChannelDetails(channelObj);
+    navigation.goBack();
   };
 
-  const inputStyle =  {};
-
+  useEffect(() => {
+    // console.log(fetchUpdatedChannel,"fetchUpdatedChannel")
+  }, [fetchUpdatedChannel]);
+  const inputStyle = {};
 
   return (
     <View style={{ flex: 1 }}>
       <Header
         goBack={() => {
-          if (isWeb()) {
-            onClose(false);
-          } else {
-            props.navigation.goBack();
-          }
+          navigation.goBack();
         }}
       />
       <ScrollView
@@ -97,11 +102,7 @@ const EditChannel = (props) => {
           <TouchableOpacity
             style={styles.imageStyle}
             onPress={() => {
-              if (isWeb()) {
-                pickImage();
-              } else {
-                setIsActionSheet(true);
-              }
+              setIsActionSheet(true);
             }}
           >
             <Image
@@ -125,11 +126,7 @@ const EditChannel = (props) => {
               <TouchableOpacity
                 style={[styles.imageView, { backgroundColor: '#20423b' }]}
                 onPress={() => {
-                  if (isWeb()) {
-                    pickImage();
-                  } else {
-                    setIsActionSheet(true);
-                  }
+                  setIsActionSheet(true);
                 }}
               >
                 <Text
@@ -149,11 +146,7 @@ const EditChannel = (props) => {
               <TouchableOpacity
                 style={styles.imageStyle}
                 onPress={() => {
-                  if (isWeb()) {
-                    pickImage();
-                  } else {
-                    setIsActionSheet(true);
-                  }
+                  setIsActionSheet(true);
                 }}
               >
                 {/* <CustomAvatar
@@ -175,6 +168,24 @@ const EditChannel = (props) => {
           Set a new channel picture
         </Text>
         <View style={{ marginTop: 30 }}>
+          <Input
+            style={[
+              fontSize.p1,
+              fonts.regular,
+              {
+                color: 'white',
+                borderColor: '#34353e',
+                borderWidth: 1,
+                borderRadius: 5,
+                paddingLeft: 15,
+              },
+            ]}
+            placeholder="Enter channel name"
+            placeholderTextColor="#9295a5"
+            onChangeText={handleChannelName}
+            value={channelName}
+          />
+
           {/* <FloatingTextInput
             //@ts-ignore
             maxLength={100}
@@ -205,7 +216,7 @@ const EditChannel = (props) => {
             placeholder="Enter channel description"
             placeholderTextColor="#9295a5"
             onChangeText={handleDescription}
-            numberOfLines={isWeb() ? 6 : 0}
+            numberOfLines={0}
             value={description}
           />
         </View>
@@ -229,7 +240,7 @@ const EditChannel = (props) => {
         <Button
           uppercase={false}
           style={[styles.loginButton]}
-          onPress={updateChannel}
+          onPress={() => updateChannel()}
         >
           <Text
             style={[
@@ -245,11 +256,7 @@ const EditChannel = (props) => {
       <TouchableOpacity
         style={styles.cancelButton}
         onPress={() => {
-          if (isWeb()) {
-            onClose(false);
-          } else {
-            props.navigation.goBack();
-          }
+          navigation.goBack();
         }}
       >
         <Text style={[fonts.semiBold, fontSize.p2, { color: colors.white }]}>
@@ -316,6 +323,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     paddingTop: 5,
     justifyContent: 'flex-start',
+    marginTop: 30,
   },
   addImageStyle: {
     position: 'absolute',
@@ -380,6 +388,4 @@ const styles = StyleSheet.create({
   },
 });
 
-
-
-export default EditChannel
+export default EditChannel;

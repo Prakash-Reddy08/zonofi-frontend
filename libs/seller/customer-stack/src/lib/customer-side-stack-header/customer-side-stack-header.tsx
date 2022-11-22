@@ -58,6 +58,7 @@ export const CustomerSideStackHeader: React.FC<
           setSearchText('');
           dispatch(filterList(''));
         }}
+        variant={'oncancel'}
       />
     </View>
   ) : (

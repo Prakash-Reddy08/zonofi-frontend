@@ -54,6 +54,8 @@ import Location from './svgs/Location.svg';
 import LocationMarker from './svgs/LocationMarker.svg';
 import TeamCycling from './svgs/TeamCycling.svg';
 import ZonoLogo from './svgs/ZonoLogo.svg';
+import BoxFocussed from './svgs/boxesfocussed.svg';
+import RupeeFocussed from './svgs/rupeeGreen.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -112,4 +114,6 @@ export const Z_SVGS = {
   LocationMarker: LocationMarker,
   TeamCycling: TeamCycling,
   ZonoLogo: ZonoLogo,
+  BoxFocussed: BoxFocussed,
+  RupeeFocussed: RupeeFocussed,
 };
