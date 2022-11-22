@@ -15,7 +15,7 @@ export interface ChannelEntity {
 
 export const processPubNubMessage = (
   messages: Entity[],
-  timetoken: string | number,
+  timeToken: string | number,
   userId: string
 ) => {
   const channelsData: any[] = [];
@@ -39,7 +39,7 @@ export const processPubNubMessage = (
 export const parseMessageGetUpdatedData = (
   args: ChannelMessagesUpdateOrAddProps
 ) => {
-  const { messages, updateCount, channelID, channelMsgType } = args;
+  const { messages, updateCount, channelID, channelMsgType, userId } = args;
   let messagesObj;
   if (messages[0]?.oldMsgId && messages[0]?.data?.channelType !== 'TH') {
     messagesObj = [{ ...messages[0], _id: messages[0]?.oldMsgId }];
@@ -47,16 +47,16 @@ export const parseMessageGetUpdatedData = (
     messagesObj = [{ ...messages[0] }];
   }
   const latestMessage = messagesObj[0];
+
   const channelType =
+    channelMsgType ??
     latestMessage?.data?.channelType ??
     latestMessage?.data.items[0].channelType;
-  const channeltype = channelMsgType ?? channelType;
   const threadUpdateId = latestMessage?.data.channelId;
   const threadSubtype = latestMessage?.data.channelSubType;
   const threadDescription = latestMessage?.data.description;
 
-  const userId = getUserData(store?.getState());
-  const channelIdMessege = threadUpdateId ?? channelID;
+  const channelIdMessage = threadUpdateId ?? channelID;
   const data = getChannelById(channelID);
   // const data = channeltype == ThreadTypesEnum.Thread
   //     ? //@ts-ignore
@@ -68,7 +68,7 @@ export const parseMessageGetUpdatedData = (
   const oldUnreadMessageCount = data?.unreadMessageCount ?? 0;
 
   const updatedData = {
-    id: channelIdMessege,
+    id: channelIdMessage,
     latestMessageTime: latestMessage.createdAt,
     latestSentMessageTime,
     latestMessageId: latestMessage._id,
@@ -80,10 +80,10 @@ export const parseMessageGetUpdatedData = (
   return {
     updatedData,
     messagesObj,
-    channelIdMessege,
+    channelIdMessage,
     latestMessage,
     userId,
-    channeltype,
+    channelType,
     messages,
   };
 };

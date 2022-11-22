@@ -139,4 +139,5 @@ export interface ChannelMessagesUpdateOrAddProps {
   updateCount: boolean;
   channelID: string;
   channelMsgType?: string;
+  userId?: string;
 }

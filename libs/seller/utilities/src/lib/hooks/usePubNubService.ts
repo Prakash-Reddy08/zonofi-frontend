@@ -10,14 +10,11 @@ import {
   updateChannelsPropsById,
   updateMessages,
   addMessages,
-  updateChannel,
   unreadMessegeCountChannel,
   getChannelById,
   unreadMessegeObjectUpdateInTree,
   MessageModel,
   dispatch,
-  getMediaItemById,
-  updateMediaItem,
   getWorkspaceId,
   removeMessages,
   usePublishMessageToChannelHierarchyMutation,
@@ -38,7 +35,6 @@ import { ChannelMessagesUpdateOrAddProps, Entity, MessageType } from '../types';
 import { ThreadTypesEnum } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
-import { useState } from 'react';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
@@ -76,10 +72,7 @@ export const usePubNubService = () => {
   };
   const processRealTimeMessages = async (entity: Entity, timeToken: number) => {
     await dispatch(updateLastMessageTimeToken(timeToken));
-    if (entity) {
-      return realTimeMessagesStack[entity?.messageType](entity, timeToken);
-    }
-    return;
+    return realTimeMessagesStack[entity?.messageType](entity, timeToken);
   };
 
   const fetchWorkspace = async () => {
@@ -173,26 +166,30 @@ export const usePubNubService = () => {
     const processedArgs = parseMessageGetUpdatedData(args);
     processChannelMessage(processedArgs);
     setTimeout(() => {
-      processMessagesToPubNub(processedArgs.messagesObj, processedArgs?.userId);
+      processedArgs?.userId &&
+        processMessagesToPubNub(
+          processedArgs.messagesObj,
+          processedArgs?.userId
+        );
     }, 100);
   };
 
   const processChannelMessage = (args: {
     updatedData: any;
     messagesObj: any;
-    channelIdMessege: any;
+    channelIdMessage: any;
     latestMessage: any;
-    userId: string;
-    channeltype: string;
+    userId?: string;
+    channelType: string;
     messages: any;
   }) => {
     const {
       updatedData,
       messagesObj,
-      channelIdMessege,
+      channelIdMessage,
       latestMessage,
       userId,
-      channeltype,
+      channelType,
       messages,
     } = args;
 
@@ -212,7 +209,7 @@ export const usePubNubService = () => {
     if (latestMessage.threadId) {
       dispatch(
         updateMessages({
-          channelID: channelIdMessege,
+          channelID: channelIdMessage,
           messages: messagesObj,
           userId,
         })
@@ -220,14 +217,14 @@ export const usePubNubService = () => {
     } else {
       dispatch(
         addMessages({
-          channelID: channelIdMessege,
+          channelID: channelIdMessage,
           messages: messagesObj,
           userId,
         })
       );
     }
 
-    if (channeltype === ThreadTypesEnum.Thread) {
+    if (channelType === ThreadTypesEnum.Thread) {
       // const record = {
       //   id: channelIdMessege,
       //   latestSentMessageTime,
