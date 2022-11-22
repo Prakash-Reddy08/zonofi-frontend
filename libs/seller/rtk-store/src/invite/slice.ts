@@ -1,16 +1,16 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import _ from 'lodash';
 import { RootState } from '../root';
+import { inviteApi } from './api';
 import { TeamInvite } from './model';
 
 export const INVITE_FEATURE_KEY = 'inviteData';
 
 export interface InviteState {
-  hasTeamInvite: boolean;
   teamInvites: TeamInvite[];
 }
 
 export const initialInviteState: InviteState = {
-  hasTeamInvite: false,
   teamInvites: [],
 };
 
@@ -18,25 +18,29 @@ export const inviteSlice = createSlice({
   name: INVITE_FEATURE_KEY,
   initialState: initialInviteState,
   reducers: {
-    updateHasTeamInvite(state, action: PayloadAction<boolean>) {
-      state.hasTeamInvite = action.payload;
-    },
     updateTeamInvites(state, action: PayloadAction<TeamInvite[]>) {
       state.teamInvites = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      inviteApi.endpoints.getTeamInvite.matchFulfilled,
+      (state, action) =>
+        inviteSlice.caseReducers.updateTeamInvites(state, action)
+    );
   },
 });
 
 export const inviteReducer = inviteSlice.reducer;
 
-export const { updateHasTeamInvite, updateTeamInvites } = inviteSlice.actions;
+export const { updateTeamInvites } = inviteSlice.actions;
 
 export const getInviteSliceState = (rootState: RootState): InviteState =>
   rootState[INVITE_FEATURE_KEY];
 
 export const getHasTeamInvite = createSelector(
   getInviteSliceState,
-  (state) => state.hasTeamInvite
+  (state) => !_.isEmpty(state.teamInvites)
 );
 
 export const getTeamInvites = createSelector(

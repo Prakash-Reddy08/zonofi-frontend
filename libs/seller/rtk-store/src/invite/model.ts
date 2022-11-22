@@ -23,7 +23,77 @@ export interface TeamInvite {
 export interface InviteSenderWorkspace {
   id: string;
   spaceName: string;
-  userName: string;
+  userName?: string;
   profilePic: any;
+  companyName?: string;
+  address?: string | null;
+  businessAddress?: BusinessAddress;
+  gstin?: string | null;
+}
+
+export interface PrincipalInviteResponse {
+  message: string;
+  principalInvites: PrincipalInvite[];
+}
+
+export interface PrincipalInvite {
+  id: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  inviteDetails: InviteDetails;
+  status: string;
+  createdDate: Date;
+  updatedDate: Date;
+  inviteeUser: InviteeUser;
+  senderWorkspace: InviteSenderWorkspace;
+}
+
+export interface InviteDetails {
+  id: string;
+  inviteId: string;
+  name: string;
+  email: null;
   companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: PhysicalAddress;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  createdDate: Date;
+  updatedDate: Date;
+  fulfillmentLocationCode: null;
+  countryId: string;
+  stateId: null;
+}
+
+export interface PhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+export interface InviteeUser {
+  mobile: string;
+  firstName: string;
+  lastName: null;
+  city: null;
+  email: null;
+  id: string;
+  userType: string;
+  profilePic: string;
+  subtitle: null;
+  address: null;
+}
+
+export interface BusinessAddress {
+  apartment: string;
+  neighborhood: string;
+  suburb: string;
+  city: string;
+  state: string;
+  postcode: string;
 }

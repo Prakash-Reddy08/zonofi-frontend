@@ -1,5 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OnboardingHeader } from '@zonofi/seller-onboarding-stack';
+import { getTeamInvites } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import { Strings } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
@@ -17,14 +19,17 @@ const Stack = createNativeStackNavigator<OnboardingStackParamList>();
 type OnboardingStackProps = {};
 
 export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
+  const data = useAppSelector(getTeamInvites);
+  console.warn(data);
+
   return (
     <Stack.Navigator>
-      {/* <Stack.Screen
+      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.TEAM_INVITE_SCREEN}
         component={TeamInviteScreen}
         options={{ headerShown: false }}
       />
-      {/* <Stack.Screen
+      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN}
         component={GetStartedScreen}
         options={{ headerShown: false }}
@@ -61,7 +66,7 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
             );
           },
         }}
-      /> */}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.WORKSPACE_SUCCESS_SCREEN}
         component={WorkspaceSuccessScreen}
