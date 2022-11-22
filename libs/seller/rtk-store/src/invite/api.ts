@@ -1,5 +1,6 @@
 import { Api } from '../api';
 import {
+  PrincipalInvite,
   PrincipalInviteResponse,
   TeamInvite,
   TeamInviteResponse,
@@ -19,9 +20,12 @@ export const inviteApi = Api.injectEndpoints({
         return response.teamInvites;
       },
     }),
-    getPrincipalInvite: builder.query<PrincipalInviteResponse, void>({
+    getPrincipalInvite: builder.query<PrincipalInvite[], void>({
       query() {
         return { url: `principalinvite`, method: 'GET' };
+      },
+      transformResponse: (response: PrincipalInviteResponse) => {
+        return response.principalInvites;
       },
     }),
     acceptTeamInvite: builder.mutation<AcceptInviteResponse, string>({

@@ -10,6 +10,7 @@ export const FirmCreationScreen: React.FC<
   OnboardingStackNavProps<'FirmCreationScreen'>
 > = ({ navigation, route }) => {
   const navigateToFirmLocationScreen = () => {
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.FIRM_LOCATION_SCREEN);
   };
   return (

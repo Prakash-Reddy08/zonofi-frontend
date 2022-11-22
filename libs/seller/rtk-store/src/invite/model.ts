@@ -59,7 +59,7 @@ export interface InviteDetails {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: PhysicalAddress;
+  physicalAddress: InvitePhysicalAddress;
   token: string;
   cityId: string;
   districtId: string;
@@ -71,7 +71,7 @@ export interface InviteDetails {
   stateId: null;
 }
 
-export interface PhysicalAddress {
+export interface InvitePhysicalAddress {
   address1: string;
   address2: string;
 }

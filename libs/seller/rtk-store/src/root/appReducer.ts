@@ -15,6 +15,7 @@ import { messagesReducer } from '../messages';
 import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
+import { onboardingSlice } from '../onboarding';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -38,6 +39,7 @@ const appReducer = combineReducers({
   [customerGroupSlice.name]: customerGroupSlice.reducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   [inviteSlice.name]: inviteSlice.reducer,
+  [onboardingSlice.name]: onboardingSlice.reducer,
 });
 
 export default appReducer;

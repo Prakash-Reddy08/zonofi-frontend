@@ -1,9 +1,10 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OnboardingHeader } from '@zonofi/seller-onboarding-stack';
-import { getTeamInvites } from '@zonofi/seller-rtk-store';
+import { getPrincipalInvite, getTeamInvites } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { Strings } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import _ from 'lodash';
 import React from 'react';
 import {
   FirmCreationScreen,
@@ -20,21 +21,25 @@ const Stack = createNativeStackNavigator<OnboardingStackParamList>();
 type OnboardingStackProps = {};
 
 export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
-  const data = useAppSelector(getTeamInvites);
-  console.warn(data);
+  const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
+  const hasTeamInvite = !_.isEmpty(useAppSelector(getTeamInvites));
 
   return (
     <Stack.Navigator>
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.TEAM_INVITE_SCREEN}
-        component={TeamInviteScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN}
-        component={GetStartedScreen}
-        options={{ headerShown: false }}
-      />
+      {hasTeamInvite && (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.TEAM_INVITE_SCREEN}
+          component={TeamInviteScreen}
+          options={{ headerShown: false }}
+        />
+      )}
+      {!hasPrincipalInvite && (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN}
+          component={GetStartedScreen}
+          options={{ headerShown: false }}
+        />
+      )}
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.USER_CREATION_SCREEN}
         component={UserCreationScreen}

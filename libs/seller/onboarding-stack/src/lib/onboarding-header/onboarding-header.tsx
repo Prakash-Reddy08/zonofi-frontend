@@ -23,7 +23,7 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
   return (
     <Header
       leftContainer={
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <TouchableOpacity
             style={styles.button}
             onPress={() => navigation.goBack()}
@@ -46,7 +46,7 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center' },
-  button: { paddingRight: hvp(10) },
+  button: { paddingRight: hvp(5) },
   title: {
     ...fontConfig.default.regular,
     fontSize: 26,

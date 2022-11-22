@@ -1,4 +1,6 @@
 import { Button } from '@zonofi/seller-design-system';
+import { getPrincipalInvite, updateFirmName } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
   FloatingLabelInput,
@@ -7,12 +9,13 @@ import {
   Strings,
   valueRequired,
 } from '@zonofi/shared';
-import React from 'react';
-import { Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface FirmCreationFormProps {
@@ -22,51 +25,67 @@ export interface FirmCreationFormProps {
 export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   navigate,
 }) => {
+  const [isValid, setIsValid] = useState(false);
+  const dispatch = useDispatch();
+  const principalInvite = useAppSelector(getPrincipalInvite);
+  let name = '';
+  if (principalInvite.length > 0) {
+    name = principalInvite[0]?.inviteDetails?.companyName;
+    dispatch(updateFirmName(name));
+  }
+  const [firmName, setfirmName] = useState(name);
   return (
     <>
-      <View
-        style={{
-          alignItems: 'center',
-          flex: 1,
-        }}
-      >
+      <View style={styles.center}>
         <View>
-          <Text
-            style={{
-              ...fontConfig.default.semiBold,
-              fontSize: 14,
-              color: colors.manatee.color,
-              letterSpacing: 1.4,
-              lineHeight: 27,
-              textAlign: 'center',
-            }}
-          >
-            {Strings.NAME_YOUR_FIRM}
-          </Text>
-          <Text
-            style={{
-              ...fontConfig.default.regular,
-              fontSize: 14,
-              color: colors.white.color,
-              textAlign: 'center',
-              lineHeight: 25,
-              marginHorizontal: wp(5),
-            }}
-          >
-            {Strings.CREATE_FIRM_DESC}
-          </Text>
+          <Text style={styles.heading}>{Strings.NAME_YOUR_FIRM}</Text>
+          <Text style={styles.desc}>{Strings.CREATE_FIRM_DESC}</Text>
         </View>
         <View style={{ marginVertical: hp(2) }}>
           <FloatingLabelInput
             label={Strings.ENTER_FIRM_NAME}
-            initialValue={''}
+            initialValue={firmName}
             validationRules={[valueRequired]}
+            onChangeText={(text) => setfirmName(text)}
+            onValidate={(isValid, text) => {
+              setIsValid(isValid);
+              if (isValid) {
+                dispatch(updateFirmName(text));
+              }
+            }}
           />
         </View>
       </View>
-      <Button variant={'gradient'} text={Strings.NEXT} onPress={navigate} />
+      <Button
+        variant={isValid ? 'gradient' : 'plain'}
+        text={Strings.NEXT}
+        onPress={navigate}
+      />
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  center: {
+    alignItems: 'center',
+    // flex: 1,
+  },
+  heading: {
+    ...fontConfig.default.semiBold,
+    fontSize: 14,
+    color: colors.manatee.color,
+    letterSpacing: 1.4,
+    lineHeight: 27,
+    textAlign: 'center',
+  },
+  desc: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+    textAlign: 'center',
+    lineHeight: 25,
+    marginHorizontal: wp(5),
+  },
+});
 
 export default FirmCreationForm;

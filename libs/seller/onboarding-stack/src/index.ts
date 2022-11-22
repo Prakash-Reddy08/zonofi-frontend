@@ -1,3 +1,4 @@
+export * from './lib/firm-location-bottom-sheet/firm-location-bottom-sheet';
 export * from './lib/team-invite-success-info/team-invite-success-info';
 export * from './lib/workspace-success-info/workspace-success-info';
 export * from './lib/invite-info/invite-info';

@@ -78,11 +78,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (
       fetchWorkspaceResponse?.isSuccess &&
-      fetchTeamInviteResponse?.isSuccess
+      fetchTeamInviteResponse?.isSuccess &&
+      fetchPrincipalInviteResponse?.isSuccess
     ) {
       dispatch(authenticate());
     }
-  }, [fetchWorkspaceResponse, fetchTeamInviteResponse]);
+  }, [
+    fetchWorkspaceResponse,
+    fetchTeamInviteResponse,
+    fetchPrincipalInviteResponse,
+  ]);
 
   const InitializeToast = (
     errorMsg: string,
@@ -118,6 +123,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         } else {
           fetchWorkspace();
           fetchTeamInvite();
+          fetchPrincipalInvite();
         }
       } else if (
         verifyUserResponse.isError &&
