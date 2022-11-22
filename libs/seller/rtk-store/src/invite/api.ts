@@ -3,6 +3,7 @@ import {
   PrincipalInviteResponse,
   TeamInvite,
   TeamInviteResponse,
+  AcceptInviteResponse,
 } from './model';
 
 export const inviteApi = Api.injectEndpoints({
@@ -23,8 +24,19 @@ export const inviteApi = Api.injectEndpoints({
         return { url: `principalinvite`, method: 'GET' };
       },
     }),
+    acceptTeamInvite: builder.mutation<AcceptInviteResponse, string>({
+      query(teamMemberId) {
+        return {
+          url: `teaminvite/accept/${teamMemberId}`,
+          method: 'PUT',
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetTeamInviteQuery, useLazyGetPrincipalInviteQuery } =
-  inviteApi;
+export const {
+  useLazyGetTeamInviteQuery,
+  useLazyGetPrincipalInviteQuery,
+  useAcceptTeamInviteMutation,
+} = inviteApi;

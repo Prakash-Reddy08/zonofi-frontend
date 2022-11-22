@@ -186,4 +186,7 @@ export const colors = {
     firstYellowColor: '#D57F35',
     secondYellowColor: '#E67F26',
   },
+  oceanGreen: {
+    color: '#49ce8b',
+  },
 };

@@ -19,18 +19,25 @@ import {
   getWorkspaceId,
   useLazyGetEventsQuery,
   getAllMessages,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
   route,
 }) => {
   const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState([
-    { key: 'PrincipalScreen', title: 'Principal' },
-    { key: 'DashboardScreen', title: 'Dashboard' },
-  ]);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const [routes] = React.useState(
+    !_.isEmpty(linkedWorkspaces)
+      ? [
+          { key: 'PrincipalScreen', title: 'Principal' },
+          { key: 'DashboardScreen', title: 'Dashboard' },
+        ]
+      : [{ key: 'DashboardScreen', title: 'Dashboard' }]
+  );
   const { addListenersAndSubscribers, updateUnreadMessageCounts } =
     usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
@@ -60,6 +67,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     PrincipalScreen: Principal,
     DashboardScreen: Dashboard,
   });
+
   return (
     <TabView
       navigationState={{ index, routes }}

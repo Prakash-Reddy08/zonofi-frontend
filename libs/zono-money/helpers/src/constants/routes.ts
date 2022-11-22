@@ -130,4 +130,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   FIRM_LOCATION_SCREEN: 'FirmLocationScreen',
   TEAM_INVITE_SCREEN: 'TeamInviteScreen',
   WORKSPACE_SUCCESS_SCREEN: 'WorkspaceSuccessScreen',
+  INVITE_SUCCESS_SCREEN: 'InviteSuccessScreen',
 };

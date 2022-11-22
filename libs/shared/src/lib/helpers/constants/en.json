@@ -478,5 +478,8 @@
   "TEAM_USER_NAME": "by X",
   "FIRM_SUCCESS": "Firm Created Successfully",
   "WORKSPACE_INTRO": "The workspace helps you organize the communication and transactions in your firm in one central space and also collaborate and share it with your team more effectively",
-  "COMPLETE_YOUR_KYC": "Complete Your KYC"
+  "COMPLETE_YOUR_KYC": "Complete Your KYC",
+  "VISIT_WORKSPACE": "Visit Workspace",
+  "ADDED_TO_TEAM": "You are added to the following team",
+  "TEAM_COLLABORATION": "With the shared workspace with your team, collaboration and communication with other team members is more effective."
 }

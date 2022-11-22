@@ -9,6 +9,7 @@ import {
   FirmCreationScreen,
   FirmLocationScreen,
   GetStartedScreen,
+  InviteSuccessScreen,
   TeamInviteScreen,
   UserCreationScreen,
   WorkspaceSuccessScreen,
@@ -70,6 +71,11 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.WORKSPACE_SUCCESS_SCREEN}
         component={WorkspaceSuccessScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.INVITE_SUCCESS_SCREEN}
+        component={InviteSuccessScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
