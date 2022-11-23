@@ -169,7 +169,7 @@ export const unreadMessegeObjectUpdateInTree = async (updateData) => {
 
 /// got the channel parent id here.
 export async function findChannelParentId(id) {
-  const customerChannel = store.getState().groupData.customerChanneslData;
+  const customerChannel = store.getState().CustomerChannelGroups;
   const data = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });

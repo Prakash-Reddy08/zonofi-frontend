@@ -38,12 +38,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 export const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
-  const {
-    addChannelMessages,
-    deleteChannelMessages,
-    getHistoryMessages,
-    loadingStatus,
-  } = usePubNubService();
+  const { addChannelMessages, deleteChannelMessages } = usePubNubService();
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -164,6 +159,7 @@ export const Conversation = (props) => {
       channelID: props.channelItem.id,
       messages: [newMessage],
       updateCount: false,
+      userId: user.id,
     });
     if (replyingFor) {
       resetReplyingFor();

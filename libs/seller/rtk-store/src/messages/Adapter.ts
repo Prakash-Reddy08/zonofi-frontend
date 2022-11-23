@@ -115,7 +115,6 @@ function upsertManyMutably(channelID: string, entities: any, state: any): void {
       addManyMutably(channelID, added, state);
     }
   }
-  console.log('upsert Many 3', added, updated);
 }
 function areArraysEqual(a: unknown[], b: unknown[]) {
   if (a.length !== b.length) {
@@ -172,7 +171,7 @@ function mergeByChannelID(channelID: string, models: any[], state: any): void {
   state.byChannelID[channelID] = newSortedIds;
 }
 function getEntitiesForIdsList(state: any, ids: any) {
-  return ids.map((id) => state.entities[id]);
+  return _.uniq(ids).map((id) => state.entities[id]);
 }
 export const messagesCRUD = {
   removeOne: removeOneMutably,
