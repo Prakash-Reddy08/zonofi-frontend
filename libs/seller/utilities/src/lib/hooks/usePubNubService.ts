@@ -20,6 +20,7 @@ import {
   usePublishMessageToChannelHierarchyMutation,
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
+  getMessageById,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -31,7 +32,12 @@ import {
   processPubNubMessage,
   updateHistoryUnreadMessageCounts,
 } from '../functions';
-import { ChannelMessagesUpdateOrAddProps, Entity, MessageType } from '../types';
+import {
+  ChannelMessagesDeleteProps,
+  ChannelMessagesUpdateOrAddProps,
+  Entity,
+  MessageType,
+} from '../types';
 import { ThreadTypesEnum } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
@@ -96,17 +102,36 @@ export const usePubNubService = () => {
 
   const processTextMessages = (entity: Entity, timeToken: number) => {
     if (user && entity?.data) {
+      if (['DEL1', 'DEL2'].includes(entity?.storageStatus ?? '')) {
+        dispatch(
+          removeMessages({ channelID: entity.channelID, ids: [entity?._id] })
+        );
+      }
       const { messages, channels } = processPubNubMessage(
-        [entity?.data],
+        [entity],
         timeToken,
         user?.id
       );
-      dispatch(
-        updateMessagesWithoutChannelID({
-          messages: messages,
-        })
-      );
-      dispatch(updateChannelsPropsById(channels));
+      if (!_.isEmpty(messages)) {
+        const messagesMap: any[] = [];
+        messages?.map((mes) => {
+          const message = getMessageById(mes._id);
+          if (!message) {
+            messagesMap.push({
+              ...mes,
+              status: 'RCVD',
+            });
+          }
+        });
+        if (!_.isEmpty(messagesMap)) {
+          addChannelMessages({
+            channelID: channels[0].id,
+            messages: messagesMap,
+            updateCount: false,
+            userId: user.id,
+          });
+        }
+      }
     }
   };
   const processTimeLineMessages = (entity: Entity) => {
@@ -134,7 +159,11 @@ export const usePubNubService = () => {
         async (status, response) => {
           if (response && !_.isEmpty(response.channels)) {
             const channelData = response?.channels[channel?.id]
-              ?.filter((x) => x.message?.entity.isChannel)
+              ?.filter(
+                (x) =>
+                  x.message?.entity.isChannel &&
+                  !['DEL1', 'DEL2'].includes(x.message?.entity.storageStatus)
+              )
               ?.map((y) => y.message.entity);
 
             const { channels, messages } = processPubNubMessage(
@@ -162,16 +191,46 @@ export const usePubNubService = () => {
     //TODO: InviteOperations
   };
 
-  const addChannelMessages = (args: ChannelMessagesUpdateOrAddProps) => {
+  const addChannelMessages = (
+    args: ChannelMessagesUpdateOrAddProps,
+    publish = true
+  ) => {
     const processedArgs = parseMessageGetUpdatedData(args);
     processChannelMessage(processedArgs);
     setTimeout(() => {
       processedArgs?.userId &&
+        publish &&
         processMessagesToPubNub(
           processedArgs.messagesObj,
           processedArgs?.userId
         );
     }, 100);
+  };
+
+  const deleteChannelMessages = async (payload: ChannelMessagesDeleteProps) => {
+    try {
+      const userId = getUserData(store?.getState());
+      const { channelID, messagesMap } = payload;
+      for (const [key, value] of Object.entries(messagesMap)) {
+        const msg = { ...(value as any) };
+        msg.storageStatus = 'DEL2';
+        msg.status = 'toBeSent';
+        msg.channelType = msg.data.channelType;
+        messagesMap[key] = msg;
+      }
+      await dispatch(
+        updateMessages({
+          channelID,
+          messages: Object.values(messagesMap),
+          userId,
+        })
+      );
+      setTimeout(() => {
+        userId && processMessagesToPubNub(Object.values(messagesMap), userId);
+      }, 100);
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   const processChannelMessage = (args: {
@@ -363,11 +422,6 @@ export const usePubNubService = () => {
           // }
         } else {
           fetch({ request: obj, workspaceId: workspaceId });
-
-          console.log(
-            'customer group channels publishing to pubnub',
-            response?.data
-          );
           if (response && response.isSuccess) {
             const { channelID } = copy;
             const ids = [copy._id];
@@ -396,16 +450,14 @@ export const usePubNubService = () => {
     }
   };
 
-  function publishMessage(userId: string, copy: any) {
-    console.log('msg in publish', copy);
+  function publishMessage(userId: string, entity: any) {
     const channelNames = [];
-    channelNames.push(copy.channelID);
+    channelNames.push(entity.channelID);
 
     const message = {
       type: 'ChatMessage',
       pn_gcm: {},
-
-      entity: copy,
+      entity: entity,
     };
 
     let path = '';
@@ -417,42 +469,37 @@ export const usePubNubService = () => {
 
     path = '/Chat';
     params = {
-      channelId: copy.channelID,
+      channelId: entity.channelID,
     };
     const channelLen = channelNames.length;
-    let countPublishes = 0;
     for (let index = 0; index < channelLen; index++) {
       const channelName = channelNames[index];
-      console.log('PATH IN SENDOR', path);
-      const pngcm = {
-        notification: {
-          body: NotificationMessages(copy, 'fcm'),
-          title: NotificationTitle(copy, 'fcm'),
-          color: '#7ABB3E',
-          priority: 'high',
-          importance: 'high',
-        },
-        data: {
-          path,
-          params,
-          userId,
-          userMobile,
-          systemFirstName,
-          messageType,
-          imgUrl,
-          body: NotificationMessages(copy, 'fcm'),
-          title: NotificationTitle(copy, 'fcm'),
-        },
-        android: {
-          priority: 'high',
-          importance: 'high',
-        },
-      };
 
       if (channelName !== inboundChannel) {
-        message.pn_gcm = pngcm;
-      } else {
-        delete message.pn_gcm;
+        message.pn_gcm = {
+          notification: {
+            body: NotificationMessages(entity, 'fcm'),
+            title: NotificationTitle(entity, 'fcm'),
+            color: '#7ABB3E',
+            priority: 'high',
+            importance: 'high',
+          },
+          data: {
+            path,
+            params,
+            userId,
+            userMobile,
+            systemFirstName,
+            messageType,
+            imgUrl,
+            body: NotificationMessages(entity, 'fcm'),
+            title: NotificationTitle(entity, 'fcm'),
+          },
+          android: {
+            priority: 'high',
+            importance: 'high',
+          },
+        };
       }
 
       pubNub.publish(
@@ -465,85 +512,9 @@ export const usePubNubService = () => {
         (status, response) => {
           if (status.error) {
             // handle error
-          } else {
-            countPublishes += 1;
-            if (channelLen === countPublishes) {
-              console.log('message Published w/ timetoken', copy);
-              const { channelID } = copy;
-              const ids = [copy._id];
-              console.log('678', channelID, ids);
-              // dispatch(messagesOperations.removeQueueMessage(copy._id));
-              if (['DEL1', 'DEL2'].includes(copy.storageStatus)) {
-                dispatch(removeMessages({ channelID, ids }));
-              } else {
-                const msg = {
-                  status: 'sent',
-                  sentTime: Number(response.timetoken / 10000),
-                  _id: copy._id,
-                  storageStatus: 'U',
-                };
-                dispatch(
-                  updateMessages({
-                    channelID,
-                    messages: [msg],
-                  })
-                );
-              }
-            }
-            trackPublishMsg(message, channelName);
           }
         }
       );
-    }
-  }
-
-  function trackPublishMsg(message: any, channelName: string) {
-    if (
-      ![
-        'inbound_zonosystem_v3',
-        `inbound_${message.entity.user.id}_v3`,
-      ].includes(channelName)
-    ) {
-      const recipients = [];
-      if (message.entity.isChannel) {
-        (message?.entity?.recipients || []).map((t) => {
-          if (t.contact.id !== message.entity.user.id) {
-            recipients.push(t.contact.mobile);
-          }
-        });
-      } else {
-        const recipientID = channelName.split('_')[1];
-        message.entity.recipients.map((t) => {
-          if (t.contact.id === recipientID) {
-            recipients.push(t.contact.mobile);
-          }
-        });
-      }
-
-      let publishTime = moment().format();
-      publishTime = publishTime.substring(0, publishTime.length - 6);
-      // console.log('Analytics check', {
-      //   messageID: message.entity._id,
-      //   channelID: message.entity.channelID,
-      //   sender_mobile: message.entity.user.mobile,
-      //   recipients_mobile: recipients,
-      //   publish_time: publishTime,
-      //   recipient_count: message.entity.recipients.length - 1,
-      //   message_type: message.entity.messageType,
-      //   // is_group_message: message.entity.isCommunity,
-      // });
-
-      //   Analytics.track('message_publish', {
-      //     messageID: message.entity._id,
-      //     channelID: message.entity.channelID,
-      //     sender_mobile: message.entity.user.mobile,
-      //     recipients_mobile: recipients,
-      //     publish_time: publishTime,
-      //     recipient_count: message.entity.recipients.length - 1,
-      //     message_type: message.entity.messageType,
-      //     is_group_message: message.entity.isCommunity,
-      //     is_offer: !!message.entity.dealID,
-      //   });
     }
   }
 
@@ -572,5 +543,6 @@ export const usePubNubService = () => {
     getHistoryMessages,
     updateUnreadMessageCounts,
     addChannelMessages,
+    deleteChannelMessages,
   };
 };
