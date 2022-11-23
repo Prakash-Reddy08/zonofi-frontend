@@ -20,10 +20,14 @@ import { imageTitle } from '@zonofi/seller-helpers';
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
   selectedLinkedWorkSpace: SelectedPrincipal;
+  disableDropDown?: boolean;
+  customerName?: string;
 }
 const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   linkedWorkSpaces,
   selectedLinkedWorkSpace,
+  disableDropDown,
+  customerName,
 }) => {
   const [showDropdown, setShowDropdown] = React.useState(false);
   const handlePress = () => setShowDropdown(!showDropdown);
@@ -33,6 +37,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       <View style={styles.accordian}>
         <Pressable
           style={styles.dropDownContainer}
+          disabled={disableDropDown}
           onPress={() => {
             handlePress();
           }}
@@ -40,15 +45,28 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           <View style={styles.title}>
             <CustomAvatar
               style={styles.avatar}
-              userName={selectedLinkedWorkSpace?.spaceName}
+              userName={
+                disableDropDown
+                  ? customerName
+                  : selectedLinkedWorkSpace?.spaceName
+              }
               source={''}
-              title={imageTitle(selectedLinkedWorkSpace?.spaceName, 1)}
+              title={imageTitle(
+                disableDropDown
+                  ? customerName
+                  : selectedLinkedWorkSpace?.spaceName,
+                1
+              )}
             />
             <Text style={styles.selectedText}>
-              {selectedLinkedWorkSpace?.spaceName}
+              {disableDropDown
+                ? customerName
+                : selectedLinkedWorkSpace?.spaceName}
             </Text>
           </View>
-          <img src={SVGS.DropdownIcon} height={10} width={17} />
+          {!disableDropDown && (
+            <img src={SVGS.DropdownIcon} height={10} width={17} />
+          )}
         </Pressable>
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>

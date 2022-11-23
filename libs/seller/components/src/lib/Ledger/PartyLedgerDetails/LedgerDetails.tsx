@@ -130,10 +130,10 @@ const LedgerDetails = (props) => {
     }
   };
   useEffect(() => {
-    if (selectedPrincipal?.principalWorkspaceId) {
+    if (selectedPrincipal?.principalWorkspaceId || selectedPrincipal?.id) {
       getInitialDates();
     }
-  }, [selectedPrincipal?.principalWorkspaceId]);
+  }, [selectedPrincipal]);
 
   useEffect(() => {
     if (isFocused) {
