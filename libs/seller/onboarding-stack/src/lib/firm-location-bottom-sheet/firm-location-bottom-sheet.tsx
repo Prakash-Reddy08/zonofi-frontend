@@ -1,14 +1,11 @@
 import BottomSheet, {
-  BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import {
-  BottomSheetMethods,
-  BottomSheetModalMethods,
-} from '@gorhom/bottom-sheet/lib/typescript/types';
-import { BlurView } from '@react-native-community/blur';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Button } from '@zonofi/seller-design-system';
+import { getFirmAddress, getFirmName } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
   fontConfig,
@@ -22,13 +19,11 @@ import { StyleSheet, Text, View } from 'react-native';
 /* eslint-disable-next-line */
 export interface FirmLocationBottomSheetProps {
   ref?: React.ForwardedRef<BottomSheetMethods>;
-  firmName?: string;
-  userAddress?: string;
   navigate?: () => void;
 }
 
 export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
-  forwardRef(({ firmName, userAddress, navigate }, ref) => {
+  forwardRef(({ navigate }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
@@ -38,7 +33,8 @@ export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-
+    const firmName = useAppSelector(getFirmName);
+    const userAddress = useAppSelector(getFirmAddress);
     return (
       <BottomSheet
         ref={ref}
@@ -109,8 +105,8 @@ export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
 const styles = StyleSheet.create({
   gunMetalBackgroundColor: {
     backgroundColor: colors.darkGunmetal.tertiary,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
   },
   bottomSheetViewContainer: {
     flex: 1,

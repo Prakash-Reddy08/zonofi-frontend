@@ -38,3 +38,8 @@ export const getFirmName = createSelector(
   getOnboardingSliceState,
   (state) => state.firmName
 );
+
+export const getFirmAddress = createSelector(
+  getOnboardingSliceState,
+  (state) => state.firmAddress
+);

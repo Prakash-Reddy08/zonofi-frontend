@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
@@ -6,20 +6,32 @@ import axios from 'axios';
 import { colors, getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  getPrincipalInvite,
+  updateFirmAddress,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface FirmLocationMapProps {
-  userAddress: string;
-  setUserAddress: (address: string) => void;
-}
+export interface FirmLocationMapProps {}
 
-export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
-  userAddress,
-  setUserAddress,
-}) => {
+export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');
+  const dispatch = useDispatch();
   const [userLatitude, setUserLatitude] = useState(0);
   const [userLongitude, setUserLongitude] = useState(0);
+  const [currentLocation, setCurrentLocation] = useState({
+    latitude: userLatitude,
+    longitude: userLongitude,
+  });
+  const principalInvite = useAppSelector(getPrincipalInvite);
+  let address = '';
+  if (principalInvite.length > 0) {
+    const inviteDetails = principalInvite[0].inviteDetails;
+    address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+  }
+  const [userAddress, setUserAddress] = useState(address);
 
   const getUserGeocodes = async () => {
     const response = await axios.get(
@@ -30,34 +42,44 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
     setUserLongitude(lng);
   };
 
-  const getUserAddress = async () => {
+  const getUserAddress = async (lat: number, long: number) => {
     const response = await axios.get(
-      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${userLatitude},${userLongitude}&key=${GOOGLE_API_KEY}`
+      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${long}&key=${GOOGLE_API_KEY}`
     );
     const { formatted_address } = response?.data?.results?.[0] || '';
     setUserAddress(formatted_address);
   };
 
+  const getUserCurrentLocation = () => {
+    Geolocation.getCurrentPosition((position) => {
+      setUserLatitude(position.coords.latitude);
+      setUserLongitude(position.coords.longitude);
+    });
+    setCurrentLocation({ latitude: userLatitude, longitude: userLongitude });
+  };
+
   const getUserLocation = () => {
-    if (!_.isEmpty(userAddress)) {
+    if (
+      userLatitude &&
+      userLongitude &&
+      (userLatitude !== currentLocation.latitude ||
+        userLongitude !== currentLocation.longitude)
+    ) {
+      getUserAddress(userLatitude, userLongitude);
+    } else if (!_.isEmpty(userAddress)) {
       getUserGeocodes();
     } else {
-      Geolocation.getCurrentPosition((position) => {
-        setUserLatitude(position.coords.latitude);
-        setUserLongitude(position.coords.longitude);
-        getUserAddress();
-      });
+      getUserCurrentLocation();
+      getUserAddress(currentLocation.latitude, currentLocation.longitude);
     }
   };
 
-  const onMarkerDrag = useCallback((coordinate) => {
-    setUserLatitude(coordinate.latitude);
-    setUserLongitude(coordinate.longitude);
-  }, []);
-
   useEffect(() => {
-    getUserLocation();
-  });
+    setTimeout(() => {
+      getUserLocation();
+      dispatch(updateFirmAddress(userAddress));
+    }, 1000);
+  }, [userLatitude, userLongitude, userAddress]);
 
   return (
     <View style={styles.container}>
@@ -70,7 +92,10 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
           latitudeDelta: 0.015,
           longitudeDelta: 0.0121,
         }}
-        userInterfaceStyle="dark"
+        onRegionChange={({ latitude, longitude }) => {
+          setUserLatitude(latitude);
+          setUserLongitude(longitude);
+        }}
         scrollEnabled
       >
         <Marker
@@ -78,9 +103,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
             latitude: userLatitude,
             longitude: userLongitude,
           }}
-          draggable
           pinColor={colors.munsellGreen.color}
-          onDrag={onMarkerDrag}
         />
       </MapView>
     </View>
