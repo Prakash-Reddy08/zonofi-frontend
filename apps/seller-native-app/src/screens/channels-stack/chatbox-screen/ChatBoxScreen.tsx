@@ -265,7 +265,6 @@ export const ChatBoxScreen: React.FC<
         onShowPreviewImage={onShowPreviewImage}
         isPreviewImageModalActive={isPreviewImageModalActive}
         resetReplyingFor={resetReplyingFor}
-        deleteChannelMessagesFromUI={deleteChannelMessagesFromUI}
         loadEarlierMessages={() => {
           getHistoryMessages(channel);
         }}

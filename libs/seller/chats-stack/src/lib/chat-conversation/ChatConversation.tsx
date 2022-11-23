@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Platform, Text } from 'react-native';
+import { View, Platform, Text, InteractionManager } from 'react-native';
 import moment from 'moment';
 import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -32,11 +32,23 @@ import {
   ResizeImages,
   isWeb,
 } from '@zonofi/shared';
+import { ForwardChatBottomSheetModal } from '../../lib';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
-  const { addChannelMessages } = usePubNubService();
+  const {
+    addChannelMessages,
+    deleteChannelMessages,
+    getHistoryMessages,
+    loadingStatus,
+  } = usePubNubService();
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('props in chat', props);
@@ -50,7 +62,7 @@ export const Conversation = (props) => {
     handleReply,
     replyingFor,
     resetReplyingFor,
-    deleteChannelMessagesFromUI,
+
     onShowOverlay,
     isModalImage,
     onShowPreviewImage,
@@ -62,6 +74,14 @@ export const Conversation = (props) => {
     threadsData,
     hideInput,
   } = props;
+
+  // React.useEffect(() => {
+  //   InteractionManager.runAfterInteractions(() => {
+  //     if (!_.isEmpty(channelItem)) {
+  //       getHistoryMessages(channelItem);
+  //     }
+  //   });
+  // }, [channelItem]);
 
   const [isHovered, setIsHovered] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState('');
@@ -271,7 +291,7 @@ export const Conversation = (props) => {
     }
   };
   const onDeleteMessage = (msg) => {
-    deleteChannelMessagesFromUI({
+    deleteChannelMessages({
       channelID: channelItem.id,
       messagesMap: [msg],
       deleteForEveryone: true,
@@ -283,7 +303,8 @@ export const Conversation = (props) => {
     console.log('sel messages in forward', msg);
     const selectedMsgId = msg._id;
     if (!isWeb()) {
-      linkTo(`/admin/channels/forward?messageID=${selectedMsgId}`);
+      // linkTo(`/admin/channels/forward?messageID=${selectedMsgId}`);
+      presentModal();
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
@@ -469,7 +490,14 @@ export const Conversation = (props) => {
     if (channelItem.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
-      return <LoadEarlier {...props} />;
+      return (
+        <LoadEarlier
+          channel={channelItem}
+          isLoading={loadingStatus.isLoadingMessages[channelItem.id]}
+          loadEarlierMessages={() => {}}
+          showLoadEalier={loadingStatus.showLoadEarlier[channelItem.id]}
+        />
+      );
     }
   };
 
@@ -722,6 +750,10 @@ export const Conversation = (props) => {
           title={channelItem?.channelName ?? 'unknown'}
         />
       )}
+      <ForwardChatBottomSheetModal
+        ref={bottomSheetModalRef}
+        navigate={() => {}}
+      />
     </View>
   );
 };

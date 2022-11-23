@@ -34,3 +34,6 @@ export * from './chat-four-image-layout/FourImagesLayout';
 export * from './chat-three-image-layout/ThreeImagesLayout';
 export * from './chat-two-image-layout/TwoImagesLayout';
 export * from './chat-one-image-layout/OneImageLayout';
+export * from './forward-channels-list/ForwardChannelsList';
+export * from './forward-chat/ForwardChat';
+export * from './forward-chat-bottom-sheet-modal/ForwardChatBottomSheetModal';
