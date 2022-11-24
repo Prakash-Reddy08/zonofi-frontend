@@ -9,6 +9,7 @@ import {
   Strings,
   valueRequired,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
@@ -25,7 +26,6 @@ export interface FirmCreationFormProps {
 export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   navigate,
 }) => {
-  const [isValid, setIsValid] = useState(false);
   const dispatch = useDispatch();
   const principalInvite = useAppSelector(getPrincipalInvite);
   let name = '';
@@ -34,6 +34,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
     dispatch(updateFirmName(name));
   }
   const [firmName, setfirmName] = useState(name);
+  const [isValid, setIsValid] = useState(!_.isEmpty(firmName));
   return (
     <>
       <View style={styles.center}>
