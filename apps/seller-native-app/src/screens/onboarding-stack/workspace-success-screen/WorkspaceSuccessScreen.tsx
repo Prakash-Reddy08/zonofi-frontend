@@ -24,7 +24,7 @@ export const WorkspaceSuccessScreen: React.FC<
       <Button
         variant="plain"
         style={styles.button}
-        text={Strings.COMPLETE_YOUR_KYC}
+        text={Strings.VISIT_WORKSPACE}
         onPress={onConfirm}
       />
     </View>
