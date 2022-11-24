@@ -421,7 +421,7 @@ export const usePubNubService = () => {
           //   );
           // }
         } else {
-          fetch({ request: obj, workspaceId: workspaceId });
+          fetch(obj);
           if (response && response.isSuccess) {
             const { channelID } = copy;
             const ids = [copy._id];
