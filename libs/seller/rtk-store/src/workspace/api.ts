@@ -1,5 +1,5 @@
 import { Api } from '../api';
-import { Workspace } from './model';
+import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';
 
@@ -34,7 +34,13 @@ export const workspaceApi = Api.injectEndpoints({
         }
       },
     }),
+    createWorkspace: builder.mutation<Workspace, WorkspacePostRequest>({
+      query(arg) {
+        return { url: `workspaces`, method: 'POST', body: arg };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetWorkspaceQuery } = workspaceApi;
+export const { useLazyGetWorkspaceQuery, useCreateWorkspaceMutation } =
+  workspaceApi;

@@ -39,7 +39,7 @@ export const workspaceSlice = createSlice({
     addWorkspace(state, action: PayloadAction<Workspace[]>) {
       if (!_.isEmpty(action.payload)) {
         state.workspace = action.payload[0];
-        state.selectedPrincipal = action.payload[0].principal.find(
+        state.selectedPrincipal = action.payload[0]?.principal?.find(
           (x) => x.clientWorkspaceId === action.payload[0].id
         );
       }
@@ -76,7 +76,7 @@ export const getSelectedPrincipal = createSelector(
 );
 
 export const getLinkedWorkspaces = createSelector(getWorkspaceState, (state) =>
-  state.workspace.principal.filter(
+  state.workspace?.principal?.filter(
     (x) => x.clientWorkspaceId === state.workspace.id
   )
 );

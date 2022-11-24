@@ -15,11 +15,12 @@ import {
 } from '@zonofi/shared';
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import ConfirmLocationButton from '../confirm-location-button/confirm-location-button';
 
 /* eslint-disable-next-line */
 export interface FirmLocationBottomSheetProps {
   ref?: React.ForwardedRef<BottomSheetMethods>;
-  navigate?: () => void;
+  navigate: () => void;
 }
 
 export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
@@ -57,45 +58,16 @@ export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
           <View
             style={{ paddingVertical: hvp(20), paddingHorizontal: wvp(25) }}
           >
-            <Text
-              style={{
-                ...fontConfig.default.semiBold,
-                fontSize: 20,
-                color: colors.white.color,
-              }}
-            >
-              {firmName}
-            </Text>
-            <Text
-              style={{
-                ...fontConfig.default.condensedRegular,
-                fontSize: 14,
-                color: colors.platinum.color,
-              }}
-            >
-              {userAddress}
-            </Text>
+            <Text style={styles.boldText}>{firmName}</Text>
+            <Text style={styles.regularText}>{userAddress}</Text>
           </View>
-          <Button
-            variant="gradient"
-            text={Strings.CONFIRM_LOCATION}
-            outerStyle={{ marginHorizontal: wvp(25) }}
-            onPress={navigate}
-          />
+          <ConfirmLocationButton navigate={navigate} />
           <Button
             variant="plain"
             text={Strings.CHANGE_LOCATION}
             outerStyle={{ marginHorizontal: wvp(25), marginVertical: hvp(15) }}
-            style={{
-              backgroundColor: colors.manatee.opacity10,
-              borderRadius: 6,
-              paddingVertical: hvp(15),
-            }}
-            textStyle={{
-              color: colors.manatee.color,
-              fontSize: 16,
-              ...fontConfig.default.semiBold,
-            }}
+            style={styles.buttonStyle}
+            textStyle={styles.buttonText}
           />
         </BottomSheetView>
       </BottomSheet>
@@ -129,6 +101,26 @@ const styles = StyleSheet.create({
     left: 0,
     bottom: 0,
     right: 0,
+  },
+  buttonStyle: {
+    backgroundColor: colors.manatee.opacity10,
+    borderRadius: 6,
+    paddingVertical: hvp(15),
+  },
+  buttonText: {
+    color: colors.manatee.color,
+    fontSize: 16,
+    ...fontConfig.default.semiBold,
+  },
+  regularText: {
+    ...fontConfig.default.condensedRegular,
+    fontSize: 14,
+    color: colors.platinum.color,
+  },
+  boldText: {
+    ...fontConfig.default.semiBold,
+    fontSize: 20,
+    color: colors.white.color,
   },
 });
 

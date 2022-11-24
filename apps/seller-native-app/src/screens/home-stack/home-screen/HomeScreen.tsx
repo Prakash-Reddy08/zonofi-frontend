@@ -2,7 +2,6 @@ import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-
 import {
   SceneMap,
   TabBar,
@@ -10,19 +9,17 @@ import {
   TabBarItem,
   TabView,
 } from 'react-native-tab-view';
-
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
-  getAllChannelIds,
   getWorkspaceId,
   useLazyGetEventsQuery,
-  getAllMessages,
   getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -125,7 +122,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tabStyle: {
-    width: 'auto',
+    width: wp(26),
   },
   tabBarStyle: {
     backgroundColor: colors.richBlack.color,

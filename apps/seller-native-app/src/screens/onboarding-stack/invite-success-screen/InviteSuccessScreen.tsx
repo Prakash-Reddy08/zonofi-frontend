@@ -8,11 +8,15 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { useLazyGetWorkspaceQuery } from '@zonofi/seller-rtk-store';
 
 export const InviteSuccessScreen: React.FC<
   OnboardingStackNavProps<'InviteSuccessScreen'>
 > = ({ navigation, route }) => {
+  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
+  const onConfirm = () => {
+    fetchWorkspace();
+  };
   return (
     <View style={styles.container}>
       <TeamInviteSuccessInfo />
@@ -20,6 +24,7 @@ export const InviteSuccessScreen: React.FC<
         variant="plain"
         style={styles.button}
         text={Strings.VISIT_WORKSPACE}
+        onPress={onConfirm}
       />
     </View>
   );

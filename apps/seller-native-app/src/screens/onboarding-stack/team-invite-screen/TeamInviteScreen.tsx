@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Button, GradientView, Z_SVGS } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
 import { StyleSheet, View } from 'react-native';
@@ -12,7 +12,6 @@ import {
 import {
   getTeamInvites,
   useAcceptTeamInviteMutation,
-  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 
@@ -21,7 +20,6 @@ export const TeamInviteScreen: React.FC<
 > = ({ navigation, route }) => {
   const data = useAppSelector(getTeamInvites);
   const [fetch, response] = useAcceptTeamInviteMutation();
-  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
   const navigateToFirmCreation = () => {
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.FIRM_CREATION_SCREEN);
@@ -30,7 +28,6 @@ export const TeamInviteScreen: React.FC<
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.INVITE_SUCCESS_SCREEN);
     fetch(data[0]?.id);
-    fetchWorkspace();
   };
 
   return (

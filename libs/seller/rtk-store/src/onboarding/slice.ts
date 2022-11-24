@@ -1,4 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { FormValue } from '@zonofi/shared';
 import { RootState } from '../root';
 
 const ONBOARDING_FEATURE_KEY = 'onboardingData';
@@ -6,11 +7,17 @@ const ONBOARDING_FEATURE_KEY = 'onboardingData';
 export interface OnboardingState {
   firmName: string;
   firmAddress: string;
+  location: string[];
+  userCreationValid: boolean;
+  userCreationFormValues: FormValue[];
 }
 
 export const initialOnboardingState: OnboardingState = {
   firmName: '',
   firmAddress: '',
+  location: [],
+  userCreationValid: false,
+  userCreationFormValues: [],
 };
 
 export const onboardingSlice = createSlice({
@@ -23,12 +30,27 @@ export const onboardingSlice = createSlice({
     updateFirmAddress(state, action: PayloadAction<string>) {
       state.firmAddress = action.payload;
     },
+    updateLocation(state, action: PayloadAction<string[]>) {
+      state.location = action.payload;
+    },
+    updateUserCreationValid(state, action: PayloadAction<boolean>) {
+      state.userCreationValid = action.payload;
+    },
+    updateUserCreationFormValues(state, action: PayloadAction<FormValue[]>) {
+      state.userCreationFormValues = action.payload;
+    },
   },
 });
 
 export const onboardingReducer = onboardingSlice.reducer;
 
-export const { updateFirmName, updateFirmAddress } = onboardingSlice.actions;
+export const {
+  updateFirmName,
+  updateFirmAddress,
+  updateLocation,
+  updateUserCreationValid,
+  updateUserCreationFormValues,
+} = onboardingSlice.actions;
 
 export const getOnboardingSliceState = (
   rootState: RootState
@@ -42,4 +64,19 @@ export const getFirmName = createSelector(
 export const getFirmAddress = createSelector(
   getOnboardingSliceState,
   (state) => state.firmAddress
+);
+
+export const getLocation = createSelector(
+  getOnboardingSliceState,
+  (state) => state.location
+);
+
+export const getUserCreationValid = createSelector(
+  getOnboardingSliceState,
+  (state) => state.userCreationValid
+);
+
+export const getUserCreationFormValues = createSelector(
+  getOnboardingSliceState,
+  (state) => state.userCreationFormValues
 );

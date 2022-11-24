@@ -9,6 +9,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   getPrincipalInvite,
   updateFirmAddress,
+  updateLocation,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
@@ -78,6 +79,9 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
     setTimeout(() => {
       getUserLocation();
       dispatch(updateFirmAddress(userAddress));
+      dispatch(
+        updateLocation([userLatitude.toString(), userLongitude.toString()])
+      );
     }, 1000);
   }, [userLatitude, userLongitude, userAddress]);
 

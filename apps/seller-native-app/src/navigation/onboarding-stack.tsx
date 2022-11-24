@@ -23,7 +23,6 @@ type OnboardingStackProps = {};
 export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
   const hasTeamInvite = !_.isEmpty(useAppSelector(getTeamInvites));
-
   return (
     <Stack.Navigator>
       {hasTeamInvite && (

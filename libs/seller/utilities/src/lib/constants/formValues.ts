@@ -97,5 +97,6 @@ export const InputFormValuesUserCreation: Inputs[] = [
     initialValue: '',
     validationRules: [emailValidate],
     cursorHidden: false,
+    inputKeyBoardType: InputKeyboardType.EMAIL,
   },
 ];

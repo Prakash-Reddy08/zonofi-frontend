@@ -1,3 +1,5 @@
+export * from './lib/confirm-location-button/confirm-location-button';
+export * from './lib/user-creation-button/user-creation-button';
 export * from './lib/firm-location-bottom-sheet/firm-location-bottom-sheet';
 export * from './lib/team-invite-success-info/team-invite-success-info';
 export * from './lib/workspace-success-info/workspace-success-info';

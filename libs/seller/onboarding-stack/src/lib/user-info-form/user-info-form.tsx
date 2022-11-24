@@ -1,9 +1,15 @@
-import { Button } from '@zonofi/seller-design-system';
+import {
+  updateUserCreationFormValues,
+  updateUserCreationValid,
+} from '@zonofi/seller-rtk-store';
 import { InputFormValuesUserCreation } from '@zonofi/seller-utilities';
-import { InputForm, Strings } from '@zonofi/shared';
-import React, { useState } from 'react';
+import { InputForm } from '@zonofi/shared';
+import { cloneDeep } from 'lodash';
+import React from 'react';
 import { View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
+import UserCreationButton from '../user-creation-button/user-creation-button';
 
 /* eslint-disable-next-line */
 export interface UserInfoFormProps {
@@ -11,27 +17,26 @@ export interface UserInfoFormProps {
 }
 
 export const UserInfoForm: React.FC<UserInfoFormProps> = ({ navigate }) => {
-  const inputs = InputFormValuesUserCreation;
-  const [isValid, setIsValid] = useState(false);
+  const dispatch = useDispatch();
+
   return (
     <View>
       <View style={{ paddingVertical: hp(3) }}>
         <InputForm
-          inputs={inputs}
-          onValuesChanged={(values) =>
-            setIsValid(
-              values.every((element) => {
-                return element.isValid;
-              })
-            )
-          }
+          inputs={InputFormValuesUserCreation}
+          onValuesChanged={(values) => {
+            dispatch(updateUserCreationFormValues(cloneDeep(values)));
+            dispatch(
+              updateUserCreationValid(
+                values.every((element) => {
+                  return element?.isValid;
+                })
+              )
+            );
+          }}
         />
       </View>
-      <Button
-        variant={isValid ? 'gradient' : 'plain'}
-        text={Strings.SAVE_AND_CONTINUE}
-        onPress={navigate}
-      />
+      <UserCreationButton navigate={navigate} />
     </View>
   );
 };

@@ -8,10 +8,16 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useLazyGetWorkspaceQuery } from '@zonofi/seller-rtk-store';
 
 export const WorkspaceSuccessScreen: React.FC<
   OnboardingStackNavProps<'WorkspaceSuccessScreen'>
-> = ({ navigation, route }) => {
+> = () => {
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const onConfirm = () => {
+    fetchWorkspace();
+  };
+
   return (
     <View style={styles.container}>
       <WorkspaceSuccessInfo />
@@ -19,6 +25,7 @@ export const WorkspaceSuccessScreen: React.FC<
         variant="plain"
         style={styles.button}
         text={Strings.COMPLETE_YOUR_KYC}
+        onPress={onConfirm}
       />
     </View>
   );

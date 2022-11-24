@@ -60,6 +60,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         variant={isValid ? 'gradient' : 'plain'}
         text={Strings.NEXT}
         onPress={navigate}
+        disabled={!isValid}
       />
     </>
   );
