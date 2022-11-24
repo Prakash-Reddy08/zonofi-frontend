@@ -186,4 +186,7 @@ export const colors = {
     firstYellowColor: '#D57F35',
     secondYellowColor: '#E67F26',
   },
+  platinum: {
+    color: '#DEE6E9',
+  },
 };
