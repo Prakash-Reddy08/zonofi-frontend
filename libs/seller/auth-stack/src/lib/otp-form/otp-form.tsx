@@ -21,6 +21,8 @@ import {
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
   authenticate,
+  useLazyGetTeamInviteQuery,
+  useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -45,6 +47,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
+  const [fetchTeamInvite, fetchTeamInviteResponse] =
+    useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
+    useLazyGetPrincipalInviteQuery();
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getOtp);
 
@@ -70,12 +76,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    if (fetchWorkspaceResponse?.isSuccess) {
+    if (
+      fetchWorkspaceResponse?.isSuccess &&
+      fetchTeamInviteResponse?.isSuccess &&
+      fetchPrincipalInviteResponse?.isSuccess
+    ) {
       dispatch(authenticate());
-      // navigateToHomeScreen();
     }
-  }, [fetchWorkspaceResponse]);
-  console.warn(verifyUserResponse);
+  }, [
+    fetchWorkspaceResponse,
+    fetchTeamInviteResponse,
+    fetchPrincipalInviteResponse,
+  ]);
+
   const InitializeToast = (
     errorMsg: string,
     errorType: ErrorVariants,
@@ -109,6 +122,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           );
         } else {
           fetchWorkspace();
+          fetchTeamInvite();
+          fetchPrincipalInvite();
         }
       } else if (
         verifyUserResponse.isError &&

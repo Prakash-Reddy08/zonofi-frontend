@@ -20,18 +20,17 @@ export interface Workspace {
   client: Client[];
   principal: Principal[];
   role: string;
-
 }
 
 export interface Address {
-  neighborhood: string;
-  suburb: string;
-  city: string;
-  state_district: string;
-  state: string;
-  country: string;
-  postcode: string;
-  formatted: string;
+  neighborhood?: string;
+  suburb?: string;
+  city?: string;
+  state_district?: string;
+  state?: string;
+  country?: string;
+  postcode?: string;
+  formatted?: string;
 }
 
 export interface WorkSpaceBusinessDetails {
@@ -138,4 +137,14 @@ export interface Channel2 {
   channelType: string;
   channelSubType: string;
   membersCount: number;
+}
+
+export interface WorkspacePostRequest {
+  address?: Address;
+  companyName: string;
+  location: string[];
+  gstin?: string;
+  spaceName: string;
+  companyEmail?: string;
+  principal: string[];
 }

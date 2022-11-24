@@ -15,11 +15,13 @@ import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { OnboardingStack } from './onboarding-stack';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   return (
     <NavigationContainer
@@ -31,11 +33,12 @@ export const RootNavigator = () => {
         translucent={true}
         animated={true}
       />
-
       <Stack.Navigator>
-        {isAuthenticated 
+        {!isAuthenticated
+          ? AuthNavigator()
+          : !_.isEmpty(workspaceId)
           ? AppNavigator()
-          : AuthNavigator()}
+          : OnboardingNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -46,6 +49,16 @@ const AuthNavigator = () => {
     <Stack.Screen
       name={SELLER_NATIVE_APP_ROUTES.AUTHSTACK}
       component={AuthStack}
+      options={{ headerShown: false }}
+    />
+  );
+};
+
+const OnboardingNavigator = () => {
+  return (
+    <Stack.Screen
+      name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
+      component={OnboardingStack}
       options={{ headerShown: false }}
     />
   );
