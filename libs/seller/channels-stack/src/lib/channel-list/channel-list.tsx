@@ -172,8 +172,8 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     alignSelf: 'center',
     position: 'absolute',
-    right: '20',
-    top: '8',
+    right: 20,
+    top: 8,
     borderRadius: 71,
   },
 });

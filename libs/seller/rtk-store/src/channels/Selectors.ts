@@ -100,17 +100,13 @@ export const getChannelsById = (ids: string[]) => {
 //   store.getState().channels.channelsInfo?.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  const result = Object.values(store.getState().channelsData.entities);
-  const countState = 0;
+  const result = Object.values(store.getState().channelsData.entities)?.reduce(
+    (sum, current) => sum + (current?.unreadMessageCount ?? 0),
+    0
+  );
+  return result;
 
-  if (result) {
-    result.map((el) => {
-      if (el.unreadMessageCount > 0) {
-        countState++;
-      }
-    });
-    //dispatch(updateTotalChannelUnreadCount(countState));
-  }
+  //dispatch(updateTotalChannelUnreadCount(countState));
 };
 export const updateUnreadMessageCounts = async (payload: any) => {
   const unreadMessageCounts = payload;
@@ -138,7 +134,7 @@ export const unreadMessegeCountMyChannels = (data: any) => {
         countState = countState + el?.unreadMessageCount;
       }
     });
-
+  console.log(countState, 'countState');
   return countState;
 };
 

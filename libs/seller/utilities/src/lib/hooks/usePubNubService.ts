@@ -21,6 +21,7 @@ import {
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
   getMessageById,
+  updateChannel,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -124,12 +125,15 @@ export const usePubNubService = () => {
           }
         });
         if (!_.isEmpty(messagesMap)) {
-          addChannelMessages({
-            channelID: channels[0].id,
-            messages: messagesMap,
-            updateCount: false,
-            userId: user.id,
-          });
+          addChannelMessages(
+            {
+              channelID: channels[0].id,
+              messages: messagesMap,
+              updateCount: true,
+              userId: user.id,
+            },
+            false
+          );
         }
       }
     }
@@ -343,8 +347,7 @@ export const usePubNubService = () => {
       //   );
       // }
 
-      //TO-DO CHECK GOPAL
-      // dispatch(updateChannel(updatedData));
+      dispatch(updateChannel(updatedData));
       unreadMessegeCountChannel();
       const channel = getChannelById(updatedData.id);
       if (channel) {
