@@ -139,4 +139,10 @@ export interface ChannelMessagesUpdateOrAddProps {
   updateCount: boolean;
   channelID: string;
   channelMsgType?: string;
+  userId?: string;
+}
+export interface ChannelMessagesDeleteProps {
+  channelID: string;
+  messagesMap: any;
+  deleteForEveryone: boolean;
 }

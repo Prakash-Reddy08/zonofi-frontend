@@ -13,8 +13,9 @@ import {
   getSelectedPrincipal,
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
-  getCustomerChannelItems,
+  getCustomerChannelGroups,
   getChannelById,
+  unreadMessegeCountMyChannels,
 } from '@zonofi/seller-rtk-store';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
@@ -50,7 +51,7 @@ export const ChannelsContainer = () => {
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const customerGroupChannels = useAppSelector(getCustomerChannelItems);
+  const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
   const { updateUnreadMessageCounts } = usePubNubService();
@@ -129,14 +130,10 @@ export const ChannelsContainer = () => {
           (x) => x?.channelType === ChannelType.MyChannels
         );
       case ChannelType.PrincipalChannels: {
-        const principalChannels = orderedChannels?.filter(
-          (x) => x.linkedWorkspaceId === selectedPrincipal?.id
-        );
-        return principalChannels?.filter(
-          (x) => x.channelType === ChannelType.PrincipalChannels
+        return orderedChannels?.filter(
+          (x) => x?.channelType === ChannelType.PrincipalChannels
         );
       }
-
       default:
         return orderedChannels?.filter(
           (x) => x.channelType === ChannelType.CustomerChannels
@@ -170,7 +167,9 @@ export const ChannelsContainer = () => {
           <ChannelTitle
             forward={undefined}
             title={channelHeader(channelType)}
-            unreadCountTotal={8}
+            unreadCountTotal={unreadMessegeCountMyChannels(
+              workspaceData?.channels
+            )}
             isOpen={selectedChannel === channelType}
           />
 
@@ -257,22 +256,20 @@ export const ChannelsContainer = () => {
               <View>
                 {customerGroupChannels.length > 0 &&
                   customerGroupChannels?.map((group, index) => {
-                    if (group.isParent) {
-                      return (
-                        <CustomerChannels
-                          key={index}
-                          index={index}
-                          item={group}
-                          // onChannelPress={onChannelPress}
-                          // onselectSubGroupId={onselectSubGroupId}
-                          // setOnSelectSubGroupId={setOnSelectSubGroupId}
-                          // handleLeaveChannel={handleLeaveChannel}
-                          // selectedChannelId={selectedChannelId}
-                          // forward={forward}
-                          // forwardSelectedChannels={forwardSelectedChannels}
-                        />
-                      );
-                    }
+                    return (
+                      <CustomerChannels
+                        key={index}
+                        index={index}
+                        item={group}
+                        // onChannelPress={onChannelPress}
+                        // onselectSubGroupId={onselectSubGroupId}
+                        // setOnSelectSubGroupId={setOnSelectSubGroupId}
+                        // handleLeaveChannel={handleLeaveChannel}
+                        // selectedChannelId={selectedChannelId}
+                        // forward={forward}
+                        // forwardSelectedChannels={forwardSelectedChannels}
+                      />
+                    );
                   })}
               </View>
             )}

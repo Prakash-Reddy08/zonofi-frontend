@@ -36,7 +36,7 @@ import {
 export const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
-  const { addChannelMessages } = usePubNubService();
+  const { addChannelMessages, deleteChannelMessages } = usePubNubService();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('props in chat', props);
@@ -144,6 +144,7 @@ export const Conversation = (props) => {
       channelID: props.channelItem.id,
       messages: [newMessage],
       updateCount: false,
+      userId: user.id,
     });
     if (replyingFor) {
       resetReplyingFor();
@@ -271,7 +272,7 @@ export const Conversation = (props) => {
     }
   };
   const onDeleteMessage = (msg) => {
-    deleteChannelMessagesFromUI({
+    deleteChannelMessages({
       channelID: channelItem.id,
       messagesMap: [msg],
       deleteForEveryone: true,

@@ -24,7 +24,6 @@ const CustomerChannels = (props) => {
     forwardSelectedChannels,
   } = props;
 
-  console.log(item, 'aishwarya');
   const [channelId, setChannelId] = useState('');
   const [header, setHeader] = useState(new Map());
   const [onSelectId, setOnSelectId] = useState('');
