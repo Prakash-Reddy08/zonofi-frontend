@@ -116,3 +116,18 @@ export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;
   route: RouteProp<PaymentStackParamList, T>;
 };
+
+export type OnboardingStackParamList = {
+  TeamInviteScreen: undefined;
+  GetStartedScreen: undefined;
+  UserCreationScreen: undefined;
+  FirmCreationScreen: undefined;
+  FirmLocationScreen: undefined;
+  WorkspaceSuccessScreen: undefined;
+  InviteSuccessScreen: undefined;
+};
+export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
+    route: RouteProp<OnboardingStackParamList, T>;
+  };

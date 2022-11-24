@@ -182,6 +182,11 @@ export enum SellerButtonVariants {
   GRADIENT = 'gradient',
 }
 
+export enum UserCreationInfoFormKeys {
+  NAME = 'name',
+  EMAIL = 'email',
+}
+
 export enum SearchBarVariants {
   CANCEL = 'oncancel',
   NOTCANCEL = 'notcancel',

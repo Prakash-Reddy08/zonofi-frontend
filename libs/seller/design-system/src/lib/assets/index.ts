@@ -46,6 +46,14 @@ import ShareGrey from './svgs/shareGrey.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import SearchGrey from './svgs/searchGrey.svg';
 import FilterGrey from './svgs/filterGrey.svg';
+import PaymentMethods from './svgs/paymentMethod.svg';
+import Reconcile from './svgs/reconcile.svg';
+import Reward from './svgs/rewards.svg';
+import SendPayment from './svgs/sendPayment.svg';
+import Location from './svgs/Location.svg';
+import LocationMarker from './svgs/LocationMarker.svg';
+import TeamCycling from './svgs/TeamCycling.svg';
+import ZonoLogo from './svgs/ZonoLogo.svg';
 import BoxFocussed from './svgs/boxesfocussed.svg';
 import RupeeFocussed from './svgs/rupeeGreen.svg';
 
@@ -98,6 +106,14 @@ export const Z_SVGS = {
   DownloadGrey: DownloadGrey,
   SearchGrey: SearchGrey,
   FilterGrey: FilterGrey,
+  PaymentMethods: PaymentMethods,
+  Reconcile: Reconcile,
+  Reward: Reward,
+  SendPayment: SendPayment,
+  Location: Location,
+  LocationMarker: LocationMarker,
+  TeamCycling: TeamCycling,
+  ZonoLogo: ZonoLogo,
   BoxFocussed: BoxFocussed,
   RupeeFocussed: RupeeFocussed,
 };
