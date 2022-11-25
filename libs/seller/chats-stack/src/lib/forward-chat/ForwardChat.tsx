@@ -19,6 +19,7 @@ import { BottomSheetScrollView, BottomSheetView } from '@gorhom/bottom-sheet';
 import { ForwardChannelsList } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface ForwardChatProps {
@@ -29,7 +30,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
   closeForwardModal,
 }) => {
   const userData = useAppSelector(getUserData);
-  // const navigation = useNavigation();
+  const navigation = useNavigation();
   const [selectedChannels, setSelectedChannels] = React.useState(new Map());
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -219,10 +220,10 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         //WHAT?
         //TO-DO
       } else {
-        // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-        //   screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-        //   params: { channelId: Array.from(selectedChannels.keys())[0] },
-        // });
+        navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+          screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+          params: { channelId: Array.from(selectedChannels.keys())[0] },
+        });
       }
       // linkTo()
     }

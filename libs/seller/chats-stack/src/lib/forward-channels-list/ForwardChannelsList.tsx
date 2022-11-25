@@ -61,7 +61,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [defaultPrincipalId, setDefaultPrincipalId] = React.useState('');
-  const [showChannels, setShowChannels] = React.useState('Principal Channels');
+  const [showChannels, setShowChannels] = React.useState('My Channels');
   const [pricipalChannelArray, setPricipalChannelArray] = React.useState();
   const user = getUserData(store?.getState());
   const workspaceData = getWorkspace(store?.getState());
@@ -205,7 +205,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
               action: 'channels_list_mychannelstab_clicked',
             });
             if (showChannels === 'My Channels') {
-              // setShowChannels('');
+              setShowChannels('');
             } else {
               setShowChannels('My Channels');
             }
@@ -220,6 +220,12 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
             // roleType={data?.role}
           /> */}
 
+          <ChannelTitle
+            forward={true}
+            title="My Channels"
+            unreadCountTotal={unreadCountTotal}
+            isOpen={showChannels === 'My Channels'}
+          />
           <View style={styles.dividerLine} />
         </TouchableOpacity>
         {showChannels === 'My Channels' && (
@@ -265,7 +271,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
             }}
           >
             <ChannelTitle
-              forward={forward}
+              forward={true}
               title="Principal Channels"
               unreadCountTotal={unreadCountTotal}
               isOpen={showChannels === 'Principal Channels'}

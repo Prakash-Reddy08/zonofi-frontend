@@ -36,23 +36,14 @@ export const RootNavigator = () => {
           translucent={true}
           animated={true}
         />
-
         <Stack.Navigator>
-          {isAuthenticated ? AppNavigator() : AuthNavigator()}
+          {!isAuthenticated
+            ? AuthNavigator()
+            : !_.isEmpty(workspaceId)
+            ? AppNavigator()
+            : OnboardingNavigator()}
         </Stack.Navigator>
       </BottomSheetModalProvider>
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
-      <Stack.Navigator>
-        {!isAuthenticated
-          ? AuthNavigator()
-          : !_.isEmpty(workspaceId)
-          ? AppNavigator()
-          : OnboardingNavigator()}
-      </Stack.Navigator>
     </NavigationContainer>
   );
 };
