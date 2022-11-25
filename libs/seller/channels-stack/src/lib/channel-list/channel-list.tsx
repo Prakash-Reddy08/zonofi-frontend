@@ -37,10 +37,6 @@ export const ChannelList = (props: any) => {
       <TouchableOpacity
         style={styles.itemStyle}
         onPress={() => {
-          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-          //   screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
-          //   params: { channelId: channel?.id },
-          // })
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
             screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
             params: { channelId: channel?.id },
@@ -53,25 +49,11 @@ export const ChannelList = (props: any) => {
             unreadMessegeObjectDecreaseInTree(payload);
           }
         }}
-        // isSelectedChannelId={isSelectedChannelId}
-        // onPress={() => {
-        //   AnalyticsService.logEvent({
-        //     category: 'Channels',
-        //     action: `${channelName}_chat_channel_open`,
-        //   });
-        //   if (channel?.id) {
-        //     onChannelPress(channel);
-        //     unreadMessegeCountChannel();
-        //     // linkTo(`/admin/reports`);
-        //     // navigation.navigate()
-        //   }
-        // }}
       >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            // justifyContent: 'center',
             justifyContent: 'space-between',
           }}
         >
@@ -87,7 +69,6 @@ export const ChannelList = (props: any) => {
           </Text>
           <Text
             style={[
-              // theme.fonts.medium,
               {
                 color: unreadMessageCountFontColor,
                 alignItems: 'center',
@@ -151,7 +132,6 @@ export const ChannelList = (props: any) => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    // paddingHorizontal: '22',
     paddingTop: 5,
     paddingBottom: 5,
     marginTop: 3,
@@ -165,7 +145,6 @@ const styles = StyleSheet.create({
   imageStyle: {
     width: 22,
     height: 22,
-    // backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

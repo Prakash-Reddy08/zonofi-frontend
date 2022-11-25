@@ -14,7 +14,6 @@ import {
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
-  getChannelById,
   unreadMessegeCountMyChannels,
   unreadMessegeCountCustomerChannelsHeader,
 } from '@zonofi/seller-rtk-store';

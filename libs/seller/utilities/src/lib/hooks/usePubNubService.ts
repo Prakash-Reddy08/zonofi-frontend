@@ -288,65 +288,8 @@ export const usePubNubService = () => {
     }
 
     if (channelType === ThreadTypesEnum.Thread) {
-      // const record = {
-      //   id: channelIdMessege,
-      //   latestSentMessageTime,
-      //   latestMessageId: latestMessage._id,
-      //   textMessage:
-      //     latestMessage.contentType === 'text'
-      //       ? latestMessage.text
-      //       : latestMessage.contentType,
-      //   latestMessageTime: `${latestMessage.createdAt} `,
-      // };
-      // const thread = threadOperations.getThreadsById(updateData.id);
-      // if (latestMessage.messageType === 'CLMC') {
-      //   const getThread = await dispatch(
-      //     threadOperations.getThreadById({
-      //       id: updateData.id,
-      //       unreadMessageCount: 0,
-      //       messageType: latestMessage.messageType,
-      //       messageSubType: latestMessage.messageSubType,
-      //       textMessage:
-      //         latestMessage.contentType === 'text'
-      //           ? latestMessage.text
-      //           : latestMessage.contentType,
-      //       latestMessageTime: `${latestMessage.createdAt} `,
-      //     })
-      //   );
-      //   @ts-ignore
-      //   dispatch(threadOperations.updateThread(record));
-      // } else if (thread) {
-      //   const threadObj = {
-      //     ...updateData,
-      //     //@ts-ignore
-      //     description: threadDescription ?? thread.description,
-      //     textMessage:
-      //       latestMessage.contentType === 'text'
-      //         ? latestMessage.text
-      //         : latestMessage.contentType,
-      //     latestMessageTime: `${latestMessage.createdAt} `,
-      //   };
-      //   dispatch(threadOperations.updateThread(threadObj));
-      // } else {
-      //   dispatch(
-      //     threadOperations.getThreadById({
-      //       id: updateData.id,
-      //       unreadMessageCount: updateData.unreadMessageCount,
-      //     })
-      //   );
-      // }
-      // unreadMessegeCountThread();
-      // getThreadSorted();
+      // console.log(thread)   
     } else {
-      // if (latestMessage.messageType === 'CLMC') {
-      //   const getChannel = await dispatch(
-      //     threadOperations.getThreadById({
-      //       id: updateData.id,
-      //       unreadMessageCount: 0,
-      //     })
-      //   );
-      // }
-
       dispatch(updateChannel(updatedData));
       unreadMessegeCountChannel();
       const channel = getChannelById(updatedData.id);
