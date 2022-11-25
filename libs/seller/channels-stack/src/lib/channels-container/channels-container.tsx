@@ -156,7 +156,6 @@ export const ChannelsContainer = () => {
   const channelHeaderCount = (channelType: ChannelType) => {
     const data = getChannels(channelType);
     const count = unreadMessegeCountMyChannels(data);
-
     switch (channelType) {
       case ChannelType.MyChannels:
         return count;
@@ -225,6 +224,27 @@ export const ChannelsContainer = () => {
                           43
                         )}
                       </Text>
+
+                      {channelHeaderCount(channelType) > 0 && (
+                        <View style={styles.unreadmsgCountView}>
+                          <Text
+                            style={[
+                              theme.fonts.regular,
+                              theme.fonts.thin,
+                              {
+                                color: theme.colors.primary,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                alignSelf: 'center',
+                                marginLeft: -2,
+                                marginTop: -1,
+                              },
+                            ]}
+                          >
+                            {channelHeaderCount(channelType)}
+                          </Text>
+                        </View>
+                      )}
                     </View>
 
                     {selectedPrincipalChannel &&
@@ -416,5 +436,18 @@ const styles = StyleSheet.create({
   },
   unreadCountMainView: {
     flexDirection: 'row',
+  },
+  unreadmsgCountView: {
+    width: 22,
+    height: 22,
+    backgroundColor: '#e85b49',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 12,
+    alignSelf: 'center',
+    // position: 'absolute',
+    alignContent: 'flex-end',
+    top: 4,
+    borderRadius: 71,
   },
 });
