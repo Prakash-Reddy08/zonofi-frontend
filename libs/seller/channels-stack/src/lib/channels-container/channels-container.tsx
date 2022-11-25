@@ -16,6 +16,7 @@ import {
   getCustomerChannelGroups,
   getChannelById,
   unreadMessegeCountMyChannels,
+  unreadMessegeCountCustomerChannelsHeader,
 } from '@zonofi/seller-rtk-store';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
@@ -156,13 +157,16 @@ export const ChannelsContainer = () => {
   const channelHeaderCount = (channelType: ChannelType) => {
     const data = getChannels(channelType);
     const count = unreadMessegeCountMyChannels(data);
+    const customerCount = unreadMessegeCountCustomerChannelsHeader(
+      customerGroupChannels
+    );
     switch (channelType) {
       case ChannelType.MyChannels:
         return count;
       case ChannelType.PrincipalChannels:
         return count;
       default:
-        return 0;
+        return customerCount;
     }
   };
 

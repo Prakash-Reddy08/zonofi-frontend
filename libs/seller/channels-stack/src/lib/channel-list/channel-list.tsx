@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { unreadMessegeObjectDecreaseInTree } from '@zonofi/seller-rtk-store';
 import { hash } from '@zonofi/seller-utilities';
 import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
@@ -35,7 +36,7 @@ export const ChannelList = (props: any) => {
     <View>
       <TouchableOpacity
         style={styles.itemStyle}
-        onPress={() =>
+        onPress={() => {
           // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
           //   screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
           //   params: { channelId: channel?.id },
@@ -43,8 +44,15 @@ export const ChannelList = (props: any) => {
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
             screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
             params: { channelId: channel?.id },
-          })
-        }
+          });
+          if (channel.channelType === 'C') {
+            const payload = {
+              id: channel.id,
+              unreadMessageCount: channel.unreadMessageCount,
+            };
+            unreadMessegeObjectDecreaseInTree(payload);
+          }
+        }}
         // isSelectedChannelId={isSelectedChannelId}
         // onPress={() => {
         //   AnalyticsService.logEvent({
@@ -64,7 +72,7 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             // justifyContent: 'center',
-            justifyContent:"space-between"
+            justifyContent: 'space-between',
           }}
         >
           <Text
@@ -91,27 +99,26 @@ export const ChannelList = (props: any) => {
             {titleTruncate(channelName, 32)}
           </Text>
         </View>
-        {channel?.unreadMessageCount &&
-          channel?.unreadMessageCount !== '0' ? (
-            <View style={styles.unreadmsgCountView}>
-              <Text
-                style={[
-                  theme.fonts.regular,
-                  theme.fonts.thin,
-                  {
-                    color: theme.colors.primary,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    alignSelf: 'center',
-                    marginLeft: -2,
-                    marginTop: -1,
-                  },
-                ]}
-              >
-                {channel.unreadMessageCount}
-              </Text>
-            </View>
-          ) : null}
+        {channel?.unreadMessageCount && channel?.unreadMessageCount !== '0' ? (
+          <View style={styles.unreadmsgCountView}>
+            <Text
+              style={[
+                theme.fonts.regular,
+                theme.fonts.thin,
+                {
+                  color: theme.colors.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  alignSelf: 'center',
+                  marginLeft: -2,
+                  marginTop: -1,
+                },
+              ]}
+            >
+              {channel.unreadMessageCount}
+            </Text>
+          </View>
+        ) : null}
         {/* <TouchableOpacity
           style={{marginRight: 10}}
           onPress={() => setIsOpenModal(true)}>
@@ -174,7 +181,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     // position: 'absolute',
     right: 10,
-    alignContent:"flex-end",
+    alignContent: 'flex-end',
     top: 4,
     borderRadius: 71,
   },

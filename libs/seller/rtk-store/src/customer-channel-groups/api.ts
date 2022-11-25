@@ -25,7 +25,7 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
                 return channelParser(channel, undefined);
               });
               group.channels = channels;
-              group.isParent = true;
+              group.isParent = true;       
               return group;
             });
             const traverseData = (
@@ -48,6 +48,9 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
               }
             };
 
+             customerGroups = customerGroups?.map((el)=>{
+              return {...el,isParent:true}
+            })
             traverseData(customerGroups);
             dispatch(addCustomerChannelGroups(customerGroups));
             dispatch(updateChannels(channels));

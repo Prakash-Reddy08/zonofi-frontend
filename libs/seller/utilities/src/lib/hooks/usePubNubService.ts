@@ -355,7 +355,7 @@ export const usePubNubService = () => {
           ...updatedData,
           customerGroupId: channel.customerGroupId,
         };
-        unreadMessegeObjectUpdateInTree(updateDataChannel);
+      unreadMessegeObjectUpdateInTree(updateDataChannel);
       }
     }
   };
