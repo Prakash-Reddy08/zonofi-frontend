@@ -105,7 +105,7 @@ const ViewAllCustomer = (props) => {
       if (response?.data) {
         DocumentDownloaderWeb.downloadText(
           response.data,
-          `due_by_customers.csv`
+          `due_by_customers.${type === 'CSV' ? 'csv' : 'pdf'}`
         );
         setIsDownload(true);
       }

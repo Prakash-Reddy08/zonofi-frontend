@@ -68,7 +68,12 @@ const TeamMemberOutstanding = ({
   const getData = async () => {
     const payload = {
       sellerWorkspaceId: workspace?.id,
-      startDate: `${getFiscalDates().thisFiscalStart} 00:00:00`,
+      startDate:
+        date?.type === 'Select Date'
+          ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
+              'YYYY-MM-DD'
+            )} 00:00:00`
+          : `${getFiscalDates().thisFiscalStart} 00:00:00`,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
@@ -96,11 +101,16 @@ const TeamMemberOutstanding = ({
   const handleDownload = async (type) => {
     setIsDownload(false);
     let toDate;
+    let fromDate;
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    fromDate =
+      date?.type === 'Select Date'
+        ? moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+        : getFiscalDates().thisFiscalStart;
 
     const response = await downloadOutstandingSummary({
       sellerWorkspaceId: workspace?.id,
-      startDate: getFiscalDates().thisFiscalStart,
+      startDate: fromDate,
       endDate: toDate,
       teamMemberId: route.params['teamMemberId'],
       format: type,
@@ -394,7 +404,7 @@ const TeamMemberOutstanding = ({
                   paddingLeft: 10,
                 }}
               >
-                Due in
+                Due Date
               </div>
               <Pressable
                 onPress={() => {
