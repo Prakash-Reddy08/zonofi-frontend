@@ -129,7 +129,7 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       />
       <PaymentDetailsCardItem
         heading1={Strings.TRANSACTION_ID}
-        value1={paymentResponse?.data?.paymentRefCode ?? Strings.EMPTY}
+        value1={paymentResponse?.data?.bankReference ?? Strings.EMPTY}
         heading2={Strings.TEAM_MEMBER}
         value2={'-'}
       />

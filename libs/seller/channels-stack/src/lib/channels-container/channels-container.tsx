@@ -15,6 +15,7 @@ import {
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
   getChannelById,
+  unreadMessegeCountMyChannels,
 } from '@zonofi/seller-rtk-store';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
@@ -132,14 +133,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
           (x) => x?.channelType === ChannelType.MyChannels
         );
       case ChannelType.PrincipalChannels: {
-        const principalChannels = orderedChannels?.filter(
-          (x) => x.linkedWorkspaceId === selectedPrincipal?.id
-        );
-        return principalChannels?.filter(
-          (x) => x.channelType === ChannelType.PrincipalChannels
+        return orderedChannels?.filter(
+          (x) => x?.channelType === ChannelType.PrincipalChannels
         );
       }
-
       default:
         return orderedChannels?.filter(
           (x) => x.channelType === ChannelType.CustomerChannels
@@ -173,7 +170,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
           <ChannelTitle
             forward={undefined}
             title={channelHeader(channelType)}
-            unreadCountTotal={8}
+            unreadCountTotal={unreadMessegeCountMyChannels(
+              workspaceData?.channels
+            )}
             isOpen={selectedChannel === channelType}
           />
 

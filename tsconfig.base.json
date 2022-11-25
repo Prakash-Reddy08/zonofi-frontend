@@ -58,6 +58,9 @@
       ],
       "@zonofi/seller-helpers": ["libs/seller/helpers/src/index.ts"],
       "@zonofi/seller-home-stack": ["libs/seller/home-stack/src/index.ts"],
+      "@zonofi/seller-onboarding-stack": [
+        "libs/seller/onboarding-stack/src/index.ts"
+      ],
       "@zonofi/seller-payment-stack": [
         "libs/seller/payment-stack/src/index.ts"
       ],

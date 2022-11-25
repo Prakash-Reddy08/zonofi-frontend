@@ -94,15 +94,14 @@ const styles = EStyleSheet.create({
     fontSize: '30rem',
   },
   loadView: {
-    height: '30rem',
-    padding: '10rem',
     backgroundColor: '#21222b',
     alignSelf: 'center',
     borderRadius: '20rem',
     marginVertical: '15rem',
-    paddingHorizontal: '20rem',
+    paddingHorizontal: '14rem',
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+    paddingVertical: '4rem',
   },
 });

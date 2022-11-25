@@ -1,9 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
-import { titleTruncate } from '@zonofi/shared';
+import { hash } from '@zonofi/seller-utilities';
+import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
-import { Avatar, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const ChannelList = (props: any) => {
   const theme = useTheme();
@@ -15,6 +17,20 @@ export const ChannelList = (props: any) => {
     ? //@ts-ignore
       theme.colors.white
     : '#9295a5';
+
+  const backGrounds = [
+    colors.pastelRed.color,
+    colors.chineseGold.color,
+    colors.middleBlue.color,
+    colors.acidGreen.color,
+    colors.titaniumYellow.color,
+    colors.seaGreenCrayola.color,
+    colors.vividOrchid.color,
+    colors.blue.color,
+    colors.byzontine.color,
+    colors.uclaBlue.color,
+  ];
+  const bgColor = backGrounds[hash(channelName, backGrounds.length)];
   return (
     <View>
       <TouchableOpacity
@@ -50,18 +66,24 @@ export const ChannelList = (props: any) => {
             // justifyContent: 'center',
           }}
         >
-          <Avatar.Text
-            style={styles.imageStyle}
-            label={channelName ? '#' : channelName[0]}
-            size={20}
-          />
+          <Text
+            style={{
+              color: bgColor,
+              paddingRight: wp(4),
+              ...fontConfig.default.bold,
+              fontSize: 18,
+            }}
+          >
+            #
+          </Text>
           <Text
             style={[
-              theme.fonts.medium,
+              // theme.fonts.medium,
               {
                 color: unreadMessageCountFontColor,
                 alignItems: 'center',
                 textTransform: 'capitalize',
+                ...fontConfig.default.regular,
               },
             ]}
           >
@@ -150,8 +172,8 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     alignSelf: 'center',
     position: 'absolute',
-    right: '20',
-    top: '8',
+    right: 20,
+    top: 8,
     borderRadius: 71,
   },
 });

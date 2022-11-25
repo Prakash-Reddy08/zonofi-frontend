@@ -1,6 +1,6 @@
 // import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
 
-import { channelsAdapter } from './slice';
+import { channelsAdapter, updateChannels } from './slice';
 import { dispatch, RootState, store } from '../root';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
@@ -100,19 +100,28 @@ export const getChannelsById = (ids: string[]) => {
 //   store.getState().channels.channelsInfo?.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  const result = Object.values(store.getState().channelsData.entities);
-  const countState = 0;
+  const result = Object.values(store.getState().channelsData.entities)?.reduce(
+    (sum, current) => sum + (current?.unreadMessageCount ?? 0),
+    0
+  );
+  return result;
 
-  if (result) {
-    result.map((el) => {
-      if (el.unreadMessageCount > 0) {
-        countState++;
-      }
-    });
-    //dispatch(updateTotalChannelUnreadCount(countState));
-  }
+  //dispatch(updateTotalChannelUnreadCount(countState));
 };
+export const updateUnreadMessageCounts = async (payload: any) => {
+  const unreadMessageCounts = payload;
+  const channels: any = [];
+  Object.entries(unreadMessageCounts).forEach(([key, value]) => {
+    if (value) {
+      channels.push({
+        id: key,
+        unreadMessageCount: value,
+      });
+    }
+  });
 
+  dispatch(updateChannels(channels));
+};
 export const unreadMessegeCountMyChannels = (data: any) => {
   const idChannels = data?.map((id: string) => {
     return channelsSelectors.selectById(store.getState(), id);
@@ -125,7 +134,7 @@ export const unreadMessegeCountMyChannels = (data: any) => {
         countState = countState + el?.unreadMessageCount;
       }
     });
-
+  console.log(countState, 'countState');
   return countState;
 };
 
