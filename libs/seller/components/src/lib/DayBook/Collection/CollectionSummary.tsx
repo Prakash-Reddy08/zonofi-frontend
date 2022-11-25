@@ -71,12 +71,9 @@ const CollectionSummary = ({
   const getData = async () => {
     const payload = {
       sellerWorkspaceId: workspace?.id,
-      startDate:
-        date?.type === 'Select Date'
-          ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
-              'YYYY-MM-DD'
-            )} 00:00:00`
-          : `${getFiscalDates().thisFiscalStart} 00:00:00`,
+      startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
@@ -88,12 +85,9 @@ const CollectionSummary = ({
   const getSummary = async () => {
     const payload = {
       sellerWorkspaceId: workspace?.id,
-      startDate:
-        date?.type === 'Select Date'
-          ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
-              'YYYY-MM-DD'
-            )} 00:00:00`
-          : `${getFiscalDates().thisFiscalStart} 00:00:00`,
+      startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
@@ -291,31 +285,32 @@ const CollectionSummary = ({
         };
 
         return (
-          <div  
-           style={{
-            display: 'flex',
-            alignItems: 'center',
-            width: '80%',
-            marginLeft: '6.2%',
-            justifyContent: 'left',
-          }}>
           <div
-            onClick={() => {
-              handleClickCustomer(data.inviteId, data.customerName);
-            }}
             style={{
-              fontFamily: 'Fira Sans',
-              fontSize: 14,
-              fontWeight: 500,
-              color: Colors.zonoWhite,
-              textAlign: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              width: '80%',
+              marginLeft: '6.2%',
+              justifyContent: 'left',
             }}
           >
-            <span style={{ borderBottom: '1px solid white' }}>
-              {_.trim(data?.customerName) ?? '-'}
-            </span>
+            <div
+              onClick={() => {
+                handleClickCustomer(data.inviteId, data.customerName);
+              }}
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ borderBottom: '1px solid white' }}>
+                {_.trim(data?.customerName) ?? '-'}
+              </span>
+            </div>
           </div>
-        </div>
         );
       },
       alignment: 'flex-start',
@@ -451,7 +446,8 @@ const CollectionSummary = ({
               dateSelectedId,
               setOpenDatePickerModal,
               updateDaybookFilterInfo,
-              openDatePickerModal
+              openDatePickerModal,
+              true
             );
           }}
           selectedId={date.type}

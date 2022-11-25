@@ -41,6 +41,8 @@ const ViewAll = ({
   const route = useRoute();
   const isTeamRoute = route?.name === 'teamCollection';
   const isDueByRoute = route?.name === 'dueByRoute';
+  const isOutstandingByRoute = route?.name === 'outstandingByRoute';
+  const isOutstandingByTeamMember = route?.name === 'outstandingByTeamMember';
   // const showPagination = route?.name === 'dueByCustomerReport';
   const showCards = [
     'teamCollection',
@@ -52,7 +54,7 @@ const ViewAll = ({
   };
   const getSelectedDay = () => {
     if (!_.isUndefined(date)) {
-      return isTeamRoute
+      return isTeamRoute || isOutstandingByRoute || isOutstandingByTeamMember
         ? `${date.startDate} - ${date.endDate}`
         : `${moment(date.endDate, 'DD/MM/YYYY').format('Do MMM, YYYY')}`;
     } else {
@@ -88,7 +90,8 @@ const ViewAll = ({
               dateSelectedId,
               setOpenDatePickerModal,
               updateDaybookFilterInfo,
-              openDatePickerModal
+              openDatePickerModal,
+              isTeamRoute
             );
           }}
           selectedId={date.type}
@@ -102,6 +105,8 @@ const ViewAll = ({
           onPreviousPage={props.onPreviousPage}
           showPagination={showPagination}
           isTeamRoute={isTeamRoute}
+          isOutstandingByRoute={isOutstandingByRoute}
+          isOutstandingByTeamMember={isOutstandingByTeamMember}
           setDateKey={props.setDateKey}
           handleCSV={handleCSV}
           handlePDF={handlePDF}
@@ -158,7 +163,7 @@ const ViewAll = ({
           alignItems: 'center',
         }}
       >
-        {route?.name === 'outstandingByRoute' && (
+        {isOutstandingByRoute && (
           <View style={styles.summaryCard2}>
             <CardName
               title={'Route Name'}
@@ -278,7 +283,18 @@ const ViewAll = ({
         )}
       </View>
       {openDatePickerModal &&
-        (!isTeamRoute ? (
+        (isTeamRoute || isOutstandingByRoute || isOutstandingByTeamMember ? (
+          <DateRangePickerModal
+            openDialog={openDatePickerModal}
+            closeDialog={() => setOpenDatePickerModal(false)}
+            getRangeDates={(fromDate, toDate) => {
+              isTeamRoute
+                ? props.setDateKey(false)
+                : showPagination && props.setPageNo(1);
+              updateDaybookFilterInfo(fromDate, toDate, 'Select Date');
+            }}
+          />
+        ) : (
           <DayPickerModal
             openDialog={openDatePickerModal}
             closeDialog={() => setOpenDatePickerModal(false)}
@@ -289,15 +305,6 @@ const ViewAll = ({
                 selectedDate,
                 'Select Date'
               );
-            }}
-          />
-        ) : (
-          <DateRangePickerModal
-            openDialog={openDatePickerModal}
-            closeDialog={() => setOpenDatePickerModal(false)}
-            getRangeDates={(fromDate, toDate) => {
-              props.setDateKey(false);
-              updateDaybookFilterInfo(fromDate, toDate, 'Select Date');
             }}
           />
         ))}

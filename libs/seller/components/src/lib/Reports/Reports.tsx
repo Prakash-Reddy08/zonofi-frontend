@@ -17,19 +17,7 @@ import {
 const Reports = (props) => {
   const linkTo = useLinkTo();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
 
-  const updateDaybookFilterInfo = () => {
-    updateDateFilters(
-      SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
-      date.endDate,
-      date.type
-    );
-  };
   const renderButton = (text: string, onPress: () => void, posMid = false) => {
     return (
       <TouchableOpacity
@@ -56,7 +44,6 @@ const Reports = (props) => {
           <Text style={styles.heading}>Collection Reports</Text>
           <View style={styles.buttonContainer}>
             {renderButton('Collection by team members', () => {
-              updateDaybookFilterInfo();
               linkTo('/admin/payments/daybook/teamCollection?isDaybook=false');
             })}
             {renderButton(
