@@ -25,6 +25,7 @@ export enum SelectedDateFilterType {
 export enum FilterType {
   TODAY = 'Today',
   YESTERDAY = 'Yesterday',
+  THIS_WEEK = 'This Week',
   THIS_MONTH = 'This Month',
   THIS_QUARTER = 'This Quarter',
   THIS_FINANCIAL_YEAR = 'This Financial Year',
