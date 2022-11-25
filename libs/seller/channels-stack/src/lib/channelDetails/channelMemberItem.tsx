@@ -4,6 +4,7 @@ import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Avatar } from 'react-native-paper';
 import { imageTitle } from '@zonofi/shared';
+import { CustomAvatar } from '@zonofi/seller-chats-stack';
 
 export interface ChannelMemberItemProps {
   item: any;
@@ -36,12 +37,11 @@ const ChannelMemberItem: React.FC<ChannelMemberItemProps> = ({
         disabled={!isMemberNotPresent ? false : true}
       >
         <View style={styles.mainView}>
-          <Avatar.Text
-            size={36}
+          <CustomAvatar
             style={[styles.imageStyle]}
-            label={name ? imageTitle(name) : 'U'}
+            userName={name}
+            title={imageTitle(name)}
           />
-
           <View style={styles.subMainView}>
             <View style={styles.childView}>
               <Text

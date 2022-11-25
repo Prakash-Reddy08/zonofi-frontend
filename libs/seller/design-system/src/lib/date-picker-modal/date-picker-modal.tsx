@@ -59,6 +59,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
     const dateFilterOptions = [
       FilterType.TODAY,
       FilterType.YESTERDAY,
+      FilterType.THIS_WEEK,
       FilterType.THIS_MONTH,
       FilterType.THIS_QUARTER,
       FilterType.THIS_FINANCIAL_YEAR,

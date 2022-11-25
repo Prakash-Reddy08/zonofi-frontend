@@ -92,6 +92,11 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                 navigation={navigation}
                 title="Qr Code"
                 isVisible={false}
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
               />
             );
           },

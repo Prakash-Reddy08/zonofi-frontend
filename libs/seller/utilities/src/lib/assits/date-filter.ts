@@ -37,6 +37,17 @@ export const getSelectedDates = (
           'date-time-end'
         ),
       };
+    case FilterType.THIS_WEEK:
+      return {
+        startDate: getFormattedDate(
+          moment().startOf('week').toString(),
+          'date-time-start'
+        ),
+        endDate: getFormattedDate(
+          moment().endOf('week').toString(),
+          'date-time-end'
+        ),
+      };
     case FilterType.THIS_MONTH:
       return {
         startDate: getFormattedDate(
