@@ -4,7 +4,7 @@ import Strings from '../constants/strings';
 
 export const getFormattedAmount = (amt?: number | null) => {
   if (!_.isUndefined(amt) && !_.isNull(amt)) {
-    return Strings.AMOUNT_RUPPES.replace('X', Math.abs(amt).toLocaleString());
+    return Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString());
   }
   return Strings.AMOUNT_RUPPES.replace('X', '0');
 };

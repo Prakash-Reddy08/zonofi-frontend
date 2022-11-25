@@ -60,7 +60,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           includeLastPayment: true,
           status: variant,
           pageNo: pageNo,
-          pageSize: 7,
+          // pageSize: 7,
           includeOverDue: variant === CollectionListVariants.OVERDUE,
         });
       }
@@ -74,14 +74,14 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   }, [response]);
 
   const onListEnd = () => {
-    if (!_.isEmpty(response.data)) {
+    if (!_.isEmpty(response?.data)) {
       setPageNo(pageNo + 1);
     } else {
       setFetchData(false);
     }
   };
 
-  return response?.isLoading ? (
+  return response?.isLoading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList

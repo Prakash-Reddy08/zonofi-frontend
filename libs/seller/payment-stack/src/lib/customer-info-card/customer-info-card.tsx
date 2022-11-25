@@ -69,8 +69,12 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
         })}
       {displayoutStanding && (
         <View style={styles.outstandingContainer}>
-          <Text style={styles.boldText}>{Strings.TOTAL_OUTSTANDING}</Text>
-          <Text style={styles.boldText}>{formattedOutstanding}</Text>
+          <View style={{ paddingRight: 100 }}>
+            <Text style={styles.boldText}>{Strings.TOTAL_OUTSTANDING}</Text>
+          </View>
+          <View style={{ width: wp(30) }}>
+            <Text style={[styles.boldText]}>{formattedOutstanding}</Text>
+          </View>
         </View>
       )}
     </View>
@@ -121,7 +125,7 @@ const styles = StyleSheet.create({
   },
   outstandingContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
     paddingVertical: hp(1),
     borderRadius: 4,
   },

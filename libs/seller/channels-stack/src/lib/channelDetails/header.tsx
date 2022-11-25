@@ -2,9 +2,10 @@ import React, { useEffect } from 'react';
 import { Text, Pressable, View, Platform, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { imageTitle, titleTruncate } from '@zonofi/shared';
+import { colors, imageTitle, titleTruncate } from '@zonofi/shared';
 import { Avatar } from 'react-native-paper';
 import { getChannelById } from '@zonofi/seller-rtk-store';
+import { CustomAvatar } from '@zonofi/seller-chats-stack';
 
 export interface HeaderProps {
   goBack: () => void;
@@ -57,15 +58,17 @@ export const Header: React.FC<HeaderProps> = ({
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 8,
             }}
           />
         </Pressable>
 
-        <Avatar.Text
-          size={36}
+        <CustomAvatar
           style={[styles.imageStyle]}
-          label={title ? imageTitle(title) : 'U'}
+          userName={title}
+          title={imageTitle(title)}
+          // source={avatar}
+          channelID={channelId}
+          // contentType={contentType}
         />
 
         <Pressable
@@ -77,9 +80,9 @@ export const Header: React.FC<HeaderProps> = ({
             <Text
               style={[
                 fonts.regular,
-                h3,
+                // h3,
                 styles.marginLeftStyles,
-                { color: colors.white },
+                { color: colors.white, fontSize: 20 },
               ]}
             >
               {titleTruncate(title, 20)}
@@ -169,6 +172,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 20,
     marginLeft: 5,
+    color: colors.white.color,
   },
   iconstyle: {
     paddingLeft: 5,
