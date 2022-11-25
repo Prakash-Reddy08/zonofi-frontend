@@ -8,8 +8,8 @@ import { ChannelsStackNavProps } from '../../../navigation/stack-param-list';
 import {
   addChannelMessages,
   deleteChannelMessagesFromUI,
+  dispatch,
   getChannelById,
-  getMessagesByChannelID,
   getMessagesByFilteringChannelId,
   getUserData,
   MessageModel,
@@ -18,6 +18,7 @@ import {
   // getUserData,
   // MessageModel,
   resetMessageCount,
+  updateChannel,
   // sampleThreadsData,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, ThreadTypesEnum } from '@zonofi/shared';
@@ -141,13 +142,23 @@ export const ChatBoxScreen: React.FC<
         //       'Chat',
         //       'threads',
         //       'ThreadsChat',
+        //       'ChatBoxScreen',
         //     ].includes(routeName) &&
         //     paramsChannelID === channel.id
         //   ) {
-        //     // console.log('before clearing count', channelID);
+        //     console.log('before clearing count', channelID);
+
         //     resetMessageCount({ channelID: channel.id });
         //   }
         // }
+
+        const updateData: any = {
+          id: channelID,
+          unreadMessageCount: 0,
+        };
+
+        dispatch(updateChannel(updateData));
+        // resetMessageCount({channelID:channel.id})
       }
     });
   }, [channelID, channel.unreadMessageCount]);

@@ -2,6 +2,7 @@
 
 import { channelsAdapter, updateChannels } from './slice';
 import { dispatch, RootState, store } from '../root';
+import { updateChannelGroup } from '../customer-channel-groups';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
   (state: RootState) => state.channelsData
@@ -123,8 +124,8 @@ export const updateUnreadMessageCounts = async (payload: any) => {
   dispatch(updateChannels(channels));
 };
 export const unreadMessegeCountMyChannels = (data: any) => {
-  const idChannels = data?.map((id: string) => {
-    return channelsSelectors.selectById(store.getState(), id);
+  const idChannels = data?.map((el: any) => {
+    return channelsSelectors.selectById(store.getState(), el.id);
   });
 
   let countState = 0;
@@ -134,7 +135,6 @@ export const unreadMessegeCountMyChannels = (data: any) => {
         countState = countState + el?.unreadMessageCount;
       }
     });
-  console.log(countState, 'countState');
   return countState;
 };
 
@@ -306,24 +306,24 @@ async function loopTree(group, id, varObj, updateChannelData) {
 }
 
 /// for Decrease Count from tree.
-// export async function unreadMessegeObjectDecreaseInTree(updateData) {
-//   var parentObjectId = await findChannelParentId(updateData.id);
-//   let group = groupOperations.getCustomerChannelItemById(parentObjectId);
-//   if (group) {
-//     let groupObjectCopy = JSON.parse(JSON.stringify(group));
-//     let groupArray = [groupObjectCopy];
+export async function unreadMessegeObjectDecreaseInTree(updateData) {
+  let parentObjectId = await findChannelParentId(updateData.id);
+  let group = groupOperations.getCustomerChannelItemById(parentObjectId);
+  if (group) {
+    let groupObjectCopy = JSON.parse(JSON.stringify(group));
+    let groupArray = [groupObjectCopy];
 
-//     const res = await decreaseCountRecursively(
-//       groupArray,
-//       updateData.unreadMessageCount,
-//       updateData.id
-//     );
+    const res = await decreaseCountRecursively(
+      groupArray,
+      updateData.unreadMessageCount,
+      updateData.id
+    );
 
-//     if (res) {
-//       dispatch(updateChannelGroup(groupArray[0]));
-//     }
-//   }
-// }
+    if (res) {
+      dispatch(updateChannelGroup(groupArray[0]));
+    }
+  }
+}
 
 async function decreaseCountRecursively(groupArray, unreadMessageCount, id) {
   const responsee = await traversedataDecrease(

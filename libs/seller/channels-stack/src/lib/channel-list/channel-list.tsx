@@ -64,6 +64,7 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             // justifyContent: 'center',
+            justifyContent:"space-between"
           }}
         >
           <Text
@@ -89,7 +90,8 @@ export const ChannelList = (props: any) => {
           >
             {titleTruncate(channelName, 32)}
           </Text>
-          {channel?.unreadMessageCount &&
+        </View>
+        {channel?.unreadMessageCount &&
           channel?.unreadMessageCount !== '0' ? (
             <View style={styles.unreadmsgCountView}>
               <Text
@@ -110,7 +112,6 @@ export const ChannelList = (props: any) => {
               </Text>
             </View>
           ) : null}
-        </View>
         {/* <TouchableOpacity
           style={{marginRight: 10}}
           onPress={() => setIsOpenModal(true)}>
@@ -171,9 +172,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 12,
     alignSelf: 'center',
-    position: 'absolute',
-    right: 20,
-    top: 8,
+    // position: 'absolute',
+    right: 10,
+    alignContent:"flex-end",
+    top: 4,
     borderRadius: 71,
   },
 });

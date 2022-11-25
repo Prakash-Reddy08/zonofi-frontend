@@ -153,6 +153,20 @@ export const ChannelsContainer = () => {
     }
   };
 
+  const channelHeaderCount = (channelType: ChannelType) => {
+    const data = getChannels(channelType);
+    const count = unreadMessegeCountMyChannels(data);
+
+    switch (channelType) {
+      case ChannelType.MyChannels:
+        return count;
+      case ChannelType.PrincipalChannels:
+        return count;
+      default:
+        return 0;
+    }
+  };
+
   const renderChannels = (channelType: ChannelType) => {
     if (channels?.length > 0) {
       return (
@@ -167,9 +181,7 @@ export const ChannelsContainer = () => {
           <ChannelTitle
             forward={undefined}
             title={channelHeader(channelType)}
-            unreadCountTotal={unreadMessegeCountMyChannels(
-              workspaceData?.channels
-            )}
+            unreadCountTotal={channelHeaderCount(channelType)}
             isOpen={selectedChannel === channelType}
           />
 
