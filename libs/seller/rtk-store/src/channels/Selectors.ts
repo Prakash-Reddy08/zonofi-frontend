@@ -113,7 +113,7 @@ export const unreadMessegeCountChannel = () => {
   }
 };
 
-export const unreadMessegeCountMyChannels = (data: any, flag: any) => {
+export const unreadMessegeCountMyChannels = (data: any) => {
   const idChannels = data?.map((id: string) => {
     return channelsSelectors.selectById(store.getState(), id);
   });
@@ -148,13 +148,13 @@ export const unreadMessegeCountCustomerChannelsHeader = (data) => {
 /// updating the object Tree and storing it in redux.
 export const unreadMessegeObjectUpdateInTree = async (updateData) => {
   const _ = require('lodash');
-  let selectedIdForParent = updateData.customerGroupId ?? updateData.id;
-  var parentObjectId = await findChannelParentId(selectedIdForParent);
+  const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
+  const parentObjectId = await findChannelParentId(selectedIdForParent);
 
-  let group = groupOperations.getCustomerChannelItemById(parentObjectId);
+  const group = groupOperations.getCustomerChannelItemById(parentObjectId);
   if (group) {
-    let groupObjectCopy = _.cloneDeep(group);
-    let groupArray = [groupObjectCopy];
+    const groupObjectCopy = _.cloneDeep(group);
+    const groupArray = [groupObjectCopy];
 
     const res = await updateCountRecursively(
       groupArray,

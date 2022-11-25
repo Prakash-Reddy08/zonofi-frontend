@@ -10,6 +10,7 @@ import moment from 'moment';
 import { ChannelList } from '../channel-list/channel-list';
 import { titleTruncate } from '@zonofi/shared';
 import { getCustomerChannelItemById } from '@zonofi/seller-rtk-store';
+import { ForwardChatChannelItem } from '@zonofi/seller-chats-stack';
 
 const CustomerChannels = (props) => {
   const theme: any = useTheme();
@@ -65,7 +66,7 @@ const CustomerChannels = (props) => {
           {orderedChannels.map((channel, index) => {
             return (
               <View key={index}>
-                {true ? (
+                {forward ? (
                   <ChannelList
                     key={index}
                     channel={channel}
@@ -75,16 +76,15 @@ const CustomerChannels = (props) => {
                     // forward={forward}
                   />
                 ) : (
-                  <> </>
-                  //   <ForwardChannelItem
-                  //     key={index}
-                  //     channel={channel}
-                  //     onChannelPress={onChannelPress}
-                  //     selectedChannelId={selectedChannelId}
-                  //     handleLeaveChannel={handleLeaveChannel}
-                  //     forward={forward}
-                  //     selectedChannels={forwardSelectedChannels}
-                  //   />
+                  <ForwardChatChannelItem
+                    key={index}
+                    channel={channel}
+                    onChannelPress={onChannelPress}
+                    // selectedChannelId={selectedChannelId}
+                    // handleLeaveChannel={handleLeaveChannel}
+                    // forward={forward}
+                    selectedChannels={forwardSelectedChannels}
+                  />
                 )}
               </View>
             );

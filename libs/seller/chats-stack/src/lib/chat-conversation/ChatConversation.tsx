@@ -489,9 +489,9 @@ export const Conversation = (props) => {
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={loadingStatus.isLoadingMessages[channelItem.id]}
+          isLoading={false}
           loadEarlierMessages={() => {}}
-          showLoadEalier={loadingStatus.showLoadEarlier[channelItem.id]}
+          showLoadEalier={false}
         />
       );
     }

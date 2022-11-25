@@ -37,3 +37,5 @@ export * from './chat-one-image-layout/OneImageLayout';
 export * from './forward-channels-list/ForwardChannelsList';
 export * from './forward-chat/ForwardChat';
 export * from './forward-chat-bottom-sheet-modal/ForwardChatBottomSheetModal';
+export * from './forward-chat-channel-item/ForwardChatChannelItem';
+export * from './forward-principal-channels-list/ForwardPrincipalChannelsList';

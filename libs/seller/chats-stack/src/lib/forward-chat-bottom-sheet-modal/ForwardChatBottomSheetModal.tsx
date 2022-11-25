@@ -1,16 +1,18 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { StyleSheet, Text } from 'react-native';
+import { Dimensions, StyleSheet, Text } from 'react-native';
 import { Strings } from '@zonofi/zono-money-helpers';
 import { FormValue } from '@zonofi/zono-money-helpers';
-import {
+import BottomSheet, {
   BottomSheetModal,
+  BottomSheetScrollView,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { BlurView } from '@react-native-community/blur';
 import { ForwardChat } from '../../lib';
+import { ScrollView } from 'react-native-gesture-handler';
 
 interface ForwardChatBottomSheetModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
@@ -19,14 +21,16 @@ interface ForwardChatBottomSheetModalProps {
 export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalProps> =
   forwardRef(({ navigate }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const activeOffsetX = [-999, 999];
-    const activeOffsetY = [-20, 20];
+    // const activeOffsetX = [-999, 999];
+    const activeOffsetY = [-50, 50];
     const {
       animatedHandleHeight,
       animatedSnapPoints,
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+    const { height } = Dimensions.get('window');
 
     const blurBackground = () => {
       return (
@@ -38,27 +42,45 @@ export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalPr
         />
       );
     };
+
+    const array = [...Array(40)].map((e) => (Math.random() * 40) | 0);
     return (
       <BottomSheetModal
         ref={ref}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        activeOffsetX={activeOffsetX}
-        activeOffsetY={activeOffsetY}
+        // activeOffsetX={activeOffsetX}
+        // activeOffsetY={activeOffsetY}
         style={styles.gunMetalBackgroundColor}
         handleIndicatorStyle={styles.quartzBackgroundColor}
         handleStyle={styles.gunMetalBackgroundColor}
         backdropComponent={blurBackground}
+        activeOffsetY={activeOffsetY}
       >
-        <BottomSheetView
+        {/* <BottomSheetView
           style={styles.bottomSheetViewContainer}
           onLayout={handleContentLayout}
+        > */}
+        {/* <Text style={styles.header}>{Strings.MODE_OF_PAYMNT}</Text> */}
+        {/* <RecordPaymentForms navigate={navigate} /> */}
+        {/* <ForwardChat closeForwardModal={() => {}} /> */}
+        <ScrollView
+          onLayout={handleContentLayout}
+          contentContainerStyle={{
+            backgroundColor: colors.darkGunmetal.tertiary,
+          }}
+          style={{
+            maxHeight: height * 0.9,
+            backgroundColor: colors.darkGunmetal.tertiary,
+          }}
         >
-          {/* <Text style={styles.header}>{Strings.MODE_OF_PAYMNT}</Text> */}
-          {/* <RecordPaymentForms navigate={navigate} /> */}
+          {/* {array.map((val) => (
+            <Text style={{ fontSize: 40, color: 'white' }}>{val}</Text>
+          ))} */}
           <ForwardChat closeForwardModal={() => {}} />
-        </BottomSheetView>
+        </ScrollView>
+        {/* </BottomSheetView> */}
       </BottomSheetModal>
     );
   });
@@ -68,7 +90,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkGunmetal.tertiary,
   },
   bottomSheetViewContainer: {
-    flex: 1,
+    // flex: 1,
     backgroundColor: colors.darkGunmetal.tertiary,
   },
   quartzBackgroundColor: {

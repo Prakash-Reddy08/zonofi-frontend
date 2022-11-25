@@ -16,6 +16,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ChatsStack } from './chats-stack';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
 
@@ -27,15 +28,17 @@ export const RootNavigator = () => {
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
+      <BottomSheetModalProvider>
+        <StatusBar
+          backgroundColor={'transparent'}
+          translucent={true}
+          animated={true}
+        />
 
-      <Stack.Navigator>
-        {isAuthenticated ? AppNavigator() : AuthNavigator()}
-      </Stack.Navigator>
+        <Stack.Navigator>
+          {isAuthenticated ? AppNavigator() : AuthNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 };

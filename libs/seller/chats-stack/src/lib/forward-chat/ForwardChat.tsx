@@ -15,7 +15,7 @@ import _ from 'lodash';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { isWeb } from '@zonofi/shared';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetScrollView, BottomSheetView } from '@gorhom/bottom-sheet';
 import { ForwardChannelsList } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
@@ -236,6 +236,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
     // );
   };
   let canSend = selectedChannels.size;
+
   return (
     <>
       <View
@@ -255,20 +256,12 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           </View>
         )}
 
-        <BottomSheetScrollView
-          style={styles.container}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={{}}>
-            {/* <ChannelsList
-                channels={channels}
-                onForwardClick={onForwardClick}
-                selectedChannels={selectedChannels}
-                onChannelClicked={onChannelClicked}
-              /> */}
-            <ForwardChannelsList />
-          </View>
-        </BottomSheetScrollView>
+        <BottomSheetView style={styles.container}>
+          <ForwardChannelsList
+            forwardSelectedChannels={selectedChannels}
+            onChannelPress={onChannelClicked}
+          />
+        </BottomSheetView>
       </View>
       {canSend ? (
         <View>
@@ -327,6 +320,7 @@ const styles = EStyleSheet.create({
   // },
   container: {
     flex: 1,
+
     marginBottom: '90rem',
   },
   linearGradientweb: {
