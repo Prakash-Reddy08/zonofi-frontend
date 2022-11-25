@@ -6,8 +6,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { Button, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import {
-  dispatch,
-  getMediaItemById,
   getMessageById,
   getUserData,
 } from '@zonofi/seller-rtk-store';
@@ -15,7 +13,7 @@ import _ from 'lodash';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { isWeb } from '@zonofi/shared';
-import { BottomSheetScrollView, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { ForwardChannelsList } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
@@ -87,8 +85,8 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       company: userData.company,
       email: userData.email,
       id: userData.id,
-      avatar: userData.avatar,
-      name: userData.name,
+      avatar: userData?.avatar,
+      name: userData?.name,
       isTappitUser: true,
       inPhoneBook: true,
       systemFirstName: userData.firstName,
@@ -102,40 +100,41 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       const newMsgID = uuidv4();
       let items = [],
         mediaObj;
-      if (isMessageWithImages) {
-        items = copyMsg.data.items.map((item) => {
-          mediaObj = getMediaItemById(item);
-          let newItem = { ...mediaObj };
-          newItem.mediaID = uuidv4();
-          newItem.messageID = newMsgID;
-          newItem.channelID = channelID;
-          newItem.localPath = '';
-          newItem.storageStatus = 'P';
-          newItem.isLoading = true;
-          return newItem;
-        });
-      } else if (isImageWithoutMessage) {
-        mediaObj = getMediaItemById(mediaID);
-        oldChannelID = mediaObj.channelID;
-        oldMessageID = mediaObj.messageID;
-        oldFileName = mediaObj.contentUrl;
-        const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
-        const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
-        let newItem = { ...mediaObj };
-        newItem.mediaID = uuidv4();
-        newItem.channelID = channelID;
-        newItem.messageID = newMsgID;
-        newItem.contentUrl = `01.${fileExt}`;
-        newItem.localPath = '';
-        newItem.storageStatus = 'P';
-        newItem.isLoading = true;
-        copyMsg = {
-          messageType: '',
-          contentType: 'image',
-          data: {},
-        };
-        items = [newItem];
-      }
+
+      // if (isMessageWithImages) {
+      //   items = copyMsg.data.items.map((item) => {
+      //     mediaObj = getMediaItemById(item);
+      //     let newItem = { ...mediaObj };
+      //     newItem.mediaID = uuidv4();
+      //     newItem.messageID = newMsgID;
+      //     newItem.channelID = channelID;
+      //     newItem.localPath = '';
+      //     newItem.storageStatus = 'P';
+      //     newItem.isLoading = true;
+      //     return newItem;
+      //   });
+      // } else if (isImageWithoutMessage) {
+      //   mediaObj = getMediaItemById(mediaID);
+      //   oldChannelID = mediaObj.channelID;
+      //   oldMessageID = mediaObj.messageID;
+      //   oldFileName = mediaObj.contentUrl;
+      //   const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
+      //   const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
+      //   let newItem = { ...mediaObj };
+      //   newItem.mediaID = uuidv4();
+      //   newItem.channelID = channelID;
+      //   newItem.messageID = newMsgID;
+      //   newItem.contentUrl = `01.${fileExt}`;
+      //   newItem.localPath = '';
+      //   newItem.storageStatus = 'P';
+      //   newItem.isLoading = true;
+      //   copyMsg = {
+      //     messageType: '',
+      //     contentType: 'image',
+      //     data: {},
+      //   };
+      //   items = [newItem];
+      // }
 
       const newMessage = {
         _id: newMsgID,
@@ -173,7 +172,6 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
             newFileName: newMessage.data.items[0].contentUrl,
           };
         }
-
         // const response = await Api.post('images/copy', params);
         // console.log('response in upload images', params, response);
         // console.log('media itm', newMessage.data.items);
@@ -188,13 +186,15 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         //   );
         // }
       } else {
-        dispatch(
-          addChannelMessages({
-            channelID,
-            messages: [newMessage],
-            updateCount: true,
-          })
-        );
+
+        console.log(channelID,"12345677")
+
+        addChannelMessages({
+          channelID,
+          messages: [newMessage],
+          updateCount: true,
+          userId: userData.id,
+        });
       }
 
       // forwardMessages.push(newMessage);
@@ -227,8 +227,6 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       }
       // linkTo()
     }
-
-    // console.log('forward 3', forwardMessages);
 
     // dispatch(
     //   messagesOperations.updateMessagesWithoutChannelID({
