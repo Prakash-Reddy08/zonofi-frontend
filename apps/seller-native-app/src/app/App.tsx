@@ -14,7 +14,11 @@ import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
 import { ZonoDarkTheme } from './themes';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Dimensions } from 'react-native';
+import notifee from '@notifee/react-native';
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
+import { Button, Dimensions } from 'react-native';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -38,6 +42,54 @@ const pubNubClient = new PubNub({
 });
 
 const App = () => {
+  const onMessageReceived = async (
+    message: FirebaseMessagingTypes.RemoteMessage
+  ) => {
+    console.log(message, 'MESSSS');
+    const channelId = await notifee.createChannel({
+      id: 'default',
+      name: 'Default Channel',
+    });
+
+    // Display a notification
+    await notifee.displayNotification({
+      title: message.notification.title,
+      body: message.notification.body,
+      android: {
+        channelId: channelId,
+        pressAction: {
+          id: 'default',
+        },
+      },
+    });
+  };
+
+  async function bootstrap() {
+    const initialNotification = await notifee.getInitialNotification();
+
+    if (initialNotification) {
+      console.log(
+        'Notification caused application to open',
+        initialNotification.notification
+      );
+      console.log(
+        'Press action used to open the app',
+        initialNotification.pressAction
+      );
+    }
+  }
+
+  React.useEffect(() => {
+    const unsubscribe = messaging().onMessage(onMessageReceived);
+    bootstrap()
+      .then(() => {
+        console.log('APP OPENEED');
+      })
+      .catch(console.error);
+    return () => {
+      unsubscribe();
+    };
+  }, []);
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
@@ -51,6 +103,7 @@ const App = () => {
           </BottomSheetModalProvider>
         </GestureHandlerRootView>
       </PersistGate>
+      {/* <Button title="PRESS" onPress={onMessageReceived} /> */}
       <ToastComponent />
     </Provider>
   );

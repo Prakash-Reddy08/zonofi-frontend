@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "196325009915",
+    "project_id": "zono-native",
+    "storage_bucket": "zono-native.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196325009915:android:620b58ac2de6046ecdc35e",
+        "android_client_info": {
+          "package_name": "com.sellernativeapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "196325009915-in3gto3kkilkjvhop7of8agqsi5re7cb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxdI3-tkXf0gW-u5gKh-fWMM7raL-aCoo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "196325009915-in3gto3kkilkjvhop7of8agqsi5re7cb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
