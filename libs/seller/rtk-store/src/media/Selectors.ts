@@ -1,38 +1,24 @@
-//@ts-nocheck
-import { mediaAdapter } from './MediaSlice';
-import { store } from '../root';
+import { mediaAdapter } from './slice';
+import { RootState, store } from '../root';
 
-export const mediaSelectors = mediaAdapter.getSelectors((state) => state.media);
-
-export const mediaNativeSelectors = mediaAdapter.getSelectors();
-
-export const getAllMediaItems = (media) => {
-  if (!media) {
-    media = store.getState().mediaData.media;
-  }
-  return mediaNativeSelectors.selectAll(media);
+export const mediaNativeSelectors = mediaAdapter.getSelectors(
+  (state: RootState) => state.mediaData
+);
+export const getAllMediaItems = () => {
+  return mediaNativeSelectors.selectAll(store?.getState());
 };
-export const getAllMediaItemIds = (media) => {
-  return mediaNativeSelectors.selectIds(media);
+export const getAllMediaItemIds = () => {
+  return mediaNativeSelectors.selectIds(store?.getState());
 };
-export const getMediaItemsById = (ids, media) => {
-  if (!media) {
-    media = store.getState().mediaData.media;
-  }
-
+export const getMediaItemsById = (ids: string[]) => {
   const mediaIds = ids.map((id) => {
-    return mediaNativeSelectors.selectById(media, id);
+    return mediaNativeSelectors.selectById(store?.getState(), id);
   });
   return mediaIds;
 };
-export const getMediaItemById = (id) => {
-  const media = store.getState().mediaData.media;
-
-  return mediaNativeSelectors.selectById(media, id);
+export const getMediaItemById = (id: string) => {
+  return mediaNativeSelectors.selectById(store?.getState(), id);
 };
-export const getMediaItemsCount = (media) => {
-  if (!media) {
-    media = store.getState().mediaData.media;
-  }
-  return mediaNativeSelectors.selectTotal(media);
+export const getMediaItemsCount = () => {
+  return mediaNativeSelectors.selectTotal(store?.getState());
 };
