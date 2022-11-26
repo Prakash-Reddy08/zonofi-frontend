@@ -32,4 +32,4 @@ const onMessageReceived = async (
 
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
-AppRegistry.registerComponent('SellerNativeApp', () => App);
+AppRegistry.registerComponent('Zono', () => App);

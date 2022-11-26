@@ -65,6 +65,16 @@ const App = () => {
   };
 
   async function bootstrap() {
+    await messaging().registerDeviceForRemoteMessages();
+
+    // Get the token
+    const token = await messaging().getToken();
+    console.log(
+      token,
+      'TOKEN123',
+      token ===
+        'f-ikHEo0Tti1KhKlsxNFI6:APA91bEDzgZqqcH4We-hrg2nZLsfst0V3n_7Hn_avqZO2VVscUTNkHl7uEP1YX8ajmpQ0yEyV6mt1yBRa6cB5kpTIswAxatJt3u0N88aeDTVmza3SpfPaC55nTecgWsnKkdCncbIG_Xm'
+    );
     const initialNotification = await notifee.getInitialNotification();
 
     if (initialNotification) {
