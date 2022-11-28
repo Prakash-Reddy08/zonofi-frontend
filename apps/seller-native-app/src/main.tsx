@@ -7,6 +7,12 @@ import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 
+notifee.onBackgroundEvent(async ({ type, detail }) => {
+  const { notification, pressAction } = detail;
+
+  console.log(notification, pressAction, 'notification BACKGROUND EVENT');
+});
+
 const onMessageReceived = async (
   message: FirebaseMessagingTypes.RemoteMessage
 ) => {
@@ -18,8 +24,8 @@ const onMessageReceived = async (
 
   // Display a notification
   notifee.displayNotification({
-    title: message.notification.title,
-    body: message.notification.body,
+    title: `${message.notification.title} BACK`,
+    body: `${message.notification.body} BACK`,
     android: {
       channelId: 'channelId',
 

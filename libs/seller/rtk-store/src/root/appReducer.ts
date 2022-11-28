@@ -19,6 +19,7 @@ import { onboardingSlice } from '../onboarding';
 import { linkedWorkspacesReducer } from '../linked-workspaces';
 import { mediaReducer } from '../media';
 import { sentTeamInvitesSlice } from '../sent-team-invites';
+import { miscellaneousSlice } from '../miscellaneous';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -46,6 +47,7 @@ const appReducer = combineReducers({
   mediaData: mediaReducer,
   linkedWorkspacesData: linkedWorkspacesReducer,
   [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
+  [miscellaneousSlice.name]: miscellaneousSlice.reducer,
 });
 
 export default appReducer;

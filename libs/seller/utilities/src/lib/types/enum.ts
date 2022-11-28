@@ -144,11 +144,9 @@ export enum PaymentStatus {
   SETTLMENT_INITIATED = 'SSI',
 }
 
-export enum PaymentStatus {
-  SUCCESSFUL = 'P',
-  PENDING = 'C',
-  UNSUCCESSFUL = 'F',
-  CANCELLED = 'N',
-  SETTLED = 'SS',
-  SETTLMENT_INITIATED = 'SSI',
+export enum NotificationChannelIds {
+  TIMELINE = 'TIMELINE',
+  CHATMESSAGES = 'CHATSANDMESSAGES',
+  INSIGHTS = 'GRAPHSANDINSIGHTS',
+  PROMOTIONAL = 'MARKETINGANDPROMOTIONAL',
 }

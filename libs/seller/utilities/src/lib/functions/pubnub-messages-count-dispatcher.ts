@@ -68,7 +68,6 @@ const getUserLastMessageTimeToken = async (pubNub: Pubnub, userId: string) => {
           if (response) {
             const { data, status } = response as any;
             if (status === 200) {
-              console.log('channels in GMT 1', data);
               const lastMessageTimetoken =
                 (data && data[0]?.custom?.lastMessageTimetoken) || defaultToken;
               resolve(lastMessageTimetoken);
