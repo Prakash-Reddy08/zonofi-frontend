@@ -5,6 +5,7 @@ import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import ImagePicker from 'react-native-image-crop-picker';
 
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -441,19 +442,15 @@ export const Conversation = (props) => {
   };
 
   const pickDocumentsForMobile = async () => {
-    const { getDocumentAsync } = filePickerNative();
-    const result = await getDocumentAsync();
-    if (result) {
-      const media = [
-        {
-          path: result.path,
-          mime: result.mime,
-          contentUrl: result.contentUrl,
-          size: result.size,
-        },
-      ];
-      onShowPreviewDocuments(true);
-      setSelectedImages(media);
+    try {
+      const { getDocumentAsync } = filePickerNative();
+      const result = await getDocumentAsync();
+      if (result) {
+        onShowPreviewDocuments(true);
+        setSelectedImages(result);
+      }
+    } catch (ex) {
+      console.log(ex);
     }
   };
   const renderInputToolbar = () => {
@@ -530,6 +527,7 @@ export const Conversation = (props) => {
     return <Icon type="antdesign" name="arrowdown" size={24} color="black" />;
   };
 
+  // eslint-disable-next-line no-sparse-arrays
   const messageActionButtons = [
     viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
@@ -688,20 +686,20 @@ export const Conversation = (props) => {
           }}
           onPressCamera={() => {
             setIsActionSheet(false);
-            // ImagePicker.openCamera({
-            //   useFrontCamera: true,
-            // })
-            //   .then(async (image) => {
-            //     const resizedPics = await ResizeImages(image);
-            //     setSelectedImages(resizedPics);
-            //     onShowOverlay(true);
-            //   })
-            //   .catch((e) => console.log(e));
+            ImagePicker.openCamera({
+              useFrontCamera: true,
+            })
+              .then(async (image) => {
+                const resizedPics: any = await ResizeImages(image);
+                setSelectedImages(resizedPics);
+                onShowOverlay(true);
+              })
+              .catch((e) => console.log(e));
           }}
           onModalClose={() => setIsActionSheet(false)}
-          onPressDocument={() => {
+          onPressDocument={async () => {
             setIsActionSheet(false);
-            pickDocumentsForMobile();
+            await pickDocumentsForMobile();
           }}
           actionButton={[
             { title: 'Camera', type: 'camera' },
