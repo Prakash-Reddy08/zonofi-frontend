@@ -14,8 +14,8 @@ import {
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
-  getChannelById,
   unreadMessegeCountMyChannels,
+  unreadMessegeCountCustomerChannelsHeader,
 } from '@zonofi/seller-rtk-store';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
@@ -153,6 +153,22 @@ export const ChannelsContainer = () => {
     }
   };
 
+  const channelHeaderCount = (channelType: ChannelType) => {
+    const data = getChannels(channelType);
+    const count = unreadMessegeCountMyChannels(data);
+    const customerCount = unreadMessegeCountCustomerChannelsHeader(
+      customerGroupChannels
+    );
+    switch (channelType) {
+      case ChannelType.MyChannels:
+        return count;
+      case ChannelType.PrincipalChannels:
+        return count;
+      default:
+        return customerCount;
+    }
+  };
+
   const renderChannels = (channelType: ChannelType) => {
     if (channels?.length > 0) {
       return (
@@ -167,9 +183,7 @@ export const ChannelsContainer = () => {
           <ChannelTitle
             forward={undefined}
             title={channelHeader(channelType)}
-            unreadCountTotal={unreadMessegeCountMyChannels(
-              workspaceData?.channels
-            )}
+            unreadCountTotal={channelHeaderCount(channelType)}
             isOpen={selectedChannel === channelType}
           />
 
@@ -213,6 +227,27 @@ export const ChannelsContainer = () => {
                           43
                         )}
                       </Text>
+
+                      {channelHeaderCount(channelType) > 0 && (
+                        <View style={styles.unreadmsgCountView}>
+                          <Text
+                            style={[
+                              theme.fonts.regular,
+                              theme.fonts.thin,
+                              {
+                                color: theme.colors.primary,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                alignSelf: 'center',
+                                marginLeft: -2,
+                                marginTop: -1,
+                              },
+                            ]}
+                          >
+                            {channelHeaderCount(channelType)}
+                          </Text>
+                        </View>
+                      )}
                     </View>
 
                     {selectedPrincipalChannel &&
@@ -404,5 +439,18 @@ const styles = StyleSheet.create({
   },
   unreadCountMainView: {
     flexDirection: 'row',
+  },
+  unreadmsgCountView: {
+    width: 22,
+    height: 22,
+    backgroundColor: '#e85b49',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 12,
+    alignSelf: 'center',
+    // position: 'absolute',
+    alignContent: 'flex-end',
+    top: 4,
+    borderRadius: 71,
   },
 });
