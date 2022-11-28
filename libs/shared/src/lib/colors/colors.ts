@@ -189,9 +189,9 @@ export const colors = {
   oceanGreen: {
     color: '#49ce8b',
   },
- 
   platinum: {
     color: '#DEE6E9',
   },
-
+  starCommandBlue: { color: '#127BB0' },
+  paleCyan: { color: '#86D1FA' },
 };

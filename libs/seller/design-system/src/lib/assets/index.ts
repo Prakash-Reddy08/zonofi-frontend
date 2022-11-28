@@ -56,6 +56,18 @@ import TeamCycling from './svgs/TeamCycling.svg';
 import ZonoLogo from './svgs/ZonoLogo.svg';
 import BoxFocussed from './svgs/boxesfocussed.svg';
 import RupeeFocussed from './svgs/rupeeGreen.svg';
+import UserBlue from './svgs/userBlue.svg';
+import UserGreen from './svgs/userGreen.svg';
+import Card from './svgs/card.svg';
+import CardBlue from './svgs/cardBlue.svg';
+import CardGreen from './svgs/cardGreen.svg';
+import Upload from './svgs/upload.svg';
+import Failed from './svgs/failed.svg';
+import Success from './svgs/success.svg';
+import InProgress from './svgs/inprogress.svg';
+import KycSuccess from './svgs/kycSuccess.svg';
+import KycFail from './svgs/kycFail.svg';
+import KycSubmit from './svgs/kycSubmit.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -116,4 +128,16 @@ export const Z_SVGS = {
   ZonoLogo: ZonoLogo,
   BoxFocussed: BoxFocussed,
   RupeeFocussed: RupeeFocussed,
+  UserBlue: UserBlue,
+  UserGreen: UserGreen,
+  Card: Card,
+  CardBlue: CardBlue,
+  CardGreen: CardGreen,
+  Upload: Upload,
+  Failed: Failed,
+  Success: Success,
+  InProgress: InProgress,
+  KycFail: KycFail,
+  KycSubmit: KycSubmit,
+  KycSuccess: KycSuccess,
 };

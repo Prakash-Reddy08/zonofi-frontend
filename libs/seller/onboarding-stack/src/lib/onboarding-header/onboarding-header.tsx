@@ -14,16 +14,25 @@ import Icon from 'react-native-easy-icon';
 export interface OnboardingHeaderProps {
   title: string;
   navigation: any;
+  subHeader?: string;
+  isKyc?: boolean;
 }
 
 export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
   title,
   navigation,
+  subHeader,
+  isKyc = false,
 }) => {
   return (
     <Header
       leftContainer={
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
           <TouchableOpacity
             style={styles.button}
             onPress={() => navigation.goBack()}
@@ -35,9 +44,18 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
               size={25}
             />
           </TouchableOpacity>
-          {title && (
-            <Text style={styles.title}>{_.startCase(_.camelCase(title))}</Text>
-          )}
+          <View>
+            {title && (
+              <Text style={[styles.title, { fontSize: isKyc ? 20 : 26 }]}>
+                {_.startCase(_.camelCase(title))}
+              </Text>
+            )}
+            {subHeader && (
+              <Text style={styles.subheader}>
+                {_.startCase(_.camelCase(title))}
+              </Text>
+            )}
+          </View>
         </View>
       }
     />
@@ -49,8 +67,12 @@ const styles = StyleSheet.create({
   button: { paddingRight: hvp(5) },
   title: {
     ...fontConfig.default.regular,
-    fontSize: 26,
     color: colors.white.color,
+  },
+  subheader: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.manatee.color,
   },
 });
 
