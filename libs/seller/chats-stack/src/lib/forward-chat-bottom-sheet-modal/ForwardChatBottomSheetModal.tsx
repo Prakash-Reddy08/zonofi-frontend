@@ -16,10 +16,11 @@ import { ScrollView } from 'react-native-gesture-handler';
 
 interface ForwardChatBottomSheetModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
+  selectedMessage?: any;
   navigate: () => void;
 }
 export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalProps> =
-  forwardRef(({ navigate }, ref) => {
+  forwardRef(({ navigate, selectedMessage }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     // const activeOffsetX = [-999, 999];
     const activeOffsetY = [-50, 50];
@@ -78,7 +79,10 @@ export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalPr
           {/* {array.map((val) => (
             <Text style={{ fontSize: 40, color: 'white' }}>{val}</Text>
           ))} */}
-          <ForwardChat closeForwardModal={() => {}} />
+          <ForwardChat
+            selectedMessage={selectedMessage}
+            closeForwardModal={() => {}}
+          />
         </ScrollView>
         {/* </BottomSheetView> */}
       </BottomSheetModal>

@@ -746,6 +746,7 @@ export const Conversation = (props) => {
       )}
       <ForwardChatBottomSheetModal
         ref={bottomSheetModalRef}
+        selectedMessage={selectedMessage}
         navigate={() => {}}
       />
     </View>

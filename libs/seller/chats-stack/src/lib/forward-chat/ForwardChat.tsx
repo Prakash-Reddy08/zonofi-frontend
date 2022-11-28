@@ -23,10 +23,12 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 /* eslint-disable-next-line */
 export interface ForwardChatProps {
   closeForwardModal: () => void;
+  selectedMessage: any;
 }
 
 export const ForwardChat: React.FC<ForwardChatProps> = ({
   closeForwardModal,
+  selectedMessage,
 }) => {
   const userData = useAppSelector(getUserData);
   const navigation = useNavigation();
@@ -37,7 +39,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
   const { addChannelMessages } = usePubNubService();
 
   const onChannelClicked = (item) => {
-    let oldSelectedChannels = new Map(selectedChannels);
+    const oldSelectedChannels = new Map(selectedChannels);
     if (oldSelectedChannels.get(`${item.id}`)) {
       oldSelectedChannels.delete(`${item.id}`);
     } else {
@@ -51,14 +53,14 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
     1. Forwarding message with Images/without images
     2. Forwarding Image
     */
-    let messageID = '';
+    const messageID = selectedMessage?._id;
     // urlParams?.messageID ?? '';
     // let messageID = 'd1875505-7222-4ca8-9c06-cc1cf1f5e36c';
-    let mediaID = '';
+    const mediaID = '';
     // urlParams?.mediaID ?? '';
     // let mediaID = '';
-    let mediaItem: any = {};
-    let message: any = {};
+    const mediaItem: any = {};
+    const message: any = {};
     let copyMsg: any = {};
     let oldMessageID = '';
     let oldChannelID = '';
@@ -67,8 +69,8 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
 
     const isImageWithoutMessage = !!mediaID;
     if (messageID) {
-      let message = getMessageById(messageID);
-      let copyMsgData = message.data?.items
+      const message = getMessageById(messageID);
+      const copyMsgData = message.data?.items
         ? { ...(message.data ?? {}), items: message.data.items }
         : message.data;
       copyMsg = { ...message, data: copyMsgData };
@@ -105,7 +107,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       if (isMessageWithImages) {
         items = copyMsg.data.items.map((item) => {
           mediaObj = getMediaItemById(item);
-          let newItem = { ...mediaObj };
+          const newItem = { ...mediaObj };
           newItem.mediaID = uuidv4();
           newItem.messageID = newMsgID;
           newItem.channelID = channelID;
@@ -115,14 +117,13 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           return newItem;
         });
       } else if (isImageWithoutMessage) {
-        
         mediaObj = getMediaItemById(mediaID);
         oldChannelID = mediaObj.channelID;
         oldMessageID = mediaObj.messageID;
         oldFileName = mediaObj.contentUrl;
         const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
         const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
-        let newItem = { ...mediaObj };
+        const newItem = { ...mediaObj };
         newItem.mediaID = uuidv4();
         newItem.channelID = channelID;
         newItem.messageID = newMsgID;
@@ -156,8 +157,12 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         isChannel: true,
         repliedFor: '',
         data: items.length
-          ? { ...copyMsg?.data, items: items }
-          : copyMsg?.data ?? {},
+          ? {
+              ...copyMsg?.data,
+              items: items,
+              channelType: copyMsg?.data?.channelType,
+            }
+          : { ...copyMsg?.data, channelType: copyMsg?.data?.channelType } ?? {},
         messageSubtype: 'FRWD',
       };
       if (isMessageWithImages || isImageWithoutMessage) {
@@ -231,7 +236,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
     //   }),
     // );
   };
-  let canSend = selectedChannels.size;
+  const canSend = selectedChannels.size;
 
   return (
     <>
