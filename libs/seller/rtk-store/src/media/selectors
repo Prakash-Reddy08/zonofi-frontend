@@ -4,6 +4,7 @@ import { RootState, store } from '../root';
 export const mediaNativeSelectors = mediaAdapter.getSelectors(
   (state: RootState) => state.mediaData
 );
+
 export const getAllMediaItems = () => {
   return mediaNativeSelectors.selectAll(store?.getState());
 };
