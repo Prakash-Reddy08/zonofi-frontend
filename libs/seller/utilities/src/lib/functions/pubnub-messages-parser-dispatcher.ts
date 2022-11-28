@@ -231,88 +231,61 @@ const sendMessages = async (messages: any) => {
     delete message.memberIds;
     const { messageData, canPublish } = await publishMediaItems(message);
     if (canPublish) {
-      if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
+      const obj = {
+        channelId: msg?.channelID,
+        channelType: msg?.data?.channelType,
+        message: messageData,
+      };
+      console.log("hereee 2")
+
+      if (msg?.data?.channelType === 'C' && messageData.repliedFor) {
+        const workspaceId = getWorkspaceId(store.getState());
+
+        const replyMessageUID = uuidv4();
         const obj = {
-          channelId: msg?.channelID,
-          channelType: msg?.data?.channelType,
-          message: messageData,
-        };
-        if (msg?.data?.channelType === 'C' && messageData.repliedFor) {
-          const workspaceId = getWorkspaceId(store.getState());
-
-          const replyMessageUID = uuidv4();
-          const obj = {
-            memberIds: memberIds,
-            senderId: msg?.senderID,
-            conversation: {
-              message: {
-                type: 'ChatMessage',
-                //  entity: JSON.stringify(copy),
-                entity: { ...messageData, repliedFor: replyMessageUID },
-              },
-              // message: copy,
-              repliedFor: {
-                type: 'ChatMessage',
-                //  entity: JSON.stringify(copy),
-                entity: messageData.repliedFor,
-              },
+          memberIds: memberIds,
+          senderId: msg?.senderID,
+          conversation: {
+            message: {
+              type: 'ChatMessage',
+              //  entity: JSON.stringify(copy),
+              entity: { ...messageData, repliedFor: replyMessageUID },
             },
-            workspaceId,
-          };
-          // const response = dispatch()
-          // const response = await Api.post(
-          //   `channels/publishToThread/${workspaceId}`,
-          //   obj
-          // );
-          // fetch(obj);
+            // message: copy,
+            repliedFor: {
+              type: 'ChatMessage',
+              //  entity: JSON.stringify(copy),
+              entity: messageData.repliedFor,
+            },
+          },
+          workspaceId,
+        };
+      } else {
+        const response: any = await dispatch(
+          channelsApi.endpoints.publishMessageToChannelHierarchy.initiate(obj)
+        );
+        if (response.data) {
+          const { channelID } = messageData;
+          const ids = [messageData._id];
 
-          // if (response.status === 200) {
-          //   await dispatch(
-          //     threadOperations.updateThreadRecords([response.data])
-          //   );
-          //   const { channelID } = copy;
-          //   const ids = [copy._id];
-          //   // dispatch(
-          //   //   messagesOperations.updateMessages({
-          //   //     channelID,
-          //   //     messages: [{...repliedFor, threadId: response?.data?.id}],
-          //   //   }),
-          //   // );
-          //   // dispatch(messagesOperations.removeQueueMessage(copy._id));
-          //   // dispatch(messagesOperations.removeMessages({channelID, ids}));
-          //   console.log(
-          //     'thread path',
-          //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
-          //   );
-          //   NavigationService.navigateToPath(
-          //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
-          //   );
-          // }
-        } else {
-          const response: any = await dispatch(
-            channelsApi.endpoints.publishMessageToChannelHierarchy.initiate(obj)
-          );
-          if (response.data) {
-            const { channelID } = messageData;
-            const ids = [messageData._id];
-
-            if (['DEL1', 'DEL2'].includes(messageData.storageStatus)) {
-              dispatch(removeMessages({ channelID, ids }));
-            } else {
-              const msgObj = {
-                status: 'sent',
-                sentTime: Number(response.data.timetoken / 10000),
-                _id: messageData._id,
-                storageStatus: 'U',
-              };
-              dispatch(
-                updateMessages({
-                  channelID,
-                  messages: [msgObj],
-                })
-              );
-            }
+          if (['DEL1', 'DEL2'].includes(messageData.storageStatus)) {
+            dispatch(removeMessages({ channelID, ids }));
+          } else {
+            const msgObj = {
+              status: 'sent',
+              sentTime: Number(response.data.timetoken / 10000),
+              _id: messageData._id,
+              storageStatus: 'U',
+            };
+            dispatch(
+              updateMessages({
+                channelID,
+                messages: [msgObj],
+              })
+            );
           }
+        } else {
+          console.log(response, 'api error');
         }
       }
     }

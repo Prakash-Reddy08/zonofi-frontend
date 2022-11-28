@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { Button, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import {
+  getMediaItemById,
   getMessageById,
   getUserData,
 } from '@zonofi/seller-rtk-store';
@@ -101,40 +102,41 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       let items = [],
         mediaObj;
 
-      // if (isMessageWithImages) {
-      //   items = copyMsg.data.items.map((item) => {
-      //     mediaObj = getMediaItemById(item);
-      //     let newItem = { ...mediaObj };
-      //     newItem.mediaID = uuidv4();
-      //     newItem.messageID = newMsgID;
-      //     newItem.channelID = channelID;
-      //     newItem.localPath = '';
-      //     newItem.storageStatus = 'P';
-      //     newItem.isLoading = true;
-      //     return newItem;
-      //   });
-      // } else if (isImageWithoutMessage) {
-      //   mediaObj = getMediaItemById(mediaID);
-      //   oldChannelID = mediaObj.channelID;
-      //   oldMessageID = mediaObj.messageID;
-      //   oldFileName = mediaObj.contentUrl;
-      //   const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
-      //   const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
-      //   let newItem = { ...mediaObj };
-      //   newItem.mediaID = uuidv4();
-      //   newItem.channelID = channelID;
-      //   newItem.messageID = newMsgID;
-      //   newItem.contentUrl = `01.${fileExt}`;
-      //   newItem.localPath = '';
-      //   newItem.storageStatus = 'P';
-      //   newItem.isLoading = true;
-      //   copyMsg = {
-      //     messageType: '',
-      //     contentType: 'image',
-      //     data: {},
-      //   };
-      //   items = [newItem];
-      // }
+      if (isMessageWithImages) {
+        items = copyMsg.data.items.map((item) => {
+          mediaObj = getMediaItemById(item);
+          let newItem = { ...mediaObj };
+          newItem.mediaID = uuidv4();
+          newItem.messageID = newMsgID;
+          newItem.channelID = channelID;
+          newItem.localPath = '';
+          newItem.storageStatus = 'P';
+          newItem.isLoading = true;
+          return newItem;
+        });
+      } else if (isImageWithoutMessage) {
+        
+        mediaObj = getMediaItemById(mediaID);
+        oldChannelID = mediaObj.channelID;
+        oldMessageID = mediaObj.messageID;
+        oldFileName = mediaObj.contentUrl;
+        const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
+        const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
+        let newItem = { ...mediaObj };
+        newItem.mediaID = uuidv4();
+        newItem.channelID = channelID;
+        newItem.messageID = newMsgID;
+        newItem.contentUrl = `01.${fileExt}`;
+        newItem.localPath = '';
+        newItem.storageStatus = 'P';
+        newItem.isLoading = true;
+        copyMsg = {
+          messageType: '',
+          contentType: 'image',
+          data: {},
+        };
+        items = [newItem];
+      }
 
       const newMessage = {
         _id: newMsgID,
@@ -172,23 +174,18 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
             newFileName: newMessage.data.items[0].contentUrl,
           };
         }
-        // const response = await Api.post('images/copy', params);
-        // console.log('response in upload images', params, response);
-        // console.log('media itm', newMessage.data.items);
+        const response = await Api.post('images/copy', params);
+        console.log('response in upload images', params, response);
+        console.log('media itm', newMessage.data.items);
 
-        // if (response) {
-        //   dispatch(
-        //     messagesOperations.addChannelMessages({
-        //       channelID,
-        //       messages: [newMessage],
-        //       updateCount: true,
-        //     })
-        //   );
-        // }
+        if (response) {
+          addChannelMessages({
+            channelID,
+            messages: [newMessage],
+            updateCount: true,
+          });
+        }
       } else {
-
-        console.log(channelID,"12345677")
-
         addChannelMessages({
           channelID,
           messages: [newMessage],
