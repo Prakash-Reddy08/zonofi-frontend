@@ -25,6 +25,8 @@ import {
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { fontConfig } from '@zonofi/shared';
+import _ from 'lodash';
 
 export interface ChannelDetailsProps {
   route: any;
@@ -142,6 +144,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
                   letterSpacing: 1.3,
                   alignItems: 'center',
                   lineHeight: 14,
+                  fontSize: 12,
+                  ...fontConfig.default.medium,
                 },
               ]}
             >
@@ -154,7 +158,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
               <Text
                 style={[fonts.regular, styles.textStyle, { color: 'white' }]}
               >
-                {channelDetails?.description}
+                {_.startCase(_.camelCase(channelDetails?.description))}
               </Text>
             ) : (
               <View
@@ -165,7 +169,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
                 }}
               >
                 <Text style={[fonts.regular, { color: '#9295a5' }]}>
-                  There is no group description.{' '}
+                  There is no group description.
                 </Text>
                 <TouchableOpacity
                   onPress={() => {
@@ -182,7 +186,16 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
                   }}
                   disabled={!isMemberNotPresent ? false : true}
                 >
-                  <Text style={[{ color: '#87e2bd', letterSpacing: 1.2 }]}>
+                  <Text
+                    style={[
+                      {
+                        color: '#87e2bd',
+                        letterSpacing: 1.2,
+                        ...fontConfig.default.medium,
+                        fontSize: 12,
+                      },
+                    ]}
+                  >
                     ADD NEW
                   </Text>
                 </TouchableOpacity>
@@ -238,6 +251,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
                     letterSpacing: 1.3,
                     alignItems: 'center',
                     lineHeight: 14,
+                    ...fontConfig.default.medium,
+                    fontSize: 12,
                   },
                 ]}
               >
@@ -332,7 +347,9 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   return (
     <View style={{ flex: 1 }}>
       <Header
-        title={channelDetails?.channelName ?? 'unknown'}
+        title={_.startCase(
+          _.camelCase(channelDetails?.channelName ?? 'unknown')
+        )}
         membersCount={membersCountChannel ?? 0}
         goBack={() => navigation.goBack()}
         accessType={channelDetails?.accessType ?? 'PVT'}

@@ -8,10 +8,11 @@ import {
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import { Avatar } from 'react-native-paper';
-import { fontConfig, imageTitle } from '@zonofi/shared';
+import { Avatar, fontConfig, imageTitle } from '@zonofi/shared';
 import _ from 'lodash';
 import { colors } from '@zonofi/shared';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getWorkspace } from '@zonofi/seller-rtk-store';
 export const ChannelHeader = (props: any) => {
   const navigation = useNavigation();
   const { user } = props;
@@ -19,6 +20,8 @@ export const ChannelHeader = (props: any) => {
   const theme = useTheme();
   // const { colors } = theme;
   let title = imageTitle(userName);
+  const workspace = useAppSelector(getWorkspace);
+
   return (
     <View style={{ marginTop: 10 }}>
       <StatusBar
@@ -34,7 +37,10 @@ export const ChannelHeader = (props: any) => {
             navigation.openDrawer();
           }}
         >
-          <Avatar.Text size={36} style={[styles.imageStyle]} label={title} />
+          <Avatar
+            title={workspace?.spaceName ? workspace?.spaceName : ''}
+            profileUrl={workspace.profilePic}
+          />
         </TouchableOpacity>
         <Appbar.Content
           title={_.startCase(_.camelCase(userName))}

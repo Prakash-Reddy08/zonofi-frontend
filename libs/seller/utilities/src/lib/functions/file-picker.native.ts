@@ -8,16 +8,18 @@ export const filePickerNative = () => {
 
 const getDocumentAsync = async () => {
   try {
-    const res = await DocumentPicker.pick({
+    const response = await DocumentPicker.pick({
       type: [DocumentPicker.types.pdf],
     });
 
-    return {
-      path: res.uri,
-      mime: res.type,
-      contentUrl: res.name,
-      size: res.size,
-    };
+    return response.map((item) => {
+      return {
+        path: item.uri,
+        mime: item.type,
+        contentUrl: item.name,
+        size: item.size,
+      };
+    });
   } catch (err) {
     if (DocumentPicker.isCancel(err)) {
       // User cancelled the picker, exit any dialogs or menus and move on
