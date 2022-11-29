@@ -65,7 +65,7 @@ const CustomerChannels = (props) => {
           {orderedChannels.map((channel, index) => {
             return (
               <View key={index}>
-                {forward ? (
+                {true ? (
                   <ChannelList
                     key={index}
                     channel={channel}
@@ -75,15 +75,16 @@ const CustomerChannels = (props) => {
                     // forward={forward}
                   />
                 ) : (
-                  <ForwardChatChannelItem
-                    key={index}
-                    channel={channel}
-                    onChannelPress={onChannelPress}
-                    // selectedChannelId={selectedChannelId}
-                    // handleLeaveChannel={handleLeaveChannel}
-                    // forward={forward}
-                    selectedChannels={forwardSelectedChannels}
-                  />
+                  <></>
+                  // <ForwardChatChannelItem
+                  //   key={index}
+                  //   channel={channel}
+                  //   onChannelPress={onChannelPress}
+                  //   // selectedChannelId={selectedChannelId}
+                  //   // handleLeaveChannel={handleLeaveChannel}
+                  //   // forward={forward}
+                  //   selectedChannels={forwardSelectedChannels}
+                  // />
                 )}
               </View>
             );

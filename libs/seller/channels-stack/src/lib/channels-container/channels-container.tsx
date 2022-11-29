@@ -14,8 +14,8 @@ import {
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
+  getChannelById,
   unreadMessegeCountMyChannels,
-  unreadMessegeCountCustomerChannelsHeader,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
@@ -38,8 +38,6 @@ import {
 } from 'react-native-tab-view';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-
 enum ChannelType {
   MyChannels = 'T',
   PrincipalChannels = 'P',
@@ -47,9 +45,7 @@ enum ChannelType {
   NONE = '',
 }
 
-interface ChannelsContainerProps {}
-
-export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
+export const ChannelsContainer = () => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const theme = useTheme();
@@ -211,70 +207,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
                 style={{ marginRight: 5 }}
               />
             )}
-            {
-              <>
-                <View style={styles.principalDividerLine} />
-                {getChannels(ChannelType.PrincipalChannels).map(
-                  (channel, index) => {
-                    return (
-                      <View>
-                        {<ChannelList key={index} channel={channel} />}
-                      </View>
-                    );
-                  }
-                )}
-              </>
-            }
           </TouchableOpacity>
-        </View>
-      </View>
-    );
-  };
-
-  const channelHeaderCount = (channelType: ChannelType) => {
-    const data = getChannels(channelType);
-    const count = unreadMessegeCountMyChannels(data);
-    const customerCount = unreadMessegeCountCustomerChannelsHeader(
-      customerGroupChannels
-    );
-    switch (channelType) {
-      case ChannelType.MyChannels:
-        return count;
-      case ChannelType.PrincipalChannels:
-        return count;
-      default:
-        return customerCount;
-    }
-  };
-
-  const channelHeader = (channelType: ChannelType) => {
-    switch (channelType) {
-      case ChannelType.MyChannels:
-        return 'My Channels';
-      case ChannelType.PrincipalChannels:
-        return 'Principal Channels';
-      default:
-        return 'Customer Channels';
-    }
-  };
-
-  const renderChannels = (channelType: ChannelType) => {
-    if (channels?.length > 0) {
-      return (
-        <TouchableOpacity
-          style={{ marginHorizontal: 15 }}
-          onPress={() => {
-            selectedChannel === channelType
-              ? setSelectedChannel(ChannelType.NONE)
-              : setSelectedChannel(channelType);
-          }}
-        >
-          <ChannelTitle
-            forward={undefined}
-            title={channelHeader(channelType)}
-            unreadCountTotal={channelHeaderCount(channelType)}
-            isOpen={selectedChannel === channelType}
-          />
 
           {selectedPrincipalChannel && ChannelType.PrincipalChannels && (
             <>
@@ -288,9 +221,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
               )}
             </>
           )}
-        </TouchableOpacity>
-      );
-    }
+        </View>
+      </View>
+    );
   };
 
   const renderCustomerChannel = () => {
@@ -316,8 +249,6 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
       </ScrollView>
     );
   };
-
-  <View style={styles.dividerLine} />;
 
   const renderAddChannelForMobile = () => {
     // if ( !forward) {
@@ -360,9 +291,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
 
   const PrincipalChannels = () => <>{renderPrincipalChannels()}</>;
 
-  const CustomerChannel = () => (
-    <>{renderChannels(ChannelType.CustomerChannels)}</>
-  );
+  const CustomerChannel = () => <>{renderCustomerChannel()}</>;
   const renderScene = SceneMap({
     first: MyChannels,
     second: PrincipalChannels,
@@ -519,17 +448,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   tabBarView: { flex: 1, backgroundColor: 'transparent' },
-  unreadmsgCountView: {
-    width: 22,
-    height: 22,
-    backgroundColor: '#e85b49',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 12,
-    alignSelf: 'center',
-    // position: 'absolute',
-    alignContent: 'flex-end',
-    top: 4,
-    borderRadius: 71,
-  },
 });
