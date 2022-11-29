@@ -107,7 +107,9 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           scrollEnabled={true}
           style={styles.tabBarStyle}
           gap={30}
-          tabStyle={styles.tabStyle}
+          tabStyle={
+            !_.isEmpty(linkedWorkspaces) ? { width: 'auto' } : styles.tabStyle
+          }
         />
       )}
     />

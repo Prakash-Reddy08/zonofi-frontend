@@ -1,6 +1,6 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors, GradientView, Button } from '@zonofi/seller-design-system';
 import { CustomerInfoCard } from '@zonofi/seller-payment-stack';
@@ -25,6 +25,19 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
       alert(error);
     }
   };
+  const hardwareBackPress = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+    });
+    return true;
+  };
+  useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, []);
   const qrCode = useAppSelector(getQRCodeBase64);
   const paymentRequestId = useAppSelector(getPaymentRequestId);
 

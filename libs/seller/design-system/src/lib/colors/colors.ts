@@ -77,7 +77,7 @@ export const colors = {
   uclaBlue: { color: '#5b6997' },
   black: { color: '#000000' },
   babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
-  mayaBlue: { color: '#6ED2FF' },
+  mayaBlue: { color: '#6ED2FF', opacity10: '#6ED2FF1A' },
   japaneseIndigo: { primary: '#2F4445', secondary: '#1E4253' },
   transparent: { color: 'transparent' },
   davysGrey: { color: '#52585D' },
@@ -131,5 +131,8 @@ export const colors = {
   },
   persianOrange: {
     color: '#D59351',
+  },
+  diamond: {
+    color: '#C2ECFF',
   },
 };
