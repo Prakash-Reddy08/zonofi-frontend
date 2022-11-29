@@ -27,11 +27,13 @@ import {
   AnalyticsService,
   filePickerNative,
   usePubNubService,
+  getSignedUrl,
 } from '@zonofi/seller-utilities';
 import {
   // documentDownloaderWeb,
   ResizeImages,
   isWeb,
+  shareFile,
 } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -500,28 +502,18 @@ export const Conversation = (props) => {
     }
   };
 
-  const downloadFile = (mediaID) => {
+  const downloadFile = async (mediaID) => {
     console.log('download', mediaID);
-    const { downloadFile } = documentDownloaderWeb();
     const mediaItem = getMediaItemById(mediaID);
-    if (isWeb()) {
-      downloadFile(
-        mediaItem.localPath,
-        `${mediaItem.messageID}_${mediaItem.contentUrl}`
-        // mediaItem.mimeType
-      );
-    } else {
-      const onSuccess = (url) => {
-        downloadFile(
-          url,
-          `${mediaItem.messageID}_${mediaItem.contentUrl}`
-          // mediaItem.mimeType
-        );
-      };
-      const onError = () => {};
-      //TO-DO
-      // mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
-    }
+    const response = await getSignedUrl(mediaItem);
+    shareFile(
+      mediaItem?.contentUrl,
+      response,
+      '',
+      undefined,
+      true,
+      mediaItem.mimeType
+    );
   };
   const handleDeleteImage = (image) => {
     const images = selectedImages.filter((item) => {

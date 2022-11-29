@@ -53,7 +53,29 @@ export const uploadMedia = async (mediaItem: any, receiverSide: boolean) => {
   }
   return null;
 };
+export const getSignedUrl = async (mediaItem: any) => {
+  let filename = '';
+  let contentType = '';
+  const user = getUserData(store?.getState());
+  filename = `/${mediaItem?.contentUrl}`;
+  contentType = `${mediaItem?.mimeType}`;
+  const userId = user?.id;
+  const channelId = mediaItem?.channelID;
 
+  const getSignedUrlResponse: any = await dispatch(
+    mediaApi.endpoints.getSignUrl.initiate({
+      fileName: filename,
+      type: contentType === 'application/pdf' ? 'image' : 'pdf',
+      userId: userId,
+      contentType: contentType,
+      destination: mediaItem?.destination ? mediaItem.destination : 'channels',
+      channelId,
+      method: 'get',
+      messageId: mediaItem?.messageID,
+    })
+  );
+  return getSignedUrlResponse?.data?.presignedUrl;
+};
 export const publishMediaItems = async (
   messageData: any,
   receiverSide = false
@@ -150,12 +172,6 @@ export const getDownloadUrlAndHeaders = async (
           contentType,
           messageId: mediaItem?.messageID,
         })
-      );
-
-      console.log(
-        'presigned Url success',
-        getSignedUrlResponse?.data?.uri,
-        getSignedUrlResponse?.data?.headers
       );
       onSuccess({
         uri: getSignedUrlResponse?.data?.uri,
