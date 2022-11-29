@@ -211,7 +211,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
                 style={{ marginRight: 5 }}
               />
             )}
-            {selectedPrincipalChannel && ChannelType.PrincipalChannels && (
+            {
               <>
                 <View style={styles.principalDividerLine} />
                 {getChannels(ChannelType.PrincipalChannels).map(
@@ -224,7 +224,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
                   }
                 )}
               </>
-            )}
+            }
           </TouchableOpacity>
         </View>
       </View>
@@ -356,11 +356,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
     );
     // }
   };
-  const MyChannels = () => <>{renderChannels(ChannelType.MyChannels)}</>;
+  const MyChannels = () => <>{renderMyChannels()}</>;
 
-  const PrincipalChannels = () => (
-    <>{renderChannels(ChannelType.PrincipalChannels)}</>
-  );
+  const PrincipalChannels = () => <>{renderPrincipalChannels()}</>;
 
   const CustomerChannel = () => (
     <>{renderChannels(ChannelType.CustomerChannels)}</>
