@@ -19,3 +19,12 @@ export interface MediaRequest {
   channelId?: string;
   messageId?: string;
 }
+
+export interface MediaHeadersRequest {
+  destination: string;
+  channelId: string;
+  fileName: string;
+  method: string;
+  contentType: string;
+  messageId: string;
+}

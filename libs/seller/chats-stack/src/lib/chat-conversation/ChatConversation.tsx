@@ -21,7 +21,7 @@ import {
 } from '../../lib';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-import { getMediaItemById } from '@zonofi/seller-rtk-store';
+import { getMediaItemById, store } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
   AnalyticsService,
@@ -47,7 +47,7 @@ export const Conversation = (props) => {
 
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  console.log('props in chat', props);
+  console.log('props in chat', store?.getState()?.mediaData.entities);
   const {
     messages,
     user,
@@ -238,10 +238,16 @@ export const Conversation = (props) => {
     const media = [];
     const messageID = uuidv4();
     selectedFiles.map((image, index) => {
-      const lastIndex = image.contentUrl.lastIndexOf('.');
-      const fileExt = image.contentUrl.substr(lastIndex + 1);
-      let contentUrl = `${image.contentUrl.substr(0, lastIndex)}.${fileExt}`;
-      if (image.mime.startsWith('image')) {
+      const lastIndex =
+        image?.contentUrl?.lastIndexOf('.') || image?.path?.lastIndexOf('.');
+      const fileExt =
+        image?.contentUrl?.substr(lastIndex + 1) ||
+        image?.path?.substr(lastIndex + 1);
+      let contentUrl = `${
+        image?.contentUrl?.substr(0, lastIndex) ||
+        image?.path?.substr(0, lastIndex)
+      }.${fileExt}`;
+      if (image?.mime?.startsWith('image')) {
         //TO-DO
         // const imageIndex = mediaService.convertIntTo2DigitStr(index + 1);
         const imageIndex = 1;
@@ -633,14 +639,14 @@ export const Conversation = (props) => {
               if (isWeb()) {
                 pickImage();
               } else {
-                // ImagePicker.openPicker({
-                //   multiple: true,
-                //   mediaType: 'photo',
-                // }).then(async (images) => {
-                //   const resizedPics = await ResizeImages(images);
-                //   let array = [...selectedImages, ...resizedPics];
-                //   setSelectedImages(array);
-                // });
+                ImagePicker.openPicker({
+                  multiple: true,
+                  mediaType: 'photo',
+                }).then(async (images) => {
+                  const resizedPics: any = await ResizeImages(images);
+                  const array = [...selectedImages, ...resizedPics];
+                  setSelectedImages(array);
+                });
               }
             }}
             handleDeleteImage={handleDeleteImage}
@@ -675,14 +681,22 @@ export const Conversation = (props) => {
           isModalVisible={isActionSheet}
           onPressGallery={() => {
             setIsActionSheet(false);
-            // ImagePicker.openPicker({
-            //   multiple: true,
-            //   mediaType: 'photo',
-            // }).then(async (images) => {
-            //   const resizedPics = await ResizeImages(images);
-            //   setSelectedImages(resizedPics);
-            //   onShowOverlay(true);
-            // });
+            ImagePicker.openPicker({
+              multiple: true,
+              mediaType: 'photo',
+            })
+              .then(async (images) => {
+                try {
+                  const resizedPics: any = await ResizeImages(images);
+                  setSelectedImages(resizedPics);
+                  onShowOverlay(true);
+                } catch (ex) {
+                  console.log(ex);
+                }
+              })
+              .catch((ex) => {
+                console.log(ex);
+              });
           }}
           onPressCamera={() => {
             setIsActionSheet(false);

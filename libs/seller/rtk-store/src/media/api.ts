@@ -1,5 +1,5 @@
 import { Api } from '../api';
-import { MediaRequest } from './model';
+import { MediaHeadersRequest, MediaRequest } from './model';
 
 export const mediaApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -12,7 +12,17 @@ export const mediaApi = Api.injectEndpoints({
         };
       },
     }),
+    getSignUrlWithHeaders: builder.mutation<any, MediaHeadersRequest>({
+      query(MediaHeadersRequest) {
+        return {
+          url: `sign/headers`,
+          method: 'POST',
+          body: MediaHeadersRequest,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetSignUrlMutation } = mediaApi;
+export const { useGetSignUrlMutation, useGetSignUrlWithHeadersMutation } =
+  mediaApi;

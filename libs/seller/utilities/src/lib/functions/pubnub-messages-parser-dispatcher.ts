@@ -33,24 +33,38 @@ export const parsePubNubMessage = (
 ) => {
   const channelsData: any[] = [];
   const messagesData: any[] = [];
+  let mediaData: any[] = [];
 
   for (let i = 0; i < messages.length; i++) {
     //some preprocessing is there: Yet To BE done
+
+    if (
+      messages[i].contentType === 'image' ||
+      messages[i].contentType === 'document'
+    ) {
+      mediaData = [...mediaData, ...messages[i].data.items];
+      const mediaIDs = messages[i].data.items.map((item: any) => item.mediaID);
+      messages[i].data.items = mediaIDs;
+    }
     messagesData.push(messages[i]);
+
     channelsData.push({
       id: messages[i].channelID,
       latestSentMessageTime:
         messages[i].senderID === userId ? messages[i].createdAt : null,
     });
   }
+
   return {
     channels: channelsData,
     messages: messagesData,
+    mediaItems: mediaData,
   };
 };
 
 export const parseAndDispatchAddChannelMessages = (
-  args: ChannelMessagesUpdateOrAddProps
+  args: ChannelMessagesUpdateOrAddProps,
+  receiverSide: boolean
 ) => {
   const { messages, updateCount, channelID, channelMsgType, userId } = args;
   let messagesObj;
@@ -186,7 +200,7 @@ export const parseAndDispatchAddChannelMessages = (
       unreadMessegeObjectUpdateInTree(updateDataChannel);
     }
   }
-  sendMessages(messagesObj);
+  sendMessages(messagesObj, receiverSide);
 
   return {
     updatedData,
@@ -201,7 +215,8 @@ export const parseAndDispatchAddChannelMessages = (
 
 export const parseAndDispatchDeleteChannelMessages = async (
   payload: ChannelMessagesDeleteProps,
-  userId: string
+  userId: string,
+  receiverSide: boolean
 ) => {
   const { channelID, messagesMap } = payload;
   for (const [key, value] of Object.entries(messagesMap)) {
@@ -218,10 +233,10 @@ export const parseAndDispatchDeleteChannelMessages = async (
       userId,
     })
   );
-  sendMessages(Object.values(messagesMap));
+  sendMessages(Object.values(messagesMap), receiverSide);
 };
 
-const sendMessages = async (messages: any) => {
+const sendMessages = async (messages: any, receiverSide = false) => {
   for (const msg of messages) {
     const message = { ...msg };
     if (message?.data?.items?.length) {
@@ -229,14 +244,12 @@ const sendMessages = async (messages: any) => {
     }
     const memberIds = message.memberIds;
     delete message.memberIds;
-    const { messageData, canPublish } = await publishMediaItems(message);
+    const { messageData, canPublish } = await publishMediaItems(
+      message,
+      receiverSide
+    );
     if (canPublish) {
       if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
-        let obj = {
-          channelId: msg?.channelID,
-          channelType: msg?.data?.channelType,
-          message: messageData,
-        };
         if (msg?.data?.channelType === 'C' && messageData.repliedFor) {
           const workspaceId = getWorkspaceId(store.getState());
 
@@ -260,8 +273,15 @@ const sendMessages = async (messages: any) => {
             workspaceId,
           };
         } else {
+          const requestObj = {
+            channelId: msg?.channelID,
+            channelType: msg?.data?.channelType,
+            message: messageData,
+          };
           const response: any = await dispatch(
-            channelsApi.endpoints.publishMessageToChannelHierarchy.initiate(obj)
+            channelsApi.endpoints.publishMessageToChannelHierarchy.initiate(
+              requestObj
+            )
           );
           if (response.data) {
             const { channelID } = messageData;

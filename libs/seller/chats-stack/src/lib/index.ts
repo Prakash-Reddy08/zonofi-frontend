@@ -39,3 +39,4 @@ export * from './forward-chat/ForwardChat';
 export * from './forward-chat-bottom-sheet-modal/ForwardChatBottomSheetModal';
 export * from './forward-chat-channel-item/ForwardChatChannelItem';
 export * from './forward-principal-channels-list/ForwardPrincipalChannelsList';
+export * from './pinchable-box/PinchableBox';

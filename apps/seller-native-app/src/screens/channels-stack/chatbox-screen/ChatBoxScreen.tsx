@@ -184,7 +184,8 @@ export const ChatBoxScreen: React.FC<
     setReplyingFor({});
   };
 
-  const onShowOverlay = (bool) => {
+  const onShowOverlay = (bool: boolean) => {
+    console.log(onShowOverlay, bool);
     setIsImagesModalActive(bool);
   };
 

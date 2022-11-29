@@ -13,6 +13,7 @@ import {
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
   getMessageById,
+  updateMediaItems,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -119,7 +120,8 @@ export const usePubNubService = () => {
               updateCount: true,
               userId: user.id,
             },
-            false
+            false,
+            true
           );
         }
       }
@@ -157,7 +159,7 @@ export const usePubNubService = () => {
               )
               ?.map((y) => y.message.entity);
 
-            const { channels, messages } = parsePubNubMessage(
+            const { channels, messages, mediaItems } = parsePubNubMessage(
               channelData,
               channelData[0].timetoken,
               user.id
@@ -168,6 +170,7 @@ export const usePubNubService = () => {
               })
             );
             dispatch(updateChannelsPropsById(channels));
+            dispatch(updateMediaItems(mediaItems));
           }
         }
       );
@@ -184,9 +187,13 @@ export const usePubNubService = () => {
 
   const addChannelMessages = async (
     args: ChannelMessagesUpdateOrAddProps,
-    publish = true
+    publish = true,
+    receiverSide = false
   ) => {
-    const processedArgs = parseAndDispatchAddChannelMessages(args);
+    const processedArgs = parseAndDispatchAddChannelMessages(
+      args,
+      receiverSide
+    );
 
     if (publish) {
       processedArgs?.messagesObj.map((msg: any) => {
@@ -200,9 +207,12 @@ export const usePubNubService = () => {
     }
   };
 
-  const deleteChannelMessages = async (payload: ChannelMessagesDeleteProps) => {
+  const deleteChannelMessages = async (
+    payload: ChannelMessagesDeleteProps,
+    receiverSide = false
+  ) => {
     if (user?.id) {
-      parseAndDispatchDeleteChannelMessages(payload, user?.id);
+      parseAndDispatchDeleteChannelMessages(payload, user?.id, receiverSide);
       const messages = Object.values(payload.messagesMap);
       messages?.map((msg: any) => {
         if (
