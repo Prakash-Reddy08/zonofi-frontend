@@ -21,4 +21,3 @@ export * from './onboarding';
 export * from './media';
 export * from './linked-workspaces';
 export * from './sent-team-invites';
-export * from './miscellaneous';
