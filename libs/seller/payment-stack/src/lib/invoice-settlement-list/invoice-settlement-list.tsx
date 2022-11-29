@@ -14,6 +14,7 @@ import {
   updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
   SelectedInvoices,
+  getAmountToPay,
 } from '@zonofi/seller-rtk-store';
 import {
   areNil,
@@ -31,9 +32,11 @@ export interface InvoiceSettlementListProps {
   amountToPay: number;
 }
 
-export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
-  amountToPay,
-}) => {
+export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = (
+  {
+    // amountToPay,
+  }
+) => {
   const dispatch = useDispatch();
   const [getInvoiceDetailsRequest, getInvoiceDetailsResponse] =
     useGetInvoiceDetailsBySellerMutation();
@@ -42,6 +45,8 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
   const [list, setList] = useState<UnpaidInvoiceItem[]>([]);
   const customerItemData = useAppSelector(getCustomerInvoiceItemData);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const amountToPay = useAppSelector(getAmountToPay);
+
   useEffect(() => {
     if (
       !areNil([
@@ -160,6 +165,10 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
       setSelectedIds(selectInvoices(selectedItems));
     }
   };
+
+  useEffect(() => {
+    setSelectedIds(selectInvoices(list));
+  }, [amountToPay]);
 
   const onListEnd = () => {
     if (!config.noMoreData) {
