@@ -107,6 +107,7 @@
     "react-native-get-random-values": "*",
     "@react-native-firebase/app": "*",
     "@react-native-firebase/messaging": "*",
-    "@notifee/react-native": "*"
+    "@notifee/react-native": "*",
+    "react-native-bootsplash": "*"
   }
 }

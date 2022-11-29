@@ -23,6 +23,7 @@ import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
 import { useDispatch } from 'react-redux';
+import RNBootSplash from 'react-native-bootsplash';
 import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
@@ -57,6 +58,7 @@ export const RootNavigator = () => {
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      onReady={() => RNBootSplash.hide({ fade: true })}
     >
       <StatusBar
         backgroundColor={'transparent'}

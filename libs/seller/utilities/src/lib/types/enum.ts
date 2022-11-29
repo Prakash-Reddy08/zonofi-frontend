@@ -150,3 +150,15 @@ export enum NotificationChannelIds {
   INSIGHTS = 'GRAPHSANDINSIGHTS',
   PROMOTIONAL = 'MARKETINGANDPROMOTIONAL',
 }
+
+export interface PushNotificationData {
+  title: string;
+  userMobile: string;
+  systemFirstName: string;
+  path: string;
+  params: string;
+  messageType: string;
+  body: string;
+  userId: string;
+  imgUrl: string;
+}

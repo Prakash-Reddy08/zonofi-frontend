@@ -483,5 +483,6 @@
   "ADDED_TO_TEAM": "You are added to the following team",
   "TEAM_COLLABORATION": "With the shared workspace with your team, collaboration and communication with other team members is more effective.",
   "CONFIRM_LOCATION": "Confirm Location",
-  "CHANGE_LOCATION": "Change Location"
+  "CHANGE_LOCATION": "Change Location",
+  "NOTIFICATION_CHANNEL": "Notification_Channel"
 }
