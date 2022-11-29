@@ -56,6 +56,9 @@ import TeamCycling from './svgs/TeamCycling.svg';
 import ZonoLogo from './svgs/ZonoLogo.svg';
 import BoxFocussed from './svgs/boxesfocussed.svg';
 import RupeeFocussed from './svgs/rupeeGreen.svg';
+import QR from './svgs/Qr.svg';
+import ShareIcon from './svgs/Share.svg';
+import RupeeDownload from './svgs/Rupee_Download.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -116,4 +119,7 @@ export const Z_SVGS = {
   ZonoLogo: ZonoLogo,
   BoxFocussed: BoxFocussed,
   RupeeFocussed: RupeeFocussed,
+  QR: QR,
+  ShareIcon: ShareIcon,
+  RupeeDownload: RupeeDownload,
 };

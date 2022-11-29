@@ -114,13 +114,13 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
         />
       )}
       <DatePickerModal
+        locale="en"
         mode="range"
         visible={openDateRange}
         onDismiss={onDismiss}
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        locale={'en'}
       />
     </GradientView>
   );

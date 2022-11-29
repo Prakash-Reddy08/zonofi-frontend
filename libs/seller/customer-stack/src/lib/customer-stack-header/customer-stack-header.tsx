@@ -78,7 +78,7 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
       }
       rightContainer={
         <TouchableOpacity onPress={sharePaymentLink} style={styles.rightButton}>
-          <Text style={styles.text}>{Strings.PAYMENT_LINK}</Text>
+          {/* <Text style={styles.text}>{Strings.PAYMENT_LINK}</Text> */}
           <Icon
             type={'evilicon'}
             name={'share-google'}

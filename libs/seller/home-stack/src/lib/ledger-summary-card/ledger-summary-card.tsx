@@ -13,41 +13,47 @@ import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-d
 
 /* eslint-disable-next-line */
 export interface LedgerSummaryCardProps {
-  principalId: string
+  principalId: string;
   workspaceId: string;
 }
 
-export const LedgerSummaryCard: React.FC<
-LedgerSummaryCardProps
-> = ({principalId, workspaceId}) => {
+export const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
+  principalId,
+  workspaceId,
+}) => {
   const [fetch, response] = useLazyGetPrincipalLedgerBalanceQuery();
 
   React.useEffect(() => {
-   if(!areNil([principalId, workspaceId])){
-    fetch({
-      workspaceId : workspaceId, 
-      params:{
-        partyWorkspaceId: principalId,
-        fromDate: getCurrentFinancialYearDates().fiscalStart,
-        toDate: getCurrentFinancialYearDates().fiscalEnd
-      }
-    })
-   }
-  }, [principalId, workspaceId])
-  
+    if (!areNil([principalId, workspaceId])) {
+      fetch({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: principalId,
+          fromDate: getCurrentFinancialYearDates().fiscalStart,
+          toDate: getCurrentFinancialYearDates().fiscalEnd,
+        },
+      });
+    }
+  }, [principalId, workspaceId]);
 
   const PAY_OR_RECIEVE =
-    (response?.data?.closingBalance ?? 0) >= 0 ? Strings.TO_RECEIVE : Strings.TO_PAY;
+    (response?.data?.closingBalance ?? 0) >= 0
+      ? Strings.TO_RECEIVE
+      : Strings.TO_PAY;
 
   return (
     <View style={styles.container}>
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
-        primaryContent={getFormattedAmount(response?.data?.openingBalance)}
+        primaryContent={getFormattedAmount(
+          Math.abs(response?.data?.openingBalance ?? 0)
+        )}
         primaryHeader={Strings.OPENG_BALANCE}
         primaryContentLoading={response?.isLoading}
         secondaryHeader={PAY_OR_RECIEVE}
-        secondaryContent={getFormattedAmount(response?.data?.closingBalance)}
+        secondaryContent={getFormattedAmount(
+          Math.abs(response?.data?.closingBalance ?? 0)
+        )}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
