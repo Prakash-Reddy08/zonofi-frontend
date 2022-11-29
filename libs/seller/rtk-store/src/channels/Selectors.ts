@@ -158,8 +158,13 @@ export const unreadMessegeCountCustomerChannelsHeader = (data: any) => {
   return countState;
 };
 
+/// updating the object Tree and storing it in redux.
+export const unreadMessegeObjectUpdateInTree = async (updateData) => {
+  const _ = require('lodash');
+  const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
+  const parentObjectId = await findChannelParentId(selectedIdForParent);
+
 /// updating the object Tree and storing it in redux 1.
-export const unreadMessegeObjectUpdateInTree = async (updateData: any) => {
   const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
   const parentObjectId = await findChannelParentId(selectedIdForParent);
   const group = getCustomerChannelItemById(parentObjectId);

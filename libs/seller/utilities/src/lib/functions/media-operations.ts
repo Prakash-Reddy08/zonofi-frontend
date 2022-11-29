@@ -7,8 +7,9 @@ import {
   updateMediaItem,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3 } from '@zonofi/shared';
+import { InteractionManager } from 'react-native';
 
-export const uploadMedia = async (mediaItem: any) => {
+export const uploadMedia = async (mediaItem: any, receiverSide: boolean) => {
   let filename = '';
   let contentType = '';
   const user = getUserData(store?.getState());
@@ -34,7 +35,7 @@ export const uploadMedia = async (mediaItem: any) => {
           ? mediaItem.destination
           : 'channels',
         channelId,
-        method: 'get',
+        method: receiverSide ? 'get' : 'put',
         messageId: mediaItem?.messageID,
       })
     );
@@ -47,12 +48,16 @@ export const uploadMedia = async (mediaItem: any) => {
       return isUploaded;
     }
   } catch (error) {
+    console.log(error, 'uploadError');
     return false;
   }
   return null;
 };
 
-export const publishMediaItems = async (messageData: any) => {
+export const publishMediaItems = async (
+  messageData: any,
+  receiverSide = false
+) => {
   let canPublish = true;
   if (
     messageData.contentType === 'image' ||
@@ -87,7 +92,7 @@ export const publishMediaItems = async (messageData: any) => {
             );
           }
 
-          const isUploaded = await uploadMedia(mediaItem);
+          const isUploaded = await uploadMedia(mediaItem, receiverSide);
           if (isUploaded) {
             dispatch(
               updateMediaItem({
@@ -120,4 +125,45 @@ export const publishMediaItems = async (messageData: any) => {
     }
   }
   return { messageData: messageData, canPublish: canPublish };
+};
+export const getDownloadUrlAndHeaders = async (
+  mediaItem: any,
+  onSuccess: any,
+  onError: any
+) => {
+  console.log('entered download Media', mediaItem);
+  InteractionManager.runAfterInteractions(async () => {
+    let filename = '';
+    let contentType = '';
+    filename = `/${mediaItem?.contentUrl}`;
+    contentType = `${mediaItem?.mimeType}`;
+
+    try {
+      const getSignedUrlResponse: any = await dispatch(
+        mediaApi.endpoints.getSignUrlWithHeaders.initiate({
+          destination: mediaItem?.destination
+            ? mediaItem?.destination
+            : 'channels',
+          channelId: mediaItem?.channelID,
+          fileName: filename,
+          method: 'GET',
+          contentType,
+          messageId: mediaItem?.messageID,
+        })
+      );
+
+      console.log(
+        'presigned Url success',
+        getSignedUrlResponse?.data?.uri,
+        getSignedUrlResponse?.data?.headers
+      );
+      onSuccess({
+        uri: getSignedUrlResponse?.data?.uri,
+        headers: getSignedUrlResponse?.data?.headers,
+      });
+    } catch (e) {
+      console.log('presigned Url error', e);
+      onError();
+    }
+  });
 };

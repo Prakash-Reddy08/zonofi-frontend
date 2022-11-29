@@ -263,39 +263,34 @@ export const removeChannelMessages =
     }
   };
 
-export const deleteChannelMessagesFromUI =
-  (payload: any) => async (dispatch: any) => {
-    console.log('in remove channel  message from UI', payload);
-    try {
-      const { channelID, messagesMap, deleteForEveryone } = payload;
-      const userId = getUserData(store?.getState());
+export const deleteChannelMessagesFromUI = (payload: any) => {
+  console.log('in remove channel  message from UI', payload);
 
-      const deleteMsgType = 'DEL2';
+  const { channelID, messagesMap, deleteForEveryone } = payload;
+  const userId = getUserData(store?.getState());
 
-      for (const [key, value] of Object.entries(messagesMap)) {
-        console.log('delete in loop', key, value);
-        //@ts-ignore
-        const msg = { ...value };
-        msg.storageStatus = deleteMsgType;
-        msg.status = 'toBeSent';
-        msg.channelType = msg.data.channelType;
-        messagesMap[key] = msg;
-      }
+  const deleteMsgType = 'DEL2';
 
-      if (deleteMsgType === 'DEL2') {
-        dispatch(
-          updateMessages({
-            channelID,
-            messages: Object.values(messagesMap),
-            userId,
-          })
-        );
-      }
-    } catch (err) {
-      // dispatch(getGroupsFailed(err.toString()));
-      console.log(err);
-    }
-  };
+  for (const [key, value] of Object.entries(messagesMap)) {
+    console.log('delete in loop', key, value);
+    //@ts-ignore
+    const msg = { ...value };
+    msg.storageStatus = deleteMsgType;
+    msg.status = 'toBeSent';
+    msg.channelType = msg.data.channelType;
+    messagesMap[key] = msg;
+  }
+
+  if (deleteMsgType === 'DEL2') {
+    dispatch(
+      updateMessages({
+        channelID,
+        messages: Object.values(messagesMap),
+        userId,
+      })
+    );
+  }
+};
 
 export const resetMessageCount = (payload: any) => async (dispatch: any) => {
   console.log('in reset message count', payload);

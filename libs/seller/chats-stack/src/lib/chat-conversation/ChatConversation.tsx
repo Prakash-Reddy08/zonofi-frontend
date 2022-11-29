@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Platform, Text } from 'react-native';
+import { View, Platform, Text, InteractionManager } from 'react-native';
 import moment from 'moment';
 import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -21,7 +21,7 @@ import {
 } from '../../lib';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-import { getMediaItemById } from '@zonofi/seller-rtk-store';
+import { getMediaItemById, store } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
   AnalyticsService,
@@ -33,14 +33,21 @@ import {
   ResizeImages,
   isWeb,
 } from '@zonofi/shared';
+import { ForwardChatBottomSheetModal } from '../../lib';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
   const { addChannelMessages, deleteChannelMessages } = usePubNubService();
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  console.log('props in chat', props);
+  console.log('props in chat', store?.getState()?.mediaData.entities);
   const {
     messages,
     user,
@@ -51,7 +58,7 @@ export const Conversation = (props) => {
     handleReply,
     replyingFor,
     resetReplyingFor,
-    deleteChannelMessagesFromUI,
+
     onShowOverlay,
     isModalImage,
     onShowPreviewImage,
@@ -63,6 +70,14 @@ export const Conversation = (props) => {
     threadsData,
     hideInput,
   } = props;
+
+  // React.useEffect(() => {
+  //   InteractionManager.runAfterInteractions(() => {
+  //     if (!_.isEmpty(channelItem)) {
+  //       getHistoryMessages(channelItem);
+  //     }
+  //   });
+  // }, [channelItem]);
 
   const [isHovered, setIsHovered] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState('');
@@ -223,10 +238,16 @@ export const Conversation = (props) => {
     const media = [];
     const messageID = uuidv4();
     selectedFiles.map((image, index) => {
-      const lastIndex = image.contentUrl.lastIndexOf('.');
-      const fileExt = image.contentUrl.substr(lastIndex + 1);
-      let contentUrl = `${image.contentUrl.substr(0, lastIndex)}.${fileExt}`;
-      if (image.mime.startsWith('image')) {
+      const lastIndex =
+        image?.contentUrl?.lastIndexOf('.') || image?.path?.lastIndexOf('.');
+      const fileExt =
+        image?.contentUrl?.substr(lastIndex + 1) ||
+        image?.path?.substr(lastIndex + 1);
+      let contentUrl = `${
+        image?.contentUrl?.substr(0, lastIndex) ||
+        image?.path?.substr(0, lastIndex)
+      }.${fileExt}`;
+      if (image?.mime?.startsWith('image')) {
         //TO-DO
         // const imageIndex = mediaService.convertIntTo2DigitStr(index + 1);
         const imageIndex = 1;
@@ -285,7 +306,8 @@ export const Conversation = (props) => {
     console.log('sel messages in forward', msg);
     const selectedMsgId = msg._id;
     if (!isWeb()) {
-      linkTo(`/admin/channels/forward?messageID=${selectedMsgId}`);
+      // linkTo(`/admin/channels/forward?messageID=${selectedMsgId}`);
+      presentModal();
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
@@ -467,7 +489,14 @@ export const Conversation = (props) => {
     if (channelItem.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
-      return <LoadEarlier {...props} />;
+      return (
+        <LoadEarlier
+          channel={channelItem}
+          isLoading={false}
+          loadEarlierMessages={() => {}}
+          showLoadEalier={false}
+        />
+      );
     }
   };
 
@@ -610,14 +639,14 @@ export const Conversation = (props) => {
               if (isWeb()) {
                 pickImage();
               } else {
-                // ImagePicker.openPicker({
-                //   multiple: true,
-                //   mediaType: 'photo',
-                // }).then(async (images) => {
-                //   const resizedPics = await ResizeImages(images);
-                //   let array = [...selectedImages, ...resizedPics];
-                //   setSelectedImages(array);
-                // });
+                ImagePicker.openPicker({
+                  multiple: true,
+                  mediaType: 'photo',
+                }).then(async (images) => {
+                  const resizedPics: any = await ResizeImages(images);
+                  const array = [...selectedImages, ...resizedPics];
+                  setSelectedImages(array);
+                });
               }
             }}
             handleDeleteImage={handleDeleteImage}
@@ -652,14 +681,22 @@ export const Conversation = (props) => {
           isModalVisible={isActionSheet}
           onPressGallery={() => {
             setIsActionSheet(false);
-            // ImagePicker.openPicker({
-            //   multiple: true,
-            //   mediaType: 'photo',
-            // }).then(async (images) => {
-            //   const resizedPics = await ResizeImages(images);
-            //   setSelectedImages(resizedPics);
-            //   onShowOverlay(true);
-            // });
+            ImagePicker.openPicker({
+              multiple: true,
+              mediaType: 'photo',
+            })
+              .then(async (images) => {
+                try {
+                  const resizedPics: any = await ResizeImages(images);
+                  setSelectedImages(resizedPics);
+                  onShowOverlay(true);
+                } catch (ex) {
+                  console.log(ex);
+                }
+              })
+              .catch((ex) => {
+                console.log(ex);
+              });
           }}
           onPressCamera={() => {
             setIsActionSheet(false);
@@ -721,6 +758,11 @@ export const Conversation = (props) => {
           title={channelItem?.channelName ?? 'unknown'}
         />
       )}
+      <ForwardChatBottomSheetModal
+        ref={bottomSheetModalRef}
+        selectedMessage={selectedMessage}
+        navigate={() => {}}
+      />
     </View>
   );
 };

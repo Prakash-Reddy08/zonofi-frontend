@@ -28,6 +28,7 @@ import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -36,7 +37,9 @@ enum ChannelType {
   NONE = '',
 }
 
-export const ChannelsContainer = () => {
+interface ChannelsContainerProps {}
+
+export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const theme = useTheme();
@@ -296,6 +299,7 @@ export const ChannelsContainer = () => {
                         key={index}
                         index={index}
                         item={group}
+                        forward={false}
                         // onChannelPress={onChannelPress}
                         // onselectSubGroupId={onselectSubGroupId}
                         // setOnSelectSubGroupId={setOnSelectSubGroupId}

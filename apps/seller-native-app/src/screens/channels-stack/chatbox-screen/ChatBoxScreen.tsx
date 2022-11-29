@@ -148,7 +148,8 @@ export const ChatBoxScreen: React.FC<
     setReplyingFor({});
   };
 
-  const onShowOverlay = (bool) => {
+  const onShowOverlay = (bool: boolean) => {
+    console.log(onShowOverlay, bool);
     setIsImagesModalActive(bool);
   };
 
@@ -229,7 +230,6 @@ export const ChatBoxScreen: React.FC<
         onShowPreviewImage={onShowPreviewImage}
         isPreviewImageModalActive={isPreviewImageModalActive}
         resetReplyingFor={resetReplyingFor}
-        deleteChannelMessagesFromUI={deleteChannelMessagesFromUI}
         loadEarlierMessages={() => {
           getHistoryMessages(channel);
         }}
