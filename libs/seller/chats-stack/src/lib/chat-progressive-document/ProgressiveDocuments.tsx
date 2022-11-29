@@ -4,11 +4,24 @@ import {
   isWeb,
   // mediaService,
 } from '@zonofi/shared';
-import { convertBytesToSize } from '@zonofi/seller-utilities';
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getMediaItemById } from '@zonofi/seller-rtk-store';
+
+export const convertBytesToSize = (bytes) => {
+  let size = '';
+  if (bytes < 1024) {
+    size = bytes + ' Bytes';
+  } else if (bytes < 1048576) {
+    size = (bytes / 1024).toFixed(3) + ' KB';
+  } else if (bytes < 1073741824) {
+    size = (bytes / 1048576).toFixed(2) + ' MB';
+  } else {
+    size = (bytes / 1073741824).toFixed(3) + ' GB';
+  }
+  return size;
+};
 
 export const ProgressiveDocuments = (props) => {
   const { currentMessage } = props;
@@ -17,19 +30,19 @@ export const ProgressiveDocuments = (props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const data = currentMessage?.data;
-  let media = data?.items[0];
+  const media = data?.items[0];
   const orderTitle = media?.contentUrl?.substring(
     media.contentUrl.lastIndexOf('/') + 1,
     media.contentUrl.lastIndexOf('.')
   );
   const mediaItem = getMediaItemById(media);
 
-  var channelTitle = mediaItem?.contentUrl;
+  const channelTitle = mediaItem?.contentUrl;
   const onSuccess = (url) => {
     console.log('onSuccessurl', url);
     setPdfUrl(url);
   };
-  let title = mediaItem ? channelTitle : orderTitle;
+  const title = mediaItem ? channelTitle : orderTitle;
   console.log('mediaItem', mediaItem);
 
   const onError = () => {};

@@ -30,10 +30,9 @@ export const getLinkedWorkspacesCount = (linkedWorkspaces) => {
   return linkedWorkspacesNativeSelectors.selectTotal(linkedWorkspaces);
 };
 
-export const getLinkedWorkspacesById = (ids, linkedWorkspaces) => {
-  if (!linkedWorkspaces) {
-    linkedWorkspaces = store.getState().linkedWorkspacesData.linkedWorkspaces;
-  }
+export const getLinkedWorkspacesById = (ids) => {
+  const linkedWorkspaces =
+    store.getState().linkedWorkspacesData.linkedWorkspaces;
 
   const idLinkedWorkspaces = ids.map((id) => {
     return linkedWorkspacesNativeSelectors.selectById(linkedWorkspaces, id);

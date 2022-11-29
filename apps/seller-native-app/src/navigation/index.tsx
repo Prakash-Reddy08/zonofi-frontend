@@ -17,6 +17,7 @@ import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
 
@@ -29,18 +30,20 @@ export const RootNavigator = () => {
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
-      <Stack.Navigator>
-        {!isAuthenticated
-          ? AuthNavigator()
-          : !_.isEmpty(workspaceId)
-          ? AppNavigator()
-          : OnboardingNavigator()}
-      </Stack.Navigator>
+      <BottomSheetModalProvider>
+        <StatusBar
+          backgroundColor={'transparent'}
+          translucent={true}
+          animated={true}
+        />
+        <Stack.Navigator>
+          {!isAuthenticated
+            ? AuthNavigator()
+            : !_.isEmpty(workspaceId)
+            ? AppNavigator()
+            : OnboardingNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 };

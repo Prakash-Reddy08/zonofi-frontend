@@ -3,6 +3,7 @@ import Icon from 'react-native-easy-icon';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import _ from 'lodash';
 
 const width = Dimensions.get('screen').width;
 const height = Dimensions.get('window').height;
@@ -19,6 +20,10 @@ export const MobileActionModal = (props) => {
     onCopyMessage,
     handleReply,
     onForwardMessage,
+    actionButton,
+    onPressCamera,
+    onPressGallery,
+    onPressDocument,
   } = props;
 
   const renderItem = (title, actionType) => {
@@ -96,6 +101,15 @@ export const MobileActionModal = (props) => {
       case 'reply':
         handleReply();
         break;
+      case 'camera':
+        onPressCamera();
+        break;
+      case 'gallery':
+        onPressGallery();
+        break;
+      case 'document':
+        onPressDocument();
+        break;
       default:
         break;
     }
@@ -134,11 +148,12 @@ export const MobileActionModal = (props) => {
           >
             MORE OPTIONS
           </Text>
-          <View style={{ marginTop: 10 }}>
-            {renderItem('Reply Message', 'reply')}
-            {renderItem('Forward Message', 'forward')}
-            {renderItem('Delete Message', 'delete')}
-            {renderItem('Cancel', 'cancel')}
+          <View style={{ marginTop: 5 }}>
+            {actionButton.map((item) => {
+              if (!_.isEmpty(item)) {
+                return renderItem(item?.title, item?.type);
+              }
+            })}
           </View>
         </View>
       </View>

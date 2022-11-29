@@ -104,6 +104,7 @@
     "react-native-parsed-text": "*",
     "react-native-communications": "*",
     "rn-fetch-blob": "*",
-    "react-native-get-random-values": "*"
+    "react-native-get-random-values": "*",
+    "react-native-image-crop-picker": "*"
   }
 }
