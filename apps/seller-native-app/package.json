@@ -108,6 +108,7 @@
     "@react-native-firebase/app": "*",
     "@react-native-firebase/messaging": "*",
     "@notifee/react-native": "*",
-    "react-native-bootsplash": "*"
+    "react-native-bootsplash": "*",
+    "react-native-image-crop-picker": "*"
   }
 }

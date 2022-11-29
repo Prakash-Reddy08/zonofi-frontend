@@ -28,6 +28,7 @@ import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 import notifee, { EventType } from '@notifee/react-native';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
 
@@ -60,18 +61,20 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       onReady={() => RNBootSplash.hide({ fade: true })}
     >
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
-      <Stack.Navigator>
-        {!isAuthenticated
-          ? AuthNavigator()
-          : !_.isEmpty(workspaceId)
-          ? AppNavigator()
-          : OnboardingNavigator()}
-      </Stack.Navigator>
+      <BottomSheetModalProvider>
+        <StatusBar
+          backgroundColor={'transparent'}
+          translucent={true}
+          animated={true}
+        />
+        <Stack.Navigator>
+          {!isAuthenticated
+            ? AuthNavigator()
+            : !_.isEmpty(workspaceId)
+            ? AppNavigator()
+            : OnboardingNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 };

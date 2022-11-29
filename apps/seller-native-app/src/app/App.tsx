@@ -267,13 +267,11 @@ const App = () => {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <GestureHandlerRootView style={{ flex: 1 }}>
-          <BottomSheetModalProvider>
-            <ThemeProvider theme={ZonoDarkTheme}>
-              <PubNubProvider client={pubNubClient}>
-                <RootNavigator />
-              </PubNubProvider>
-            </ThemeProvider>
-          </BottomSheetModalProvider>
+          <ThemeProvider theme={ZonoDarkTheme}>
+            <PubNubProvider client={pubNubClient}>
+              <RootNavigator />
+            </PubNubProvider>
+          </ThemeProvider>
         </GestureHandlerRootView>
       </PersistGate>
       {/* <Button title="PRESS" onPress={onMessageReceived} /> */}

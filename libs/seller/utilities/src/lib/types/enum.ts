@@ -25,6 +25,10 @@ export enum MessageType {
   WORK_SPACE_MEMBER_REMOVED = 'WSMR',
 }
 
+export enum MessageStorageStatus {
+  DELETE_VER1 = 'DEL1',
+  DELETE_VER2 = 'DEL2',
+}
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',
