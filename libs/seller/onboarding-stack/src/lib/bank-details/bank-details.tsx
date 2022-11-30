@@ -1,38 +1,116 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Button } from '@zonofi/seller-design-system';
+import {
+  getKycData,
+  getWorkspaceId,
+  showToast,
+  useUpdateBankDetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   bankAccountNumberValidate,
   bankIFSCValidate,
   colors,
+  ErrorVariants,
   FloatingLabelInput,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
   InputKeyboardType,
+  KYCStatus,
   Strings,
   valueRequired,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
+import { BankConfirmModal } from '../bank-confirm-modal/bank-confirm-modal';
 
 /* eslint-disable-next-line */
 export interface BankDetailsProps {
   currentStep: number;
   setCurrentStep: (step: number) => void;
-  navigate: () => void;
+  // navigate: () => void;
 }
 
 export const BankDetails: React.FC<BankDetailsProps> = ({
   currentStep,
   setCurrentStep,
-  navigate,
+  // navigate,
 }) => {
-  const [bankAccount, setBankAccount] = useState('');
-  const [ifsc, setIfsc] = useState('');
-  const [isBankAccountValid, setIsBankAccountValid] = useState(false);
-  const [isIfscValid, setIsIfscValid] = useState(false);
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+  const closeModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const kycData = useAppSelector(getKycData);
+  const [bankAccount, setBankAccount] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+      ?.bankAccountNumber ?? ''
+  );
+  const [ifsc, setIfsc] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+      ?.IFSCCode ?? ''
+  );
+  const [isBankAccountValid, setIsBankAccountValid] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+      ?.bankAccountNumber
+      ? true
+      : false
+  );
+  const [isIfscValid, setIsIfscValid] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)?.IFSCCode
+      ? true
+      : false
+  );
+  const dispatch = useDispatch();
+
+  const [post, response] = useUpdateBankDetailsMutation();
+
+  const onSubmit = () => {
+    if (isBankAccountValid && isIfscValid) {
+      post({
+        workspaceId: workspaceId,
+        accountNumber: bankAccount,
+        IFSCCode: ifsc,
+        isUsedForSettlement: true,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setCurrentStep(currentStep + 1);
+    } else if (
+      response.error &&
+      //@ts-ignore
+      response.error.data &&
+      //@ts-ignore
+      response.error.data.message
+    ) {
+      //@ts-ignore
+      if (response.error.data.message === Strings.ACCOUNT_ALREADY_VERIFIED) {
+        setCurrentStep(currentStep + 1);
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: response.error.data.message,
+            responseStatus: 'ERROR',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    }
+  }, [response]);
 
   return (
     <View style={styles.container}>
@@ -62,15 +140,20 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
           cursorHidden={false}
           maxLength={11}
         />
-        <Text style={styles.find} onPress={navigate}>
+        {/* <Text style={styles.find} onPress={navigate}>
           {Strings.FIND_IFSC}
-        </Text>
+        </Text> */}
       </View>
       <Button
         variant={isBankAccountValid && isIfscValid ? 'gradient' : 'plain'}
         text={Strings.CONTINUE}
         disabled={!(isBankAccountValid && isIfscValid)}
-        onPress={() => setCurrentStep(currentStep + 1)}
+        onPress={presentModal}
+      />
+      <BankConfirmModal
+        ref={bottomSheetModalRef}
+        onCancel={closeModal}
+        onConfirm={onSubmit}
       />
     </View>
   );

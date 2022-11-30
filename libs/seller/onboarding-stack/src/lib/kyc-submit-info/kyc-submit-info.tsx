@@ -1,99 +1,129 @@
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { colors, fontConfig } from '@zonofi/shared';
+import { Z_SVGS, Button } from '@zonofi/seller-design-system';
+import {
+  getKycData,
+  getKycStatus,
+  getWorkspace,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {
+  colors,
+  fontConfig,
+  KYCStatus,
+  KYCStepStatus,
+  Strings,
+} from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import KycSubmitInfoItem from '../kyc-submit-info-item/kyc-submit-info-item';
 
 /* eslint-disable-next-line */
-export interface KycSubmitInfoProps {
-  isVerified: boolean;
-}
+export interface KycSubmitInfoProps {}
 
-export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = ({ isVerified }) => {
-  const data = isVerified
-    ? [
-        {
-          heading: 'Business Name',
-          value: 'Sri Karilali Amman',
-          status: 'success',
-        },
-        { heading: 'PAN Card Number', value: 'DZ0033456789', status: 'failed' },
-        {
-          heading: 'Aadhar card number',
-          value: '00334567894',
-          status: 'success',
-        },
-        { heading: 'Account number', value: '******2234', status: 'failed' },
-      ]
-    : [
-        {
-          heading: 'Business Name',
-          value: 'Sri Karilali Amman',
-          status: 'submitted',
-        },
-        {
-          heading: 'PAN Card Number',
-          value: 'DZ0033456789',
-          status: 'submitted',
-        },
-        {
-          heading: 'Aadhar card number',
-          value: '00334567894',
-          status: 'submitted',
-        },
-        { heading: 'Account number', value: '******2234', status: 'submitted' },
-      ];
+export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
+  const kycDetails = useAppSelector(getKycData);
+  const kycStatus = useAppSelector(getKycStatus);
 
-  const isSuccess =
-    data.filter((x) => x.status === 'success').length === data.length;
+  const data = [
+    {
+      heading: 'Business Name',
+      value: useAppSelector(getWorkspace)?.businessDetails?.companyName ?? '',
+      status: kycStatus,
+    },
+    {
+      heading: 'PAN Card Number',
+      value:
+        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
+          ?.panNumber ?? '',
+      status:
+        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
+          ?.kycStepStatus ?? KYCStepStatus.PENDING,
+    },
+    {
+      heading: 'Aadhar card number',
+      value:
+        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
+          ?.aadharNumber ?? '',
+      status:
+        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
+          ?.kycStepStatus ?? KYCStepStatus.PENDING,
+    },
+    {
+      heading: 'Account number',
+      value:
+        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+          ?.bankAccountNumber ?? '',
+      status:
+        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+          ?.kycStepStatus ?? KYCStepStatus.PENDING,
+    },
+  ];
+
   return (
     <View>
-      {isVerified ? (
-        isSuccess ? (
-          <View>
-            <Text style={styles.boldText}>
-              You eKYC process have successfully completed
-            </Text>
+      {kycStatus === KYCStatus.APPROVED ? (
+        <View style={{ alignItems: 'center' }}>
+          <Text style={styles.boldText}>
+            You eKYC process have successfully completed
+          </Text>
+          <View style={{ marginVertical: hp(10) }}>
             <Z_SVGS.KycSuccess />
           </View>
-        ) : (
-          <View>
-            <Text style={styles.boldText}>Oops! Something went wrong </Text>
-            <Text style={styles.boldText16}>
-              Your PAN Card number is incorrect.
-            </Text>
-            <Z_SVGS.KycFail />
-          </View>
-        )
-      ) : (
-        <View>
-          <Text style={styles.boldText}>
-            Your eKYC process have successfully submitted. Its under process
-          </Text>
-          <Z_SVGS.KycSubmit />
-        </View>
-      )}
-      {!isSuccess &&
-        data.map(({ heading, value, status }) => {
-          return (
-            <KycSubmitInfoItem
-              variant={status}
-              value={value}
-              heading={heading}
-            />
-          );
-        })}
-      {isVerified ? (
-        isSuccess ? (
           <Text style={styles.regularText}>
             Get stared to upload invoices and receive payments
           </Text>
-        ) : (
-          <Text style={styles.regularText}>
-            Please enter the correct details and submit again
+        </View>
+      ) : kycStatus === KYCStatus.REJECTED ? (
+        <View style={{ alignItems: 'center' }}>
+          <Text style={styles.boldText}>Oops! Something went wrong </Text>
+          <Text style={styles.boldText16}>
+            Your PAN Card number is incorrect.
           </Text>
-        )
+          <View style={{ marginVertical: hp(3) }}>
+            <Z_SVGS.KycFail />
+          </View>
+        </View>
+      ) : (
+        <View style={{ alignItems: 'center' }}>
+          <View style={{ marginVertical: hp(3) }}>
+            <Z_SVGS.KycSubmit />
+          </View>
+          <Text style={styles.boldText}>
+            Your eKYC process have successfully submitted. Its under process
+          </Text>
+        </View>
+      )}
+      <View
+        style={{
+          paddingHorizontal: wp(15),
+          paddingVertical: hp(2),
+        }}
+      >
+        {!(kycStatus === KYCStatus.APPROVED) &&
+          data.map(({ heading, value, status }) => {
+            return (
+              <KycSubmitInfoItem
+                variant={status}
+                value={value}
+                heading={heading}
+              />
+            );
+          })}
+      </View>
+      {kycStatus === KYCStatus.REJECTED ? (
+        <Text style={styles.regularText}>
+          Please enter the correct details and submit again
+        </Text>
       ) : null}
+      {kycStatus === KYCStatus.REJECTED && (
+        <Button variant="gradient" text={Strings.MAKE_CHANGES} />
+      )}
+      {kycStatus === KYCStatus.APPROVED && (
+        <Button variant="gradient" text={Strings.GET_STARTED} />
+      )}
     </View>
   );
 };
@@ -104,6 +134,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.white.color,
     lineHeight: 24,
+    textAlign: 'center',
   },
   boldText16: {
     ...fontConfig.default.bold,

@@ -4,16 +4,33 @@ import {
   FloatingLabelInput,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
+  KYCStatus,
   panNumberValidate,
   Strings,
   valueRequired,
+  widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View, Image } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import ImagePicker from 'react-native-image-crop-picker';
+import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
+import {
+  ErrorVariants,
+  getKycData,
+  getPanImage,
+  getWorkspaceId,
+  showToast,
+  updatePanImage,
+  useUpdatePanDetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
+import moment from 'moment';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface BusinessDetailsProps {
@@ -25,8 +42,65 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
   currentStep,
   setCurrentStep,
 }) => {
-  const [panNumber, setPanNumber] = useState('');
-  const [isValid, setIsValid] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const kycData = useAppSelector(getKycData);
+  const [panNumber, setPanNumber] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
+      ?.panNumber ?? ''
+  );
+  const [isValid, setIsValid] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)?.panNumber
+      ? true
+      : false
+  );
+  const dispatch = useDispatch();
+
+  const uploadImage = () => {
+    ImagePicker.openPicker({ mediaType: 'photo', includeBase64: true }).then(
+      (img) => {
+        setIsValid(isValid && !_.isEmpty(img.data));
+        dispatch(updatePanImage(img));
+      }
+    );
+  };
+
+  const image = useAppSelector(getPanImage);
+
+  const [post, response] = useUpdatePanDetailsMutation();
+
+  const onSubmit = () => {
+    if (isValid) {
+      post({
+        workspaceId: workspaceId,
+        panNumber: panNumber,
+        base64Content: image.data,
+        contentType: image.mime,
+        documentDate: getFormattedDate(moment().toString(), 'date-time-query'),
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setCurrentStep(currentStep + 1);
+    } else if (
+      response.error &&
+      //@ts-ignore
+      response.error.data &&
+      //@ts-ignore
+      response.error.data.message
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: response.error.data.message,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [response]);
 
   return (
     <View style={styles.container}>
@@ -43,33 +117,46 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
           onChangeText={(text) => setPanNumber(text)}
           onValidate={(isValid, text) => setIsValid(isValid)}
           cursorHidden={false}
+          maxLength={10}
         />
         <Text style={styles.stepsText}>{Strings.PANCARD_UPLOAD}</Text>
-        <Button
-          //@ts-ignore
-          Icon={<Z_SVGS.Upload height={13} width={18} />}
-          text={Strings.UPLOAD_PAN}
-          variant="plain"
-          style={{
-            backgroundColor: colors.onyx.color,
-            borderRadius: 4,
-            paddingVertical: hp(1),
-            width: wp(50),
-          }}
-          textStyle={{
-            fontSize: 12,
-            lineHeight: 15,
-            ...fontConfig.default.semiBold,
-            color: colors.white.color,
-          }}
-          outerStyle={{ marginVertical: hp(1) }}
-        />
+        {image ? (
+          <View style={styles.imageContainer}>
+            <View style={{ alignItems: 'center', justifyContent: 'flex-end' }}>
+              <Image
+                source={{ uri: `data:${image.data};base64,${image.mime}` }}
+                style={{ height: hp(15), width: wp(70) }}
+              />
+            </View>
+            <View style={styles.imageFooter}>
+              <Text style={styles.bottomText}>{Strings.PAN_CARD}</Text>
+              <Icon
+                type={'entypo'}
+                name={'dots-three-vertical'}
+                color={colors.white.color}
+                size={18}
+                onPress={uploadImage}
+              />
+            </View>
+          </View>
+        ) : (
+          <Button
+            //@ts-ignore
+            Icon={<Z_SVGS.Upload height={13} width={18} />}
+            text={Strings.UPLOAD_PAN}
+            variant="plain"
+            style={styles.button}
+            textStyle={styles.buttonText}
+            outerStyle={{ marginVertical: hp(1) }}
+            onPress={uploadImage}
+          />
+        )}
       </View>
       <Button
         variant={isValid ? 'gradient' : 'plain'}
         text={Strings.CONTINUE}
         disabled={!isValid}
-        onPress={() => setCurrentStep(currentStep + 1)}
+        onPress={onSubmit}
       />
     </View>
   );
@@ -102,6 +189,37 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     lineHeight: 21,
     marginTop: hvp(30),
+  },
+  button: {
+    backgroundColor: colors.onyx.color,
+    borderRadius: 4,
+    paddingVertical: hp(1),
+    width: wp(50),
+  },
+  buttonText: {
+    fontSize: 12,
+    lineHeight: 15,
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+  },
+  imageContainer: {
+    borderColor: colors.onyx.color,
+    borderWidth: 1,
+    borderRadius: 6,
+    width: wp(80),
+    paddingTop: hp(2),
+  },
+  imageFooter: {
+    backgroundColor: colors.onyx.color,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: wvp(15),
+    paddingVertical: hvp(10),
+  },
+  bottomText: {
+    ...fontConfig.default.medium,
+    fontSize: 14,
+    color: colors.white.color,
   },
 });
 

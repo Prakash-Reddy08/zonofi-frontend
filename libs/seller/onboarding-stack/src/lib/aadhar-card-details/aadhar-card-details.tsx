@@ -1,36 +1,87 @@
 import { Button } from '@zonofi/seller-design-system';
 import {
+  getKycData,
+  getWorkspaceId,
+  showToast,
+  useUpdateAadharDetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {
   aadharNumberValidate,
   colors,
+  ErrorVariants,
   FloatingLabelInput,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
   InputKeyboardType,
+  KYCStatus,
   Strings,
   valueRequired,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface AadharCardDetailsProps {
-  // currentStep: number;
-  // setCurrentStep: (step: number) => void;
-  navigate: () => void;
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+  // navigate: () => void;
 }
 
 export const AadharCardDetails: React.FC<AadharCardDetailsProps> = ({
-  // currentStep,
-  // setCurrentStep,
-  navigate,
+  currentStep,
+  setCurrentStep,
+  // navigate,
 }) => {
-  const [aadhar, setAadharNumber] = useState('');
-  const [isValid, setIsValid] = useState(false);
-  const MASK = '9999 9999 9999 9999';
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const kycData = useAppSelector(getKycData);
+  const [aadhar, setAadharNumber] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
+      ?.aadharNumber ?? ''
+  );
+  const [isValid, setIsValid] = useState(
+    kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
+      ?.aadharNumber
+      ? true
+      : false
+  );
+  const dispatch = useDispatch();
+
+  const [post, response] = useUpdateAadharDetailsMutation();
+
+  const onSubmit = () => {
+    if (isValid) {
+      post({ workspaceId: workspaceId, aadharNumber: aadhar });
+    }
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setCurrentStep(currentStep + 1);
+    } else if (
+      response.error &&
+      //@ts-ignore
+      response.error.data &&
+      //@ts-ignore
+      response.error.data.message
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: response.error.data.message,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [response]);
+
   return (
     <View style={styles.container}>
       <View>
@@ -54,7 +105,7 @@ export const AadharCardDetails: React.FC<AadharCardDetailsProps> = ({
         variant={isValid ? 'gradient' : 'plain'}
         text={Strings.CONTINUE}
         disabled={!isValid}
-        onPress={navigate}
+        onPress={onSubmit}
       />
     </View>
   );

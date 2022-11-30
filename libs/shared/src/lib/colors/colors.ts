@@ -163,6 +163,7 @@ export const colors = {
   },
   eerieBlack: {
     color: '#1A1B23',
+    secondary: '#181920',
   },
   chineseBlack: {
     color: '#0F0F12',

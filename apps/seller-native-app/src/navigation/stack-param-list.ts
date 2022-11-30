@@ -127,8 +127,9 @@ export type OnboardingStackParamList = {
   InviteSuccessScreen: undefined;
   KycStepsScreen: undefined;
   AadharOtpScreen: undefined;
-  KycSubmissionScreen: undefined;
   FindIfscScreen: undefined;
+  KycSubmissionScreen: undefined;
+  PrincipalInviteScreen: undefined;
 };
 export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
   {

@@ -35,7 +35,7 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const onItemPress = (id: string) => {
     setSelectedItem([id]);
-    setValue(optionList.find((x) => x.id === id)?.mainText);
+    setValue(optionList.find((x) => x.id === id)?.mainText ?? '');
   };
   return (
     <View>
@@ -66,19 +66,21 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
           onChangeText={(text) => setValue(text)}
         />
       </View>
-      <FlatList
-        data={optionList}
-        renderItem={({ item }) => (
-          <CheckListItem
-            listItem={{
-              id: item.id,
-              value: item.mainText,
-            }}
-            onPress={onItemPress}
-            selectedIds={selectedItem}
-          />
-        )}
-      />
+      {focus && (
+        <FlatList
+          data={optionList}
+          renderItem={({ item }) => (
+            <CheckListItem
+              listItem={{
+                id: item.id,
+                value: item.mainText,
+              }}
+              onPress={onItemPress}
+              selectedIds={selectedItem}
+            />
+          )}
+        />
+      )}
     </View>
   );
 };

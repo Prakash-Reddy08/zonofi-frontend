@@ -3,7 +3,7 @@ import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import { colors, getConfigValue } from '@zonofi/shared';
+import { areNil, colors, getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
@@ -30,7 +30,17 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   let address = '';
   if (principalInvite.length > 0) {
     const inviteDetails = principalInvite[0].inviteDetails;
-    address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+    if (
+      !areNil([
+        inviteDetails.physicalAddress,
+        inviteDetails.cityName,
+        inviteDetails.postalCode,
+      ])
+    ) {
+      address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+    } else if (!_.isNull(inviteDetails.postalCode)) {
+      address = inviteDetails.postalCode;
+    }
   }
   const [userAddress, setUserAddress] = useState(address);
 

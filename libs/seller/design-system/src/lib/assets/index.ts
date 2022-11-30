@@ -68,6 +68,10 @@ import InProgress from './svgs/inprogress.svg';
 import KycSuccess from './svgs/kycSuccess.svg';
 import KycFail from './svgs/kycFail.svg';
 import KycSubmit from './svgs/kycSubmit.svg';
+import PrincipalChannels from './svgs/principalChannel.svg';
+import OmniCollect from './svgs/omnicollect.svg';
+import Collaborate from './svgs/collaborate.svg';
+import WorkspaceSuccess from './svgs/workspaceSuccess.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -140,4 +144,8 @@ export const Z_SVGS = {
   KycFail: KycFail,
   KycSubmit: KycSubmit,
   KycSuccess: KycSuccess,
+  PrincipalChannels: PrincipalChannels,
+  OmniCollect: OmniCollect,
+  Collaborate: Collaborate,
+  WorkspaceSuccess: WorkspaceSuccess,
 };

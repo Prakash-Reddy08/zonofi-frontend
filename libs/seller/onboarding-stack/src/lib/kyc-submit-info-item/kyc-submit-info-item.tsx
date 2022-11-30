@@ -1,11 +1,11 @@
 import { fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
-import { colors } from '@zonofi/shared';
+import { colors, KYCStepStatus } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface KycSubmitInfoItemProps {
-  variant: 'submitted' | 'success' | 'failed';
+  variant: KYCStepStatus | string;
   heading: string;
   value: string;
 }
@@ -17,11 +17,11 @@ export const KycSubmitInfoItem: React.FC<KycSubmitInfoItemProps> = ({
 }) => {
   const getIndicator = () => {
     switch (variant) {
-      case 'submitted':
+      case KYCStepStatus.PENDING:
         return <Z_SVGS.InProgress />;
-      case 'failed':
+      case KYCStepStatus.REJECTED:
         return <Z_SVGS.Failed />;
-      case 'success':
+      case KYCStepStatus.APPROVED:
         return <Z_SVGS.Success />;
       default:
         return <Z_SVGS.InProgress />;
@@ -30,8 +30,10 @@ export const KycSubmitInfoItem: React.FC<KycSubmitInfoItemProps> = ({
 
   return (
     <View style={styles.row}>
-      {getIndicator()}
-      <Text style={styles.regularText}>{`${heading}: ${value}`}</Text>
+      <Text style={styles.regularText}>
+        {getIndicator()}
+        {` ${heading}: ${value}`}
+      </Text>
     </View>
   );
 };

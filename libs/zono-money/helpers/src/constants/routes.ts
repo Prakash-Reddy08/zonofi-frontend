@@ -139,4 +139,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   AADHAR_OTP_SCREEN: 'AadharOtpScreen',
   FIND_IFSC_SCREEN: 'FindIfscScreen',
   KYC_SUBMISSION_SCREEN: 'KycSubmissionScreen',
+  PRINCIPAL_INVITE_SCREEN: 'PrincipalInviteScreen',
 };

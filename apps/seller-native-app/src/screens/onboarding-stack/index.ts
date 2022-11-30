@@ -8,3 +8,5 @@ export * from './invite-success-screen/InviteSuccessScreen';
 export * from './kyc-steps-screen/KycStepsScreen';
 export * from './aadhar-otp-screen/AadharOtpScreen';
 export * from './find-ifsc-screen/FindIfscScreen';
+export * from './kyc-submission-screen/KycSubmissionScreen';
+export * from './principal-invite-screen/PrincipalInviteScreen';

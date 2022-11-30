@@ -1,8 +1,11 @@
 import { Button } from '@zonofi/seller-design-system';
+import { getKycData } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
+  KYCStatus,
   Strings,
 } from '@zonofi/shared';
 import React from 'react';
@@ -15,14 +18,16 @@ import KycDetailsConfirmationField from '../kyc-details-confirmation-field/kyc-d
 
 /* eslint-disable-next-line */
 export interface KycDetailsConfirmationProps {
-  currentStep: number;
   setCurrentStep: (step: number) => void;
+  navigate: () => void;
 }
 
 export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
-  currentStep,
   setCurrentStep,
+  navigate,
 }) => {
+  const kycData = useAppSelector(getKycData);
+
   return (
     <View style={styles.container}>
       <View>
@@ -33,29 +38,41 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
         <KycDetailsConfirmationField
           setCurrent={setCurrentStep}
           heading={Strings.PANCARD_NUMBER_PLACEHOLDER}
-          value="236928748"
+          value={
+            kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
+              ?.panNumber ?? ''
+          }
           step={0}
         />
         <KycDetailsConfirmationField
           setCurrent={setCurrentStep}
           heading={Strings.AADHARCARD_NUMBER_PLACEHOLDER}
-          value="236928748"
+          value={
+            kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
+              ?.aadharNumber ?? ''
+          }
           step={1}
         />
         <KycDetailsConfirmationField
           setCurrent={setCurrentStep}
           heading={Strings.BANK_ACCOUNT_NUMBER}
-          value="236928748"
+          value={
+            kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+              ?.bankAccountNumber ?? ''
+          }
           step={2}
         />
         <KycDetailsConfirmationField
           setCurrent={setCurrentStep}
           heading={Strings.IFSC_CODE}
-          value="236928748"
+          value={
+            kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+              ?.IFSCCode ?? ''
+          }
           step={2}
         />
       </View>
-      <Button variant="gradient" text={Strings.SUBMIT} />
+      <Button variant="gradient" text={Strings.SUBMIT} onPress={navigate} />
     </View>
   );
 };

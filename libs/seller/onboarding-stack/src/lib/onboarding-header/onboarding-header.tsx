@@ -52,7 +52,7 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({
             )}
             {subHeader && (
               <Text style={styles.subheader}>
-                {_.startCase(_.camelCase(title))}
+                {_.startCase(_.camelCase(subHeader))}
               </Text>
             )}
           </View>

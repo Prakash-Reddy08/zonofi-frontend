@@ -1,3 +1,4 @@
+export * from './lib/bank-confirm-modal/bank-confirm-modal';
 export * from './lib/kyc-submit-info-item/kyc-submit-info-item';
 export * from './lib/kyc-submit-info/kyc-submit-info';
 export * from './lib/aadhar-otp-form/aadhar-otp-form';
