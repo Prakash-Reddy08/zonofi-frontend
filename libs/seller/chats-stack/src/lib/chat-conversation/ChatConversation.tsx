@@ -486,9 +486,7 @@ export const Conversation = (props) => {
     >
       <GiftedChat
         messages={
-          messages?.length > 0
-            ? messages.filter((m) => m.storageStatus !== 'DEL2')
-            : []
+          messages?.length > 0 ? messages.filter((m) => m.sSts !== 'DEL2') : []
         }
         renderMessage={(props) => {
           return renderMessage(props);

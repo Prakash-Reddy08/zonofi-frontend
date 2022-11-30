@@ -145,6 +145,6 @@ export interface ChannelMessagesUpdateOrAddProps {
 }
 export interface ChannelMessagesDeleteProps {
   channelID: string;
-  messagesMap: any;
+  messagesMap: Message[];
   deleteForEveryone: boolean;
 }

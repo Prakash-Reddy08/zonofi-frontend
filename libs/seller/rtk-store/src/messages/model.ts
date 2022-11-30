@@ -16,6 +16,7 @@ export interface Message {
   _v: number; // version
   thId?: string; //Thread id
   sType?: string; //SubType
+  sSts?: string; //storage status
 }
 export enum MessageType {
   TEXT = 'Txt',

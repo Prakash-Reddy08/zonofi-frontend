@@ -43,12 +43,7 @@ export const ChatBoxScreen: React.FC<
   // });
   const messages = useAppSelector((state) => {
     const messagess = getMessagesByFilteringChannelId(state, channelID);
-    return messagess.map((message: MessageModel) => {
-      return {
-        ...message,
-        user: { ...message?.user, _id: message?.user?.id },
-      };
-    });
+    return messagess;
   });
   console.log(messages, 'MESS123');
   const threadsData = [];

@@ -45,7 +45,6 @@ export const ChatMessage = (props) => {
 
   const renderDay = (props) => {
     const { currentMessage } = props;
-    console.log(currentMessage, 'currentMessagecurrentMessagecurrentMessage');
     if (currentMessage.cAt) {
       return (
         <Day

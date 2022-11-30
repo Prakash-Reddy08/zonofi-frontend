@@ -289,10 +289,9 @@ export const parseAndDispatchDeleteChannelMessages = async (
 ) => {
   const { channelID, messagesMap } = payload;
   for (const [key, value] of Object.entries(messagesMap)) {
-    const msg = { ...(value as any) };
-    msg.storageStatus = 'DEL2';
+    const msg = { ...(value as Message) };
+    msg.sSts = 'DEL2';
     msg.status = 'toBeSent';
-    msg.channelType = msg.data.channelType;
     messagesMap[key] = msg;
   }
   await dispatch(
@@ -305,27 +304,23 @@ export const parseAndDispatchDeleteChannelMessages = async (
   sendMessages(Object.values(messagesMap), receiverSide);
 };
 
-const sendMessages = async (messages: any, receiverSide = false) => {
+const sendMessages = async (messages: Message[], receiverSide = false) => {
   for (const msg of messages) {
     const message = { ...msg };
-    if (message?.data?.items?.length) {
-      message.data = { items: [...message.data.items] };
-    }
-    const memberIds = message.memberIds;
-    delete message.memberIds;
+
     const { messageData, canPublish } = await publishMediaItems(
       message,
       receiverSide
     );
     if (canPublish) {
-      if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
-        if (msg?.data?.channelType === 'C' && messageData.repliedFor) {
+      if (msg?.chnType === 'C' || msg?.chnType === 'P') {
+        if (msg?.chnType === 'C' && messageData.rFor) {
           const workspaceId = getWorkspaceId(store.getState());
 
           const replyMessageUID = uuidv4();
           const obj = {
-            memberIds: memberIds,
-            senderId: msg?.senderID,
+            memberIds: [],
+            senderId: msg?.sId,
             conversation: {
               message: {
                 type: 'ChatMessage',
@@ -336,15 +331,15 @@ const sendMessages = async (messages: any, receiverSide = false) => {
               repliedFor: {
                 type: 'ChatMessage',
                 //  entity: JSON.stringify(copy),
-                entity: messageData.repliedFor,
+                entity: messageData.rFor,
               },
             },
             workspaceId,
           };
         } else {
           const requestObj = {
-            channelId: msg?.channelID,
-            channelType: msg?.data?.channelType,
+            channelId: msg?.cId,
+            channelType: msg?.chnType,
             message: messageData,
           };
           const response: any = await dispatch(
@@ -353,11 +348,11 @@ const sendMessages = async (messages: any, receiverSide = false) => {
             )
           );
           if (response.data) {
-            const { channelID } = messageData;
+            const { cId } = messageData;
             const ids = [messageData._id];
 
-            if (['DEL1', 'DEL2'].includes(messageData.storageStatus)) {
-              dispatch(removeMessages({ channelID, ids }));
+            if (['DEL1', 'DEL2'].includes(messageData?.sSts ?? '')) {
+              dispatch(removeMessages({ cId, ids }));
             } else {
               const msgObj = {
                 status: 'sent',
@@ -367,7 +362,7 @@ const sendMessages = async (messages: any, receiverSide = false) => {
               };
               dispatch(
                 updateMessages({
-                  channelID,
+                  cId,
                   messages: [msgObj],
                 })
               );

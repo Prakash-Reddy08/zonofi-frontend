@@ -14,6 +14,7 @@ import {
   parseMakeMemberAsAdminData,
   getMessageById,
   updateMediaItems,
+  Message,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -102,8 +103,8 @@ export const usePubNubService = () => {
         user?.id
       );
       if (!_.isEmpty(messages)) {
-        const messagesMap: any[] = [];
-        messages?.map((mes: any) => {
+        const messagesMap: Message[] = [];
+        messages?.messages.map((mes) => {
           const message = getMessageById(mes._id);
           if (!message) {
             messagesMap.push({
@@ -214,20 +215,17 @@ export const usePubNubService = () => {
     if (user?.id) {
       parseAndDispatchDeleteChannelMessages(payload, user?.id, receiverSide);
       const messages = Object.values(payload.messagesMap);
-      messages?.map((msg: any) => {
-        if (
-          user?.id &&
-          !(msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P')
-        ) {
+      messages?.map((msg) => {
+        if (user?.id && !(msg?.chnType === 'C' || msg?.chnType === 'P')) {
           publishMessage(user?.id, msg);
         }
       });
     }
   };
 
-  const publishMessage = (userId: string, entity: any) => {
+  const publishMessage = (userId: string, entity: Message) => {
     const channelNames = [];
-    channelNames.push(entity.channelID);
+    channelNames.push(entity.cId);
     if (entity.media) {
       entity.media.map((x: any) => (x.path = ''));
     }
@@ -247,7 +245,7 @@ export const usePubNubService = () => {
 
     path = '/Chat';
     params = {
-      channelId: entity.channelID,
+      channelId: entity.cId,
     };
     const channelLen = channelNames.length;
     for (let index = 0; index < channelLen; index++) {
