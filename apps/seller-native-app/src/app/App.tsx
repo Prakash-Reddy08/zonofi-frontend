@@ -46,7 +46,7 @@ const App = () => {
   //SUBSCRIBE TO FIREBASE
   React.useEffect(() => {
     const unsubscribe = messaging().onMessage((message) =>
-      displayNotifications(message, message.data)
+      displayNotifications(message)
     );
     return () => {
       unsubscribe();

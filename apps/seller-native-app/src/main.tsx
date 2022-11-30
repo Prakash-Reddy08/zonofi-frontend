@@ -6,8 +6,6 @@ import messaging from '@react-native-firebase/messaging';
 import _ from 'lodash';
 import { displayNotifications } from '@zonofi/seller-utilities';
 
-messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-  await displayNotifications(remoteMessage, remoteMessage.data);
-});
+messaging().setBackgroundMessageHandler(displayNotifications);
 
 AppRegistry.registerComponent('Zono', () => App);

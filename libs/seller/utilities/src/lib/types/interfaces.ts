@@ -1,3 +1,5 @@
+import { MessageType } from './enum';
+
 export interface UnpaidInvoiceItem {
   id: string;
   amount: number;
@@ -145,4 +147,30 @@ export interface ChannelMessagesDeleteProps {
   channelID: string;
   messagesMap: any;
   deleteForEveryone: boolean;
+}
+
+export interface PushNotificationData {
+  title: string;
+  userMobile: string;
+  systemFirstName: string;
+  path: string;
+  params: string;
+  messageType: MessageType;
+  body: string;
+  userId: string;
+  imgUrl: string;
+  addInfo?: NavigationParams;
+}
+
+export interface NavigationParams {
+  infoId?: string;
+  clientInfoBuyerName?: string;
+  infoChannelId?: string;
+  infoOrderId?: string;
+  infoPartyWorkspaceId?: string;
+  infoPartyType?: string;
+  infoClaimId?: string;
+  infoInviteId?: string;
+  infoPrincipalWorkspaceId?: string;
+  channelId?: string;
 }

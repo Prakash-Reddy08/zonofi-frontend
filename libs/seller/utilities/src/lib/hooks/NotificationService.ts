@@ -1,5 +1,5 @@
-import { Strings } from '@zonofi/shared';
-import { MessageType, PushNotificationData } from '../types';
+import { shift, Strings } from '@zonofi/shared';
+import { MessageType, NavigationParams, PushNotificationData } from '../types';
 import notifee, {
   AndroidColor,
   AndroidStyle,
@@ -11,17 +11,20 @@ import {
   navigationRef,
   SELLER_NATIVE_APP_ROUTES,
 } from '@zonofi/zono-money-helpers';
+import moment from 'moment';
+import {
+  getConditionalNavigationShiftCases,
+  getMessageContentShiftCases,
+} from '../functions';
 
 export const displayNotifications = async (
-  message: FirebaseMessagingTypes.RemoteMessage,
-  messageData: PushNotificationData
+  message: FirebaseMessagingTypes.RemoteMessage
 ) => {
-  console.log(message, 'MESS123');
+  const messageData: PushNotificationData = message.data;
   const channelId = await notifee.createChannel({
     id: `${Strings.NOTIFICATION_CHANNEL}_${messageData.messageType}`,
     name: `${Strings.NOTIFICATION_CHANNEL}_${messageData.messageType}`,
   });
-
   if (message) {
     switch (messageData.messageType) {
       case MessageType.TEXT_MESSAGE:
@@ -66,10 +69,20 @@ export const displayNotifications = async (
           },
         });
         break;
-      case MessageType.TIMELINE:
+      default:
         await notifee.displayNotification({
-          title: message.notification?.title,
-          body: message.notification?.body,
+          title: getRelevantMessageContent(
+            message?.data?.messageType,
+            {},
+            message.notification?.title,
+            message.notification?.body
+          ).title,
+          body: getRelevantMessageContent(
+            message?.data?.messageType,
+            {},
+            message.notification?.title,
+            message.notification?.body
+          ).body,
           data: message.data,
           android: {
             channelId,
@@ -81,8 +94,6 @@ export const displayNotifications = async (
             },
           },
         });
-        break;
-      default:
         break;
     }
   }
@@ -98,8 +109,11 @@ export const notificationForegroundEvent = () => {
         const channelId = JSON.parse(
           detail.notification.data?.params
         ).channelId;
-        conditionalNavigation(detail.notification?.data.messageType, {
+        const messageData: PushNotificationData = detail.notification?.data;
+        const additionalParams = messageData.addInfo;
+        conditionalNavigation(messageData.messageType, {
           channelId: channelId,
+          ...additionalParams,
         });
         break;
       case EventType.ACTION_PRESS:
@@ -114,20 +128,11 @@ export const notificationAppOpenedListener = (
 ) => {
   const messageData: PushNotificationData = remoteMessage.data;
   const channelId = JSON.parse(messageData.params).channelId;
-  conditionalNavigation(messageData.messageType, { channelId: channelId });
-};
-const conditionalNavigation = (messageType: MessageType, params: Object) => {
-  switch (messageType) {
-    case MessageType.TEXT_MESSAGE:
-      navigateToScreen(
-        SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
-        SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-        params
-      );
-      break;
-    default:
-      break;
-  }
+  const additionalParams = messageData.addInfo;
+  conditionalNavigation(messageData.messageType, {
+    channelId: channelId,
+    ...additionalParams,
+  });
 };
 
 const navigateToScreen = (stack: string, screen: string, params?: Object) => {
@@ -137,5 +142,38 @@ const navigateToScreen = (stack: string, screen: string, params?: Object) => {
       screen: screen,
       params: params,
     });
+  }
+};
+
+const getRelevantMessageContent = (
+  messageType: MessageType,
+  additionalInfo: any,
+  title: string,
+  body: string
+) => {
+  const messageBody = getMessageContentShiftCases(title, body);
+  const relevantMessage = shift(messageBody, 'default');
+  const getMessageContent = relevantMessage(getMessageType(messageType));
+  const messageContent: { title: string; body: string } = getMessageContent();
+  return messageContent;
+};
+
+const conditionalNavigation = (
+  messageType: MessageType,
+  params: NavigationParams
+) => {
+  const navigationBody = getConditionalNavigationShiftCases(
+    navigateToScreen,
+    params
+  );
+  const relevantNavigation = shift(navigationBody, 'default');
+  relevantNavigation(getMessageType(messageType));
+};
+
+const getMessageType = (messageType: MessageType) => {
+  if (Object.values(MessageType).includes(messageType)) {
+    return messageType;
+  } else {
+    return 'default';
   }
 };
