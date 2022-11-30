@@ -35,6 +35,9 @@ export const downloadFileData = (
       const base64Data = `data:${mime};base64,` + base64;
 
       return base64Data;
+    })
+    .catch((ex) => {
+      console.log(ex, 'DWNLD ERROR');
     });
 };
 
@@ -48,6 +51,7 @@ export const shareFile = (
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   requestPermission();
+  const mimeType = mime ? mime : 'application/pdf';
 
   ReactNativeBlobUtil.config({
     fileCache: true,
@@ -56,23 +60,26 @@ export const shareFile = (
     addAndroidDownloads: {
       useDownloadManager: true,
       notification: true,
-      mime: mime ? mime : 'application/pdf',
+      mime: mimeType,
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
     .fetch('GET', url, {
-      Accept: mime ? mime : 'application/pdf',
-      'Content-Type': mime ? mime : 'application/pdf',
+      Accept: mimeType,
+      'Content-Type': mimeType,
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
       console.log(res, 'fileResponse');
       if (!download) {
         const base64 = await res.base64();
-        const base64Data = `data:application/pdf;base64,` + base64;
+        const base64Data = `data:${mimeType};base64,` + base64;
         Share.open({ url: base64Data });
       }
       setLoading && setLoading(false);
+    })
+    .catch((ex) => {
+      console.log(ex, 'DWNLD ERROR');
     });
 };
 

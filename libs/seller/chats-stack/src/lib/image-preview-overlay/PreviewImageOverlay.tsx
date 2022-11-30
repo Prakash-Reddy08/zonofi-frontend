@@ -21,7 +21,7 @@ const height = Dimensions.get('window').height;
 export const PreviewImageOverlay = (props) => {
   const theme = useTheme();
   const {
-    mediaIDs,
+    media,
     title,
     membersCount,
     accessType,
@@ -31,15 +31,14 @@ export const PreviewImageOverlay = (props) => {
     onShareToWhatsapp,
   } = props;
 
-  console.log(props.mediaIDs, 'mediaIDs');
   const [selectedPosition, setIsSelectedPosition] = useState(0);
+  const mediaIDs = media?.ids;
+  const messageId = media?.messageId;
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
   const onForward = () => {
-    console.log('media item 09', mediaIDs);
     const mediaID = mediaIDs[selectedPosition];
-    const messageID = getMediaItemById(mediaID);
     linkTo(`/admin/channels/forward?mediaID=${mediaID}`);
   };
   const mediaID = mediaIDs[selectedPosition];
@@ -144,7 +143,7 @@ export const PreviewImageOverlay = (props) => {
               right: isWeb() ? 30 : 55,
               top: 20,
             }}
-            onPress={() => onDownload(mediaIDs[selectedPosition])}
+            onPress={() => onDownload(mediaIDs[selectedPosition], messageId)}
           >
             <Icon type="antdesign" name="download" size={25} color="#9295a5" />
           </TouchableOpacity>
@@ -182,6 +181,7 @@ export const PreviewImageOverlay = (props) => {
               pinchable={true}
               imageStyle={styles.imageMobile}
               mediaID={mediaIDs[selectedPosition]}
+              messageId={messageId}
             />
           )}
           {isWeb() && mediaIDs?.length > 1 && selectedPosition >= 1 && (
@@ -268,6 +268,7 @@ export const PreviewImageOverlay = (props) => {
                         },
                       ]}
                       mediaID={item}
+                      messageId={messageId}
                     />
                   </TouchableOpacity>
                 );

@@ -95,7 +95,7 @@ export const publishMediaItems = async (
     messageData.media
   ) {
     if (messageData?.sType === 'FRWD') {
-      const mediaItems = [];
+      // const mediaItems = [];
       // for (const media of messageData.media) {
       //   const mediaItem = getMediaItemById(media._id);
       //   const mediaItemCopy = { ...mediaItem };
@@ -133,14 +133,14 @@ export const publishMediaItems = async (
             mediaItems.push(media);
           }
         }
-        messageData.media = mediaItems;
-        dispatch(
-          updateMessages({
-            messages: [messageData],
-            channelID: messageData.cId,
-          })
-        );
       }
+      messageData.media = mediaItems;
+      dispatch(
+        updateMessages({
+          messages: [messageData],
+          channelID: messageData.cId,
+        })
+      );
       return { messageData: messageData, canPublish: canPublish };
     }
   }

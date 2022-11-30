@@ -226,9 +226,9 @@ export const usePubNubService = () => {
   const publishMessage = (userId: string, entity: Message) => {
     const channelNames = [];
     channelNames.push(entity.cId);
-    if (entity.media) {
-      entity.media.map((x: any) => (x.path = ''));
-    }
+    // if (entity.media) {
+    //   entity.media.map((x: any) => (x.path = ''));
+    // }
 
     const message = {
       type: 'ChatMessage',

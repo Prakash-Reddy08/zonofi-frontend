@@ -9,7 +9,7 @@ import {
   updateMediaItem,
 } from '@zonofi/seller-rtk-store';
 import { useTheme } from 'react-native-paper';
-import { downloadFileData, DownloadFromS3, FastImage } from '@zonofi/shared';
+import { FastImage } from '@zonofi/shared';
 import {
   getDownloadUrlAndHeaders,
   getSignedUrl,

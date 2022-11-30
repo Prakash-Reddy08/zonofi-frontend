@@ -133,7 +133,10 @@ export const ChatMessage = (props) => {
           setIsModalVisible(true);
         }}
         onImagePress={() => {
-          setPreviewImages(props.currentMessage.media.map((x) => x._id));
+          setPreviewImages({
+            ids: props.currentMessage.media.map((x) => x._id),
+            messageId: props.currentMessage?._id,
+          });
           onShowPreviewImage(true);
         }}
         renderTime={renderTime}

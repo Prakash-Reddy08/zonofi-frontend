@@ -34,7 +34,6 @@ import { mediaService } from '../Media/MediaService';
 import { ThreadTypesEnum } from '../enum-types';
 import NavigationService from '../NavigationService';
 import _ from 'lodash';
-import { ManualGesture } from 'react-native-gesture-handler/lib/typescript/handlers/gestures/manualGesture';
 
 const pnConfig = {
   publishKey: envConfig.getConfigValue('PUBNUB_PUBLISH_KEY'),

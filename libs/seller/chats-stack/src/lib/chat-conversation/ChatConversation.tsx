@@ -23,6 +23,7 @@ import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 import {
   getMediaItemById,
+  getMessageById,
   Media,
   Message,
   MessagedUser,
@@ -433,19 +434,11 @@ export const Conversation = (props) => {
     }
   };
 
-  const downloadFile = async (mediaID) => {
-    console.log('download', mediaID);
-    // const mediaItem = getMediaItemById(mediaID);
-    // const messageMediaItem = getMessageMediaById(mediaID) as Media;
-    // const fileUrl = await getSignedUrl(mediaItem);
-    // shareFile(
-    //   messageMediaItem.name,
-    //   fileUrl,
-    //   '',
-    //   undefined,
-    //   true,
-    //   messageMediaItem.mime
-    // );
+  const downloadFile = async (mediaID, messageID) => {
+    const message = getMessageById(messageID);
+    const mediaItem = message.media.find((x) => x._id === mediaID);
+    const fileUrl = await getSignedUrl(mediaItem, channelItem.id, messageID);
+    shareFile(mediaItem.name, fileUrl, '', undefined, true, mediaItem.mime);
   };
   const handleDeleteImage = (image) => {
     const images = selectedImages.filter((item) => {
@@ -586,7 +579,8 @@ export const Conversation = (props) => {
           }}
         >
           <PreviewImageOverlay
-            mediaIDs={previewImages}
+            media={previewImages}
+            selectedMsgId={selectedMsgId}
             avatar={channelItem?.avatar}
             title={channelItem?.channelName ?? 'unknown'}
             membersCount={channelItem?.membersCount ?? 0}
