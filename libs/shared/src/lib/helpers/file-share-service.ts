@@ -18,8 +18,9 @@ export const shareFile = (
   fileName: string,
   url: string,
   accessToken: string,
-  setLoading: (state: boolean) => void,
-  download = false
+  setLoading?: (state: boolean) => void,
+  download = false,
+  mime?: string
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   requestPermission();
@@ -31,13 +32,13 @@ export const shareFile = (
     addAndroidDownloads: {
       useDownloadManager: true,
       notification: true,
-      mime: 'application/pdf',
+      mime: mime ? mime : 'application/pdf',
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
     .fetch('GET', url, {
-      Accept: 'application/pdf',
-      'Content-Type': 'application/pdf',
+      Accept: mime ? mime : 'application/pdf',
+      'Content-Type': mime ? mime : 'application/pdf',
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
@@ -46,7 +47,7 @@ export const shareFile = (
         const base64Data = `data:application/pdf;base64,` + base64;
         Share.open({ url: base64Data });
       }
-      setLoading(false);
+      setLoading && setLoading(false);
     });
 };
 

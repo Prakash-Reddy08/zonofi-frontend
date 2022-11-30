@@ -161,10 +161,8 @@ export const unreadMessegeCountCustomerChannelsHeader = (data: any) => {
 /// updating the object Tree and storing it in redux.
 export const unreadMessegeObjectUpdateInTree = async (updateData) => {
   const _ = require('lodash');
-  const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
-  const parentObjectId = await findChannelParentId(selectedIdForParent);
 
-/// updating the object Tree and storing it in redux 1.
+  /// updating the object Tree and storing it in redux 1.
   const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
   const parentObjectId = await findChannelParentId(selectedIdForParent);
   const group = getCustomerChannelItemById(parentObjectId);
@@ -327,12 +325,12 @@ async function loopTree(
 }
 
 /// for Decrease Count from tree.
-export async function unreadMessegeObjectDecreaseInTree(updateData) {
-  let parentObjectId = await findChannelParentId(updateData.id);
-  let group = getCustomerChannelItemById(parentObjectId);
+export async function unreadMessegeObjectDecreaseInTree(updateData: any) {
+  const parentObjectId = await findChannelParentId(updateData.id);
+  const group = getCustomerChannelItemById(parentObjectId);
   if (group) {
-    let groupObjectCopy = JSON.parse(JSON.stringify(group));
-    let groupArray = [groupObjectCopy];
+    const groupObjectCopy = JSON.parse(JSON.stringify(group));
+    const groupArray = [groupObjectCopy];
 
     const res = await decreaseCountRecursively(
       groupArray,
@@ -415,20 +413,20 @@ async function findchannelAndDecrease(channelarr: any, id: string) {
 
 // for adding channel in the respective CustomerGroup
 export async function findChannelsGroupIdandUpdate(updateChannelData: any) {
-  let parentObjectId = await findChannelParentId(
+  const parentObjectId = await findChannelParentId(
     updateChannelData.customerGroupId
   );
-  let group = getCustomerChannelItemById(parentObjectId);
-  let groupObjectCopy = _.cloneDeep(group);
-  let data = [groupObjectCopy];
+  const group = getCustomerChannelItemById(parentObjectId);
+  const groupObjectCopy = _.cloneDeep(group);
+  const data = [groupObjectCopy];
 
-  let varObj = {
+  const varObj = {
     flag: false,
   };
 
   let k = 0;
   while (k < data.length) {
-    let dataa = data[k];
+    const dataa = data[k];
     if (!varObj.flag) {
       loopTree(
         dataa,
