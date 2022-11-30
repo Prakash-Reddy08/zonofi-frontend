@@ -10,7 +10,7 @@ import {
 
 export const RenderImageBubble = (props) => {
   const renderLayout = () => {
-    switch (props.currentMessage.media.length) {
+    switch (props.currentMessage?.media?.length) {
       case 1:
         return <OneImageLayout {...props} />;
       case 2:

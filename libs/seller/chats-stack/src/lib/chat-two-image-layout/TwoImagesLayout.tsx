@@ -24,7 +24,7 @@ export const TwoImagesLayout = (props) => {
           </Text>
         </TouchableOpacity>
       )}
-      {props.currentMessage.media.map((item) => (
+      {props.currentMessage?.media?.map((item) => (
         <ProgressiveImage
           {...props}
           imageStyle={styles.images}

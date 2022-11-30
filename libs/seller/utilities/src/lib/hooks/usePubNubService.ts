@@ -90,11 +90,14 @@ export const usePubNubService = () => {
     }
   };
 
-  const processTextMessages = async (entity: Entity, timeToken: number) => {
+  const processTextMessages = async (entity: any, timeToken: number) => {
     if (user && entity?.data) {
-      if (['DEL1', 'DEL2'].includes(entity?.storageStatus ?? '')) {
+      if (['DEL1', 'DEL2'].includes(entity?.storageStatus ?? entity?.sSts)) {
         dispatch(
-          removeMessages({ channelID: entity.channelID, ids: [entity?._id] })
+          removeMessages({
+            channelID: entity?.channelID || entity?.cId,
+            ids: [entity?._id],
+          })
         );
       }
       const { messages, channels } = parsePubNubMessage(

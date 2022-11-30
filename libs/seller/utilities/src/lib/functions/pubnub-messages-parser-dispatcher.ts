@@ -37,11 +37,11 @@ export const parsePubNubMessage = (
   userId: string
 ) => {
   const channelsData: any[] = [];
-  let mediaData: Media[] = [];
   let mediaIDs: MediaItem[] = [];
   const messagesData: Message[] = [];
 
   for (let i = 0; i < messages.length; i++) {
+    let mediaData: Media[] = [];
     if (messages[i]._v === 'v1' || _.isUndefined(messages[i]._v)) {
       const message = messages[i] as Entity;
       if (
@@ -78,9 +78,7 @@ export const parsePubNubMessage = (
           message.type === MessageType.DOCUMENT) &&
         message.media
       ) {
-        const newMediaItem = [...mediaData, ...message.media];
-        mediaIDs = newMediaItem.map((x) => ({ id: x._id }));
-        message.media = newMediaItem;
+        mediaIDs = message.media.map((x) => ({ id: x._id }));
       }
       messagesData.push(message);
       channelsData.push({
@@ -123,7 +121,9 @@ const getMessageFromV1 = (message: any) => {
         : null),
     status: message.status,
     cAt: message.createdAt,
-    type: message.messageType as MessageType,
+    type:
+      (message.contentType as MessageType) ||
+      (message.messageType as MessageType),
     cId: message.channelID,
     text: message.text,
     sId: message.senderID,
@@ -136,7 +136,11 @@ const getMessageFromV1 = (message: any) => {
       id: message.user.id,
       email: message.user.email ?? '',
     },
-    system: true,
+    system:
+      message.messageType === MessageType.CLAIM ||
+      message.messageType === MessageType.CLAIMS ||
+      message.messageType === MessageType.CLMC ||
+      message.messageType === MessageType.ORDER,
     _v: 2,
   } as Message;
 };
@@ -176,7 +180,7 @@ export const parseAndDispatchAddChannelMessages = (
   messages.map((message) => {
     if (
       (message.type === MessageType.IMAGE ||
-        message.type === MessageType.PDF) &&
+        message.type === MessageType.DOCUMENT) &&
       message.media
     ) {
       const media = [...message.media];

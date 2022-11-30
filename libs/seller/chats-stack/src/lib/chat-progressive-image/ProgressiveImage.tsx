@@ -7,6 +7,7 @@ import {
   getMediaItemById,
   getMessageById,
   updateMediaItem,
+  updateMessages,
 } from '@zonofi/seller-rtk-store';
 import { useTheme } from 'react-native-paper';
 import { FastImage } from '@zonofi/shared';
@@ -20,7 +21,7 @@ export const ProgressiveImage = (props) => {
   const { containerStyle, imageStyle, mediaID, messageId } = props;
   const media = getMediaItemById(mediaID);
   const messageData = getMessageById(messageId);
-  const mediaItem = messageData?.media?.find((x) => x._id === mediaID);
+  const mediaItem = messageData?.media?.find((x) => x?._id === mediaID);
 
   const theme = useTheme();
   //@ts-ignore
@@ -46,7 +47,23 @@ export const ProgressiveImage = (props) => {
           messageData.cId,
           messageData._id
         );
-        setUri(response);
+        if (response) {
+          const updateData = { ...messageData };
+          const mediaData = updateData?.media.map((x) => {
+            if (x._id === mediaID) {
+              return { ...x, sSts: 'D' };
+            }
+          });
+          updateData.media = mediaData;
+          dispatch(
+            updateMessages({
+              messages: [updateData],
+              channelID: updateData.cId,
+            })
+          );
+          setUri(response);
+        }
+
         if (mediaItem?.sSts === 'U') {
           // const response11 = await DownloadFromS3(response);
           //checkInFileStorageAndDownload();

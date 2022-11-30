@@ -134,7 +134,7 @@ export const ChatMessage = (props) => {
         }}
         onImagePress={() => {
           setPreviewImages({
-            ids: props.currentMessage.media.map((x) => x._id),
+            ids: props.currentMessage?.media?.map((x) => x?._id),
             messageId: props.currentMessage?._id,
           });
           onShowPreviewImage(true);

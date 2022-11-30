@@ -24,7 +24,6 @@ export enum MessageType {
   IMAGE = 'image',
   DOCUMENT = 'document',
   CLMC = 'CLMC',
-  EMPTY = '',
   ORDER = 'ORDR',
   CLAIM = 'CLM',
   CLAIMS = 'CLMS',

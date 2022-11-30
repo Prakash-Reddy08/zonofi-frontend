@@ -15,14 +15,14 @@ export const MultipleImagesLayout = (props) => {
         <ProgressiveImage
           {...props}
           imageStyle={styles.images}
-          mediaID={props.currentMessage.media[0]?._id}
+          mediaID={props.currentMessage?.media[0]?._id}
           messageId={props.currentMessage?._id}
         />
       );
     } else if (index === 3) {
       return (
         <View>
-          {props.currentMessage.media.length > 4 && (
+          {props.currentMessage?.media?.length > 4 && (
             <View
               style={[
                 styles.images,
@@ -40,7 +40,7 @@ export const MultipleImagesLayout = (props) => {
                 style={[fonts.regular, { fontSize: 40, color: colors.white }]}
               >
                 {' '}
-                +{props.currentMessage.media.length - 4}
+                +{props.currentMessage?.media?.length - 4}
               </Text>
             </View>
           )}
@@ -71,7 +71,7 @@ export const MultipleImagesLayout = (props) => {
             </Text>
           </TouchableOpacity>
         )}
-        {props.currentMessage.media.map((item, index) => {
+        {props.currentMessage?.media?.map((item, index) => {
           return renderLayout(item, index);
         })}
       </View>

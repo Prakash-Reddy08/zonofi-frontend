@@ -211,7 +211,7 @@ export const Conversation = (props) => {
           cAt: moment().valueOf(),
           type:
             media[0].mime === 'application/pdf'
-              ? MessageType.PDF
+              ? MessageType.DOCUMENT
               : MessageType.IMAGE,
           status: 'unseen',
           media: media,
