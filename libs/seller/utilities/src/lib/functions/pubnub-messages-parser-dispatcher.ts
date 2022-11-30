@@ -48,10 +48,15 @@ export const parsePubNubMessage = (
         message.contentType === 'image' ||
         message.contentType === 'document'
       ) {
-        mediaData = [...mediaData, ...getMediaFromV1(message.data.items)];
-        mediaIDs = message.data.items.map((item: any) => ({
-          id: item.mediaID,
-        }));
+        const newMedia = getMediaFromV1(message.data.items)?.filter(
+          (x) => x.mime !== undefined && x._id !== undefined
+        );
+        if (newMedia) {
+          mediaData = [...mediaData, ...newMedia];
+          mediaIDs = message.data.items.map((item: any) => ({
+            id: item.mediaID,
+          }));
+        }
       }
       const newMessage = getMessageFromV1(message);
       if (!_.isEmpty(mediaData)) {
@@ -70,7 +75,7 @@ export const parsePubNubMessage = (
 
       if (
         (message.type === MessageType.IMAGE ||
-          message.type === MessageType.PDF) &&
+          message.type === MessageType.DOCUMENT) &&
         message.media
       ) {
         const newMediaItem = [...mediaData, ...message.media];
@@ -111,15 +116,14 @@ const getMediaFromV1 = (mediaItem: any[]) => {
 const getMessageFromV1 = (message: any) => {
   return {
     _id: message._id,
-    chnType: message.data.channelType,
+    chnType:
+      message.data.channelType ||
+      (message?.data?.items?.length > 0
+        ? message?.data?.items[0]?.channelType ?? 'T'
+        : null),
     status: message.status,
     cAt: message.createdAt,
-    type:
-      message.contentType === 'text'
-        ? MessageType.TEXT
-        : message.contentType === 'image'
-        ? MessageType.IMAGE
-        : MessageType.PDF,
+    type: message.messageType as MessageType,
     cId: message.channelID,
     text: message.text,
     sId: message.senderID,
@@ -132,6 +136,7 @@ const getMessageFromV1 = (message: any) => {
       id: message.user.id,
       email: message.user.email ?? '',
     },
+    system: true,
     _v: 2,
   } as Message;
 };

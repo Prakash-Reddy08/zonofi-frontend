@@ -24,12 +24,11 @@ const TwoImagesLayout = (props) => {
           </Text>
         </TouchableOpacity>
       )}
-      {props.currentMessage.media.map((item) => (
+      {props.currentMessage.data.items.map((item) => (
         <ProgressiveImage
           {...props}
           imageStyle={styles.images}
-          mediaID={item._id}
-          messageId={props.currentMessage._id}
+          mediaID={item}
         />
       ))}
     </View>

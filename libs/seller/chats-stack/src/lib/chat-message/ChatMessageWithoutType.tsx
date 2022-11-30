@@ -114,7 +114,7 @@ export const ChatMessage = (props) => {
   };
 
   const renderTime = (props) => {
-    if (props.currentMessage.createdAt) {
+    if (props.currentMessage.cAt) {
       return <Time {...props} />;
     }
     return null;

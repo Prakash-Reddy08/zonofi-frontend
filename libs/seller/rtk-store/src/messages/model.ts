@@ -17,11 +17,17 @@ export interface Message {
   thId?: string; //Thread id
   sType?: string; //SubType
   sSts?: string; //storage status
+  system?: boolean;
 }
 export enum MessageType {
-  TEXT = 'Txt',
+  TEXT = 'text',
   IMAGE = 'image',
-  PDF = 'PDF',
+  DOCUMENT = 'document',
+  CLMC = 'CLMC',
+  EMPTY = '',
+  ORDER = 'ORDR',
+  CLAIM = 'CLM',
+  CLAIMS = 'CLMS',
 }
 export interface Media {
   _id: string;

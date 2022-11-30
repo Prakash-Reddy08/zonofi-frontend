@@ -607,7 +607,7 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
 }
 
 const getMessageForV1 = (msg) => {
-  if (msg?._v === 2 || !msg._v) {
+  if (msg?._v === 2) {
     const messageEntity = {
       _id: msg._id,
       text: msg.text,
@@ -616,7 +616,7 @@ const getMessageForV1 = (msg) => {
       channelID: msg.cId,
       createdAt: msg.cAt,
       senderID: msg.sId,
-      contentType: msg.cType,
+      contentType: msg.type,
       status: msg.status,
       additionalInfo: [],
       user: {

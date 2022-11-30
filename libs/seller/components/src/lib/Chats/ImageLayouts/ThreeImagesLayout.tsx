@@ -24,14 +24,13 @@ const ThreeImagesLayout = (props) => {
           </Text>
         </TouchableOpacity>
       )}
-      {props.currentMessage.media.map((item, index) => (
+      {props.currentMessage.data.items.map((item, index) => (
         <ProgressiveImage
           {...props}
           imageStyle={
             index === 0 ? styles.styleForOddImages : styles.styleForEvenImages
           }
           mediaID={item}
-          messageId={props.currentMessage._id}
         />
       ))}
     </View>

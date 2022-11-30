@@ -51,7 +51,7 @@ export const Bubble = (props) => {
     const { containerStyle, wrapperStyle, ...messageImageProps } = props;
 
     const currentMessage = { ...props.currentMessage };
-    if (currentMessage.contentType === 'document') {
+    if (currentMessage.type === MessageType.DOCUMENT) {
       return props.renderDocumentView({
         ...messageImageProps,
         currentMessage,
