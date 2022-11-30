@@ -33,9 +33,12 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
                 title="Record Payment"
                 buttonText="Share"
                 onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
+                  navigation.navigate(
+                    SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                    {
+                      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK,
+                    }
+                  )
                 }
                 isVisible={false}
               />
@@ -54,9 +57,12 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
                 title="Qr Code"
                 isVisible={false}
                 onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
+                  navigation.navigate(
+                    SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                    {
+                      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK,
+                    }
+                  )
                 }
               />
             );
@@ -74,9 +80,12 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
                 navigation={navigation}
                 title="Record Payment"
                 onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
+                  navigation.navigate(
+                    SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                    {
+                      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK,
+                    }
+                  )
                 }
                 isVisible={false}
               />
@@ -93,9 +102,12 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
               <PaymentStackHeader
                 navigation={navigation}
                 onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
+                  navigation.navigate(
+                    SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                    {
+                      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK,
+                    }
+                  )
                 }
               />
             );
