@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
-
 import LinearGradient from 'react-native-linear-gradient';
 // import { ChatHeader } from '@zonofi/seller-chats-stack';
 
@@ -8,16 +7,12 @@ import { ChannelsStackNavProps } from '../../../navigation/stack-param-list';
 import {
   addChannelMessages,
   deleteChannelMessagesFromUI,
+  dispatch,
   getChannelById,
-  getMessagesByChannelID,
   getMessagesByFilteringChannelId,
   getUserData,
   MessageModel,
-  // getChannelById,
-  // getMessagesByChannelID,
-  // getUserData,
-  // MessageModel,
-  resetMessageCount,
+  updateChannel,
   // sampleThreadsData,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, ThreadTypesEnum } from '@zonofi/shared';
@@ -111,7 +106,6 @@ export const ChatBoxScreen: React.FC<
 
   const buildLocalStorage = async () => {
     let type = await AsyncStorage.getItem('modeType');
-    // // console.log('7587587575', type);
     setModeType(type);
   };
 
@@ -121,52 +115,22 @@ export const ChatBoxScreen: React.FC<
 
       if (!channel) {
         alert('Problem loading chats! Please try again.');
-        // navigation.navigate('Chats');
       } else {
-        // const { name: routeName, params } =  NavigationService?.getCurrentRoute();
-        // const paramsChannelID = channel.channelType === ThreadTypesEnum.Thread
-        //     ? params?.threadChannelID
-        //     : params?.channelID;
-        // console.log('clear count', routeName, params);
-        /*
-         channels - (web)
-         chat- (mobile)
-         */
-        // if (routeName) {
-        //   if (
-        //     [
-        //       'channels',
-        //       'Channels',
-        //       'chat',
-        //       'Chat',
-        //       'threads',
-        //       'ThreadsChat',
-        //     ].includes(routeName) &&
-        //     paramsChannelID === channel.id
-        //   ) {
-        //     // console.log('before clearing count', channelID);
-        //     resetMessageCount({ channelID: channel.id });
-        //   }
-        // }
+        const updateData: any = {
+          id: channelID,
+          unreadMessageCount: 0,
+        };
+
+        dispatch(updateChannel(updateData));
       }
     });
   }, [channelID, channel.unreadMessageCount]);
 
   const { width, height } = Dimensions.get('window');
-  // console.log('dim', width, height);
   let isIpad = false;
   if (width < 1024) {
     isIpad = true;
   }
-  //   const {
-  //     channel,
-  //     user,
-  //     addChannelMessages,
-  //     deleteChannelMessagesFromUI,
-  //     threadsData,
-  //   } = props;
-
-  // console.log('messages3432423', channel);
 
   let headerCount = channel?.membersCount ?? channel?.membersCount;
   let membersCountChannel = channel?.accessType === 'PVT' ? headerCount : 0;
@@ -184,7 +148,8 @@ export const ChatBoxScreen: React.FC<
     setReplyingFor({});
   };
 
-  const onShowOverlay = (bool) => {
+  const onShowOverlay = (bool: boolean) => {
+    console.log(onShowOverlay, bool);
     setIsImagesModalActive(bool);
   };
 
@@ -265,7 +230,6 @@ export const ChatBoxScreen: React.FC<
         onShowPreviewImage={onShowPreviewImage}
         isPreviewImageModalActive={isPreviewImageModalActive}
         resetReplyingFor={resetReplyingFor}
-        deleteChannelMessagesFromUI={deleteChannelMessagesFromUI}
         loadEarlierMessages={() => {
           getHistoryMessages(channel);
         }}

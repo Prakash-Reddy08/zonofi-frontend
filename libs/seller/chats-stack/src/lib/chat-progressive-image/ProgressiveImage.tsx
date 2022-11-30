@@ -8,7 +8,8 @@ import {
   updateMediaItem,
 } from '@zonofi/seller-rtk-store';
 import { useTheme } from 'react-native-paper';
-import { isWeb, FastImage } from '@zonofi/shared';
+import { FastImage } from '@zonofi/shared';
+import { getDownloadUrlAndHeaders } from '@zonofi/seller-utilities';
 
 export const ProgressiveImage = (props) => {
   const { containerStyle, imageStyle, mediaID } = props;
@@ -19,24 +20,14 @@ export const ProgressiveImage = (props) => {
   const { fonts, fontSize, colors } = theme;
   const [uri, setUri] = useState('');
   const [headers, setHeaders] = useState({});
-
+  async function checkInFileStorageAndDownload() {
+    await getDownloadUrlAndHeaders(mediaItem, onSuccess, onError);
+  }
   const downloadMedia = () => {
     if (mediaItem?.localPath) {
       setUri(mediaItem?.localPath);
     } else {
-      async function checkInFileStorageAndDownload() {
-        //TO-DO
-        // mediaService.getDownloadUrlAndHeaders(mediaItem, onSuccess, onError);
-      }
-
-      if (isWeb() && mediaItem) {
-        //TO-DO
-        // mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
-      }
-
-      if (!isWeb()) {
-        checkInFileStorageAndDownload();
-      }
+      checkInFileStorageAndDownload();
     }
   };
 

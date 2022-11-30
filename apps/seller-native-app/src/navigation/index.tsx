@@ -22,6 +22,7 @@ import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
 import { KYCStatus } from '@zonofi/shared';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
 
@@ -35,18 +36,20 @@ export const RootNavigator = () => {
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
-      <Stack.Navigator>
-        {!isAuthenticated
-          ? AuthNavigator()
-          : !_.isEmpty(workspaceId) && kycStatus === KYCStatus.APPROVED
-          ? AppNavigator()
-          : OnboardingNavigator()}
-      </Stack.Navigator>
+      <BottomSheetModalProvider>
+        <StatusBar
+          backgroundColor={'transparent'}
+          translucent={true}
+          animated={true}
+        />
+        <Stack.Navigator>
+          {!isAuthenticated
+            ? AuthNavigator()
+            : !_.isEmpty(workspaceId) && kycStatus === KYCStatus.APPROVED
+            ? AppNavigator()
+            : OnboardingNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 };

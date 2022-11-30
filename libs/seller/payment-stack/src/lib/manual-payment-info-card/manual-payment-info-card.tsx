@@ -20,6 +20,7 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { useDispatch } from 'react-redux';
+import { widthPercentageToDP } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoCardProps {}
@@ -62,13 +63,17 @@ export const ManualPaymentInfoCard: React.FC<
             {getFormattedDate(selectedInvoice.invoiceDate, 'short-with-year')}
           </Text>
           <View style={styles.row}>
-            <Text style={styles.boldText20}>{formattedInvoiceNumber}</Text>
-            <Text style={styles.boldText24}>
-              {getFormattedAmount(
-                selectedInvoice.invoiceAmount -
-                  (selectedInvoice.paidAmount ?? 0)
-              )}
-            </Text>
+            <View style={{ width: widthPercentageToDP(55) }}>
+              <Text style={styles.boldText20}>{formattedInvoiceNumber}</Text>
+            </View>
+            <View style={{ width: widthPercentageToDP(30), paddingLeft: 20 }}>
+              <Text style={styles.boldText24}>
+                {getFormattedAmount(
+                  selectedInvoice.invoiceAmount -
+                    (selectedInvoice.paidAmount ?? 0)
+                )}
+              </Text>
+            </View>
           </View>
         </View>
       </View>
@@ -124,7 +129,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mediumAquamarine.color,
   },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  row: {
+    flexDirection: 'row',
+    // justifyContent: 'space-between'
+  },
   boldText20: {
     ...fontConfig.default.bold,
     color: colors.mediumAquamarine.color,

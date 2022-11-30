@@ -72,6 +72,9 @@ import PrincipalChannels from './svgs/principalChannel.svg';
 import OmniCollect from './svgs/omnicollect.svg';
 import Collaborate from './svgs/collaborate.svg';
 import WorkspaceSuccess from './svgs/workspaceSuccess.svg';
+import QR from './svgs/Qr.svg';
+import ShareIcon from './svgs/Share.svg';
+import RupeeDownload from './svgs/Rupee_Download.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -148,4 +151,7 @@ export const Z_SVGS = {
   OmniCollect: OmniCollect,
   Collaborate: Collaborate,
   WorkspaceSuccess: WorkspaceSuccess,
+  QR: QR,
+  ShareIcon: ShareIcon,
+  RupeeDownload: RupeeDownload,
 };

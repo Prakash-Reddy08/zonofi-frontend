@@ -162,7 +162,7 @@ const Conversation = (props) => {
     selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
     // setIsModalVisible(false);
     let media = [];
-    let messageID = createUUID();
+    const messageID = createUUID();
     //selectedFiles
     selectedFiles.map((image, index) => {
       console.log('image path url', image);

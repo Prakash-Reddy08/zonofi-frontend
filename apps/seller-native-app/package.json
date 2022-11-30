@@ -105,7 +105,6 @@
     "react-native-communications": "*",
     "rn-fetch-blob": "*",
     "react-native-get-random-values": "*",
-    "react-native-image-crop-picker": "*",
-    "prop-types": "*"
+    "react-native-image-crop-picker": "*"
   }
 }
