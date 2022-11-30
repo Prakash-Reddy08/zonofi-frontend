@@ -6,6 +6,7 @@ import {
   Dimensions,
   ScrollView,
   Platform,
+  StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
@@ -13,9 +14,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, imageTitle, titleTruncate } from '@zonofi/shared';
 import { ProgressiveImage, CustomAvatar, PreviewImageWrapper } from '../../lib';
 import { useLinkTo } from '@react-navigation/native';
-import { getMediaItemById, writeSessionData } from '@zonofi/seller-rtk-store';
+import { getMediaItemById } from '@zonofi/seller-rtk-store';
 
-const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
 const height = Dimensions.get('window').height;
 export const PreviewImageOverlay = (props) => {
@@ -30,29 +30,19 @@ export const PreviewImageOverlay = (props) => {
     avatar,
     onShareToWhatsapp,
   } = props;
+
+  console.log(props.mediaIDs, 'mediaIDs');
   const [selectedPosition, setIsSelectedPosition] = useState(0);
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
   const onForward = () => {
     console.log('media item 09', mediaIDs);
-    let mediaID = mediaIDs[selectedPosition];
-    let messageID = getMediaItemById(mediaID).messageID;
-    if (isWeb()) {
-      let url = `/forward?mediaID=${mediaID}`;
-      writeSessionData({
-        param: 'rootModal',
-        value: { visible: true, url },
-      });
-    } else {
-      linkTo(`/admin/channels/forward?mediaID=${mediaID}`);
-    }
-    console.log(
-      'forward url',
-      `/admin/channels/forward?messageID=${messageID}&mediaID=${mediaID}`
-    );
+    const mediaID = mediaIDs[selectedPosition];
+    const messageID = getMediaItemById(mediaID);
+    linkTo(`/admin/channels/forward?mediaID=${mediaID}`);
   };
-  let mediaID = mediaIDs[selectedPosition];
+  const mediaID = mediaIDs[selectedPosition];
   const mediaItem = getMediaItemById(mediaID);
 
   const renderInnerView = () => {
@@ -60,7 +50,7 @@ export const PreviewImageOverlay = (props) => {
       <View style={styles.modalContainer}>
         <View
           style={{
-            backgroundColor: isWeb() ? '#21222b' : '#020203',
+            backgroundColor: '#020203',
             height: 65,
             flexDirection: 'row',
             alignItems: 'center',
@@ -105,7 +95,7 @@ export const PreviewImageOverlay = (props) => {
                   { color: colors.white },
                 ]}
               >
-                {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
+                {titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
                 <Icon
@@ -159,7 +149,7 @@ export const PreviewImageOverlay = (props) => {
             <Icon type="antdesign" name="download" size={25} color="#9295a5" />
           </TouchableOpacity>
 
-          {!isWeb() && (
+          {
             <TouchableOpacity
               style={{ position: 'absolute', right: 10, top: 20 }}
               // onPress={}
@@ -177,14 +167,14 @@ export const PreviewImageOverlay = (props) => {
                 // style={{marginRight: 10}}
               />
             </TouchableOpacity>
-          )}
+          }
         </View>
         <View style={isWeb() ? styles.imageViewWeb : styles.imageViewMobile}>
           {isWeb() ? (
             <View>
               <PreviewImageWrapper
                 style={styles.imageWeb}
-                uri={mediaItem.localPath}
+                uri={mediaItem.content}
               />
             </View>
           ) : (
@@ -301,7 +291,7 @@ export const PreviewImageOverlay = (props) => {
     </View>
   );
 };
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   modalContainer: {
     flex: 1,
     height: height,
@@ -309,25 +299,25 @@ const styles = EStyleSheet.create({
     backgroundColor: !isWeb() ? '#2d2f39' : 'transparent',
   },
   marginLeftStyles: {
-    marginLeft: '12rem',
+    marginLeft: 12,
   },
   subTitleTextStyle: {
-    marginLeft: '12rem',
+    marginLeft: 12,
     marginTop: Platform.select({
-      web: '4rem',
-      android: '-4rem',
+      web: 4,
+      android: 4,
     }),
   },
   avtarStyle: {
-    width: '40rem',
-    height: '40rem',
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '20rem',
-    marginLeft: '5rem',
+    borderRadius: 20,
+    marginLeft: 5,
   },
   iconstyle: {
-    paddingLeft: '5rem',
+    paddingLeft: 5,
     alignSelf: 'center',
   },
   headerView: {
@@ -340,12 +330,12 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    paddingHorizontal: '12rem',
+    paddingHorizontal: 12,
   },
   bottomView: {
     height: 155,
     backgroundColor: '#21222b',
-    padding: '15rem',
+    padding: 15,
     flex: 1,
     alignItems: 'center',
     ...Platform.select({
@@ -360,7 +350,7 @@ const styles = EStyleSheet.create({
   inputView: {
     borderWidth: 1,
     borderColor: '#4a4c57',
-    borderRadius: '25rem',
+    borderRadius: 25,
     height: 50,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -377,30 +367,27 @@ const styles = EStyleSheet.create({
     // backgroundColor: 'blue',
   },
   imageWeb: {
-    marginHorizontal: isWebPlatform ? '50rem' : undefined,
-    borderRadius: '12rem',
+    marginHorizontal: 50,
+    borderRadius: 12,
     alignItems: 'center',
     overflow: 'hidden',
     justifyContent: 'center',
-    height: isWebPlatform ? height - 280 : '100%',
-    marginVertical: isWebPlatform ? '20rem' : undefined,
+    height: '100%',
   },
   imageMobile: {
-    marginHorizontal: isWeb() ? '70rem' : undefined,
-    borderRadius: '6rem',
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
     // flex: 1,
-    height: isWeb() ? height - 280 : '100%',
-    marginVertical: isWeb() ? '20rem' : undefined,
+    height: '100%',
     resizeMode: 'contain',
   },
   imageStyles: {
-    width: '70rem',
-    height: '70rem',
-    borderRadius: '6rem',
+    width: 70,
+    height: 70,
+    borderRadius: 6,
     alignSelf: 'center',
-    marginTop: '-10rem',
+    marginTop: -10,
   },
   blur: {
     position: 'absolute',

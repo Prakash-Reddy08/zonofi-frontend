@@ -293,10 +293,7 @@ const styles = StyleSheet.create({
   },
   subTitleTextStyle: {
     marginLeft: 12,
-    marginTop: Platform.select({
-      web: '4rem',
-      android: '-4rem',
-    }),
+    marginTop: 4,
   },
   avtarStyle: {
     width: 40,
@@ -318,14 +315,6 @@ const styles = StyleSheet.create({
     height: 165,
     backgroundColor: '#21222b',
     paddingHorizontal: 10,
-    ...Platform.select({
-      web: {
-        borderLeftColor: '#34353e',
-        borderLeftWidth: 1,
-        borderRightColor: '#34353e',
-        borderRightWidth: 1,
-      },
-    }),
   },
 
   inputView: {

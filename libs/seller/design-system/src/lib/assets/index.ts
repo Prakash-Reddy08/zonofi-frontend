@@ -57,7 +57,7 @@ import ZonoLogo from './svgs/ZonoLogo.svg';
 import BoxFocussed from './svgs/boxesfocussed.svg';
 import RupeeFocussed from './svgs/rupeeGreen.svg';
 import QR from './svgs/Qr.svg';
-import ShareIcon from './svgs/Share.svg';
+import ShareIcon from './svgs/share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
 
 export const Z_SVGS = {

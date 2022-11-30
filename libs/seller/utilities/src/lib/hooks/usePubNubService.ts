@@ -166,7 +166,7 @@ export const usePubNubService = () => {
             );
             dispatch(
               updateMessagesWithoutChannelID({
-                messages: messages,
+                messages: messages.messages,
               })
             );
             dispatch(updateChannelsPropsById(channels));
@@ -228,6 +228,9 @@ export const usePubNubService = () => {
   const publishMessage = (userId: string, entity: any) => {
     const channelNames = [];
     channelNames.push(entity.channelID);
+    if (entity.media) {
+      entity.media.map((x: any) => (x.path = ''));
+    }
 
     const message = {
       type: 'ChatMessage',

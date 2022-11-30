@@ -45,12 +45,13 @@ export const ChatMessage = (props) => {
 
   const renderDay = (props) => {
     const { currentMessage } = props;
-    if (currentMessage.createdAt) {
+    console.log(currentMessage, 'currentMessagecurrentMessagecurrentMessage');
+    if (currentMessage.cAt) {
       return (
         <Day
           {...props}
           dateFormat={
-            moment().isSame(currentMessage.createdAt, 'day')
+            moment().isSame(currentMessage.cAt, 'day')
               ? 'today'
               : 'MMMM D[,] YYYY'
           }
@@ -133,7 +134,7 @@ export const ChatMessage = (props) => {
           setIsModalVisible(true);
         }}
         onImagePress={() => {
-          setPreviewImages(props.currentMessage.data.items);
+          setPreviewImages(props.currentMessage.media.map((x) => x._id));
           onShowPreviewImage(true);
         }}
         renderTime={renderTime}

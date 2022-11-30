@@ -61,6 +61,8 @@ const Conversation = (props) => {
     hideInput,
   } = props;
 
+  console.log(messages, 'messages');
+
   const [isHovered, setIsHovered] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);

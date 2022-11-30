@@ -13,6 +13,30 @@ const requestPermission = async () => {
     );
   }
 };
+export const downloadFileData = (
+  fileName: string,
+  url: string,
+  mime: string
+) => {
+  const dirs = ReactNativeBlobUtil.fs.dirs;
+  requestPermission();
+
+  ReactNativeBlobUtil.config({
+    fileCache: true,
+  })
+    .fetch('GET', url, {
+      Accept: mime,
+      'Content-Type': mime,
+    })
+    .then(async (res) => {
+      console.log(res, 'fileResponse');
+
+      const base64 = await res.base64();
+      const base64Data = `data:${mime};base64,` + base64;
+
+      return base64Data;
+    });
+};
 
 export const shareFile = (
   fileName: string,
@@ -42,6 +66,7 @@ export const shareFile = (
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
+      console.log(res, 'fileResponse');
       if (!download) {
         const base64 = await res.base64();
         const base64Data = `data:application/pdf;base64,` + base64;

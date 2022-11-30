@@ -21,7 +21,14 @@ import {
 } from '../../lib';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-import { getMediaItemById, store } from '@zonofi/seller-rtk-store';
+import {
+  getMediaItemById,
+  Media,
+  Message,
+  MessagedUser,
+  MessageType,
+  store,
+} from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
   AnalyticsService,
@@ -49,7 +56,10 @@ export const Conversation = (props) => {
 
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  console.log('props in chat', store?.getState()?.mediaData.entities);
+  console.log(
+    'props in chat',
+    store?.getState()?.messagesData.messages.entities
+  );
   const {
     messages,
     user,
@@ -101,63 +111,35 @@ export const Conversation = (props) => {
       viewThread = true;
     }
   }
-  const formatAndStoreMessage = (message = {}, channelID) => {
+  const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
-    const userToContactData = {
-      mobile: userData.mobile,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-      company: userData.company,
+    const userToContactData: MessagedUser = {
+      fName: userData.firstName,
+      lName: userData.lastName,
       email: userData.email,
       id: userData.id,
       avatar: userData.avatar,
-      name: userData.name,
-      isTappitUser: true,
-      inPhoneBook: true,
-      systemFirstName: userData.firstName,
-      systemLastName: '',
-      lastAccessedTime: 0,
-      city: userData.city,
-      subtitle: userData.subtitle,
-      workspaceId: userData.workspaceId,
+      mbl: userData.mobile,
+      wId: userData.workspaceId,
     };
-    const buildRecipients = [];
-    //@ts-ignore
     const newMsgID = message._id || uuidv4();
     const createdAt = moment().valueOf();
-    const newMessage = {
+    const newMessage: Message = {
       _id: newMsgID,
-      //@ts-ignore
       text: message.text || '',
-      //@ts-ignore
-      location: message.location
-        ? //@ts-ignore
-          [message.location.latitude, message.location.longitude]
-        : [],
-      //@ts-ignore
-      messageType: message.messageType || '',
-      channelID,
-      //@ts-ignore
-      createdAt: Number(message.createdAt) || createdAt,
-      senderID: user.id,
-      //@ts-ignore
-      contentType: message.contentType || 'text',
+      type: message.type || MessageType.TEXT,
+      cId: channelID,
+      cAt: Number(message.cAt) || createdAt,
+      sId: user.id,
       status: 'toBeSent',
-      //@ts-ignore
-      additionalInfo: message.additionalInfo ? message.additionalInfo : [],
       user: userToContactData,
-      memberIds:
-        channelItem.channelType === 'C' && !!replyingFor
-          ? [replyingFor.user?.id]
-          : [],
-      //@ts-ignore
-      system: message.system ? message.system : !!message.messageType,
-      isChannel: true,
-      repliedFor: replyingFor?._id || '',
-      //@ts-ignore
-      data: { ...message.data, channelType: channelItem.channelType } || {},
+      rFor: replyingFor?._id || '',
+      chnType: channelItem.channelType,
+      _v: 2,
     };
-    console.log('before broadcasting', newMessage);
+    if (message?.media) {
+      newMessage.media = message?.media;
+    }
     addChannelMessages({
       channelID: props.channelItem.id,
       messages: [newMessage],
@@ -168,8 +150,7 @@ export const Conversation = (props) => {
       resetReplyingFor();
     }
   };
-  const onSend = (messages = []) => {
-    console.log('msgs21313', messages);
+  const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
       formatAndStoreMessage(message, props.channelItem.id)
     );
@@ -177,67 +158,18 @@ export const Conversation = (props) => {
   const onChangeImageText = (text) => {
     setImageText(text);
   };
-  //storeAndSendFiles
-  const storeAndSendImages = (selectedFiles = []) => {
-    console.log('store and send images', selectedFiles);
-    selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
-    // setIsModalVisible(false);
-    const media = [];
-    const messageID = uuidv4();
-    //selectedFiles
-    selectedFiles.map((image, index) => {
-      console.log('image path url', image);
-      const lastIndex = image.path.lastIndexOf('.');
-      const fileExt = image.path.substr(lastIndex + 1);
-      let contentUrl = `${image.contentUrl}`;
-      if (image.mime.startsWith('image')) {
-        //TO-DO
-        // const imageIndex = mediaService.convertIntTo2DigitStr(index + 1);
-        const imageIndex = 1;
-        contentUrl = `${imageIndex}.${fileExt}`;
-        console.log('imageIndex', imageIndex);
-      }
-      console.log('imageIndex contentUrl', contentUrl, image);
-      const contentType =
-        image.mime === 'application/pdf' ? 'document' : 'image';
-      console.log('Chats', contentUrl);
-      media.push({
-        mediaID: uuidv4(),
-        contentUrl,
-        localPath: `${image.path}`,
-        storageStatus: 'P',
-        mimeType: image.mime,
-        contentType: contentType,
-        isLoading: true,
-        messageID,
-        channelID: props.channelItem.id,
-        size: image.size,
-        channelType: props.channelItem.channelType,
-      });
-    });
-    onSend([
-      {
-        _id: messageID,
-        text: imageText ?? '',
-        createdAt: moment().valueOf(),
-        contentType:
-          media[0].mimeType === 'application/pdf' ? 'document' : 'image',
-        status: 'unseen',
-        data: {
-          items: media,
-          channelType: props.channelItem.channelType,
-        },
-        messageType: '',
-      },
-    ]);
-    onShowOverlay(false);
-    setSelectedImages([]);
-    setImageText('');
+  const convertIntTo2DigitStr = (num) => {
+    const strNumber = `${num}`;
+    const pad = '00';
+    const finalStringNum =
+      pad.substring(0, pad.length - strNumber.length) + strNumber;
+    return finalStringNum;
   };
-  const storeAndSendWebImages = (selectedFiles = []) => {
-    console.log('store and send web images', selectedImages);
+  //storeAndSendFiles
+
+  const storeAndSendImages = (selectedFiles = []) => {
     selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
-    const media = [];
+    const media: Media[] = [];
     const messageID = uuidv4();
     selectedFiles.map((image, index) => {
       const lastIndex =
@@ -250,44 +182,42 @@ export const Conversation = (props) => {
         image?.path?.substr(0, lastIndex)
       }.${fileExt}`;
       if (image?.mime?.startsWith('image')) {
-        //TO-DO
-        // const imageIndex = mediaService.convertIntTo2DigitStr(index + 1);
-        const imageIndex = 1;
+        const imageIndex = convertIntTo2DigitStr(index + 1);
         contentUrl = `${imageIndex}.${fileExt}`;
         console.log('imageIndex', imageIndex);
       }
       console.log('imageIndex contentUrl', contentUrl, image);
       const contentType =
         image.mime === 'application/pdf' ? 'document' : 'image';
-      // image.path is base64 image
       media.push({
-        mediaID: uuidv4(),
-        contentUrl: contentUrl,
-        localPath: `${image.path}`,
-        storageStatus: 'P',
-        mimeType: image.mime,
-        contentType: contentType,
-        isLoading: true,
-        messageID,
-        channelID: props.channelItem.id,
-        channelType: props.channelItem.channelType,
+        _id: uuidv4(),
+        cUrl: contentUrl,
+        path: `${image.path}`,
+        sSts: 'P',
+        mime: image.mime,
+        cntType: contentType,
+        isL: true,
         size: image.size,
+        name: contentUrl,
+        dstn: 'channels',
       });
     });
-    console.log('storeAndSendWebImages', media);
     if (media.length) {
       onSend([
         {
           _id: messageID,
           text: imageText ?? '',
-          createdAt: moment().valueOf(),
-          contentType:
-            media[0].mimeType === 'application/pdf' ? 'document' : 'image',
+          cAt: moment().valueOf(),
+          type:
+            media[0].mime === 'application/pdf'
+              ? MessageType.PDF
+              : MessageType.IMAGE,
           status: 'unseen',
-          messageType: '',
-          data: {
-            items: media,
-          },
+          media: media,
+          chnType: channelItem?.channelType,
+          cId: channelItem.id,
+          sId: user.id,
+          _v: 2,
         },
       ]);
       onShowOverlay(false);
@@ -423,6 +353,7 @@ export const Conversation = (props) => {
     return <ChatFooter {...props}></ChatFooter>;
   };
   const renderMessage = (props) => {
+    console.log(props, 'props');
     return (
       <View>
         <ChatMessage
@@ -504,16 +435,17 @@ export const Conversation = (props) => {
 
   const downloadFile = async (mediaID) => {
     console.log('download', mediaID);
-    const mediaItem = getMediaItemById(mediaID);
-    const response = await getSignedUrl(mediaItem);
-    shareFile(
-      mediaItem?.contentUrl,
-      response,
-      '',
-      undefined,
-      true,
-      mediaItem.mimeType
-    );
+    // const mediaItem = getMediaItemById(mediaID);
+    // const messageMediaItem = getMessageMediaById(mediaID) as Media;
+    // const fileUrl = await getSignedUrl(mediaItem);
+    // shareFile(
+    //   messageMediaItem.name,
+    //   fileUrl,
+    //   '',
+    //   undefined,
+    //   true,
+    //   messageMediaItem.mime
+    // );
   };
   const handleDeleteImage = (image) => {
     const images = selectedImages.filter((item) => {
@@ -616,7 +548,7 @@ export const Conversation = (props) => {
           <ImageModal
             images={selectedImages}
             storeAndSendImages={storeAndSendImages}
-            storeAndSendWebImages={storeAndSendWebImages}
+            storeAndSendWebImages={storeAndSendImages}
             onChangeImageText={onChangeImageText}
             imageText={imageText}
             avatar={channelItem?.avatar}
@@ -734,18 +666,14 @@ export const Conversation = (props) => {
           images={selectedImages}
           isPreviewDocuments={isPreviewDocuments}
           storeAndSendImages={storeAndSendImages}
-          storeAndSendWebImages={storeAndSendWebImages}
+          storeAndSendWebImages={storeAndSendImages}
           onCloseModal={() => {
             setSelectedImages([]);
             onShowPreviewDocuments(false);
           }}
           onSuccessModal={() => {
             onShowPreviewDocuments(false);
-            if (!isWeb()) {
-              storeAndSendImages();
-            } else {
-              storeAndSendWebImages();
-            }
+            storeAndSendImages();
           }}
           title={channelItem?.channelName ?? 'unknown'}
         />

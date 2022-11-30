@@ -13,9 +13,10 @@ export const OneImageLayout = (props) => {
       <ProgressiveImage
         {...props}
         imageStyle={styles.images}
-        mediaID={props.currentMessage.data.items[0]}
+        mediaID={props.currentMessage.media[0]?._id}
+        messageId={props.currentMessage?._id}
       />
-      {props?.currentMessage?.storageStatus === 'UF' && (
+      {props?.currentMessage?.media[0].sSts === 'UF' && (
         <View
           style={[
             styles.images,

@@ -4,6 +4,10 @@ import {
   dispatch,
   getChannelById,
   getWorkspaceId,
+  Media,
+  MediaItem,
+  Message,
+  MessageType,
   removeMessages,
   store,
   unreadMessegeCountChannel,
@@ -20,6 +24,7 @@ import {
 } from '../types';
 import { publishMediaItems } from './media-operations';
 import { v4 as uuidv4 } from 'uuid';
+import _ from 'lodash';
 
 export interface ChannelEntity {
   id: string;
@@ -27,39 +32,108 @@ export interface ChannelEntity {
 }
 
 export const parsePubNubMessage = (
-  messages: Entity[],
+  messages: Entity[] | Message[],
   timeToken: string | number,
   userId: string
 ) => {
   const channelsData: any[] = [];
-  const messagesData: any[] = [];
-  let mediaData: any[] = [];
+  let mediaData: Media[] = [];
+  let mediaIDs: MediaItem[] = [];
+  const messagesData: Message[] = [];
 
   for (let i = 0; i < messages.length; i++) {
-    //some preprocessing is there: Yet To BE done
+    if (messages[i]._v === 'v1' || _.isUndefined(messages[i]._v)) {
+      const message = messages[i] as Entity;
+      if (
+        message.contentType === 'image' ||
+        message.contentType === 'document'
+      ) {
+        mediaData = [...mediaData, ...getMediaFromV1(message.data.items)];
+        mediaIDs = message.data.items.map((item: any) => ({
+          id: item.mediaID,
+        }));
+      }
+      const newMessage = getMessageFromV1(message);
+      if (!_.isEmpty(mediaData)) {
+        newMessage.media = mediaData;
+      }
 
-    if (
-      messages[i].contentType === 'image' ||
-      messages[i].contentType === 'document'
-    ) {
-      mediaData = [...mediaData, ...messages[i].data.items];
-      const mediaIDs = messages[i].data.items.map((item: any) => item.mediaID);
-      messages[i].data.items = mediaIDs;
+      messagesData.push(newMessage);
+
+      channelsData.push({
+        id: message.channelID,
+        latestSentMessageTime:
+          message.senderID === userId ? message.createdAt : null,
+      });
+    } else {
+      const message = messages[i] as Message;
+
+      if (
+        (message.type === MessageType.IMAGE ||
+          message.type === MessageType.PDF) &&
+        message.media
+      ) {
+        const newMediaItem = [...mediaData, ...message.media];
+        mediaIDs = newMediaItem.map((x) => ({ id: x._id }));
+        message.media = newMediaItem;
+      }
+      messagesData.push(message);
+      channelsData.push({
+        id: message.cId,
+        latestSentMessageTime: message.sId === userId ? message.cAt : null,
+      });
     }
-    messagesData.push(messages[i]);
-
-    channelsData.push({
-      id: messages[i].channelID,
-      latestSentMessageTime:
-        messages[i].senderID === userId ? messages[i].createdAt : null,
-    });
   }
 
   return {
     channels: channelsData,
-    messages: messagesData,
-    mediaItems: mediaData,
+    messages: { channelID: messagesData[0].cId, messages: messagesData },
+    mediaItems: mediaIDs,
   };
+};
+
+const getMediaFromV1 = (mediaItem: any[]) => {
+  return mediaItem.map((x) => {
+    return {
+      _id: x.mediaID,
+      cUrl: x.contentUrl, // file Name
+      path: x.localPath, // local path
+      sSts: x.storageStatus, // store status
+      mime: x.mimeType,
+      cntType: x.contentType, //content Type
+      isL: true, // Is Loading
+      size: x.size,
+      name: x.contentUrl,
+    } as Media;
+  });
+};
+
+const getMessageFromV1 = (message: any) => {
+  return {
+    _id: message._id,
+    chnType: message.data.channelType,
+    status: message.status,
+    cAt: message.createdAt,
+    type:
+      message.contentType === 'text'
+        ? MessageType.TEXT
+        : message.contentType === 'image'
+        ? MessageType.IMAGE
+        : MessageType.PDF,
+    cId: message.channelID,
+    text: message.text,
+    sId: message.senderID,
+    rFor: message.repliedFor,
+    user: {
+      fName: message.user.firstName,
+      lName: message.user.lastName ?? '',
+      mbl: message.user.mobile ?? '',
+      wId: message.user.workspaceId ?? '',
+      id: message.user.id,
+      email: message.user.email ?? '',
+    },
+    _v: 2,
+  } as Message;
 };
 
 export const parseAndDispatchAddChannelMessages = (
@@ -67,19 +141,11 @@ export const parseAndDispatchAddChannelMessages = (
   receiverSide: boolean
 ) => {
   const { messages, updateCount, channelID, channelMsgType, userId } = args;
-  let messagesObj;
-  if (messages[0]?.oldMsgId && messages[0]?.data?.channelType !== 'TH') {
-    messagesObj = [{ ...messages[0], _id: messages[0]?.oldMsgId }];
-  } else {
-    messagesObj = [{ ...messages[0] }];
-  }
-  const latestMessage = messagesObj[0];
+  const messagesObj = [{ ...messages[0] }];
 
-  const channelType =
-    channelMsgType ??
-    latestMessage?.data?.channelType ??
-    latestMessage?.data.items[0].channelType;
-  const threadUpdateId = latestMessage?.data.channelId;
+  const latestMessage = messagesObj[0];
+  const channelType = channelMsgType ?? latestMessage?.chnType;
+  const threadUpdateId = latestMessage?.cId;
 
   const channelIdMessage = threadUpdateId ?? channelID;
   const data = getChannelById(channelID);
@@ -89,12 +155,12 @@ export const parseAndDispatchAddChannelMessages = (
   //     : getChannelById(channelID);
 
   const latestSentMessageTime =
-    latestMessage.senderID === userId ? latestMessage.createdAt : null;
+    latestMessage.sId === userId ? latestMessage.cAt : null;
   const oldUnreadMessageCount = data?.unreadMessageCount ?? 0;
 
   const updatedData: any = {
     id: channelIdMessage,
-    latestMessageTime: latestMessage.createdAt,
+    latestMessageTime: latestMessage.cAt,
     latestSentMessageTime,
     latestMessageId: latestMessage._id,
     unreadMessageCount: updateCount
@@ -102,16 +168,19 @@ export const parseAndDispatchAddChannelMessages = (
       : oldUnreadMessageCount,
   };
 
-  messages.map((message: any) => {
-    if (message.contentType === 'image' || message.contentType === 'document') {
-      const media = [...message.data.items];
-      const mediaIDs = message.data.items.map((item: any) => item.mediaID);
-      message.data.items = mediaIDs;
-      dispatch(updateMediaItems(media));
+  messages.map((message) => {
+    if (
+      (message.type === MessageType.IMAGE ||
+        message.type === MessageType.PDF) &&
+      message.media
+    ) {
+      const media = [...message.media];
+      const mediaIDs = media.map((item) => ({ id: item._id }));
+      dispatch(updateMediaItems(mediaIDs));
     }
   });
 
-  if (latestMessage.threadId) {
+  if (latestMessage.thId) {
     dispatch(
       updateMessages({
         channelID: channelIdMessage,

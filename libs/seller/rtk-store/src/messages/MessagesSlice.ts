@@ -1,7 +1,13 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import { messagesCRUD } from './Adapter';
+import { Message } from './model';
 
-const initialState = { entities: {}, byChannelID: {} };
+type MessageState = {
+  entities: { [id: string]: Message };
+  byChannelID: { [id: string]: string[] };
+};
+
+const initialState: MessageState = { entities: {}, byChannelID: {} };
 
 export const messagesSlice = createSlice({
   name: 'messages',
@@ -51,26 +57,17 @@ export const messagesSlice = createSlice({
         messageIndex++
       ) {
         const msg = messages[messageIndex];
-        if (channelMessages[msg.channelID]) {
-          console.log('11', channelMessages[msg.channelID]);
-          channelMessages[msg.channelID].push(msg);
+        if (channelMessages[msg.cId]) {
+          channelMessages[msg.cId].push(msg);
         } else {
-          console.log('112', channelMessages[msg.channelID]);
-          channelMessages[`${msg.channelID}`] = [msg];
+          channelMessages[`${msg.cId}`] = [msg];
         }
       }
 
-      for (const channelID in channelMessages) {
-        console.log(
-          channelID,
-          channelMessages[channelID],
-          state,
-          'in update channel Message end 2.oo'
-        );
-        messagesCRUD.upsertMany(channelID, channelMessages[channelID], state);
+      for (const cId in channelMessages) {
+        messagesCRUD.upsertMany(cId, channelMessages[cId], state);
       }
 
-      console.log('in update channel Message end 2', state);
       return state;
     },
   },
