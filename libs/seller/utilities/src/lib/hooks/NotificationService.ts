@@ -25,12 +25,13 @@ export const displayNotifications = async (
     id: `${Strings.NOTIFICATION_CHANNEL}_${messageData.messageType}`,
     name: `${Strings.NOTIFICATION_CHANNEL}_${messageData.messageType}`,
   });
+  console.log(message, 'MESS123');
   if (message) {
     switch (messageData.messageType) {
       case MessageType.TEXT_MESSAGE:
         await notifee.displayNotification({
-          title: message.notification?.title,
-          body: message.notification?.body,
+          title: message.data?.title,
+          body: message.data?.body,
           data: message.data,
           android: {
             color: AndroidColor.PURPLE,
@@ -38,6 +39,10 @@ export const displayNotifications = async (
             colorized: true,
             showTimestamp: true,
             smallIcon: 'bootsplash_logo',
+            pressAction: {
+              id: 'action_id',
+              launchActivity: 'default',
+            },
             style: {
               type: AndroidStyle.MESSAGING,
               person: {
@@ -46,10 +51,10 @@ export const displayNotifications = async (
               },
               messages: [
                 {
-                  text: message.notification?.body,
+                  text: message.data?.body,
                   timestamp: Date.now(), // Now
                   person: {
-                    name: message.notification?.title,
+                    name: message.data?.title,
                     icon: messageData.imgUrl,
                   },
                 },
@@ -74,14 +79,14 @@ export const displayNotifications = async (
           title: getRelevantMessageContent(
             message?.data?.messageType,
             {},
-            message.notification?.title,
-            message.notification?.body
+            message.data?.title,
+            message.data?.body
           ).title,
           body: getRelevantMessageContent(
             message?.data?.messageType,
             {},
-            message.notification?.title,
-            message.notification?.body
+            message.data?.title,
+            message.data?.body
           ).body,
           data: message.data,
           android: {

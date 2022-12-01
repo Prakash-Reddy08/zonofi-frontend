@@ -154,15 +154,12 @@ const styles = EStyleSheet.create({
 // @ts-ignore
 const mapStateToProps = () => {
   const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user.workspaceId,
-    undefined
-  );
+  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const channels = channelsOperations.getAllChannels();
   const linkedWorkSpaces = linkedWorkspacesOperations
-  //@ts-ignore
+    //@ts-ignore
     ?.getAllLinkedWorkspaces()
-      //@ts-ignore
+    //@ts-ignore
     ?.filter((item) => {
       if (item?.clientWorkspaceId === workspaceData?.id) {
         return item;

@@ -45,9 +45,10 @@ const pubNubClient = new PubNub({
 const App = () => {
   //SUBSCRIBE TO FIREBASE
   React.useEffect(() => {
-    const unsubscribe = messaging().onMessage((message) =>
-      displayNotifications(message)
-    );
+    const unsubscribe = messaging().onMessage((message) => {
+      console.log(message, 'ISITLISTENING');
+      return displayNotifications(message);
+    });
     return () => {
       unsubscribe();
     };
