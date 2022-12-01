@@ -163,6 +163,7 @@ export const colors = {
   },
   eerieBlack: {
     color: '#1A1B23',
+    secondary: '#181920',
   },
   chineseBlack: {
     color: '#0F0F12',
@@ -189,9 +190,9 @@ export const colors = {
   oceanGreen: {
     color: '#49ce8b',
   },
- 
   platinum: {
     color: '#DEE6E9',
   },
-
+  starCommandBlue: { color: '#127BB0' },
+  paleCyan: { color: '#86D1FA' },
 };

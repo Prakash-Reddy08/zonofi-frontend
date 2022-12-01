@@ -17,7 +17,11 @@ export const InviteInfo: React.FC<InviteInfoProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      <Z_SVGS.TeamCycling height={220} width={350} />
+      <Z_SVGS.TeamCycling
+        //@ts-ignore
+        height={220}
+        width={350}
+      />
       <View style={styles.textContainer}>
         <Text style={styles.regular14}>{Strings.FIRM_INVITE}</Text>
         <Text style={styles.semiBold18}>{companyName}</Text>

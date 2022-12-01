@@ -1,0 +1,69 @@
+import { Api } from '../api';
+import {
+  AadharVerificationRequest,
+  BankAccountVerificationRequest,
+  BankAccountVerificationResponse,
+  KycStatusRequest,
+  KycStatusResponse,
+  KycSummary,
+  PanVerificationRequest,
+} from './model';
+
+export const kycApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    updatePanDetails: builder.mutation<
+      KycStatusResponse,
+      PanVerificationRequest
+    >({
+      query(params) {
+        return { url: `invoiceservice/kyc/pan`, method: 'POST', body: params };
+      },
+    }),
+    updateAadharDetails: builder.mutation<
+      KycStatusResponse,
+      AadharVerificationRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/kyc/aadhar`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    updateBankDetails: builder.mutation<
+      BankAccountVerificationResponse,
+      BankAccountVerificationRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/bankaccount`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    getKycDetails: builder.query<KycStatusResponse, KycStatusRequest>({
+      query(params) {
+        return { url: `invoiceservice/kyc`, method: 'GET', params: params };
+      },
+    }),
+    getKycSummary: builder.query<KycSummary, { workspaceId: string }>({
+      query(params) {
+        return {
+          url: `invoiceservice/kyc/summary`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+  }),
+});
+
+export const {
+  useUpdatePanDetailsMutation,
+  useUpdateAadharDetailsMutation,
+  useUpdateBankDetailsMutation,
+  useLazyGetKycDetailsQuery,
+  useLazyGetKycSummaryQuery,
+} = kycApi;

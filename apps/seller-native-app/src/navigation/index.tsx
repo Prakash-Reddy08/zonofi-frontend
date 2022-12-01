@@ -13,10 +13,15 @@ import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getIsAuthenticated,
+  getKycStatus,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
+import { KYCStatus } from '@zonofi/shared';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
@@ -24,6 +29,7 @@ const Stack = createNativeStackNavigator();
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const kycStatus = useAppSelector(getKycStatus);
 
   return (
     <NavigationContainer
@@ -39,7 +45,7 @@ export const RootNavigator = () => {
         <Stack.Navigator>
           {!isAuthenticated
             ? AuthNavigator()
-            : !_.isEmpty(workspaceId)
+            : !_.isEmpty(workspaceId) && kycStatus === KYCStatus.APPROVED
             ? AppNavigator()
             : OnboardingNavigator()}
         </Stack.Navigator>
