@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { OnboardingStackNavProps } from '../../../navigation';
+import { KycStackNavProps } from '../../../navigation';
 import { StyleSheet } from 'react-native';
 import { GradientView } from '@zonofi/shared';
 import {
@@ -20,9 +20,9 @@ import {
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 
-export const KycStepsScreen: React.FC<
-  OnboardingStackNavProps<'KycStepsScreen'>
-> = ({ navigation, route }) => {
+export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
+  navigation,
+}) => {
   // const navigateToAadharOtpScreen = () => {
   //   //@ts-ignore
   //   navigation.navigate(SELLER_NATIVE_APP_ROUTES.AADHAR_OTP_SCREEN);

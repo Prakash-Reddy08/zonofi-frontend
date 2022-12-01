@@ -84,10 +84,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       fetchTeamInviteResponse?.isSuccess &&
       fetchPrincipalInviteResponse?.isSuccess
     ) {
-      dispatch(authenticate());
-    }
-    if (fetchKycStatusResponse.isSuccess && fetchKycStatusResponse.data) {
-      dispatch(updateKycSummary(fetchKycStatusResponse.data));
+      if (fetchWorkspaceResponse.data.length > 0) {
+        if (fetchKycStatusResponse.isSuccess && fetchKycStatusResponse.data) {
+          dispatch(updateKycSummary(fetchKycStatusResponse.data));
+          dispatch(authenticate());
+        }
+      } else {
+        dispatch(authenticate());
+      }
     }
   }, [
     fetchWorkspaceResponse,
@@ -100,7 +104,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     if (fetchWorkspaceResponse.data) {
       fetchKycStatus({ workspaceId: fetchWorkspaceResponse.data[0]?.id });
     }
-  }, [fetchWorkspaceResponse?.data]);
+  }, [fetchWorkspaceResponse]);
 
   const InitializeToast = (
     errorMsg: string,
@@ -304,13 +308,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         disabled={isOTPInputEmpty && !(isValid && value)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
-        onPress={
-          () =>
-            verifyUser({
-              mobile: `091${mobileNumber}`,
-              otp: value,
-            })
-          //fetchWorkspace()
+        onPress={() =>
+          verifyUser({
+            mobile: `091${mobileNumber}`,
+            otp: value,
+          })
         }
       />
     </View>

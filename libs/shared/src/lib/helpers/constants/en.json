@@ -525,5 +525,11 @@
   "START_WITH_ZONOMONEY": "Let's get started with zono money",
   "GO_LIVE": "Quick Go-Live",
   "SAFE_SECURE": "100% safe and secure",
-  "TRANSCTION_SUPPORT": "24/7 Transaction support"
+  "TRANSCTION_SUPPORT": "24/7 Transaction support",
+  "WELCOME_PRINCIPAL": "Welcome X",
+  "JOIN_DIGITAL_DISTRIBUTION_NETWORK": "X has sent you an invite to Join their Digital Distribution network",
+  "YOU_ARE_CONNECTED": "You are connected with",
+  "REAL_TIME_ORDERS": "Get a real-time view of your orders",
+  "LEDGER_VISIBILITY": "Full visibility of the ledger statements",
+  "COLLABORATE_WITH_PRINCIPAL": "Collaborate with the principal team"
 }

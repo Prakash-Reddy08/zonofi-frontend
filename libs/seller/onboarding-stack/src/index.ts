@@ -1,3 +1,6 @@
+export * from './lib/principal-connection-intro/principal-connection-intro';
+export * from './lib/kyc-intro/kyc-intro';
+export * from './lib/principal-invite-info/principal-invite-info';
 export * from './lib/bank-confirm-modal/bank-confirm-modal';
 export * from './lib/kyc-submit-info-item/kyc-submit-info-item';
 export * from './lib/kyc-submit-info/kyc-submit-info';
