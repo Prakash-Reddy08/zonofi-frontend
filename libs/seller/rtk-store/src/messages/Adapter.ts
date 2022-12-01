@@ -4,8 +4,7 @@ import _isEmpty from 'lodash/isEmpty';
 import { createSelector } from 'reselect';
 
 const selectId = (message: any) => message?._id;
-const sort = (a, b) =>
-  b.createdAt?.toString().localeCompare(a.createdAt?.toString());
+const sort = (a, b) => b.cAt?.toString().localeCompare(a.cAt?.toString());
 
 const selectIdValue = (entity: any) => selectId(entity);
 function removeOneMutably(channelID: string, key: EntityId, state: any): void {
@@ -109,13 +108,12 @@ function upsertManyMutably(channelID: string, entities: any, state: any): void {
     const _id = selectIdValue(entity);
     if (_id in state.entities) {
       updated.push({ _id, changes: entity });
+      updateManyMutably(channelID, updated, state);
     } else {
       added.push(entity);
+      addManyMutably(channelID, added, state);
     }
   }
-  console.log('upsert Many 3', added, updated);
-  updateManyMutably(channelID, updated, state);
-  addManyMutably(channelID, added, state);
 }
 function areArraysEqual(a: unknown[], b: unknown[]) {
   if (a.length !== b.length) {

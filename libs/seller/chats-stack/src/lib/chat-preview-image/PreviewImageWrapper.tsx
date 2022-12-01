@@ -1,8 +1,7 @@
 import React from 'react';
-import { PinchableAnimatedImage } from '@zonofi/shared';
-
+import { PinchableBox } from '../pinchable-box/PinchableBox';
 export const PreviewImageWrapper = (props) => {
   const { uri, style } = props;
 
-  return <PinchableAnimatedImage imageUri={uri} style={style} />;
+  return <PinchableBox imageUri={uri} style={style} />;
 };

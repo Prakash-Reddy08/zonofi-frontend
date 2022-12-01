@@ -5,21 +5,31 @@ import { CustomAvatar } from '../../lib';
 import { imageTitle } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 
-export const LoadEarlier = (props) => {
-  const { channelItem } = props;
+interface LoadEarlierProps {
+  channel: any;
+  isLoading: boolean;
+  showLoadEalier: boolean;
+  loadEarlierMessages: () => void;
+}
+
+export const LoadEarlier: React.FC<LoadEarlierProps> = ({
+  channel,
+  showLoadEalier,
+  isLoading,
+  loadEarlierMessages,
+}) => {
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
-  console.log('2232131321', props.showLoadEarlier);
-  let title = channelItem?.channelName ?? 'Unknown';
+  let title = channel.channelName ?? 'Unknown';
   return (
     <View style={styles.headerView}>
       <View>
         <CustomAvatar
           style={[styles.imageStyle]}
           userName={title}
-          source={channelItem?.avatar}
+          source={channel.avatar}
           titleStyle={styles.imageTextStyle}
           title={imageTitle(title, 1)}
         />
@@ -40,14 +50,11 @@ export const LoadEarlier = (props) => {
             { color: '#9295a5', lineHeight: 17 },
           ]}
         >
-          {channelItem?.description}
+          {channel?.description}
         </Text>
       </View>
-      {props.showLoadEarlier && (
-        <TouchableOpacity
-          onPress={() => props.loadEarlierMessages()}
-          style={styles.loadView}
-        >
+      {showLoadEalier && (
+        <TouchableOpacity onPress={loadEarlierMessages} style={styles.loadView}>
           <Text
             style={[
               fonts.regular,
@@ -61,11 +68,9 @@ export const LoadEarlier = (props) => {
               },
             ]}
           >
-            {props.isLoadingEarlier ? 'Loading' : 'Load earlier messages'}
+            {isLoading ? 'Loading' : 'Load earlier messages'}
           </Text>
-          {props.isLoadingEarlier && (
-            <ActivityIndicator size="small" color="#fff" />
-          )}
+          {isLoading && <ActivityIndicator size="small" color="#fff" />}
         </TouchableOpacity>
       )}
     </View>

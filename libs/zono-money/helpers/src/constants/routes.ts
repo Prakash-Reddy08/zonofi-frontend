@@ -136,4 +136,9 @@ export const SELLER_NATIVE_APP_ROUTES = {
   TEAM_INVITE_SCREEN: 'TeamInviteScreen',
   WORKSPACE_SUCCESS_SCREEN: 'WorkspaceSuccessScreen',
   INVITE_SUCCESS_SCREEN: 'InviteSuccessScreen',
+  KYC_STEPS_SCREEN: 'KycStepsScreen',
+  AADHAR_OTP_SCREEN: 'AadharOtpScreen',
+  FIND_IFSC_SCREEN: 'FindIfscScreen',
+  KYC_SUBMISSION_SCREEN: 'KycSubmissionScreen',
+  PRINCIPAL_INVITE_SCREEN: 'PrincipalInviteScreen',
 };

@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import {
-  isWeb,
-  // mediaService,
-} from '@zonofi/shared';
-import { convertBytesToSize } from '@zonofi/seller-utilities';
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getMediaItemById } from '@zonofi/seller-rtk-store';
+import { Media, Message } from '@zonofi/seller-rtk-store';
+
+export const convertBytesToSize = (bytes) => {
+  let size = '';
+  if (bytes < 1024) {
+    size = bytes + ' Bytes';
+  } else if (bytes < 1048576) {
+    size = (bytes / 1024).toFixed(3) + ' KB';
+  } else if (bytes < 1073741824) {
+    size = (bytes / 1048576).toFixed(2) + ' MB';
+  } else {
+    size = (bytes / 1073741824).toFixed(3) + ' GB';
+  }
+  return size;
+};
 
 export const ProgressiveDocuments = (props) => {
   const { currentMessage } = props;
@@ -16,21 +25,18 @@ export const ProgressiveDocuments = (props) => {
   const [pdfUrl, setPdfUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const data = currentMessage?.data;
-  let media = data?.items[0];
-  const orderTitle = media?.contentUrl?.substring(
-    media.contentUrl.lastIndexOf('/') + 1,
-    media.contentUrl.lastIndexOf('.')
+  const media = currentMessage?.media[0] as Media;
+  const orderTitle = media?.cUrl?.substring(
+    media.cUrl.lastIndexOf('/') + 1,
+    media.cUrl.lastIndexOf('.')
   );
-  const mediaItem = getMediaItemById(media);
 
-  var channelTitle = mediaItem?.contentUrl;
+  const channelTitle = media?.cUrl;
   const onSuccess = (url) => {
     console.log('onSuccessurl', url);
     setPdfUrl(url);
   };
-  let title = mediaItem ? channelTitle : orderTitle;
-  console.log('mediaItem', mediaItem);
+  const title = media ? channelTitle : orderTitle;
 
   const onError = () => {};
   //TO-DO
@@ -39,7 +45,7 @@ export const ProgressiveDocuments = (props) => {
   //     ? mediaService.downloadMediaWeb(mediaItem, onSuccess, onError)
   //     : mediaService.getDocumentUrl(media, onSuccess, onError);
   // }
-  const contentType = mediaItem?.mimeType === 'application/pdf' && 'pdf';
+  const contentType = media?.mime === 'application/pdf' && 'pdf';
   const downloadAndOpenApps = async () => {
     //TO-DO
     // const response = await DocumentDownloader.downloadAndOpenDocuments(
@@ -58,57 +64,7 @@ export const ProgressiveDocuments = (props) => {
   //   mediaItem?.size,
   //   convertBytesToSize(mediaItem?.size)
   // );
-  return isWeb() ? (
-    <View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: 'rgb(33, 34, 43)',
-          borderRadius: 6,
-          //@ts-ignore
-          border: '2px rgba(162, 167, 172, 0.11) solid',
-          paddingVertical: 10,
-          paddingHorizontal: 10,
-          width: 400,
-          marginTop: 5,
-          marginLeft: '0.26rem',
-        }}
-      >
-        <View
-          style={{
-            justifyContent: 'center',
-            alignItems: 'center',
-            flexDirection: 'row',
-          }}
-        >
-          <Icon
-            type="antdesign"
-            name="pdffile1"
-            size={25}
-            color="#c82031"
-            style={{ marginRight: 5 }}
-          />
-          <Text
-            style={{
-              fontFamily: 'regular',
-              color: 'white',
-              textAlign: 'left',
-              fontSize: 12,
-            }}
-          >
-            {title}
-            {
-              //@ts-ignore
-              mediaItem?.size ? ` (${convertBytesToSize(mediaItem?.size)})` : ''
-            }
-          </Text>
-        </View>
-        {/* <Icon type='antdesign' name="download" size={20} color="#a1a3b4" /> */}
-      </View>
-    </View>
-  ) : (
+  return (
     <TouchableOpacity
       onPress={() => {
         setIsLoading(true);
@@ -159,8 +115,7 @@ export const ProgressiveDocuments = (props) => {
             }}
           >
             {`${title} ${
-              //@ts-ignore
-              mediaItem?.size ? ` (${convertBytesToSize(mediaItem?.size)})` : ''
+              media?.size ? ` (${convertBytesToSize(media?.size)})` : ''
             }`}
           </Text>
         </View>

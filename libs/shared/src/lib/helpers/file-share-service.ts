@@ -13,16 +13,45 @@ const requestPermission = async () => {
     );
   }
 };
+export const downloadFileData = (
+  fileName: string,
+  url: string,
+  mime: string
+) => {
+  const dirs = ReactNativeBlobUtil.fs.dirs;
+  requestPermission();
+
+  ReactNativeBlobUtil.config({
+    fileCache: true,
+  })
+    .fetch('GET', url, {
+      Accept: mime,
+      'Content-Type': mime,
+    })
+    .then(async (res) => {
+      console.log(res, 'fileResponse');
+
+      const base64 = await res.base64();
+      const base64Data = `data:${mime};base64,` + base64;
+
+      return base64Data;
+    })
+    .catch((ex) => {
+      console.log(ex, 'DWNLD ERROR');
+    });
+};
 
 export const shareFile = (
   fileName: string,
   url: string,
   accessToken: string,
-  setLoading: (state: boolean) => void,
-  download = false
+  setLoading?: (state: boolean) => void,
+  download = false,
+  mime?: string
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   requestPermission();
+  const mimeType = mime ? mime : 'application/pdf';
 
   ReactNativeBlobUtil.config({
     fileCache: true,
@@ -31,22 +60,26 @@ export const shareFile = (
     addAndroidDownloads: {
       useDownloadManager: true,
       notification: true,
-      mime: 'application/pdf',
+      mime: mimeType,
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
     .fetch('GET', url, {
-      Accept: 'application/pdf',
-      'Content-Type': 'application/pdf',
+      Accept: mimeType,
+      'Content-Type': mimeType,
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
+      console.log(res, 'fileResponse');
       if (!download) {
         const base64 = await res.base64();
-        const base64Data = `data:application/pdf;base64,` + base64;
+        const base64Data = `data:${mimeType};base64,` + base64;
         Share.open({ url: base64Data });
       }
-      setLoading(false);
+      setLoading && setLoading(false);
+    })
+    .catch((ex) => {
+      console.log(ex, 'DWNLD ERROR');
     });
 };
 

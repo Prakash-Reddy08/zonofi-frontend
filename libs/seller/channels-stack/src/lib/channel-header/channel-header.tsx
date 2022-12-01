@@ -109,3 +109,5 @@ const styles = StyleSheet.create({
     marginLeft: 7,
   },
 });
+
+export default ChannelHeader

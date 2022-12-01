@@ -1,7 +1,7 @@
-import React from 'react';
-import { Button } from '@zonofi/seller-design-system';
+import React, { useEffect } from 'react';
+import { Button, GradientView } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { WorkspaceSuccessInfo } from '@zonofi/seller-onboarding-stack';
 import { colors, Strings } from '@zonofi/shared';
 import {
@@ -9,25 +9,32 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { useLazyGetWorkspaceQuery } from '@zonofi/seller-rtk-store';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const WorkspaceSuccessScreen: React.FC<
   OnboardingStackNavProps<'WorkspaceSuccessScreen'>
-> = () => {
+> = ({ navigation }) => {
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const onConfirm = () => {
+  const navigateToKyc = () => {
     fetchWorkspace();
   };
 
+  useEffect(() => {
+    if (workspaceResponse.isSuccess && workspaceResponse.data) {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYC_STEPS_SCREEN);
+    }
+  }, [workspaceResponse]);
+
   return (
-    <View style={styles.container}>
+    <GradientView>
       <WorkspaceSuccessInfo />
       <Button
-        variant="plain"
-        style={styles.button}
-        text={Strings.VISIT_WORKSPACE}
-        onPress={onConfirm}
+        variant="gradient"
+        text={Strings.COMPLETE_YOUR_KYC}
+        onPress={navigateToKyc}
       />
-    </View>
+    </GradientView>
   );
 };
 
@@ -39,10 +46,5 @@ const styles = StyleSheet.create({
     paddingTop: hp(20),
     paddingBottom: hp(3),
     justifyContent: 'space-between',
-  },
-  button: {
-    backgroundColor: colors.backgroundLinearGradient.firstColor,
-    borderRadius: 6,
-    paddingVertical: hp(2),
   },
 });

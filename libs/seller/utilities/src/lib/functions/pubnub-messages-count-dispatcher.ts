@@ -68,7 +68,6 @@ const getUserLastMessageTimeToken = async (pubNub: Pubnub, userId: string) => {
           if (response) {
             const { data, status } = response as any;
             if (status === 200) {
-              console.log('channels in GMT 1', data);
               const lastMessageTimetoken =
                 (data && data[0]?.custom?.lastMessageTimetoken) || defaultToken;
               resolve(lastMessageTimetoken);
@@ -102,7 +101,6 @@ const getAllChannelMembershipsInfo = async (
           next: page,
         },
       });
-      console.log(result);
       return result;
     } else {
       const result = await pubNub.objects.getMemberships({
@@ -118,7 +116,6 @@ const getAllChannelMembershipsInfo = async (
       return result;
     }
   } catch (status) {
-    console.log('operation failed w/ error:', status);
     return null;
   }
 };

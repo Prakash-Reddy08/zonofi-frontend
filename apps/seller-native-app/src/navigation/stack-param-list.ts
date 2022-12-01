@@ -125,6 +125,11 @@ export type OnboardingStackParamList = {
   FirmLocationScreen: undefined;
   WorkspaceSuccessScreen: undefined;
   InviteSuccessScreen: undefined;
+  KycStepsScreen: undefined;
+  AadharOtpScreen: undefined;
+  FindIfscScreen: undefined;
+  KycSubmissionScreen: undefined;
+  PrincipalInviteScreen: undefined;
 };
 export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
   {

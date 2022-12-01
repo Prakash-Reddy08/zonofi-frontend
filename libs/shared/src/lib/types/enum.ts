@@ -191,3 +191,19 @@ export enum SearchBarVariants {
   CANCEL = 'oncancel',
   NOTCANCEL = 'notcancel',
 }
+
+export enum KYCStatus {
+  INIT = 'INIT',
+  PAN = 'PAN',
+  AADHAR = 'AADHAR',
+  BANK = 'BANK',
+  SUBMIT = 'SUBMIT',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}
+
+export enum KYCStepStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}
