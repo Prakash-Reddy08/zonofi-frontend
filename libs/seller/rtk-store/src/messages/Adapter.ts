@@ -4,8 +4,7 @@ import _isEmpty from 'lodash/isEmpty';
 import { createSelector } from 'reselect';
 
 const selectId = (message: any) => message?._id;
-const sort = (a, b) =>
-  b.createdAt?.toString().localeCompare(a.createdAt?.toString());
+const sort = (a, b) => b.cAt?.toString().localeCompare(a.cAt?.toString());
 
 const selectIdValue = (entity: any) => selectId(entity);
 function removeOneMutably(channelID: string, key: EntityId, state: any): void {

@@ -50,7 +50,7 @@ export const isMessageTypeVersionSupported = (msgType, msgVersion) => {
   // It appears that from the place where this function was exported expects integer in msgVersion
   // However current backend is sending a string with prefix 'v' Ex - v1
   // For Now, I am short circuiting this function for WSMC type messages, untell this gets cleared
-  if (msgType === 'WSMC' || msgType === 'WSIS') return true;
+  if (msgType === 'WSMC' || msgType === 'WSIS' || msgVersion === 2) return true;
 
   msgVersion = msgVersion ? msgVersion : 'v1';
   const configMsgVersion = getMessageTypeVersion(msgType);
