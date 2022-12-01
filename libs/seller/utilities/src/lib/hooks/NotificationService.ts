@@ -150,19 +150,6 @@ const navigateToScreen = (stack: string, screen: string, params?: Object) => {
   }
 };
 
-const getRelevantMessageContent = (
-  messageType: MessageType,
-  additionalInfo: any,
-  title: string,
-  body: string
-) => {
-  const messageBody = getMessageContentShiftCases(title, body);
-  const relevantMessage = shift(messageBody, 'default');
-  const getMessageContent = relevantMessage(getMessageType(messageType));
-  const messageContent: { title: string; body: string } = getMessageContent();
-  return messageContent;
-};
-
 const conditionalNavigation = (
   messageType: MessageType,
   params: NavigationParams

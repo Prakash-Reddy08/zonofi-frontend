@@ -2,65 +2,6 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import moment from 'moment';
 import { MessageType, NavigationParams } from '../types';
 
-export const getMessageContentShiftCases = (title: string, body: string) => {
-  return {
-    [MessageType.CHANNEL_MEMBER_CREATED]: () => {
-      return { title, body };
-    },
-    [MessageType.WORK_SPACE_INVITE_SENT]: () => {
-      return { title, body };
-    },
-    [MessageType.TIMELINE]: () => {
-      return { title, body };
-    },
-    [MessageType.TEXT_MESSAGE]: () => {
-      return { title, body };
-    },
-    [MessageType.CHANNEL_MEMBER_CREATED]: () => {
-      return { title, body };
-    },
-    [MessageType.CHANNEL_MEMBER_ADDED]: () => {
-      return { title, body };
-    },
-    [MessageType.CHANNEL_MEMBER_REMOVED]: () => {
-      return { title, body };
-    },
-    [MessageType.CHANNEL_MEMBER_UPDATED]: () => {
-      return { title, body };
-    },
-    [MessageType.WORK_SPACE_MEMBER_UPDATED]: () => {
-      return { title, body };
-    },
-    [MessageType.WORK_SPACE_INVITE_SENT]: () => {
-      return { title, body };
-    },
-    [MessageType.WORK_SPACE_MEMBER_REMOVED]: () => {
-      return { title, body };
-    },
-    [MessageType.CUSTOMER_EVENT]: () => {
-      return { title, body };
-    },
-    [MessageType.INVOICE_EVENT]: () => {
-      return { title, body };
-    },
-    [MessageType.ORDER_EVENT]: () => {
-      return { title, body };
-    },
-    [MessageType.PAYMENT_EVENT]: () => {
-      return { title, body };
-    },
-    [MessageType.CLAIM_EVENT]: () => {
-      return { title, body };
-    },
-    [MessageType.LEDGER_EVENT]: () => {
-      return { title, body };
-    },
-    [MessageType.SETTLEMENT_EVENT]: () => {
-      return { title, body };
-    },
-  };
-};
-
 export const getConditionalNavigationShiftCases = (
   navigateToScreen: (stack: string, screen: string, params?: Object) => void,
   params: NavigationParams
@@ -109,7 +50,7 @@ export const getConditionalNavigationShiftCases = (
         }
       );
     },
-    'default': () => {
+    default: () => {
       navigateToScreen(
         SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
         SELLER_NATIVE_APP_ROUTES.HOMESTACK
