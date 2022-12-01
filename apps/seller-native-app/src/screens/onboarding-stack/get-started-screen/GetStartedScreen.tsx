@@ -12,7 +12,7 @@ import _ from 'lodash';
 export const GetStartedScreen: React.FC<
   OnboardingStackNavProps<'GetStartedScreen'>
 > = ({ navigation, route }) => {
-  const userName = useAppSelector(getUserData).firstName;
+  const userName = useAppSelector(getUserData)?.firstName;
   const navigateToNextScreen = () => {
     if (!_.isEmpty(userName)) {
       //@ts-ignore

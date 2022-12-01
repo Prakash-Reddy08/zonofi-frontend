@@ -14,6 +14,8 @@ import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
+  getWorkspace,
+  Workspace,
   getFCMToken,
   getIsAuthenticated,
   getWorkspaceId,
@@ -24,17 +26,16 @@ import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
 import { useDispatch } from 'react-redux';
 import RNBootSplash from 'react-native-bootsplash';
-import messaging, {
-  FirebaseMessagingTypes,
-} from '@react-native-firebase/messaging';
-import notifee, { EventType } from '@notifee/react-native';
+import messaging from '@react-native-firebase/messaging';
+import { RecordPaymentStack } from './record-payment-stack';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { KycStack } from './kyc-stack';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   const { connectPubnubToFCM } = usePubNubService();
   const fcmToken = useAppSelector(getFCMToken);
@@ -70,9 +71,10 @@ export const RootNavigator = () => {
         <Stack.Navigator>
           {!isAuthenticated
             ? AuthNavigator()
-            : !_.isEmpty(workspaceId)
+            : !_.isEmpty(workspaceDetails) &&
+              !_.isEmpty(workspaceDetails.principal)
             ? AppNavigator()
-            : OnboardingNavigator()}
+            : OnboardingNavigator(workspaceDetails)}
         </Stack.Navigator>
       </BottomSheetModalProvider>
     </NavigationContainer>
@@ -89,13 +91,23 @@ const AuthNavigator = () => {
   );
 };
 
-const OnboardingNavigator = () => {
+const OnboardingNavigator = (workspaceDetails: Workspace) => {
   return (
-    <Stack.Screen
-      name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
-      component={OnboardingStack}
-      options={{ headerShown: false }}
-    />
+    <>
+      {_.isEmpty(workspaceDetails) ? (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
+          component={OnboardingStack}
+          options={{ headerShown: false }}
+        />
+      ) : (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
+          component={KycStack}
+          options={{ headerShown: false }}
+        />
+      )}
+    </>
   );
 };
 
@@ -139,6 +151,11 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
         component={PaymentStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK}
+        component={RecordPaymentStack}
         options={{ headerShown: false }}
       />
     </>

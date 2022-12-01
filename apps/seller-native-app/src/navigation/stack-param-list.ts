@@ -105,10 +105,10 @@ export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
 };
 
 export type PaymentStackParamList = {
-  QrCodeScreen: undefined;
-  RecordPaymentScreen: undefined;
-  PaymentReceiptScreen: undefined;
-  ManualPaymentScreen: undefined;
+  // QrCodeScreen: undefined;
+  // RecordPaymentScreen: undefined;
+  // PaymentReceiptScreen: undefined;
+  // ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
   PaymentDetailsScreen: { paymentId: string };
 };
@@ -125,9 +125,35 @@ export type OnboardingStackParamList = {
   FirmLocationScreen: undefined;
   WorkspaceSuccessScreen: undefined;
   InviteSuccessScreen: undefined;
+  PrincipalInviteScreen: undefined;
+  PrincipalInviteAcceptScreen: undefined;
 };
 export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
   {
     navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
     route: RouteProp<OnboardingStackParamList, T>;
   };
+
+export type KycStackParamList = {
+  KycStepsScreen: undefined;
+  AadharOtpScreen: undefined;
+  FindIfscScreen: undefined;
+  KycSubmissionScreen: undefined;
+};
+export type KycStackNavProps<T extends keyof KycStackParamList> = {
+  navigation: NativeStackNavigationProp<KycStackParamList, T>;
+  route: RouteProp<KycStackParamList, T>;
+};
+
+export type RecordPaymentStackParamList = {
+  QrCodeScreen: undefined;
+  RecordPaymentScreen: undefined;
+  PaymentReceiptScreen: undefined;
+  ManualPaymentScreen: undefined;
+};
+export type RecordPaymentStackNavProps<
+  T extends keyof RecordPaymentStackParamList
+> = {
+  navigation: NativeStackNavigationProp<RecordPaymentStackParamList, T>;
+  route: RouteProp<RecordPaymentStackParamList, T>;
+};

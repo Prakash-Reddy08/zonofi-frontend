@@ -27,13 +27,13 @@ export const MobileActionModal = (props) => {
   } = props;
 
   const renderItem = (title, actionType) => {
-    let textColor =
+    const textColor =
       actionType === 'delete'
         ? '#e85b49'
         : actionType === 'cancel'
         ? '#fff'
         : '#9295a5';
-    let backgroundColor =
+    const backgroundColor =
       actionType === 'delete'
         ? '#382a31'
         : actionType === 'cancel'
@@ -137,15 +137,7 @@ export const MobileActionModal = (props) => {
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
-          <Text
-            style={[
-              styles.heading,
-              //@ts-ignore
-              fonts.semiBold,
-              fontSize.p1,
-              { color: '#9295a5' },
-            ]}
-          >
+          <Text style={[styles.heading, fontSize.p1, { color: '#9295a5' }]}>
             MORE OPTIONS
           </Text>
           <View style={{ marginTop: 5 }}>

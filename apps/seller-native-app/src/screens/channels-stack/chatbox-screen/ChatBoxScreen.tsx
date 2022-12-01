@@ -43,12 +43,7 @@ export const ChatBoxScreen: React.FC<
   // });
   const messages = useAppSelector((state) => {
     const messagess = getMessagesByFilteringChannelId(state, channelID);
-    return messagess.map((message: MessageModel) => {
-      return {
-        ...message,
-        user: { ...message?.user, _id: message?.user?.id },
-      };
-    });
+    return messagess;
   });
   console.log(messages, 'MESS123');
   const threadsData = [];
@@ -105,7 +100,7 @@ export const ChatBoxScreen: React.FC<
   }, [isFocused]);
 
   const buildLocalStorage = async () => {
-    let type = await AsyncStorage.getItem('modeType');
+    const type = await AsyncStorage.getItem('modeType');
     setModeType(type);
   };
 
@@ -132,8 +127,8 @@ export const ChatBoxScreen: React.FC<
     isIpad = true;
   }
 
-  let headerCount = channel?.membersCount ?? channel?.membersCount;
-  let membersCountChannel = channel?.accessType === 'PVT' ? headerCount : 0;
+  const headerCount = channel?.membersCount ?? channel?.membersCount;
+  const membersCountChannel = channel?.accessType === 'PVT' ? headerCount : 0;
   const handleSelectedMessage = (msg) => {
     setSelectedMessage(msg);
   };

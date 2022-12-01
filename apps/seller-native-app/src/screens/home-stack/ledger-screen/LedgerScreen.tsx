@@ -1,6 +1,10 @@
 import { HomeStackNavProps } from '../../../navigation';
 import React, { useState } from 'react';
-import { GradientView } from '@zonofi/seller-design-system';
+import {
+  DatePicker,
+  GradientView,
+  ReactNativeDatePicker,
+} from '@zonofi/seller-design-system';
 import {
   LedgerBalanceCard,
   LedgerChartView,
@@ -16,6 +20,7 @@ import {
   getLedgerSearchView,
   getWorkspace,
   LedgerList,
+  SelectedDateFilterType,
   VoucherType,
 } from '@zonofi/seller-rtk-store';
 
@@ -114,14 +119,21 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
         />
       )}
       <DatePickerModal
+        locale="en"
         mode="range"
         visible={openDateRange}
         onDismiss={onDismiss}
         startDate={moment(dateRange.startDate).toDate()}
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
-        locale={'en'}
       />
+      {/* <ReactNativeDatePicker
+        variant={'range'}
+        openDateRange={openDateRange}
+        setOpenDateRange={setOpenDateRange}
+        dateRange={dateRange}
+        setDateRange={setDateRange}
+      /> */}
     </GradientView>
   );
 };

@@ -61,6 +61,8 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
               <LedgerHeader
                 //@ts-ignore
                 name={route.params?.partyName}
+                //@ts-ignore
+                id={route.params?.partyWorkspaceId}
                 goBack={() =>
                   navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
                 }

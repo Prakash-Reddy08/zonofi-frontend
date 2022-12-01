@@ -161,11 +161,10 @@ export const unreadMessegeCountCustomerChannelsHeader = (data: any) => {
 /// updating the object Tree and storing it in redux.
 export const unreadMessegeObjectUpdateInTree = async (updateData) => {
   const _ = require('lodash');
-  const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
-  const parentObjectId = await findChannelParentId(selectedIdForParent);
 
   /// updating the object Tree and storing it in redux 1.
-
+  const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
+  const parentObjectId = await findChannelParentId(selectedIdForParent);
   const group = getCustomerChannelItemById(parentObjectId);
 
   if (group) {
@@ -326,7 +325,7 @@ async function loopTree(
 }
 
 /// for Decrease Count from tree.
-export async function unreadMessegeObjectDecreaseInTree(updateData) {
+export async function unreadMessegeObjectDecreaseInTree(updateData: any) {
   const parentObjectId = await findChannelParentId(updateData.id);
   const group = getCustomerChannelItemById(parentObjectId);
   if (group) {

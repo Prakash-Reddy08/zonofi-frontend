@@ -10,7 +10,7 @@ export const ThreeImagesLayout = (props) => {
   const { fonts, fontSize, colors } = theme;
   return (
     <View style={styles.container}>
-      {props?.currentMessage.storageStatus === 'UF' && (
+      {props?.currentMessage?.storageStatus === 'UF' && (
         <TouchableOpacity
           style={{
             alignItems: 'center',
@@ -24,13 +24,14 @@ export const ThreeImagesLayout = (props) => {
           </Text>
         </TouchableOpacity>
       )}
-      {props.currentMessage.data.items.map((item, index) => (
+      {props.currentMessage?.media?.map((item, index) => (
         <ProgressiveImage
           {...props}
           imageStyle={
             index === 0 ? styles.styleForOddImages : styles.styleForEvenImages
           }
-          mediaID={item}
+          mediaID={item?._id}
+          messageId={props.currentMessage?._id}
         />
       ))}
     </View>

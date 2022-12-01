@@ -42,7 +42,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const isFocused = useIsFocused();
   const apiEndPoint = getConfigValue('API_ENDPOINT');
   const appsEndPoint = getConfigValue('APPS_ENDPOINT');
-  //const appsEndPoint = 'http://localhost:3000/apps/';
+  // const appsEndPoint = 'http://localhost:3000/apps/';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');

@@ -1,23 +1,23 @@
 import React from 'react';
-import { View, Text, Platform } from 'react-native';
+import { View, Text, Platform, StyleSheet } from 'react-native';
 import { SystemMessage, OrderCard, ClaimCard } from '../../lib';
 import _ from 'lodash';
 import moment from 'moment';
 import { isWeb } from '@zonofi/shared';
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 export const RenderSystemMessage = (props) => {
-  const { user, modeType } = props;
-  console.log('in render system message', props);
-  let { currentMessage } = props;
-  if (currentMessage.contentType === 'image') {
-    currentMessage = { ...currentMessage };
-    // if (currentMessage.localPath) {
-    //   currentMessage.image = currentMessage.localPath;
-    // } else {
-    currentMessage.image = 'image';
-    // }
-  }
+  console.log(props, 'propspropsprops');
+  // const { user, modeType } = props;
+  // console.log('in render system message', props);
+  const { currentMessage } = props;
+  // if (currentMessage.type === 'image') {
+  //   currentMessage = { ...currentMessage };
+  //   // if (currentMessage.localPath) {
+  //   //   currentMessage.image = currentMessage.localPath;
+  //   // } else {
+  //   currentMessage.image = 'image';
+  //   // }
+  // }
 
   //   const renderTicks = () => {
   //     if (currentMessage.user._id !== user._id) {
@@ -98,21 +98,21 @@ export const RenderSystemMessage = (props) => {
   //   };
 
   //@ts-ignore
-  const renderTime = () => {
-    if (currentMessage.user._id !== user._id) {
-      return (
-        <Text style={styles.time}>
-          {'  '}
-          {moment(new Date(currentMessage.createdAt)).format('hh:mm A')}
-          {'  '}
-        </Text>
-      );
-    }
-  };
+  // const renderTime = () => {
+  //   if (currentMessage.user._id !== user._id) {
+  //     return (
+  //       <Text style={styles.time}>
+  //         {'  '}
+  //         {moment(new Date(currentMessage.createdAt)).format('hh:mm A')}
+  //         {'  '}
+  //       </Text>
+  //     );
+  //   }
+  // };
 
   const renderCard = () => {
     console.log('currentMessage90709707', currentMessage);
-    if (currentMessage.messageType === 'CLMC') {
+    if (currentMessage.type === 'CLMC') {
       return (
         <View
           style={{
@@ -129,13 +129,17 @@ export const RenderSystemMessage = (props) => {
           <Text style={styles.textStyle}>{currentMessage.text}</Text>
         </View>
       );
-    } else if (currentMessage.messageType === 'ORDR') {
-      return <OrderCard currentMessage={currentMessage} modeType={modeType} />;
+    } else if (currentMessage.type === 'ORDR') {
+      return (
+        <OrderCard currentMessage={currentMessage} modeType={'modeType'} />
+      );
     } else if (
-      currentMessage.messageType === 'CLM' ||
-      currentMessage.messageType === 'CLMS'
+      currentMessage.type === 'CLM' ||
+      currentMessage.type === 'CLMS'
     ) {
-      return <ClaimCard currentMessage={currentMessage} modeType={modeType} />;
+      return (
+        <ClaimCard currentMessage={currentMessage} modeType={'modeType'} />
+      );
     }
 
     return <SystemMessage currentMessage={currentMessage} />;
@@ -149,21 +153,21 @@ export const RenderSystemMessage = (props) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     overflow: 'hidden',
     width: '100%',
-    paddingVertical: '12rem',
+    paddingVertical: 12,
     //margin: '5rem',
     alignSelf: 'center',
   },
   time: {
-    fontSize: '12rem',
+    fontSize: 12,
     color: '#fff',
     fontFamily: 'FiraSans-Regular',
   },
   textStyle: {
-    fontSize: '12rem',
+    fontSize: 12,
     color: '#fff',
     textAlign: 'center',
     fontFamily: Platform.select({
@@ -172,7 +176,7 @@ const styles = EStyleSheet.create({
       web: 'Fira Sans, sans-serif',
     }),
     alignItems: 'center',
-    padding: '4rem',
+    padding: 4,
     justifyContent: 'center',
   },
 });

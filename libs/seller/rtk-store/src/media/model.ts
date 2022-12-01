@@ -1,13 +1,6 @@
-export interface Media {
-  mediaID: string;
-  contentUrl?: string;
-  localPath?: string;
-  storageStatus?: string;
-  mimeType?: string;
-  contentType?: string;
-  isLoading?: boolean;
-  messageID?: string;
-  channelID?: string;
+export interface MediaItem {
+  id: string;
+  content?: string;
 }
 export interface MediaRequest {
   fileName: string;

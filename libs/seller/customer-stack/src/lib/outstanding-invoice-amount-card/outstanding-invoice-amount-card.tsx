@@ -122,7 +122,11 @@ const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
     marginBottom: 10,
-    paddingHorizontal: wp(2),
+    paddingRight: wp(2),
+    borderColor: colors.mediumAquamarine.color,
+    borderWidth: 1,
+    borderRadius: 10,
+    marginHorizontal: wp(2),
   },
   regularText18: {
     ...fontConfig.default.medium,

@@ -65,7 +65,7 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
   };
 
   const primaryContent = `${getFormattedAmount(
-    response?.data?.openingBalance
+    Math.abs(response?.data?.openingBalance ?? 0)
   )} Cr`;
   const secondaryContent = `${getFormattedAmount(
     response?.data?.closingBalance

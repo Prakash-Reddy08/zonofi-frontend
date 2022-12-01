@@ -101,7 +101,6 @@ const getAllChannelMembershipsInfo = async (
           next: page,
         },
       });
-      console.log(result);
       return result;
     } else {
       const result = await pubNub.objects.getMemberships({
@@ -117,7 +116,6 @@ const getAllChannelMembershipsInfo = async (
       return result;
     }
   } catch (status) {
-    console.log('operation failed w/ error:', status);
     return null;
   }
 };

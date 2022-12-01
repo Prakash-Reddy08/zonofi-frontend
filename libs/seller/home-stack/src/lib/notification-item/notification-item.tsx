@@ -215,6 +215,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     switch (type) {
       case EntityType.Payment: {
         const addInfo = info as PaymentAddInfo;
+        console.warn(addInfo, type);
         return `Payment received from ${_.startCase(
           _.toLower(addInfo?.clientInfo?.buyer?.name)
         )} ${addInfo?.paymentRefCode}`;

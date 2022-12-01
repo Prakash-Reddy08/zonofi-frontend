@@ -10,7 +10,6 @@ const ProgressiveImage = (props) => {
   const { containerStyle, imageStyle, mediaID } = props;
   //@ts-ignore
   const mediaItem = mediaOperations.getMediaItemById(mediaID);
-  console.log('ProgressiveImage', mediaItem);
   const theme = useTheme();
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
