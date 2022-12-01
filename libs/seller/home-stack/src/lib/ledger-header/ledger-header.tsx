@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,10 @@ import {
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   Avatar,
+  getConfigValue,
   Header,
   heightPercentageToDPBoundsViewPort as hvp,
+  shareFile,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -19,26 +21,38 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '@zonofi/zono-money-helpers';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 import {
+  getToken,
+  getWorkspaceId,
   updateLedgerFilter,
   updateLedgerSearchKey,
   updateLedgerSearchView,
   VoucherType,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface LedgerHeaderProps {
   name: string;
   goBack: () => void;
+  id: string;
 }
 
-export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
+export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
+  name,
+  goBack,
+  id,
+}) => {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
   const [selectedFilter, setSelectedFilter] = React.useState<
     Map<string, string>
   >(new Map());
   const dispatch = useDispatch();
+  const token = useAppSelector(getToken);
+  const baseUrl = getConfigValue('API_ENDPOINT');
+  const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const onSearch = (text: string) => {
     if (text.length > 2) {
@@ -73,22 +87,38 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
   const hardwareBackPress = () => {
     if (searchOpen) {
       setSearchText('');
-
       setSearchOpen(false);
-
       setSelectedFilter(new Map());
-
       dispatch(updateLedgerSearchView(false));
-
       dispatch(updateLedgerSearchKey(''));
-
       dispatch(updateLedgerFilter(new Map()));
     } else {
       goBack();
     }
     return true;
   };
-
+  const downloadFile = () => {
+    if (token) {
+      shareFile(
+        id,
+        `${baseUrl}ledgers/download/${workspaceId}?partyWorkspaceId=${id}&downloadContentType=pdf&fromDate=01/11/2022&toDate=30/11/2022`,
+        token,
+        setIsLoading,
+        true
+      );
+    }
+  };
+  const share = () => {
+    if (token) {
+      shareFile(
+        id,
+        `${baseUrl}ledgers/download/${workspaceId}?partyWorkspaceId=${id}&downloadContentType=pdf&fromDate=01/11/2022&toDate=30/11/2022`,
+        token,
+        setIsLoading,
+        false
+      );
+    }
+  };
   return searchOpen ? (
     selectedFilter.size === 0 ? (
       <View
@@ -150,14 +180,14 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
           }
           rightContainer={
             <View style={[styles.rowContainer, styles.margin]}>
-              <TouchableOpacity style={styles.padding}>
+              <TouchableOpacity style={styles.padding} onPress={downloadFile}>
                 <Z_SVGS.Download
                   //@ts-ignore
                   height={20}
                   width={20}
                 />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.padding}>
+              <TouchableOpacity style={styles.padding} onPress={share}>
                 <Z_SVGS.Share
                   //@ts-ignore
                   height={20}
@@ -217,14 +247,14 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
               width={20}
             />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.padding}>
+          <TouchableOpacity style={styles.padding} onPress={downloadFile}>
             <Z_SVGS.Download
               //@ts-ignore
               height={20}
               width={20}
             />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.padding}>
+          <TouchableOpacity style={styles.padding} onPress={share}>
             <Z_SVGS.Share
               //@ts-ignore
               height={20}

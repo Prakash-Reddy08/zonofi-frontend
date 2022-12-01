@@ -14,6 +14,8 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import {
   ChequeBookRequest,
   getSelectedPrincipal,
+  getToken,
+  getWorkspaceId,
   QueryParams,
   Record,
   SearchChequeBookRequest,
@@ -28,6 +30,7 @@ import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { getConfigValue, shareFile } from '@zonofi/shared';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -48,7 +51,6 @@ export interface ChequeBookProps {
 }
 export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [range, setRange] = useState({ startDate, endDate });
   const [searchResultExist, setSearchResultExist] = useState(false);
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
 
@@ -64,6 +66,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   const [endDatePicker, setEndDatePicker] = useState(false);
   const [endDate, setEndDate] = useState(getInitialEndDate);
 
+  const [range, setRange] = useState({ startDate, endDate });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedFilter, setSelectedFilter] = useState(new Map());
@@ -80,6 +83,9 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   const filterArray = Array.from(selectedFilter.keys());
   const flatListRef = useRef(null);
   const [listData, setListData] = useState([]);
+  const token = useAppSelector(getToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [downloadChequeBook, fetchDownloadChequeBook] =
     useDownloadChequeBookReportsMutation();
 
@@ -93,6 +99,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
     }
   }, [startDate, endDate, selectedFilter, isSearchOpen, selectedPrincipal]);
 
+  const baseUrl = getConfigValue('API_ENDPOINT');
   useEffect(() => {
     setEndDate(getInitialEndDate);
     setStartDate(getInitialStartDate);
@@ -162,19 +169,35 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   }, [fetchSearchCheckResponse]);
 
   const handleDownload = () => {
-    if (selectedPrincipal && selectedPrincipal.clientWorkspaceId) {
-      let payload: QueryParams = {
-        workspaceId: selectedPrincipal?.clientWorkspaceId,
-        downloadContentType: 'csv',
-        partyWorkspaceId: selectedPrincipal?.id,
-        partyType,
-        fromDate: moment(startDate).format('DD/MM/YYYY'),
-        toDate: moment(endDate).format('DD/MM/YYYY'),
-      };
-      downloadChequeBook({
-        workspaceId: selectedPrincipal?.clientWorkspaceId,
-        params: payload,
-      });
+    if (selectedPrincipal && selectedPrincipal.clientWorkspaceId && token) {
+      shareFile(
+        selectedPrincipal?.id,
+        `${baseUrl}paymentinstruments/download/${
+          selectedPrincipal?.clientWorkspaceId
+        }?partyWorkspaceId=${
+          selectedPrincipal?.id
+        }&partyType=${partyType}&fromDate=${moment(startDate).format(
+          'DD/MM/YYYY'
+        )}&toDate=${moment(endDate).format(
+          'DD/MM/YYYY'
+        )}&downloadContentType=csv`,
+        token,
+        setIsLoading,
+        true,
+        'csv'
+      );
+      // let payload: QueryParams = {
+      //   workspaceId: selectedPrincipal?.clientWorkspaceId,
+      //   downloadContentType: 'csv',
+      //   partyWorkspaceId: selectedPrincipal?.id,
+      //   partyType,
+      //   fromDate: moment(startDate).format('DD/MM/YYYY'),
+      //   toDate: moment(endDate).format('DD/MM/YYYY'),
+      // };
+      // downloadChequeBook({
+      //   workspaceId: selectedPrincipal?.clientWorkspaceId,
+      //   params: payload,
+      // });
     }
   };
 
@@ -431,6 +454,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
         )}
 
         <DatePickerModal
+          locale="en"
           mode="range"
           visible={openDateRange}
           onDismiss={onDismiss}

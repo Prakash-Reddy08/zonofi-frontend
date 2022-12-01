@@ -46,8 +46,8 @@ export const PaymentsScreen: React.FC<
   }, []);
   return (
     <GradientView>
+      <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
       <ScrollView>
-        <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
         <PaymentSummaryCard dateFilterDates={dateFilterDates} />
         <View style={styles.textView}>
           <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>

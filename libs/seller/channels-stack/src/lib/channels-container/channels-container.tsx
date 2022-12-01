@@ -14,8 +14,8 @@ import {
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
-  getChannelById,
   unreadMessegeCountMyChannels,
+  unreadMessegeCountCustomerChannelsHeader,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
@@ -187,6 +187,7 @@ export const ChannelsContainer = () => {
               >
                 {titleTruncate(selectedPrincipal?.spaceName ?? 'Unknown', 43)}
               </Text>
+              <Text> {unreadCountShow('P')}</Text>
             </View>
 
             {selectedPrincipalChannel &&
@@ -248,6 +249,47 @@ export const ChannelsContainer = () => {
           })}
       </ScrollView>
     );
+  };
+
+  const unreadCountShow = (channelType: string) => {
+    return (
+      channelHeaderCount(channelType) > 0 && (
+        <View style={styles.unreadmsgCountView}>
+          <Text
+            style={[
+              theme.fonts.regular,
+              theme.fonts.thin,
+              {
+                color: theme.colors.primary,
+                alignItems: 'center',
+                justifyContent: 'center',
+                alignSelf: 'center',
+                marginLeft: -2,
+                marginTop: -1,
+              },
+            ]}
+          >
+            {channelHeaderCount(channelType)}
+          </Text>
+        </View>
+      )
+    );
+  };
+
+  const channelHeaderCount = (channelType: ChannelType) => {
+    const data = getChannels(channelType);
+    const count = unreadMessegeCountMyChannels(data);
+    const customerCount = unreadMessegeCountCustomerChannelsHeader(
+      customerGroupChannels
+    );
+    switch (channelType) {
+      case ChannelType.MyChannels:
+        return count;
+      case ChannelType.PrincipalChannels:
+        return count;
+      default:
+        return customerCount;
+    }
   };
 
   const renderAddChannelForMobile = () => {
@@ -342,6 +384,15 @@ export const ChannelsContainer = () => {
                       key={route.title}
                     >
                       {route.title}
+                      {route.title === 'My Channels' && (
+                        <Text>{unreadCountShow('T')}</Text>
+                      )}
+                      {route.title === 'Principal Channels' && (
+                        <Text>{unreadCountShow('P')}</Text>
+                      )}
+                      {route.title === 'Customer Channels' && (
+                        <Text>{unreadCountShow('C')}</Text>
+                      )}
                     </Text>
                   )}
                 />
@@ -448,4 +499,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   tabBarView: { flex: 1, backgroundColor: 'transparent' },
+  unreadmsgCountView: {
+    width: 22,
+    height: 22,
+    backgroundColor: '#e85b49',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 12,
+    alignSelf: 'center',
+    alignContent: 'flex-end',
+    top: 4,
+    borderRadius: 71,
+  },
 });

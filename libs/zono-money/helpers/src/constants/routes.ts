@@ -93,6 +93,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   ONBOARDINGSTACK: 'OnboardingStack',
   KYCSTACK: 'KycStack',
   CHATS_STACK: 'ChatsStack',
+  RECORD_PAYMENT_STACK: 'RecordPaymentStack',
   LOGIN_SCREEN: 'LoginScreen',
   OTP_SCREEN: 'OtpScreen',
   PRINCIPAL_SCREEN: 'PrincipalScreen',

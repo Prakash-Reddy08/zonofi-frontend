@@ -2,25 +2,32 @@ import {
   dispatch,
   getMediaItemById,
   getUserData,
+  Media,
   mediaApi,
+  Message,
+  MessageType,
   store,
-  updateMediaItem,
+  updateMessages,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3 } from '@zonofi/shared';
 import { InteractionManager } from 'react-native';
 
-export const uploadMedia = async (mediaItem: any, receiverSide: boolean) => {
+export const uploadMedia = async (
+  mediaItem: Media,
+  channelId: string,
+  messageId: string,
+  receiverSide: boolean
+) => {
   let filename = '';
   let contentType = '';
   const user = getUserData(store?.getState());
-  filename = `/${mediaItem?.contentUrl}`;
-  contentType = `${mediaItem?.mimeType}`;
+  filename = `/${mediaItem?.cUrl}`;
+  contentType = `${mediaItem?.mime}`;
   const userId = user?.id;
-  const channelId = mediaItem?.channelID;
 
   const file = {
-    uri: mediaItem?.localPath,
-    name: mediaItem?.contentUrl,
+    uri: mediaItem?.path,
+    name: mediaItem?.cUrl,
     type: contentType,
   };
 
@@ -31,12 +38,10 @@ export const uploadMedia = async (mediaItem: any, receiverSide: boolean) => {
         type: contentType === 'application/pdf' ? 'image' : 'pdf',
         userId: userId,
         contentType: contentType,
-        destination: mediaItem?.destination
-          ? mediaItem.destination
-          : 'channels',
+        destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',
         channelId,
         method: receiverSide ? 'get' : 'put',
-        messageId: mediaItem?.messageID,
+        messageId: messageId,
       })
     );
 
@@ -53,14 +58,17 @@ export const uploadMedia = async (mediaItem: any, receiverSide: boolean) => {
   }
   return null;
 };
-export const getSignedUrl = async (mediaItem: any) => {
+export const getSignedUrl = async (
+  mediaItem: Media,
+  channelId: string,
+  messageId: string
+) => {
   let filename = '';
   let contentType = '';
   const user = getUserData(store?.getState());
-  filename = `/${mediaItem?.contentUrl}`;
-  contentType = `${mediaItem?.mimeType}`;
+  filename = `/${mediaItem?.cUrl}`;
+  contentType = `${mediaItem?.mime}`;
   const userId = user?.id;
-  const channelId = mediaItem?.channelID;
 
   const getSignedUrlResponse: any = await dispatch(
     mediaApi.endpoints.getSignUrl.initiate({
@@ -68,88 +76,83 @@ export const getSignedUrl = async (mediaItem: any) => {
       type: contentType === 'application/pdf' ? 'image' : 'pdf',
       userId: userId,
       contentType: contentType,
-      destination: mediaItem?.destination ? mediaItem.destination : 'channels',
+      destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',
       channelId,
       method: 'get',
-      messageId: mediaItem?.messageID,
+      messageId: messageId,
     })
   );
   return getSignedUrlResponse?.data?.presignedUrl;
 };
 export const publishMediaItems = async (
-  messageData: any,
+  messageData: Message,
   receiverSide = false
 ) => {
   let canPublish = true;
-  if (
-    messageData.contentType === 'image' ||
-    messageData.contentType === 'document'
-  ) {
-    if (messageData.messageSubtype === 'FRWD') {
-      const media = [];
-      for (const mediaID of messageData.data.items) {
-        const mediaItem = getMediaItemById(mediaID);
-        const mediaItemCopy = { ...mediaItem };
-        mediaItemCopy.localPath = '';
-        mediaItemCopy.isLoading = false;
-        media.push(mediaItemCopy);
-      }
-      messageData.data.items = media;
-      return { messageData: messageData, canPublish: canPublish };
-    } else {
-      const media = [];
-      for (const mediaID of messageData.data.items) {
-        const mediaItem = getMediaItemById(mediaID);
-        if (mediaItem) {
-          if (
-            mediaItem.storageStatus === 'F' ||
-            mediaItem.storageStatus === 'UF'
-          ) {
-            dispatch(
-              updateMediaItem({
-                mediaID: mediaItem.mediaID,
-                isLoading: true,
-                storageStatus: 'P',
-              })
+  if (!receiverSide) {
+    if (
+      (messageData.type === MessageType.IMAGE ||
+        messageData.type === MessageType.DOCUMENT) &&
+      messageData.media
+    ) {
+      if (messageData?.sType === 'FRWD') {
+        // const mediaItems = [];
+        // for (const media of messageData.media) {
+        //   const mediaItem = getMediaItemById(media._id);
+        //   const mediaItemCopy = { ...mediaItem };
+        //   mediaItemCopy.content = '';
+        //   mediaItems.push(mediaItemCopy);
+        // }
+        return { messageData: messageData, canPublish: canPublish };
+      } else {
+        const mediaItems: Media[] = [];
+        for (const media of messageData.media) {
+          if (media) {
+            if (media.sSts === 'F' || media.sSts === 'UF') {
+              mediaItems.push({
+                ...media,
+                sSts: 'P',
+              });
+            }
+            const isUploaded = await uploadMedia(
+              media,
+              messageData.cId,
+              messageData._id,
+              receiverSide
             );
-          }
-
-          const isUploaded = await uploadMedia(mediaItem, receiverSide);
-          if (isUploaded) {
-            dispatch(
-              updateMediaItem({
-                mediaID: mediaItem?.mediaID,
-                isLoading: false,
-                storageStatus: 'U',
-              })
-            );
-            // for receiver
-            const mediaItemCopy = { ...mediaItem };
-            mediaItemCopy.localPath = '';
-            mediaItemCopy.isLoading = false;
-            mediaItemCopy.storageStatus = 'P';
-            media.push(mediaItemCopy);
-          } else {
-            canPublish = false;
-
-            dispatch(
-              updateMediaItem({
-                mediaID: mediaItem.mediaID,
-                isLoading: false,
-                storageStatus: 'UF',
-              })
-            );
+            if (isUploaded) {
+              mediaItems.push({
+                ...media,
+                sSts: 'U',
+              });
+            } else {
+              canPublish = false;
+              mediaItems.push({
+                ...media,
+                sSts: 'UF',
+              });
+              mediaItems.push(media);
+            }
           }
         }
+        messageData.media = mediaItems;
+        dispatch(
+          updateMessages({
+            messages: [messageData],
+            channelID: messageData.cId,
+          })
+        );
+        return { messageData: messageData, canPublish: canPublish };
       }
-      messageData.data.items = media;
-      return { messageData: messageData, canPublish: canPublish };
     }
+    return { messageData: messageData, canPublish: canPublish };
   }
   return { messageData: messageData, canPublish: canPublish };
 };
 export const getDownloadUrlAndHeaders = async (
-  mediaItem: any,
+  mediaItem: Media,
+  channelId: string,
+  messageId: string,
   onSuccess: any,
   onError: any
 ) => {
@@ -157,20 +160,18 @@ export const getDownloadUrlAndHeaders = async (
   InteractionManager.runAfterInteractions(async () => {
     let filename = '';
     let contentType = '';
-    filename = `/${mediaItem?.contentUrl}`;
-    contentType = `${mediaItem?.mimeType}`;
+    filename = `/${mediaItem?.cUrl}`;
+    contentType = `${mediaItem?.mime}`;
 
     try {
       const getSignedUrlResponse: any = await dispatch(
         mediaApi.endpoints.getSignUrlWithHeaders.initiate({
-          destination: mediaItem?.destination
-            ? mediaItem?.destination
-            : 'channels',
-          channelId: mediaItem?.channelID,
+          destination: mediaItem?.dstn ? mediaItem?.dstn : 'channels',
+          channelId: channelId,
           fileName: filename,
           method: 'GET',
           contentType,
-          messageId: mediaItem?.messageID,
+          messageId: messageId,
         })
       );
       onSuccess({

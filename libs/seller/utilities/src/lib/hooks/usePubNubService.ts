@@ -14,6 +14,7 @@ import {
   parseMakeMemberAsAdminData,
   getMessageById,
   updateMediaItems,
+  Message,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -89,11 +90,14 @@ export const usePubNubService = () => {
     }
   };
 
-  const processTextMessages = async (entity: Entity, timeToken: number) => {
+  const processTextMessages = async (entity: any, timeToken: number) => {
     if (user && entity?.data) {
-      if (['DEL1', 'DEL2'].includes(entity?.storageStatus ?? '')) {
+      if (['DEL1', 'DEL2'].includes(entity?.storageStatus || entity?.sSts)) {
         dispatch(
-          removeMessages({ channelID: entity.channelID, ids: [entity?._id] })
+          removeMessages({
+            channelID: entity?.channelID || entity?.cId,
+            ids: [entity?._id],
+          })
         );
       }
       const { messages, channels } = parsePubNubMessage(
@@ -102,8 +106,8 @@ export const usePubNubService = () => {
         user?.id
       );
       if (!_.isEmpty(messages)) {
-        const messagesMap: any[] = [];
-        messages?.map((mes: any) => {
+        const messagesMap: Message[] = [];
+        messages?.messages.map((mes) => {
           const message = getMessageById(mes._id);
           if (!message) {
             messagesMap.push({
@@ -166,7 +170,7 @@ export const usePubNubService = () => {
             );
             dispatch(
               updateMessagesWithoutChannelID({
-                messages: messages,
+                messages: messages.messages,
               })
             );
             dispatch(updateChannelsPropsById(channels));
@@ -196,10 +200,10 @@ export const usePubNubService = () => {
     );
 
     if (publish) {
-      processedArgs?.messagesObj.map((msg: any) => {
+      processedArgs?.messagesObj.map((msg: Message) => {
         if (
           processedArgs?.userId &&
-          !(msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P')
+          !(msg?.chnType === 'C' || msg?.chnType === 'P')
         ) {
           publishMessage(processedArgs?.userId, msg);
         }
@@ -214,20 +218,20 @@ export const usePubNubService = () => {
     if (user?.id) {
       parseAndDispatchDeleteChannelMessages(payload, user?.id, receiverSide);
       const messages = Object.values(payload.messagesMap);
-      messages?.map((msg: any) => {
-        if (
-          user?.id &&
-          !(msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P')
-        ) {
+      messages?.map((msg) => {
+        if (user?.id && !(msg?.chnType === 'C' || msg?.chnType === 'P')) {
           publishMessage(user?.id, msg);
         }
       });
     }
   };
 
-  const publishMessage = (userId: string, entity: any) => {
+  const publishMessage = (userId: string, entity: Message) => {
     const channelNames = [];
-    channelNames.push(entity.channelID);
+    channelNames.push(entity.cId);
+    // if (entity.media) {
+    //   entity.media.map((x: any) => (x.path = ''));
+    // }
 
     const message = {
       type: 'ChatMessage',
@@ -244,7 +248,7 @@ export const usePubNubService = () => {
 
     path = '/Chat';
     params = {
-      channelId: entity.channelID,
+      channelId: entity.cId,
     };
     const channelLen = channelNames.length;
     for (let index = 0; index < channelLen; index++) {

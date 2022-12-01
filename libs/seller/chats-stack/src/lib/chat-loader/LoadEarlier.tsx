@@ -18,7 +18,6 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   isLoading,
   loadEarlierMessages,
 }) => {
-  console.log(channel.id, showLoadEalier, isLoading, 'LOADEAR');
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;

@@ -1,7 +1,6 @@
 import { useTheme } from '@react-navigation/native';
 import React from 'react';
-import { View, Text } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { View, Text, StyleSheet } from 'react-native';
 
 export const SystemMessage = (props) => {
   const { currentMessage } = props;
@@ -26,10 +25,10 @@ export const SystemMessage = (props) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   systemMessageContainer: {
     alignSelf: 'center',
-    marginHorizontal: '25rem',
+    marginHorizontal: 25,
     // width: '70%',
     // borderRadius: '6rem',
     // padding: '8rem',
@@ -41,12 +40,12 @@ const styles = EStyleSheet.create({
     // elevation: 1,
   },
   icon: {
-    fontSize: '16rem',
-    marginRight: '5rem',
-    marginTop: '2rem',
+    fontSize: 16,
+    marginRight: 5,
+    marginTop: 2,
   },
   systemMessageText: {
-    fontSize: '14rem',
+    fontSize: 14,
     fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
   },

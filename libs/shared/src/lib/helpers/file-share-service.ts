@@ -13,41 +13,71 @@ const requestPermission = async () => {
     );
   }
 };
-
-export const shareFile = (
+export const downloadFileData = (
   fileName: string,
   url: string,
-  accessToken: string,
-  setLoading?: (state: boolean) => void,
-  download = false,
-  mime?: string
+  mime: string
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   requestPermission();
 
   ReactNativeBlobUtil.config({
     fileCache: true,
-    appendExt: 'pdf',
+  })
+    .fetch('GET', url, {
+      Accept: mime,
+      'Content-Type': mime,
+    })
+    .then(async (res) => {
+      console.log(res, 'fileResponse');
+
+      const base64 = await res.base64();
+      const base64Data = `data:${mime};base64,` + base64;
+
+      return base64Data;
+    })
+    .catch((ex) => {
+      console.log(ex, 'DWNLD ERROR');
+    });
+};
+
+export const shareFile = (
+  fileName: string,
+  url: string,
+  accessToken: string,
+  setLoading: (state: boolean) => void,
+  download = false,
+  type = 'pdf'
+) => {
+  const dirs = ReactNativeBlobUtil.fs.dirs;
+  requestPermission();
+  ReactNativeBlobUtil.config({
+    fileCache: true,
+    appendExt: type,
     path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     addAndroidDownloads: {
       useDownloadManager: true,
       notification: true,
-      mime: mime ? mime : 'application/pdf',
+      mime: type === 'csv' ? 'text/plain' : 'application/pdf',
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
     .fetch('GET', url, {
-      Accept: mime ? mime : 'application/pdf',
-      'Content-Type': mime ? mime : 'application/pdf',
+      Accept: type === 'csv' ? 'text/plain' : 'application/pdf',
+      'Content-Type': type === 'csv' ? 'text/plain' : 'application/pdf',
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
       if (!download) {
         const base64 = await res.base64();
+        // const base64Data = `data:${mimeType};base64,` + base64;
         const base64Data = `data:application/pdf;base64,` + base64;
         Share.open({ url: base64Data });
       }
       setLoading && setLoading(false);
+    })
+    .catch((ex) => {
+      console.log(ex, 'DWNLD ERROR');
     });
 };
 

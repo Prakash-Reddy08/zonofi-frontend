@@ -11,7 +11,10 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { MessageImage, Time } from 'react-native-gifted-chat';
 import { CustomAvatar } from '../../lib';
-import { getLinkedWorkspaceByPrincipalId } from '@zonofi/seller-rtk-store';
+import {
+  getLinkedWorkspaceByPrincipalId,
+  MessageType,
+} from '@zonofi/seller-rtk-store';
 import { isWeb, imageTitle } from '@zonofi/shared';
 
 export const Bubble = (props) => {
@@ -30,7 +33,7 @@ export const Bubble = (props) => {
 
     const currentMessage = { ...props.currentMessage };
 
-    if (currentMessage.contentType === 'image') {
+    if (currentMessage.type === MessageType.IMAGE) {
       currentMessage.image = 'image';
       if (props.renderMessageImage) {
         return props.renderMessageImage({
@@ -48,7 +51,7 @@ export const Bubble = (props) => {
     const { containerStyle, wrapperStyle, ...messageImageProps } = props;
 
     const currentMessage = { ...props.currentMessage };
-    if (currentMessage.contentType === 'document') {
+    if (currentMessage.type === MessageType.DOCUMENT) {
       return props.renderDocumentView({
         ...messageImageProps,
         currentMessage,
@@ -57,7 +60,7 @@ export const Bubble = (props) => {
   };
 
   const renderTime = () => {
-    if (props.currentMessage.createdAt) {
+    if (props.currentMessage.cAt) {
       const textStyle = styles.timeTextStyle;
       const { containerStyle, wrapperStyle, ...timeProps } = props;
       if (props.renderTime) {
@@ -70,7 +73,7 @@ export const Bubble = (props) => {
 
   const renderUsername = () => {
     const { currentMessage } = props;
-    let userName = currentMessage.user?.firstName ?? 'Unknown';
+    const userName = currentMessage.user?.fName ?? 'Unknown';
     return (
       <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
         <Text style={[styles.left.username, props.usernameStyle]}>
@@ -90,7 +93,7 @@ export const Bubble = (props) => {
       currentMessage?.threadId &&
       currentMessage?.data?.channelType !== 'TH'
     ) {
-      let threadLink = `/admin/threads/chat?threadChannelID=${currentMessage.threadId}`;
+      const threadLink = `/admin/threads/chat?threadChannelID=${currentMessage.threadId}`;
       return (
         <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
           <Text
@@ -158,8 +161,8 @@ export const Bubble = (props) => {
   };
 
   const { currentMessage } = props;
-  let profilePic = currentMessage.user?.profilePic ?? '';
-  let userName = currentMessage.user?.firstName ?? 'Unknown';
+  const profilePic = currentMessage.user?.profilePic ?? '';
+  const userName = currentMessage.user?.fName ?? 'Unknown';
   const isExistingUser =
     currentMessage.user._id !== props.user.id ? true : false;
 

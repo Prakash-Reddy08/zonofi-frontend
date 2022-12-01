@@ -57,27 +57,27 @@ export const CustomerProfileScreen: React.FC<
 
   const navigate = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN,
     });
   };
   const navigateToPaymentReceiptScreen = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
     });
   };
 
   const navigateToRecordManually = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN,
     });
   };
 
   const navigateToRecordPaymentScreen = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
     });
   };
