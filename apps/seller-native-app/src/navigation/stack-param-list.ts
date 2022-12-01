@@ -105,10 +105,10 @@ export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
 };
 
 export type PaymentStackParamList = {
-  QrCodeScreen: undefined;
-  RecordPaymentScreen: undefined;
-  PaymentReceiptScreen: undefined;
-  ManualPaymentScreen: undefined;
+  // QrCodeScreen: undefined;
+  // RecordPaymentScreen: undefined;
+  // PaymentReceiptScreen: undefined;
+  // ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
   PaymentDetailsScreen: { paymentId: string };
 };
@@ -136,3 +136,16 @@ export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
     navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
     route: RouteProp<OnboardingStackParamList, T>;
   };
+
+export type RecordPaymentStackParamList = {
+  QrCodeScreen: undefined;
+  RecordPaymentScreen: undefined;
+  PaymentReceiptScreen: undefined;
+  ManualPaymentScreen: undefined;
+};
+export type RecordPaymentStackNavProps<
+  T extends keyof RecordPaymentStackParamList
+> = {
+  navigation: NativeStackNavigationProp<RecordPaymentStackParamList, T>;
+  route: RouteProp<RecordPaymentStackParamList, T>;
+};

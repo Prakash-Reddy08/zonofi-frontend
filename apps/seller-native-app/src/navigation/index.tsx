@@ -21,6 +21,7 @@ import {
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
+import { RecordPaymentStack } from './record-payment-stack';
 import { KYCStatus } from '@zonofi/shared';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
@@ -114,6 +115,11 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
         component={PaymentStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK}
+        component={RecordPaymentStack}
         options={{ headerShown: false }}
       />
     </>

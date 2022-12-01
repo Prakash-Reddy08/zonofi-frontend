@@ -1,4 +1,7 @@
-import { PaymentStackNavProps } from '../../../navigation';
+import {
+  PaymentStackNavProps,
+  RecordPaymentStackNavProps,
+} from '../../../navigation';
 import React, { useEffect } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -13,9 +16,9 @@ import {
 } from '@zonofi/seller-utilities';
 import { PaymentRequestStatusEnum } from '@zonofi/shared';
 import { QrCode } from '@zonofi/seller-payment-stack';
-export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
-  navigation,
-}) => {
+export const QrCodeScreen: React.FC<
+  RecordPaymentStackNavProps<'QrCodeScreen'>
+> = ({ navigation }) => {
   const shareMessage = (message: string) => {
     try {
       Share.share({

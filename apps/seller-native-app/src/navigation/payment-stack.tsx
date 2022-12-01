@@ -61,7 +61,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
           },
         }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN}
         component={RecordPaymentScreen}
         options={{
@@ -140,7 +140,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
             );
           },
         }}
-      />
+      /> */}
     </Stack.Navigator>
   );
 };

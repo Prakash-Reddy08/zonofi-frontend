@@ -5,7 +5,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useRef, useState } from 'react';
-import { getConfigValue, LoadingSpinner, shareFilePost } from '@zonofi/shared';
+import {
+  getConfigValue,
+  LoadingSpinner,
+  shareFile,
+  shareFilePost,
+} from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { CommonActions, useNavigation } from '@react-navigation/native';
@@ -109,32 +114,27 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
       );
     }
     if (nativeData?.isDownload && token) {
-      let body = {
-        orderId: parseInt(nativeData?.orderId),
-        downloadContentType: nativeData?.type,
-      };
       setLoading(true);
-      shareFilePost(
+      shareFile(
         nativeData?.id,
-        `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
-        token,
-        setLoading,
-        false,
-        body
-      );
-    } else if (nativeData?.isShare && token) {
-      let body = {
-        orderId: parseInt(nativeData?.orderId),
-        downloadContentType: nativeData?.type,
-      };
-      setLoading(true);
-      shareFilePost(
-        nativeData?.id,
-        `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
+        `${apiEndPoint}orders/download/${sellerWorkspaceId}?orderId=${parseInt(
+          nativeData?.orderId
+        )}&downloadContentType=${nativeData?.type}`,
         token,
         setLoading,
         true,
-        body
+        nativeData?.type
+      );
+    } else if (nativeData?.isShare && token) {
+      setLoading(true);
+      shareFile(
+        nativeData?.id,
+        `${apiEndPoint}orders/download/${sellerWorkspaceId}?orderId=${parseInt(
+          nativeData?.orderId
+        )}&downloadContentType=${nativeData?.type}`,
+        token,
+        setLoading,
+        false
       );
     }
   };
