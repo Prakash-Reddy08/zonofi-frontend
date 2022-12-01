@@ -113,12 +113,12 @@ export const ClaimCard = (props) => {
           });
           if (!isWeb()) {
             linkTo(
-              `/admin/channels/claimsappmobileview?claimId=${currentMessage?.data?.claimId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01`
+              `/admin/channels/claimsappmobileview?claimId=${currentMessage?.data?.claimId || currentMessage?.cId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01`
             );
           } else {
-            linkTo(
-              `/admin/principal/claims?claimId=${currentMessage?.data?.claimId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
-            );
+            // linkTo(
+            //   `/admin/principal/claims?claimId=${currentMessage?.data?.claimId || currentMessage?.cId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
+            // );
           }
         }}
       >
@@ -127,7 +127,7 @@ export const ClaimCard = (props) => {
             <Text style={[fontSize.p1, fonts.regular, { color: '#a1a3b4' }]}>
               Claim Code.{' '}
               {currentMessage?.data?.claimCode
-                ? currentMessage?.data?.claimCode
+                ? currentMessage?.data?.claimCode 
                 : 'NA'}
             </Text>
             {isActive ? (

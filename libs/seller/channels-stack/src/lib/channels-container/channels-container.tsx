@@ -16,6 +16,7 @@ import {
   getCustomerChannelGroups,
   unreadMessegeCountMyChannels,
   unreadMessegeCountCustomerChannelsHeader,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
@@ -60,6 +61,7 @@ export const ChannelsContainer = () => {
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const principals = useAppSelector(getLinkedWorkspaces) // later add multipal 
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
@@ -164,6 +166,7 @@ export const ChannelsContainer = () => {
   const renderPrincipalChannels = () => {
     return (
       <View style={{ marginTop: 20, marginBottom: 10 }}>
+        {selectedPrincipal ?
         <View style={styles.mainViewPrincipal}>
           <TouchableOpacity
             style={styles.principalClickContainer}
@@ -187,7 +190,7 @@ export const ChannelsContainer = () => {
               >
                 {titleTruncate(selectedPrincipal?.spaceName ?? 'Unknown', 43)}
               </Text>
-              <Text> {unreadCountShow('P')}</Text>
+              <Text>{unreadCountShow('P')}</Text>
             </View>
 
             {selectedPrincipalChannel &&
@@ -222,7 +225,11 @@ export const ChannelsContainer = () => {
               )}
             </>
           )}
-        </View>
+        </View> : 
+        <View style={{marginTop: 120}}>
+          <Text style={{color:"gray",textAlign:"center"}}>No principal found</Text>
+        </View> 
+        }
       </View>
     );
   };
