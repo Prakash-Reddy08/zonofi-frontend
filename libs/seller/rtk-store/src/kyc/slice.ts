@@ -24,7 +24,7 @@ export const initialKycState: KycState = {
     kycSteps: [],
   },
   kycSummary: { bankStatus: '', kycStatus: '', invoiceExists: false },
-  panImage: {},
+  panImage: undefined,
 };
 
 export const kycSlice = createSlice({

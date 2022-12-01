@@ -1,4 +1,3 @@
-import { string } from 'prop-types';
 import { Api } from '../api';
 import {
   PrincipalInvite,

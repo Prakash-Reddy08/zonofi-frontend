@@ -62,7 +62,7 @@ export const AadharCardDetails: React.FC<AadharCardDetailsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(kycData?.kycSteps.length === 3 ? 3 : currentStep + 1);
     } else if (
       response.error &&
       //@ts-ignore

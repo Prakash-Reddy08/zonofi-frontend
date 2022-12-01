@@ -15,21 +15,20 @@ import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getIsAuthenticated,
-  getKycStatus,
-  getWorkspaceId,
+  getWorkspace,
+  Workspace,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
-import { KYCStatus } from '@zonofi/shared';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { KycStack } from './kyc-stack';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const kycStatus = useAppSelector(getKycStatus);
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   return (
     <NavigationContainer
@@ -45,9 +44,10 @@ export const RootNavigator = () => {
         <Stack.Navigator>
           {!isAuthenticated
             ? AuthNavigator()
-            : !_.isEmpty(workspaceId) && kycStatus === KYCStatus.APPROVED
+            : !_.isEmpty(workspaceDetails) &&
+              !_.isEmpty(workspaceDetails.principal)
             ? AppNavigator()
-            : OnboardingNavigator()}
+            : OnboardingNavigator(workspaceDetails)}
         </Stack.Navigator>
       </BottomSheetModalProvider>
     </NavigationContainer>
@@ -64,13 +64,23 @@ const AuthNavigator = () => {
   );
 };
 
-const OnboardingNavigator = () => {
+const OnboardingNavigator = (workspaceDetails: Workspace) => {
   return (
-    <Stack.Screen
-      name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
-      component={OnboardingStack}
-      options={{ headerShown: false }}
-    />
+    <>
+      {_.isEmpty(workspaceDetails) ? (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
+          component={OnboardingStack}
+          options={{ headerShown: false }}
+        />
+      ) : (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
+          component={KycStack}
+          options={{ headerShown: false }}
+        />
+      )}
+    </>
   );
 };
 

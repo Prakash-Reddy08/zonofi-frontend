@@ -75,6 +75,8 @@ import WorkspaceSuccess from './svgs/workspaceSuccess.svg';
 import QR from './svgs/Qr.svg';
 import ShareIcon from './svgs/Share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
+import Link from './svgs/link.svg';
+import WhiteTick from './svgs/whiteTick.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -154,4 +156,6 @@ export const Z_SVGS = {
   QR: QR,
   ShareIcon: ShareIcon,
   RupeeDownload: RupeeDownload,
+  Link: Link,
+  WhiteTick: WhiteTick,
 };

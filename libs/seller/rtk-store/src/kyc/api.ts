@@ -57,6 +57,15 @@ export const kycApi = Api.injectEndpoints({
         };
       },
     }),
+    submitKyc: builder.mutation<KycSummary, { workspaceId: string }>({
+      query(params) {
+        return {
+          url: `invoiceservice/kyc/submit`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -66,4 +75,5 @@ export const {
   useUpdateBankDetailsMutation,
   useLazyGetKycDetailsQuery,
   useLazyGetKycSummaryQuery,
+  useSubmitKycMutation,
 } = kycApi;

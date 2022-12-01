@@ -10,3 +10,4 @@ export * from './aadhar-otp-screen/AadharOtpScreen';
 export * from './find-ifsc-screen/FindIfscScreen';
 export * from './kyc-submission-screen/KycSubmissionScreen';
 export * from './principal-invite-screen/PrincipalInviteScreen';
+export * from './principal-invite-accept-screen/PrincipalInviteAcceptScreen';

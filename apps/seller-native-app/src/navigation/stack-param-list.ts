@@ -125,14 +125,22 @@ export type OnboardingStackParamList = {
   FirmLocationScreen: undefined;
   WorkspaceSuccessScreen: undefined;
   InviteSuccessScreen: undefined;
-  KycStepsScreen: undefined;
-  AadharOtpScreen: undefined;
-  FindIfscScreen: undefined;
-  KycSubmissionScreen: undefined;
   PrincipalInviteScreen: undefined;
+  PrincipalInviteAcceptScreen: undefined;
 };
 export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
   {
     navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
     route: RouteProp<OnboardingStackParamList, T>;
   };
+
+export type KycStackParamList = {
+  KycStepsScreen: undefined;
+  AadharOtpScreen: undefined;
+  FindIfscScreen: undefined;
+  KycSubmissionScreen: undefined;
+};
+export type KycStackNavProps<T extends keyof KycStackParamList> = {
+  navigation: NativeStackNavigationProp<KycStackParamList, T>;
+  route: RouteProp<KycStackParamList, T>;
+};
