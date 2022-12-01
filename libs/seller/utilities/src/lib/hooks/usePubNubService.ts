@@ -92,7 +92,7 @@ export const usePubNubService = () => {
 
   const processTextMessages = async (entity: any, timeToken: number) => {
     if (user && entity?.data) {
-      if (['DEL1', 'DEL2'].includes(entity?.storageStatus ?? entity?.sSts)) {
+      if (['DEL1', 'DEL2'].includes(entity?.storageStatus || entity?.sSts)) {
         dispatch(
           removeMessages({
             channelID: entity?.channelID || entity?.cId,
@@ -200,10 +200,10 @@ export const usePubNubService = () => {
     );
 
     if (publish) {
-      processedArgs?.messagesObj.map((msg: any) => {
+      processedArgs?.messagesObj.map((msg: Message) => {
         if (
           processedArgs?.userId &&
-          !(msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P')
+          !(msg?.chnType === 'C' || msg?.chnType === 'P')
         ) {
           publishMessage(processedArgs?.userId, msg);
         }
