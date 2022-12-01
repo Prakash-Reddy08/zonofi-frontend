@@ -108,41 +108,34 @@ export const RecordPaymentScreen: React.FC<
 
   return (
     <GradientView>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        keyboardVerticalOffset={30}
-        enabled={true}
-        behavior="padding"
-      >
-        {/* <ScrollView> */}
-        {/* <KeyboardAwareScrollView extraScrollHeight={hp(3)} enableOnAndroid={true}> */}
-        <CustomerInfoCard displayInvoices={false} displayoutStanding={true} />
-        <View>
-          <TouchableOpacity
-            onPress={() => setOpenDateRange(true)}
-            style={styles.dateContainer}
-          >
-            <Text style={styles.boldText14}>
-              {getFormattedDate(dateSelection?.date, 'short-with-year')}
-            </Text>
-            <Icon
-              name="calendar"
-              type="font-awesome"
-              size={20}
-              color={colors.manatee.color}
-            />
-          </TouchableOpacity>
-
-          <DatePickerModal
-            locale="en"
-            mode="single"
-            visible={openDateRange}
-            onDismiss={onDismiss}
-            date={range.date}
-            onConfirm={onConfirm}
+      <CustomerInfoCard displayInvoices={false} displayoutStanding={true} />
+      <View>
+        <TouchableOpacity
+          onPress={() => setOpenDateRange(true)}
+          style={styles.dateContainer}
+        >
+          <Text style={styles.boldText14}>
+            {getFormattedDate(dateSelection?.date, 'short-with-year')}
+          </Text>
+          <Icon
+            name="calendar"
+            type="font-awesome"
+            size={20}
+            color={colors.manatee.color}
           />
-        </View>
+        </TouchableOpacity>
 
+        <DatePickerModal
+          locale="en"
+          mode="single"
+          visible={openDateRange}
+          onDismiss={onDismiss}
+          date={range.date}
+          onConfirm={onConfirm}
+        />
+      </View>
+
+      <KeyboardAwareScrollView enableOnAndroid={true}>
         <View style={styles.container}>
           <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
           <FloatingLabelInput
@@ -163,21 +156,19 @@ export const RecordPaymentScreen: React.FC<
           />
         </View>
         <InvoiceSettlementList amountToPay={amountToPay} />
-        <View style={styles.buttonContainer}>
-          <Button
-            variant={valid ? 'gradient' : 'plain'}
-            text={Strings.NEXT}
-            onPress={presentModalCheck}
-            disabled={!valid}
-          />
-        </View>
-        <RecordPaymentBottomModalSheet
-          ref={bottomSheetModalRef}
-          navigate={navigate}
+      </KeyboardAwareScrollView>
+      <View style={styles.buttonContainer}>
+        <Button
+          variant={valid ? 'gradient' : 'plain'}
+          text={Strings.NEXT}
+          onPress={presentModalCheck}
+          disabled={!valid}
         />
-        {/* </KeyboardAwareScrollView> */}
-        {/* </ScrollView> */}
-      </KeyboardAvoidingView>
+      </View>
+      <RecordPaymentBottomModalSheet
+        ref={bottomSheetModalRef}
+        navigate={navigate}
+      />
     </GradientView>
   );
 };

@@ -205,7 +205,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = (
       <View style={styles.container}>
         <Text style={styles.regularText}>{Strings.SELECT_INVOICE_SETTLE}</Text>
       </View>
-      {config.loading && pageNo === 1 ? (
+      {getInvoiceDetailsResponse?.isLoading && pageNo === 1 ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <FlatList
