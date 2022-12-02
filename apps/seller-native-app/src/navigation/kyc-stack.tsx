@@ -24,19 +24,16 @@ const Stack = createNativeStackNavigator<KycStackParamList>();
 type KycStackProps = {};
 
 export const KycStack: React.FC<KycStackProps> = () => {
-  const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
-  const hasTeamInvite = !_.isEmpty(useAppSelector(getTeamInvites));
   const workspaceDetails = useAppSelector(getWorkspace);
-  const firmName = workspaceDetails
-    ? workspaceDetails?.businessDetails?.companyName
-    : useAppSelector(getFirmName);
+  const firmName = workspaceDetails?.businessDetails?.companyName;
   const kycStatus = useAppSelector(getKycStatus);
+  const hasPrincipal = !_.isEmpty(workspaceDetails.principal);
 
   return (
     <Stack.Navigator>
-      {[KYCStatus.APPROVED, KYCStatus.REJECTED, KYCStatus.SUBMIT].includes(
-        kycStatus
-      ) ? (
+      {(kycStatus === KYCStatus.APPROVED ||
+        kycStatus === KYCStatus.REJECTED ||
+        kycStatus === KYCStatus.SUBMIT) && (
         <Stack.Screen
           name={SELLER_NATIVE_APP_ROUTES.KYC_SUBMISSION_SCREEN}
           component={KycSubmissionScreen}
@@ -47,29 +44,30 @@ export const KycStack: React.FC<KycStackProps> = () => {
                   title={Strings.KYC_PROCESS}
                   navigation={navigation}
                   isKyc={true}
-                />
-              );
-            },
-          }}
-        />
-      ) : (
-        <Stack.Screen
-          name={SELLER_NATIVE_APP_ROUTES.KYC_STEPS_SCREEN}
-          component={KycStepsScreen}
-          options={{
-            header: ({ navigation }) => {
-              return (
-                <OnboardingHeader
-                  title={Strings.KYC_PROCESS}
-                  navigation={navigation}
-                  subHeader={firmName}
-                  isKyc={true}
+                  allowBack={hasPrincipal}
                 />
               );
             },
           }}
         />
       )}
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.KYC_STEPS_SCREEN}
+        component={KycStepsScreen}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <OnboardingHeader
+                title={Strings.KYC_PROCESS}
+                navigation={navigation}
+                subHeader={firmName}
+                isKyc={true}
+                allowBack={hasPrincipal}
+              />
+            );
+          },
+        }}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.AADHAR_OTP_SCREEN}
         component={AadharOtpScreen}

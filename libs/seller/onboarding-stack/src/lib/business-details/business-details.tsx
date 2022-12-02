@@ -55,6 +55,7 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
   );
   const dispatch = useDispatch();
   const [image, setImage] = useState<any>(useAppSelector(getPanImage));
+
   const uploadImage = () => {
     ImagePicker.openPicker({ mediaType: 'photo', includeBase64: true }).then(
       (img) => {
@@ -120,25 +121,27 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
         />
         <Text style={styles.stepsText}>{Strings.PANCARD_UPLOAD}</Text>
         {image ? (
-          <View style={styles.imageContainer}>
-            <View style={{ alignItems: 'center', justifyContent: 'flex-end' }}>
-              <Image
-                source={{ uri: `data:${image.data};base64,${image.mime}` }}
-                style={{ height: hp(15), width: wp(70) }}
-              />
-            </View>
-            <View style={styles.imageFooter}>
-              <Text style={styles.bottomText}>{Strings.PAN_CARD}</Text>
-              <Icon
-                type={'entypo'}
-                name={'dots-three-vertical'}
-                color={colors.white.color}
-                size={18}
-                onPress={uploadImage}
-              />
-            </View>
-          </View>
+          // <View style={styles.imageContainer}>
+          //   <View style={{ alignItems: 'center', justifyContent: 'flex-end' }}>
+          // <Image
+          //   source={{ uri: `data:${image.data};base64,${image.mime}` }}
+          //   // style={{ height: hp(15), width: wp(70) }}
+          //   style={{ borderColor: 'red', borderWidth: 1 }}
+          // />
+          <Text style={{ color: 'white' }}>{image.data}</Text>
         ) : (
+          //   </View>
+          //   <View style={styles.imageFooter}>
+          //     <Text style={styles.bottomText}>{Strings.PAN_CARD}</Text>
+          //     <Icon
+          //       type={'entypo'}
+          //       name={'dots-three-vertical'}
+          //       color={colors.white.color}
+          //       size={18}
+          //       onPress={uploadImage}
+          //     />
+          //   </View>
+          // </View>
           <Button
             //@ts-ignore
             Icon={<Z_SVGS.Upload height={13} width={18} />}

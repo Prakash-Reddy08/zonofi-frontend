@@ -15,8 +15,9 @@ import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getIsAuthenticated,
+  getKycStatus,
+  getPrincipalInvite,
   getWorkspace,
-  Workspace,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
@@ -24,12 +25,15 @@ import { ChatsStack } from './chats-stack';
 import { RecordPaymentStack } from './record-payment-stack';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { KycStack } from './kyc-stack';
+import { KYCStatus } from '@zonofi/shared';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceDetails = useAppSelector(getWorkspace);
+  const kycStatus = useAppSelector(getKycStatus);
+  const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
 
   return (
     <NavigationContainer
@@ -45,10 +49,12 @@ export const RootNavigator = () => {
         <Stack.Navigator>
           {!isAuthenticated
             ? AuthNavigator()
-            : !_.isEmpty(workspaceDetails) &&
-              !_.isEmpty(workspaceDetails.principal)
-            ? AppNavigator()
-            : OnboardingNavigator(workspaceDetails)}
+            : _.isEmpty(workspaceDetails.id)
+            ? OnboardingNavigator()
+            : kycStatus !== KYCStatus.APPROVED &&
+              _.isEmpty(workspaceDetails?.principal)
+            ? OnboardingNavigator(workspaceDetails.id)
+            : AppNavigator(kycStatus)}
         </Stack.Navigator>
       </BottomSheetModalProvider>
     </NavigationContainer>
@@ -65,10 +71,10 @@ const AuthNavigator = () => {
   );
 };
 
-const OnboardingNavigator = (workspaceDetails: Workspace) => {
+const OnboardingNavigator = (id?: string) => {
   return (
     <>
-      {_.isEmpty(workspaceDetails) ? (
+      {_.isEmpty(id) ? (
         <Stack.Screen
           name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
           component={OnboardingStack}
@@ -85,7 +91,7 @@ const OnboardingNavigator = (workspaceDetails: Workspace) => {
   );
 };
 
-const AppNavigator = () => {
+const AppNavigator = (kyc?: string) => {
   return (
     <>
       <Stack.Screen
@@ -132,6 +138,13 @@ const AppNavigator = () => {
         component={RecordPaymentStack}
         options={{ headerShown: false }}
       />
+      {kyc !== KYCStatus.APPROVED && (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
+          component={KycStack}
+          options={{ headerShown: false }}
+        />
+      )}
     </>
   );
 };

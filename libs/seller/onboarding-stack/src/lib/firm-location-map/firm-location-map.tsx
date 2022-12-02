@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface FirmLocationMapProps {}
@@ -86,13 +87,11 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      getUserLocation();
-      dispatch(updateFirmAddress(userAddress));
-      dispatch(
-        updateLocation([userLatitude.toString(), userLongitude.toString()])
-      );
-    }, 1000);
+    getUserLocation();
+    dispatch(updateFirmAddress(userAddress));
+    dispatch(
+      updateLocation([userLatitude.toString(), userLongitude.toString()])
+    );
   }, [userLatitude, userLongitude, userAddress]);
 
   return (
@@ -106,11 +105,12 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
           latitudeDelta: 0.015,
           longitudeDelta: 0.0121,
         }}
-        onRegionChange={({ latitude, longitude }) => {
+        onRegionChangeComplete={({ latitude, longitude }) => {
           setUserLatitude(latitude);
           setUserLongitude(longitude);
         }}
-        scrollEnabled
+        zoomEnabled
+        scrollDuringRotateOrZoomEnabled
       >
         <Marker
           coordinate={{
@@ -119,6 +119,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
           }}
           pinColor={colors.munsellGreen.color}
         />
+        <Z_SVGS.Location />
       </MapView>
     </View>
   );
@@ -133,6 +134,7 @@ const styles = StyleSheet.create({
   },
   map: {
     ...StyleSheet.absoluteFillObject,
+    flex: 1,
   },
 });
 

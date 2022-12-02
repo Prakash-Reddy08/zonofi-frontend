@@ -1,5 +1,5 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   colors,
   DatePicker,
@@ -19,14 +19,20 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getBottomSheetModalState,
-  getCustomerNameFilterList,
   getDateFilters,
+  getKycStatus,
   SelectedDateFilterType,
   toggleBottomSheetModal,
+  updateEkycModalState,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 import { ScrollView } from 'react-native';
+import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import _ from 'lodash';
+import { KYCStatus } from '@zonofi/shared';
+import { EkycBottomModal } from '@zonofi/seller-onboarding-stack';
+
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
@@ -36,6 +42,7 @@ export const PaymentsScreen: React.FC<
       paymentId: id,
     });
   };
+
   const dispatch = useDispatch();
   const dateFilterDates =
     useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
@@ -44,6 +51,16 @@ export const PaymentsScreen: React.FC<
   useEffect(() => {
     dispatch(toggleBottomSheetModal(false));
   }, []);
+  const kycStatus = useAppSelector(getKycStatus);
+
+  useEffect(() => {
+    if (kycStatus !== KYCStatus.APPROVED) {
+      dispatch(updateEkycModalState(true));
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYCSTACK);
+    }
+  }, [kycStatus]);
+
   return (
     <GradientView>
       <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />

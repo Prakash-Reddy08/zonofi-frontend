@@ -1,3 +1,5 @@
+export * from './lib/start-ekyc-info/start-ekyc-info';
+export * from './lib/ekyc-bottom-modal/ekyc-bottom-modal';
 export * from './lib/principal-connection-intro/principal-connection-intro';
 export * from './lib/kyc-intro/kyc-intro';
 export * from './lib/principal-invite-info/principal-invite-info';

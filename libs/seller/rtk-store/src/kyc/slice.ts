@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
+import { kycApi } from './api';
 import { KycStatusResponse, KycSummary } from './model';
 
 export const KYC_FEATURE_KEY = 'kycData';
@@ -8,6 +9,7 @@ export interface KycState {
   kycData: KycStatusResponse;
   kycSummary: KycSummary;
   panImage: any;
+  showEkycModal: boolean;
 }
 
 export const initialKycState: KycState = {
@@ -25,6 +27,7 @@ export const initialKycState: KycState = {
   },
   kycSummary: { bankStatus: '', kycStatus: '', invoiceExists: false },
   panImage: undefined,
+  showEkycModal: false,
 };
 
 export const kycSlice = createSlice({
@@ -40,13 +43,26 @@ export const kycSlice = createSlice({
     updatePanImage(state, action: PayloadAction<any>) {
       state.panImage = action.payload;
     },
+    updateEkycModalState(state, action: PayloadAction<boolean>) {
+      state.showEkycModal = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      kycApi.endpoints.getKycDetails.matchFulfilled,
+      (state, action) => kycSlice.caseReducers.updateKycData(state, action)
+    );
   },
 });
 
 export const kycReducer = kycSlice.reducer;
 
-export const { updateKycData, updateKycSummary, updatePanImage } =
-  kycSlice.actions;
+export const {
+  updateKycData,
+  updateKycSummary,
+  updatePanImage,
+  updateEkycModalState,
+} = kycSlice.actions;
 
 export const getKycSliceState = (rootState: RootState): KycState =>
   rootState[KYC_FEATURE_KEY];
@@ -63,10 +79,15 @@ export const getKycSummary = createSelector(
 
 export const getKycStatus = createSelector(
   getKycSliceState,
-  (state) => state.kycSummary.kycStatus
+  (state) => state.kycData.kycStatus
 );
 
 export const getPanImage = createSelector(
   getKycSliceState,
   (state) => state.panImage
+);
+
+export const getEkycModalState = createSelector(
+  getKycSliceState,
+  (state) => state.showEkycModal
 );
