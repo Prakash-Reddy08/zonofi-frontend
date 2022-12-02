@@ -71,7 +71,6 @@ export const Conversation = (props) => {
     handleReply,
     replyingFor,
     resetReplyingFor,
-
     onShowOverlay,
     isModalImage,
     onShowPreviewImage,
@@ -83,14 +82,6 @@ export const Conversation = (props) => {
     threadsData,
     hideInput,
   } = props;
-
-  // React.useEffect(() => {
-  //   InteractionManager.runAfterInteractions(() => {
-  //     if (!_.isEmpty(channelItem)) {
-  //       getHistoryMessages(channelItem);
-  //     }
-  //   });
-  // }, [channelItem]);
 
   const [isHovered, setIsHovered] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState('');

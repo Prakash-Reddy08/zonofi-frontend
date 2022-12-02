@@ -9,6 +9,7 @@ import { isWeb } from '@zonofi/shared';
 
 const { isSameDay } = utils;
 
+interface Day {}
 export const Day = (props) => {
   const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
@@ -32,13 +33,11 @@ export const Day = (props) => {
       ) {
         return (
           <View style={styles.container}>
-            {/* {!isWeb() && <View style={styles.divider} />} */}
             <View>
               <Text style={[fontStyle, fontSize.p0, styles.textStyles]}>
                 {date}
               </Text>
             </View>
-            {/* <View style={styles.divider} /> */}
           </View>
         );
       }
