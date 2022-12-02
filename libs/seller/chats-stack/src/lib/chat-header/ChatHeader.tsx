@@ -16,6 +16,7 @@ import { AnalyticsService } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export default (props) => {
   const {
@@ -38,6 +39,7 @@ export default (props) => {
   const theme = useTheme();
   const { colors, fonts } = theme;
   const linkTo = useLinkTo();
+  const navigation = useNavigation();
 
   // const navigateTo = (screen, appId, id) => {
   //   navigation.reset({
@@ -146,7 +148,7 @@ export default (props) => {
                 },
               ]}
             >
-              {membersCount?.count} TEAM MEMBERS
+              {membersCount?.count ? membersCount?.count : membersCount } TEAM MEMBERS 
             </Text>
           )}
         </Pressable>
@@ -162,7 +164,10 @@ export default (props) => {
                 justifyContent: 'center',
               }}
               onPress={() => {
-                linkTo(`/admin/channels/ordersappmobileview?id=${id}`);
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                  screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+                  params: {},
+                });
               }}
             >
               <OrderIcon />
@@ -176,7 +181,10 @@ export default (props) => {
                 justifyContent: 'center',
               }}
               onPress={() => {
-                linkTo(`/admin/channels/claimsappmobileview?id=${id}`);
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                  screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+                  params: {},
+                });
               }}
             >
               <OrderIcon />

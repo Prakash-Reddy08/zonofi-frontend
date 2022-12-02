@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Platform, Text, InteractionManager } from 'react-native';
 import moment from 'moment';
-import { GiftedChat } from 'react-native-gifted-chat';
+import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -353,7 +353,7 @@ export const Conversation = (props) => {
   const renderChatFooter = () => {
     return <ChatFooter {...props}></ChatFooter>;
   };
-  const renderMessage = (props) => {
+  const renderMessage = (props: MessageProps<IMessage>) => {
     console.log(props, 'props');
     return (
       <View>

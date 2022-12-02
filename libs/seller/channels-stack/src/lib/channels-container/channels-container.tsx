@@ -38,6 +38,7 @@ import {
   TabView,
 } from 'react-native-tab-view';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -61,7 +62,7 @@ export const ChannelsContainer = () => {
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const principals = useAppSelector(getLinkedWorkspaces) // later add multipal 
+  const principals = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
@@ -164,72 +165,27 @@ export const ChannelsContainer = () => {
   };
 
   const renderPrincipalChannels = () => {
+    console.log(principals,"momo")
     return (
       <View style={{ marginTop: 20, marginBottom: 10 }}>
-        {selectedPrincipal ?
-        <View style={styles.mainViewPrincipal}>
-          <TouchableOpacity
-            style={styles.principalClickContainer}
-            onPress={() => {
-              setSelectedPrincipalChannel(!selectedPrincipalChannel);
-            }}
-          >
-            <View style={styles.subViewPrincipal}>
-              <Avatar.Text
-                style={styles.imageStyle}
-                label={selectedPrincipal?.spaceName[0] ?? '#'}
-                size={20}
+        {principals.length > 0 ? (
+          principals.map((principal, index) => {
+            return (
+              <LinkedWorkspaceChannelList
+                key={index}
+                index={index}
+                item={principal}
+                forward={false}
               />
-              <Text
-                style={[
-                  styles.customerChannelParentName,
-                  {
-                    color: 'white',
-                  },
-                ]}
-              >
-                {titleTruncate(selectedPrincipal?.spaceName ?? 'Unknown', 43)}
-              </Text>
-              <Text>{unreadCountShow('P')}</Text>
-            </View>
-
-            {selectedPrincipalChannel &&
-            selectedChannel === ChannelType.PrincipalChannels ? (
-              <Icon
-                type="feather"
-                name="minus"
-                size={28}
-                color="#9295a5"
-                style={{ marginRight: 8 }}
-              />
-            ) : (
-              <Icon
-                type="ionicon"
-                name="add-outline"
-                size={30}
-                color="#fff"
-                style={{ marginRight: 5 }}
-              />
-            )}
-          </TouchableOpacity>
-
-          {selectedPrincipalChannel && ChannelType.PrincipalChannels && (
-            <>
-              <View style={styles.principalDividerLine} />
-              {getChannels(ChannelType.PrincipalChannels).map(
-                (channel, index) => {
-                  return (
-                    <View>{<ChannelList key={index} channel={channel} />}</View>
-                  );
-                }
-              )}
-            </>
-          )}
-        </View> : 
-        <View style={{marginTop: 120}}>
-          <Text style={{color:"gray",textAlign:"center"}}>No principal found</Text>
-        </View> 
-        }
+            );
+          })
+        ) : (
+          <View style={{ marginTop: 120 }}>
+            <Text style={{ color: 'gray', textAlign: 'center' }}>
+              No principal found
+            </Text>
+          </View>
+        )}
       </View>
     );
   };
