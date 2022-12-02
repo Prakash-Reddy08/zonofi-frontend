@@ -54,17 +54,15 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
       : false
   );
   const dispatch = useDispatch();
-
+  const [image, setImage] = useState<any>(useAppSelector(getPanImage));
   const uploadImage = () => {
     ImagePicker.openPicker({ mediaType: 'photo', includeBase64: true }).then(
       (img) => {
+        setImage(img);
         setIsValid(isValid && !_.isEmpty(img.data));
-        dispatch(updatePanImage(img));
       }
     );
   };
-
-  const image = useAppSelector(getPanImage);
 
   const [post, response] = useUpdatePanDetailsMutation();
 
@@ -77,12 +75,13 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
         contentType: image.mime,
         documentDate: getFormattedDate(moment().toString(), 'date-time-query'),
       });
+      dispatch(updatePanImage(image));
     }
   };
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(kycData?.kycSteps.length === 3 ? 3 : currentStep + 1);
     } else if (
       response.error &&
       //@ts-ignore

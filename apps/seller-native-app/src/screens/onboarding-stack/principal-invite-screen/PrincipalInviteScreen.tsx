@@ -1,47 +1,42 @@
 import React from 'react';
-import { Button, GradientView, Z_SVGS } from '@zonofi/seller-design-system';
+import { Button, GradientView } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { InviteInfo } from '@zonofi/seller-onboarding-stack';
+import { PrincipalInviteInfo } from '@zonofi/seller-onboarding-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  getPrincipalInvite,
-  useAcceptPrincipalInviteMutation,
-} from '@zonofi/seller-rtk-store';
+import { getUserData } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { ZonoLogo } from '@zonofi/zono-money-design-system';
+import _ from 'lodash';
 
 export const PrincipalInviteScreen: React.FC<
   OnboardingStackNavProps<'PrincipalInviteScreen'>
 > = ({ navigation, route }) => {
-  const invite = useAppSelector(getPrincipalInvite)[0];
-  const [fetch, response] = useAcceptPrincipalInviteMutation();
-  const navigateToInviteAccept = () => {
-    fetch({ inviteId: invite.id, workspaceId: invite.senderWorkspaceId });
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN);
+  const userName = useAppSelector(getUserData)?.firstName;
+  const navigateToNextScreen = () => {
+    if (!_.isEmpty(userName)) {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.FIRM_CREATION_SCREEN);
+    } else {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.USER_CREATION_SCREEN);
+    }
   };
 
   return (
-    <GradientView>
-      <View style={styles.center}>
-        <View style={styles.logo}>
-          <Z_SVGS.ZonoLogo height={79} width={79} />
-        </View>
-        <InviteInfo
-          companyName={invite.senderWorkspace.spaceName}
-          userName={invite.inviteDetails.companyName}
-        />
-      </View>
+    <GradientView style={{ flex: 1, justifyContent: 'space-between' }}>
+      <ZonoLogo align="latest-title" />
+      <PrincipalInviteInfo />
       <Button
         variant={'gradient'}
         text={Strings.ACCEPT_THE_INVITE}
         outerStyle={styles.margin}
-        onPress={navigateToInviteAccept}
+        onPress={navigateToNextScreen}
       />
     </GradientView>
   );

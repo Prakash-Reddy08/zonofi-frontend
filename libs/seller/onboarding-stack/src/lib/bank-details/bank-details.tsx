@@ -28,7 +28,7 @@ import {
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import { BankConfirmModal } from '../bank-confirm-modal/bank-confirm-modal';
-
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 /* eslint-disable-next-line */
 export interface BankDetailsProps {
   currentStep: number;
@@ -87,7 +87,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(kycData?.kycSteps.length === 3 ? 3 : currentStep + 1);
     } else if (
       response.error &&
       //@ts-ignore
@@ -119,30 +119,34 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
           <Text style={styles.header}>{Strings.BANK_HEADER}</Text>
           <Text style={styles.subheader}>{Strings.BANK_SUB_HEADER}</Text>
         </View>
-        <Text style={styles.stepsText}>{Strings.BANK_ACCOUNT_NUMBER_STEP}</Text>
-        <FloatingLabelInput
-          initialValue={bankAccount}
-          label={Strings.BANK_ACCOUNT_NUMBER}
-          validationRules={[valueRequired, bankAccountNumberValidate]}
-          onChangeText={(text) => setBankAccount(text)}
-          onValidate={(isValid, text) => setIsBankAccountValid(isValid)}
-          cursorHidden={false}
-          keyboardType={InputKeyboardType.NUMBER}
-          maxLength={18}
-        />
-        <Text style={styles.stepsText}>{Strings.BANK_IFSC_CODE}</Text>
-        <FloatingLabelInput
-          initialValue={ifsc}
-          label={Strings.IFSC_CODE}
-          validationRules={[valueRequired, bankIFSCValidate]}
-          onChangeText={(text) => setIfsc(text)}
-          onValidate={(isValid, text) => setIsIfscValid(isValid)}
-          cursorHidden={false}
-          maxLength={11}
-        />
-        {/* <Text style={styles.find} onPress={navigate}>
+        <KeyboardAwareScrollView enableOnAndroid={true}>
+          <Text style={styles.stepsText}>
+            {Strings.BANK_ACCOUNT_NUMBER_STEP}
+          </Text>
+          <FloatingLabelInput
+            initialValue={bankAccount}
+            label={Strings.BANK_ACCOUNT_NUMBER}
+            validationRules={[valueRequired, bankAccountNumberValidate]}
+            onChangeText={(text) => setBankAccount(text)}
+            onValidate={(isValid, text) => setIsBankAccountValid(isValid)}
+            cursorHidden={false}
+            keyboardType={InputKeyboardType.NUMBER}
+            maxLength={18}
+          />
+          <Text style={styles.stepsText}>{Strings.BANK_IFSC_CODE}</Text>
+          <FloatingLabelInput
+            initialValue={ifsc}
+            label={Strings.IFSC_CODE}
+            validationRules={[valueRequired, bankIFSCValidate]}
+            onChangeText={(text) => setIfsc(text)}
+            onValidate={(isValid, text) => setIsIfscValid(isValid)}
+            cursorHidden={false}
+            maxLength={11}
+          />
+          {/* <Text style={styles.find} onPress={navigate}>
           {Strings.FIND_IFSC}
         </Text> */}
+        </KeyboardAwareScrollView>
       </View>
       <Button
         variant={isBankAccountValid && isIfscValid ? 'gradient' : 'plain'}

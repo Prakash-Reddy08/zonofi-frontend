@@ -52,7 +52,6 @@ export const userSlice = createSlice({
       state.feedsScreenLastVisitedTime = moment().valueOf();
     },
     updateFeedsScreenLastVisitedTime(state, action: PayloadAction<number>) {
-      console.log(action?.payload, 'action?.payload');
       state.feedsScreenLastVisitedTime = action?.payload;
     },
     updateLastMessageTimeToken(state, action: PayloadAction<number>) {
