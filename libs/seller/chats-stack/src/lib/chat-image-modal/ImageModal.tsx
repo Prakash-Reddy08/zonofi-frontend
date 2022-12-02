@@ -10,14 +10,13 @@ import {
   Platform,
   KeyboardAvoidingView,
   Keyboard,
+  StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, imageTitle, titleTruncate } from '@zonofi/shared';
+import { imageTitle, titleTruncate } from '@zonofi/shared';
 import { CustomAvatar, PreviewImageWrapper } from '../../lib';
 
-const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
 const height = Dimensions.get('window').height;
 
@@ -71,7 +70,7 @@ export const ImageModal = (props) => {
       <View style={styles.modalContainer}>
         <View
           style={{
-            backgroundColor: isWeb() ? '#21222b' : '#020203',
+            backgroundColor: '#020203',
             height: 65,
             flexDirection: 'row',
             alignItems: 'center',
@@ -117,7 +116,7 @@ export const ImageModal = (props) => {
                   { color: colors.white },
                 ]}
               >
-                {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
+                {titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
                 <Icon
@@ -148,24 +147,10 @@ export const ImageModal = (props) => {
           <TouchableOpacity
             style={{ position: 'absolute', right: 20, top: 20 }}
             onPress={() => {
-              if (isWeb()) {
-                onCloseModal();
-              } else {
-                handleDeleteImage(selectedImage);
-              }
+              handleDeleteImage(selectedImage);
             }}
           >
-            {isWeb() ? (
-              <Icon
-                type="antdesign"
-                name="closecircleo"
-                size={25}
-                color="#9295a5"
-                // style={{marginRight: 10}}
-              />
-            ) : (
-              <Icon type="material" name="delete" size={30} color="red" />
-            )}
+            {<Icon type="material" name="delete" size={30} color="red" />}
           </TouchableOpacity>
         </View>
         <View style={[styles.imageView]}>
@@ -192,11 +177,7 @@ export const ImageModal = (props) => {
             />
             <TouchableOpacity
               onPress={() => {
-                if (!isWeb()) {
-                  storeAndSendImages();
-                } else {
-                  storeAndSendWebImages();
-                }
+                storeAndSendWebImages();
               }}
             >
               <Icon
@@ -258,26 +239,6 @@ export const ImageModal = (props) => {
                           uri: image?.path ?? '',
                         }}
                       />
-                      {deletImage === image && isWeb() && (
-                        <TouchableOpacity
-                          style={{
-                            position: 'absolute',
-                            right: -2,
-                            top: -12,
-                            marginRight: 5,
-                          }}
-                          onPress={() => {
-                            handleDeleteImage(image);
-                          }}
-                        >
-                          <Icon
-                            type="antdesign"
-                            name="closecircle"
-                            size={20}
-                            color="#9295a5"
-                          />
-                        </TouchableOpacity>
-                      )}
                     </TouchableOpacity>
                   );
                 })}
@@ -307,25 +268,14 @@ export const ImageModal = (props) => {
     );
   };
 
-  return (
-    <View>
-      {isWeb() ? (
-        <>
-          <View style={styles.blur} />
-          {renderInnerView()}
-        </>
-      ) : (
-        <View>{renderInnerView()}</View>
-      )}
-    </View>
-  );
+  return <View>{renderInnerView()}</View>;
 };
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   modalContainer: {
     flex: 1,
     height: height,
     // justifyContent: 'center',
-    backgroundColor: !isWeb() ? '#2d2f39' : 'transparent',
+    backgroundColor: '#2d2f39',
   },
   headerView: {
     backgroundColor: '#020203',
@@ -336,79 +286,62 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     flexDirection: 'row',
-    paddingHorizontal: '12rem',
+    paddingHorizontal: 12,
   },
   marginLeftStyles: {
-    marginLeft: '12rem',
+    marginLeft: 12,
   },
   subTitleTextStyle: {
-    marginLeft: '12rem',
-    marginTop: Platform.select({
-      web: '4rem',
-      android: '-4rem',
-    }),
+    marginLeft: 12,
+    marginTop: 4,
   },
   avtarStyle: {
-    width: '40rem',
-    height: '40rem',
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '20rem',
-    marginLeft: '5rem',
+    borderRadius: 20,
+    marginLeft: 5,
   },
   iconstyle: {
-    paddingLeft: '5rem',
+    paddingLeft: 5,
     alignSelf: 'center',
   },
   imageView: {
     justifyContent: 'center',
     flex: 1,
-    // height: !isWeb() && height - 310,
   },
   bottomView: {
-    height: '165rem',
+    height: 165,
     backgroundColor: '#21222b',
-    paddingHorizontal: '10rem',
-    ...Platform.select({
-      web: {
-        borderLeftColor: '#34353e',
-        borderLeftWidth: 1,
-        borderRightColor: '#34353e',
-        borderRightWidth: 1,
-      },
-    }),
+    paddingHorizontal: 10,
   },
-  // keyboardInputStyle: {
-  //   backgroundColor: '#21222b',
-  //   height: isWeb() ? 55 : '70rem',
-  // },
+
   inputView: {
     borderWidth: 1,
     borderColor: '#4a4c57',
-    borderRadius: '25rem',
-    height: '50rem',
+    borderRadius: 25,
+    height: 50,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginHorizontal: '15rem',
-    marginTop: '10rem',
-    marginBottom: '5rem',
+    marginHorizontal: 15,
+    marginTop: 10,
+    marginBottom: 5,
   },
   image: {
-    marginHorizontal: isWebPlatform ? '50rem' : undefined,
-    borderRadius: '12rem',
+    borderRadius: 12,
     alignItems: 'center',
     overflow: 'hidden',
     justifyContent: 'center',
-    height: isWebPlatform ? height - 280 : '100%',
-    marginVertical: isWebPlatform ? '20rem' : undefined,
+    height: '100%',
   },
   imageStyles: {
-    width: '70rem',
-    height: '70rem',
-    borderRadius: '6rem',
+    width: 70,
+    height: 70,
+    borderRadius: 6,
     alignSelf: 'center',
-    marginTop: '-6rem',
+    marginTop: -6,
   },
   blur: {
     position: 'absolute',

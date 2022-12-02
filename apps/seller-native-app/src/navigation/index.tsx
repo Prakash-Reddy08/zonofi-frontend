@@ -13,30 +13,44 @@ import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getIsAuthenticated,
+  getKycStatus,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { OnboardingStack } from './onboarding-stack';
+import { ChatsStack } from './chats-stack';
+import { RecordPaymentStack } from './record-payment-stack';
+import { KYCStatus } from '@zonofi/shared';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const kycStatus = useAppSelector(getKycStatus);
 
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
-
-      <Stack.Navigator>
-        {isAuthenticated 
-          ? AppNavigator()
-          : AuthNavigator()}
-      </Stack.Navigator>
+      <BottomSheetModalProvider>
+        <StatusBar
+          backgroundColor={'transparent'}
+          translucent={true}
+          animated={true}
+        />
+        <Stack.Navigator>
+          {!isAuthenticated
+            ? AuthNavigator()
+            : !_.isEmpty(workspaceId) && kycStatus === KYCStatus.APPROVED
+            ? AppNavigator()
+            : OnboardingNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 };
@@ -46,6 +60,16 @@ const AuthNavigator = () => {
     <Stack.Screen
       name={SELLER_NATIVE_APP_ROUTES.AUTHSTACK}
       component={AuthStack}
+      options={{ headerShown: false }}
+    />
+  );
+};
+
+const OnboardingNavigator = () => {
+  return (
+    <Stack.Screen
+      name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
+      component={OnboardingStack}
       options={{ headerShown: false }}
     />
   );
@@ -82,8 +106,20 @@ const AppNavigator = () => {
         }}
       />
       <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CHATS_STACK}
+        component={ChatsStack}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
         component={PaymentStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK}
+        component={RecordPaymentStack}
         options={{ headerShown: false }}
       />
     </>

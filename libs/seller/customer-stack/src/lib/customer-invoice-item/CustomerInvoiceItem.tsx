@@ -1,4 +1,10 @@
-import { Button, colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import {
+  Button,
+  colors,
+  fontConfig,
+  Tag,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -136,12 +142,17 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
         </View>
       </View>
       <Divider style={styles.divider} />
-      <View style={styles.rowContainer}>
+      <View style={styles.buttonRowContainer}>
         <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}>
           <Button
             variant="plain"
+            Icon={
+              <View style={{ paddingTop: 2.5, paddingRight: 5 }}>
+                <Z_SVGS.RupeeDownload height={14} width={13} />
+              </View>
+            }
             text={Strings.RECORD_MANUALLY}
-            outerStyle={styles.width35}
+            outerStyle={{ width: wp(35) }}
             style={styles.buttonContainer}
             textStyle={styles.buttonText}
             onPress={onRecordManually}
@@ -158,16 +169,13 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
         <ShimmerView ref={viewRef3} shimmerStyle={styles.shimmerButtonSmall}>
           <Button
             variant="plain"
-            text={''}
             Icon={
-              <Icon
-                name="forward"
-                type="entypo"
-                color={colors.mayaBlue.color}
-                size={18}
-              />
+              <View style={{ paddingTop: 5.5, paddingRight: 5 }}>
+                <Z_SVGS.ShareIcon height={10.5} width={10.5} />
+              </View>
             }
-            outerStyle={styles.width10}
+            text={Strings.SHARE}
+            outerStyle={{ width: wp(22) }}
             style={styles.buttonContainer}
             textStyle={styles.buttonText}
             onPress={() =>
@@ -195,6 +203,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: wp(4),
+  },
+  buttonRowContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: wp(3),
   },
   mediumText: {
     ...fontConfig.default.medium,
@@ -225,13 +238,14 @@ const styles = StyleSheet.create({
     width: wp(10),
   },
   buttonContainer: {
-    backgroundColor: colors.arsenic.teritiary,
-    paddingVertical: hp(1.5),
+    backgroundColor: colors.mayaBlue.opacity10,
+    paddingVertical: hp(1),
     borderRadius: 4,
   },
   buttonText: {
     ...fontConfig.default.medium,
-    color: colors.mayaBlue.color,
+    color: colors.diamond.color,
+    // color: colors.mayaBlue.color,
     fontSize: 12,
     textAlign: 'center',
   },
@@ -245,14 +259,15 @@ const styles = StyleSheet.create({
     marginVertical: hp(0.5),
   },
   shimmerButton: {
-    width: wp(35),
+    width: wp(33),
     height: hp(4),
     marginVertical: hp(0.5),
   },
   shimmerButtonSmall: {
-    width: wp(10),
+    width: wp(25),
     height: hp(4),
     marginVertical: hp(0.5),
+    marginHorizontal: wp(1),
   },
 });
 

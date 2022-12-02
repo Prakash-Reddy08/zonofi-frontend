@@ -25,6 +25,10 @@ export enum MessageType {
   WORK_SPACE_MEMBER_REMOVED = 'WSMR',
 }
 
+export enum MessageStorageStatus {
+  DELETE_VER1 = 'DEL1',
+  DELETE_VER2 = 'DEL2',
+}
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',
@@ -133,15 +137,6 @@ export enum PaymentModeVariants {
   CARD = 'CARD',
   CREDITCARD = 'CREDIT_CARD',
   CN = 'CN',
-}
-
-export enum PaymentStatus {
-  SUCCESSFUL = 'P',
-  PENDING = 'C',
-  UNSUCCESSFUL = 'F',
-  CANCELLED = 'N',
-  SETTLED = 'SS',
-  SETTLMENT_INITIATED = 'SSI',
 }
 
 export enum PaymentStatus {

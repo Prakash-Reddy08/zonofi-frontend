@@ -3,6 +3,7 @@ import Icon from 'react-native-easy-icon';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import _ from 'lodash';
 
 const width = Dimensions.get('screen').width;
 const height = Dimensions.get('window').height;
@@ -19,16 +20,20 @@ export const MobileActionModal = (props) => {
     onCopyMessage,
     handleReply,
     onForwardMessage,
+    actionButton,
+    onPressCamera,
+    onPressGallery,
+    onPressDocument,
   } = props;
 
   const renderItem = (title, actionType) => {
-    let textColor =
+    const textColor =
       actionType === 'delete'
         ? '#e85b49'
         : actionType === 'cancel'
         ? '#fff'
         : '#9295a5';
-    let backgroundColor =
+    const backgroundColor =
       actionType === 'delete'
         ? '#382a31'
         : actionType === 'cancel'
@@ -96,6 +101,15 @@ export const MobileActionModal = (props) => {
       case 'reply':
         handleReply();
         break;
+      case 'camera':
+        onPressCamera();
+        break;
+      case 'gallery':
+        onPressGallery();
+        break;
+      case 'document':
+        onPressDocument();
+        break;
       default:
         break;
     }
@@ -123,22 +137,15 @@ export const MobileActionModal = (props) => {
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
-          <Text
-            style={[
-              styles.heading,
-              //@ts-ignore
-              fonts.semiBold,
-              fontSize.p1,
-              { color: '#9295a5' },
-            ]}
-          >
+          <Text style={[styles.heading, fontSize.p1, { color: '#9295a5' }]}>
             MORE OPTIONS
           </Text>
-          <View style={{ marginTop: 10 }}>
-            {renderItem('Reply Message', 'reply')}
-            {renderItem('Forward Message', 'forward')}
-            {renderItem('Delete Message', 'delete')}
-            {renderItem('Cancel', 'cancel')}
+          <View style={{ marginTop: 5 }}>
+            {actionButton.map((item) => {
+              if (!_.isEmpty(item)) {
+                return renderItem(item?.title, item?.type);
+              }
+            })}
           </View>
         </View>
       </View>

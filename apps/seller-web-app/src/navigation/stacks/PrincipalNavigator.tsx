@@ -153,10 +153,7 @@ const styles = EStyleSheet.create({
 // @ts-ignore
 const mapStateToProps = () => {
   const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user.workspaceId,
-    undefined
-  );
+  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const channels = channelsOperations.getAllChannels();
   const linkedWorkSpaces = linkedWorkspacesOperations
     //@ts-ignore

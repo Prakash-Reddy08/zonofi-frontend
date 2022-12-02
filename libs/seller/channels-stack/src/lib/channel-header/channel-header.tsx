@@ -1,25 +1,35 @@
 import React from 'react';
-import { TouchableOpacity, View, StatusBar, StyleSheet, SafeAreaView } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  StatusBar,
+  StyleSheet,
+  SafeAreaView,
+} from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import { Avatar } from 'react-native-paper';
-import { imageTitle } from '@zonofi/shared';
-
+import { Avatar, fontConfig, imageTitle } from '@zonofi/shared';
+import _ from 'lodash';
+import { colors } from '@zonofi/shared';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getWorkspace } from '@zonofi/seller-rtk-store';
 export const ChannelHeader = (props: any) => {
   const navigation = useNavigation();
   const { user } = props;
   const userName = user ?? 'Unknown';
   const theme = useTheme();
-  const { colors } = theme;
-  let title = imageTitle(userName)
+  // const { colors } = theme;
+  let title = imageTitle(userName);
+  const workspace = useAppSelector(getWorkspace);
+
   return (
-    <View style={{marginTop:10}}>
+    <View style={{ marginTop: 10 }}>
       <StatusBar
         backgroundColor="#020203"
         //@ts-ignore
         barStyle="#020203"
       />
-      <Appbar.Header style={{ backgroundColor: '#020203'}}>
+      <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <TouchableOpacity
           onPress={() => {
             // navigation.navigate('Drawer', {screen: ''});
@@ -27,17 +37,20 @@ export const ChannelHeader = (props: any) => {
             navigation.openDrawer();
           }}
         >
-          <Avatar.Text
-            size={36}
-            style={[styles.imageStyle]}        
-            label={title}
+          <Avatar
+            title={workspace?.spaceName ? workspace?.spaceName : ''}
+            profileUrl={workspace.profilePic}
           />
-
         </TouchableOpacity>
         <Appbar.Content
-          title={userName}
+          title={_.startCase(_.camelCase(userName))}
           titleStyle={[
-            { color: "white",fontSize:17 },
+            {
+              color: colors.platinum.color,
+              fontSize: 24,
+              letterSpacing: 1.4,
+              ...fontConfig.default.condensedRegular,
+            },
           ]}
         />
         {/* <View style={[styles.chatBox, {backgroundColor: colors.bgColor1}]}>
@@ -96,3 +109,5 @@ const styles = StyleSheet.create({
     marginLeft: 7,
   },
 });
+
+export default ChannelHeader

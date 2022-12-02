@@ -46,8 +46,35 @@ import ShareGrey from './svgs/shareGrey.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import SearchGrey from './svgs/searchGrey.svg';
 import FilterGrey from './svgs/filterGrey.svg';
+import PaymentMethods from './svgs/paymentMethod.svg';
+import Reconcile from './svgs/reconcile.svg';
+import Reward from './svgs/rewards.svg';
+import SendPayment from './svgs/sendPayment.svg';
+import Location from './svgs/Location.svg';
+import LocationMarker from './svgs/LocationMarker.svg';
+import TeamCycling from './svgs/TeamCycling.svg';
+import ZonoLogo from './svgs/ZonoLogo.svg';
 import BoxFocussed from './svgs/boxesfocussed.svg';
 import RupeeFocussed from './svgs/rupeeGreen.svg';
+import UserBlue from './svgs/userBlue.svg';
+import UserGreen from './svgs/userGreen.svg';
+import Card from './svgs/card.svg';
+import CardBlue from './svgs/cardBlue.svg';
+import CardGreen from './svgs/cardGreen.svg';
+import Upload from './svgs/upload.svg';
+import Failed from './svgs/failed.svg';
+import Success from './svgs/success.svg';
+import InProgress from './svgs/inprogress.svg';
+import KycSuccess from './svgs/kycSuccess.svg';
+import KycFail from './svgs/kycFail.svg';
+import KycSubmit from './svgs/kycSubmit.svg';
+import PrincipalChannels from './svgs/principalChannel.svg';
+import OmniCollect from './svgs/omnicollect.svg';
+import Collaborate from './svgs/collaborate.svg';
+import WorkspaceSuccess from './svgs/workspaceSuccess.svg';
+import QR from './svgs/Qr.svg';
+import ShareIcon from './svgs/share.svg';
+import RupeeDownload from './svgs/Rupee_Download.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -98,6 +125,33 @@ export const Z_SVGS = {
   DownloadGrey: DownloadGrey,
   SearchGrey: SearchGrey,
   FilterGrey: FilterGrey,
+  PaymentMethods: PaymentMethods,
+  Reconcile: Reconcile,
+  Reward: Reward,
+  SendPayment: SendPayment,
+  Location: Location,
+  LocationMarker: LocationMarker,
+  TeamCycling: TeamCycling,
+  ZonoLogo: ZonoLogo,
   BoxFocussed: BoxFocussed,
   RupeeFocussed: RupeeFocussed,
+  UserBlue: UserBlue,
+  UserGreen: UserGreen,
+  Card: Card,
+  CardBlue: CardBlue,
+  CardGreen: CardGreen,
+  Upload: Upload,
+  Failed: Failed,
+  Success: Success,
+  InProgress: InProgress,
+  KycFail: KycFail,
+  KycSubmit: KycSubmit,
+  KycSuccess: KycSuccess,
+  PrincipalChannels: PrincipalChannels,
+  OmniCollect: OmniCollect,
+  Collaborate: Collaborate,
+  WorkspaceSuccess: WorkspaceSuccess,
+  QR: QR,
+  ShareIcon: ShareIcon,
+  RupeeDownload: RupeeDownload,
 };

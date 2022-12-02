@@ -5,54 +5,86 @@ import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getMediaItemById,
+  getMessageById,
   updateMediaItem,
+  updateMessages,
 } from '@zonofi/seller-rtk-store';
 import { useTheme } from 'react-native-paper';
-import { isWeb, FastImage } from '@zonofi/shared';
+import { FastImage } from '@zonofi/shared';
+import {
+  getDownloadUrlAndHeaders,
+  getSignedUrl,
+} from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 export const ProgressiveImage = (props) => {
-  const { containerStyle, imageStyle, mediaID } = props;
-  const mediaItem = getMediaItemById(mediaID);
-  console.log('ProgressiveImage', mediaItem);
+  const { containerStyle, imageStyle, mediaID, messageId } = props;
+  const media = getMediaItemById(mediaID);
+  const messageData = getMessageById(messageId);
+  const mediaItem = messageData?.media?.find((x) => x?._id === mediaID);
+
   const theme = useTheme();
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
   const [uri, setUri] = useState('');
   const [headers, setHeaders] = useState({});
-
-  const downloadMedia = () => {
-    if (mediaItem?.localPath) {
-      setUri(mediaItem?.localPath);
+  async function checkInFileStorageAndDownload() {
+    await getDownloadUrlAndHeaders(
+      mediaItem,
+      messageData?.cId,
+      messageData._id,
+      onSuccess,
+      onError
+    );
+  }
+  const downloadMedia = async () => {
+    if (mediaItem?.path) {
+      setUri(mediaItem?.path);
     } else {
-      async function checkInFileStorageAndDownload() {
-        //TO-DO
-        // mediaService.getDownloadUrlAndHeaders(mediaItem, onSuccess, onError);
-      }
+      if (_.isUndefined(media?.content)) {
+        const response = await getSignedUrl(
+          mediaItem,
+          messageData.cId,
+          messageData._id
+        );
+        if (response) {
+          const updateData = { ...messageData };
+          const mediaData = updateData?.media.map((x) => {
+            if (x._id === mediaID) {
+              return { ...x, sSts: 'D' };
+            }
+          });
+          updateData.media = mediaData;
+          dispatch(
+            updateMessages({
+              messages: [updateData],
+              channelID: updateData.cId,
+            })
+          );
+          setUri(response);
+        }
 
-      if (isWeb() && mediaItem) {
-        //TO-DO
-        // mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
-      }
-
-      if (!isWeb()) {
-        checkInFileStorageAndDownload();
+        if (mediaItem?.sSts === 'U') {
+          // const response11 = await DownloadFromS3(response);
+          //checkInFileStorageAndDownload();
+        }
       }
     }
   };
 
-  const uploadFailedMedia = () => {
-    if (mediaItem.messageID) {
-      // const message = messagesOperations.getQueueMessagesById([
-      //   mediaItem.messageID,
-      // ]);
-      // console.log('msg in upload failed', message);
-      // processMessagesToPubnub([message]);
-    }
-  };
+  // const uploadFailedMedia = () => {
+  //   if (mediaItem.messageID) {
+  //     // const message = messagesOperations.getQueueMessagesById([
+  //     //   mediaItem.messageID,
+  //     // ]);
+  //     // console.log('msg in upload failed', message);
+  //     // processMessagesToPubnub([message]);
+  //   }
+  // };
 
   useEffect(() => {
     downloadMedia();
-  }, [mediaItem?.localPath, mediaID]);
+  }, [mediaItem?.sSts, mediaID]);
 
   const onSuccess = (data) => {
     console.log('data in PImage', data);
@@ -63,42 +95,21 @@ export const ProgressiveImage = (props) => {
 
     dispatch(
       updateMediaItem({
-        mediaID: mediaItem?.mediaID,
-        isLoading: false,
-        storageStatus: 'D',
-        contentUrl: mediaItem?.contentUrl,
-        localPath: data.uri ? data.uri : uri,
-        //@ts-ignore
-        tempHeaders: data.headers,
-      })
-    );
-  };
-
-  const onSuccessWeb = (url) => {
-    if (url) {
-      setUri(url);
-    }
-    console.log('on success', url, mediaItem);
-    dispatch(
-      updateMediaItem({
-        mediaID: mediaItem?.mediaID,
-        isLoading: false,
-        storageStatus: 'D',
-        contentUrl: mediaItem?.contentUrl,
-        localPath: url ? url : '',
+        id: mediaItem?._id,
+        content: data.uri,
       })
     );
   };
 
   const onError = () => {
-    dispatch(
-      //@ts-ignore
-      mediaOperations.updateMediaItem({
-        mediaID: mediaItem?.mediaID,
-        isLoading: false,
-        storageStatus: 'DF',
-      })
-    );
+    // dispatch(
+    //   //@ts-ignore
+    //   mediaOperations.updateMediaItem({
+    //     mediaID: mediaItem?.mediaID,
+    //     isLoading: false,
+    //     storageStatus: 'DF',
+    //   })
+    // );
   };
 
   // console.log('PI Props', mediaItem.mediaID);
@@ -118,7 +129,7 @@ export const ProgressiveImage = (props) => {
           tempHeaders={mediaItem?.tempHeaders}
           onError={(e) => console.log('error in loading image', e)}
         />
-        {mediaItem?.storageStatus === 'P' && (
+        {mediaItem?.sSts === 'P' && (
           <View
             style={[
               imageStyle,
@@ -135,7 +146,7 @@ export const ProgressiveImage = (props) => {
             <ActivityIndicator size={50} color="#00ac47" />
           </View>
         )}
-        {['UF'].includes(mediaItem?.storageStatus) && (
+        {['UF'].includes(mediaItem?.sSts) && (
           <View
             style={[
               imageStyle,
@@ -148,7 +159,7 @@ export const ProgressiveImage = (props) => {
             ]}
           >
             <Pressable
-              onPress={uploadFailedMedia}
+              // onPress={uploadFailedMedia}
               style={{
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -165,7 +176,7 @@ export const ProgressiveImage = (props) => {
             </Pressable>
           </View>
         )}
-        {['DF'].includes(mediaItem?.storageStatus) && (
+        {['DF'].includes(mediaItem?.sSts) && (
           <View
             style={[
               imageStyle,
@@ -196,7 +207,7 @@ export const ProgressiveImage = (props) => {
             </Pressable>
           </View>
         )}
-        {mediaItem?.storageStatus === 'N' && (
+        {mediaItem?.sSts === 'N' && (
           <View
             style={[
               imageStyle,

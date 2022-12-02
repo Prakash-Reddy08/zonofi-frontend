@@ -21,6 +21,10 @@ import {
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
   authenticate,
+  useLazyGetTeamInviteQuery,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetKycSummaryQuery,
+  updateKycSummary,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -45,6 +49,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
+  const [fetchTeamInvite, fetchTeamInviteResponse] =
+    useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [fetchKycStatus, fetchKycStatusResponse] = useLazyGetKycSummaryQuery();
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getOtp);
 
@@ -70,12 +79,29 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    if (fetchWorkspaceResponse?.isSuccess) {
+    if (
+      fetchWorkspaceResponse?.isSuccess &&
+      fetchTeamInviteResponse?.isSuccess &&
+      fetchPrincipalInviteResponse?.isSuccess
+    ) {
       dispatch(authenticate());
-      // navigateToHomeScreen();
     }
-  }, [fetchWorkspaceResponse]);
-  console.warn(verifyUserResponse);
+    if (fetchKycStatusResponse.isSuccess && fetchKycStatusResponse.data) {
+      dispatch(updateKycSummary(fetchKycStatusResponse.data));
+    }
+  }, [
+    fetchWorkspaceResponse,
+    fetchTeamInviteResponse,
+    fetchPrincipalInviteResponse,
+    fetchKycStatusResponse,
+  ]);
+
+  useEffect(() => {
+    if (fetchWorkspaceResponse.data) {
+      fetchKycStatus({ workspaceId: fetchWorkspaceResponse.data[0]?.id });
+    }
+  }, [fetchWorkspaceResponse?.data]);
+
   const InitializeToast = (
     errorMsg: string,
     errorType: ErrorVariants,
@@ -109,6 +135,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           );
         } else {
           fetchWorkspace();
+          fetchTeamInvite();
+          fetchPrincipalInvite();
         }
       } else if (
         verifyUserResponse.isError &&
@@ -191,7 +219,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   return (
     <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <View style={styles.container}>
-        <Text style={styles.regularText16}>{Strings.START_COLLECTING}</Text>
+        <Text style={styles.regularText16}>{Strings.INTRO}</Text>
         <View style={{ paddingVertical: hp(2) }}>
           <Text style={styles.regularText14}>{Strings.WE_SENT_CODE_ON}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>

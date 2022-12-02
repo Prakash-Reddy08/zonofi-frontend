@@ -26,7 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
-
+import { ScrollView } from 'react-native';
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
@@ -47,17 +47,19 @@ export const PaymentsScreen: React.FC<
   return (
     <GradientView>
       <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
-      <PaymentSummaryCard dateFilterDates={dateFilterDates} />
-      <View style={styles.textView}>
-        <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
-      </View>
-      <CustomerPaymentList
-        navigate={navigate}
-        dateFilterDates={{
-          startDate: dateFilterDates.startDate,
-          endDate: dateFilterDates.endDate,
-        }}
-      />
+      <ScrollView>
+        <PaymentSummaryCard dateFilterDates={dateFilterDates} />
+        <View style={styles.textView}>
+          <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
+        </View>
+        <CustomerPaymentList
+          navigate={navigate}
+          dateFilterDates={{
+            startDate: dateFilterDates.startDate,
+            endDate: dateFilterDates.endDate,
+          }}
+        />
+      </ScrollView>
       {bottomSheetModalState && <FiltersBottomModalSheet />}
     </GradientView>
   );

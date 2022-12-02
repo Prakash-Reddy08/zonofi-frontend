@@ -2,7 +2,6 @@ import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-
 import {
   SceneMap,
   TabBar,
@@ -10,27 +9,32 @@ import {
   TabBarItem,
   TabView,
 } from 'react-native-tab-view';
-
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
-  getAllChannelIds,
   getWorkspaceId,
   useLazyGetEventsQuery,
-  getAllMessages,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
   route,
 }) => {
   const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState([
-    { key: 'PrincipalScreen', title: 'Principal' },
-    { key: 'DashboardScreen', title: 'Dashboard' },
-  ]);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const [routes] = React.useState(
+    !_.isEmpty(linkedWorkspaces)
+      ? [
+          { key: 'PrincipalScreen', title: 'Principal' },
+          { key: 'DashboardScreen', title: 'Dashboard' },
+        ]
+      : [{ key: 'DashboardScreen', title: 'Dashboard' }]
+  );
   const { addListenersAndSubscribers, updateUnreadMessageCounts } =
     usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
@@ -60,6 +64,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     PrincipalScreen: Principal,
     DashboardScreen: Dashboard,
   });
+
   return (
     <TabView
       navigationState={{ index, routes }}
@@ -102,7 +107,9 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           scrollEnabled={true}
           style={styles.tabBarStyle}
           gap={30}
-          tabStyle={styles.tabStyle}
+          tabStyle={
+            !_.isEmpty(linkedWorkspaces) ? { width: 'auto' } : styles.tabStyle
+          }
         />
       )}
     />
@@ -117,7 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tabStyle: {
-    width: 'auto',
+    width: wp(26),
   },
   tabBarStyle: {
     backgroundColor: colors.richBlack.color,

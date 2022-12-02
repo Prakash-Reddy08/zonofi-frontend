@@ -3,15 +3,14 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import { MediaPayload } from './Types';
+import { MediaItem } from './model';
 
-export const mediaAdapter = createEntityAdapter<MediaPayload>({
-  // Keep the "all IDs" array sorted based on book titles
-  selectId: (media) => media.mediaID,
+export const mediaAdapter = createEntityAdapter<MediaItem>({
+  selectId: (media) => media.id,
 });
 
-const mediaSlice = createSlice({
-  name: 'media',
+export const mediaSlice = createSlice({
+  name: 'mediaData',
   initialState: mediaAdapter.getInitialState(),
   reducers: {
     addMediaItem: mediaAdapter.addOne,

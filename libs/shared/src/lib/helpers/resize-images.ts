@@ -2,7 +2,7 @@ import ImageResizer from 'react-image-file-resizer';
 // import { DeleteFile } from './DeleteFile';
 
 export const ResizeImages = (
-  images,
+  images: any,
   maxWidth = 1080,
   maxHeight = 1350,
   quality = 80
@@ -22,12 +22,12 @@ export const ResizeImages = (
       const image = tempImages[i];
       const { file } = image;
       let compressFormat;
-      if (file.type === 'image/jpeg') {
+      if (file?.mime === 'image/jpeg' || file?.type === 'image/jpeg') {
         compressFormat = 'JPEG';
-      } else if (file.type === 'image/png') {
+      } else if (file?.mime === 'image/png') {
         compressFormat = 'PNG';
       }
-      if (['JPEG', 'PNG'].includes(compressFormat)) {
+      if (compressFormat && ['JPEG', 'PNG'].includes(compressFormat)) {
         ImageResizer.imageFileResizer(
           file,
           maxWidth,
@@ -38,6 +38,7 @@ export const ResizeImages = (
           (uri) => {
             const tempObj = {
               path: uri,
+              text: '',
             };
             if (image.text) {
               tempObj.text = image.text;

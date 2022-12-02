@@ -1,4 +1,7 @@
-import { PaymentStackNavProps } from '../../../navigation';
+import {
+  PaymentStackNavProps,
+  RecordPaymentStackNavProps,
+} from '../../../navigation';
 import React, { useState } from 'react';
 import {
   Button,
@@ -10,8 +13,18 @@ import {
   CustomerInfoCard,
   InvoiceSettlementList,
 } from '@zonofi/seller-payment-stack';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP,
+} from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 import {
   minAmountValidate,
@@ -37,9 +50,10 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const RecordPaymentScreen: React.FC<
-  PaymentStackNavProps<'RecordPaymentScreen'>
+  RecordPaymentStackNavProps<'RecordPaymentScreen'>
 > = ({ navigation }) => {
   const dispatch = useDispatch();
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -120,26 +134,29 @@ export const RecordPaymentScreen: React.FC<
           onConfirm={onConfirm}
         />
       </View>
-      <View style={styles.container}>
-        <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
-        <FloatingLabelInput
-          label={Strings.ENTER_AMOUNT}
-          initialValue={amountToPay.toString()}
-          validationRules={[onlyDigits, minAmountValidate]}
-          keyboardType={InputKeyboardType.NUMBER}
-          onChangeText={(value) => {
-            const parsedAmount = parseFloat(value);
-            if (!isNaN(parsedAmount)) {
-              dispatch(updateAmountToPay(parsedAmount));
-            }
-          }}
-          onValidate={(isValid, text) => {
-            setvalid(isValid);
-          }}
-          cursorHidden={false}
-        />
-      </View>
-      <InvoiceSettlementList amountToPay={amountToPay} />
+
+      <KeyboardAwareScrollView enableOnAndroid={true}>
+        <View style={styles.container}>
+          <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
+          <FloatingLabelInput
+            label={Strings.ENTER_AMOUNT}
+            initialValue={amountToPay.toString()}
+            validationRules={[onlyDigits, minAmountValidate]}
+            keyboardType={InputKeyboardType.NUMBER}
+            onChangeText={(value) => {
+              const parsedAmount = parseFloat(value);
+              if (!isNaN(parsedAmount)) {
+                dispatch(updateAmountToPay(parsedAmount));
+              }
+            }}
+            onValidate={(isValid, text) => {
+              setvalid(isValid);
+            }}
+            cursorHidden={false}
+          />
+        </View>
+        <InvoiceSettlementList amountToPay={amountToPay} />
+      </KeyboardAwareScrollView>
       <View style={styles.buttonContainer}>
         <Button
           variant={valid ? 'gradient' : 'plain'}
@@ -158,7 +175,9 @@ export const RecordPaymentScreen: React.FC<
 
 const styles = StyleSheet.create({
   container: { paddingVertical: hp(1) },
-  buttonContainer: { paddingTop: hp(1) },
+  buttonContainer: {
+    // paddingTop: hp(1),
+  },
   regularText: {
     ...fontConfig.default.regular,
     fontSize: 18,

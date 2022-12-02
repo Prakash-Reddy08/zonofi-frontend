@@ -15,12 +15,13 @@ import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
+import _ from 'lodash';
 
 export default (props) => {
   const {
-    goBack = () => {},
     title,
     membersCount,
+    goBack = () => {},
     accessType,
     avatar,
     navigateToChannelDetailsScreen,
@@ -54,6 +55,8 @@ export default (props) => {
 
   //TO-DO
   //This is temporary
+  const formattedTitle = _.startCase(_.camelCase(title));
+
   function OrderIcon({ color = '#a1a3b4', width = 21.243, height = 22.979 }) {
     return (
       <Svg
@@ -75,7 +78,7 @@ export default (props) => {
   }
 
   return (
-    <View>
+    <View style={{ marginTop: 12 }}>
       {<StatusBar backgroundColor="#020203" />}
 
       <Appbar.Header
@@ -88,9 +91,14 @@ export default (props) => {
           <Icon
             type="ionicon"
             name="chevron-back"
-            // color={colors.white}
-            size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+            //@ts-ignore
+            color={colors.white}
+            size={35}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'white',
+            }}
           />
         </Pressable>
         <CustomAvatar
@@ -108,10 +116,13 @@ export default (props) => {
                 fonts.regular,
 
                 styles.marginLeftStyles,
-                // { color: colors.white },
+                //@ts-ignore
+                { color: colors.white, fontSize: 20 },
               ]}
             >
-              {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 22)}
+              {isWeb()
+                ? titleTruncate(formattedTitle, 45)
+                : titleTruncate(formattedTitle, 22)}
             </Text>
             {accessType === 'PVT' && (
               <Icon
@@ -126,12 +137,16 @@ export default (props) => {
           {accessType === 'PVT' && (
             <Text
               style={[
-                // fonts.semiBold,
+                fonts.medium,
                 styles.subTitleTextStyle,
-                { color: '#9295a5', letterSpacing: 1.2 },
+                {
+                  color: '#9295a5',
+                  letterSpacing: 1.2,
+                  fontSize: 10,
+                },
               ]}
             >
-              {membersCount} TEAM MEMBERS
+              {membersCount?.count} TEAM MEMBERS
             </Text>
           )}
         </Pressable>

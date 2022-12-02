@@ -14,6 +14,7 @@ import {
   Strings,
 } from '@zonofi/zono-money-helpers';
 import {
+  getCurrentFinancialYearDates,
   getFormattedAmount,
   getFormattedDate,
   getFormattedString,
@@ -26,6 +27,7 @@ import {
   getWorkspace,
   updateAmountToPay,
   useGetCustomerInvoicesMutation,
+  useLazyGetCollectionByTeamMembersQuery,
   useLazyGetIndividualPaymentsQuery,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -33,6 +35,7 @@ import { shareMessage } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import { PaymentDetailsCardItem } from '../payment-details-card-item/payment-details-card-item';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsCardProps {
@@ -51,7 +54,15 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       includeSettlement: true,
     });
   }, []);
-
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const [fetch, response] = useLazyGetCollectionByTeamMembersQuery();
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceId,
+      startDate: getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart,
+      endDate: moment().format('YYYY-MM-DD'),
+    });
+  }, [workspaceId]);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
@@ -72,7 +83,10 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       }
     }, 800);
   }, [paymentResponse.isLoading]);
-
+  const getTeamMember = (mode: string) => {
+    return response?.data?.records.find((x) => x.teamMemberId === mode)
+      ?.teamMemberName;
+  };
   return (
     <View style={styles.detailsContainer}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -129,9 +143,12 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       />
       <PaymentDetailsCardItem
         heading1={Strings.TRANSACTION_ID}
-        value1={paymentResponse?.data?.paymentRefCode ?? Strings.EMPTY}
+        value1={paymentResponse?.data?.bankReference ?? Strings.EMPTY}
         heading2={Strings.TEAM_MEMBER}
-        value2={'-'}
+        value2={
+          getTeamMember(paymentResponse?.data?.teamMemberId ?? Strings.EMPTY) ??
+          Strings.EMPTY
+        }
       />
     </View>
   );

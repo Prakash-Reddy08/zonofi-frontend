@@ -202,6 +202,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     switch (type) {
       case EntityType.Payment: {
         const addInfo = info as PaymentAddInfo;
+        console.warn(addInfo, type);
         return `Payment received from ${_.startCase(
           _.toLower(addInfo?.clientInfo?.buyer?.name)
         )} ${addInfo?.paymentRefCode}`;
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
   },
   regularText20: {
     ...fontConfig.default.regular,
-    fontSize: 20,
+    fontSize: 20 * 0.77,
     color: colors.white.color,
   },
 });

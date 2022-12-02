@@ -66,6 +66,14 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   route: RouteProp<ChannelsStackParamList, T>;
 };
 
+export type ChatsStackParamList = {
+  ChatBoxScreen: { channelId: string };
+};
+export type ChatsStackNavProps<T extends keyof ChatsStackParamList> = {
+  navigation: NativeStackNavigationProp<ChatsStackParamList, T>;
+  route: RouteProp<ChatsStackParamList, T>;
+};
+
 export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
@@ -97,14 +105,47 @@ export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
 };
 
 export type PaymentStackParamList = {
-  QrCodeScreen: undefined;
-  RecordPaymentScreen: undefined;
-  PaymentReceiptScreen: undefined;
-  ManualPaymentScreen: undefined;
+  // QrCodeScreen: undefined;
+  // RecordPaymentScreen: undefined;
+  // PaymentReceiptScreen: undefined;
+  // ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
   PaymentDetailsScreen: { paymentId: string };
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;
   route: RouteProp<PaymentStackParamList, T>;
+};
+
+export type OnboardingStackParamList = {
+  TeamInviteScreen: undefined;
+  GetStartedScreen: undefined;
+  UserCreationScreen: undefined;
+  FirmCreationScreen: undefined;
+  FirmLocationScreen: undefined;
+  WorkspaceSuccessScreen: undefined;
+  InviteSuccessScreen: undefined;
+  KycStepsScreen: undefined;
+  AadharOtpScreen: undefined;
+  FindIfscScreen: undefined;
+  KycSubmissionScreen: undefined;
+  PrincipalInviteScreen: undefined;
+};
+export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
+    route: RouteProp<OnboardingStackParamList, T>;
+  };
+
+export type RecordPaymentStackParamList = {
+  QrCodeScreen: undefined;
+  RecordPaymentScreen: undefined;
+  PaymentReceiptScreen: undefined;
+  ManualPaymentScreen: undefined;
+};
+export type RecordPaymentStackNavProps<
+  T extends keyof RecordPaymentStackParamList
+> = {
+  navigation: NativeStackNavigationProp<RecordPaymentStackParamList, T>;
+  route: RouteProp<RecordPaymentStackParamList, T>;
 };

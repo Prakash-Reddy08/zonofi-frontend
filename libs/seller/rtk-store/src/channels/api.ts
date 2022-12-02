@@ -147,10 +147,10 @@ export const channelsApi = Api.injectEndpoints({
       any,
       PublishMessageToChannelHierarchyRequest
     >({
-      query: (params) => {
+      query: (PublishMessageToChannelHierarchyRequest) => {
         return {
-          url: 'channels/publishToHierarchy',
-          body: params,
+          url: `channels/publishToHierarchy`,
+          body: PublishMessageToChannelHierarchyRequest,
           method: 'POST',
         };
       },
