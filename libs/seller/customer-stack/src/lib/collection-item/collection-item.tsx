@@ -8,7 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
@@ -22,7 +22,13 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { getWorkspace, useGetPaymentLinkQuery } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getWorkspace,
+  paymentApi,
+  useGetPaymentLinkQuery,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
@@ -64,20 +70,19 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   variant,
 }) => {
   const workspaceDetails = useAppSelector(getWorkspace);
-  const { data, isFetching } = useGetPaymentLinkQuery(
-    {
-      workspaceId: workspaceDetails?.id,
-      inviteId: inviteId,
-    },
-    { skip: _.isEmpty(inviteId) }
-  );
 
-  const sharePaymentLink = () => {
-    if (data) {
-      const message = `Dear ${customerName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
-      shareMessage(message);
-    }
+  const paymentLinkEnable = async () => {
+    const response = await dispatch(
+      paymentApi.endpoints.getPaymentLink.initiate({
+        workspaceId: workspaceDetails?.id,
+        inviteId: inviteId,
+      })
+    );
+    return shareMessage(
+      `Dear ${customerName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
+    );
   };
+
   const formattedName = getFormattedString(titleTruncate(customerName, 20));
   const formattedAmount = getFormattedAmount(amount);
   const formattedDueDate = getFormattedDate(dueDate, 'short-simple');
@@ -126,13 +131,14 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
         ref3.current?.show();
         viewRef1.current?.show();
         viewRef2.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref3.current?.hide();
-        viewRef1.current?.hide();
-        viewRef2.current?.hide();
       }
+      // else {
+      //   ref1.current?.hide();
+      //   ref2.current?.hide();
+      //   ref3.current?.hide();
+      //   viewRef1.current?.hide();
+      //   viewRef2.current?.hide();
+      // }
     }, 800);
   }, [isLoading]);
 
@@ -140,13 +146,14 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     <TouchableOpacity onPress={onPress} style={styles.container}>
       <View style={styles.upperSection}>
         <View>
-          <ShimmerText
+          {/* <ShimmerText
             ref={ref1}
             text={formattedName}
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer30}
-          />
-          <ShimmerText
+          /> */}
+          <Text style={styles.boldText}>{formattedName}</Text>
+          {/* <ShimmerText
             ref={ref3}
             text={
               <Text>
@@ -158,30 +165,40 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
             }
             textStyle={styles.regularText}
             shimmerStyle={styles.shimmer15}
-          />
+          /> */}
+          <Text style={styles.regularText}>
+            <Text style={styles.icon}>
+              <Z_SVGS.User />
+            </Text>
+            {customerCode}
+          </Text>
         </View>
         <View>
           <View style={styles.row}>
-            <ShimmerText
+            {/* <ShimmerText
               ref={ref2}
               text={formattedAmount}
               textStyle={styles.regular18}
               shimmerStyle={styles.shimmer15}
-            />
+            /> */}
+            <Text style={styles.regular18}>{formattedAmount}</Text>
             <PaymentLinkMenu
-              sharePaymentLink={sharePaymentLink}
+              // sharePaymentLink={sharePaymentLink}
+              fetchPaymentLink={paymentLinkEnable}
               amount={amount}
-              isLoading={isFetching}
+              // isPaymentLinkLoaded={response?.isFetching}
+              // isLoading={isFetching}
             />
           </View>
           {variant !== CollectionListVariants.OVERDUE && (
-            <ShimmerView
-              style={styles.tag}
-              ref={viewRef1}
-              shimmerStyle={styles.shimmer15}
-            >
-              {getTagColour()}
-            </ShimmerView>
+            // <ShimmerView
+            //   style={styles.tag}
+            //   ref={viewRef1}
+            //   shimmerStyle={styles.shimmer15}
+            // >
+            //   {getTagColour()}
+            // </ShimmerView>
+            <View style={styles.tag}>{getTagColour()}</View>
           )}
         </View>
       </View>
@@ -278,6 +295,10 @@ const styles = StyleSheet.create({
     color: colors.jellyBean.color,
   },
   tag: { marginTop: wp(1), marginRight: wp(5) },
+  shimmerCard: {
+    width: wp(96),
+    height: hp(16),
+  },
 });
 
 export default CollectionItem;

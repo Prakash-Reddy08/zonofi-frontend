@@ -35,9 +35,11 @@ export type HomeStackParamList = {
   ChequeBookScreen: undefined;
   OrdersScreen: {
     orderId: string | undefined;
+    channelId?: string;
   };
   ClaimsScreen: {
     claimId: string | undefined;
+    channelId?: string;
   };
   LedgerScreen: {
     partyWorkspaceId: string;

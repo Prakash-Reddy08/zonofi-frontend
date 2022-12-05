@@ -192,6 +192,7 @@ export const ChatBoxScreen: React.FC<
           goBack={() => {
             navigation.goBack();
           }}
+          channelID={channel?.id}
           isOrder={channel?.appId === 'ORDAPP01' ? true : false}
           isClaim={channel?.appId === 'CLMAPP01'}
           avatar={channel?.avatar}

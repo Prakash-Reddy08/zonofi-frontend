@@ -5,11 +5,7 @@ import React, { useState } from 'react';
 import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import {
-  useIsFocused,
-  useNavigation,
-  CommonActions,
-} from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
@@ -19,6 +15,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 interface ClaimsProps {
   claimId?: string;
   navigate?: () => void;
+  channelId?: string;
 }
 
 interface ClaimsListPayload {
@@ -37,7 +34,11 @@ interface ClaimsDetailsPayload {
   view: string;
 }
 
-export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
+export const Claims: React.FC<ClaimsProps> = ({
+  claimId,
+  channelId,
+  navigate,
+}) => {
   const token = useAppSelector(getToken);
   const isFocused = useIsFocused();
   const apiEndPoint = getConfigValue('API_ENDPOINT');
@@ -103,15 +104,12 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const onReceiveMessage = (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
-      navigation.dispatch(
-        CommonActions.reset({
-          routes: [
-            {
-              name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
-            },
-          ],
-        })
-      );
+      channelId
+        ? navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+            params: { channelId: channelId },
+          })
+        : navigation.navigate(SELLER_NATIVE_APP_ROUTES?.HOME_SCREEN);
     }
     if (nativeData?.isDownload) {
       downloadFile(nativeData?.url, nativeData?.filename);
@@ -120,8 +118,8 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
 
   const downloadFile = (fileUrl: any, fileName: any) => {
     const { config, fs } = RNFetchBlob;
-    let RootDir = fs.dirs.PictureDir;
-    let options = {
+    const RootDir = fs.dirs.PictureDir;
+    const options = {
       fileCache: true,
       addAndroidDownloads: {
         path: RootDir + '/' + fileName,

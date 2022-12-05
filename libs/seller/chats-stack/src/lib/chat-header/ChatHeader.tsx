@@ -134,7 +134,8 @@ export default (props) => {
                 },
               ]}
             >
-              {membersCount?.count ? membersCount?.count : membersCount } TEAM MEMBERS 
+              {membersCount?.count ? membersCount?.count : membersCount} TEAM
+              MEMBERS
             </Text>
           )}
         </Pressable>
@@ -152,7 +153,9 @@ export default (props) => {
               onPress={() => {
                 navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
                   screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-                  params: {},
+                  params: {
+                    channelId: channelID,
+                  },
                 });
               }}
             >
@@ -169,7 +172,9 @@ export default (props) => {
               onPress={() => {
                 navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
                   screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-                  params: {},
+                  params: {
+                    channelId: channelID,
+                  },
                 });
               }}
             >

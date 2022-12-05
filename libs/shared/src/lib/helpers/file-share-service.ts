@@ -3,7 +3,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Share as RNShare } from 'react-native';
 import Share from 'react-native-share';
 
-const requestPermission = async () => {
+export const requestPermission = async () => {
   if (Platform.OS === 'android') {
     await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
@@ -13,6 +13,7 @@ const requestPermission = async () => {
     );
   }
 };
+
 export const downloadFileData = (
   fileName: string,
   url: string,
@@ -78,46 +79,6 @@ export const shareFile = (
     })
     .catch((ex) => {
       console.log(ex, 'DWNLD ERROR');
-    });
-};
-
-export const shareFilePost = (
-  fileName: string,
-  url: string,
-  accessToken: string,
-  setLoading: (state: boolean) => void,
-  download = false,
-  body: any
-) => {
-  const dirs = ReactNativeBlobUtil.fs.dirs;
-  requestPermission();
-
-  ReactNativeBlobUtil.config({
-    fileCache: true,
-    appendExt: 'pdf',
-    path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
-    addAndroidDownloads: {
-      useDownloadManager: true,
-      notification: true,
-      mime: 'application/pdf',
-      path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
-    },
-  })
-    .fetch(
-      'POST',
-      url,
-      {
-        'Content-Type': 'application/pdf',
-      },
-      JSON.stringify(body)
-    )
-    .then(async (res) => {
-      if (!download) {
-        const base64 = await res.base64();
-        const base64Data = `data:application/pdf;base64,` + base64;
-        Share.open({ url: base64Data });
-      }
-      setLoading(false);
     });
 };
 

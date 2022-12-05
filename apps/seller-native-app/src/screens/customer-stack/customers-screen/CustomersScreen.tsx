@@ -27,11 +27,9 @@ export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   ]);
 
   const Outstanding = () => (
-    <OutstandingScreen navigation={navigation} route={route}/>
+    <OutstandingScreen navigation={navigation} route={route} />
   );
-  const OverDue = () => (
-    <OverdueScreen navigation={navigation} route={route} />
-  );
+  const OverDue = () => <OverdueScreen navigation={navigation} route={route} />;
 
   const All = () => (
     <AllCustomersScreen navigation={navigation} route={route} />
@@ -40,7 +38,7 @@ export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   const renderScene = SceneMap({
     OutstandingScreen: Outstanding,
     OverdueScreen: OverDue,
-    AllCustomersScreen: All
+    AllCustomersScreen: All,
   });
   return (
     <TabView

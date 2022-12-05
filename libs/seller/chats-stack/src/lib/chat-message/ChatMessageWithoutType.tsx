@@ -41,7 +41,6 @@ export const ChatMessage = (props) => {
   const { colors, fonts, fontSize } = theme;
 
   const isExistingUser = currentMessage.user.id === user.id ? true : false;
-  let marginVal = utils.isSameUser(currentMessage, nextMessage) ? 4 : 6;
 
   const renderDay = (props) => {
     const { currentMessage } = props;
@@ -96,7 +95,7 @@ export const ChatMessage = (props) => {
   };
 
   const renderMessageText = (props) => {
-    let textFontSize = isWeb() ? fontSize.p1 : fontSize.p2;
+    const textFontSize = fontSize.p2;
     return (
       <MessageText
         {...props}
