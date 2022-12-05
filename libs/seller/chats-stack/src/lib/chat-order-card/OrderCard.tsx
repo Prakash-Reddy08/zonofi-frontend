@@ -45,8 +45,9 @@ export const OrderCard = (props) => {
   const theme = useTheme() as any;
   const { fonts, colors, fontSize } = theme;
 
-  const statusBilled = currentMessage.data.status;
-  const eventStatus = currentMessage.data.eventStatus;
+
+  // const statusBilled = currentMessage.data.status;
+  const eventStatus = currentMessage?.data?.eventStatus ?? "";
 
   return (
     <View style={styles.container}>

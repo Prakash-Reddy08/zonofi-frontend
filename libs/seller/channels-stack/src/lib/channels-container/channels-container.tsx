@@ -16,6 +16,7 @@ import {
   getCustomerChannelGroups,
   unreadMessegeCountMyChannels,
   unreadMessegeCountCustomerChannelsHeader,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
@@ -23,7 +24,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { ChannelTitle } from '../channel-title/channel-title';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { titleTruncate } from '@zonofi/shared';
+import { Strings, titleTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
@@ -37,6 +38,7 @@ import {
   TabView,
 } from 'react-native-tab-view';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -60,6 +62,7 @@ export const ChannelsContainer = () => {
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
@@ -164,65 +167,24 @@ export const ChannelsContainer = () => {
   const renderPrincipalChannels = () => {
     return (
       <View style={{ marginTop: 20, marginBottom: 10 }}>
-        <View style={styles.mainViewPrincipal}>
-          <TouchableOpacity
-            style={styles.principalClickContainer}
-            onPress={() => {
-              setSelectedPrincipalChannel(!selectedPrincipalChannel);
-            }}
-          >
-            <View style={styles.subViewPrincipal}>
-              <Avatar.Text
-                style={styles.imageStyle}
-                label={selectedPrincipal?.spaceName[0] ?? '#'}
-                size={20}
+        {!_.isEmpty(principalGroupChannels) ? (
+          principalGroupChannels.map((principal, index) => {
+            return (
+              <LinkedWorkspaceChannelList
+                key={index}
+                index={index}
+                item={principal}
+                forward={false}
               />
-              <Text
-                style={[
-                  styles.customerChannelParentName,
-                  {
-                    color: 'white',
-                  },
-                ]}
-              >
-                {titleTruncate(selectedPrincipal?.spaceName ?? 'Unknown', 43)}
-              </Text>
-              <Text> {unreadCountShow('P')}</Text>
-            </View>
-
-            {selectedPrincipalChannel &&
-            selectedChannel === ChannelType.PrincipalChannels ? (
-              <Icon
-                type="feather"
-                name="minus"
-                size={28}
-                color="#9295a5"
-                style={{ marginRight: 8 }}
-              />
-            ) : (
-              <Icon
-                type="ionicon"
-                name="add-outline"
-                size={30}
-                color="#fff"
-                style={{ marginRight: 5 }}
-              />
-            )}
-          </TouchableOpacity>
-
-          {selectedPrincipalChannel && ChannelType.PrincipalChannels && (
-            <>
-              <View style={styles.principalDividerLine} />
-              {getChannels(ChannelType.PrincipalChannels).map(
-                (channel, index) => {
-                  return (
-                    <View>{<ChannelList key={index} channel={channel} />}</View>
-                  );
-                }
-              )}
-            </>
-          )}
-        </View>
+            );
+          })
+        ) : (
+          <View style={styles.notFoundContainer}>
+            <Text style={styles.notFoundTextStyle}>
+              {Strings.NO_PRINCIPAL_FOUND}
+            </Text>
+          </View>
+        )}
       </View>
     );
   };
@@ -511,4 +473,8 @@ const styles = StyleSheet.create({
     top: 4,
     borderRadius: 71,
   },
+  notFoundContainer:{
+    marginTop: 120 
+  },
+  notFoundTextStyle:{ color: 'gray', textAlign: 'center' }
 });
