@@ -51,7 +51,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const theme = useTheme();
   const { fonts } = theme;
   const channelId = route?.params?.channelId ?? ' ';
-  const getChannel = useAppSelector(getAllChannels)
+  const allChannels = useAppSelector(getAllChannels)
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
