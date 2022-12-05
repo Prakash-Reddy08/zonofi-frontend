@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -21,15 +21,22 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '@zonofi/zono-money-helpers';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 import {
+  getLedgerDateRange,
   getToken,
   getWorkspaceId,
   updateLedgerFilter,
   updateLedgerSearchKey,
   updateLedgerSearchView,
+  useGetLedgerDownloadQuery,
+  useGetLedgerSignUrlMutation,
+  useLazyGetLedgerDownloadQuery,
   VoucherType,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
+import RNFetchBlob from 'rn-fetch-blob';
+import Share from 'react-native-share';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerHeaderProps {
@@ -53,7 +60,6 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   const baseUrl = getConfigValue('API_ENDPOINT');
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const onSearch = (text: string) => {
     if (text.length > 2) {
       dispatch(updateLedgerSearchKey(text));
@@ -74,6 +80,30 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       oldSelectedFilter.set(`${item.type}`, item.name);
     }
     setSelectedFilter(oldSelectedFilter);
+  };
+  const dateRange = useAppSelector(getLedgerDateRange);
+  const [fetchSignedUrl, responseSignedUrl] = useGetLedgerSignUrlMutation();
+  console.warn(getFormattedDate(dateRange.startDate.toString(), 'slashed'));
+  const ledgerDownloadResponse = useGetLedgerDownloadQuery({
+    workspaceId: workspaceId,
+    params: {
+      partyWorkspaceId: id,
+      fromDate: getFormattedDate(dateRange.startDate.toISOString(), 'slashed'),
+      toDate: getFormattedDate(dateRange.endDate.toISOString(), 'slashed'),
+      downloadContentType: 'pdf',
+    },
+  });
+
+  const download = () => {
+    fetchSignedUrl({
+      params: {
+        destination: 'workspaces',
+        workspaceId: workspaceId,
+        fileName: `/${ledgerDownloadResponse?.data?.id}.pdf`,
+        method: 'get',
+        contentType: 'application.pdf',
+      },
+    });
   };
 
   React.useEffect(() => {
@@ -97,28 +127,45 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
     }
     return true;
   };
-  const downloadFile = () => {
-    if (token) {
-      shareFile(
-        id,
-        `${baseUrl}ledgers/download/${workspaceId}?partyWorkspaceId=${id}&downloadContentType=pdf&fromDate=01/11/2022&toDate=30/11/2022`,
-        token,
-        setIsLoading,
-        true
+  const requestPermission = async () => {
+    if (Platform.OS === 'android') {
+      await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
+      );
+      await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS['READ_EXTERNAL_STORAGE']
       );
     }
   };
-  const share = () => {
-    if (token) {
-      shareFile(
-        id,
-        `${baseUrl}ledgers/download/${workspaceId}?partyWorkspaceId=${id}&downloadContentType=pdf&fromDate=01/11/2022&toDate=30/11/2022`,
-        token,
-        setIsLoading,
-        false
-      );
+
+  useEffect(() => {
+    if (responseSignedUrl.isSuccess && responseSignedUrl.data) {
+      const url = responseSignedUrl?.data?.presignedUrl ?? '';
+      const { config, fs } = RNFetchBlob;
+      let RootDir = fs.dirs.DownloadDir;
+      let options = {
+        fileCache: true,
+        addAndroidDownloads: {
+          path: RootDir + '/' + id,
+          description: 'downloading file...',
+          notification: true,
+          useDownloadManager: true,
+        },
+      };
+      requestPermission();
+      config(options)
+        .fetch('GET', url)
+        .then(async (res: any) => {
+          // if (!download) {
+          // const base64 = await res.base64();
+          // const base64Data = `data:application/pdf;base64,` + base64;
+          Share.open({ url: id + '.pdf' });
+          // Share.open({ url: base64Data });
+          // }
+        });
     }
-  };
+  }, [responseSignedUrl]);
+
   return searchOpen ? (
     selectedFilter.size === 0 ? (
       <View
@@ -180,14 +227,20 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
           }
           rightContainer={
             <View style={[styles.rowContainer, styles.margin]}>
-              <TouchableOpacity style={styles.padding} onPress={downloadFile}>
+              <TouchableOpacity
+                style={styles.padding}
+                onPress={() => download()}
+              >
                 <Z_SVGS.Download
                   //@ts-ignore
                   height={20}
                   width={20}
                 />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.padding} onPress={share}>
+              <TouchableOpacity
+                style={styles.padding}
+                onPress={() => download()}
+              >
                 <Z_SVGS.Share
                   //@ts-ignore
                   height={20}
@@ -247,14 +300,14 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
               width={20}
             />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.padding} onPress={downloadFile}>
+          <TouchableOpacity style={styles.padding} onPress={() => download()}>
             <Z_SVGS.Download
               //@ts-ignore
               height={20}
               width={20}
             />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.padding} onPress={share}>
+          <TouchableOpacity style={styles.padding} onPress={() => download()}>
             <Z_SVGS.Share
               //@ts-ignore
               height={20}
