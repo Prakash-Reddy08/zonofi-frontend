@@ -63,17 +63,20 @@ export const parseAddChannelMembersResponse = (
   channelId: string
 ) => {
   const channelData = getChannelById(channelId);
-  const members = [
-    ...(channelData?.members || []),
-    ...addChannelMembersResponse.members,
-  ];
-  if (channelData) {
-    const channel: Channel = {
-      ...channelData,
-      members,
-      membersCount: addChannelMembersResponse.membersCount.count,
-    };
-    return channel;
+
+  if (addChannelMembersResponse.members) {
+    const members = [
+      ...(channelData?.members || []),
+      ...addChannelMembersResponse.members,
+    ];
+    if (channelData) {
+      const channel: Channel = {
+        ...channelData,
+        members: members,
+        membersCount: addChannelMembersResponse.membersCount.count,
+      };
+      return channel;
+    }
   }
   return channelData;
 };

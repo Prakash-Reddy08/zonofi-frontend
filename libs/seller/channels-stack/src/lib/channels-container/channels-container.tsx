@@ -192,7 +192,7 @@ export const ChannelsContainer = () => {
   const renderCustomerChannel = () => {
     return (
       <ScrollView style={{ marginTop: 20 }}>
-        {customerGroupChannels.length > 0 &&
+        {!_.isEmpty(customerGroupChannels) ? (
           customerGroupChannels?.map((group, index) => {
             return (
               <CustomerChannels
@@ -208,7 +208,13 @@ export const ChannelsContainer = () => {
                 // forwardSelectedChannels={forwardSelectedChannels}
               />
             );
-          })}
+          })
+        ) : (
+          <View style={styles.notFoundContainer}>
+          <Text style={styles.notFoundTextStyle}>
+            {Strings.NO_CUSTOMER_FOUND}
+          </Text>
+        </View>        )}
       </ScrollView>
     );
   };
@@ -473,8 +479,8 @@ const styles = StyleSheet.create({
     top: 4,
     borderRadius: 71,
   },
-  notFoundContainer:{
-    marginTop: 120 
+  notFoundContainer: {
+    marginTop: 120,
   },
-  notFoundTextStyle:{ color: 'gray', textAlign: 'center' }
+  notFoundTextStyle: { color: 'gray', textAlign: 'center' },
 });
