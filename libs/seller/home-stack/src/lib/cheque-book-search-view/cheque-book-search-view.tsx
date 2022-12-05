@@ -30,6 +30,7 @@ export interface ChequeBookSearchViewProps {
   onCloseExpandView: any;
   triggerSearch: any;
   onSearchCheque: any;
+  onDownload: any;
 }
 
 export const ChequeBookSearchView: React.FC<ChequeBookSearchViewProps> = ({
@@ -46,6 +47,7 @@ export const ChequeBookSearchView: React.FC<ChequeBookSearchViewProps> = ({
   onCloseExpandView,
   triggerSearch,
   onSearchCheque,
+  onDownload,
 }) => {
   return (
     <View style={{ backgroundColor: '#020203' }}>
@@ -58,7 +60,7 @@ export const ChequeBookSearchView: React.FC<ChequeBookSearchViewProps> = ({
           showExpandView={showExpandView}
           isSearchView={false}
           onCloseExpandView={onCloseExpandView}
-          onDownload={undefined}
+          onDownload={onDownload}
           isDownloadInProgress={undefined}
         />
       ) : (
@@ -127,10 +129,6 @@ export const ChequeBookSearchView: React.FC<ChequeBookSearchViewProps> = ({
               key={index}
               onPress={() => {
                 onFilterSelection(item);
-                // AnalyticsService.logEvent({
-                //   category: 'Chequebook',
-                //   action: 'cheque_filter_selected',
-                // });
               }}
             >
               <Text

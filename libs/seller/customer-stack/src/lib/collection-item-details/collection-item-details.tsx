@@ -35,19 +35,20 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.regularText}>{heading.toLocaleUpperCase()}</Text>
-      <ShimmerText
+      {/* <ShimmerText
         ref={ref}
         text={value}
         textStyle={styles.bold14Text}
         shimmerStyle={styles.shimmer10}
-      />
+      /> */}
+      <Text style={styles.bold14Text}>{value}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    // paddingHorizontal: wvp(5)
+    paddingHorizontal: wvp(5),
   },
   regularText: {
     ...fontConfig.default.medium,

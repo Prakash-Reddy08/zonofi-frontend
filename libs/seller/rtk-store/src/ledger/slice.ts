@@ -1,4 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import moment from 'moment';
 import { RootState } from '../root';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
@@ -8,6 +9,10 @@ export interface LedgerState {
   searchKey: string;
   filter: Map<string, string>;
   customerLedgerSearchKey: string;
+  dateRange: {
+    startDate: Date;
+    endDate: Date;
+  };
 }
 
 export const initialLedgerState: LedgerState = {
@@ -15,6 +20,10 @@ export const initialLedgerState: LedgerState = {
   searchKey: '',
   filter: new Map(),
   customerLedgerSearchKey: '',
+  dateRange: {
+    startDate: moment().subtract(29, 'days').toDate(),
+    endDate: moment().toDate(),
+  },
 };
 
 export const ledgerSlice = createSlice({
@@ -33,6 +42,15 @@ export const ledgerSlice = createSlice({
     updateCustomerLedgerSearchKey(state, action: PayloadAction<string>) {
       state.customerLedgerSearchKey = action.payload;
     },
+    updateLedgerDateRange(
+      state,
+      action: PayloadAction<{
+        startDate: Date;
+        endDate: Date;
+      }>
+    ) {
+      state.dateRange = action.payload;
+    },
   },
 });
 
@@ -43,6 +61,7 @@ export const {
   updateLedgerSearchKey,
   updateLedgerFilter,
   updateCustomerLedgerSearchKey,
+  updateLedgerDateRange,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -66,4 +85,9 @@ export const getLedgerFilters = createSelector(
 export const getCustomerLedgerSearchKey = createSelector(
   getLedgerSliceState,
   (state) => state.customerLedgerSearchKey
+);
+
+export const getLedgerDateRange = createSelector(
+  getLedgerSliceState,
+  (state) => state.dateRange
 );

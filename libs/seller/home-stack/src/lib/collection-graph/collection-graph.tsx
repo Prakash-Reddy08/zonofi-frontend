@@ -138,7 +138,7 @@ export const CollectionGraph: React.FC<CollectionGraphProps> = ({
                       font={font}
                       x={0}
                       y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
-                      text={titleTruncate(dataPoint.label, 7)}
+                      text={titleTruncate(dataPoint.label, 5)}
                       color={colors.white.color}
                     />
                     {totalWidth(dataPoint) < graphWidth ? (

@@ -9,6 +9,10 @@ import {
   LedgerTransactions,
   LedgerRequest,
   LedgerSummary,
+  LedgerDownloadResponse,
+  LedgerDownloadRequest,
+  signedUrlResponse,
+  signedUrlRequest,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -76,6 +80,30 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
+    getLedgerDownload: builder.query<
+      LedgerDownloadResponse,
+      { workspaceId: string; params: LedgerDownloadRequest }
+    >({
+      query(arg) {
+        return {
+          url: `ledgers/download/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getLedgerSignUrl: builder.mutation<
+      signedUrlResponse,
+      { params: signedUrlRequest }
+    >({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: arg.params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -86,4 +114,7 @@ export const {
   useLazyGetPartyLedgerQuery,
   useLazyGetLedgerTransactionsQuery,
   useLazyGetLedgerSummaryQuery,
+  useLazyGetLedgerDownloadQuery,
+  useGetLedgerSignUrlMutation,
+  useGetLedgerDownloadQuery,
 } = ledgerApi;
