@@ -1,16 +1,10 @@
 import BottomSheet, {
-  BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import {
-  BottomSheetMethods,
-  BottomSheetModalMethods,
-} from '@gorhom/bottom-sheet/lib/typescript/types';
-import { BlurView } from '@react-native-community/blur';
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
 import { colors, fontConfig, GradientView, Strings } from '@zonofi/shared';
-import React, { forwardRef } from 'react';
+import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import StartEkycInfo from '../start-ekyc-info/start-ekyc-info';
@@ -21,71 +15,60 @@ export interface EkycBottomModalProps {
   closeModal: () => void;
 }
 
-export const EkycBottomModal: React.FC<EkycBottomModalProps> = forwardRef(
-  ({ navigate, closeModal }) => {
-    const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+export const EkycBottomModal: React.FC<EkycBottomModalProps> = ({
+  navigate,
+  closeModal,
+}) => {
+  const bottomSheetModalRef = React.useRef<BottomSheet>(null);
 
-    const snapPoints = React.useMemo(
-      () => ['CONTENT_HEIGHT', 'CONTENT_HEIGHT'],
-      []
-    );
-    const activeOffsetX = [-999, 999];
-    const activeOffsetY = [-20, 20];
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+  const snapPoints = React.useMemo(
+    () => ['CONTENT_HEIGHT', 'CONTENT_HEIGHT'],
+    []
+  );
+  const activeOffsetX = [-999, 999];
+  const activeOffsetY = [-20, 20];
+  const {
+    animatedHandleHeight,
+    animatedSnapPoints,
+    animatedContentHeight,
+    handleContentLayout,
+  } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const blurBackground = () => {
-      return (
-        <BlurView
-          style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
-      );
-    };
-
-    return (
-      <BottomSheet
-        ref={bottomSheetModalRef}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        activeOffsetX={activeOffsetX}
-        activeOffsetY={activeOffsetY}
-        style={styles.gunMetalBackgroundColor}
-        handleIndicatorStyle={styles.quartzBackgroundColor}
-        handleStyle={styles.gunMetalBackgroundColor}
-        backdropComponent={blurBackground}
+  return (
+    <BottomSheet
+      ref={bottomSheetModalRef}
+      snapPoints={animatedSnapPoints}
+      handleHeight={animatedHandleHeight}
+      contentHeight={animatedContentHeight}
+      activeOffsetX={activeOffsetX}
+      activeOffsetY={activeOffsetY}
+      style={styles.gunMetalBackgroundColor}
+      handleIndicatorStyle={styles.quartzBackgroundColor}
+      handleStyle={styles.gunMetalBackgroundColor}
+    >
+      <BottomSheetView
+        style={styles.bottomSheetViewContainer}
+        onLayout={handleContentLayout}
       >
-        <BottomSheetView
-          style={styles.bottomSheetViewContainer}
-          onLayout={handleContentLayout}
-        >
-          <GradientView>
-            <TouchableOpacity
-              style={{ alignSelf: 'flex-end' }}
-              onPress={closeModal}
-            >
-              <Z_SVGS.Cancel />
-            </TouchableOpacity>
-            <StartEkycInfo />
-            <Button
-              variant={'gradient'}
-              text={Strings.START_EKYC}
-              outerStyle={{ marginVertical: hp(1) }}
-              onPress={navigate}
-            />
-          </GradientView>
-        </BottomSheetView>
-      </BottomSheet>
-    );
-  }
-);
+        <GradientView>
+          <TouchableOpacity
+            style={{ alignSelf: 'flex-end' }}
+            onPress={closeModal}
+          >
+            <Z_SVGS.Cancel />
+          </TouchableOpacity>
+          <StartEkycInfo />
+          <Button
+            variant={'gradient'}
+            text={Strings.START_EKYC}
+            outerStyle={{ marginVertical: hp(1) }}
+            onPress={navigate}
+          />
+        </GradientView>
+      </BottomSheetView>
+    </BottomSheet>
+  );
+};
 
 const styles = StyleSheet.create({
   gunMetalBackgroundColor: {

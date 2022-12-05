@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Button, GradientView } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
 import { ErrorVariants, Strings } from '@zonofi/shared';
@@ -10,7 +10,6 @@ import {
   getPrincipalInvite,
   showToast,
   updateKycSummary,
-  useAcceptPrincipalInviteMutation,
   useLazyGetKycSummaryQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -31,8 +30,12 @@ export const PrincipalInviteAcceptScreen: React.FC<
   };
 
   useEffect(() => {
-    if (workspaceResponse.isSuccess && workspaceResponse.data) {
-      fetchKycStatus({ workspaceId: workspaceResponse.data[0].id });
+    if (
+      workspaceResponse.isSuccess &&
+      workspaceResponse.data &&
+      workspaceResponse.data[0]
+    ) {
+      fetchKycStatus({ workspaceId: workspaceResponse.data[0]?.id });
     } else if (
       workspaceResponse.isError &&
       //@ts-ignore

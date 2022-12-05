@@ -1,5 +1,5 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   colors,
   DatePicker,
@@ -23,15 +23,12 @@ import {
   getKycStatus,
   SelectedDateFilterType,
   toggleBottomSheetModal,
-  updateEkycModalState,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 import { ScrollView } from 'react-native';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import _ from 'lodash';
 import { KYCStatus } from '@zonofi/shared';
-import { EkycBottomModal } from '@zonofi/seller-onboarding-stack';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
@@ -55,7 +52,6 @@ export const PaymentsScreen: React.FC<
 
   useEffect(() => {
     if (kycStatus !== KYCStatus.APPROVED) {
-      dispatch(updateEkycModalState(true));
       //@ts-ignore
       navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYCSTACK);
     }

@@ -1,10 +1,8 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OnboardingHeader } from '@zonofi/seller-onboarding-stack';
 import {
-  getFirmName,
+  getEkycModalState,
   getKycStatus,
-  getPrincipalInvite,
-  getTeamInvites,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -28,6 +26,7 @@ export const KycStack: React.FC<KycStackProps> = () => {
   const firmName = workspaceDetails?.businessDetails?.companyName;
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipal = !_.isEmpty(workspaceDetails.principal);
+  const ekycModal = useAppSelector(getEkycModalState);
 
   return (
     <Stack.Navigator>
@@ -55,6 +54,7 @@ export const KycStack: React.FC<KycStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.KYC_STEPS_SCREEN}
         component={KycStepsScreen}
         options={{
+          headerShown: !ekycModal,
           header: ({ navigation }) => {
             return (
               <OnboardingHeader

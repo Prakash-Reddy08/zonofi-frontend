@@ -52,7 +52,7 @@ export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
   const [fetchSummary, summaryResponse] = useLazyGetKycSummaryQuery();
   const ekycModal = useAppSelector(getEkycModalState);
 
-  const navigateToKyc = () => {
+  const startKyc = () => {
     dispatch(updateEkycModalState(false));
   };
 
@@ -133,11 +133,9 @@ export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
             blurAmount={10}
             reducedTransparencyFallbackColor="white"
           />
-          <EkycBottomModal navigate={navigateToKyc} closeModal={closeModal} />
+          <EkycBottomModal navigate={startKyc} closeModal={closeModal} />
         </>
       )}
     </GradientView>
   );
 };
-
-const styles = StyleSheet.create({});

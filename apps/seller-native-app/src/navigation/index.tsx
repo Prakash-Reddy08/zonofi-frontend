@@ -52,7 +52,8 @@ export const RootNavigator = () => {
         component={OnboardingStack}
         options={{ headerShown: false }}
       />
-    ) : (_.isEmpty(workspaceDetails.principal) || !hasPrincipalInvite) &&
+    ) : _.isEmpty(workspaceDetails.principal) &&
+      !hasPrincipalInvite &&
       kycStatus !== KYCStepStatus.APPROVED ? (
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
@@ -64,7 +65,7 @@ export const RootNavigator = () => {
     );
   };
 
-  const AppNavigator = (kyc?: string) => {
+  const AppNavigator = () => {
     return (
       <>
         <Stack.Screen
@@ -111,7 +112,7 @@ export const RootNavigator = () => {
           component={RecordPaymentStack}
           options={{ headerShown: false }}
         />
-        {kyc !== KYCStatus.APPROVED && (
+        {kycStatus !== KYCStatus.APPROVED && (
           <Stack.Screen
             name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
             component={KycStack}
