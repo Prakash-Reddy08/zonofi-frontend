@@ -7,11 +7,22 @@ import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
 import thunk from 'redux-thunk';
 import { channelsSlice } from '../channels';
+import { kycSlice } from '../kyc';
+import { onboardingSlice } from '../onboarding';
+import { inviteSlice } from '../invite';
 
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['Api', userSlice.name, workspaceSlice.name, channelsSlice.name],
+  whitelist: [
+    'Api',
+    userSlice.name,
+    workspaceSlice.name,
+    channelsSlice.name,
+    kycSlice.name,
+    onboardingSlice.name,
+    inviteSlice.name,
+  ],
   blacklist: ['messagesData'],
 };
 

@@ -26,7 +26,7 @@ export const GetStartedInfo: React.FC<GetStartedInfoProps> = () => {
         <View style={styles.row}>
           <Z_SVGS.OmniCollect />
           <View style={styles.marginL}>
-            <Text style={styles.feature}>{Strings.OMNICOLLECT}</Text>
+            <Text style={styles.feature}>{Strings.OMNI_COLLECT}</Text>
             <Text style={styles.description}>{Strings.OMNICOLLECT_DESC}</Text>
           </View>
         </View>
