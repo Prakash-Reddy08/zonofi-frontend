@@ -3,7 +3,6 @@ import {
   getKycData,
   getWorkspaceId,
   useLazyGetKycDetailsQuery,
-  useLazyGetKycSummaryQuery,
   useSubmitKycMutation,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -34,7 +33,7 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
 }) => {
   const kycData = useAppSelector(getKycData);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchSummary, summaryResponse] = useLazyGetKycSummaryQuery();
+  const [fetchKyc, kycResponse] = useLazyGetKycDetailsQuery();
   const [post, submitResponse] = useSubmitKycMutation();
 
   const onSubmit = () => {
@@ -43,9 +42,10 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
-      fetchSummary({ workspaceId: workspaceId });
+      fetchKyc({ workspaceId: workspaceId, includeStep: true });
+      navigate();
     }
-  });
+  }, [submitResponse]);
   return (
     <View style={styles.container}>
       <View>
@@ -74,10 +74,9 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
         <KycDetailsConfirmationField
           setCurrent={setCurrentStep}
           heading={Strings.BANK_ACCOUNT_NUMBER}
-          value={
-            kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
-              ?.bankAccountNumber ?? ''
-          }
+          value={`********${kycData?.kycSteps
+            ?.find((x) => x.kycStepType === KYCStatus.BANK)
+            ?.bankAccountNumber?.slice(-4)}`}
           step={2}
         />
         <KycDetailsConfirmationField

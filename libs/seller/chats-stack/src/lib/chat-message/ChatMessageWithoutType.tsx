@@ -113,9 +113,21 @@ export const ChatMessage = (props) => {
     );
   };
 
+  function renameKeys(obj, newKeys) {
+    const keyValues = Object.keys(obj).map((key) => {
+      const newKey = newKeys[key] || key;
+      return { [newKey]: obj[key] };
+    });
+    return Object.assign({}, ...keyValues);
+  }
+
   const renderTime = (props) => {
     if (props.currentMessage.cAt) {
-      return <Time {...props} />;
+      const temp = props.currentMessage;
+      const newKeys = { cAt: 'createdAt' };
+      const newObj = renameKeys(temp, newKeys);
+      const tempProps = { ...props, currentMessage: newObj };
+      return <Time {...tempProps} />;
     }
     return null;
   };
