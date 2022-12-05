@@ -10,10 +10,10 @@ import {
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   Avatar,
-  getConfigValue,
   Header,
   heightPercentageToDPBoundsViewPort as hvp,
-  shareFile,
+  LoadingSpinner,
+  requestPermission,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -22,21 +22,17 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 import {
   getLedgerDateRange,
-  getToken,
   getWorkspaceId,
   updateLedgerFilter,
   updateLedgerSearchKey,
   updateLedgerSearchView,
   useGetLedgerDownloadQuery,
   useGetLedgerSignUrlMutation,
-  useLazyGetLedgerDownloadQuery,
-  VoucherType,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
 import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
-import { PermissionsAndroid, Platform } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerHeaderProps {
@@ -44,7 +40,6 @@ export interface LedgerHeaderProps {
   goBack: () => void;
   id: string;
 }
-
 export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   name,
   goBack,
@@ -56,10 +51,12 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
     Map<string, string>
   >(new Map());
   const dispatch = useDispatch();
-  const token = useAppSelector(getToken);
-  const baseUrl = getConfigValue('API_ENDPOINT');
-  const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [downloadFile, setDownloadFile] = useState(false);
+  const [shareFile, setShareFile] = useState(false);
+  const [downloadFileLoading, setDownloadFileLoading] = useState(false);
+  const [shareFileLoading, setShareFileLoading] = useState(false);
+
   const onSearch = (text: string) => {
     if (text.length > 2) {
       dispatch(updateLedgerSearchKey(text));
@@ -81,9 +78,9 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
     }
     setSelectedFilter(oldSelectedFilter);
   };
+
   const dateRange = useAppSelector(getLedgerDateRange);
   const [fetchSignedUrl, responseSignedUrl] = useGetLedgerSignUrlMutation();
-  console.warn(getFormattedDate(dateRange.startDate.toString(), 'slashed'));
   const ledgerDownloadResponse = useGetLedgerDownloadQuery({
     workspaceId: workspaceId,
     params: {
@@ -108,7 +105,6 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
 
   React.useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
-
     return () => {
       BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
     };
@@ -127,44 +123,51 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
     }
     return true;
   };
-  const requestPermission = async () => {
-    if (Platform.OS === 'android') {
-      await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
-      );
-      await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS['READ_EXTERNAL_STORAGE']
-      );
-    }
+
+  const downloadPresignedUrl = (
+    url: string,
+    setLoading: (state: boolean) => void
+  ) => {
+    const { config, fs } = RNFetchBlob;
+    let RootDir = fs.dirs.DownloadDir;
+    let options = {
+      fileCache: true,
+      addAndroidDownloads: {
+        path: RootDir + '/' + id,
+        description: 'downloading file...',
+        notification: true,
+        useDownloadManager: true,
+      },
+    };
+    requestPermission();
+    config(options)
+      .fetch('GET', url)
+      .then((resp) => {
+        return resp.readFile('base64');
+      })
+      .then(async (resp: any) => {
+        if (shareFile) {
+          const base64Data = `data:application/pdf;base64,` + resp;
+          Share.open({ url: base64Data });
+        }
+        setShareFile(false);
+        setDownloadFile(false);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     if (responseSignedUrl.isSuccess && responseSignedUrl.data) {
       const url = responseSignedUrl?.data?.presignedUrl ?? '';
-      const { config, fs } = RNFetchBlob;
-      let RootDir = fs.dirs.DownloadDir;
-      let options = {
-        fileCache: true,
-        addAndroidDownloads: {
-          path: RootDir + '/' + id,
-          description: 'downloading file...',
-          notification: true,
-          useDownloadManager: true,
-        },
-      };
-      requestPermission();
-      config(options)
-        .fetch('GET', url)
-        .then(async (res: any) => {
-          // if (!download) {
-          // const base64 = await res.base64();
-          // const base64Data = `data:application/pdf;base64,` + base64;
-          Share.open({ url: id + '.pdf' });
-          // Share.open({ url: base64Data });
-          // }
-        });
+      if (downloadFile) {
+        setDownloadFileLoading(true);
+        downloadPresignedUrl(url, setDownloadFileLoading);
+      } else if (shareFile) {
+        setShareFileLoading(true);
+        downloadPresignedUrl(url, setShareFileLoading);
+      }
     }
-  }, [responseSignedUrl]);
+  }, [responseSignedUrl, shareFile, downloadFile]);
 
   return searchOpen ? (
     selectedFilter.size === 0 ? (
@@ -229,23 +232,39 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
             <View style={[styles.rowContainer, styles.margin]}>
               <TouchableOpacity
                 style={styles.padding}
-                onPress={() => download()}
+                onPress={() => {
+                  setDownloadFile(true);
+                  setShareFile(false);
+                  download();
+                }}
               >
-                <Z_SVGS.Download
-                  //@ts-ignore
-                  height={20}
-                  width={20}
-                />
+                {downloadFileLoading ? (
+                  <LoadingSpinner size={'small'} />
+                ) : (
+                  <Z_SVGS.Download
+                    //@ts-ignore
+                    height={20}
+                    width={20}
+                  />
+                )}
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.padding}
-                onPress={() => download()}
+                onPress={() => {
+                  setDownloadFile(false);
+                  setShareFile(true);
+                  download();
+                }}
               >
-                <Z_SVGS.Share
-                  //@ts-ignore
-                  height={20}
-                  width={20}
-                />
+                {shareFileLoading ? (
+                  <LoadingSpinner size={'small'} />
+                ) : (
+                  <Z_SVGS.Share
+                    //@ts-ignore
+                    height={20}
+                    width={20}
+                  />
+                )}
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.padding}
@@ -300,19 +319,41 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
               width={20}
             />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.padding} onPress={() => download()}>
-            <Z_SVGS.Download
-              //@ts-ignore
-              height={20}
-              width={20}
-            />
+          <TouchableOpacity
+            style={styles.padding}
+            onPress={() => {
+              setDownloadFile(true);
+              setShareFile(false);
+              download();
+            }}
+          >
+            {downloadFileLoading ? (
+              <LoadingSpinner size={'small'} />
+            ) : (
+              <Z_SVGS.Download
+                //@ts-ignore
+                height={20}
+                width={20}
+              />
+            )}
           </TouchableOpacity>
-          <TouchableOpacity style={styles.padding} onPress={() => download()}>
-            <Z_SVGS.Share
-              //@ts-ignore
-              height={20}
-              width={20}
-            />
+          <TouchableOpacity
+            style={styles.padding}
+            onPress={() => {
+              setDownloadFile(false);
+              setShareFile(true);
+              download();
+            }}
+          >
+            {shareFileLoading ? (
+              <LoadingSpinner size={'small'} />
+            ) : (
+              <Z_SVGS.Share
+                //@ts-ignore
+                height={20}
+                width={20}
+              />
+            )}
           </TouchableOpacity>
         </View>
       }
