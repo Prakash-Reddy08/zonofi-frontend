@@ -24,7 +24,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { ChannelTitle } from '../channel-title/channel-title';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { titleTruncate } from '@zonofi/shared';
+import { Strings, titleTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
@@ -62,7 +62,7 @@ export const ChannelsContainer = () => {
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const principals = useAppSelector(getLinkedWorkspaces);
+  const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
@@ -165,11 +165,10 @@ export const ChannelsContainer = () => {
   };
 
   const renderPrincipalChannels = () => {
-    console.log(principals,"momo")
     return (
       <View style={{ marginTop: 20, marginBottom: 10 }}>
-        {principals.length > 0 ? (
-          principals.map((principal, index) => {
+        {!_.isEmpty(principalGroupChannels) ? (
+          principalGroupChannels.map((principal, index) => {
             return (
               <LinkedWorkspaceChannelList
                 key={index}
@@ -180,9 +179,9 @@ export const ChannelsContainer = () => {
             );
           })
         ) : (
-          <View style={{ marginTop: 120 }}>
-            <Text style={{ color: 'gray', textAlign: 'center' }}>
-              No principal found
+          <View style={styles.notFoundContainer}>
+            <Text style={styles.notFoundTextStyle}>
+              {Strings.NO_PRINCIPAL_FOUND}
             </Text>
           </View>
         )}
@@ -474,4 +473,8 @@ const styles = StyleSheet.create({
     top: 4,
     borderRadius: 71,
   },
+  notFoundContainer:{
+    marginTop: 120 
+  },
+  notFoundTextStyle:{ color: 'gray', textAlign: 'center' }
 });

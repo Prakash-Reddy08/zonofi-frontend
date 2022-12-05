@@ -531,5 +531,6 @@
   "YOU_ARE_CONNECTED": "You are connected with",
   "REAL_TIME_ORDERS": "Get a real-time view of your orders",
   "LEDGER_VISIBILITY": "Full visibility of the ledger statements",
-  "COLLABORATE_WITH_PRINCIPAL": "Collaborate with the principal team"
+  "COLLABORATE_WITH_PRINCIPAL": "Collaborate with the principal team",
+  "NO_PRINCIPAL_FOUND":"No principal found"
 }
