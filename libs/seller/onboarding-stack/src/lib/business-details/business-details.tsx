@@ -69,7 +69,16 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
   const [post, response] = useUpdatePanDetailsMutation();
 
   const onSubmit = () => {
-    if (isValid) {
+    if (_.isEmpty(image.data)) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'PAN image not uploaded',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (isValid) {
       post({
         workspaceId: workspaceId,
         panNumber: panNumber,
@@ -84,16 +93,8 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
   useEffect(() => {
     if (response.isSuccess && response.data) {
       setCurrentStep(kycData?.kycSteps?.length === 3 ? 3 : currentStep + 1);
-    } else if (_.isEmpty(image.data)) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'PAN image not uploaded',
-          responseStatus: 'ERROR',
-          type: ErrorVariants.WARNING,
-        })
-      );
     } else if (
+      !_.isEmpty(image) &&
       response.error &&
       //@ts-ignore
       response.error.data &&
