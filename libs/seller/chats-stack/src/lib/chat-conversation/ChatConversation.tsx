@@ -136,6 +136,7 @@ export const Conversation = (props) => {
       user: userToContactData,
       rFor: replyingFor?._id || '',
       chnType: channelItem.channelType,
+      sSts: '',
       _v: 2,
     };
     if (message?.media) {
@@ -395,10 +396,9 @@ export const Conversation = (props) => {
   const renderInputToolbar = () => {
     const channelTypeCheck = ['C', 'T', 'P', 'TH'];
     if (
-      channelItem?.appId !== 'ORDAPP01' &&
-      channelItem?.appId !== 'CLMAPP01'
-      //   ||
-      // channelTypeCheck.includes(channelItem?.channelType)
+      (channelItem?.appId !== 'ORDAPP01' &&
+        channelItem?.appId !== 'CLMAPP01') ||
+      channelTypeCheck.includes(channelItem?.channelType)
     ) {
       return (
         <InputToolbar

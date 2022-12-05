@@ -3,14 +3,13 @@ import { Text, View, TouchableOpacity, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-import { useLinkTo } from '@react-navigation/native';
 import { CustomAvatar } from '../../lib';
-import { AnalyticsService } from '@zonofi/seller-utilities';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { useNavigation } from '@react-navigation/native';
 
 export const ClaimCard = (props) => {
-  const linkTo = useLinkTo();
   const { currentMessage } = props;
   const isActive = currentMessage?.data?.status === 'Active';
 
@@ -30,10 +29,10 @@ export const ClaimCard = (props) => {
 
   //@ts-ignore
   const calculateTimeLeft = () => {
-    let startTime = moment(new Date()).format('HH:mm:ss');
-    let endTime = currentMessage?.data?.orderConfirmationETA;
+    const startTime = moment(new Date()).format('HH:mm:ss');
+    const endTime = currentMessage?.data?.orderConfirmationETA;
     if (startTime < endTime) {
-      let timeLeft = moment
+      const timeLeft = moment
         .utc(moment(endTime, ' HH:mm:ss').diff(moment(startTime, ' HHm:ss')))
         .format('HH:mm');
       return timeLeft;
@@ -51,8 +50,18 @@ export const ClaimCard = (props) => {
   }, [counter]);
 
   const theme = useTheme() as any;
-  const { fonts, colors, fontSize } = theme;
+  const navigation = useNavigation();
 
+  const { fonts, colors, fontSize } = theme;
+  const navigateToClaimDetailsScreen = () => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+      params: {
+        claimId: currentMessage?.data?.claimId,
+        channelId: currentMessage.cId,
+      },
+    });
+  };
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row' }}>
@@ -106,28 +115,14 @@ export const ClaimCard = (props) => {
       </View>
       <TouchableOpacity
         style={styles.orderItemView}
-        onPress={() => {
-          AnalyticsService.logEvent({
-            category: 'Claim App',
-            action: 'claim_card_clicked',
-          });
-          if (!isWeb()) {
-            linkTo(
-              `/admin/channels/claimsappmobileview?claimId=${currentMessage?.data?.claimId || currentMessage?.cId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01`
-            );
-          } else {
-            // linkTo(
-            //   `/admin/principal/claims?claimId=${currentMessage?.data?.claimId || currentMessage?.cId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
-            // );
-          }
-        }}
+        onPress={navigateToClaimDetailsScreen}
       >
         <View style={styles.topView}>
           <View style={{ width: '61%' }}>
             <Text style={[fontSize.p1, fonts.regular, { color: '#a1a3b4' }]}>
               Claim Code.{' '}
               {currentMessage?.data?.claimCode
-                ? currentMessage?.data?.claimCode 
+                ? currentMessage?.data?.claimCode
                 : 'NA'}
             </Text>
             {isActive ? (

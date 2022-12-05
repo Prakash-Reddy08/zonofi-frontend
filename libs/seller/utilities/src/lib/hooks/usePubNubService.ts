@@ -155,14 +155,9 @@ export const usePubNubService = () => {
         },
         async (status, response) => {
           if (response && !_.isEmpty(response.channels)) {
-            const channelData = response?.channels[channel?.id]
-              ?.filter(
-                (x) =>
-                  x.message?.entity.isChannel &&
-                  !['DEL1', 'DEL2'].includes(x.message?.entity.storageStatus)
-              )
-              ?.map((y) => y.message.entity);
-
+            const channelData = filterHistoryMessages(
+              response?.channels[channel?.id]
+            );
             const { channels, messages, mediaItems } = parsePubNubMessage(
               channelData,
               channelData[0].timetoken,
@@ -179,6 +174,24 @@ export const usePubNubService = () => {
         }
       );
     }
+  };
+
+  const filterHistoryMessages = (response: any) => {
+    //TODO: Time being stuff
+    const channelData = response
+      ?.filter(
+        (x: any) => x.message?.entity?.isChannel || x.message?.entity?._v === 2
+      )
+      ?.map((y: any) => y.message.entity);
+
+    const delIds: string[] = _.uniq(
+      channelData.map((x: any) => {
+        if (['DEL1', 'DEL2'].includes(x.sSts || x.storageStatus)) {
+          return x._id;
+        }
+      })
+    );
+    return channelData?.filter((x: any) => !delIds.includes(x._id));
   };
 
   const processWorkspaceInvite = () => {
