@@ -27,12 +27,14 @@ export const KycStack: React.FC<KycStackProps> = () => {
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipal = !_.isEmpty(workspaceDetails.principal);
   const ekycModal = useAppSelector(getEkycModalState);
+  const kycStatusCondition =
+    kycStatus === KYCStatus.APPROVED ||
+    kycStatus === KYCStatus.REJECTED ||
+    kycStatus === KYCStatus.SUBMIT;
 
   return (
     <Stack.Navigator>
-      {(kycStatus === KYCStatus.APPROVED ||
-        kycStatus === KYCStatus.REJECTED ||
-        kycStatus === KYCStatus.SUBMIT) && (
+      {kycStatusCondition && (
         <Stack.Screen
           name={SELLER_NATIVE_APP_ROUTES.KYC_SUBMISSION_SCREEN}
           component={KycSubmissionScreen}
