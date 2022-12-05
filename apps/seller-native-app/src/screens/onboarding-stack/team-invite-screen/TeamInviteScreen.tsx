@@ -20,10 +20,6 @@ export const TeamInviteScreen: React.FC<
 > = ({ navigation, route }) => {
   const data = useAppSelector(getTeamInvites);
   const [fetch, response] = useAcceptTeamInviteMutation();
-  const navigateToFirmCreation = () => {
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.FIRM_CREATION_SCREEN);
-  };
   const navigateToInviteAccept = () => {
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.INVITE_SUCCESS_SCREEN);
@@ -46,13 +42,6 @@ export const TeamInviteScreen: React.FC<
         text={Strings.ACCEPT_THE_INVITE}
         outerStyle={styles.margin}
         onPress={navigateToInviteAccept}
-      />
-      <Button
-        variant={'plain'}
-        text={Strings.CREATE_NEW_FIRM}
-        outerStyle={styles.margin}
-        style={styles.buttonStyle}
-        onPress={navigateToFirmCreation}
       />
     </GradientView>
   );

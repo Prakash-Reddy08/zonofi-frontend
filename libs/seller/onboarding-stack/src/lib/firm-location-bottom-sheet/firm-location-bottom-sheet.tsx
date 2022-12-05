@@ -25,7 +25,7 @@ export interface FirmLocationBottomSheetProps {
 
 export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
   forwardRef(({ navigate }, ref) => {
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT', '30%'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
     const {
@@ -62,13 +62,13 @@ export const FirmLocationBottomSheet: React.FC<FirmLocationBottomSheetProps> =
             <Text style={styles.regularText}>{userAddress}</Text>
           </View>
           <ConfirmLocationButton navigate={navigate} />
-          <Button
+          {/* <Button
             variant="plain"
             text={Strings.CHANGE_LOCATION}
             outerStyle={{ marginHorizontal: wvp(25), marginVertical: hvp(15) }}
             style={styles.buttonStyle}
             textStyle={styles.buttonText}
-          />
+          /> */}
         </BottomSheetView>
       </BottomSheet>
     );

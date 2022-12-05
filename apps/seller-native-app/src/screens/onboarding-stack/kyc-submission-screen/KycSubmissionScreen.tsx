@@ -1,19 +1,35 @@
 import React from 'react';
 import { GradientView } from '@zonofi/seller-design-system';
-import { OnboardingStackNavProps } from '../../../navigation';
+import { KycStackNavProps } from '../../../navigation';
 import { KycSubmitInfo } from '@zonofi/seller-onboarding-stack';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { colors } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+
 export const KycSubmissionScreen: React.FC<
-  OnboardingStackNavProps<'KycSubmissionScreen'>
-> = ({ navigation, route }) => {
+  KycStackNavProps<'KycSubmissionScreen'>
+> = ({ navigation }) => {
+  const navigateOnRejected = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYC_STEPS_SCREEN);
+  };
+
+  const navigateOnApproved = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+    });
+  };
   return (
     <GradientView style={styles.container}>
-      <KycSubmitInfo />
+      <KycSubmitInfo
+        navigateOnRejected={navigateOnRejected}
+        navigateOnApproved={navigateOnApproved}
+      />
     </GradientView>
   );
 };

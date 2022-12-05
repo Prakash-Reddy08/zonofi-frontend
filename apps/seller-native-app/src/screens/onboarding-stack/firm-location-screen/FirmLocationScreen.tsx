@@ -13,7 +13,7 @@ import _ from 'lodash';
 
 export const FirmLocationScreen: React.FC<
   OnboardingStackNavProps<'FirmLocationScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
 
   const navigateToSuccessScreen = () => {

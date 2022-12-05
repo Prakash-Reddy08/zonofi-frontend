@@ -73,3 +73,9 @@ export interface KycSummary {
   statusCode?: number;
   responseStatus?: string;
 }
+
+export interface PanImage {
+  data: string;
+  mime: string;
+  path: string;
+}
