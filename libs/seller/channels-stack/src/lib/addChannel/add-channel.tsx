@@ -3,6 +3,7 @@ import {
   getLinkedWorkspaces,
   getWorkspace,
   getWorkspaceId,
+  useCreateCustomerChannelMutation,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useState } from 'react';
@@ -46,6 +47,7 @@ const AddChannel = (props) => {
   const id = route?.params?.channelId ?? '';
   const name = route?.params?.channelName ?? '';
   const [addChannel, addChannelResponse] = useCreateChannelMutation();
+  const [createCustomerChannel] = useCreateCustomerChannelMutation();
 
   const handleDescription = (text: string) => {
     setDescription(text);
@@ -77,7 +79,6 @@ const AddChannel = (props) => {
         accessType,
         description,
       });
-      // await createChannel({channelObj});
     } else {
       const channelObj = {
         channelName,
@@ -87,6 +88,7 @@ const AddChannel = (props) => {
         // contentType: images[0]?.mime,
         // localPath: images[0]?.path,
       };
+      createCustomerChannel(channelObj)
     }
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
       screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
