@@ -5,12 +5,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useRef, useState } from 'react';
-import {
-  getConfigValue,
-  LoadingSpinner,
-  shareFile,
-  shareFilePost,
-} from '@zonofi/shared';
+import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { CommonActions, useNavigation } from '@react-navigation/native';
@@ -21,6 +16,7 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 /* eslint-disable-next-line */
 interface OrdersProps {
   orderId?: string;
+  channelId?: string;
   navigate?: () => void;
 }
 
@@ -39,7 +35,11 @@ interface OrderDetailsPayload {
   view: string;
 }
 
-export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
+export const Orders: React.FC<OrdersProps> = ({
+  orderId,
+  channelId,
+  navigate,
+}) => {
   const token = useAppSelector(getToken);
   const appsEndPoint = getConfigValue('APPS_ENDPOINT');
   const apiEndPoint = getConfigValue('API_ENDPOINT');
@@ -103,15 +103,12 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
   const onReceiveMessage = async (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
-      navigation.dispatch(
-        CommonActions.reset({
-          routes: [
-            {
-              name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
-            },
-          ],
-        })
-      );
+      channelId
+        ? navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+            params: { channelId: channelId },
+          })
+        : navigation.navigate(SELLER_NATIVE_APP_ROUTES?.HOME_SCREEN);
     }
     if (nativeData?.isDownload && token) {
       setLoading(true);

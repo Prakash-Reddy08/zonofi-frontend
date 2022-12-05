@@ -632,6 +632,7 @@ const getMessageForV1 = (msg) => {
       data: {
         channelType: msg.chnType,
       },
+      storageStatus: msg.sSts,
     };
     const mediaItems = [];
     if (msg.media && msg.media?.length > 0) {

@@ -1,5 +1,4 @@
 import { default as messagesData } from './MessagesSlice';
-// import { default as queueMessagesData } from './QueueMessagesSlice';
 import { combineReducers } from '@reduxjs/toolkit';
 export {
   addMessages,
