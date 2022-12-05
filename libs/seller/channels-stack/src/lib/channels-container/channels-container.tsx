@@ -280,18 +280,11 @@ export const ChannelsContainer = () => {
     third: CustomerChannel,
   });
   const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState(
-    !_.isEmpty(customerGroupChannels)
-      ? [
+  const [routes] = React.useState([
           { key: 'first', title: 'My Channels' },
           { key: 'second', title: 'Principal' },
           { key: 'third', title: 'Customer' },
-        ]
-      : [
-          { key: 'first', title: 'My Channels' },
-          { key: 'second', title: 'Principal' },
-        ]
-  );
+        ]);
 
   return (
     <>
