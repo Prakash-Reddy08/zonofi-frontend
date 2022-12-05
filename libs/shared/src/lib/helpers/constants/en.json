@@ -540,5 +540,6 @@
   "SIMPLE_PROCESS": "Simple 3 step process",
   "UPLOAD_PAN_CARD": "Upload Pan Card",
   "UPLOAD_AADHAR_CARD": "Upload Aadhar Card",
-  "UPLOAD_BANK_DETAILS": "Upload Bank Account Details"
+  "UPLOAD_BANK_DETAILS": "Upload Bank Account Details",
+  "NO_CUSTOMER_FOUND":"No Customer Found"
 }

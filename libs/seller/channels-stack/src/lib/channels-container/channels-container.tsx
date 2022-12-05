@@ -176,13 +176,30 @@ export const ChannelsContainer = () => {
   const renderCustomerChannel = () => {
     return (
       <ScrollView style={{ marginTop: 20 }}>
-        {!_.isEmpty(customerGroupChannels) &&
+        {!_.isEmpty(customerGroupChannels) ? (
           customerGroupChannels?.map((group, index) => {
-            if (!_.isEmpty(group.channels))
-              return (
-                <CustomerChannels key={index} index={index} item={group} />
-              );
-          })}
+            return (
+              <CustomerChannels
+                key={index}
+                index={index}
+                item={group}
+                // onChannelPress={onChannelPress}
+                // onselectSubGroupId={onselectSubGroupId}
+                // setOnSelectSubGroupId={setOnSelectSubGroupId}
+                // handleLeaveChannel={handleLeaveChannel}
+                // selectedChannelId={selectedChannelId}
+                // forward={forward}
+                // forwardSelectedChannels={forwardSelectedChannels}
+              />
+            );
+          })
+        ) : (
+          <View style={styles.notFoundContainer}>
+            <Text style={styles.notFoundTextStyle}>
+              {Strings.NO_CUSTOMER_FOUND}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     );
   };
