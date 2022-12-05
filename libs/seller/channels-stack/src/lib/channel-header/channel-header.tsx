@@ -4,7 +4,6 @@ import {
   View,
   StatusBar,
   StyleSheet,
-  SafeAreaView,
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
@@ -34,7 +33,7 @@ export const ChannelHeader = (props: any) => {
           onPress={() => {
             // navigation.navigate('Drawer', {screen: ''});
             //@ts-ignore
-            navigation.openDrawer();
+            // navigation.openDrawer();
           }}
         >
           <Avatar
