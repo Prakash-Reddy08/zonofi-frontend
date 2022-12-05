@@ -77,6 +77,14 @@ const LinkedWorkspaceChannelList = (props) => {
     }
   };
 
+  const handleSetSelectedChannel = (id:string)=>{
+      if (id === channelId) {
+        setChannelId('');
+      } else {
+        setChannelId(id);
+      } 
+  }
+
   return (
     <View
       style={[
@@ -88,18 +96,8 @@ const LinkedWorkspaceChannelList = (props) => {
       ]}
     >
       <TouchableOpacity
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-        onPress={() => {
-          if (item?.id === channelId) {
-            setChannelId('');
-          } else {
-            setChannelId(item.id);
-          }
-        }}
+        style={styles.touchableOpacityStyles}
+        onPress={() => handleSetSelectedChannel(item.id)}
       >
         <View
           style={{
@@ -209,6 +207,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     color: 'white',
+  },
+  touchableOpacityStyles: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 });
 

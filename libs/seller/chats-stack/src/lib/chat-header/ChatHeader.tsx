@@ -41,20 +41,6 @@ export default (props) => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
 
-  // const navigateTo = (screen, appId, id) => {
-  //   navigation.reset({
-  //     routes: [{ name: 'principal' }],
-  //   });
-  //   navigation.navigate('principal', {
-  //     screen: screen,
-  //     params: {
-  //       appId: appId,
-  //       id: id,
-  //       // principal: true,
-  //     },
-  //   });
-  // };
-
   //TO-DO
   //This is temporary
   const formattedTitle = _.startCase(_.camelCase(title));

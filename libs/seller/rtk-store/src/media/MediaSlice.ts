@@ -21,11 +21,9 @@ const mediaSlice = createSlice({
     replaceMediaItems: mediaAdapter.setAll,
     getMediaSuccess(state, action: PayloadAction<any>) {
       mediaAdapter.upsertMany(state, action.payload.media);
-      console.log('state in get media success', state);
       return state;
     },
     getMediaFailed(state, action: PayloadAction<string>) {
-      console.log('in get media failure ', state, action);
     },
   },
 });

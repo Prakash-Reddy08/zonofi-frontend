@@ -354,7 +354,6 @@ export const Conversation = (props) => {
     return <ChatFooter {...props}></ChatFooter>;
   };
   const renderMessage = (props: MessageProps<IMessage>) => {
-    console.log(props, 'props');
     return (
       <View>
         <ChatMessage
