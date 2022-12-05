@@ -27,10 +27,11 @@ export const KycStack: React.FC<KycStackProps> = () => {
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipal = !_.isEmpty(workspaceDetails.principal);
   const ekycModal = useAppSelector(getEkycModalState);
-  const kycStatusCondition =
-    kycStatus === KYCStatus.APPROVED ||
-    kycStatus === KYCStatus.REJECTED ||
-    kycStatus === KYCStatus.SUBMIT;
+  const kycStatusCondition = [
+    KYCStatus.APPROVED,
+    KYCStatus.REJECTED,
+    KYCStatus.SUBMIT,
+  ].includes(kycStatus);
 
   return (
     <Stack.Navigator>
