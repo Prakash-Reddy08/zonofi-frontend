@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Button, GradientView } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
 import { ErrorVariants, Strings } from '@zonofi/shared';
@@ -10,7 +10,6 @@ import {
   getPrincipalInvite,
   showToast,
   updateKycSummary,
-  useAcceptPrincipalInviteMutation,
   useLazyGetKycSummaryQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -20,39 +19,23 @@ import { useDispatch } from 'react-redux';
 
 export const PrincipalInviteAcceptScreen: React.FC<
   OnboardingStackNavProps<'PrincipalInviteAcceptScreen'>
-> = ({ navigation, route }) => {
+> = () => {
   const invite = useAppSelector(getPrincipalInvite)[0];
-  const [post, acceptResponse] = useAcceptPrincipalInviteMutation();
   const dispatch = useDispatch();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [fetchKycStatus, kycStatusResponse] = useLazyGetKycSummaryQuery();
-  const [navigate, setNavigate] = useState(false);
+
+  const navigate = () => {
+    fetchWorkspace();
+  };
 
   useEffect(() => {
-    post({ inviteId: invite.id, workspaceId: invite.senderWorkspaceId });
-  }, [invite]);
-
-  useEffect(() => {
-    if (navigate && acceptResponse.isSuccess && acceptResponse.data) {
-      fetchWorkspace();
-    }
-    //@ts-ignore
-    if (acceptResponse.isError && acceptResponse.error?.data?.message) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: acceptResponse.error.data.message,
-          responseStatus: 'ERROR',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [acceptResponse]);
-
-  useEffect(() => {
-    if (workspaceResponse.isSuccess && workspaceResponse.data) {
-      fetchKycStatus({ workspaceId: workspaceResponse.data[0].id });
+    if (
+      workspaceResponse.isSuccess &&
+      workspaceResponse.data &&
+      workspaceResponse.data[0]
+    ) {
+      fetchKycStatus({ workspaceId: workspaceResponse.data[0]?.id });
     } else if (
       workspaceResponse.isError &&
       //@ts-ignore
@@ -68,7 +51,7 @@ export const PrincipalInviteAcceptScreen: React.FC<
         })
       );
     }
-  }, [workspaceResponse]);
+  }, [workspaceResponse, invite]);
 
   useEffect(() => {
     if (kycStatusResponse.isSuccess && kycStatusResponse.data) {
@@ -94,11 +77,7 @@ export const PrincipalInviteAcceptScreen: React.FC<
     <GradientView style={{ flex: 1, justifyContent: 'space-between' }}>
       <WorkspaceSuccessInfo />
       <PrincipalConnectionIntro />
-      <Button
-        variant="gradient"
-        text={Strings.GO_TO_HOME}
-        onPress={() => setNavigate(true)}
-      />
+      <Button variant="gradient" text={Strings.GO_TO_HOME} onPress={navigate} />
     </GradientView>
   );
 };

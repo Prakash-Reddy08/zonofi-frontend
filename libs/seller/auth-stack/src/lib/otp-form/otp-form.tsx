@@ -25,9 +25,11 @@ import {
   useLazyGetPrincipalInviteQuery,
   useLazyGetKycSummaryQuery,
   updateKycSummary,
+  useLazyGetKycDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -53,7 +55,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
     useLazyGetPrincipalInviteQuery();
-  const [fetchKycStatus, fetchKycStatusResponse] = useLazyGetKycSummaryQuery();
+  const [fetchKycStatus, fetchKycStatusResponse] = useLazyGetKycDetailsQuery();
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getOtp);
 
@@ -82,16 +84,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     if (
       fetchWorkspaceResponse?.isSuccess &&
       fetchTeamInviteResponse?.isSuccess &&
-      fetchPrincipalInviteResponse?.isSuccess
+      fetchPrincipalInviteResponse?.isSuccess &&
+      (fetchKycStatusResponse.isUninitialized ||
+        fetchKycStatusResponse.isSuccess)
     ) {
-      if (fetchWorkspaceResponse.data.length > 0) {
-        if (fetchKycStatusResponse.isSuccess && fetchKycStatusResponse.data) {
-          dispatch(updateKycSummary(fetchKycStatusResponse.data));
-          dispatch(authenticate());
-        }
-      } else {
-        dispatch(authenticate());
-      }
+      dispatch(authenticate());
     }
   }, [
     fetchWorkspaceResponse,
@@ -101,8 +98,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   ]);
 
   useEffect(() => {
-    if (fetchWorkspaceResponse.data) {
-      fetchKycStatus({ workspaceId: fetchWorkspaceResponse.data[0]?.id });
+    if (
+      fetchWorkspaceResponse.data &&
+      !_.isEmpty(fetchWorkspaceResponse.data) &&
+      !_.isEmpty(fetchWorkspaceResponse.data[0]?.id)
+    ) {
+      fetchKycStatus({
+        workspaceId: fetchWorkspaceResponse.data[0]?.id,
+        includeStep: true,
+      });
     }
   }, [fetchWorkspaceResponse]);
 
@@ -138,9 +142,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             variantToContent(ErrorVariants.WARNING).headerText
           );
         } else {
-          fetchWorkspace();
           fetchTeamInvite();
           fetchPrincipalInvite();
+          fetchWorkspace();
         }
       } else if (
         verifyUserResponse.isError &&

@@ -9,9 +9,11 @@ import {
   Strings,
   valueRequired,
 } from '@zonofi/shared';
+import { ZonoLogo } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -37,7 +39,13 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   const [isValid, setIsValid] = useState(!_.isEmpty(firmName));
   return (
     <>
-      <View style={styles.center}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.center}
+        enableOnAndroid={true}
+      >
+        <View style={styles.center}>
+          <ZonoLogo align="latest" />
+        </View>
         <View>
           <Text style={styles.heading}>{Strings.NAME_YOUR_FIRM}</Text>
           <Text style={styles.desc}>{Strings.CREATE_FIRM_DESC}</Text>
@@ -54,9 +62,10 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
                 dispatch(updateFirmName(text));
               }
             }}
+            cursorHidden={false}
           />
         </View>
-      </View>
+      </KeyboardAwareScrollView>
       <Button
         variant={isValid ? 'gradient' : 'plain'}
         text={Strings.NEXT}

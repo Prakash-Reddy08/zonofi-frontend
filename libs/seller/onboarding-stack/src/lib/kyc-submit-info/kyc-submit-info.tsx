@@ -21,9 +21,15 @@ import {
 import KycSubmitInfoItem from '../kyc-submit-info-item/kyc-submit-info-item';
 
 /* eslint-disable-next-line */
-export interface KycSubmitInfoProps {}
+export interface KycSubmitInfoProps {
+  navigateOnRejected: () => void;
+  navigateOnApproved: () => void;
+}
 
-export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
+export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = ({
+  navigateOnApproved,
+  navigateOnRejected,
+}) => {
   const kycDetails = useAppSelector(getKycData);
   const kycStatus = useAppSelector(getKycStatus);
 
@@ -31,7 +37,8 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
     {
       heading: 'Business Name',
       value: useAppSelector(getWorkspace)?.businessDetails?.companyName ?? '',
-      status: kycStatus,
+      status:
+        kycStatus === KYCStatus.SUBMIT ? KYCStepStatus.PENDING : kycStatus,
     },
     {
       heading: 'PAN Card Number',
@@ -39,8 +46,10 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
         kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
           ?.panNumber ?? '',
       status:
-        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
-          ?.kycStepStatus ?? KYCStepStatus.PENDING,
+        kycStatus === KYCStatus.SUBMIT
+          ? KYCStepStatus.PENDING
+          : kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.PAN)
+              ?.kycStepStatus ?? KYCStepStatus.PENDING,
     },
     {
       heading: 'Aadhar card number',
@@ -48,22 +57,28 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
         kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
           ?.aadharNumber ?? '',
       status:
-        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.AADHAR)
-          ?.kycStepStatus ?? KYCStepStatus.PENDING,
+        kycStatus === KYCStatus.SUBMIT
+          ? KYCStepStatus.PENDING
+          : kycDetails?.kycSteps?.find(
+              (x) => x.kycStepType === KYCStatus.AADHAR
+            )?.kycStepStatus ?? KYCStepStatus.PENDING,
     },
     {
       heading: 'Account number',
       value:
-        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
-          ?.bankAccountNumber ?? '',
+        `********${kycDetails?.kycSteps
+          ?.find((x) => x.kycStepType === KYCStatus.BANK)
+          ?.bankAccountNumber?.slice(-4)}` ?? '',
       status:
-        kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
-          ?.kycStepStatus ?? KYCStepStatus.PENDING,
+        kycStatus === KYCStatus.SUBMIT
+          ? KYCStepStatus.PENDING
+          : kycDetails?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
+              ?.kycStepStatus ?? KYCStepStatus.PENDING,
     },
   ];
 
   return (
-    <View>
+    <View style={{ flex: 1, justifyContent: 'space-between' }}>
       {kycStatus === KYCStatus.APPROVED ? (
         <View style={{ alignItems: 'center' }}>
           <Text style={styles.boldText}>
@@ -103,9 +118,10 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
         }}
       >
         {!(kycStatus === KYCStatus.APPROVED) &&
-          data.map(({ heading, value, status }) => {
+          data.map(({ heading, value, status }, index) => {
             return (
               <KycSubmitInfoItem
+                key={index}
                 variant={status}
                 value={value}
                 heading={heading}
@@ -118,11 +134,20 @@ export const KycSubmitInfo: React.FC<KycSubmitInfoProps> = () => {
           Please enter the correct details and submit again
         </Text>
       ) : null}
-      {kycStatus === KYCStatus.REJECTED && (
-        <Button variant="gradient" text={Strings.MAKE_CHANGES} />
-      )}
-      {kycStatus === KYCStatus.APPROVED && (
-        <Button variant="gradient" text={Strings.GET_STARTED} />
+      {kycStatus === KYCStatus.REJECTED ? (
+        <Button
+          variant="gradient"
+          text={Strings.MAKE_CHANGES}
+          onPress={navigateOnRejected}
+        />
+      ) : kycStatus === KYCStatus.APPROVED ? (
+        <Button
+          variant="gradient"
+          text={Strings.GET_STARTED}
+          onPress={navigateOnApproved}
+        />
+      ) : (
+        <View style={{ height: hp(15) }} />
       )}
     </View>
   );

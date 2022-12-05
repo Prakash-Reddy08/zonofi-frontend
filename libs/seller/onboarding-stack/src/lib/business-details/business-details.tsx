@@ -24,6 +24,7 @@ import {
   getKycData,
   getPanImage,
   getWorkspaceId,
+  PanImage,
   showToast,
   updatePanImage,
   useUpdatePanDetailsMutation,
@@ -54,11 +55,12 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
       : false
   );
   const dispatch = useDispatch();
-  const [image, setImage] = useState<any>(useAppSelector(getPanImage));
+  const [image, setImage] = useState<PanImage>(useAppSelector(getPanImage));
+
   const uploadImage = () => {
     ImagePicker.openPicker({ mediaType: 'photo', includeBase64: true }).then(
       (img) => {
-        setImage(img);
+        setImage({ path: img.path, data: img.data ?? '', mime: img.mime });
         setIsValid(isValid && !_.isEmpty(img.data));
       }
     );
@@ -67,7 +69,16 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
   const [post, response] = useUpdatePanDetailsMutation();
 
   const onSubmit = () => {
-    if (isValid) {
+    if (_.isEmpty(image.data)) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'PAN image not uploaded',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (isValid) {
       post({
         workspaceId: workspaceId,
         panNumber: panNumber,
@@ -81,8 +92,9 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      setCurrentStep(kycData?.kycSteps.length === 3 ? 3 : currentStep + 1);
+      setCurrentStep(kycData?.kycSteps?.length === 3 ? 3 : currentStep + 1);
     } else if (
+      !_.isEmpty(image) &&
       response.error &&
       //@ts-ignore
       response.error.data &&
@@ -119,11 +131,11 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
           maxLength={10}
         />
         <Text style={styles.stepsText}>{Strings.PANCARD_UPLOAD}</Text>
-        {image ? (
+        {image.path ? (
           <View style={styles.imageContainer}>
             <View style={{ alignItems: 'center', justifyContent: 'flex-end' }}>
               <Image
-                source={{ uri: `data:${image.data};base64,${image.mime}` }}
+                source={{ uri: image.path }}
                 style={{ height: hp(15), width: wp(70) }}
               />
             </View>
