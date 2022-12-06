@@ -1,5 +1,10 @@
 import { Button } from '@zonofi/seller-design-system';
-import { getKycData } from '@zonofi/seller-rtk-store';
+import {
+  getKycData,
+  getWorkspaceId,
+  useLazyGetKycDetailsQuery,
+  useSubmitKycMutation,
+} from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
@@ -8,7 +13,7 @@ import {
   KYCStatus,
   Strings,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -27,7 +32,20 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
   navigate,
 }) => {
   const kycData = useAppSelector(getKycData);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchKyc, kycResponse] = useLazyGetKycDetailsQuery();
+  const [post, submitResponse] = useSubmitKycMutation();
 
+  const onSubmit = () => {
+    post({ workspaceId: workspaceId });
+  };
+
+  useEffect(() => {
+    if (submitResponse.isSuccess && submitResponse.data) {
+      fetchKyc({ workspaceId: workspaceId, includeStep: true });
+      navigate();
+    }
+  }, [submitResponse]);
   return (
     <View style={styles.container}>
       <View>
@@ -56,10 +74,9 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
         <KycDetailsConfirmationField
           setCurrent={setCurrentStep}
           heading={Strings.BANK_ACCOUNT_NUMBER}
-          value={
-            kycData?.kycSteps?.find((x) => x.kycStepType === KYCStatus.BANK)
-              ?.bankAccountNumber ?? ''
-          }
+          value={`********${kycData?.kycSteps
+            ?.find((x) => x.kycStepType === KYCStatus.BANK)
+            ?.bankAccountNumber?.slice(-4)}`}
           step={2}
         />
         <KycDetailsConfirmationField
@@ -72,7 +89,7 @@ export const KycDetailsConfirmation: React.FC<KycDetailsConfirmationProps> = ({
           step={2}
         />
       </View>
-      <Button variant="gradient" text={Strings.SUBMIT} onPress={navigate} />
+      <Button variant="gradient" text={Strings.SUBMIT} onPress={onSubmit} />
     </View>
   );
 };

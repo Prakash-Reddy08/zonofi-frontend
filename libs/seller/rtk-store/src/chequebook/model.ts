@@ -152,3 +152,23 @@ export interface QueryParams {
   toDate?: string;
   workspaceId?: string;
 }
+
+export interface DownloadChequeBookRequest {
+  downloadContentType: string;
+  partyWorkspaceId: string;
+  partyType: string;
+  fromDate: string;
+  toDate: string;
+}
+
+export interface signedUrlChequeRequest {
+  destination: string;
+  workspaceId: string;
+  fileName: string;
+  method: string;
+  contentType: string;
+}
+
+export interface signedUrlChequeResponse {
+  presignedUrl: string;
+}

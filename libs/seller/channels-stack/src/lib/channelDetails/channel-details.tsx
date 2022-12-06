@@ -12,6 +12,7 @@ import { Header } from './header';
 import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
+  getAllChannels,
   getChannelById,
   getUserData,
   getWorkspace,
@@ -50,6 +51,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const theme = useTheme();
   const { fonts } = theme;
   const channelId = route?.params?.channelId ?? ' ';
+  const allChannels = useAppSelector(getAllChannels)
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);

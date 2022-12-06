@@ -30,6 +30,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
 }) => {
   const dispatch = useDispatch();
   const [fetch, response] = useGetCustomerInvoicesMutation();
+
   const filterText = useAppSelector(getFilterText);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [list, setList] = useState<Customer[]>([]);
@@ -38,6 +39,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   useEffect(() => {
     setPageNo(1);
     setList([]);
+
     setFetchData(true);
   }, [workspaceId, filterText]);
 
@@ -60,7 +62,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           includeLastPayment: true,
           status: variant,
           pageNo: pageNo,
-          // pageSize: 7,
+          // pageSize: 10,
           includeOverDue: variant === CollectionListVariants.OVERDUE,
         });
       }
@@ -91,6 +93,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         <Text style={styles.regularText}>{Strings.NO_OUTSTANDING_DATA}</Text>
       )}
       onEndReachedThreshold={0.001}
+      removeClippedSubviews={false}
       onEndReached={onListEnd}
       renderItem={({ item }) => (
         <CollectionItem

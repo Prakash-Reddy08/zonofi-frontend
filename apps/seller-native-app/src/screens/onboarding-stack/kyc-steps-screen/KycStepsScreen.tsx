@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { OnboardingStackNavProps } from '../../../navigation';
+import { KycStackNavProps } from '../../../navigation';
 import { StyleSheet } from 'react-native';
 import { GradientView } from '@zonofi/shared';
 import {
@@ -8,10 +8,13 @@ import {
   AadharCardDetails,
   BankDetails,
   KycDetailsConfirmation,
+  EkycBottomModal,
 } from '@zonofi/seller-onboarding-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
-  getWorkspaceId,
+  getEkycModalState,
+  getWorkspace,
+  updateEkycModalState,
   updateKycData,
   updateKycSummary,
   useLazyGetKycDetailsQuery,
@@ -19,10 +22,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
+import { BlurView } from '@react-native-community/blur';
 
-export const KycStepsScreen: React.FC<
-  OnboardingStackNavProps<'KycStepsScreen'>
-> = ({ navigation, route }) => {
+export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
+  navigation,
+}) => {
   // const navigateToAadharOtpScreen = () => {
   //   //@ts-ignore
   //   navigation.navigate(SELLER_NATIVE_APP_ROUTES.AADHAR_OTP_SCREEN);
@@ -39,12 +44,24 @@ export const KycStepsScreen: React.FC<
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYC_SUBMISSION_SCREEN);
   };
 
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = workspace.id;
   const [currentStep, setCurrentStep] = useState(0);
   const dispatch = useDispatch();
-
   const [fetch, response] = useLazyGetKycDetailsQuery();
   const [fetchSummary, summaryResponse] = useLazyGetKycSummaryQuery();
+  const ekycModal = useAppSelector(getEkycModalState);
+
+  const startKyc = () => {
+    dispatch(updateEkycModalState(false));
+  };
+
+  const closeModal = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+    });
+  };
 
   useEffect(() => {
     fetch({ workspaceId: workspaceId, includeStep: true });
@@ -65,7 +82,7 @@ export const KycStepsScreen: React.FC<
       dispatch(updateKycData(response.data));
       dispatch(updateKycSummary(summaryResponse.data));
     }
-  }, [response]);
+  }, [response, summaryResponse]);
 
   const renderStepScreen = (step: number) => {
     switch (step) {
@@ -108,8 +125,17 @@ export const KycStepsScreen: React.FC<
     <GradientView>
       <KycSteps currentStep={currentStep} />
       {renderStepScreen(currentStep)}
+      {ekycModal && (
+        <>
+          <BlurView
+            style={StyleSheet.absoluteFillObject}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+          <EkycBottomModal navigate={startKyc} closeModal={closeModal} />
+        </>
+      )}
     </GradientView>
   );
 };
-
-const styles = StyleSheet.create({});

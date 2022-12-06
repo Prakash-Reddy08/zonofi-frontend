@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Platform, Text, InteractionManager } from 'react-native';
 import moment from 'moment';
-import { GiftedChat } from 'react-native-gifted-chat';
+import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -136,6 +136,7 @@ export const Conversation = (props) => {
       user: userToContactData,
       rFor: replyingFor?._id || '',
       chnType: channelItem.channelType,
+      sSts: '',
       _v: 2,
     };
     if (message?.media) {
@@ -353,8 +354,7 @@ export const Conversation = (props) => {
   const renderChatFooter = () => {
     return <ChatFooter {...props}></ChatFooter>;
   };
-  const renderMessage = (props) => {
-    console.log(props, 'props');
+  const renderMessage = (props: MessageProps<IMessage>) => {
     return (
       <View>
         <ChatMessage
@@ -396,10 +396,9 @@ export const Conversation = (props) => {
   const renderInputToolbar = () => {
     const channelTypeCheck = ['C', 'T', 'P', 'TH'];
     if (
-      channelItem?.appId !== 'ORDAPP01' &&
-      channelItem?.appId !== 'CLMAPP01'
-      //   ||
-      // channelTypeCheck.includes(channelItem?.channelType)
+      (channelItem?.appId !== 'ORDAPP01' &&
+        channelItem?.appId !== 'CLMAPP01') ||
+      channelTypeCheck.includes(channelItem?.channelType)
     ) {
       return (
         <InputToolbar

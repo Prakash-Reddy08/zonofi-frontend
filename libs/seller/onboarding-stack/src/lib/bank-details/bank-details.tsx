@@ -28,7 +28,7 @@ import {
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import { BankConfirmModal } from '../bank-confirm-modal/bank-confirm-modal';
-
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 /* eslint-disable-next-line */
 export interface BankDetailsProps {
   currentStep: number;
@@ -87,7 +87,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(kycData?.kycSteps.length === 3 ? 3 : currentStep + 1);
     } else if (
       response.error &&
       //@ts-ignore
@@ -114,7 +114,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
 
   return (
     <View style={styles.container}>
-      <View>
+      <KeyboardAwareScrollView enableOnAndroid={true}>
         <View style={styles.headingContainer}>
           <Text style={styles.header}>{Strings.BANK_HEADER}</Text>
           <Text style={styles.subheader}>{Strings.BANK_SUB_HEADER}</Text>
@@ -143,7 +143,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
         {/* <Text style={styles.find} onPress={navigate}>
           {Strings.FIND_IFSC}
         </Text> */}
-      </View>
+      </KeyboardAwareScrollView>
       <Button
         variant={isBankAccountValid && isIfscValid ? 'gradient' : 'plain'}
         text={Strings.CONTINUE}
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headingContainer: {
-    paddingVertical: hp(2),
+    paddingTop: hp(2),
   },
   header: {
     ...fontConfig.default.regular,
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.white.color,
     lineHeight: 21,
-    marginTop: hvp(30),
+    marginTop: hvp(20),
   },
   find: {
     ...fontConfig.default.condensedSemiBold,

@@ -4,21 +4,31 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import { useLinkTo } from '@react-navigation/native';
-import { AnalyticsService } from '@zonofi/seller-utilities';
+import { useNavigation } from '@react-navigation/native';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import { ProgressiveDocuments, CustomAvatar } from '../../lib';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const OrderCard = (props) => {
-  const linkTo = useLinkTo();
   const { currentMessage, modeType } = props;
+  console.log(currentMessage, 'currentMessage');
+  const navigation = useNavigation();
 
+  const navigateToOrderDetailsScreen = () => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+      params: {
+        orderId: currentMessage?.data?.orderId,
+        channelId: currentMessage.cId,
+      },
+    });
+  };
   //@ts-ignore
   const calculateTimeLeft = () => {
-    let startTime = moment(new Date()).format('HH:mm:ss');
-    let endTime = currentMessage?.data?.orderConfirmationETA;
+    const startTime = moment(new Date()).format('HH:mm:ss');
+    const endTime = currentMessage?.data?.orderConfirmationETA;
     if (startTime < endTime) {
-      let timeLeft = moment
+      const timeLeft = moment
         .utc(moment(endTime, ' HH:mm:ss').diff(moment(startTime, ' HHm:ss')))
         .format('HH:mm');
       return timeLeft;
@@ -45,8 +55,8 @@ export const OrderCard = (props) => {
   const theme = useTheme() as any;
   const { fonts, colors, fontSize } = theme;
 
-  const statusBilled = currentMessage.data.status;
-  const eventStatus = currentMessage.data.eventStatus;
+  // const statusBilled = currentMessage.data.status;
+  const eventStatus = currentMessage?.data?.eventStatus ?? '';
 
   return (
     <View style={styles.container}>
@@ -112,27 +122,7 @@ export const OrderCard = (props) => {
       ) : (
         <TouchableOpacity
           style={styles.orderItemView}
-          onPress={() => {
-            AnalyticsService.logEvent({
-              category: 'Order App',
-              action: 'order_ordercard_clicked',
-            });
-            if (!isWeb()) {
-              linkTo(
-                `/admin/channels/ordersappmobileview?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}`
-              );
-            } else {
-              // if (modeType === 'old') {
-              //   linkTo(
-              //     `/admin/channels/chat/app?channelID=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}&appId=ORDAPP01`,
-              //   );
-              // } else {
-              linkTo(
-                `/admin/principal/order?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}&appId=ORDAPP01&mode=new`
-              );
-              // }
-            }
-          }}
+          onPress={navigateToOrderDetailsScreen}
         >
           <View style={styles.topView}>
             <View style={{ width: '61%' }}>

@@ -6,7 +6,6 @@ import { persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors, isWeb } from '@zonofi/shared';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
@@ -14,7 +13,13 @@ import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
 import { ZonoDarkTheme } from './themes';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import messaging from '@react-native-firebase/messaging';
 import { Dimensions } from 'react-native';
+import {
+  notificationForegroundEvent,
+  notificationAppOpenedListener,
+  displayNotifications,
+} from '@zonofi/seller-utilities';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -38,6 +43,31 @@ const pubNubClient = new PubNub({
 });
 
 const App = () => {
+  //SUBSCRIBE TO FIREBASE
+  React.useEffect(() => {
+    const unsubscribe = messaging().onMessage(displayNotifications);
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  //FOREGROUND EVENT
+  //WHEN APP OPEN ->
+  React.useEffect(() => {
+    const unsubscribe = notificationForegroundEvent();
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    messaging()
+      .getInitialNotification()
+      .then((remoteMessage) => {
+        notificationAppOpenedListener(remoteMessage);
+      });
+  }, []);
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>

@@ -41,7 +41,6 @@ export const ChatMessage = (props) => {
   const { colors, fonts, fontSize } = theme;
 
   const isExistingUser = currentMessage.user.id === user.id ? true : false;
-  let marginVal = utils.isSameUser(currentMessage, nextMessage) ? 4 : 6;
 
   const renderDay = (props) => {
     const { currentMessage } = props;
@@ -96,7 +95,7 @@ export const ChatMessage = (props) => {
   };
 
   const renderMessageText = (props) => {
-    let textFontSize = isWeb() ? fontSize.p1 : fontSize.p2;
+    const textFontSize = fontSize.p2;
     return (
       <MessageText
         {...props}
@@ -113,9 +112,21 @@ export const ChatMessage = (props) => {
     );
   };
 
+  function renameKeys(obj, newKeys) {
+    const keyValues = Object.keys(obj).map((key) => {
+      const newKey = newKeys[key] || key;
+      return { [newKey]: obj[key] };
+    });
+    return Object.assign({}, ...keyValues);
+  }
+
   const renderTime = (props) => {
     if (props.currentMessage.cAt) {
-      return <Time {...props} />;
+      const temp = props.currentMessage;
+      const newKeys = { cAt: 'createdAt' };
+      const newObj = renameKeys(temp, newKeys);
+      const tempProps = { ...props, currentMessage: newObj };
+      return <Time {...tempProps} />;
     }
     return null;
   };

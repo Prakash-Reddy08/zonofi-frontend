@@ -4,8 +4,12 @@ import { OnboardingStackNavProps } from '../../../navigation';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { ZonoLogo } from '@zonofi/zono-money-design-system';
-import { UserInfoForm } from '@zonofi/seller-onboarding-stack';
+import {
+  UserCreationButton,
+  UserInfoForm,
+} from '@zonofi/seller-onboarding-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const UserCreationScreen: React.FC<
   OnboardingStackNavProps<'UserCreationScreen'>
@@ -16,11 +20,14 @@ export const UserCreationScreen: React.FC<
   };
   return (
     <GradientView>
-      <View style={styles.center}>
-        <ZonoLogo align="latest" />
-        <Text style={styles.regularText}>{Strings.INTRO}</Text>
-      </View>
-      <UserInfoForm navigate={navigateToFirmCreation} />
+      <KeyboardAwareScrollView enableOnAndroid={true}>
+        <View style={styles.center}>
+          <ZonoLogo align="latest" />
+          <Text style={styles.regularText}>{Strings.INTRO}</Text>
+        </View>
+        <UserInfoForm />
+      </KeyboardAwareScrollView>
+      <UserCreationButton navigate={navigateToFirmCreation} />
     </GradientView>
   );
 };

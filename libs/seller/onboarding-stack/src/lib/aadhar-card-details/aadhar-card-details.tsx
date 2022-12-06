@@ -20,6 +20,7 @@ import {
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -62,7 +63,7 @@ export const AadharCardDetails: React.FC<AadharCardDetailsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(kycData?.kycSteps.length === 3 ? 3 : currentStep + 1);
     } else if (
       response.error &&
       //@ts-ignore
@@ -84,7 +85,7 @@ export const AadharCardDetails: React.FC<AadharCardDetailsProps> = ({
 
   return (
     <View style={styles.container}>
-      <View>
+      <KeyboardAwareScrollView enableOnAndroid={true}>
         <View style={styles.headingContainer}>
           <Text style={styles.header}>{Strings.AADHARCARD_HEADER}</Text>
           <Text style={styles.subheader}>{Strings.AADHARCARD_SUB_HEADER}</Text>
@@ -100,7 +101,7 @@ export const AadharCardDetails: React.FC<AadharCardDetailsProps> = ({
           keyboardType={InputKeyboardType.NUMBER}
           maxLength={12}
         />
-      </View>
+      </KeyboardAwareScrollView>
       <Button
         variant={isValid ? 'gradient' : 'plain'}
         text={Strings.CONTINUE}
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.white.color,
     lineHeight: 21,
-    marginTop: hvp(30),
+    // marginTop: hvp(20),
   },
 });
 export default AadharCardDetails;

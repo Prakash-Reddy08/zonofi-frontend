@@ -13,6 +13,9 @@ import {
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
   getMessageById,
+  updateChannel,
+  getAllChannelIds,
+  getFCMToken,
   updateMediaItems,
   Message,
 } from '@zonofi/seller-rtk-store';
@@ -155,14 +158,9 @@ export const usePubNubService = () => {
         },
         async (status, response) => {
           if (response && !_.isEmpty(response.channels)) {
-            const channelData = response?.channels[channel?.id]
-              ?.filter(
-                (x) =>
-                  x.message?.entity.isChannel &&
-                  !['DEL1', 'DEL2'].includes(x.message?.entity.storageStatus)
-              )
-              ?.map((y) => y.message.entity);
-
+            const channelData = filterHistoryMessages(
+              response?.channels[channel?.id]
+            );
             const { channels, messages, mediaItems } = parsePubNubMessage(
               channelData,
               channelData[0].timetoken,
@@ -179,6 +177,24 @@ export const usePubNubService = () => {
         }
       );
     }
+  };
+
+  const filterHistoryMessages = (response: any) => {
+    //TODO: Time being stuff
+    const channelData = response
+      ?.filter(
+        (x: any) => x.message?.entity?.isChannel || x.message?.entity?._v === 2
+      )
+      ?.map((y: any) => y.message.entity);
+
+    const delIds: string[] = _.uniq(
+      channelData.map((x: any) => {
+        if (['DEL1', 'DEL2'].includes(x.sSts || x.storageStatus)) {
+          return x._id;
+        }
+      })
+    );
+    return channelData?.filter((x: any) => !delIds.includes(x._id));
   };
 
   const processWorkspaceInvite = () => {
@@ -297,6 +313,25 @@ export const usePubNubService = () => {
     }
   };
 
+  const connectPubnubToFCM = (fcmToken: string) => {
+    const channels = getAllChannelIds().map((val) => val?.toString());
+    pubNub.push
+      .addChannels({
+        channels: [inboundChannel, ...channels],
+        device: fcmToken,
+        pushGateway: 'gcm',
+      })
+      .then((value) =>
+        console.log(
+          'value-12',
+          value,
+          fcmToken,
+          JSON.stringify(channels),
+          'done'
+        )
+      );
+  };
+
   const realTimeMessagesStack: {
     [K: string]: (entity: Entity, timeToken: number) => void;
   } = {
@@ -316,5 +351,6 @@ export const usePubNubService = () => {
     updateUnreadMessageCounts,
     addChannelMessages,
     deleteChannelMessages,
+    connectPubnubToFCM,
   };
 };

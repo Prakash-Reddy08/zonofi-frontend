@@ -195,4 +195,5 @@ export const colors = {
   },
   starCommandBlue: { color: '#127BB0' },
   paleCyan: { color: '#86D1FA' },
+  cultured: { color: '#F6F6F6' },
 };

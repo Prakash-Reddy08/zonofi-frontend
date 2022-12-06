@@ -15,9 +15,6 @@ export const FirmCreationScreen: React.FC<
   };
   return (
     <GradientView>
-      <View style={styles.center}>
-        <ZonoLogo align="latest" />
-      </View>
       <FirmCreationForm navigate={navigateToFirmLocationScreen} />
     </GradientView>
   );

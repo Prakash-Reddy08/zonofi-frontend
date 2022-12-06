@@ -91,6 +91,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   SETTINGSSTACK: 'SettingsStack',
   PAYMENTSTACK: 'PaymentStack',
   ONBOARDINGSTACK: 'OnboardingStack',
+  KYCSTACK: 'KycStack',
   CHATS_STACK: 'ChatsStack',
   RECORD_PAYMENT_STACK: 'RecordPaymentStack',
   LOGIN_SCREEN: 'LoginScreen',
@@ -141,4 +142,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   FIND_IFSC_SCREEN: 'FindIfscScreen',
   KYC_SUBMISSION_SCREEN: 'KycSubmissionScreen',
   PRINCIPAL_INVITE_SCREEN: 'PrincipalInviteScreen',
+  PRINCIPAL_INVITE_ACCEPT_SCREEN: 'PrincipalInviteAcceptScreen',
 };

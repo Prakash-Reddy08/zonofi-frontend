@@ -67,9 +67,15 @@ export interface BankAccountVerificationResponse {
 }
 
 export interface KycSummary {
-  kycStatus: string;
-  bankStatus: string;
+  kycStatus?: string;
+  bankStatus: string | null;
   invoiceExists: boolean;
   statusCode?: number;
   responseStatus?: string;
+}
+
+export interface PanImage {
+  data: string;
+  mime: string;
+  path: string;
 }
