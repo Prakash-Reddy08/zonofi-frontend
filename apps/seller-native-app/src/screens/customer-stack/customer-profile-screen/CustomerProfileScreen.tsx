@@ -34,6 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
+import { LoadingSpinner } from '@zonofi/shared';
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
@@ -124,12 +125,28 @@ export const CustomerProfileScreen: React.FC<
     </View>
   );
 
-  const renderScene = SceneMap({
-    InvoiceList: Invoices,
-    PaymentList: Payments,
-    LedgerList: Ledgers,
-    ProfileAccountDetails: ProfileAccountDetails,
-  });
+  const renderScene = ({ route }) => {
+    if (route.key === SELLER_NATIVE_APP_ROUTES.INVOICE_LIST && index === 0) {
+      return <Invoices />;
+    }
+    if (route.key === SELLER_NATIVE_APP_ROUTES.PAYMENT_LIST && index === 1) {
+      return <Payments />;
+    }
+    if (route.key === SELLER_NATIVE_APP_ROUTES.LEDGER_LIST && index === 2) {
+      return <Ledgers />;
+    }
+    if (
+      route.key === SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS &&
+      index === 3
+    ) {
+      return <ProfileAccountDetails />;
+    }
+    return (
+      <GradientView>
+        <LoadingSpinner size={'large'} />
+      </GradientView>
+    );
+  };
 
   return (
     <GradientView style={styles.container}>

@@ -13,11 +13,11 @@ import {
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
   getMessageById,
-  updateChannel,
   getAllChannelIds,
-  getFCMToken,
   updateMediaItems,
   Message,
+  PnGcm,
+  MessageAddInfo,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -34,8 +34,10 @@ import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
   Entity,
-  MessageType,
 } from '../types';
+import moment from 'moment';
+import { generateUUID } from 'pubnub';
+import { MessageType } from '@zonofi/shared';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
@@ -245,71 +247,53 @@ export const usePubNubService = () => {
   const publishMessage = (userId: string, entity: Message) => {
     const channelNames = [];
     channelNames.push(entity.cId);
-    // if (entity.media) {
-    //   entity.media.map((x: any) => (x.path = ''));
-    // }
 
-    const message = {
-      type: 'ChatMessage',
-      pn_gcm: {},
-      entity: entity,
-    };
-
-    let path = '';
-    let params = {};
-    const userMobile = '';
-    const systemFirstName = '';
-    const messageType = '';
-    const imgUrl = '';
-
-    path = '/Chat';
-    params = {
-      channelId: entity.cId,
-    };
     const channelLen = channelNames.length;
     for (let index = 0; index < channelLen; index++) {
       const channelName = channelNames[index];
 
       if (channelName !== inboundChannel) {
-        message.pn_gcm = {
-          notification: {
-            body: NotificationMessages(entity, 'fcm'),
-            title: NotificationTitle(entity, 'fcm'),
-            color: '#7ABB3E',
-            priority: 'high',
-            importance: 'high',
-          },
+        const pnGcm: PnGcm = {
           data: {
-            path,
-            params,
-            userId,
-            userMobile,
-            systemFirstName,
-            messageType,
-            imgUrl,
-            body: NotificationMessages(entity, 'fcm'),
-            title: NotificationTitle(entity, 'fcm'),
+            notification: {
+              body: NotificationMessages(entity, 'fcm'),
+              title: NotificationTitle(entity, 'fcm'),
+            },
+            eventDate: moment().toDate().toDateString(),
+            eventId: generateUUID(),
+            messageType: MessageType.TEXT_MESSAGE,
+
+            addInfo: {
+              channelId: entity.cId,
+              type: entity.type,
+              text: entity.text,
+              senderId: entity.sId,
+            } as MessageAddInfo,
           },
           android: {
             priority: 'high',
             importance: 'high',
           },
         };
-      }
-
-      pubNub.publish(
-        {
-          message,
-          channel: channelName,
-          sendByPost: false, // true to send via post
-          storeInHistory: true, // override default storage options
-        },
-        (status, response) => {
-          if (status.error) {
-            // handle error
+        const message = {
+          type: 'ChatMessage',
+          entity: entity,
+          pn_gcm: pnGcm,
+        };
+        pubNub.publish(
+          {
+            message,
+            channel: channelName,
+            sendByPost: false, // true to send via post
+            storeInHistory: true, // override default storage options
+          },
+          (status, response) => {
+            if (status.error) {
+              // handle error
+            }
           }
-        }
-      );
+        );
+      }
     }
   };
 
