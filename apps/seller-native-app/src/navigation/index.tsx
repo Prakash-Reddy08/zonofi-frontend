@@ -12,16 +12,21 @@ import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
-  getIsAuthenticated,
-  getKycStatus,
-  getPrincipalInvite,
   getWorkspace,
+  Workspace,
+  getFCMToken,
+  getIsAuthenticated,
+  getWorkspaceId,
+  storeFCMToken,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
+import { useDispatch } from 'react-redux';
+import RNBootSplash from 'react-native-bootsplash';
+import messaging from '@react-native-firebase/messaging';
 import { RecordPaymentStack } from './record-payment-stack';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { KycStack } from './kyc-stack';
@@ -125,10 +130,30 @@ export const RootNavigator = () => {
     );
   };
 
+  const { connectPubnubToFCM } = usePubNubService();
+  const fcmToken = useAppSelector(getFCMToken);
+  const dispatch = useDispatch();
+
+  const initializeFCM = async () => {
+    await messaging().registerDeviceForRemoteMessages();
+
+    const token = await messaging().getToken();
+
+    if (fcmToken !== token) {
+      dispatch(storeFCMToken(token));
+    }
+    connectPubnubToFCM(token);
+  };
+
+  React.useEffect(() => {
+    initializeFCM();
+  }, [fcmToken]);
+
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      onReady={() => RNBootSplash.hide({ fade: true })}
     >
       <BottomSheetModalProvider>
         <StatusBar

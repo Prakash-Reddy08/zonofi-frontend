@@ -84,13 +84,6 @@ function publishMessage(userId, copy) {
     const channelName = channelNames[index];
     console.log('PATH IN SENDOR', path);
     const pngcm = {
-      notification: {
-        body: NotificationMessages(copy, 'fcm'),
-        title: NotificationTitle(copy, 'fcm'),
-        color: '#7ABB3E',
-        priority: 'high',
-        importance: 'high',
-      },
       data: {
         path,
         params,
@@ -101,6 +94,10 @@ function publishMessage(userId, copy) {
         imgUrl,
         body: NotificationMessages(copy, 'fcm'),
         title: NotificationTitle(copy, 'fcm'),
+        object: {
+          one: '1',
+          two: '2',
+        },
       },
       android: {
         priority: 'high',

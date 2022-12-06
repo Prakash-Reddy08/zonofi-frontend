@@ -13,6 +13,9 @@ import {
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
   getMessageById,
+  updateChannel,
+  getAllChannelIds,
+  getFCMToken,
   updateMediaItems,
   Message,
 } from '@zonofi/seller-rtk-store';
@@ -310,6 +313,25 @@ export const usePubNubService = () => {
     }
   };
 
+  const connectPubnubToFCM = (fcmToken: string) => {
+    const channels = getAllChannelIds().map((val) => val?.toString());
+    pubNub.push
+      .addChannels({
+        channels: [inboundChannel, ...channels],
+        device: fcmToken,
+        pushGateway: 'gcm',
+      })
+      .then((value) =>
+        console.log(
+          'value-12',
+          value,
+          fcmToken,
+          JSON.stringify(channels),
+          'done'
+        )
+      );
+  };
+
   const realTimeMessagesStack: {
     [K: string]: (entity: Entity, timeToken: number) => void;
   } = {
@@ -329,5 +351,6 @@ export const usePubNubService = () => {
     updateUnreadMessageCounts,
     addChannelMessages,
     deleteChannelMessages,
+    connectPubnubToFCM,
   };
 };

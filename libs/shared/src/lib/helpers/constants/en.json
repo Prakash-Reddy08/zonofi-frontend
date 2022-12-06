@@ -484,6 +484,7 @@
   "TEAM_COLLABORATION": "With the shared workspace with your team, collaboration and communication with other team members is more effective.",
   "CONFIRM_LOCATION": "Confirm Location",
   "CHANGE_LOCATION": "Change Location",
+  "NOTIFICATION_CHANNEL": "Notification_Channel",
   "KYC_PROCESS": "KYC Process",
   "PANCARD_HEADER": "Please Enter your business PAN Card details",
   "PANCARD_SUB_HEADER": "Use the PAN card details link to the business name",
