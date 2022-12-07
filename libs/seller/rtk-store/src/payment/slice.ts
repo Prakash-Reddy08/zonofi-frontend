@@ -16,6 +16,8 @@ export interface PaymentState {
   bottomSheetModalState?: boolean;
   customerPaymentSearch: boolean;
   customerPaymentFilter: CustomerPaymentFilter;
+  customerBottomSheetModalState?: boolean;
+  customerFilter: CustomerPaymentFilter;
 }
 
 export const initialPaymentState: PaymentState = {
@@ -38,6 +40,17 @@ export const initialPaymentState: PaymentState = {
     // status: ['P', 'F', 'N'],
     status: [],
     includePendingPayments: false,
+  },
+  customerBottomSheetModalState: false,
+  customerFilter: {
+    customerName: [],
+    routeName: [],
+    customerCode: '',
+    outstandingAmount: {
+      value: '',
+      key: 'lt',
+    },
+    InvoiceNumber: '',
   },
 };
 
@@ -76,9 +89,15 @@ export const paymentSlice = createSlice({
       state.customerPaymentFilter = {
         ...action.payload,
         status: action.payload.includePendingPayments
-          ? [...action.payload.status, 'C']
+          ? [...(action.payload.status ?? []), 'C']
           : action.payload.status,
       };
+    },
+    toggleCustomerBottomSheetModal(state, action: PayloadAction<boolean>) {
+      state.customerBottomSheetModalState = action.payload;
+    },
+    customerFilterList(state, action: PayloadAction<CustomerPaymentFilter>) {
+      state.customerFilter = action.payload;
     },
   },
 });
@@ -95,6 +114,8 @@ export const {
   toggleBottomSheetModal,
   setCustomerPaymentSearch,
   customerPaymentFilterList,
+  toggleCustomerBottomSheetModal,
+  customerFilterList,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -142,4 +163,14 @@ export const getCustomerPaymentSearch = createSelector(
 export const getCustomerNameFilterList = createSelector(
   getPaymentSliceState,
   (state) => state.customerPaymentFilter
+);
+
+export const getCustomerFilterList = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerFilter
+);
+
+export const getCustomerBottomSheetModalState = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerBottomSheetModalState
 );
