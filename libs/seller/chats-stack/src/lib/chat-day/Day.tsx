@@ -2,57 +2,57 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
-import { utils } from 'react-native-gifted-chat';
+import { IMessage, utils } from 'react-native-gifted-chat';
 import _ from 'lodash';
 import { useTheme } from 'react-native-paper';
 import { isWeb } from '@zonofi/shared';
 
-const { isSameDay } = utils;
+interface DayProps {
+  currentMessage: IMessage;
+  nextMessage: IMessage;
+  inverted: boolean;
+  previousMessage: IMessage;
+}
 
-interface Day {}
-export const Day = (props) => {
+export const Day: React.FC<DayProps> = ({
+  currentMessage,
+  nextMessage,
+  previousMessage,
+  inverted,
+}) => {
   const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
-  const {
-    currentMessage,
-    dateFormat,
-    textStyle,
-    previousMessage,
-    nextMessage,
-    inverted,
-  } = props;
-  const fontStyle = isWeb() ? fonts.regular : fonts.semiBold;
-  let date =
-    dateFormat !== 'today'
-      ? moment(currentMessage.createdAt).format(dateFormat)
-      : 'Today';
-  const renderDay = () => {
-    if (!_.isEmpty(currentMessage)) {
-      if (
-        !isSameDay(currentMessage, inverted ? previousMessage : nextMessage)
-      ) {
-        return (
-          <View style={styles.container}>
-            <View>
-              <Text style={[fontStyle, fontSize.p0, styles.textStyles]}>
-                {date}
-              </Text>
-            </View>
-          </View>
-        );
-      }
-    }
 
-    return null;
+  const fontStyle = isWeb() ? fonts.regular : fonts.semiBold;
+
+  dateFormat = 'MMMM D[,] YYYY';
+  const date = moment().isSame(currentMessage.createdAt, 'day')
+    ? 'Today'
+    : moment(currentMessage?.createdAt).format(dateFormat);
+  const condition = () => {
+    return (
+      !_.isEmpty(currentMessage) &&
+      !utils.isSameDay(currentMessage, inverted ? previousMessage : nextMessage)
+    );
   };
-  return <View>{renderDay()}</View>;
+
+  return (
+    <View>
+      {condition() && (
+        <View style={styles.container}>
+          <View>
+            <Text style={[fontStyle, fontSize.p0, styles.textStyles]}>
+              {date}
+            </Text>
+          </View>
+        </View>
+      )}
+    </View>
+  );
 };
 
 const styles = EStyleSheet.create({
   container: {
-    // marginVertical: '10rem',
-    // marginHorizontal: isWeb() ? '20rem' : 0,
-    // flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

@@ -5,19 +5,29 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { ThreadTypesEnum } from '@zonofi/shared';
-export const WebAction = (props) => {
+import { IMessage } from 'react-native-gifted-chat';
+import { Message } from '@zonofi/seller-rtk-store';
+
+interface WebActionProps {
+  onForwardMessage: () => void;
+  onDeleteMessage: () => void;
+  handleReply: () => void;
+  renderReply:boolean;
+  currentMessage:Message;
+  handleSelectedMessages: () => void;
+}
+export const WebAction:React.FC<WebActionProps> = ({onForwardMessage,onDeleteMessage,handleReply,renderReply,currentMessage,
+handleSelectedMessages}) => {
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const renderReply = props.renderReply || true;
   let canDelete =
-    props.currentMessage?.user?.workspaceId === props.user?.workspaceId;
+    currentMessage?.user?.workspaceId === props.user?.workspaceId;
   let viewThread;
-
-  if (props.currentMessage?.data?.channelType === ThreadTypesEnum.Thread) {
+  if (currentMessage?.data?.channelType === ThreadTypesEnum.Thread) {
     viewThread = false;
   } else {
-    if (props.currentMessage?.data?.threadId) {
+    if (currentMessage?.data?.threadId) {
       viewThread = true;
     } else {
       viewThread = false;
@@ -78,24 +88,20 @@ export const WebAction = (props) => {
   const onHandleMsgType = (type) => {
     switch (type) {
       case 'delete':
-        props.onDeleteMessage();
+        onDeleteMessage();
         break;
       case 'forward':
-        props.onForwardMessage();
+        onForwardMessage();
         break;
       case 'reply':
-        props.handleReply();
+        handleReply();
         break;
-      // case 'share':
-      //   props.onShareToWhatsapp();
-      //   break;
       default:
         break;
     }
   };
   return (
-    //@ts-ignore
-    <TouchableOpacity onMouseEnter={props.handleSelectedMessages}>
+    <Hovera on>
       <Popup
         trigger={
           <View>

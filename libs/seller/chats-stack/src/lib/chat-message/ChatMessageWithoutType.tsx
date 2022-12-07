@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { TouchableOpacity } from 'react-native';
-import { Message, utils, Time } from 'react-native-gifted-chat';
+import {
+  Message,
+  utils,
+  Time,
+  DayProps,
+  IMessage,
+} from 'react-native-gifted-chat';
 import {
   RenderSystemMessage,
   Day,
@@ -43,19 +49,18 @@ export const ChatMessage = (props) => {
   const isExistingUser = currentMessage.user.id === user.id ? true : false;
   let marginVal = utils.isSameUser(currentMessage, nextMessage) ? 4 : 6;
 
-  const renderDay = (props) => {
+  const renderDay = (props: DayProps<IMessage>) => {
     const { currentMessage } = props;
+    //NEED TO MAKE PARSER FOR cAt to createdAt
+    //TODO
     if (currentMessage.cAt) {
       return (
         <Day
           {...props}
-          dateFormat={
-            moment().isSame(currentMessage.cAt, 'day')
-              ? 'today'
-              : 'MMMM D[,] YYYY'
-          }
-          //@ts-ignore
-          textStyle={[fonts.semiBold]}
+          currentMessage={props.currentMessage}
+          nextMessage={props.nextMessage}
+          previousMessage={props.previousMessage}
+          inverted={props.inverted}
         />
       );
     }
