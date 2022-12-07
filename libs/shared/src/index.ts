@@ -1,3 +1,4 @@
+export * from './lib/animated-header/animated-header';
 export * from './lib/search-bar/search-bar';
 export * from './lib/check-list-item/check-list-item';
 export * from './lib/filters-bottom-sheet-modal/filters-bottom-sheet-modal';

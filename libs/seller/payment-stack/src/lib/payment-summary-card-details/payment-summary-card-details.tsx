@@ -22,13 +22,13 @@ export const PaymentSummaryCardDetails: React.FC<
   const ContentRef = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!ContentLoading) {
-        ContentRef.current?.show();
-      } else {
-        ContentRef.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!ContentLoading) {
+      ContentRef.current?.show();
+    } else {
+      ContentRef.current?.hide();
+    }
+    // }, 800);
   }, [ContentLoading]);
   return (
     <View style={styles.paddingV}>

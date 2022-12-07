@@ -68,6 +68,7 @@ export enum MessageContentType {
   ORDER = 'ORDR',
   CLAIM = 'CLM',
   CLAIMS = 'CLMS',
+  CLMA = 'CLMA',
 }
 
 export interface PnGcm {

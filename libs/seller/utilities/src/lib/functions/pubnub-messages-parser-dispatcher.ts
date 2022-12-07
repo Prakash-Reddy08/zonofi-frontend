@@ -84,19 +84,15 @@ export const parsePubNubMessage = (
     } else {
       const message = messages[i] as Message;
 
-      if (
-        (message.type === MessageContentType.IMAGE ||
-          message.type === MessageContentType.DOCUMENT) &&
-        message.media
-      ) {
+      if (message.media && !_.isEmpty(message?.media)) {
         mediaIDs = message.media.map((x) => ({ id: x._id }));
       }
-
-      type &&
-        messagesData.push({
-          ...message,
-          type: getMessageContentType(type),
-        });
+      messagesData.push({
+        ...message,
+        type: !_.isUndefined(type)
+          ? getMessageContentType(message, type)
+          : message.type,
+      });
 
       channelsData.push({
         id: message.cId,
@@ -112,14 +108,20 @@ export const parsePubNubMessage = (
   };
 };
 
-const getMessageContentType = (messageType: MessageType) => {
-  switch (messageType) {
-    case MessageType.TEXT_MESSAGE:
-      return MessageContentType.TEXT;
-    case MessageType.CHANNEL_MEMBER_CREATED:
-      return MessageContentType.CLMC;
-    default:
-      return MessageContentType.TEXT;
+const getMessageContentType = (message: Message, messageType: MessageType) => {
+  if (message.media && !_.isEmpty(message.media)) {
+    return message.media[0].mime.includes(MessageContentType.IMAGE)
+      ? MessageContentType.IMAGE
+      : MessageContentType.DOCUMENT;
+  } else {
+    switch (messageType) {
+      case MessageType.TEXT_MESSAGE:
+        return MessageContentType.TEXT;
+      case MessageType.CHANNEL_MEMBER_CREATED:
+        return MessageContentType.CLMC;
+      default:
+        return MessageContentType.TEXT;
+    }
   }
 };
 const getMediaFromV1 = (mediaItem: any[]) => {
@@ -249,11 +251,7 @@ export const parseAndDispatchAddChannelMessages = (
   };
 
   messages.map((message) => {
-    if (
-      (message.type === MessageContentType.IMAGE ||
-        message.type === MessageContentType.DOCUMENT) &&
-      message.media
-    ) {
+    if (message.media && !_.isEmpty(message.media)) {
       const media = [...message.media];
       const mediaIDs = media.map((item) => ({ id: item._id }));
       dispatch(updateMediaItems(mediaIDs));

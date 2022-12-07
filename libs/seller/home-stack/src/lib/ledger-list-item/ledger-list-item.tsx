@@ -29,7 +29,7 @@ export const LedgerListItem: React.FC<LedgerListItemProps> = ({
   docNo,
   credit,
   debit,
-  isLoading,
+  isLoading = false,
   voucher,
 }) => {
   const formattedCredit =
@@ -43,19 +43,19 @@ export const LedgerListItem: React.FC<LedgerListItemProps> = ({
   const ref5 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref2.current?.show();
-        ref3.current?.show();
-        ref4.current?.show();
-        ref5.current?.show();
-      } else {
-        ref2.current?.hide();
-        ref3.current?.hide();
-        ref4.current?.hide();
-        ref5.current?.hide();
-      }
-    }, 1000);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref2.current?.show();
+      ref3.current?.show();
+      ref4.current?.show();
+      ref5.current?.show();
+    } else {
+      ref2.current?.hide();
+      ref3.current?.hide();
+      ref4.current?.hide();
+      ref5.current?.hide();
+    }
+    // }, 1000);
   }, [isLoading]);
 
   const tagText = voucherType.find((x) => x.type === voucher)?.name ?? '';
