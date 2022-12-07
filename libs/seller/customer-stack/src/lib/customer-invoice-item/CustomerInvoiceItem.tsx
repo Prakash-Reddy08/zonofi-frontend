@@ -135,8 +135,16 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
           {moment(date).diff(moment(), 'days') < 0 && (
-            <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-              <Tag variant={StatusVariants.ERROR} text={overdueDays} />
+            <ShimmerView
+              ref={viewRef}
+              shimmerStyle={styles.shimmer20}
+              style={{ paddingLeft: wp(20) }}
+            >
+              <Tag
+                variant={StatusVariants.ERROR}
+                text={overdueDays}
+                padding={10}
+              />
             </ShimmerView>
           )}
         </View>
@@ -202,12 +210,12 @@ const styles = StyleSheet.create({
   rowContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: wp(4),
+    paddingLeft: wp(4),
+    paddingRight: wp(3),
   },
   buttonRowContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: wp(3),
   },
   mediumText: {
     ...fontConfig.default.medium,
@@ -224,6 +232,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.white.color,
     textAlign: 'right',
+    paddingRight: wp(1),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
