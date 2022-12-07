@@ -25,7 +25,7 @@ import {
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
-  const { claimId, orderId, linkedWorkSpaces } = props;
+  const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
 
   return (
     <Principal.Navigator
@@ -35,7 +35,8 @@ const PrincipalsNavigator = (props) => {
         title: 'Principal',
       }}
     >
-      {!_.isEmpty(linkedWorkSpaces) ? (
+      {!_.isEmpty(linkedWorkSpaces) ||
+      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           <Principal.Screen
             name="ledgerDetails"
@@ -74,61 +75,59 @@ const PrincipalsNavigator = (props) => {
 
 const noState = () => {
   return (
-    <>
-      <LinearGradient
-        style={styles.linearGradientStyle}
-        colors={['#21222B', '#000000']}
+    <LinearGradient
+      style={styles.linearGradientStyle}
+      colors={['#21222B', '#000000']}
+    >
+      <View
+        style={[
+          styles.container,
+          {
+            height: '6.6%',
+          },
+        ]}
       >
-        <View
-          style={[
-            styles.container,
-            {
-              height: '6.6%',
-            },
-          ]}
-        >
-          <PrincipalHeader disable={true} />
-        </View>
+        <PrincipalHeader disable={true} />
+      </View>
+      <View
+        style={{
+          display: 'flex',
+          width: '100%',
+          height: '75%',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <img src={SVGS.NoPrincipalData} height={161} width={168}></img>
         <View
           style={{
-            display: 'flex',
-            width: '100%',
-            height: '75%',
+            marginTop: '2%',
             alignItems: 'center',
-            justifyContent: 'center',
           }}
         >
-          <img src={SVGS.NoPrincipalData} height={161} width={168}></img>
-          <View
+          <Text
             style={{
-              marginTop: '2%',
-              alignItems: 'center',
+              color: 'white',
             }}
           >
-            <Text
-              style={{
+            You don't have the principal suppliers connected through Zono supply
+            chain network.
+          </Text>
+          <Text
+            style={[
+              styles.text,
+              {
+                fontWeight: '600',
+                paddingTop: 10,
                 color: 'white',
-              }}
-            >
-              You don't have the principal suppliers connected through Zono
-              supply chain network.
-            </Text>
-            <Text
-              style={[
-                styles.text,
-                {
-                  fontWeight: '600',
-                  paddingTop: 10,
-                  color: 'white',
-                },
-              ]}
-            >
-              Contact your suppliers to bring them on board
-            </Text>
-          </View>
+              },
+            ]}
+          >
+            Contact your suppliers to bring them on board
+          </Text>
         </View>
-      </LinearGradient>
-    </>
+      </View>
+    </LinearGradient>
   );
 };
 
