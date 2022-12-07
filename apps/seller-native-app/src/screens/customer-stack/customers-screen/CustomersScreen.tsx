@@ -1,5 +1,5 @@
 import { HomeStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 
@@ -14,6 +14,13 @@ import { AllCustomersScreen } from '../all-customers-screen/AllCustomersScreen';
 import { OutstandingScreen } from '../outstanding-screen/OutstandingScreen';
 import { OverdueScreen } from '../overdue-screen/OverdueScreen';
 import { LoadingSpinner } from '@zonofi/shared';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {
+  dispatch,
+  getCustomerBottomSheetModalState,
+  toggleCustomerBottomSheetModal,
+} from '@zonofi/seller-rtk-store';
+import { CustomerFilterBottomModal } from '@zonofi/seller-customer-stack';
 
 export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -25,7 +32,12 @@ export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'OverdueScreen', title: 'OverDue' },
     { key: 'AllCustomersScreen', title: 'All' },
   ]);
-
+  const bottomSheetModalState = useAppSelector(
+    getCustomerBottomSheetModalState
+  );
+  useEffect(() => {
+    dispatch(toggleCustomerBottomSheetModal(false));
+  }, []);
   const renderScene = ({ route }) => {
     if (route.key === 'OutstandingScreen' && index === 0) {
       return <OutstandingScreen navigation={navigation} route={route} />;
@@ -43,52 +55,55 @@ export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     );
   };
   return (
-    <TabView
-      navigationState={{ index, routes }}
-      renderScene={renderScene}
-      onIndexChange={setIndex}
-      lazy
-      renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-        <TabBar
-          jumpTo={jumpTo}
-          layout={layout}
-          navigationState={navigationState}
-          position={position}
-          indicatorStyle={styles.indicatorStyle}
-          renderIndicator={(props) => {
-            const width = props.getTabWidth(navigationState.index) - 10;
-            return <TabBarIndicator {...props} width={width} />;
-          }}
-          renderTabBarItem={(props) => (
-            <TabBarItem
-              {...props}
-              renderLabel={({ focused, route }) => (
-                <Text
-                  style={[
-                    styles.label,
-                    {
-                      fontWeight: focused
-                        ? fontConfig.default.semiBold.fontWeight
-                        : fontConfig.default.regular.fontWeight,
-                      color: focused
-                        ? colors.mediumAquamarine.color
-                        : colors.white.color,
-                    },
-                  ]}
-                  key={route.title}
-                >
-                  {route.title}
-                </Text>
-              )}
-            />
-          )}
-          scrollEnabled={true}
-          style={styles.tabBarStyle}
-          gap={30}
-          tabStyle={styles.tabStyle}
-        />
-      )}
-    />
+    <>
+      <TabView
+        navigationState={{ index, routes }}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+        lazy
+        renderTabBar={({ jumpTo, layout, navigationState, position }) => (
+          <TabBar
+            jumpTo={jumpTo}
+            layout={layout}
+            navigationState={navigationState}
+            position={position}
+            indicatorStyle={styles.indicatorStyle}
+            renderIndicator={(props) => {
+              const width = props.getTabWidth(navigationState.index) - 10;
+              return <TabBarIndicator {...props} width={width} />;
+            }}
+            renderTabBarItem={(props) => (
+              <TabBarItem
+                {...props}
+                renderLabel={({ focused, route }) => (
+                  <Text
+                    style={[
+                      styles.label,
+                      {
+                        fontWeight: focused
+                          ? fontConfig.default.semiBold.fontWeight
+                          : fontConfig.default.regular.fontWeight,
+                        color: focused
+                          ? colors.mediumAquamarine.color
+                          : colors.white.color,
+                      },
+                    ]}
+                    key={route.title}
+                  >
+                    {route.title}
+                  </Text>
+                )}
+              />
+            )}
+            scrollEnabled={true}
+            style={styles.tabBarStyle}
+            gap={30}
+            tabStyle={styles.tabStyle}
+          />
+        )}
+      />
+      {/* {bottomSheetModalState && <CustomerFilterBottomModal />} */}
+    </>
   );
 };
 

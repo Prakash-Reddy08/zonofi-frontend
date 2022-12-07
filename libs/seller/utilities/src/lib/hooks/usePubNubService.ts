@@ -25,8 +25,6 @@ import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import {
-  NotificationMessages,
-  NotificationTitle,
   parseAndDispatchAddChannelMessages,
   parseAndDispatchDeleteChannelMessages,
   parsePubNubMessage,
@@ -37,7 +35,7 @@ import {
   ChannelMessagesUpdateOrAddProps,
 } from '../types';
 import moment from 'moment';
-import { generateUUID } from 'pubnub';
+import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/shared';
 
 export const usePubNubService = () => {
@@ -272,11 +270,11 @@ export const usePubNubService = () => {
         const pnGcm: PnGcm = {
           data: {
             notification: {
-              body: NotificationMessages(entity, 'fcm'),
-              title: NotificationTitle(entity, 'fcm'),
+              body: entity.text ?? '',
+              title: entity.user?.fName ?? '',
             },
             eventDate: moment().toDate().toDateString(),
-            eventId: generateUUID(),
+            eventId: uuidv4(),
             messageType: MessageType.TEXT_MESSAGE,
             addInfo: {
               channelId: entity.cId,
@@ -299,8 +297,8 @@ export const usePubNubService = () => {
           {
             message,
             channel: channelName,
-            sendByPost: false, // true to send via post
-            storeInHistory: true, // override default storage options
+            sendByPost: false,
+            storeInHistory: true,
           },
           (status, response) => {
             if (status.error) {
@@ -335,6 +333,7 @@ export const usePubNubService = () => {
     [K: string]: (message: PubNubMessage, timeToken: number) => void;
   } = {
     [MessageType.TEXT_MESSAGE]: processTextMessages,
+    [MessageType.TEXT]: processTextMessages,
     [MessageType.TIMELINE]: processTimeLineMessages,
     [MessageType.CHANNEL_MEMBER_CREATED]: processTextMessages,
     [MessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,

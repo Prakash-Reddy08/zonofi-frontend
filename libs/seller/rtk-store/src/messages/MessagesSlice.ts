@@ -31,7 +31,6 @@ export const messagesSlice = createSlice({
       console.log('in update channel Message start 1', action.payload);
       const { channelID, messages } = action.payload;
       messagesCRUD.upsertMany(channelID, messages, state);
-      console.log('in update channel Message end 1', state);
       return state;
     },
     upsertMessages(state, action) {

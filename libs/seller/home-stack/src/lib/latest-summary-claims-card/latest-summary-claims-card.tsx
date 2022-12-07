@@ -31,11 +31,12 @@ export interface LatestSummaryClaimsCardProps {
   principalWorkspaceId: string;
   principalInviteId: string;
   navigate: (claimId?: string) => void;
+  loading?: boolean;
 }
 
 export const LatestSummaryClaimsCard: React.FC<
   LatestSummaryClaimsCardProps
-> = ({ principalWorkspaceId, principalInviteId, navigate }) => {
+> = ({ principalWorkspaceId, principalInviteId, navigate, loading }) => {
   const [fetch, response] = useLazyGetLatestClaimQuery();
 
   React.useEffect(() => {
@@ -51,14 +52,14 @@ export const LatestSummaryClaimsCard: React.FC<
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!response?.isLoading) {
-        contentRef.current?.show();
-      } else {
-        contentRef.current?.hide();
-      }
-    }, 800);
-  }, [response?.isLoading]);
+    // setTimeout(() => {
+    if (!loading) {
+      contentRef.current?.show();
+    } else {
+      contentRef.current?.hide();
+    }
+    // }, 800);
+  }, [loading]);
 
   const getStatusTag = (type: string) => {
     switch (type) {
@@ -379,7 +380,8 @@ export const LatestSummaryClaimsCard: React.FC<
           <HeaderSubheader
             header={claimData[0].header}
             subHeader={claimData[0].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
@@ -388,7 +390,8 @@ export const LatestSummaryClaimsCard: React.FC<
           <HeaderSubheader
             header={claimData[2].header}
             subHeader={claimData[2].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
@@ -398,7 +401,8 @@ export const LatestSummaryClaimsCard: React.FC<
           <HeaderSubheader
             header={claimData[1].header}
             subHeader={claimData[1].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
@@ -406,7 +410,8 @@ export const LatestSummaryClaimsCard: React.FC<
           <HeaderSubheader
             header={claimData[3].header}
             subHeader={claimData[3].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>

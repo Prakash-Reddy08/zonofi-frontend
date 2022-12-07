@@ -22,6 +22,7 @@ export enum MessageType {
   WORK_SPACE_MEMBER_UPDATED = 'WSMU',
   WORK_SPACE_INVITE_SENT = 'WSIS',
   WORK_SPACE_MEMBER_REMOVED = 'WSMR',
+  TEXT = 'TEXT',
 }
 export enum InputErrorType {
   ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',

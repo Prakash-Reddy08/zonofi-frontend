@@ -1,6 +1,6 @@
 import { CustomerStackNavProps } from '../../../navigation';
 import React from 'react';
-import { Text, StyleSheet, View } from 'react-native';
+import { Text, StyleSheet, View, ScrollView } from 'react-native';
 import {
   colors,
   FabGroup,
@@ -35,11 +35,16 @@ import {
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
+import { AnimatedHeader, Strings } from '@zonofi/shared';
+import { Animated, useWindowDimensions } from 'react-native';
+
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const dispatch = useDispatch();
+  const scrollPosition = React.useRef(new Animated.Value(0)).current;
+  const { width } = useWindowDimensions();
 
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
@@ -55,6 +60,7 @@ export const CustomerProfileScreen: React.FC<
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const [selectedTab, setSelectedTab] = React.useState(0);
 
   const navigate = () => {
     //@ts-ignore
@@ -150,6 +156,21 @@ export const CustomerProfileScreen: React.FC<
 
   return (
     <GradientView style={styles.container}>
+      {/* <AnimatedHeader
+        scrollPosition={scrollPosition}
+        selectedTab={routes[selectedTab].title}
+      />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
+        contentContainerStyle={[
+          styles.scrollContainer,
+          { width: width, flexGrow: 1 },
+        ]}
+      > */}
+
       <OutstandingInvoiceAmountCard
         onPress={() => {
           //@ts-ignore
@@ -164,12 +185,6 @@ export const CustomerProfileScreen: React.FC<
         onIndexChange={setIndex}
         renderTabBar={({ jumpTo, layout, navigationState, position }) => (
           <>
-            {index === 2 && (
-              <LedgerTabOptions
-                customerInviteId={customerItem?.inviteId}
-                search={false}
-              />
-            )}
             <TabBar
               jumpTo={jumpTo}
               layout={layout}
@@ -177,6 +192,7 @@ export const CustomerProfileScreen: React.FC<
               position={position}
               indicatorStyle={styles.indicatorStyle}
               renderIndicator={(props) => {
+                // setSelectedTab(navigationState.index);
                 const width = props.getTabWidth(navigationState.index) - 24;
                 return <TabBarIndicator {...props} width={width} />;
               }}
@@ -192,8 +208,8 @@ export const CustomerProfileScreen: React.FC<
                             ? fontConfig.default.semiBold.fontWeight
                             : fontConfig.default.regular.fontWeight,
                           color: focused
-                            ? colors.white.color
-                            : colors.philippineGrey.color,
+                            ? colors.crayolaGreen.color
+                            : colors.white.color,
                         },
                       ]}
                       key={route.title}
@@ -208,9 +224,16 @@ export const CustomerProfileScreen: React.FC<
               gap={30}
               tabStyle={styles.tabStyle}
             />
+            {index === 2 && (
+              <LedgerTabOptions
+                customerInviteId={customerItem?.inviteId}
+                search={false}
+              />
+            )}
           </>
         )}
       />
+      {/* </Animated.ScrollView> */}
       {customerItem?.outStandingBalance > 0 && (
         <FabGroup
           actions={[
@@ -260,6 +283,7 @@ const styles = StyleSheet.create({
   tabBarStyle: {
     backgroundColor: colors.darkGunmetal.primary,
     marginBottom: hp(1),
+    height: hp(6),
   },
   label: {
     fontFamily: fontConfig.default.regular.fontFamily,
@@ -267,4 +291,8 @@ const styles = StyleSheet.create({
   },
   tabBarView: { flex: 1, backgroundColor: 'transparent' },
   container: { paddingHorizontal: 0, paddingVertical: 0 },
+  scrollContainer: {
+    alignItems: 'center',
+    minHeight: hp('100%'),
+  },
 });

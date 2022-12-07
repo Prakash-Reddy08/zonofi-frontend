@@ -88,7 +88,6 @@ function takeUpdatedModel(models: any, update: any, state: any): boolean {
 function updateManyMutably(channelID: string, updates: any, state: any): void {
   const models: any[] = [];
   updates.forEach((update) => takeUpdatedModel(models, update, state));
-  console.log('update Many 1', models);
   if (models.length !== 0) {
     mergeByChannelID(channelID, models, state);
   }
