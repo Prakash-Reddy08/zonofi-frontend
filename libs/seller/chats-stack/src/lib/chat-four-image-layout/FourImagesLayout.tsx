@@ -26,11 +26,12 @@ export const FourImagesLayout = (props) => {
           </Text>
         </TouchableOpacity>
       )}
-      {props.currentMessage.data.items.map((item) => (
+      {props.currentMessage?.media?.map((item) => (
         <ProgressiveImage
           {...props}
           imageStyle={styles.images}
-          mediaID={item}
+          mediaID={item?._id}
+          messageId={props.currentMessage?._id}
         />
       ))}
     </View>

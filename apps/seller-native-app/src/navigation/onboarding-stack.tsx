@@ -14,6 +14,8 @@ import {
   TeamInviteScreen,
   UserCreationScreen,
   WorkspaceSuccessScreen,
+  PrincipalInviteScreen,
+  PrincipalInviteAcceptScreen,
 } from '../screens';
 import { OnboardingStackParamList } from './stack-param-list';
 
@@ -23,6 +25,7 @@ type OnboardingStackProps = {};
 export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
   const hasTeamInvite = !_.isEmpty(useAppSelector(getTeamInvites));
+
   return (
     <Stack.Navigator>
       {hasTeamInvite && (
@@ -32,7 +35,13 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
           options={{ headerShown: false }}
         />
       )}
-      {!hasPrincipalInvite && (
+      {hasPrincipalInvite ? (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_INVITE_SCREEN}
+          component={PrincipalInviteScreen}
+          options={{ headerShown: false }}
+        />
+      ) : (
         <Stack.Screen
           name={SELLER_NATIVE_APP_ROUTES.GET_STARTED_SCREEN}
           component={GetStartedScreen}
@@ -80,6 +89,11 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.INVITE_SUCCESS_SCREEN}
         component={InviteSuccessScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_INVITE_ACCEPT_SCREEN}
+        component={PrincipalInviteAcceptScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

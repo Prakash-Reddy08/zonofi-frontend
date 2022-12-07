@@ -17,7 +17,10 @@ export const OrdersScreen: React.FC<HomeStackNavProps<'OrdersScreen'>> = ({
 
   return (
     <View style={styles.webview}>
-      <Orders orderId={route?.params?.orderId} />
+      <Orders
+        orderId={route?.params?.orderId}
+        channelId={route?.params?.channelId}
+      />
     </View>
   );
 };

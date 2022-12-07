@@ -8,4 +8,5 @@ export { default as CustomerChannels } from './lib/customerChannels/customer-Cha
 export * from './lib/channel-title/channel-title';
 export {default as ChannelList} from "./lib/channel-list/channel-list"
 export {default as ChannelHeader} from "./lib/channel-header/channel-header"
+export * from "./lib/linkedWorkspaceChannelList/linked-workspace-channelList"
 

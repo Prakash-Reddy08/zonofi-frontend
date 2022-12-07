@@ -54,7 +54,7 @@ import { channelsOperations } from '../ChannelsNew';
 //     // Analytics.track('otp_verified', {mobile: payload.mobile});
 //   } catch (err) {
 //     dispatch(getWorkspacesFailed(err.toString()));
-//     console.log(err);
+//     console.log(err)
 //     // ToastAndroid.showWithGravityAndOffset(
 //     //   'Error getting workspaces.',
 //     //   ToastAndroid.LONG,

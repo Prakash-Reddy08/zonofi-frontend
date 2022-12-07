@@ -4,3 +4,4 @@ export * from './file-picker';
 export * from './file-picker.native';
 export * from './notification';
 export * from './media-operations';
+export * from './shift-cases';

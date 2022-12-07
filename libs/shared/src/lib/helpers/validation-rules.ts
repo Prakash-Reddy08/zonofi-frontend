@@ -168,3 +168,25 @@ export const minAmountValidate: ValidationRule = (
     return { success: true };
   }
 };
+
+export const panNumberValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid PAN Number'
+): ValidationResult => {
+  const reg = /^([a-zA-Z]){5}([0-9]){4}([a-zA-Z]){1}?$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  }
+  return { success: true };
+};
+
+export const aadharNumberValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid Aadhar Number'
+): ValidationResult => {
+  const reg = /^[2-9]{1}[0-9]{3}[0-9]{4}[0-9]{4}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  }
+  return { success: true };
+};

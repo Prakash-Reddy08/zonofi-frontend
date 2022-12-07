@@ -1,33 +1,26 @@
 import React, { useState } from 'react';
-import {
-  ScrollView,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import { ScrollView, View, StyleSheet, Text } from 'react-native';
 import { Avatar, useTheme } from 'react-native-paper';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   getAllChannels,
-  getSelectedPrincipal,
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
   unreadMessegeCountMyChannels,
   unreadMessegeCountCustomerChannelsHeader,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
-import { ChannelTitle } from '../channel-title/channel-title';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { titleTruncate } from '@zonofi/shared';
+import { Strings } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   SceneMap,
@@ -36,9 +29,7 @@ import {
   TabBarItem,
   TabView,
 } from 'react-native-tab-view';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -47,23 +38,14 @@ enum ChannelType {
   NONE = '',
 }
 
-interface ChannelsContainerProps {}
-
-export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
-  const linkTo = useLinkTo();
+export const ChannelsContainer = () => {
   const navigation = useNavigation();
   const theme = useTheme();
-  //@ts-ignore
-  const { fonts, fontSize } = theme;
-  const [selectedChannel, setSelectedChannel] = useState(
-    ChannelType.MyChannels
-  );
+  const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
-  const [selectedPrincipalChannel, setSelectedPrincipalChannel] =
-    useState(false);
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
@@ -151,6 +133,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
         return orderedChannels?.filter(
           (x) => x.channelType === ChannelType.CustomerChannels
         );
+
         break;
     }
   };
@@ -168,98 +151,24 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
   const renderPrincipalChannels = () => {
     return (
       <View style={{ marginTop: 20, marginBottom: 10 }}>
-        <View style={styles.mainViewPrincipal}>
-          <TouchableOpacity
-            style={styles.principalClickContainer}
-            onPress={() => {
-              setSelectedPrincipalChannel(!selectedPrincipalChannel);
-            }}
-          >
-            <View style={styles.subViewPrincipal}>
-              <Avatar.Text
-                style={styles.imageStyle}
-                label={selectedPrincipal?.spaceName[0] ?? '#'}
-                size={20}
+        {!_.isEmpty(principalGroupChannels) ? (
+          principalGroupChannels.map((principal, index) => {
+            return (
+              <LinkedWorkspaceChannelList
+                key={index}
+                index={index}
+                item={principal}
+                forward={false}
               />
-              <Text
-                style={[
-                  styles.customerChannelParentName,
-                  {
-                    color: 'white',
-                  },
-                ]}
-              >
-                {titleTruncate(selectedPrincipal?.spaceName ?? 'Unknown', 43)}
-              </Text>
-            </View>
-
-            {selectedPrincipalChannel &&
-            selectedChannel === ChannelType.PrincipalChannels ? (
-              <Icon
-                type="feather"
-                name="minus"
-                size={28}
-                color="#9295a5"
-                style={{ marginRight: 8 }}
-              />
-            ) : (
-              <Icon
-                type="ionicon"
-                name="add-outline"
-                size={30}
-                color="#fff"
-                style={{ marginRight: 5 }}
-              />
-            )}
-          </TouchableOpacity>
-=======
-  const channelHeaderCount = (channelType: ChannelType) => {
-    const data = getChannels(channelType);
-    const count = unreadMessegeCountMyChannels(data);
-    const customerCount = unreadMessegeCountCustomerChannelsHeader(
-      customerGroupChannels
-    );
-    switch (channelType) {
-      case ChannelType.MyChannels:
-        return count;
-      case ChannelType.PrincipalChannels:
-        return count;
-      default:
-        return customerCount;
-    }
-  };
-
-  const renderChannels = (channelType: ChannelType) => {
-    if (channels?.length > 0) {
-      return (
-        <TouchableOpacity
-          style={{ marginHorizontal: 15 }}
-          onPress={() => {
-            selectedChannel === channelType
-              ? setSelectedChannel(ChannelType.NONE)
-              : setSelectedChannel(channelType);
-          }}
-        >
-          <ChannelTitle
-            forward={undefined}
-            title={channelHeader(channelType)}
-            unreadCountTotal={channelHeaderCount(channelType)}
-            isOpen={selectedChannel === channelType}
-          />
-
-          {selectedPrincipalChannel && ChannelType.PrincipalChannels && (
-            <>
-              <View style={styles.principalDividerLine} />
-              {getChannels(ChannelType.PrincipalChannels).map(
-                (channel, index) => {
-                  return (
-                    <View>{<ChannelList key={index} channel={channel} />}</View>
-                  );
-                }
-              )}
-            </>
-          )}
-        </View>
+            );
+          })
+        ) : (
+          <View style={styles.notFoundContainer}>
+            <Text style={styles.notFoundTextStyle}>
+              {Strings.NO_PRINCIPAL_FOUND}
+            </Text>
+          </View>
+        )}
       </View>
     );
   };
@@ -267,7 +176,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
   const renderCustomerChannel = () => {
     return (
       <ScrollView style={{ marginTop: 20 }}>
-        {customerGroupChannels.length > 0 &&
+        {!_.isEmpty(customerGroupChannels) ? (
           customerGroupChannels?.map((group, index) => {
             return (
               <CustomerChannels
@@ -283,129 +192,57 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
                 // forwardSelectedChannels={forwardSelectedChannels}
               />
             );
-          })}
+          })
+        ) : (
+          <View style={styles.notFoundContainer}>
+            <Text style={styles.notFoundTextStyle}>
+              {Strings.NO_CUSTOMER_FOUND}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     );
-                })}
-              </View>
-            )}
+  };
 
-          {selectedChannel === channelType &&
-            channelType === ChannelType.PrincipalChannels && (
-              <View style={{ marginTop: -10, marginBottom: 10 }}>
-                <View style={styles.mainViewPrincipal}>
-                  <TouchableOpacity
-                    style={styles.principalClickContainer}
-                    onPress={() => {
-                      setSelectedPrincipalChannel(!selectedPrincipalChannel);
-                    }}
-                  >
-                    <View style={styles.subViewPrincipal}>
-                      <Avatar.Text
-                        style={styles.imageStyle}
-                        label={selectedPrincipal?.spaceName[0] ?? '#'}
-                        size={20}
-                      />
-                      <Text
-                        style={[
-                          styles.customerChannelParentName,
-                          {
-                            color: 'white',
-                          },
-                        ]}
-                      >
-                        {titleTruncate(
-                          selectedPrincipal?.spaceName ?? 'Unknown',
-                          43
-                        )}
-                      </Text>
+  const unreadCountShow = (channelType: ChannelType) => {
+    return (
+      channelHeaderCount(channelType) > 0 && (
+        <View style={styles.unreadmsgCountView}>
+          <Text
+            style={[
+              theme.fonts.regular,
+              theme.fonts.thin,
+              {
+                color: theme.colors.primary,
+                alignItems: 'center',
+                justifyContent: 'center',
+                alignSelf: 'center',
+                marginLeft: -2,
+                marginTop: -1,
+              },
+            ]}
+          >
+            {channelHeaderCount(channelType)}
+          </Text>
+        </View>
+      )
+    );
+  };
 
-                      {channelHeaderCount(channelType) > 0 && (
-                        <View style={styles.unreadmsgCountView}>
-                          <Text
-                            style={[
-                              theme.fonts.regular,
-                              theme.fonts.thin,
-                              {
-                                color: theme.colors.primary,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                alignSelf: 'center',
-                                marginLeft: -2,
-                                marginTop: -1,
-                              },
-                            ]}
-                          >
-                            {channelHeaderCount(channelType)}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-
-                    {selectedPrincipalChannel &&
-                    selectedChannel === ChannelType.PrincipalChannels ? (
-                      <Icon
-                        type="feather"
-                        name="minus"
-                        size={28}
-                        color="#9295a5"
-                        style={{ marginRight: 8 }}
-                      />
-                    ) : (
-                      <Icon
-                        type="ionicon"
-                        name="add-outline"
-                        size={30}
-                        color="#fff"
-                        style={{ marginRight: 5 }}
-                      />
-                    )}
-                  </TouchableOpacity>
-
-                  {selectedPrincipalChannel &&
-                    selectedChannel === ChannelType.PrincipalChannels && (
-                      <>
-                        <View style={styles.principalDividerLine} />
-                        {getChannels(channelType).map((channel, index) => {
-                          return (
-                            <View>
-                              {<ChannelList key={index} channel={channel} />}
-                            </View>
-                          );
-                        })}
-                      </>
-                    )}
-                </View>
-              </View>
-            )}
-          {selectedChannel === channelType &&
-            channelType === ChannelType.CustomerChannels && (
-              <View>
-                {customerGroupChannels.length > 0 &&
-                  customerGroupChannels?.map((group, index) => {
-                    return (
-                      <CustomerChannels
-                        key={index}
-                        index={index}
-                        item={group}
-                        forward={false}
-                        // onChannelPress={onChannelPress}
-                        // onselectSubGroupId={onselectSubGroupId}
-                        // setOnSelectSubGroupId={setOnSelectSubGroupId}
-                        // handleLeaveChannel={handleLeaveChannel}
-                        // selectedChannelId={selectedChannelId}
-                        // forward={forward}
-                        // forwardSelectedChannels={forwardSelectedChannels}
-                      />
-                    );
-                  })}
-              </View>
-            )}
-          <View style={styles.dividerLine} />
-        </TouchableOpacity>
-      );
+  const channelHeaderCount = (channelType: ChannelType) => {
+    const data = getChannels(channelType);
+    const count = unreadMessegeCountMyChannels(data);
+    const customerCount = unreadMessegeCountCustomerChannelsHeader(
+      customerGroupChannels
+    );
+    switch (channelType) {
+      case ChannelType.MyChannels:
+        return count;
+      case ChannelType.PrincipalChannels:
+        return count;
+      default:
+        return customerCount;
     }
-    return;
   };
 
   const renderAddChannelForMobile = () => {
@@ -424,22 +261,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
         position="right"
         onPressItem={(name) => {
           setFloatingIcon(!floatingIcon);
-
-          if (name === 'chat') {
-            // linkTo('/admin/newchat');
-          } else {
-            //@ts-ignore
-            // data?.role === 'admin'
-            if (true) {
-              if (name === 'channel') {
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
-                });
-              }
-            } else {
-              // AlertMessage('Alert', 'Only admin can add new channel');
-            }
-          }
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
+          });
         }}
       />
     );
@@ -457,10 +281,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
   });
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
-    { key: 'first', title: 'My Channels' },
-    { key: 'second', title: 'Principal Channels' },
-    { key: 'third', title: 'Customer Channels' },
-  ]);
+          { key: 'first', title: 'My Channels' },
+          { key: 'second', title: 'Principal' },
+          { key: 'third', title: 'Customer' },
+        ]);
 
   return (
     <>
@@ -500,6 +324,19 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({}) => {
                       key={route.title}
                     >
                       {route.title}
+                      {route.title === 'My Channels' && (
+                        <Text>{unreadCountShow(ChannelType.MyChannels)}</Text>
+                      )}
+                      {route.title === 'Principal Channels' && (
+                        <Text>
+                          {unreadCountShow(ChannelType.PrincipalChannels)}
+                        </Text>
+                      )}
+                      {route.title === 'Customer Channels' && (
+                        <Text>
+                          {unreadCountShow(ChannelType.CustomerChannels)}
+                        </Text>
+                      )}
                     </Text>
                   )}
                 />
@@ -614,9 +451,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 12,
     alignSelf: 'center',
-    // position: 'absolute',
     alignContent: 'flex-end',
     top: 4,
     borderRadius: 71,
   },
+  notFoundContainer: {
+    marginTop: 120,
+  },
+  notFoundTextStyle: { color: 'gray', textAlign: 'center' },
 });

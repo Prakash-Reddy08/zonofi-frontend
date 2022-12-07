@@ -102,7 +102,6 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       );
     }
   }, [createPaymentWithoutTokenResponse]);
-
   return (
     <Button
       variant="plain"

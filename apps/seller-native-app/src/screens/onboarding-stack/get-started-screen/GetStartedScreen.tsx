@@ -8,11 +8,12 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { getUserData } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { ScrollView } from 'react-native';
 
 export const GetStartedScreen: React.FC<
   OnboardingStackNavProps<'GetStartedScreen'>
 > = ({ navigation, route }) => {
-  const userName = useAppSelector(getUserData).firstName;
+  const userName = useAppSelector(getUserData)?.firstName;
   const navigateToNextScreen = () => {
     if (!_.isEmpty(userName)) {
       //@ts-ignore
@@ -24,8 +25,10 @@ export const GetStartedScreen: React.FC<
   };
   return (
     <GradientView>
-      <ZonoLogo align={'latest-title'} />
-      <GetStartedInfo />
+      <ScrollView>
+        <ZonoLogo align={'latest-title'} />
+        <GetStartedInfo />
+      </ScrollView>
       <Button
         variant={'gradient'}
         text={Strings.GET_STARTED}

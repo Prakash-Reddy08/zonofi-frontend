@@ -3,7 +3,7 @@ import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import { colors, getConfigValue } from '@zonofi/shared';
+import { areNil, colors, getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface FirmLocationMapProps {}
@@ -30,7 +31,17 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   let address = '';
   if (principalInvite.length > 0) {
     const inviteDetails = principalInvite[0].inviteDetails;
-    address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+    if (
+      !areNil([
+        inviteDetails.physicalAddress,
+        inviteDetails.cityName,
+        inviteDetails.postalCode,
+      ])
+    ) {
+      address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+    } else if (!_.isNull(inviteDetails.postalCode)) {
+      address = inviteDetails.postalCode;
+    }
   }
   const [userAddress, setUserAddress] = useState(address);
 
@@ -76,13 +87,11 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      getUserLocation();
-      dispatch(updateFirmAddress(userAddress));
-      dispatch(
-        updateLocation([userLatitude.toString(), userLongitude.toString()])
-      );
-    }, 1000);
+    getUserLocation();
+    dispatch(updateFirmAddress(userAddress));
+    dispatch(
+      updateLocation([userLatitude.toString(), userLongitude.toString()])
+    );
   }, [userLatitude, userLongitude, userAddress]);
 
   return (
@@ -96,11 +105,12 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
           latitudeDelta: 0.015,
           longitudeDelta: 0.0121,
         }}
-        onRegionChange={({ latitude, longitude }) => {
+        onRegionChangeComplete={({ latitude, longitude }) => {
           setUserLatitude(latitude);
           setUserLongitude(longitude);
         }}
-        scrollEnabled
+        zoomEnabled
+        scrollDuringRotateOrZoomEnabled
       >
         <Marker
           coordinate={{
@@ -109,6 +119,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
           }}
           pinColor={colors.munsellGreen.color}
         />
+        <Z_SVGS.Location />
       </MapView>
     </View>
   );
@@ -123,6 +134,7 @@ const styles = StyleSheet.create({
   },
   map: {
     ...StyleSheet.absoluteFillObject,
+    flex: 1,
   },
 });
 

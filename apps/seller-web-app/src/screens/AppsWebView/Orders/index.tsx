@@ -20,8 +20,10 @@ import {
   downloadsOperations,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
+  workspacesOperations,
   useAppSelector,
   userOperations,
+  updateSelectedPrincipal,
 } from '@zonofi/seller-store';
 import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
@@ -46,17 +48,20 @@ const OrdersAppWebView = (props) => {
   let orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
   let mode = props?.route?.params?.mode ?? 'new';
 
-  let channel =  channelsOperations
+  let channel = channelsOperations
     .getAllChannels()
-    ?.find((x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01');
+    ?.find(
+      (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01'
+    );
 
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
+  let linkedWorkspace =
+    linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
 
   const [show, setShow] = useState(true);
   const [index, setIndex] = useState(1);
   const navigation = useNavigation();
-  
+
   useEffect(() => {
     if (selectedPrincipal) {
       navigation.setParams({
@@ -120,6 +125,14 @@ const OrdersAppWebView = (props) => {
   }
   payload.transactionType = channelType === 'P' ? 'P' : 'S';
   payload.token = token;
+
+  if (props?.workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3') {
+    payload = {
+      transactionType: 'S',
+      sellerWorkspaceId: user.workspaceId,
+      token: token,
+    };
+  }
 
   const params = _pickBy(payload, _identity);
 
@@ -358,11 +371,15 @@ const mapStateToProps = ({}, props) => {
   let getPendingOrderDownloadTasks =
     downloadsOperations.getPendingOrderDownloadTasks(id);
   let downloadedFiles = downloadsOperations.getAllDownloads();
+  let user = userOperations.getUser();
+  // @ts-ignore
+  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   // console.log('pendingLedgerDownloadTasks', getPendingOrderDownloadTasks);
   return {
     getPendingOrderDownloadTasks,
     downloadedFiles,
     id,
+    workspaceData,
   };
 };
 

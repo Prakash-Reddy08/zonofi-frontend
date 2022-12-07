@@ -1,6 +1,10 @@
 import { HomeStackNavProps } from '../../../navigation';
 import React, { useState } from 'react';
-import { GradientView } from '@zonofi/seller-design-system';
+import {
+  DatePicker,
+  GradientView,
+  ReactNativeDatePicker,
+} from '@zonofi/seller-design-system';
 import {
   LedgerBalanceCard,
   LedgerChartView,
@@ -16,8 +20,11 @@ import {
   getLedgerSearchView,
   getWorkspace,
   LedgerList,
+  SelectedDateFilterType,
+  updateLedgerDateRange,
   VoucherType,
 } from '@zonofi/seller-rtk-store';
+import { useDispatch } from 'react-redux';
 
 export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   route,
@@ -36,7 +43,7 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   const [list, setList] = useState<LedgerList[]>([]);
   const [fetchData, setFetchData] = React.useState(true);
   const selectedFilter = useAppSelector(getLedgerFilters);
-
+  const dispatch = useDispatch();
   React.useEffect(() => {
     if (viewLast30) {
       setDateRange({
@@ -66,6 +73,9 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
       setDateRange({ startDate: startDate, endDate: endDate });
+      dispatch(
+        updateLedgerDateRange({ startDate: startDate, endDate: endDate })
+      );
     },
     [setOpenDateRange, setDateRange]
   );

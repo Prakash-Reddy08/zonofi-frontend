@@ -25,6 +25,7 @@ import { Picker } from '@react-native-picker/picker';
 import {
   CustomerPaymentFilter,
   customerPaymentFilterList,
+  getCustomerNameFilterList,
   getWorkspaceId,
   toggleBottomSheetModal,
   useLazyGetCustomerSearchRecordsQuery,
@@ -55,17 +56,8 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
     dispatch,
     { value: '#55677899', selected: false },
   ];
-  const [filter, setFilter] = useState<CustomerPaymentFilter>({
-    customerName: [],
-    customerCode: '',
-    pendingAmount: {
-      value: '',
-      key: '',
-    },
-    paymentId: '',
-    status: [],
-    includePendingPayments: false,
-  });
+  const Customer = useAppSelector(getCustomerNameFilterList);
+  const [filter, setFilter] = useState<CustomerPaymentFilter>(Customer);
 
   const onItemPress = (id: string) => {
     if (filter.status.includes(id)) {
@@ -120,12 +112,13 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
           <FlatList
             data={PaymentStatusList}
             renderItem={({ item }) => (
-              <CheckListItem
-                listItem={item}
-                // selectedId={selectedItem}
-                onPress={(id) => onItemPress(id)}
-                selectedIds={filter.status}
-              />
+              <View style={{ marginRight: wp(10) }}>
+                <CheckListItem
+                  listItem={item}
+                  onPress={(id) => onItemPress(id)}
+                  selectedIds={filter.status}
+                />
+              </View>
             )}
           />
         </>
@@ -153,14 +146,16 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
       ),
       contents: (
         <View>
-          <SearchBar
-            placeholder="Search Customer Name"
-            setSearchTerm={(term) => {
-              setSearchTerm(term);
-            }}
-            width={wp(75)}
-            variant={'notcancel'}
-          />
+          <View style={{ marginRight: wp(12) }}>
+            <SearchBar
+              placeholder="Search Customer Name"
+              setSearchTerm={(term) => {
+                setSearchTerm(term);
+              }}
+              width={wp(75)}
+              variant={'notcancel'}
+            />
+          </View>
           {response.isFetching ? (
             <LoadingSpinner size={'small'} />
           ) : (
@@ -170,14 +165,16 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
                   style={{ maxHeight: hp(30) }}
                   data={response.data?.records}
                   renderItem={({ item }) => (
-                    <CheckListItem
-                      selectedIds={filter.customerName}
-                      onPress={(id) => {
-                        console.log('id', id);
-                        onCustomerPress(id);
-                      }}
-                      listItem={{ value: item.companyName, id: item.id }}
-                    />
+                    <View style={{ marginRight: wp(10) }}>
+                      <CheckListItem
+                        selectedIds={filter.customerName}
+                        onPress={(id) => {
+                          console.log('id', id);
+                          onCustomerPress(id);
+                        }}
+                        listItem={{ value: item.companyName, id: item.id }}
+                      />
+                    </View>
                   )}
                 />
               }
@@ -188,6 +185,7 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = () => {
         </View>
       ),
     },
+
     {
       title: 'Customer Code',
       icon: (
@@ -379,6 +377,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderWidth: 1,
     borderColor: colors.manatee.color,
+    marginRight: wp(11),
   },
   dropDownStyle: {
     backgroundColor: colors.onyx.secondary,
@@ -386,6 +385,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
     color: colors.white.color,
+    marginRight: wp(11),
   },
   button: { marginHorizontal: wp(6), marginVertical: hp(3) },
 });

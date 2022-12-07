@@ -1,4 +1,7 @@
-import { PaymentStackNavProps } from '../../../navigation';
+import {
+  PaymentStackNavProps,
+  RecordPaymentStackNavProps,
+} from '../../../navigation';
 import React, { useState } from 'react';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { RecordPaymentForms } from '@zonofi/seller-payment-stack';
@@ -18,7 +21,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 
 export const ManualPaymentScreen: React.FC<
-  PaymentStackNavProps<'ManualPaymentScreen'>
+  RecordPaymentStackNavProps<'ManualPaymentScreen'>
 > = ({ navigation }) => {
   const dispatch = useDispatch();
   const navigate = () => {

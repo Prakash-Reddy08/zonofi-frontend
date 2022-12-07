@@ -12,26 +12,41 @@ export interface GetStartedInfoProps {}
 export const GetStartedInfo: React.FC<GetStartedInfoProps> = () => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>{Strings.ZONOMONEY}</Text>
-      <Text style={styles.description}>{Strings.ZONO_INTRO}</Text>
+      <Text style={styles.heading}>{Strings.DIGITIZING}</Text>
       <View style={styles.featuresContainer}>
         <View style={styles.row}>
-          <Z_SVGS.SendPayment />
-          <Text style={styles.feature}>{Strings.SEND_PAYMENT}</Text>
+          <Z_SVGS.PrincipalChannels />
+          <View style={styles.marginL}>
+            <Text style={styles.feature}>{Strings.PRINCIPAL_CHANNELS}</Text>
+            <Text style={styles.description}>
+              {Strings.PRINCIPAL_CHANNELS_DESC}
+            </Text>
+          </View>
         </View>
         <View style={styles.row}>
-          <Z_SVGS.PaymentMethods />
-          <Text style={styles.feature}>
-            {Strings.COLLECT_PAYMENT_DIGITALLY}
-          </Text>
-        </View>
-        <View style={styles.row}>
-          <Z_SVGS.Reward />
-          <Text style={styles.feature}>{Strings.REWARDS_FOR_CUSTOMERS}</Text>
+          <Z_SVGS.OmniCollect />
+          <View style={styles.marginL}>
+            <Text style={styles.feature}>{Strings.OMNI_COLLECT}</Text>
+            <Text style={styles.description}>{Strings.OMNICOLLECT_DESC}</Text>
+          </View>
         </View>
         <View style={styles.row}>
           <Z_SVGS.Reconcile />
-          <Text style={styles.feature}>{Strings.RECONCILE}</Text>
+          <View style={styles.marginL}>
+            <Text style={styles.feature}>
+              {Strings.EMPOWER_FIELD_COLLECTION}
+            </Text>
+            <Text style={styles.description}>
+              {Strings.EMPOWER_FIELD_COLLECTION_DESC}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.row}>
+          <Z_SVGS.Collaborate />
+          <View style={styles.marginL}>
+            <Text style={styles.feature}>{Strings.COLLABORATE}</Text>
+            <Text style={styles.description}>{Strings.COLLABORATE_DESC}</Text>
+          </View>
         </View>
       </View>
     </View>
@@ -49,19 +64,16 @@ const styles = StyleSheet.create({
     ...fontConfig.default.bold,
     color: colors.white.color,
     fontSize: 20,
-    marginVertical: hp(1),
+    textAlign: 'center',
   },
   description: {
     ...fontConfig.default.regular,
-    fontSize: 12,
-    color: colors.white.color,
-    textAlign: 'center',
-    letterSpacing: 0.24,
+    fontSize: 14,
+    color: colors.manatee.color,
+    width: wp(65),
   },
   featuresContainer: {
-    paddingHorizontal: wp(5),
     marginVertical: hp(5),
-    width: wp(80),
   },
   row: {
     flexDirection: 'row',
@@ -70,11 +82,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   feature: {
-    ...fontConfig.default.medium,
+    ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 14,
     width: wp(50),
   },
+  marginL: { marginLeft: wp(5) },
 });
 
 export default GetStartedInfo;

@@ -36,6 +36,18 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
+    acceptPrincipalInvite: builder.mutation<
+      AcceptInviteResponse,
+      { inviteId: string; workspaceId: string }
+    >({
+      query(params) {
+        return {
+          url: `accept/principalinvite/${params.inviteId}`,
+          method: 'PUT',
+          body: { invitedWorkspaceId: params.workspaceId },
+        };
+      },
+    }),
   }),
 });
 
@@ -43,4 +55,5 @@ export const {
   useLazyGetTeamInviteQuery,
   useLazyGetPrincipalInviteQuery,
   useAcceptTeamInviteMutation,
+  useAcceptPrincipalInviteMutation,
 } = inviteApi;
