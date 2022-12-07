@@ -8,6 +8,7 @@ import {
 import { Strings } from '@zonofi/shared';
 import { useLazyGetWorkspaceQuery } from '@zonofi/seller-rtk-store';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { ScrollView } from 'react-native';
 
 export const WorkspaceSuccessScreen: React.FC<
   OnboardingStackNavProps<'WorkspaceSuccessScreen'>
@@ -28,8 +29,10 @@ export const WorkspaceSuccessScreen: React.FC<
 
   return (
     <GradientView style={{ flex: 1, justifyContent: 'space-between' }}>
-      <WorkspaceSuccessInfo />
-      <KycIntro />
+      <ScrollView>
+        <WorkspaceSuccessInfo />
+        <KycIntro />
+      </ScrollView>
       <Button
         variant="gradient"
         text={Strings.COMPLETE_YOUR_KYC}

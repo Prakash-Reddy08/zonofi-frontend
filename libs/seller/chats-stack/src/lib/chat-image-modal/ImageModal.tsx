@@ -150,7 +150,7 @@ export const ImageModal = (props) => {
               handleDeleteImage(selectedImage);
             }}
           >
-            {<Icon type="material" name="delete" size={30} color="red" />}
+            <Icon type="ionicon" name="trash" size={30} color="red" />
           </TouchableOpacity>
         </View>
         <View style={[styles.imageView]}>
@@ -165,7 +165,7 @@ export const ImageModal = (props) => {
             <TextInput
               value={imageText}
               onChangeText={onChangeImageText}
-              placeholder="Type a message"
+              placeholder="Write a caption…"
               placeholderTextColor="#9295a5"
               style={[
                 fontSize.p1,
@@ -181,14 +181,11 @@ export const ImageModal = (props) => {
               }}
             >
               <Icon
-                type="evilicon"
-                name="sc-telegram"
-                size={30}
-                style={{
-                  transform: [{ rotate: '45deg' }],
-                  color: '#87e2bd',
-                  marginRight: 8,
-                }}
+                type="ionicon"
+                name="md-send"
+                size={20}
+                color="#87E2BD"
+                style={{ marginRight: 10 }}
               />
             </TouchableOpacity>
           </View>

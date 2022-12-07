@@ -16,6 +16,7 @@ import {
   MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, imageTitle } from '@zonofi/shared';
+import { widthPercentageToDP } from 'react-native-responsive-screen';
 
 export const Bubble = (props) => {
   const renderMessageText = () => {
@@ -163,33 +164,18 @@ export const Bubble = (props) => {
   const { currentMessage } = props;
   const profilePic = currentMessage.user?.profilePic ?? '';
   const userName = currentMessage.user?.fName ?? 'Unknown';
-  const isExistingUser =
-    currentMessage.user._id !== props.user.id ? true : false;
+  const isExistingUser = currentMessage.user.id !== props.user.id;
 
   return (
     <View
       style={[
-        isExistingUser ? styles.left.leftContainerStyle : styles.left.container,
+        styles.left.container,
         props.containerStyle,
+        { flexDirection: 'row' },
       ]}
     >
       {renderCustomView()}
-      <TouchableOpacity
-        onPress={props.onMsgPress}
-        style={isExistingUser ? styles.left.dotView : styles.right.dotView}
-      >
-        {isWeb() ? (
-          <View>{renderWebActions()}</View>
-        ) : (
-          <Icon
-            type="material-community"
-            name="dots-vertical"
-            size={30}
-            color="#a1a3b4"
-          />
-        )}
-      </TouchableOpacity>
-      <View style={{ flexDirection: 'row', width: '90%' }}>
+      <View style={{ flexDirection: 'row', width: widthPercentageToDP(86) }}>
         <CustomAvatar
           style={[styles.left.imageStyle]}
           userName={userName}
@@ -213,6 +199,18 @@ export const Bubble = (props) => {
           <View>{renderDocumentView()}</View>
         </View>
       </View>
+      <TouchableOpacity onPress={props.onMsgPress} style={styles.right.dotView}>
+        {isWeb() ? (
+          <View>{renderWebActions()}</View>
+        ) : (
+          <Icon
+            type="material-community"
+            name="dots-vertical"
+            size={30}
+            color="#a1a3b4"
+          />
+        )}
+      </TouchableOpacity>
     </View>
   );
 };
@@ -326,11 +324,7 @@ const styles = {
       flex: 1,
       alignItems: 'flex-start',
     },
-    dotView: {
-      position: 'absolute',
-      top: 15,
-      right: -3,
-    },
+    dotView: { justifyContent: 'flex-end', alignSelf: 'center' },
     wrapper: {
       borderRadius: 5,
       backgroundColor: '#0084ff',

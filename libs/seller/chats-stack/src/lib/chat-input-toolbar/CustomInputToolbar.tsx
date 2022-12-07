@@ -54,6 +54,7 @@ export const InputToolbar = (props) => {
     actionsEnabled ? actionsEnable(false) : actionsEnable(true);
     if (keyboardState) {
       Keyboard.dismiss();
+      setKeyboardState(false);
     }
   };
 
@@ -150,7 +151,7 @@ export const InputToolbar = (props) => {
         text={text}
         onTextChange={onTextChanged}
         ActionsEnabled={actionsEnabled}
-        keyboardState={keyboardState}
+        setKeyboardState={setKeyboardState}
         tempText={tempText}
       />
     );
@@ -355,9 +356,10 @@ const styles = EStyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 111,
-    minHeight: '85rem',
+    // minHeight: '75rem',
     justifyContent: 'center',
     flex: 1,
+    paddingBottom: '2rem',
   },
   primary: {
     flexDirection: 'row',
@@ -467,7 +469,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#242a2e',
     borderRadius: 6,
     paddingVertical: 7,
     paddingHorizontal: 7,
@@ -478,5 +479,6 @@ const styles = EStyleSheet.create({
     color: '#4e555a',
     fontSize: 15,
     margin: 'auto',
+    textAlign: 'center',
   },
 });
