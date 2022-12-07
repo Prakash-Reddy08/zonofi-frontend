@@ -238,14 +238,12 @@ const styles = StyleSheet.create({
     width: wp(10),
   },
   buttonContainer: {
-    backgroundColor: colors.mayaBlue.opacity10,
     paddingVertical: hp(1),
     borderRadius: 4,
   },
   buttonText: {
     ...fontConfig.default.medium,
-    color: colors.diamond.color,
-    // color: colors.mayaBlue.color,
+    color: colors.manatee.color,
     fontSize: 12,
     textAlign: 'center',
   },
