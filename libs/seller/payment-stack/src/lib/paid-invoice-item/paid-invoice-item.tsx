@@ -1,8 +1,4 @@
-import {
-  colors,
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/shared';
+import { colors, ShimmerText, ShimmerView } from '@zonofi/shared';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
@@ -50,17 +46,17 @@ export const PaidInvoiceItem: React.FC<PaidInvoiceItemProps> = ({
   const ref4 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref4.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref4.current?.hide();
-      }
-    }, 1200);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref4.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref4.current?.hide();
+    }
+    // }, 1200);
   }, [isLoading]);
 
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(

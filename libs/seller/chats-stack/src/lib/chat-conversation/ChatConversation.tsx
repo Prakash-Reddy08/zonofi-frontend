@@ -57,10 +57,7 @@ export const Conversation = (props) => {
 
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  console.log(
-    'props in chat',
-    store?.getState()?.messagesData.messages.entities
-  );
+
   const {
     messages,
     user,

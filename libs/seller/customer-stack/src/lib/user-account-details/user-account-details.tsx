@@ -31,9 +31,13 @@ import {
 import { useSelector } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
-export interface UserAccountDetailsProps {}
+export interface UserAccountDetailsProps {
+  loading?: boolean;
+}
 
-export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
+export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
+  loading = false,
+}) => {
   const svgList = [
     { svg: Z_SVGS.GooglePay, height: hvp(25), width: wvp(27) },
     { svg: Z_SVGS.PhonePeLogo, height: hvp(26), width: wvp(26) },
@@ -57,10 +61,10 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
       ref1.current?.hide();
       ref2.current?.hide();
     } else {
-      setTimeout(() => {
-        ref1.current?.show();
-        ref2.current?.show();
-      }, 800);
+      // setTimeout(() => {
+      ref1.current?.show();
+      ref2.current?.show();
+      // }, 800);
     }
   }, [response?.isLoading]);
 

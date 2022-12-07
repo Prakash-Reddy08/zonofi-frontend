@@ -45,7 +45,6 @@ export const ChatBoxScreen: React.FC<
     const messagess = getMessagesByFilteringChannelId(state, channelID);
     return messagess;
   });
-  console.log(messages, 'MESS123');
   const threadsData = [];
   const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});

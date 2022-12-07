@@ -51,17 +51,17 @@ export const PaymentDetailsCardItem: React.FC<PaymentDetailsCardItemProps> = ({
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref3.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref3.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
+    }
+    // }, 800);
   }, [isLoading]);
 
   return (
@@ -128,12 +128,10 @@ const styles = StyleSheet.create({
   },
   shimmer15: {
     width: wp(15),
-    // marginVertical: hp(3),
     marginHorizontal: wp(2),
   },
   shimmer30: {
     width: wp(30),
-    // marginVertical: hp(3),
     marginHorizontal: wp(3.5),
   },
 });

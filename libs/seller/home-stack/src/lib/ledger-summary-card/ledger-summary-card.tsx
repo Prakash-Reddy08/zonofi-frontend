@@ -49,7 +49,7 @@ export const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
           Math.abs(response?.data?.openingBalance ?? 0)
         )}
         primaryHeader={Strings.OPENG_BALANCE}
-        primaryContentLoading={response?.isLoading}
+        // primaryContentLoading={response?.isLoading}
         secondaryHeader={PAY_OR_RECIEVE}
         secondaryContent={getFormattedAmount(
           Math.abs(response?.data?.closingBalance ?? 0)

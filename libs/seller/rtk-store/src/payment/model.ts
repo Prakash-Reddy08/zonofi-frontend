@@ -467,13 +467,19 @@ export interface CustomerSearchRecordsRequest {
 }
 
 export interface CustomerPaymentFilter {
-  customerName: string[];
-  customerCode: string;
-  pendingAmount: {
+  customerName?: string[];
+  customerCode?: string;
+  pendingAmount?: {
     value: string;
     key: string;
   };
-  paymentId: string;
-  status: string[];
-  includePendingPayments: boolean;
+  paymentId?: string;
+  status?: string[];
+  includePendingPayments?: boolean;
+  routeName?: string[];
+  outstandingAmount?: {
+    value: string;
+    key: string;
+  };
+  InvoiceNumber?: string;
 }

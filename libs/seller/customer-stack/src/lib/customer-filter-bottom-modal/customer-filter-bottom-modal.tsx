@@ -4,15 +4,22 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import CustomerFilters from '../customer-filters/customer-filters';
-import { getInvoiceBottomSheetModalState } from '@zonofi/seller-rtk-store';
+import {
+  CustomerPaymentFilter,
+  getCustomerFilterList,
+  getCustomerBottomSheetModalState,
+  toggleCustomerBottomSheetModal,
+  customerFilterList,
+} from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
+import { PaymentFilter } from '@zonofi/seller-payment-stack';
 /* eslint-disable-next-line */
 export interface CustomerFilterBottomModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
@@ -30,11 +37,22 @@ export const CustomerFilterBottomModal: React.FC<CustomerFilterBottomModalProps>
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+    const Customer = useAppSelector(getCustomerFilterList);
+    const [filter, setFilter] = useState<CustomerPaymentFilter>(Customer);
+    const dispatch = useDispatch();
+    const requiredFilters = [
+      'Customer Name',
+      'Customer Code',
+      'Route Name',
+      'Invoice Number',
+      'Outstanding amount',
+    ];
+    const [modalVisible, setModalVisible] = React.useState(false);
     const presentModal = React.useCallback(() => {
       bottomSheetModalRef.current?.present();
     }, []);
     const bottomSheetModalState = useAppSelector(
-      getInvoiceBottomSheetModalState
+      getCustomerBottomSheetModalState
     );
     React.useEffect(() => {
       if (bottomSheetModalState) {
@@ -70,7 +88,15 @@ export const CustomerFilterBottomModal: React.FC<CustomerFilterBottomModalProps>
           onLayout={handleContentLayout}
         >
           <Text style={styles.header}>{Strings.FILTERS}</Text>
-          <CustomerFilters />
+          <PaymentFilter
+            filter={filter}
+            setFilter={setFilter}
+            requiredFilters={requiredFilters}
+            applyFilter={() => {
+              dispatch(customerFilterList(filter));
+              dispatch(toggleCustomerBottomSheetModal(false));
+            }}
+          />
           <Divider
             style={{
               backgroundColor: colors.manatee.opacity20,

@@ -124,36 +124,34 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   };
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref3.current?.show();
-        viewRef1.current?.show();
-        viewRef2.current?.show();
-      }
-      // else {
-      //   ref1.current?.hide();
-      //   ref2.current?.hide();
-      //   ref3.current?.hide();
-      //   viewRef1.current?.hide();
-      //   viewRef2.current?.hide();
-      // }
-    }, 800);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      viewRef1.current?.show();
+      viewRef2.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
+      viewRef1.current?.hide();
+      viewRef2.current?.hide();
+    }
+    // }, 800);
   }, [isLoading]);
 
   return (
     <TouchableOpacity onPress={onPress} style={styles.container}>
       <View style={styles.upperSection}>
         <View>
-          {/* <ShimmerText
+          <ShimmerText
             ref={ref1}
             text={formattedName}
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer30}
-          /> */}
-          <Text style={styles.boldText}>{formattedName}</Text>
-          {/* <ShimmerText
+          />
+          <ShimmerText
             ref={ref3}
             text={
               <Text>
@@ -165,40 +163,29 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
             }
             textStyle={styles.regularText}
             shimmerStyle={styles.shimmer15}
-          /> */}
-          <Text style={styles.regularText}>
-            <Text style={styles.icon}>
-              <Z_SVGS.User />
-            </Text>
-            {customerCode}
-          </Text>
+          />
         </View>
         <View>
           <View style={styles.row}>
-            {/* <ShimmerText
+            <ShimmerText
               ref={ref2}
               text={formattedAmount}
               textStyle={styles.regular18}
               shimmerStyle={styles.shimmer15}
-            /> */}
-            <Text style={styles.regular18}>{formattedAmount}</Text>
+            />
             <PaymentLinkMenu
-              // sharePaymentLink={sharePaymentLink}
               fetchPaymentLink={paymentLinkEnable}
               amount={amount}
-              // isPaymentLinkLoaded={response?.isFetching}
-              // isLoading={isFetching}
             />
           </View>
           {variant !== CollectionListVariants.OVERDUE && (
-            // <ShimmerView
-            //   style={styles.tag}
-            //   ref={viewRef1}
-            //   shimmerStyle={styles.shimmer15}
-            // >
-            //   {getTagColour()}
-            // </ShimmerView>
-            <View style={styles.tag}>{getTagColour()}</View>
+            <ShimmerView
+              style={styles.tag}
+              ref={viewRef1}
+              shimmerStyle={styles.shimmer15}
+            >
+              {getTagColour()}
+            </ShimmerView>
           )}
         </View>
       </View>
@@ -230,7 +217,6 @@ const styles = StyleSheet.create({
   upperSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // alignItems: 'center',
     paddingLeft: wp(4),
     paddingRight: wp(2),
   },
@@ -247,8 +233,6 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: colors.arsenic.teritiary,
-    // paddingVertical: hp(2),
-    // paddingHorizontal: wp(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,
@@ -259,7 +243,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mayaBlue.color,
     paddingLeft: wp(1),
-    // marginTop: -hvp(5),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -269,7 +252,8 @@ const styles = StyleSheet.create({
   lowerSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: wp(4),
+    paddingRight: wp(1.3),
+    paddingLeft: wp(2),
   },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   shimmer15: {

@@ -67,6 +67,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const [fetch, response] = useLazyGetPaymentLinkQuery();
 
   React.useEffect(() => {
+    // setTimeout(() => {
     if (!isLoading) {
       ref1.current?.show();
       ref2.current?.show();
@@ -84,6 +85,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       viewRef2.current?.hide();
       viewRef3.current?.hide();
     }
+    // }, 1200);
   }, [isLoading]);
 
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
@@ -112,83 +114,77 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
     <TouchableOpacity style={styles.container}>
       <View style={styles.rowContainer}>
         <View style={styles.center}>
-          {/* <ShimmerText
+          <ShimmerText
             ref={ref1}
             text={formattedInvoiceNumber}
             textStyle={styles.regularText}
             shimmerStyle={styles.shimmer40}
-          /> */}
-          <Text style={styles.regularText}>{formattedInvoiceNumber}</Text>
-          {/* <ShimmerText
+          />
+          <ShimmerText
             ref={ref2}
             text={getFormattedDate(date)}
             textStyle={styles.mediumText}
             shimmerStyle={styles.shimmer20}
-          /> */}
-          <Text style={styles.mediumText}>{getFormattedDate(date)}</Text>
+          />
         </View>
         <View style={styles.center}>
-          {/* <ShimmerText
+          <ShimmerText
             ref={ref3}
             text={getFormattedAmount(amount)}
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer20}
-          /> */}
-          <Text style={styles.boldText}>{getFormattedAmount(amount)}</Text>
+          />
           {moment(date).diff(moment(), 'days') < 0 && (
-            // <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            //   <Tag variant={StatusVariants.ERROR} text={overdueDays} />
-            // </ShimmerView>
-            <View>
+            <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
               <Tag variant={StatusVariants.ERROR} text={overdueDays} />
-            </View>
+            </ShimmerView>
           )}
         </View>
       </View>
       <Divider style={styles.divider} />
       <View style={styles.buttonRowContainer}>
-        {/* <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}> */}
-        <Button
-          variant="plain"
-          Icon={
-            <View style={{ paddingTop: 2.5, paddingRight: 5 }}>
-              <Z_SVGS.Rupee_Plain height={14} width={13} />
-            </View>
-          }
-          text={Strings.RECORD_MANUALLY}
-          outerStyle={{ width: wp(35) }}
-          style={styles.buttonContainer}
-          textStyle={styles.buttonText}
-          onPress={onRecordManually}
-        />
-        {/* </ShimmerView> */}
-        {/* <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}> */}
-        <GenerateQrButton
-          amount={amount}
-          docNumber={invoiceNumber}
-          navigate={navigate}
-          invoiceDate={date}
-        />
-        {/* </ShimmerView> */}
-        {/* <ShimmerView ref={viewRef3} shimmerStyle={styles.shimmerButtonSmall}> */}
-        <Button
-          variant="plain"
-          Icon={
-            <View style={{ paddingTop: 5.5, paddingRight: 5 }}>
-              <Z_SVGS.Share_Plain height={10.5} width={10.5} />
-            </View>
-          }
-          text={Strings.SHARE}
-          outerStyle={{ width: wp(22) }}
-          style={styles.buttonContainer}
-          textStyle={styles.buttonText}
-          onPress={() =>
-            shareMessage(
-              `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
-            )
-          }
-        />
-        {/* </ShimmerView> */}
+        <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}>
+          <Button
+            variant="plain"
+            Icon={
+              <View style={{ paddingTop: 2.5, paddingRight: 5 }}>
+                <Z_SVGS.Rupee_Plain height={14} width={13} />
+              </View>
+            }
+            text={Strings.RECORD_MANUALLY}
+            outerStyle={{ width: wp(35) }}
+            style={styles.buttonContainer}
+            textStyle={styles.buttonText}
+            onPress={onRecordManually}
+          />
+        </ShimmerView>
+        <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
+          <GenerateQrButton
+            amount={amount}
+            docNumber={invoiceNumber}
+            navigate={navigate}
+            invoiceDate={date}
+          />
+        </ShimmerView>
+        <ShimmerView ref={viewRef3} shimmerStyle={styles.shimmerButtonSmall}>
+          <Button
+            variant="plain"
+            Icon={
+              <View style={{ paddingTop: 5.5, paddingRight: 5 }}>
+                <Z_SVGS.Share_Plain height={10.5} width={10.5} />
+              </View>
+            }
+            text={Strings.SHARE}
+            outerStyle={{ width: wp(22) }}
+            style={styles.buttonContainer}
+            textStyle={styles.buttonText}
+            onPress={() =>
+              shareMessage(
+                `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
+              )
+            }
+          />
+        </ShimmerView>
       </View>
     </TouchableOpacity>
   );
