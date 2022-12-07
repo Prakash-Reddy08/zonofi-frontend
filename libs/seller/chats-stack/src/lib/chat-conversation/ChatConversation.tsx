@@ -26,9 +26,9 @@ import {
   getMessageById,
   Media,
   Message,
-  MessagedUser,
-  MessageType,
+  UserData,
   store,
+  MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
@@ -114,21 +114,20 @@ export const Conversation = (props) => {
   }
   const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
-    const userToContactData: MessagedUser = {
+    const userToContactData: UserData = {
       fName: userData.firstName,
       lName: userData.lastName,
       email: userData.email,
-      id: userData.id,
+
       avatar: userData.avatar,
       mbl: userData.mobile,
-      wId: userData.workspaceId,
     };
     const newMsgID = message._id || uuidv4();
     const createdAt = moment().valueOf();
     const newMessage: Message = {
       _id: newMsgID,
       text: message.text || '',
-      type: message.type || MessageType.TEXT,
+      type: message.type || MessageContentType.TEXT,
       cId: channelID,
       cAt: Number(message.cAt) || createdAt,
       sId: user.id,
@@ -212,8 +211,8 @@ export const Conversation = (props) => {
           cAt: moment().valueOf(),
           type:
             media[0].mime === 'application/pdf'
-              ? MessageType.DOCUMENT
-              : MessageType.IMAGE,
+              ? MessageContentType.DOCUMENT
+              : MessageContentType.IMAGE,
           status: 'unseen',
           media: media,
           chnType: channelItem?.channelType,

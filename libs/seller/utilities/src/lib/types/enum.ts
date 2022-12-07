@@ -14,25 +14,6 @@ export enum StatusVariants {
   NEUTRAL = 'neutral',
 }
 
-export enum MessageType {
-  TIMELINE = 'TMLN',
-  TEXT_MESSAGE = '',
-  CHANNEL_MEMBER_CREATED = 'CLMC',
-  CHANNEL_MEMBER_ADDED = 'CLMA',
-  CHANNEL_MEMBER_REMOVED = 'CLMR',
-  CHANNEL_MEMBER_UPDATED = 'CLMU',
-  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
-  WORK_SPACE_INVITE_SENT = 'WSIS',
-  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
-  CUSTOMER_EVENT = 'customer',
-  INVOICE_EVENT = 'invoice',
-  ORDER_EVENT = 'order',
-  PAYMENT_EVENT = 'payment',
-  CLAIM_EVENT = 'claim',
-  LEDGER_EVENT = 'ledger',
-  SETTLEMENT_EVENT = 'settlement',
-}
-
 export enum MessageStorageStatus {
   DELETE_VER1 = 'DEL1',
   DELETE_VER2 = 'DEL2',
