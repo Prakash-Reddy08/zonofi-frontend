@@ -31,7 +31,7 @@ export interface CustomerPaymentItemProps {
   date: string;
   invoiceCount: number;
   paymentType: string;
-  isLoading: boolean;
+  isLoading?: boolean;
   paymentMode: string;
   navigate: (id: string) => void;
   invoiceId: string;
@@ -57,8 +57,9 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
-
+  console.warn(isLoading, 'isLoading');
   React.useEffect(() => {
+    // setTimeout(() => {
     if (!isLoading) {
       ref1.current?.show();
       ref2.current?.show();
@@ -72,6 +73,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
       viewRef.current?.hide();
       viewRef1.current?.hide();
     }
+    // }, 1200);
   }, [isLoading]);
 
   const count = `${Strings.INVOICES} (${invoiceCount})`;
@@ -85,7 +87,11 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
       case PaymentStatus.PENDING:
         return (
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.WARNING} text={'Pending'} />
+            <Tag
+              variant={StatusVariants.NEUTRAL}
+              text={'Pending'}
+              padding={12}
+            />
           </ShimmerView>
         );
 
@@ -134,7 +140,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
         return <Z_SVGS.Upi />;
       default:
         return (
-          <Tag variant={StatusVariants.WARNING} text={'OTHER'} padding={15} />
+          <Tag variant={StatusVariants.NEUTRAL} text={'OTHER'} padding={15} />
         );
     }
   };

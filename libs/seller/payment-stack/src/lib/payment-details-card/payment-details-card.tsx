@@ -71,18 +71,18 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       ? Strings.OFFLINE
       : Strings.ONLINE;
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!paymentResponse.isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        viewRef.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        viewRef.current?.hide();
-      }
-    }, 800);
-  }, [paymentResponse.isLoading]);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      viewRef.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      viewRef.current?.hide();
+    }
+    // }, 800);
+  }, [isLoading]);
   const getTeamMember = (mode: string) => {
     return response?.data?.records.find((x) => x.teamMemberId === mode)
       ?.teamMemberName;

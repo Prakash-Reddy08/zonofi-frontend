@@ -206,7 +206,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 Number(response?.data?.totalWithTax ?? '0')
               )}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
           </View>
@@ -227,7 +228,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 )
               )}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
@@ -252,7 +254,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                   : colors.munsellGreen.color
               }
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
           </View>
@@ -270,7 +273,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 )
               )}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
@@ -287,7 +291,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               subHeaderColor={colors.munsellGreen.color}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
             {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
@@ -334,7 +339,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
           <HeaderSubheader
             header={orderData[0].header}
             subHeader={orderData[0].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
@@ -342,7 +348,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
           <HeaderSubheader
             header={orderData[2].header}
             subHeader={orderData[2].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
@@ -352,7 +359,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
           <HeaderSubheader
             header={orderData[1].header}
             subHeader={orderData[1].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
@@ -361,7 +369,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
           <HeaderSubheader
             header={orderData[3].header}
             subHeader={orderData[3].subHeader}
-            loading={response?.isLoading}
+            // loading={response?.isLoading}
+            loading={false}
             headerFontConfig={styles.headerText}
           />
         </View>
