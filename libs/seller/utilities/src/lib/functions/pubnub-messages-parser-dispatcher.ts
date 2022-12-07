@@ -1,6 +1,7 @@
 import {
   addMessages,
   channelsApi,
+  ClaimMessage,
   dispatch,
   getChannelById,
   getWorkspaceId,
@@ -8,6 +9,7 @@ import {
   MediaItem,
   Message,
   MessageType,
+  OrderMessage,
   removeMessages,
   store,
   unreadMessegeCountChannel,
@@ -45,8 +47,8 @@ export const parsePubNubMessage = (
     if (messages[i]._v === 'v1' || _.isUndefined(messages[i]._v)) {
       const message = messages[i] as Entity;
       if (
-        message.contentType === 'image' ||
-        message.contentType === 'document'
+        message.contentType === MessageType.IMAGE ||
+        message.contentType === MessageType.DOCUMENT
       ) {
         const newMedia = getMediaFromV1(message.data.items)?.filter(
           (x) => x.mime !== undefined && x._id !== undefined
@@ -58,7 +60,15 @@ export const parsePubNubMessage = (
           }));
         }
       }
+
       const newMessage = getMessageFromV1(message);
+
+      if (message.messageType === MessageType.ORDER) {
+        newMessage.data = getOrderItemsFromV1(message?.data);
+      }
+      if (message.messageType === MessageType.CLAIMS) {
+        newMessage.data = getClaimItemsFromV1(message?.data);
+      }
       if (!_.isEmpty(mediaData)) {
         newMessage.media = mediaData;
       }
@@ -143,6 +153,50 @@ const getMessageFromV1 = (message: any) => {
       message.messageType === MessageType.ORDER,
     _v: 2,
   } as Message;
+};
+
+const getOrderItemsFromV1 = (orderData: any) => {
+  return {
+    orderId: orderData?.orderId,
+    totalWithTax: orderData?.totalWithTax,
+    refOrderNumber: orderData?.refOrderNumber,
+    suggestedOrderNumber: orderData?.suggestedOrderNumber,
+    principalWorkspaceId: orderData?.principalWorkspaceId,
+    profilePic: orderData?.profilePic,
+    generationType: orderData?.generationType,
+    eventStatus: orderData?.eventStatus,
+    eventTimestamp: orderData?.eventTimestamp,
+    itemCount: orderData?.itemCount,
+    erpOrderNumber: orderData?.erpOrderNumber,
+    orderDate: orderData?.orderDate,
+    billingRefNumber: orderData?.billingRefNumber,
+    status: orderData?.status,
+  } as OrderMessage;
+};
+const getClaimItemsFromV1 = (claimData: any) => {
+  return {
+    channelId: claimData?.channelId,
+    channelName: claimData?.channelName,
+    channelType: claimData?.channelType,
+    claimActivityCount: claimData?.claimActivityCount,
+    claimCode: claimData?.claimCode,
+    claimId: claimData?.claimId,
+    claimLockTime: claimData?.claimLockTime,
+    claimMonth: claimData?.claimMonth,
+    claimSubmissionDate: claimData?.claimSubmissionDate,
+    claimYear: claimData?.claimYear,
+    claimedActivityCount: claimData?.claimedActivityCount,
+    claimedAmount: claimData?.claimedAmount,
+    eventStatus: claimData?.eventStatus,
+    inviteId: claimData?.inviteId,
+    invoiceRefNumber: claimData?.invoiceRefNumber,
+    nonClaimedActivityCount: claimData?.nonClaimedActivityCount,
+    principalWorkspaceId: claimData?.principalWorkspaceId,
+    profilePic: claimData?.profilePic,
+    status: claimData?.status,
+    taxAmount: claimData?.taxAmount,
+    totalAmount: claimData?.totalAmount,
+  } as ClaimMessage;
 };
 
 export const parseAndDispatchAddChannelMessages = (

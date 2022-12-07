@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
-import {
-  ScrollView,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import { ScrollView, View, StyleSheet, Text } from 'react-native';
 import { Avatar, useTheme } from 'react-native-paper';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   getAllChannels,
-  getSelectedPrincipal,
   getWorkspace,
   useLazyGetCustomerGroupChannelsQuery,
   getCustomerChannelGroups,
@@ -22,13 +15,12 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
-import { ChannelTitle } from '../channel-title/channel-title';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { Strings, titleTruncate } from '@zonofi/shared';
+import { Strings } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   SceneMap,
@@ -37,7 +29,6 @@ import {
   TabBarItem,
   TabView,
 } from 'react-native-tab-view';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 
 enum ChannelType {
@@ -48,20 +39,12 @@ enum ChannelType {
 }
 
 export const ChannelsContainer = () => {
-  const linkTo = useLinkTo();
   const navigation = useNavigation();
   const theme = useTheme();
-  //@ts-ignore
-  const { fonts, fontSize } = theme;
-  const [selectedChannel, setSelectedChannel] = useState(
-    ChannelType.MyChannels
-  );
+  const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
-  const [selectedPrincipalChannel, setSelectedPrincipalChannel] =
-    useState(false);
   const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
@@ -150,6 +133,7 @@ export const ChannelsContainer = () => {
         return orderedChannels?.filter(
           (x) => x.channelType === ChannelType.CustomerChannels
         );
+
         break;
     }
   };
@@ -192,7 +176,7 @@ export const ChannelsContainer = () => {
   const renderCustomerChannel = () => {
     return (
       <ScrollView style={{ marginTop: 20 }}>
-        {customerGroupChannels.length > 0 &&
+        {!_.isEmpty(customerGroupChannels) ? (
           customerGroupChannels?.map((group, index) => {
             return (
               <CustomerChannels
@@ -208,12 +192,19 @@ export const ChannelsContainer = () => {
                 // forwardSelectedChannels={forwardSelectedChannels}
               />
             );
-          })}
+          })
+        ) : (
+          <View style={styles.notFoundContainer}>
+            <Text style={styles.notFoundTextStyle}>
+              {Strings.NO_CUSTOMER_FOUND}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     );
   };
 
-  const unreadCountShow = (channelType: string) => {
+  const unreadCountShow = (channelType: ChannelType) => {
     return (
       channelHeaderCount(channelType) > 0 && (
         <View style={styles.unreadmsgCountView}>
@@ -270,22 +261,9 @@ export const ChannelsContainer = () => {
         position="right"
         onPressItem={(name) => {
           setFloatingIcon(!floatingIcon);
-
-          if (name === 'chat') {
-            // linkTo('/admin/newchat');
-          } else {
-            //@ts-ignore
-            // data?.role === 'admin'
-            if (true) {
-              if (name === 'channel') {
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
-                });
-              }
-            } else {
-              // AlertMessage('Alert', 'Only admin can add new channel');
-            }
-          }
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
+          });
         }}
       />
     );
@@ -303,10 +281,10 @@ export const ChannelsContainer = () => {
   });
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
-    { key: 'first', title: 'My Channels' },
-    { key: 'second', title: 'Principal Channels' },
-    { key: 'third', title: 'Customer Channels' },
-  ]);
+          { key: 'first', title: 'My Channels' },
+          { key: 'second', title: 'Principal' },
+          { key: 'third', title: 'Customer' },
+        ]);
 
   return (
     <>
@@ -347,13 +325,17 @@ export const ChannelsContainer = () => {
                     >
                       {route.title}
                       {route.title === 'My Channels' && (
-                        <Text>{unreadCountShow('T')}</Text>
+                        <Text>{unreadCountShow(ChannelType.MyChannels)}</Text>
                       )}
                       {route.title === 'Principal Channels' && (
-                        <Text>{unreadCountShow('P')}</Text>
+                        <Text>
+                          {unreadCountShow(ChannelType.PrincipalChannels)}
+                        </Text>
                       )}
                       {route.title === 'Customer Channels' && (
-                        <Text>{unreadCountShow('C')}</Text>
+                        <Text>
+                          {unreadCountShow(ChannelType.CustomerChannels)}
+                        </Text>
                       )}
                     </Text>
                   )}
@@ -473,8 +455,8 @@ const styles = StyleSheet.create({
     top: 4,
     borderRadius: 71,
   },
-  notFoundContainer:{
-    marginTop: 120 
+  notFoundContainer: {
+    marginTop: 120,
   },
-  notFoundTextStyle:{ color: 'gray', textAlign: 'center' }
+  notFoundTextStyle: { color: 'gray', textAlign: 'center' },
 });

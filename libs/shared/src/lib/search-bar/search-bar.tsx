@@ -41,7 +41,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   switch (variant) {
     case SearchBarVariants.NOTCANCEL:
       return (
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <View style={{ width: width }}>
             <FloatingLabelInput
               initialValue=""
@@ -92,7 +98,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       );
     default:
       return (
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <View style={[styles.container, { width: width }]}>
             <TextInput
               defaultValue={defaultValue}

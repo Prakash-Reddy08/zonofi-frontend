@@ -21,8 +21,10 @@ import {
   getWorkspace,
   LedgerList,
   SelectedDateFilterType,
+  updateLedgerDateRange,
   VoucherType,
 } from '@zonofi/seller-rtk-store';
+import { useDispatch } from 'react-redux';
 
 export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   route,
@@ -41,7 +43,7 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   const [list, setList] = useState<LedgerList[]>([]);
   const [fetchData, setFetchData] = React.useState(true);
   const selectedFilter = useAppSelector(getLedgerFilters);
-
+  const dispatch = useDispatch();
   React.useEffect(() => {
     if (viewLast30) {
       setDateRange({
@@ -71,6 +73,9 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
       setDateRange({ startDate: startDate, endDate: endDate });
+      dispatch(
+        updateLedgerDateRange({ startDate: startDate, endDate: endDate })
+      );
     },
     [setOpenDateRange, setDateRange]
   );
@@ -127,13 +132,6 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
         endDate={moment(dateRange.endDate).toDate()}
         onConfirm={onConfirm}
       />
-      {/* <ReactNativeDatePicker
-        variant={'range'}
-        openDateRange={openDateRange}
-        setOpenDateRange={setOpenDateRange}
-        dateRange={dateRange}
-        setDateRange={setDateRange}
-      /> */}
     </GradientView>
   );
 };

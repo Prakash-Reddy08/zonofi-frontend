@@ -12,6 +12,7 @@ import { Svgs } from '../assets/svgs';
 import { PaymentStack } from './payment-stack';
 import { SettingsStack } from './settings-stack';
 import { ChannelsStack } from './channels-stack';
+import notifee from '@notifee/react-native';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};

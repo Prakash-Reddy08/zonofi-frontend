@@ -1,3 +1,4 @@
+import { MessageType } from './enum';
 import { Message } from '@zonofi/seller-rtk-store';
 
 export interface UnpaidInvoiceItem {
@@ -147,4 +148,30 @@ export interface ChannelMessagesDeleteProps {
   channelID: string;
   messagesMap: Message[];
   deleteForEveryone: boolean;
+}
+
+export interface PushNotificationData {
+  title: string;
+  userMobile: string;
+  systemFirstName: string;
+  path: string;
+  params: string;
+  messageType: MessageType;
+  body: string;
+  userId: string;
+  imgUrl: string;
+  addInfo?: NavigationParams;
+}
+
+export interface NavigationParams {
+  infoId?: string;
+  clientInfoBuyerName?: string;
+  infoChannelId?: string;
+  infoOrderId?: string;
+  infoPartyWorkspaceId?: string;
+  infoPartyType?: string;
+  infoClaimId?: string;
+  infoInviteId?: string;
+  infoPrincipalWorkspaceId?: string;
+  channelId?: string;
 }

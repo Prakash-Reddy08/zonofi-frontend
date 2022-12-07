@@ -7,7 +7,7 @@ export interface Message {
   rFor?: string; // repliedFor
   _id: string;
   media?: Media[];
-  data?: Order | Claim;
+  data?: OrderMessage | ClaimMessage;
   cAt: number; //created at
   user?: MessagedUser;
   iId?: string; //Invite Id
@@ -41,7 +41,7 @@ export interface Media {
   dstn: string; // destination
 }
 
-export interface Claim {
+export interface ClaimMessage {
   status: string;
   taxAmount: number;
   profilePic: any;
@@ -61,7 +61,7 @@ export interface Claim {
   claimSubmissionDate: any;
 }
 
-export interface Order {
+export interface OrderMessage {
   status: string;
   totalWithTax: string;
   refOrderNumber: string;
