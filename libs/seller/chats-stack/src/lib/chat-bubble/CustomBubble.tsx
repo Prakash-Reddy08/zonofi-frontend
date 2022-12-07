@@ -13,7 +13,7 @@ import { MessageImage, Time } from 'react-native-gifted-chat';
 import { CustomAvatar } from '../../lib';
 import {
   getLinkedWorkspaceByPrincipalId,
-  MessageType,
+  MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, imageTitle } from '@zonofi/shared';
 
@@ -33,7 +33,7 @@ export const Bubble = (props) => {
 
     const currentMessage = { ...props.currentMessage };
 
-    if (currentMessage.type === MessageType.IMAGE) {
+    if (currentMessage.type === MessageContentType.IMAGE) {
       currentMessage.image = 'image';
       if (props.renderMessageImage) {
         return props.renderMessageImage({
@@ -51,7 +51,7 @@ export const Bubble = (props) => {
     const { containerStyle, wrapperStyle, ...messageImageProps } = props;
 
     const currentMessage = { ...props.currentMessage };
-    if (currentMessage.type === MessageType.DOCUMENT) {
+    if (currentMessage.type === MessageContentType.DOCUMENT) {
       return props.renderDocumentView({
         ...messageImageProps,
         currentMessage,

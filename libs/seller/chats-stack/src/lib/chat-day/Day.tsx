@@ -23,7 +23,7 @@ export const Day = (props) => {
   const fontStyle = isWeb() ? fonts.regular : fonts.semiBold;
   let date =
     dateFormat !== 'today'
-      ? moment(currentMessage.createdAt).format(dateFormat)
+      ? moment(currentMessage.cAt).format(dateFormat)
       : 'Today';
   const renderDay = () => {
     if (!_.isEmpty(currentMessage)) {

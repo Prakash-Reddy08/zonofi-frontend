@@ -22,15 +22,13 @@ export const CustomerPaymentItemData: React.FC<
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-      }
-    }, 1200);
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+    }
   }, [isLoading]);
 
   return (

@@ -62,7 +62,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           includeLastPayment: true,
           status: variant,
           pageNo: pageNo,
-          // pageSize: 10,
+          pageSize: 10,
           includeOverDue: variant === CollectionListVariants.OVERDUE,
         });
       }
