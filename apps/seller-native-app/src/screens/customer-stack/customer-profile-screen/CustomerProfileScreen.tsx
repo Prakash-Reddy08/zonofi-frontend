@@ -175,8 +175,8 @@ export const CustomerProfileScreen: React.FC<
                             ? fontConfig.default.semiBold.fontWeight
                             : fontConfig.default.regular.fontWeight,
                           color: focused
-                            ? colors.white.color
-                            : colors.philippineGrey.color,
+                            ? colors.crayolaGreen.color
+                            : colors.white.color,
                         },
                       ]}
                       key={route.title}
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   indicatorStyle: {
-    backgroundColor: colors.venetianRed.color,
+    backgroundColor: colors.crayolaGreen.color,
     height: 3,
     left: 12,
     borderRadius: 6,
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     width: 'auto',
   },
   tabBarStyle: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: 'transparent',
     marginBottom: hp(1),
   },
   label: {

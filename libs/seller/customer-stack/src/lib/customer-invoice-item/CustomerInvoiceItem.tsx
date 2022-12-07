@@ -148,7 +148,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             variant="plain"
             Icon={
               <View style={{ paddingTop: 2.5, paddingRight: 5 }}>
-                <Z_SVGS.RupeeDownload height={14} width={13} />
+                <Z_SVGS.Rupee_Plain height={14} width={13} />
               </View>
             }
             text={Strings.RECORD_MANUALLY}
@@ -171,7 +171,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             variant="plain"
             Icon={
               <View style={{ paddingTop: 5.5, paddingRight: 5 }}>
-                <Z_SVGS.ShareIcon height={10.5} width={10.5} />
+                <Z_SVGS.Share_Plain height={10.5} width={10.5} />
               </View>
             }
             text={Strings.SHARE}
@@ -238,14 +238,12 @@ const styles = StyleSheet.create({
     width: wp(10),
   },
   buttonContainer: {
-    backgroundColor: colors.mayaBlue.opacity10,
     paddingVertical: hp(1),
     borderRadius: 4,
   },
   buttonText: {
     ...fontConfig.default.medium,
-    color: colors.diamond.color,
-    // color: colors.mayaBlue.color,
+    color: colors.manatee.color,
     fontSize: 12,
     textAlign: 'center',
   },
