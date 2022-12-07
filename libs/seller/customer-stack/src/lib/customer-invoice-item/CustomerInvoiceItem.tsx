@@ -67,25 +67,23 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const [fetch, response] = useLazyGetPaymentLinkQuery();
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref3.current?.show();
-        viewRef.current?.show();
-        viewRef1.current?.show();
-        viewRef2.current?.show();
-        viewRef3.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref3.current?.hide();
-        viewRef.current?.hide();
-        viewRef1.current?.hide();
-        viewRef2.current?.hide();
-        viewRef3.current?.hide();
-      }
-    }, 1200);
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      viewRef.current?.show();
+      viewRef1.current?.show();
+      viewRef2.current?.show();
+      viewRef3.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
+      viewRef.current?.hide();
+      viewRef1.current?.hide();
+      viewRef2.current?.hide();
+      viewRef3.current?.hide();
+    }
   }, [isLoading]);
 
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(

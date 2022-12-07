@@ -18,6 +18,7 @@ import {
   isMessageTypeVersionHigher,
   isMessageTypeVersionSupported,
 } from '../Chats/MessageVersion';
+import { v4 as uuidv4 } from 'uuid';
 
 // import createChatMessage from '../Features/cloudChatMessageCreation';
 import { isWeb } from '../config';
@@ -83,20 +84,42 @@ function publishMessage(userId, copy) {
   for (let index = 0; index < channelLen; index++) {
     const channelName = channelNames[index];
     console.log('PATH IN SENDOR', path);
-    const pngcm = {
+    // const pngcm = {
+    //   data: {
+    //     path,
+    //     params,
+    //     userId,
+    //     userMobile,
+    //     systemFirstName,
+    //     messageType,
+    //     imgUrl,
+    //     body: NotificationMessages(copy, 'fcm'),
+    //     title: NotificationTitle(copy, 'fcm'),
+    //     object: {
+    //       one: '1',
+    //       two: '2',
+    //     },
+    //   },
+    //   android: {
+    //     priority: 'high',
+    //     importance: 'high',
+    //   },
+    // };
+    const pnGcm = {
       data: {
-        path,
-        params,
-        userId,
-        userMobile,
-        systemFirstName,
-        messageType,
-        imgUrl,
-        body: NotificationMessages(copy, 'fcm'),
-        title: NotificationTitle(copy, 'fcm'),
-        object: {
-          one: '1',
-          two: '2',
+        notification: {
+          body: NotificationMessages(copy, 'fcm'),
+          title: NotificationTitle(copy, 'fcm'),
+        },
+        eventDate: copy.createdAt,
+        eventId: uuidv4(),
+        messageType: '',
+
+        addInfo: {
+          channelId: copy.channelID,
+          type: copy.type,
+          text: copy.text,
+          senderId: copy.senderID,
         },
       },
       android: {
@@ -108,9 +131,9 @@ function publishMessage(userId, copy) {
     console.log('inbound channel', inboundChannel);
     console.log('chanel name', channelName);
     if (channelName !== inboundChannel) {
-      message.pn_gcm = pngcm;
+      message.pn_gcm = pnGcm;
     } else {
-      delete message.pn_gcm;
+      delete message.pnGcm;
     }
 
     console.log('PUB NUG GCM', message);

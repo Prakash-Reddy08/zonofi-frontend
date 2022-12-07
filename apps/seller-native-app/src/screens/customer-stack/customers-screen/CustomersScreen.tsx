@@ -1,10 +1,9 @@
 import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 
 import {
-  SceneMap,
   TabBar,
   TabBarIndicator,
   TabBarItem,
@@ -14,6 +13,7 @@ import {
 import { AllCustomersScreen } from '../all-customers-screen/AllCustomersScreen';
 import { OutstandingScreen } from '../outstanding-screen/OutstandingScreen';
 import { OverdueScreen } from '../overdue-screen/OverdueScreen';
+import { LoadingSpinner } from '@zonofi/shared';
 
 export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -26,25 +26,28 @@ export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'AllCustomersScreen', title: 'All' },
   ]);
 
-  const Outstanding = () => (
-    <OutstandingScreen navigation={navigation} route={route} />
-  );
-  const OverDue = () => <OverdueScreen navigation={navigation} route={route} />;
-
-  const All = () => (
-    <AllCustomersScreen navigation={navigation} route={route} />
-  );
-
-  const renderScene = SceneMap({
-    OutstandingScreen: Outstanding,
-    OverdueScreen: OverDue,
-    AllCustomersScreen: All,
-  });
+  const renderScene = ({ route }) => {
+    if (route.key === 'OutstandingScreen' && index === 0) {
+      return <OutstandingScreen navigation={navigation} route={route} />;
+    }
+    if (route.key === 'OverdueScreen' && index === 1) {
+      return <OverdueScreen navigation={navigation} route={route} />;
+    }
+    if (route.key === 'AllCustomersScreen' && index === 2) {
+      return <AllCustomersScreen navigation={navigation} route={route} />;
+    }
+    return (
+      <GradientView>
+        <LoadingSpinner size={'large'} />
+      </GradientView>
+    );
+  };
   return (
     <TabView
       navigationState={{ index, routes }}
       renderScene={renderScene}
       onIndexChange={setIndex}
+      lazy
       renderTabBar={({ jumpTo, layout, navigationState, position }) => (
         <TabBar
           jumpTo={jumpTo}

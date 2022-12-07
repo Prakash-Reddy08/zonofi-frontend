@@ -138,10 +138,15 @@ const Home = (props) => {
       style={styles.linearGradientStyle}
     >
       <View style={styles.container}>
-        {!_.isEmpty(linkedWorkSpaces) ? (
+        {!_.isEmpty(linkedWorkSpaces) ||
+        workspace?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
           <DropdownHeader
             linkedWorkSpaces={linkedWorkSpaces}
             selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+            disableDropDown={
+              workspace?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
+            }
+            customerName={workspace?.spaceName}
           />
         ) : null}
         <div

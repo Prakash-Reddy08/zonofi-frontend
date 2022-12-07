@@ -26,9 +26,9 @@ import {
   getMessageById,
   Media,
   Message,
-  MessagedUser,
-  MessageType,
+  UserData,
   store,
+  MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
@@ -114,28 +114,27 @@ export const Conversation = (props) => {
   }
   const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
-    const userToContactData: MessagedUser = {
+    const userToContactData: UserData = {
       fName: userData.firstName,
       lName: userData.lastName,
       email: userData.email,
-      id: userData.id,
+
       avatar: userData.avatar,
       mbl: userData.mobile,
-      wId: userData.workspaceId,
     };
     const newMsgID = message._id || uuidv4();
     const createdAt = moment().valueOf();
     const newMessage: Message = {
       _id: newMsgID,
       text: message.text || '',
-      type: message.type || MessageType.TEXT,
+      type: message.type || MessageContentType.TEXT,
       cId: channelID,
       cAt: Number(message.cAt) || createdAt,
       sId: user.id,
       status: 'toBeSent',
       user: userToContactData,
       rFor: replyingFor?._id || '',
-      chnType: channelItem.channelType,
+      chnType: channelItem?.channelType,
       sSts: '',
       _v: 2,
     };
@@ -143,7 +142,7 @@ export const Conversation = (props) => {
       newMessage.media = message?.media;
     }
     addChannelMessages({
-      channelID: props.channelItem.id,
+      channelID: props?.channelItem?.id,
       messages: [newMessage],
       updateCount: false,
       userId: user.id,
@@ -154,7 +153,7 @@ export const Conversation = (props) => {
   };
   const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
-      formatAndStoreMessage(message, props.channelItem.id)
+      formatAndStoreMessage(message, props?.channelItem?.id)
     );
   };
   const onChangeImageText = (text) => {
@@ -212,12 +211,12 @@ export const Conversation = (props) => {
           cAt: moment().valueOf(),
           type:
             media[0].mime === 'application/pdf'
-              ? MessageType.DOCUMENT
-              : MessageType.IMAGE,
+              ? MessageContentType.DOCUMENT
+              : MessageContentType.IMAGE,
           status: 'unseen',
           media: media,
           chnType: channelItem?.channelType,
-          cId: channelItem.id,
+          cId: channelItem?.id,
           sId: user.id,
           _v: 2,
         },
@@ -229,7 +228,7 @@ export const Conversation = (props) => {
   };
   const onDeleteMessage = (msg) => {
     deleteChannelMessages({
-      channelID: channelItem.id,
+      channelID: channelItem?.id,
       messagesMap: [msg],
       deleteForEveryone: true,
     });
@@ -419,7 +418,7 @@ export const Conversation = (props) => {
     }
   };
   const renderLoadEarlier = () => {
-    if (channelItem.channelType === 'TH') {
+    if (channelItem?.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
       return (
@@ -436,7 +435,7 @@ export const Conversation = (props) => {
   const downloadFile = async (mediaID, messageID) => {
     const message = getMessageById(messageID);
     const mediaItem = message.media.find((x) => x._id === mediaID);
-    const fileUrl = await getSignedUrl(mediaItem, channelItem.id, messageID);
+    const fileUrl = await getSignedUrl(mediaItem, channelItem?.id, messageID);
     shareFile(mediaItem.name, fileUrl, '', undefined, true, mediaItem.mime);
   };
   const handleDeleteImage = (image) => {
