@@ -140,6 +140,11 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}
+      ListFooterComponent={() =>
+        getPaymentDetailsResponse.isLoading && page > 1 ? (
+          <LoadingSpinner size={'small'} />
+        ) : null
+      }
       onEndReached={onListEnd}
       renderItem={({ item }) => (
         <CustomerPaymentItem
@@ -147,7 +152,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           key={item.id}
           amount={item?.amountPaid ?? Strings.EMPTY}
           date={item?.paymentDate ?? Strings.EMPTY}
-          isLoading={getPaymentDetailsResponse.isLoading}
+          isLoading={false}
           navigate={navigate}
           paymentId={`# ${item?.paymentRefCode}` ?? Strings.EMPTY}
           invoiceCount={item?.invoices.length ?? Strings.EMPTY}

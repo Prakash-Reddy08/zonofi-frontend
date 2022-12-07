@@ -1,5 +1,11 @@
 import { MessageType } from '@zonofi/shared';
 
+export interface PubNubMessage {
+  entity: Message;
+  type: 'ChatMessage';
+  pn_gcm: PnGcm;
+}
+
 export interface Message {
   status: string;
   text?: string;
@@ -14,7 +20,7 @@ export interface Message {
   /**
    *  message type.
    */
-  type: MessageType;
+  type: MessageContentType;
   /**
    *  repliedFor.
    */
@@ -23,10 +29,10 @@ export interface Message {
   media?: Media[];
   data?: OrderMessage | ClaimMessage;
   /**
-   *  sender Id.
+   *  Created At.
    */
-  cAt: number; //created at
-  user?: User;
+  cAt: number;
+  user?: UserData;
   /**
    *  Invite Id.
    */
@@ -54,6 +60,15 @@ export interface Message {
   sSts?: string;
   system?: boolean;
 }
+export enum MessageContentType {
+  TEXT = 'text',
+  IMAGE = 'image',
+  DOCUMENT = 'document',
+  CLMC = 'CLMC',
+  ORDER = 'ORDR',
+  CLAIM = 'CLM',
+  CLAIMS = 'CLMS',
+}
 
 export interface PnGcm {
   data: PnGcmData;
@@ -65,27 +80,28 @@ export interface PnGcmData {
   eventId: string;
   eventType?: EventType;
   messageType: MessageType;
-  messageSubType: MessageType;
+  messageSubType?: MessageType;
   inviteId?: string;
   customerName?: string;
   workspace?: Workspace;
   addInfo:
-    | MPaymentAddInfo
-    | MOrderAddInfo
-    | MBatchAddInfo
-    | MSettlementAddInfo
-    | MClaimAddInfo
-    | MessageAddInfo
+    | PaymentAdditionalInfo
+    | OrderAdditionalInfo
+    | BatchAdditionalInfo
+    | SettlementAdditionalInfo
+    | ClaimAdditionalInfo
+    | MessageAdditionalInfo
     | string
-    | WorkspaceInviteAddInfo
-    | WorkspaceMemberUpdateAddInfo;
+    | WorkspaceInviteAdditionalInfo
+    | WorkspaceMemberUpdateAdditionalInfo;
 }
 
-export interface WorkspaceInviteAddInfo {
+export interface WorkspaceInviteAdditionalInfo {
   isTeams: boolean;
 }
-export interface WorkspaceMemberUpdateAddInfo {
+export interface WorkspaceMemberUpdateAdditionalInfo {
   isAdmin: boolean;
+  channelId: string;
 }
 
 export interface Workspace {
@@ -102,7 +118,7 @@ export interface Notification {
   title: string;
 }
 
-export interface MessageAddInfo {
+export interface MessageAdditionalInfo {
   channelId: string;
   type: string;
   text: string;
@@ -119,14 +135,14 @@ export enum EventType {
   Settlement = 'settlement',
 }
 
-export interface MSettlementAddInfo {
+export interface SettlementAdditionalInfo {
   paymentMode: string;
   amount: string;
   collectedBy: string;
   utr: string;
   transId: string;
 }
-export interface MClaimAddInfo {
+export interface ClaimAdditionalInfo {
   claimId: string;
   claimCode: string;
   amount: number;
@@ -139,7 +155,7 @@ export interface MClaimAddInfo {
 }
 
 //Time Being Model Name has to be
-export interface MPaymentAddInfo {
+export interface PaymentAdditionalInfo {
   mode: string;
   amount: string;
   collectedBy: string;
@@ -147,13 +163,13 @@ export interface MPaymentAddInfo {
   type: string;
 }
 
-export interface MBatchAddInfo {
+export interface BatchAdditionalInfo {
   count: number;
   otherCount: number;
   batchType: BatchType;
 }
 
-export interface MOrderAddInfo {
+export interface OrderAdditionalInfo {
   channelId: string;
   orderId: string;
   status: OrderStatus;
@@ -274,7 +290,7 @@ export interface OrderMessage {
   orderDate: string;
   billingRefNumber: string;
 }
-export interface User {
+export interface UserData {
   fName: string;
   mbl: string; // mobile Number
   lName: string;
