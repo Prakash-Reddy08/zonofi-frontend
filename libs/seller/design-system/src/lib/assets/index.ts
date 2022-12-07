@@ -77,6 +77,7 @@ import ShareIcon from './svgs/share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
 import Link from './svgs/link.svg';
 import WhiteTick from './svgs/whiteTick.svg';
+import Microphone from './svgs/microphone.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -158,4 +159,5 @@ export const Z_SVGS = {
   RupeeDownload: RupeeDownload,
   Link: Link,
   WhiteTick: WhiteTick,
+  Microphone: Microphone,
 };

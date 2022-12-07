@@ -44,9 +44,10 @@ export const Header: React.FC<HeaderProps> = ({
       <View
         style={{
           backgroundColor: '#020203',
-          height: 70,
+          height: 80,
           flexDirection: 'row',
           alignItems: 'center',
+          paddingTop: 20,
         }}
       >
         <Pressable onPress={goBack}>
