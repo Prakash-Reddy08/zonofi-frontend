@@ -135,7 +135,7 @@ export const Conversation = (props) => {
       status: 'toBeSent',
       user: userToContactData,
       rFor: replyingFor?._id || '',
-      chnType: channelItem.channelType,
+      chnType: channelItem?.channelType,
       sSts: '',
       _v: 2,
     };
@@ -143,7 +143,7 @@ export const Conversation = (props) => {
       newMessage.media = message?.media;
     }
     addChannelMessages({
-      channelID: props.channelItem.id,
+      channelID: props?.channelItem?.id,
       messages: [newMessage],
       updateCount: false,
       userId: user.id,
@@ -154,7 +154,7 @@ export const Conversation = (props) => {
   };
   const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
-      formatAndStoreMessage(message, props.channelItem.id)
+      formatAndStoreMessage(message, props?.channelItem?.id)
     );
   };
   const onChangeImageText = (text) => {
@@ -217,7 +217,7 @@ export const Conversation = (props) => {
           status: 'unseen',
           media: media,
           chnType: channelItem?.channelType,
-          cId: channelItem.id,
+          cId: channelItem?.id,
           sId: user.id,
           _v: 2,
         },
@@ -229,7 +229,7 @@ export const Conversation = (props) => {
   };
   const onDeleteMessage = (msg) => {
     deleteChannelMessages({
-      channelID: channelItem.id,
+      channelID: channelItem?.id,
       messagesMap: [msg],
       deleteForEveryone: true,
     });
@@ -419,7 +419,7 @@ export const Conversation = (props) => {
     }
   };
   const renderLoadEarlier = () => {
-    if (channelItem.channelType === 'TH') {
+    if (channelItem?.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
       return (
@@ -436,7 +436,7 @@ export const Conversation = (props) => {
   const downloadFile = async (mediaID, messageID) => {
     const message = getMessageById(messageID);
     const mediaItem = message.media.find((x) => x._id === mediaID);
-    const fileUrl = await getSignedUrl(mediaItem, channelItem.id, messageID);
+    const fileUrl = await getSignedUrl(mediaItem, channelItem?.id, messageID);
     shareFile(mediaItem.name, fileUrl, '', undefined, true, mediaItem.mime);
   };
   const handleDeleteImage = (image) => {
