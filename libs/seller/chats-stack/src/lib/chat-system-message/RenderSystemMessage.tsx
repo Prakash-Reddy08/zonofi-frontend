@@ -112,7 +112,7 @@ export const RenderSystemMessage = (props) => {
 
   const renderCard = () => {
     console.log('currentMessage90709707', currentMessage);
-    if (currentMessage.type === 'CLMC') {
+    if (currentMessage.type === 'CLMC' || currentMessage.sType === 'CLMA') {
       return (
         <View
           style={{
