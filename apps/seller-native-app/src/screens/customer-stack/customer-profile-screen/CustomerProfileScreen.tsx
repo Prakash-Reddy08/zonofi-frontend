@@ -172,7 +172,7 @@ export const CustomerProfileScreen: React.FC<
                         styles.label,
                         {
                           fontWeight: focused
-                            ? fontConfig.default.semiBold.fontWeight
+                            ? fontConfig.default.bold.fontWeight
                             : fontConfig.default.regular.fontWeight,
                           color: focused
                             ? colors.crayolaGreen.color
