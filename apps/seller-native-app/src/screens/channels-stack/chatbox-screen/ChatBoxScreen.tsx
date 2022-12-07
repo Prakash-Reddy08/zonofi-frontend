@@ -119,7 +119,7 @@ export const ChatBoxScreen: React.FC<
         dispatch(updateChannel(updateData));
       }
     });
-  }, [channelID, channel.unreadMessageCount]);
+  }, [channelID, channel?.unreadMessageCount]);
 
   const { width, height } = Dimensions.get('window');
   let isIpad = false;
@@ -159,7 +159,7 @@ export const ChatBoxScreen: React.FC<
 
   ///// Logic for keyBoard disable state
   useEffect(() => {
-    if (channel.accessType === 'ALL') {
+    if (channel?.accessType === 'ALL') {
       setHideInput(false);
     } else {
       channel &&
