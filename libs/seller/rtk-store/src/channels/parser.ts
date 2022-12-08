@@ -15,11 +15,13 @@ export const channelParser = (channel: Channel, existingChannel?: Channel) => {
 
 export const initializeChannel = (channel: Channel, oldChannel?: Channel) => {
   const isChannelExists = !_.isUndefined(oldChannel);
+  const oldChannelName = oldChannel?.channelName ?? "Unknown"
+  
   const channelObj: Channel = {
     accessType: channel?.accessType ?? '',
     id: channel?.id ?? '',
     appChannelIds: channel?.appChannelIds ?? null,
-    channelName: channel?.channelName,
+    channelName: channel?.channelName ? channel?.channelName : oldChannelName,
     createdDate: channel?.createdDate ?? new Date(),
     description: channel?.description ?? '',
     isDefault: channel?.isDefault ?? false,
@@ -69,10 +71,12 @@ export const parseAddChannelMembersResponse = (
       ...(channelData?.members || []),
       ...addChannelMembersResponse.members,
     ];
+    const membersUnique =  _.uniqBy(members, 'id')
+
     if (channelData) {
       const channel: Channel = {
         ...channelData,
-        members: members,
+        members: membersUnique,
         membersCount: addChannelMembersResponse.membersCount.count,
       };
       return channel;
@@ -143,6 +147,7 @@ export const parseLeaveChannelMemberData = (
   const modifiedMembers2 = modifiedMembers?.filter((member) => {
     return !member.hasLeft;
   });
+
 
   if (channelData) {
     const channel: Channel = {
