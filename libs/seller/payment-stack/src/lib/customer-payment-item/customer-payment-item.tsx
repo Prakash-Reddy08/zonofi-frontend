@@ -57,7 +57,6 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
-  console.warn(isLoading, 'isLoading');
   React.useEffect(() => {
     // setTimeout(() => {
     if (!isLoading) {
@@ -202,7 +201,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginVertical: hp(0.5),
     paddingBottom: hp(1),
     paddingTop: hp(0.5),

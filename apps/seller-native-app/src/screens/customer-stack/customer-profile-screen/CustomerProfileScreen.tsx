@@ -165,10 +165,13 @@ export const CustomerProfileScreen: React.FC<
           [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
           { useNativeDriver: false }
         )}
+        scrollEventThrottle={1}
         contentContainerStyle={[
           styles.scrollContainer,
           { width: width, flexGrow: 1 },
         ]}
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
       >
         <OutstandingInvoiceAmountCard
           onPress={() => {
