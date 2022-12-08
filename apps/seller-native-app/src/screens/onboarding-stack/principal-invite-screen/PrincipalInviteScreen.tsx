@@ -2,14 +2,17 @@ import React from 'react';
 import { Button, GradientView } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
 import { StyleSheet } from 'react-native';
-import { colors, fontConfig, Strings } from '@zonofi/shared';
+import { colors, fontConfig, LoadingSpinner, Strings } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { PrincipalInviteInfo } from '@zonofi/seller-onboarding-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { getUserData } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { ZonoLogo } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
@@ -27,17 +30,28 @@ export const PrincipalInviteScreen: React.FC<
       navigation.navigate(SELLER_NATIVE_APP_ROUTES.USER_CREATION_SCREEN);
     }
   };
+  const [fetch, response] = useLazyGetWorkspaceQuery();
+
+  React.useEffect(() => {
+    fetch();
+  }, []);
 
   return (
     <GradientView style={{ flex: 1, justifyContent: 'space-between' }}>
-      <ZonoLogo align="latest-title" />
-      <PrincipalInviteInfo />
-      <Button
-        variant={'gradient'}
-        text={Strings.ACCEPT_THE_INVITE}
-        outerStyle={styles.margin}
-        onPress={navigateToNextScreen}
-      />
+      {response?.isFetching ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
+          <ZonoLogo align={'latest-title'} />
+          <PrincipalInviteInfo />
+          <Button
+            variant={'gradient'}
+            text={Strings.ACCEPT_THE_INVITE}
+            outerStyle={styles.margin}
+            onPress={navigateToNextScreen}
+          />
+        </>
+      )}
     </GradientView>
   );
 };

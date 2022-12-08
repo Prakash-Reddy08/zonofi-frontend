@@ -1,11 +1,14 @@
 import React from 'react';
 import { Button, GradientView } from '@zonofi/seller-design-system';
 import { OnboardingStackNavProps } from '../../../navigation';
-import { Strings } from '@zonofi/shared';
+import { LoadingSpinner, Strings } from '@zonofi/shared';
 import { ZonoLogo } from '@zonofi/zono-money-design-system';
 import { GetStartedInfo } from '@zonofi/seller-onboarding-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { getUserData } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { ScrollView } from 'react-native';
@@ -23,17 +26,27 @@ export const GetStartedScreen: React.FC<
       navigation.navigate(SELLER_NATIVE_APP_ROUTES.USER_CREATION_SCREEN);
     }
   };
+  const [fetch, response] = useLazyGetWorkspaceQuery();
+
+  React.useEffect(() => {
+    fetch();
+  }, []);
+
   return (
     <GradientView>
-      <ScrollView>
-        <ZonoLogo align={'latest-title'} />
-        <GetStartedInfo />
-      </ScrollView>
-      <Button
-        variant={'gradient'}
-        text={Strings.GET_STARTED}
-        onPress={navigateToNextScreen}
-      />
+      {response?.isFetching ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <ScrollView>
+          <ZonoLogo align={'latest-title'} />
+          <GetStartedInfo />
+          <Button
+            variant={'gradient'}
+            text={Strings.GET_STARTED}
+            onPress={navigateToNextScreen}
+          />
+        </ScrollView>
+      )}
     </GradientView>
   );
 };
