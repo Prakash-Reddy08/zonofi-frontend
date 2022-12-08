@@ -28,6 +28,7 @@ export const displayNotifications = async (
       await notifee.displayNotification({
         title: notification.title,
         body: notification.body,
+        data: message.data,
         android: {
           color: AndroidColor.PURPLE,
           channelId,
