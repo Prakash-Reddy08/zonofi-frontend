@@ -71,9 +71,7 @@ export const parseAddChannelMembersResponse = (
       ...(channelData?.members || []),
       ...addChannelMembersResponse.members,
     ];
-    const membersUnique = [
-      ...new Map(members.map((item) => [item['id'], item])).values(),
-    ];
+    const membersUnique =  _.uniqBy(members, 'id')
 
     if (channelData) {
       const channel: Channel = {
@@ -149,6 +147,7 @@ export const parseLeaveChannelMemberData = (
   const modifiedMembers2 = modifiedMembers?.filter((member) => {
     return !member.hasLeft;
   });
+
 
   if (channelData) {
     const channel: Channel = {
