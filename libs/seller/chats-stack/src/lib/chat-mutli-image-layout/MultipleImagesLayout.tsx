@@ -15,7 +15,7 @@ export const MultipleImagesLayout = (props) => {
         <ProgressiveImage
           {...props}
           imageStyle={styles.images}
-          mediaID={props.currentMessage?.media[0]?._id}
+          mediaID={props.currentMessage?.media[index]?._id}
           messageId={props.currentMessage?._id}
         />
       );
@@ -39,7 +39,6 @@ export const MultipleImagesLayout = (props) => {
               <Text
                 style={[fonts.regular, { fontSize: 40, color: colors.white }]}
               >
-                {' '}
                 +{props.currentMessage?.media?.length - 4}
               </Text>
             </View>

@@ -77,6 +77,7 @@ import ShareIcon from './svgs/share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
 import Link from './svgs/link.svg';
 import WhiteTick from './svgs/whiteTick.svg';
+import Microphone from './svgs/microphone.svg';
 import AtSymbol from './svgs/atSymbol.svg';
 import DownArrow from './svgs/downArrow.svg';
 import Invoice from './svgs/invoice.svg';
@@ -171,6 +172,7 @@ export const Z_SVGS = {
   RupeeDownload: RupeeDownload,
   Link: Link,
   WhiteTick: WhiteTick,
+  Microphone: Microphone,
   AtSymbol: AtSymbol,
   DownArrow: DownArrow,
   Invoice: Invoice,

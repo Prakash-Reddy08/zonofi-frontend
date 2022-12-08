@@ -1,7 +1,9 @@
-import React from 'react';
-import { Pressable, View, StatusBar, StyleSheet } from 'react-native';
-import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { Text, Pressable, View, StyleSheet } from 'react-native';
+import { useTheme } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
+import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import _ from 'lodash';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export default (props) => {
   const { goBack } = props;
@@ -10,34 +12,46 @@ export default (props) => {
   const { h1 } = fontSize;
 
   return (
-    <View>
-      <StatusBar backgroundColor="#020203" />
-      <Appbar.Header
-        style={{ backgroundColor:  '#020203', height: 65 }}
-      >
+    <View style={styles.container}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Pressable onPress={goBack}>
           <Icon
+            type="ionicon"
             name="chevron-back"
             color={colors.white}
             size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginHorizontal: wp(2),
+            }}
           />
         </Pressable>
-        <Appbar.Content
-          title={'Add member'}
-          titleStyle={[
+        <Text
+          style={[
             fonts.regular,
             h1,
             styles.marginLeftStyles,
             { color: colors.white },
           ]}
-        />
-      </Appbar.Header>
+        >
+          Add member
+        </Text>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    backgroundColor: '#020203',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    height: hvp(80),
+    paddingTop: hvp(20),
+    paddingHorizontal: -wp(3),
+  },
   searchIconView: {
     width: 32,
     height: 32,

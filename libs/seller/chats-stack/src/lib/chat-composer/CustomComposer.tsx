@@ -58,6 +58,7 @@ export const Composer = (props) => {
       testID={props.placeholder}
       onFocus={() => {
         props.handleSearchBarActive(true);
+        props.setKeyboardState(true);
       }}
       // value={this.state.textValue}
       accessible

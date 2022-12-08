@@ -107,7 +107,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       variant="plain"
       Icon={
         <View style={{ paddingTop: 5, paddingRight: 5 }}>
-          <Z_SVGS.QR height={10} width={10} />
+          <Z_SVGS.QrPlain height={10} width={10} />
         </View>
       }
       text={Strings.QR}
@@ -125,13 +125,12 @@ const styles = StyleSheet.create({
     width: wp(22),
   },
   buttonContainer: {
-    backgroundColor: colors.mayaBlue.opacity10,
     paddingVertical: hp(1),
     borderRadius: 4,
   },
   buttonText: {
     ...fontConfig.default.medium,
-    color: colors.diamond.color,
+    color: colors.manatee.color,
     fontSize: 12,
     textAlign: 'center',
   },
