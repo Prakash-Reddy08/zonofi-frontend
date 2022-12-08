@@ -47,7 +47,7 @@ export default class PubNubHistoryManager {
           message.contentType === 'document'
         ) {
           finalMedia = [...finalMedia, ...message.data.items];
-          const mediaIDs = message.data.items.map((item) => item.mediaID);
+          const mediaIDs = message?.data?.items?.map((item) => item.mediaID);
           message.data.items = mediaIDs;
         }
         return message;
@@ -146,7 +146,6 @@ export default class PubNubHistoryManager {
     this.updateData();
   };
 }
-
 
 const getMessageForV1 = (msg) => {
   if (msg?._v === 2) {

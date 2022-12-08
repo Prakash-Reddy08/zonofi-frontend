@@ -313,9 +313,15 @@ export const usePubNubService = () => {
             importance: 'high',
           },
         };
+        const entityUpdated = { ...entity };
+        if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
+          entityUpdated.media.map((x) => {
+            x.path = '';
+          });
+        }
         const message = {
           type: 'ChatMessage',
-          entity: entity,
+          entity: entityUpdated,
           pn_gcm: pnGcm,
         };
         pubNub.publish(
