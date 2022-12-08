@@ -72,8 +72,7 @@ export const ChannelsContainer = () => {
       position: 1,
       color: '#e85b49',
       buttonSize: 40,
-      //@ts-ignore
-      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
     },
     {
@@ -88,8 +87,7 @@ export const ChannelsContainer = () => {
       name: 'channel',
       position: 2,
       text: 'New Channel',
-      //@ts-ignore
-      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
       color: '#137fb7',
       buttonSize: 40,
@@ -133,8 +131,6 @@ export const ChannelsContainer = () => {
         return orderedChannels?.filter(
           (x) => x.channelType === ChannelType.CustomerChannels
         );
-
-        break;
     }
   };
 
@@ -240,7 +236,7 @@ export const ChannelsContainer = () => {
       <FloatingAction
         color={floatingIcon ? '#4a4c58' : '#e85b49'}
         iconWidth={floatingIcon ? 22 : 20}
-        overlayColor="rgba(37,38,48, 1)"
+        overlayColor="rgba(37,38,48, 0.5)"
         onPressBackdrop={() => setFloatingIcon(false)}
         onPressMain={() => {
           setFloatingIcon(!floatingIcon);

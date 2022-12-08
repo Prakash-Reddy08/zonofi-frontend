@@ -23,6 +23,7 @@ import {
   getKycStatus,
   SelectedDateFilterType,
   toggleBottomSheetModal,
+  updateEkycModalState,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
@@ -52,8 +53,15 @@ export const PaymentsScreen: React.FC<
 
   useEffect(() => {
     if (kycStatus !== KYCStatus.APPROVED) {
+      if ([KYCStatus.REJECTED, KYCStatus.SUBMIT].includes(kycStatus)) {
+        //@ts-ignore
+        navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYCSTACK, {
+          screen: SELLER_NATIVE_APP_ROUTES.KYC_SUBMISSION_SCREEN,
+        });
+      }
       //@ts-ignore
       navigation.navigate(SELLER_NATIVE_APP_ROUTES.KYCSTACK);
+      dispatch(updateEkycModalState(true));
     }
   }, [kycStatus]);
 

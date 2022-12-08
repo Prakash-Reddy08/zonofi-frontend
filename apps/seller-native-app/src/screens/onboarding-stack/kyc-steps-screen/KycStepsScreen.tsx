@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KycStackNavProps } from '../../../navigation';
-import { StyleSheet } from 'react-native';
-import { GradientView } from '@zonofi/shared';
+import { StyleSheet, View } from 'react-native';
+import { colors, GradientView } from '@zonofi/shared';
 import {
   BusinessDetails,
   KycSteps,
@@ -23,7 +23,6 @@ import {
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 import _ from 'lodash';
-import { BlurView } from '@react-native-community/blur';
 
 export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
   navigation,
@@ -127,11 +126,11 @@ export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
       {renderStepScreen(currentStep)}
       {ekycModal && (
         <>
-          <BlurView
-            style={StyleSheet.absoluteFillObject}
-            blurType="dark"
-            blurAmount={10}
-            reducedTransparencyFallbackColor="white"
+          <View
+            style={[
+              StyleSheet.absoluteFillObject,
+              { backgroundColor: colors.black.opacity80 },
+            ]}
           />
           <EkycBottomModal navigate={startKyc} closeModal={closeModal} />
         </>
