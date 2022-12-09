@@ -542,5 +542,20 @@
   "UPLOAD_PAN_CARD": "Upload Pan Card",
   "UPLOAD_AADHAR_CARD": "Upload Aadhar Card",
   "UPLOAD_BANK_DETAILS": "Upload Bank Account Details",
-  "NO_CUSTOMER_FOUND":"No Customer Found"
+  "NO_CUSTOMER_FOUND": "No Customer Found",
+  "CUSTOMER_COMPANY_TEXT": "Get started by entering your customer’s company or trade name",
+  "COMPANY_TRADE_TEXT": "*Enter company or trade name",
+  "BUSINESS_TEXT": "Who is the lead contact representing your customer’s company or trade",
+  "REPRESENTATIVE_NAME": "Enter Representative Name",
+  "REPRESENTATIVE_MOBILE_NUMBER": "*Enter Mobile Number",
+  "REPRESENTATIVE_EMAIL_ADDERESS": "Enter Email Address",
+  "CUSTOMER_BUSINESS_TEXT": "Provide the business details of the customer’s company or trade",
+  "BUSINESS_PAN": "Enter Business PAN",
+  "DISTRIBUTOR_CODE": "Enter Distributor code",
+  "CUSTOMER_ADDRESS_DETAILS": "Address Details",
+  "ADDRESS_LINE": "Address Line X",
+  "CITY": "City",
+  "PIN_CODE": "PinCode",
+  "COUNTRY": "Country",
+  "STATE": "State"
 }

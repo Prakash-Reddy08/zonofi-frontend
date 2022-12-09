@@ -1,7 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { CustomerProfileScreen, CustomersScreen } from '../screens';
+import {
+  AddCustomerScreen,
+  CustomerProfileScreen,
+  CustomersScreen,
+} from '../screens';
 import {
   CustomerSideStackHeader,
   CustomerStackHeader,
@@ -15,7 +19,7 @@ type CustomerStackProps = {};
 export const CustomerStack: React.FC<CustomerStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN}
         component={CustomersScreen}
         options={{
@@ -34,6 +38,23 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
                 <CustomerStackHeader
                   title="Customer Profile"
                   navigation={navigation}
+                />
+              </View>
+            );
+          },
+        }}
+      /> */}
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.ADD_CUSTOMER_SCREEN}
+        component={AddCustomerScreen}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <View style={{ flex: 0 }}>
+                <CustomerStackHeader
+                  title="Add Customer"
+                  navigation={navigation}
+                  allowShare={false}
                 />
               </View>
             );
