@@ -242,8 +242,8 @@ export const usePubNubService = () => {
     timeToken: number
   ) => {
     await processTextMessages(message, timeToken);
-    fetchCustomerChannels();
-    fetchWorkspace();
+    //fetchCustomerChannels();
+    //await fetchWorkspace();
   };
 
   const addChannelMessages = async (

@@ -15,8 +15,8 @@ export const channelParser = (channel: Channel, existingChannel?: Channel) => {
 
 export const initializeChannel = (channel: Channel, oldChannel?: Channel) => {
   const isChannelExists = !_.isUndefined(oldChannel);
-  const oldChannelName = oldChannel?.channelName ?? "Unknown"
-  
+  const oldChannelName = oldChannel?.channelName ?? 'Unknown';
+
   const channelObj: Channel = {
     accessType: channel?.accessType ?? '',
     id: channel?.id ?? '',
@@ -71,13 +71,13 @@ export const parseAddChannelMembersResponse = (
       ...(channelData?.members || []),
       ...addChannelMembersResponse.members,
     ];
-    const membersUnique =  _.uniqBy(members, 'id')
+    const teamMembers = _.uniqBy(members, 'id');
 
     if (channelData) {
       const channel: Channel = {
         ...channelData,
-        members: membersUnique,
-        membersCount: addChannelMembersResponse.membersCount.count,
+        members: teamMembers,
+        membersCount: teamMembers?.length,
       };
       return channel;
     }
@@ -148,7 +148,6 @@ export const parseLeaveChannelMemberData = (
     return !member.hasLeft;
   });
 
-
   if (channelData) {
     const channel: Channel = {
       ...channelData,
@@ -169,7 +168,11 @@ export const parseRemoveChannelMemberData = (
   const members = channelData?.members;
 
   const modifiedMembers = members?.filter((member) => {
-    return member.user.id !== userId && !member.isRemoved;
+    if (!_.isUndefined(member.isRemoved)) {
+      return member.user.id !== userId && !member.isRemoved;
+    } else {
+      return member.user.id !== userId;
+    }
   });
   if (channelData) {
     const channel: Channel = {

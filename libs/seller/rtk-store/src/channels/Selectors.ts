@@ -117,8 +117,10 @@ export const updateUnreadMessageCounts = async (payload: any) => {
   const unreadMessageCounts = payload;
   const channels: any = [];
   Object.entries(unreadMessageCounts).forEach(([key, value]) => {
+    const channel = getChannelById(key);
     if (value) {
       channels.push({
+        ...channel,
         id: key,
         unreadMessageCount: value,
       });
