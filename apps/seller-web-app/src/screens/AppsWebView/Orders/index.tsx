@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
-import { BackHandler, View, Dimensions } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useIsFocused,
@@ -23,9 +23,12 @@ import {
   workspacesOperations,
   useAppSelector,
   userOperations,
-  updateSelectedPrincipal,
 } from '@zonofi/seller-store';
-import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
+import {
+  AlertMessage,
+  PrincipalHeader,
+  SalesHeader,
+} from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
@@ -43,19 +46,24 @@ const OrdersAppWebView = (props) => {
   const webviewRef = useRef(null);
   const token = authenticationTokenOperations.getAllTokens().token;
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  let user = userOperations.getUser();
-  let linkedWorkspaceId = selectedPrincipal?.id;
-  let orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
-  let mode = props?.route?.params?.mode ?? 'new';
+  const user = userOperations.getUser();
+  const linkedWorkspaceId = selectedPrincipal?.id;
+  const orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
+  const mode = props?.route?.params?.mode ?? 'new';
+  const salesPage =
+    props?.route?.name === 'orders' || props?.route?.name === 'products'
+      ? true
+      : false;
 
-  let channel = channelsOperations
+  console.log(salesPage, 'mooo');
+  const channel = channelsOperations
     .getAllChannels()
     ?.find(
       (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01'
     );
 
-  let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  let linkedWorkspace =
+  const channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
+  const linkedWorkspace =
     linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
 
   const [show, setShow] = useState(true);
@@ -110,8 +118,8 @@ const OrdersAppWebView = (props) => {
     return true;
   };
 
-  const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  //const webviewUrl = 'http://localhost:3001/apps/orders/index.html';
+  // const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
+  const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
   let payload = {};
   payload.sellerWorkspaceId =
@@ -124,6 +132,9 @@ const OrdersAppWebView = (props) => {
     payload.customerGroupId = channel?.customerGroupId;
   }
   payload.transactionType = channelType === 'P' ? 'P' : 'S';
+  if (salesPage) {
+    payload.transactionType = 'S';
+  }
   payload.token = token;
 
   if (props?.workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3') {
@@ -302,13 +313,15 @@ const OrdersAppWebView = (props) => {
                   style={{
                     zIndex: 999,
                     height: 73,
-                    // borderColor:"red",
-                    // borderWidth:1,
                     padding: 5,
                     backgroundColor: '#2D2F39',
                   }}
                 >
-                  <PrincipalHeader PrincipalTabSearch="" />
+                  {salesPage ? (
+                    <SalesHeader PrincipalTabSearch="" />
+                  ) : (
+                    <PrincipalHeader PrincipalTabSearch="" />
+                  )}
                 </View>
               )}
               <IframeComm
@@ -345,18 +358,6 @@ const OrdersAppWebView = (props) => {
 };
 
 const styles = EStyleSheet.create({
-  wrapper: {
-    flex: 1,
-    backgroundColor: '#333',
-    // height: '100%',
-  },
-  webviewWrapper: {
-    // borderTopWidth: 0.5,
-    // borderTopColor: '#fff',
-  },
-  webview: {
-    backgroundColor: '#333',
-  },
   modal: {
     position: 'absolute',
     right: 0,
