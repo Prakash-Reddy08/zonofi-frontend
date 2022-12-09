@@ -1,7 +1,6 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, Image, Dimensions } from 'react-native';
+import { Text, View, TouchableOpacity, Image, Dimensions, StyleSheet } from 'react-native';
 import _ from 'lodash';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { isWeb } from '@zonofi/shared';
@@ -15,8 +14,9 @@ export const RenderReply = (props) => {
   const { colors, fonts, fontSize } = theme;
   const renderRepliedFor = () => {
     const { currentMessage, user } = props;
-    if (currentMessage.repliedFor) {
-      const tempMsg = getMessageById(currentMessage.repliedFor);
+    if (currentMessage.repliedFor || currentMessage.rFor) {
+      const tempMsg = getMessageById(currentMessage.repliedFor || currentMessage.rFor);
+     
       if (!_.isEmpty(tempMsg)) {
         return (
           <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
@@ -28,7 +28,7 @@ export const RenderReply = (props) => {
                     flexDirection: 'row',
                     flexWrap: 'wrap',
                     alignItems: 'center',
-                    paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
+                    paddingRight: tempMsg.contentType || tempMsg.type  === 'image' ? 10 : 0,
                   }}
                 >
                   <Icon
@@ -61,7 +61,7 @@ export const RenderReply = (props) => {
                     {tempMsg?.user?.firstName}
                   </Text>
 
-                  {tempMsg.contentType === 'image' ? (
+                  {tempMsg.contentType || tempMsg.type === 'image' ? (
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
@@ -100,7 +100,7 @@ export const RenderReply = (props) => {
                         {!tempMsg?.text?.length ? 'Photo' : ''}
                       </Text>
                     </View>
-                  ) : tempMsg.contentType === 'document' ? (
+                  ) : tempMsg.contentType || tempMsg.type === 'document' ? (
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
@@ -159,7 +159,7 @@ export const RenderReply = (props) => {
                     </Text>
                   )}
                 </View>
-                {tempMsg.contentType === 'image' && (
+                {tempMsg.contentType || tempMsg.type === 'image' && (
                   <View style={{ position: 'absolute', right: 0 }}>
                     <Image
                       style={styles.replyImage}
@@ -182,20 +182,20 @@ export const RenderReply = (props) => {
   return <View>{renderRepliedFor()}</View>;
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   rplyContainer: {
     padding: 5,
     // backgroundColor: '#fff',
     width: '90%',
     flexWrap: 'wrap',
-    marginLeft: '42rem',
+    marginLeft: 42,
     // backgroundColor: 'red',
     marginBottom: 3,
     borderRadius: 5,
   },
   repliedForText: {
     color: '#000',
-    paddingLeft: '3rem',
+    paddingLeft: 3,
     // paddingTop: 5,
     // fontSize: 14,
     // fontFamily: 'FiraSans-Regular',

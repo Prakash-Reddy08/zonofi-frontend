@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 import React, { useState } from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Message, utils, Time } from 'react-native-gifted-chat';
@@ -113,6 +114,9 @@ const ChatMessage = (props) => {
   };
 
   const renderTime = (props) => {
+
+    console.log(props.currentMessage)
+    debugger
     if (props.currentMessage.createdAt) {
       return (
         <Time

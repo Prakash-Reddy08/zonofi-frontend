@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import {
   RenderSystemMessage,
@@ -85,7 +85,9 @@ export const ChatMessage = (props) => {
   };
 
   const renderCustomView = (props) => {
-    return <ReplyMessageDetails {...props} user={user} />;
+    return <View style={{borderColor:"blue",borderWidth:3}}>
+      
+      <ReplyMessageDetails {...props} user={user} /></View>;
   };
 
   const renderDocumentView = (props) => {

@@ -19,20 +19,24 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
   currentMessage,
   user,
 }) => {
-  if (currentMessage.repliedFor) {
-    const tempMsg = getMessageById(currentMessage.repliedFor);
+  if (currentMessage.repliedFor || currentMessage.rFor) {
+    const tempMsg = getMessageById(
+      currentMessage.repliedFor || currentMessage.rFor
+    );
+    console.log(tempMsg, 'll3444');
+
     if (!_.isEmpty(tempMsg)) {
       return (
         <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
           <View style={[styles.borderRadiusRightTopBottom]}>
             <View style={styles.repliedForContainer}>
-              {/* <View style={styles.repliedForLine} /> */}
               <View
                 style={{
                   flexDirection: 'row',
                   flexWrap: 'wrap',
                   alignItems: 'center',
-                  paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
+                  paddingRight:
+                    tempMsg.contentType || tempMsg.type === 'image' ? 10 : 0,
                 }}
               >
                 <Icon type="material" name="reply" color="#9295a5" size={16} />
@@ -58,15 +62,13 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   numberOfLines={1}
                 >
                   {' '}
-                  {tempMsg?.user?.firstName}
+                  {tempMsg?.user?.firstName || tempMsg?.user?.fName}
                 </Text>
 
-                {tempMsg.contentType === 'image' ? (
+                {tempMsg.contentType || tempMsg.type === 'image' ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text
                       style={[
-                        // fonts.regular,
-                        // fontSize.p0,
                         styles.repliedForText,
                         {
                           color: '#9295a5',
@@ -87,23 +89,16 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                       />
                     )}
                     <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        { color: '#9295a5' },
-                      ]}
+                      style={[styles.repliedForText, { color: '#9295a5' }]}
                       numberOfLines={1}
                     >
                       {!tempMsg?.text?.length ? 'Photo' : ''}
                     </Text>
                   </View>
-                ) : tempMsg.contentType === 'document' ? (
+                ) : tempMsg.contentType || tempMsg.type === 'document' ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text
                       style={[
-                        // fonts.regular,
-                        // fontSize.p0,
                         styles.repliedForText,
                         {
                           color: '#9295a5',
@@ -124,12 +119,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                       />
                     )}
                     <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        { color: '#9295a5' },
-                      ]}
+                      style={[styles.repliedForText, { color: '#9295a5' }]}
                       numberOfLines={1}
                     >
                       {!tempMsg?.text?.length ? 'Attachment' : ''}
@@ -138,8 +128,6 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                 ) : (
                   <Text
                     style={[
-                      // fonts.regular,
-                      // fontSize.p0,
                       styles.repliedForText,
                       {
                         color: '#9295a5',
@@ -152,7 +140,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   </Text>
                 )}
               </View>
-              {tempMsg.contentType === 'image' && (
+              {(tempMsg.contentType || tempMsg.type === 'image') && (
                 <View style={{ position: 'absolute', right: 0 }}>
                   <Image
                     style={styles.replyImage}
@@ -162,9 +150,6 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
               )}
             </View>
           </View>
-          {/* <View>
-              <Text style={{padding: 5}}>{currentMessage.text}</Text>
-            </View> */}
         </TouchableOpacity>
       );
     }
@@ -175,13 +160,13 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
 const styles = StyleSheet.create({
   rplyContainer: {
     padding: 5,
-    // backgroundColor: '#fff',
     width: '90%',
     flexWrap: 'wrap',
     marginLeft: 42,
-    // backgroundColor: 'red',
     marginBottom: 3,
     borderRadius: 5,
+    borderColor:"red",
+    borderWidth:3
   },
   repliedForText: {
     color: '#000',

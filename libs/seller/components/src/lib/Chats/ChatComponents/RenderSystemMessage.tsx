@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 import React from 'react';
 import { View, Text, Platform } from 'react-native';
 import { SystemMessage } from '../SystemMessage';
@@ -104,6 +105,8 @@ export const RenderSystemMessage = (props) => {
   //@ts-ignore
   const renderTime = () => {
     if (currentMessage.user._id !== user._id) {
+      console.log(currentMessage)
+      debugger
       return (
         <Text style={styles.time}>
           {'  '}

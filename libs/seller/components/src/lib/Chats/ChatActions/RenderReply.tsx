@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 import React from 'react';
 import { Text, View, TouchableOpacity, Image, Dimensions } from 'react-native';
 import _ from 'lodash';
@@ -15,17 +16,18 @@ const RenderReply = (props) => {
   const { colors, fonts, fontSize } = theme;
   const renderRepliedFor = () => {
     const { currentMessage, user } = props;
-    if (currentMessage.repliedFor) {
+    if (currentMessage.repliedFor || currentMessage.rFor) {
       //@ts-ignore
       const tempMsg = messagesOperations.getMessageById(
-        currentMessage.repliedFor
+        currentMessage.repliedFor || currentMessage.rFor
       );
+
+    
       if (!_.isEmpty(tempMsg)) {
         return (
           <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
             <View style={[styles.borderRadiusRightTopBottom]}>
               <View style={styles.repliedForContainer}>
-                {/* <View style={styles.repliedForLine} /> */}
                 <View
                   style={{
                     flexDirection: 'row',

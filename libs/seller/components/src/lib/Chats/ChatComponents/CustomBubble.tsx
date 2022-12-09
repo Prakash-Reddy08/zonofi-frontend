@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 //@ts-nocheck
 import React from 'react';
 import {
@@ -66,6 +67,8 @@ const Bubble = (props) => {
       if (props.renderTime) {
         return props.renderTime(timeProps);
       }
+      console.log(timeProps)
+      debugger
       return <Time {...timeProps} {...textStyle} />;
     }
     return null;
@@ -73,7 +76,7 @@ const Bubble = (props) => {
 
   const renderUsername = () => {
     const { currentMessage } = props;
-    let userName = currentMessage.user?.firstName ?? 'Unknown';
+     userName = currentMessage.user?.firstName ?? 'Unknown';
     return (
       <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
         <Text style={[styles.left.username, props.usernameStyle]}>
