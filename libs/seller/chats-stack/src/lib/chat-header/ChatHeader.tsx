@@ -69,123 +69,121 @@ export default (props) => {
   }
 
   return (
-    <View>
-      <View style={styles.container}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Pressable onPress={goBack}>
-            <Icon
-              type="ionicon"
-              name="chevron-back"
-              //@ts-ignore
-              color={colors.white}
-              size={35}
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'white',
-              }}
-            />
-          </Pressable>
-          <CustomAvatar
-            style={[styles.imageStyle]}
-            userName={title}
-            source={avatar}
-            title={imageTitle(title, 1)}
-            channelID={channelID}
-            contentType={contentType}
-          />
-          <Pressable onPress={navigateToChannelDetailsScreen}>
-            <View style={{ flexDirection: 'row' }}>
-              <Text
-                style={[
-                  fonts.regular,
-                  styles.marginLeftStyles,
-                  //@ts-ignore
-                  { color: colors.white, fontSize: 20 },
-                ]}
-              >
-                {isWeb()
-                  ? titleTruncate(formattedTitle, 45)
-                  : titleTruncate(formattedTitle, 22)}
-              </Text>
-              {accessType === 'PVT' && (
-                <Icon
-                  type="material"
-                  name="lock"
-                  size={18}
-                  color="#fff"
-                  style={styles.iconstyle}
-                />
-              )}
-            </View>
-            {accessType === 'PVT' && (
-              <Text
-                style={[
-                  fonts.medium,
-                  styles.subTitleTextStyle,
-                  {
-                    color: '#9295a5',
-                    letterSpacing: 1.2,
-                    fontSize: 10,
-                  },
-                ]}
-              >
-                {membersCount?.count ? membersCount?.count : membersCount} TEAM
-                MEMBERS
-              </Text>
-            )}
-          </Pressable>
-          <View style={{ flexDirection: 'row' }}>
-            {isOrder ? (
-              <TouchableOpacity
-                style={{
-                  marginRight: 30,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                onPress={() => {
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-                    params: {
-                      channelId: channelID,
-                    },
-                  });
-                }}
-              >
-                <OrderIcon />
-              </TouchableOpacity>
-            ) : null}
-            {isClaim ? (
-              <TouchableOpacity
-                style={{
-                  marginRight: 30,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                onPress={() => {
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-                    params: {
-                      channelId: channelID,
-                    },
-                  });
-                }}
-              >
-                <OrderIcon />
-              </TouchableOpacity>
-            ) : null}
-          </View>
-        </View>
-        <Pressable onPress={navigateToChannelDetailsScreen}>
+    <View style={styles.container}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Pressable onPress={goBack}>
           <Icon
-            type="material-community"
-            name="information-outline"
-            size={30}
-            color="#9295a5"
-            style={{ marginRight: 18 }}
+            type="ionicon"
+            name="chevron-back"
+            //@ts-ignore
+            color={colors.white}
+            size={35}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'white',
+            }}
           />
         </Pressable>
+        <CustomAvatar
+          style={[styles.imageStyle]}
+          userName={title}
+          source={avatar}
+          title={imageTitle(title, 1)}
+          channelID={channelID}
+          contentType={contentType}
+        />
+        <Pressable onPress={navigateToChannelDetailsScreen}>
+          <View style={{ flexDirection: 'row' }}>
+            <Text
+              style={[
+                fonts.regular,
+                styles.marginLeftStyles,
+                //@ts-ignore
+                { color: colors.white, fontSize: 20 },
+              ]}
+            >
+              {isWeb()
+                ? titleTruncate(formattedTitle, 45)
+                : titleTruncate(formattedTitle, 22)}
+            </Text>
+            {accessType === 'PVT' && (
+              <Icon
+                type="material"
+                name="lock"
+                size={18}
+                color="#fff"
+                style={styles.iconstyle}
+              />
+            )}
+          </View>
+          {accessType === 'PVT' && (
+            <Text
+              style={[
+                fonts.medium,
+                styles.subTitleTextStyle,
+                {
+                  color: '#9295a5',
+                  letterSpacing: 1.2,
+                  fontSize: 10,
+                },
+              ]}
+            >
+              {membersCount?.count ? membersCount?.count : membersCount} TEAM
+              MEMBERS
+            </Text>
+          )}
+        </Pressable>
+        <View style={{ flexDirection: 'row' }}>
+          {isOrder ? (
+            <TouchableOpacity
+              style={{
+                marginRight: 30,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onPress={() => {
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                  screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+                  params: {
+                    channelId: channelID,
+                  },
+                });
+              }}
+            >
+              <OrderIcon />
+            </TouchableOpacity>
+          ) : null}
+          {isClaim ? (
+            <TouchableOpacity
+              style={{
+                marginRight: 30,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onPress={() => {
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                  screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+                  params: {
+                    channelId: channelID,
+                  },
+                });
+              }}
+            >
+              <OrderIcon />
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
+      <Pressable onPress={navigateToChannelDetailsScreen}>
+        <Icon
+          type="material-community"
+          name="information-outline"
+          size={30}
+          color="#9295a5"
+          style={{ marginRight: 18 }}
+        />
+      </Pressable>
     </View>
   );
 };

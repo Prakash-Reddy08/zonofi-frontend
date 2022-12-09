@@ -68,7 +68,7 @@ export const CustomAvatar = (props) => {
     console.log('error');
   };
 
-  let bgColor = colors[hash(userName, userName?.length)];
+  let bgColor = colors[hash(userName, colors.length)];
   const renderImage = () => {
     if (!_isEmpty(source)) {
       return (

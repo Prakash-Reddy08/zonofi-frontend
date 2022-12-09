@@ -359,7 +359,7 @@ const styles = EStyleSheet.create({
     // minHeight: '75rem',
     justifyContent: 'center',
     flex: 1,
-    paddingBottom: '2rem',
+    paddingBottom: '10rem',
   },
   primary: {
     flexDirection: 'row',

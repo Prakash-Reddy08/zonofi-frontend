@@ -1,21 +1,16 @@
-import { useTheme } from '@react-navigation/native';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 
 export const SystemMessage = (props) => {
   const { currentMessage } = props;
-  const theme = useTheme();
-  const { colors } = theme;
+
   console.log('currentMessage4234234212142', currentMessage);
   return (
     <View style={styles.systemMessageContainer}>
       <View style={{ flexDirection: 'row' }}>
-        {/* <Icon name="infocirlce" type="antdesign" iconStyle={styles.icon} /> */}
         <Text
           style={{
             ...styles.systemMessageText,
-            //@ts-ignore
-            color: colors.blue,
           }}
         >
           {currentMessage.text}
@@ -27,17 +22,14 @@ export const SystemMessage = (props) => {
 
 const styles = StyleSheet.create({
   systemMessageContainer: {
-    alignSelf: 'center',
+    backgroundColor: '#34353e',
     marginHorizontal: 25,
-    // width: '70%',
-    // borderRadius: '6rem',
-    // padding: '8rem',
-    // minHeight: '40rem',
-    // height: 'auto',
-    // borderWidth: '1rem',
-    // borderColor: '#eee',
-    // marginTop: '4rem',
-    // elevation: 1,
+    alignSelf: 'center',
+    minHeight: 22,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: '2%',
   },
   icon: {
     fontSize: 16,
@@ -45,8 +37,16 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   systemMessageText: {
-    fontSize: 14,
-    fontFamily: 'FiraSans-Regular',
+    fontSize: 12,
+    color: '#fff',
     textAlign: 'center',
+    fontFamily: Platform.select({
+      ios: 'FiraSans-Regular',
+      android: 'FiraSans-Regular',
+      web: 'Fira Sans, sans-serif',
+    }),
+    alignItems: 'center',
+    padding: 4,
+    justifyContent: 'center',
   },
 });

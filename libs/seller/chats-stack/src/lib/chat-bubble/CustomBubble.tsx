@@ -16,7 +16,7 @@ import {
   MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, imageTitle } from '@zonofi/shared';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const Bubble = (props) => {
   const renderMessageText = () => {
@@ -79,9 +79,9 @@ export const Bubble = (props) => {
       <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
         <Text style={[styles.left.username, props.usernameStyle]}>
           {userName}
+          <Text style={styles.left.dotStyle}>{`    •`}</Text>
         </Text>
-        <Text style={styles.left.dotStyle}> •</Text>
-        <View style={styles.left.timeView}>{renderTime()}</View>
+        {renderTime()}
       </View>
     );
   };
@@ -164,7 +164,7 @@ export const Bubble = (props) => {
   const { currentMessage } = props;
   const profilePic = currentMessage.user?.profilePic ?? '';
   const userName = currentMessage.user?.fName ?? 'Unknown';
-  const isExistingUser = currentMessage.user.id !== props.user.id;
+  const isExistingUser = currentMessage.user.id === props.user.id;
 
   return (
     <View
@@ -175,7 +175,7 @@ export const Bubble = (props) => {
       ]}
     >
       {renderCustomView()}
-      <View style={{ flexDirection: 'row', width: widthPercentageToDP(86) }}>
+      <View style={{ flexDirection: 'row', width: wp(86) }}>
         <CustomAvatar
           style={[styles.left.imageStyle]}
           userName={userName}
@@ -188,7 +188,7 @@ export const Bubble = (props) => {
             { backgroundColor: !isExistingUser ? '#1ec17f' : '#9395a4' },
           ]}
         />
-        <View style={{ justifyContent: 'center' }}>
+        <View style={{ justifyContent: 'center', width: wp(75) }}>
           {renderUsername()}
           {renderFirmName()}
           {renderMessageText()}
@@ -324,7 +324,10 @@ const styles = {
       flex: 1,
       alignItems: 'flex-start',
     },
-    dotView: { justifyContent: 'flex-end', alignSelf: 'center' },
+    dotView: {
+      justifyContent: 'flex-end',
+      alignSelf: 'center',
+    },
     wrapper: {
       borderRadius: 5,
       backgroundColor: '#0084ff',
