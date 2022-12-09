@@ -111,7 +111,7 @@ export const ChatBoxScreen: React.FC<
         alert('Problem loading chats! Please try again.');
       } else {
         const updateData: any = {
-          id: channelID,
+          ...channel,
           unreadMessageCount: 0,
         };
 

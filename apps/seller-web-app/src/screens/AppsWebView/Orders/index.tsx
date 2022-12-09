@@ -240,9 +240,12 @@ const OrdersAppWebView = (props) => {
       downloadContentType: type,
     };
     // responseType: format === 'application/json' ? 'json' : 'arraybuffer',
-    const response = await Api.post(`orders/download/${workspaceId}`, object, {
-      responseType: 'arraybuffer',
-    });
+    const response = await Api.get(
+      `orders/download/${workspaceId}?orderId=${parseInt(
+        orderNum
+      )}&downloadContentType=${type}`,
+      { responseType: 'blob' }
+    );
     const { downloadContentType, status, taskType, createdDate } =
       response.data;
 

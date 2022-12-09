@@ -336,7 +336,6 @@ export const parseAndDispatchAddChannelMessages = (
     //   );
     // }
 
-    dispatch(updateChannel(updatedData));
     unreadMessegeCountChannel();
     const channel = getChannelById(updatedData.id);
     if (channel) {
@@ -344,6 +343,7 @@ export const parseAndDispatchAddChannelMessages = (
         ...updatedData,
         customerGroupId: channel.customerGroupId,
       };
+      dispatch(updateChannel(updateDataChannel));
       unreadMessegeObjectUpdateInTree(updateDataChannel);
     }
   }
