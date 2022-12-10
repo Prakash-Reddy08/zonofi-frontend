@@ -48,13 +48,13 @@ const ProductsContainer = (props) => {
         <SalesHeader />
       </View>
       <ProductsHeader />
-      {/* {state?.productLoadingState ? ( */}
-      <ProductsTable />
-      {/* ) : (
+      {state?.productLoadingState ? (
+        <ProductsTable />
+      ) : (
         <View style={{ marginTop: '21%' }}>
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>
-      )} */}
+      )}
       <UploadSalesFloatingNav />
     </LinearGradient>
   );
