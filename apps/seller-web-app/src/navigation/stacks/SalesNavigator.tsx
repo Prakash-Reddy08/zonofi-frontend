@@ -14,6 +14,7 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import ProductsLayout from '../../screens/Sales/ProductsLayout';
 const Sales = createStackNavigator();
 
 const SalesNavigator = (props) => {
@@ -41,7 +42,8 @@ const SalesNavigator = (props) => {
 
           <Sales.Screen
             name="products"
-            component={OrdersAppWebView}
+            // component={OrdersAppWebView}
+            component={ProductsLayout}
             initialParams={{
               appId: 'ORDAPP01',
               id: orderId[0]?.id,

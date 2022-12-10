@@ -38,8 +38,7 @@ const SalesHeader = ({
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
   const ordersApp = route.name === 'orders' || route.name === 'orderApp';
-  const products =
-    route.name === 'products' || route.name === 'products';
+  const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const navigateTo = (screen, params) => {
@@ -177,7 +176,7 @@ const SalesHeader = ({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{ marginLeft: '60%' }}
                 onPress={() => {
                   navigateTo('products');
                 }}
@@ -240,6 +239,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
+    width: '100%',
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {

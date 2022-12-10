@@ -68,6 +68,7 @@ export * from './lib/UploadHistoryTable';
 export * from './lib/Assets';
 export * from './lib/Settlement';
 export * from './lib/PrincipalHeader';
-export * from "./lib/SalesHeader"
+export * from './lib/SalesHeader';
 export * from './lib/ReceivingPayments';
 export * from './lib/Toast';
+export * from './lib/Products';
