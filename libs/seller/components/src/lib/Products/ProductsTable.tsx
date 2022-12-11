@@ -65,7 +65,7 @@ const ProductsTable = (props) => {
                 textAlign: 'start',
               }}
             >
-              {data?.variants[0]?.sku}
+              {data?.variants[0]?.sku ?? '-'}
             </div>
           );
         },
@@ -106,7 +106,7 @@ const ProductsTable = (props) => {
                 textAlign: 'start',
               }}
             >
-              {titleTruncate(data?.translations[0]?.name, 25)}
+              {titleTruncate(data?.translations[0]?.name ?? '-', 25)}
             </div>
           );
         },
@@ -192,7 +192,7 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              {data?.variants[0]?.productVariantPrices[0]?.price}
+              {data?.variants[0]?.productVariantPrices[0]?.price ?? '-'}
             </span>
           );
         },
@@ -277,7 +277,7 @@ const ProductsTable = (props) => {
                 textAlign: 'start',
               }}
             >
-              {titleTruncate(data?.translations[0]?.description, 25)}
+              {titleTruncate(data?.translations[0]?.description ?? '-', 25)}
             </div>
           );
         },
@@ -313,9 +313,10 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                marginLeft: '15%',
               }}
             >
-              {data?.facetValues[1]?.code}
+              {data?.facetValues[1]?.code ?? '-'}
             </div>
           );
         },
@@ -346,14 +347,14 @@ const ProductsTable = (props) => {
                 alignItems: 'center',
                 width: '10rem',
                 display: 'flex',
-                marginLeft: '17%',
+                marginLeft: '20%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'start',
               }}
             >
-              {data?.facetValues[0]?.code}
+              {data?.facetValues[0]?.code ?? '-'}
             </div>
           );
         },

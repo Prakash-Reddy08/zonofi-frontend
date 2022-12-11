@@ -47,9 +47,11 @@ const ProductsContainer = (props) => {
       <View style={styles.header}>
         <SalesHeader />
       </View>
-      <ProductsHeader />
+      <ProductsHeader records={state?.product?.length} />
       {state?.productLoadingState ? (
-        <ProductsTable />
+        <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
+          <ProductsTable />
+        </div>
       ) : (
         <View style={{ marginTop: '21%' }}>
           <ActivityIndicator size="large" color="#fff" {...props} />
