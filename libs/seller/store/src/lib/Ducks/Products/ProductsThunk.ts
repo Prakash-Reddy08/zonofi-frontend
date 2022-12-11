@@ -4,10 +4,9 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
-
-import { AxiosResponse } from 'axios';
 import { addProducts } from './ProductsSlice';
 import { Products } from './ProductsModel';
+import { userOperations } from '../User';
 
 export const getProducts = (payload) => async () => {
   try {
@@ -31,6 +30,37 @@ export const getProducts = (payload) => async () => {
     }
   }
   return null;
+};
+
+export const uploadProductsCSV = (payload) => async () => {
+  const { files, onSuccess } = payload;
+  const user = userOperations.getUser();
+  const { workspaceId } = user;
+  const url = 'upload/products';
+  files.forEach(async (file) => {
+    if (file.data) {
+      try {
+        await Api.post(
+          url,
+          { workspaceId: workspaceId, records: file.data },
+          {
+            headers: {
+              module: 'integration',
+            },
+          }
+        );
+        if (onSuccess) {
+          onSuccess();
+        }
+      } catch (error) {
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+        bugsnagService.notify({ error: 'Error in uploading products' });
+      }
+    }
+  });
 };
 
 const getQueryParams = (payload: any) => {

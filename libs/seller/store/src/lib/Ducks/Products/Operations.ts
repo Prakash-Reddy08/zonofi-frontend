@@ -1,3 +1,3 @@
-export { getProducts } from './ProductsThunk';
+export { getProducts, uploadProductsCSV } from './ProductsThunk';
 
 export { getProductsState } from './ProductsSlice';

@@ -9,26 +9,26 @@ import {
 import { SVGS } from '../Assets';
 
 const UploadSalesFloatingNav = (props) => {
-  const { navigateToImports } = props;
+  const { handleProductsUpload } = props;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const theme: any = useTheme();
   const { colors, fonts } = theme;
 
   const actions = [
-    {
-      icon: <img src={SVGS.UploadInvoiceHistory} />,
-      name: 'sampleUploadRecord',
-      text: 'Sample Upload Record',
-      position: 1,
-      color: '#9295a5',
-      buttonSize: 40,
-      textStyle: [{ color: colors.white }, fonts.semiBold],
-      textBackground: '#252630',
-    },
+    // {
+    //   icon: <img src={SVGS.UploadInvoiceHistory} />,
+    //   name: 'sampleUploadRecord',
+    //   text: 'Sample Upload Record',
+    //   position: 1,
+    //   color: '#9295a5',
+    //   buttonSize: 40,
+    //   textStyle: [{ color: colors.white }, fonts.semiBold],
+    //   textBackground: '#252630',
+    // },
     {
       icon: <img src={SVGS.UploadInvoice} />,
-      name: 'importRecord',
-      text: 'Import Record',
+      name: 'uploadProducts',
+      text: 'Upload Products',
       position: 1,
       color: '#9295a5',
       buttonSize: 40,
@@ -40,7 +40,7 @@ const UploadSalesFloatingNav = (props) => {
   const onPressItem = (type) => {
     setFloatingIcon(!floatingIcon);
     switch (type) {
-      case 'importRecord':
+      case 'sampleUploadRecord':
         AnalyticsService.logEvent({
           category: 'Payment',
           action: 'sample_import_file_tab_clicked',
@@ -51,12 +51,12 @@ const UploadSalesFloatingNav = (props) => {
           'SamplePaymentUploadFile.csv'
         );
         break;
-      case 'sampleUploadRecord':
+      case 'uploadProducts':
         AnalyticsService.logEvent({
           category: 'Invoice',
           action: 'upload_history_tab_clicked',
         });
-        navigateToImports();
+        handleProductsUpload();
         break;
       default:
         console.log('default item press');
