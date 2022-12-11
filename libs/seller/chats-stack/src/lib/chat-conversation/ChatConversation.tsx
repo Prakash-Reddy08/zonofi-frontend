@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Platform, Text, InteractionManager } from 'react-native';
+import { View, Platform, Text } from 'react-native';
 import moment from 'moment';
 import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -27,7 +27,6 @@ import {
   Media,
   Message,
   UserData,
-  store,
   MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -433,7 +432,15 @@ export const Conversation = (props) => {
     const message = getMessageById(messageID);
     const mediaItem = message.media.find((x) => x._id === mediaID);
     const fileUrl = await getSignedUrl(mediaItem, channelItem?.id, messageID);
-    shareFile(mediaItem.name, fileUrl, '', undefined, true, mediaItem.mime);
+    shareFile(
+      mediaItem.name,
+      fileUrl,
+      user.token,
+      undefined,
+      true,
+      mediaItem.mime,
+      true
+    );
   };
   const handleDeleteImage = (image) => {
     const images = selectedImages.filter((item) => {
