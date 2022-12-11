@@ -307,18 +307,15 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                // width: '120px',
                 display: 'flex',
                 justifyContent: 'flex-start',
-                // marginLeft: '15%',
                 width: '10rem',
-
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
               }}
             >
-              {}
+              {data?.facetValues[1]?.code}
             </div>
           );
         },
@@ -356,7 +353,7 @@ const ProductsTable = (props) => {
                 textAlign: 'start',
               }}
             >
-              {}
+              {data?.facetValues[0]?.code}
             </div>
           );
         },
