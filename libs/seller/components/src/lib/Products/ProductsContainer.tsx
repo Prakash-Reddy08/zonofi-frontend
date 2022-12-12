@@ -27,6 +27,7 @@ const ProductsContainer = (props) => {
   const getData = async () => {
     let obj = {
       workspaceId: selectedLinkedWorkSpace,
+      // workspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
     };
     await getProductsListData(obj);
   };
