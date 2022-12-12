@@ -5,6 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   getProductsState,
+  getSelectedPrincipal,
   productsOperations,
   useAppSelector,
   userOperations,
@@ -15,14 +16,17 @@ import UploadSalesFloatingNav from './UploadSalesFloatingNav';
 import ProductsHeader from './ProductsHeader';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
+import _ from 'lodash';
 
 const ProductsContainer = (props) => {
-  const { getProductsListData, workspaceId, uploadProducts } = props;
+  const { getProductsListData, uploadProducts } = props;
   const state = useAppSelector(getProductsState);
+  const selectedLinkedWorkSpace =
+    useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;
 
   const getData = async () => {
     let obj = {
-      workspaceId: 'f309ae7a-f78a-42fa-a411-333741446714',
+      workspaceId: selectedLinkedWorkSpace,
     };
     await getProductsListData(obj);
   };
@@ -52,8 +56,11 @@ const ProductsContainer = (props) => {
   };
 
   useEffect(() => {
-    getData();
-  }, [workspaceId]);
+    if (!_.isEmpty(selectedLinkedWorkSpace)) {
+      getData();
+    }
+  }, [selectedLinkedWorkSpace]);
+
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}
