@@ -137,13 +137,15 @@ const OrdersAppWebView = (props) => {
   }
   payload.token = token;
 
-  if (props?.workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3') {
+  if (props?.salesPage) {
     payload = {
       transactionType: 'S',
       sellerWorkspaceId: user.workspaceId,
       token: token,
     };
   }
+
+
 
   const params = _pickBy(payload, _identity);
 
