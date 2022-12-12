@@ -137,7 +137,7 @@ const OrdersAppWebView = (props) => {
   }
   payload.token = token;
 
-  if (props?.salesPage) {
+  if (salesPage) {
     payload = {
       transactionType: 'S',
       sellerWorkspaceId: user.workspaceId,
