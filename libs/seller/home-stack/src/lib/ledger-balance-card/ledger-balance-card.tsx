@@ -130,7 +130,7 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 4,
     marginVertical: hp(2),
     marginHorizontal: wp(3),

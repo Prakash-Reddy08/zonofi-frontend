@@ -89,7 +89,9 @@ export const ChatMessage = (props) => {
   };
 
   const renderDocumentView = (props) => {
-    return <ProgressiveDocuments {...props} user={user} />;
+    return (
+      <ProgressiveDocuments {...props} user={user} channelItem={channelItem} />
+    );
   };
 
   const renderMessageImage = (props) => {

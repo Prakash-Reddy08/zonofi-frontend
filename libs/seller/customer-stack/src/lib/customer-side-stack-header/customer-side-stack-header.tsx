@@ -42,7 +42,6 @@ export const CustomerSideStackHeader: React.FC<
     dispatch(toggleCustomerBottomSheetModal(true));
   };
   const toggle = useAppSelector(getCustomerBottomSheetModalState);
-  console.warn('pressed', toggle);
   return searchOpen ? (
     <View
       style={{

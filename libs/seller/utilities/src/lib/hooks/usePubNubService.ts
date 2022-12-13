@@ -313,7 +313,7 @@ export const usePubNubService = () => {
             importance: 'high',
           },
         };
-        const entityUpdated = { ...entity };
+        const entityUpdated = _.cloneDeep(entity);
         if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
           entityUpdated.media.map((x) => {
             x.path = '';

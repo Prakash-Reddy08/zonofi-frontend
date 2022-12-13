@@ -156,7 +156,7 @@ export const CustomerProfileScreen: React.FC<
 
   return (
     <GradientView style={styles.container}>
-      {/* <AnimatedHeader
+      <AnimatedHeader
         scrollPosition={scrollPosition}
         selectedTab={routes[selectedTab].title}
       />
@@ -165,75 +165,77 @@ export const CustomerProfileScreen: React.FC<
           [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
           { useNativeDriver: false }
         )}
+        scrollEventThrottle={1}
         contentContainerStyle={[
           styles.scrollContainer,
           { width: width, flexGrow: 1 },
         ]}
-      > */}
-
-      <OutstandingInvoiceAmountCard
-        onPress={() => {
-          //@ts-ignore
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
-          });
-        }}
-      />
-      <TabView
-        navigationState={{ index, routes }}
-        renderScene={renderScene}
-        onIndexChange={setIndex}
-        renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-          <>
-            <TabBar
-              jumpTo={jumpTo}
-              layout={layout}
-              navigationState={navigationState}
-              position={position}
-              indicatorStyle={styles.indicatorStyle}
-              renderIndicator={(props) => {
-                // setSelectedTab(navigationState.index);
-                const width = props.getTabWidth(navigationState.index) - 24;
-                return <TabBarIndicator {...props} width={width} />;
-              }}
-              renderTabBarItem={(props) => (
-                <TabBarItem
-                  {...props}
-                  renderLabel={({ focused, route }) => (
-                    <Text
-                      style={[
-                        styles.label,
-                        {
-                          fontWeight: focused
-                            ? fontConfig.default.semiBold.fontWeight
-                            : fontConfig.default.regular.fontWeight,
-                          color: focused
-                            ? colors.crayolaGreen.color
-                            : colors.white.color,
-                        },
-                      ]}
-                      key={route.title}
-                    >
-                      {route.title}
-                    </Text>
-                  )}
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
+      >
+        <OutstandingInvoiceAmountCard
+          onPress={() => {
+            //@ts-ignore
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+            });
+          }}
+        />
+        <TabView
+          navigationState={{ index, routes }}
+          renderScene={renderScene}
+          onIndexChange={setIndex}
+          renderTabBar={({ jumpTo, layout, navigationState, position }) => (
+            <>
+              <TabBar
+                jumpTo={jumpTo}
+                layout={layout}
+                navigationState={navigationState}
+                position={position}
+                indicatorStyle={styles.indicatorStyle}
+                renderIndicator={(props) => {
+                  setSelectedTab(navigationState.index);
+                  const width = props.getTabWidth(navigationState.index) - 24;
+                  return <TabBarIndicator {...props} width={width} />;
+                }}
+                renderTabBarItem={(props) => (
+                  <TabBarItem
+                    {...props}
+                    renderLabel={({ focused, route }) => (
+                      <Text
+                        style={[
+                          styles.label,
+                          {
+                            fontWeight: focused
+                              ? fontConfig.default.semiBold.fontWeight
+                              : fontConfig.default.regular.fontWeight,
+                            color: focused
+                              ? colors.crayolaGreen.color
+                              : colors.white.color,
+                          },
+                        ]}
+                        key={route.title}
+                      >
+                        {route.title}
+                      </Text>
+                    )}
+                  />
+                )}
+                scrollEnabled={true}
+                style={styles.tabBarStyle}
+                gap={30}
+                tabStyle={styles.tabStyle}
+              />
+              {index === 2 && (
+                <LedgerTabOptions
+                  customerInviteId={customerItem?.inviteId}
+                  search={false}
                 />
               )}
-              scrollEnabled={true}
-              style={styles.tabBarStyle}
-              gap={30}
-              tabStyle={styles.tabStyle}
-            />
-            {index === 2 && (
-              <LedgerTabOptions
-                customerInviteId={customerItem?.inviteId}
-                search={false}
-              />
-            )}
-          </>
-        )}
-      />
-      {/* </Animated.ScrollView> */}
+            </>
+          )}
+        />
+      </Animated.ScrollView>
       {customerItem?.outStandingBalance > 0 && (
         <FabGroup
           actions={[

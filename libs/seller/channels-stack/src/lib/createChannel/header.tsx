@@ -5,6 +5,7 @@ import Icon from 'react-native-easy-icon';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export default (props) => {
   const navigation = useNavigation();
@@ -17,7 +18,13 @@ export default (props) => {
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() => navigation.goBack()}>
+        <Pressable onPress={() =>
+           {
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
+            })
+           }}
+          >
           <Icon
             type="ionicon"
             name="chevron-back"

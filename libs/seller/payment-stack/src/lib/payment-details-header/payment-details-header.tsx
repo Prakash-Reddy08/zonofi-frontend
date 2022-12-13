@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   rightButton: {
     paddingHorizontal: wvp(10),
     paddingVertical: hvp(3),
-    backgroundColor: 'rgba(41,46,54,1)',
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',

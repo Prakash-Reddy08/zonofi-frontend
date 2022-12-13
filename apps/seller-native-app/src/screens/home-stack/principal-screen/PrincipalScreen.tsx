@@ -161,6 +161,7 @@ export const PrincipalScreen: React.FC<
           principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
           principalInviteId={selectedPrincipal?.inviteId}
           navigate={navigateToClaimScreen}
+          loading={false}
         />
       </GradientView>
     </ScrollView>

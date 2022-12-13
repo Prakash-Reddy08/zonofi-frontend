@@ -153,7 +153,7 @@ const getMessageForV1 = (msg) => {
       _id: msg._id,
       text: msg.text,
       location: [],
-      messageType: msg.type,
+      messageType: msg.type || msg.sType,
       channelID: msg.channelID ?? msg.cId,
       createdAt: msg.channelID,
       senderID: msg.sId,
@@ -167,7 +167,13 @@ const getMessageForV1 = (msg) => {
         email: msg.user.email,
         id: msg.user.id,
       },
-      system: false,
+      system:
+        msg.type === 'CLMC' ||
+        msg.type === 'CLMA' ||
+        msg.sType === 'CLMA' ||
+        msg.type === 'ORDR' ||
+        msg.type === 'CLM' ||
+        msg.type === 'CLMS',
       isChannel: true,
       repliedFor: msg.rFor,
       data: {
