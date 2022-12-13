@@ -31,9 +31,6 @@ export const initialKycState: KycState = {
   showEkycModal: false,
 };
 
-initialKycState.showEkycModal =
-  initialKycState.kycData.kycStatus !== KYCStatus.APPROVED;
-
 export const kycSlice = createSlice({
   name: KYC_FEATURE_KEY,
   initialState: initialKycState,

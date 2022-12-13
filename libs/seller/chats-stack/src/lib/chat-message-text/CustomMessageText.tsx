@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, View, Platform, Dimensions } from 'react-native';
+import { Linking, View, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ParsedText from 'react-native-parsed-text';
 import Communications from 'react-native-communications';
@@ -84,7 +84,6 @@ const textStyle = {
   lineHeight: '20rem',
   marginTop: '5rem',
   marginBottom: '5rem',
-  marginLeft: '10rem',
   marginRight: '10rem',
 };
 
