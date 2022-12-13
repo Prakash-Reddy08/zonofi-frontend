@@ -1,5 +1,5 @@
 import { Api } from '../api';
-import { sentTeamInvite } from './modal';
+import { sentTeamInvite, TeamInvitesRequest } from './modal';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,8 +14,23 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    sendTeamMemberInvite: builder.mutation<
+      sentTeamInvite[],
+      TeamInvitesRequest
+    >({
+      query(params) {
+        return {
+          url: `send/teaminvites`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useLazyGetChannelMembersSentInviteQuery } = sentTeamsInvitesApi;
+export const {
+  useLazyGetChannelMembersSentInviteQuery,
+  useSendTeamMemberInviteMutation,
+} = sentTeamsInvitesApi;

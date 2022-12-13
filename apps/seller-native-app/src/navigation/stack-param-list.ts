@@ -107,10 +107,6 @@ export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
 };
 
 export type PaymentStackParamList = {
-  // QrCodeScreen: undefined;
-  // RecordPaymentScreen: undefined;
-  // PaymentReceiptScreen: undefined;
-  // ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
   PaymentDetailsScreen: { paymentId: string };
 };
@@ -159,3 +155,13 @@ export type RecordPaymentStackNavProps<
   navigation: NativeStackNavigationProp<RecordPaymentStackParamList, T>;
   route: RouteProp<RecordPaymentStackParamList, T>;
 };
+
+export type TeamMemberStackParamList = {
+  TeamScreen: undefined;
+  AddTeamMemberScreen: undefined;
+};
+export type TeamMemberStackNavProps<T extends keyof TeamMemberStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<TeamMemberStackParamList, T>;
+    route: RouteProp<TeamMemberStackParamList, T>;
+  };

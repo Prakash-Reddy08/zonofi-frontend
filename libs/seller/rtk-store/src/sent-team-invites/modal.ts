@@ -60,3 +60,13 @@ export interface CustomerGroup {
   customerGroupId: string;
   customerGroupName: string;
 }
+
+export interface TeamInvitesRequest {
+  senderWorkspaceId: string;
+  invites: TeamInvites[];
+}
+
+export interface TeamInvites {
+  name: string;
+  phone: string;
+}

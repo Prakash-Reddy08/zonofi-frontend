@@ -91,6 +91,7 @@ import RupeeWhite from './svgs/rupeeWhite.svg';
 import MapPinGreen from './svgs/map-pin-green.svg';
 import OutstandingGreen from './svgs/outstandingGreen.svg';
 import InvoiceGreen from './svgs/invoicegreen.svg';
+import Team from './svgs/team.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -186,4 +187,5 @@ export const Z_SVGS = {
   MapPinGreen: MapPinGreen,
   OutstandingGreen: OutstandingGreen,
   InvoiceGreen: InvoiceGreen,
+  Team: Team,
 };

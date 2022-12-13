@@ -542,5 +542,13 @@
   "UPLOAD_PAN_CARD": "Upload Pan Card",
   "UPLOAD_AADHAR_CARD": "Upload Aadhar Card",
   "UPLOAD_BANK_DETAILS": "Upload Bank Account Details",
-  "NO_CUSTOMER_FOUND":"No Customer Found"
+  "NO_CUSTOMER_FOUND": "No Customer Found",
+  "ADD_NEW_TEAM_MEMBERS": "Add new Team members to get started.",
+  "TEAM": "Team",
+  "TEAMS": "Teams",
+  "ADD_TEAM": "Add Team",
+  "ADD_TEAM_GET_STARTED": "Get started by entering the team you want to add",
+  "SEND_INVITE": "Send Invite",
+  "ENTER_FULL_NAME": "Enter Full Name",
+  "ENTER_MOBILE_NUMBER": "Enter Mobile Number"
 }
