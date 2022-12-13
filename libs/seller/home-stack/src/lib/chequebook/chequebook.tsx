@@ -259,7 +259,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
     return dispatch(
       showToast({
         canDisplay: true,
-        //@ts-ignore
         message: 'No cheques to download',
         responseStatus: 'ERROR',
         type: ErrorVariants.DANGER,

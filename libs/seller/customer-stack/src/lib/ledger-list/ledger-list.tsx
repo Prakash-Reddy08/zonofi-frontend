@@ -103,7 +103,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
           nestedScrollEnabled={true}
           scrollEnabled={true}
           ListEmptyComponent={onEmptyList}
-          ListFooterComponent={() => <View style={{ height: hp(4) }} />}
+          ListFooterComponent={() => <View style={styles.footerHeight} />}
           onEndReached={onListEnd}
           renderItem={({ item }) => (
             <LedgerItem
@@ -147,6 +147,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.manatee.opacity20,
     height: 2,
     marginVertical: hp(1),
+  },
+  footerHeight: {
+    height: hp(4),
   },
 });
 
