@@ -6,13 +6,14 @@ import { HomeStack } from './home-stack';
 import { CustomerStack } from './customer-stack';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { FeedsScreen } from '../screens';
+import { CustomersScreen, FeedsScreen } from '../screens';
 import { Header } from '@zonofi/seller-home-stack';
 import { Svgs } from '../assets/svgs';
 import { PaymentStack } from './payment-stack';
 import { SettingsStack } from './settings-stack';
 import { ChannelsStack } from './channels-stack';
 import notifee from '@notifee/react-native';
+import { CustomerSideStackHeader } from '@zonofi/seller-customer-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -54,25 +55,14 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
-        component={CustomerStack}
-        listeners={({ navigation, route }) => ({
-          tabPress: () => {
-            if (
-              //@ts-ignore
-              route?.params?.screen !==
-              SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
-            ) {
-              navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
-              });
-            }
-          },
-        })}
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN}
+        component={CustomersScreen}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.CUSTOMERS,
-          headerShown: false,
+          header: () => {
+            return <CustomerSideStackHeader />;
+          },
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.GroupFocus /> : <Svgs.GroupGrey />,
         }}

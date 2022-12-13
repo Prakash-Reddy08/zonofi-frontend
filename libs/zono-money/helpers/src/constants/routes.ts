@@ -121,7 +121,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   CLAIMS_SCREEN: 'ClaimsScreen',
   HOME_SCREEN: 'HomeScreen',
   PAYMENTS_SCREEN: 'PaymentsScreen',
-  CUSTOMERS_SCREEN: 'CustomerScreen',
+  CUSTOMERS_SCREEN: 'CustomersScreen',
   LOGOUT_SCREEN: 'LogoutScreen',
   PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
   CREATE_CHANNEL_SCREEN: 'CreateChannel',
