@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   heading2: { width: wp(40), alignItems: 'flex-start' },
   regularText18: {
     ...fontConfig.default.medium,
-    fontSize: 18,
+    fontSize: 16,
     color: colors.white.color,
     paddingLeft: 20,
     paddingBottom: 10,
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   },
   boldText18: {
     ...fontConfig.default.bold,
-    fontSize: 18,
+    fontSize: 16,
     color: colors.white.color,
   },
   row: {

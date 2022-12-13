@@ -136,6 +136,8 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     <FlatList
       data={list}
       removeClippedSubviews={true}
+      nestedScrollEnabled={true}
+      scrollEnabled={true}
       initialNumToRender={5}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}

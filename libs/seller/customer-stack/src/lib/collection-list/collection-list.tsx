@@ -43,9 +43,8 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   useEffect(() => {
     setPageNo(1);
     setList([]);
-
     setFetchData(true);
-  }, [workspaceId, filterText]);
+  }, [workspaceId, filterText, appliedFilter]);
 
   React.useEffect(() => {
     if (!_.isNull(workspaceId) && fetchData) {
@@ -65,8 +64,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           includeInvoiceDetails: true,
           includeLastPayment: true,
           status: variant,
-          pageNo: pageNo,
-          pageSize: 10,
           includeOverDue: variant === CollectionListVariants.OVERDUE,
         };
         if (appliedFilter?.customerCode?.length ?? 0 > 0) {
@@ -99,10 +96,23 @@ export const CollectionList: React.FC<CollectionListProps> = ({
             ...payload,
           };
         }
+        if (
+          !(
+            payload?.inviteIds ||
+            payload?.customerGroupIds ||
+            payload?.outstandingAmount
+          )
+        ) {
+          payload = {
+            pageNo: pageNo,
+            pageSize: 10,
+            ...payload,
+          };
+        }
         fetch(payload);
       }
     }
-  }, [variant, filterText, pageNo, workspaceId]);
+  }, [variant, filterText, pageNo, workspaceId, appliedFilter]);
 
   useEffect(() => {
     if (response.isSuccess && response.data?.customers) {

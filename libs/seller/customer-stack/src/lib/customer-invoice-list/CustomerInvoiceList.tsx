@@ -118,6 +118,8 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   ) : (
     <FlatList
       data={list}
+      nestedScrollEnabled={true}
+      scrollEnabled={true}
       extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}
