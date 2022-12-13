@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   },
   left: { flexDirection: 'row', alignItems: 'center', paddingLeft: wp(3) },
   animatedText: {
-    color: colors.white.color,
+    color: colors.crayolaGreen.color,
     fontFamily: fontConfig.default.semiBold.fontFamily,
     fontWeight: fontConfig.default.semiBold.fontWeight,
     fontSize: 14,

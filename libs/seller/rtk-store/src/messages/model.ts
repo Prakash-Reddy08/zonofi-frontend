@@ -121,8 +121,6 @@ export interface Notification {
 
 export interface MessageAdditionalInfo {
   channelId: string;
-  type: string;
-  text: string;
   senderId: string;
 }
 

@@ -56,3 +56,26 @@ export interface InviteDetailsResponse {
 }
 
 export interface CustomerGroups {}
+
+export type CountriesList = Country[];
+
+export interface Country {
+  id: string;
+  countryCode: string;
+  name: string;
+  timeZone: any;
+  createdDate: string;
+  updatedDate: string;
+}
+
+export type StatesList = State[];
+
+export interface State {
+  id: string;
+  name: string;
+  stateCode?: string;
+  isoCode?: string;
+  gstStatecode: string;
+  createdDate?: string;
+  updatedDate: string;
+}

@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
-
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface DropDownInputProps {
   label: string;
@@ -23,11 +23,13 @@ export interface DropDownInputProps {
     icon?: React.ReactChild;
     id: string;
   }[];
+  onPress?: (selected: string) => void;
 }
 
 export const DropDownInput: React.FC<DropDownInputProps> = ({
   label,
   optionList,
+  onPress,
 }) => {
   const [focus, setFocus] = useState(false);
   const inputColor = focus ? colors.starCommandBlue.color : colors.onyx.color;
@@ -36,6 +38,10 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
   const onItemPress = (id: string) => {
     setSelectedItem([id]);
     setValue(optionList.find((x) => x.id === id)?.mainText ?? '');
+    if (onPress) {
+      onPress(id);
+    }
+    setFocus(false);
   };
   return (
     <View>
@@ -67,19 +73,30 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
         />
       </View>
       {focus && (
-        <FlatList
-          data={optionList}
-          renderItem={({ item }) => (
-            <CheckListItem
-              listItem={{
-                id: item.id,
-                value: item.mainText,
-              }}
-              onPress={onItemPress}
-              selectedIds={selectedItem}
-            />
-          )}
-        />
+        <View
+          style={{
+            borderRadius: 5,
+            borderWidth: 1,
+            borderColor: colors.manatee.color,
+          }}
+        >
+          <FlatList
+            data={optionList}
+            renderItem={({ item }) => (
+              <CheckListItem
+                listItem={{
+                  id: item.id,
+                  value: item.mainText,
+                }}
+                onPress={onItemPress}
+                selectedIds={selectedItem}
+              />
+            )}
+            style={{ maxHeight: hp(30) }}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+          />
+        </View>
       )}
     </View>
   );

@@ -1,5 +1,10 @@
 import { Api } from '../api';
-import { AddCustomerRequest, AddCustomerResponse } from './model';
+import {
+  AddCustomerRequest,
+  AddCustomerResponse,
+  CountriesList,
+  StatesList,
+} from './model';
 
 export const addCustomerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -15,7 +20,27 @@ export const addCustomerApi = Api.injectEndpoints({
         };
       },
     }),
+    getCountriesList: builder.query<CountriesList, void>({
+      query() {
+        return {
+          url: `countries`,
+          method: 'GET',
+        };
+      },
+    }),
+    getStatesList: builder.query<StatesList, void>({
+      query() {
+        return {
+          url: `states`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
-export const { useAddCustomerDetailsMutation } = addCustomerApi;
+export const {
+  useAddCustomerDetailsMutation,
+  useGetCountriesListQuery,
+  useGetStatesListQuery,
+} = addCustomerApi;

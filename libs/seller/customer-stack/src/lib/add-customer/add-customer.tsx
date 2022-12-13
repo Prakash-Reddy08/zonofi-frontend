@@ -30,7 +30,6 @@ export const AddCustomer: React.FC<AddCustomerProps> = () => {
       inviteStatus: 'sent',
     });
   };
-  console.warn(submitResponse, 'submitResponse');
   return (
     <View>
       <KeyboardAwareScrollView>

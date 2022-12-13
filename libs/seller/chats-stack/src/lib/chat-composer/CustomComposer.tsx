@@ -102,12 +102,12 @@ export const Composer = (props) => {
 const styles = EStyleSheet.create({
   actionsComposer: {
     justifyContent: 'flex-end',
-    marginLeft: 10,
+    // marginLeft: 10,
   },
   textInput: {
     flex: 1,
     // width: 100,
-    marginLeft: 5,
+    // marginLeft: 5,
     // lineHeight: 16,
     paddingLeft: 10,
     marginTop: Platform.select({

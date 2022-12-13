@@ -19,7 +19,7 @@ type CustomerStackProps = {};
 export const CustomerStack: React.FC<CustomerStackProps> = () => {
   return (
     <Stack.Navigator>
-      {/* <Stack.Screen
+      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN}
         component={CustomersScreen}
         options={{
@@ -43,7 +43,7 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
             );
           },
         }}
-      /> */}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ADD_CUSTOMER_SCREEN}
         component={AddCustomerScreen}

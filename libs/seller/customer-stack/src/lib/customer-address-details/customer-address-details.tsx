@@ -1,11 +1,11 @@
 /* eslint-disable-next-line */
-import { styleValue } from '@zonofi/seller-components';
 import { DropDownInput } from '@zonofi/seller-design-system';
 import {
   getAddCustomerData,
   updateAddCustomerData,
+  useGetCountriesListQuery,
+  useGetStatesListQuery,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-store';
 import {
   addressValidate,
   colors,
@@ -19,19 +19,14 @@ import { useState } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-
+import { useAppSelector } from '@zonofi/seller-utilities';
 export interface CustomerAddressDetailsProps {}
 
 export const CustomerAddressDetails: React.FC<
   CustomerAddressDetailsProps
 > = () => {
-  const bankList = [
-    { mainText: 'HDFC Bank', id: '1' },
-    { mainText: 'Axis Bank', id: '2' },
-    { mainText: 'Bank Of India', id: '3' },
-    { mainText: 'Bank of Maharashtra', id: '4' },
-    { mainText: 'AU Small Finance Bank', id: '5' },
-  ];
+  const getCountries = useGetCountriesListQuery();
+  const getStates = useGetStatesListQuery();
   const dispatch = useDispatch();
   const customerDetails = useAppSelector(getAddCustomerData);
   const [data, setData] = useState({
@@ -40,6 +35,24 @@ export const CustomerAddressDetails: React.FC<
     city: '',
     pincode: '',
   });
+  const statesList = getStates?.data?.map((item) => {
+    return { mainText: item?.name, id: item?.id };
+  });
+  const countriesList = getCountries?.data?.map((item) => {
+    return { mainText: item?.name, id: item?.id };
+  });
+
+  const onPress = (value: string) => {
+    {
+      dispatch(updateAddCustomerData({ ...customerDetails, countryId: value }));
+    }
+  };
+
+  const onStatePress = (value: string) => {
+    {
+      dispatch(updateAddCustomerData({ ...customerDetails, stateId: value }));
+    }
+  };
   return (
     <View>
       <View>
@@ -96,10 +109,18 @@ export const CustomerAddressDetails: React.FC<
           }}
         />
         <View style={{ marginVertical: wp(1) }}>
-          <DropDownInput label={Strings.COUNTRY} optionList={bankList} />
+          <DropDownInput
+            label={Strings.COUNTRY}
+            optionList={countriesList ?? []}
+            onPress={onPress}
+          />
         </View>
         <View style={{ marginVertical: wp(1) }}>
-          <DropDownInput label={Strings.STATE} optionList={bankList} />
+          <DropDownInput
+            label={Strings.STATE}
+            optionList={statesList ?? []}
+            onPress={onStatePress}
+          />
         </View>
         <FloatingLabelInput
           label={Strings.CITY}

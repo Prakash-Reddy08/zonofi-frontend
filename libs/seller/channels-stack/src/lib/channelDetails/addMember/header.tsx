@@ -52,15 +52,6 @@ const styles = StyleSheet.create({
     paddingTop: hvp(20),
     paddingHorizontal: -wp(3),
   },
-  searchIconView: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    marginLeft: 7,
-  },
   marginLeftStyles: {
     marginLeft: -10,
   },

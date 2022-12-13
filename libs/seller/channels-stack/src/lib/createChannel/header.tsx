@@ -1,8 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
-import React from 'react';
-import { Pressable, View, StatusBar, StyleSheet } from 'react-native';
-import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { Text, Pressable, View, StyleSheet } from 'react-native';
+import { useTheme } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
+import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import _ from 'lodash';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export default (props) => {
   const navigation = useNavigation();
@@ -13,42 +16,53 @@ export default (props) => {
   const { h1 } = fontSize;
 
   return (
-    <View>
-      <StatusBar backgroundColor="#020203" />
-      <Appbar.Header style={{ backgroundColor: '#020203' }}>
-        <Pressable onPress={() => navigation.goBack()}>
+    <View style={styles.container}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Pressable onPress={() =>
+           {
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
+            })
+           }}
+          >
           <Icon
+            type="ionicon"
             name="chevron-back"
             color={colors.white}
             size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginHorizontal: wp(2),
+            }}
           />
         </Pressable>
-        <Appbar.Content
-          title={'Create new channel'}
-          titleStyle={[
+        <Text
+          style={[
             fonts.regular,
             h1,
             styles.marginLeftStyles,
             { color: colors.white },
           ]}
-        />
-      </Appbar.Header>
+        >
+          Create new channel
+        </Text>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  searchIconView: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
+  container: {
+    backgroundColor: '#020203',
     flexDirection: 'row',
-    marginLeft: 7,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    height: hvp(80),
+    paddingTop: hvp(20),
+    paddingHorizontal: -wp(3),
   },
   marginLeftStyles: {
-    marginLeft: '-3%',
+    marginLeft: -10,
   },
 });

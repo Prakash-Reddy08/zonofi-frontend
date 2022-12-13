@@ -25,6 +25,7 @@ import {
   TeamInvitesScreenNavigator,
 } from './InvitesScreenNavigator';
 import PrincipalNavigator from './PrincipalNavigator';
+import SalesNavigator from './SalesNavigator';
 
 export const screens = [
   {
@@ -55,6 +56,13 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: PrincipalNavigator,
     // component: Ledger,
+    layout: '/admin',
+  },
+  {
+    path: 'sales',
+    name: 'Sales',
+    icon: 'stream',
+    component: SalesNavigator,
     layout: '/admin',
   },
   // {

@@ -16,12 +16,14 @@ import { useFocusEffect } from '@react-navigation/native';
 /* eslint-disable-next-line */
 export interface HeaderProps {
   navigate: () => void;
+  openDrawer: () => void;
   badgeCounter?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   navigate,
   badgeCounter = 2,
+  openDrawer,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const events = useAppSelector(getEvents);
@@ -43,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <HeaderX
       leftContainer={
-        <View style={styles.container}>
+        <TouchableOpacity style={styles.container} onPress={openDrawer}>
           <Avatar
             title={workspace?.spaceName ? workspace?.spaceName : ''}
             profileUrl={workspace.profilePic}
@@ -51,7 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
           <Text style={styles.text}>
             {_.startCase(_.camelCase(workspace.spaceName))}
           </Text>
-        </View>
+        </TouchableOpacity>
       }
       rightContainer={
         <TouchableOpacity style={styles.feedsButton} onPress={navigate}>
