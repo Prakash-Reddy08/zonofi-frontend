@@ -2,22 +2,17 @@ import React from 'react';
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
-  DrawerItem,
-  DrawerItemList,
 } from '@react-navigation/drawer';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/zono-money-helpers';
-import { getWorkspaces } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspace,
+  getWorkspaces,
+  selectWorkspace,
+  Workspace,
+} from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { Avatar, GradientView } from '@zonofi/shared';
 import _ from 'lodash';
@@ -28,19 +23,24 @@ export interface SideDrawerProps {}
 export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const dispatch = useDispatch();
   const workspaces = useAppSelector(getWorkspaces);
+  const selectedWorkspace = useAppSelector(getWorkspace);
 
-  React.useEffect(() => {
-    console.log(
-      workspaces.map((val) => val.spaceName),
-      'WROKSPACES'
-    );
-  }, [workspaces]);
+  const onChangeWorkspacePress = (workspace: Workspace) => {
+    if (selectedWorkspace.id !== workspace.id) {
+      dispatch(selectWorkspace(workspace));
+    }
+  };
 
   return (
     <GradientView>
       <DrawerContentScrollView {...props}>
         {workspaces.map((workspace) => (
-          <TouchableOpacity style={styles.container}>
+          <TouchableOpacity
+            style={styles.container}
+            onPress={() => {
+              onChangeWorkspacePress(workspace);
+            }}
+          >
             <Avatar
               title={workspace?.spaceName ? workspace?.spaceName : ''}
               profileUrl={workspace.profilePic}
@@ -50,9 +50,6 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
             </Text>
           </TouchableOpacity>
         ))}
-      </DrawerContentScrollView>
-      <DrawerContentScrollView {...props}>
-        <DrawerItemList {...props} />
       </DrawerContentScrollView>
     </GradientView>
   );

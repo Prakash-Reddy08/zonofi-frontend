@@ -47,6 +47,11 @@ export const workspaceSlice = createSlice({
         );
       }
     },
+    selectWorkspace(state, action: PayloadAction<Workspace>) {
+      if (!_.isEmpty(action.payload)) {
+        state.workspace = action.payload;
+      }
+    },
     selectPrincipal(state, action: PayloadAction<Principal>) {
       state.selectedPrincipal = action?.payload;
     },
@@ -63,7 +68,8 @@ export const workspaceSlice = createSlice({
 
 export const workspaceReducer = workspaceSlice.reducer;
 
-export const { addWorkspace, selectPrincipal } = workspaceSlice.actions;
+export const { addWorkspace, selectPrincipal, selectWorkspace } =
+  workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
   rootState[WORKSPACE_FEATURE_KEY];
