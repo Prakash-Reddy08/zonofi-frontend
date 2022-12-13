@@ -16,7 +16,7 @@ import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { Strings } from '@zonofi/shared';
+import { LoadingSpinner, Strings } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
@@ -265,84 +265,102 @@ export const ChannelsContainer = () => {
     third: CustomerChannel,
   });
   const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState(
-    _.isEmpty(customerGroupChannels)
-      ? [
-          { key: 'first', title: 'My Channels' },
-          { key: 'second', title: 'Principal' },
-        ]
-      : [
-          { key: 'first', title: 'My Channels' },
-          { key: 'second', title: 'Principal' },
-          { key: 'third', title: 'Customer' },
-        ]
-  );
+  const [routes, setRoutes] = React.useState([
+    { key: 'first', title: 'My Channels' },
+    { key: 'second', title: 'Principal' },
+    { key: 'third', title: 'Customer' },
+  ]);
+
+  React?.useEffect(() => {
+    if (customerGroupResponse?.isSuccess) {
+      setRoutes(
+        _.isEmpty(customerGroupChannels)
+          ? [
+              { key: 'first', title: 'My Channels' },
+              { key: 'second', title: 'Principal' },
+            ]
+          : [
+              { key: 'first', title: 'My Channels' },
+              { key: 'second', title: 'Principal' },
+              { key: 'third', title: 'Customer' },
+            ]
+      );
+    }
+  }, [customerGroupResponse, customerGroupChannels]);
 
   return (
     <>
-      <View style={{ flex: 1 }}>
-        <ChannelHeader user={workspaceData?.spaceName} />
-        <TabView
-          navigationState={{ index, routes }}
-          renderScene={renderScene}
-          onIndexChange={setIndex}
-          renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-            <TabBar
-              jumpTo={jumpTo}
-              layout={layout}
-              navigationState={navigationState}
-              position={position}
-              indicatorStyle={styles.indicatorStyle}
-              renderIndicator={(props) => {
-                const width = props.getTabWidth(navigationState.index) - 10;
-                return <TabBarIndicator {...props} width={width} />;
-              }}
-              renderTabBarItem={(props) => (
-                <TabBarItem
-                  {...props}
-                  renderLabel={({ focused, route }) => (
-                    <Text
-                      style={[
-                        styles.label,
-                        {
-                          fontWeight: focused
-                            ? fontConfig.default.semiBold.fontWeight
-                            : fontConfig.default.regular.fontWeight,
-                          color: focused
-                            ? colors.mediumAquamarine.color
-                            : colors.white.color,
-                        },
-                      ]}
-                      key={route.title}
-                    >
-                      {route.title}
-                      {route.title === 'My Channels' && (
-                        <Text>
-                          {getUnReadMessageCount(ChannelType.MyChannels)}
-                        </Text>
-                      )}
-                      {route.title === 'Principal' && (
-                        <Text>
-                          {getUnReadMessageCount(ChannelType.PrincipalChannels)}
-                        </Text>
-                      )}
-                      {route.title === 'Customer' && (
-                        <Text>
-                          {getUnReadMessageCount(ChannelType.CustomerChannels)}
-                        </Text>
-                      )}
-                    </Text>
-                  )}
-                />
-              )}
-              scrollEnabled={true}
-              style={styles.tabBarStyle}
-              gap={30}
-              tabStyle={styles.tabStyle}
-            />
-          )}
-        />
-      </View>
+      {!customerGroupResponse.isFetching ? (
+        <View style={{ flex: 1 }}>
+          <ChannelHeader user={workspaceData?.spaceName} />
+          <TabView
+            navigationState={{ index, routes }}
+            renderScene={renderScene}
+            onIndexChange={setIndex}
+            renderTabBar={({ jumpTo, layout, navigationState, position }) => (
+              <TabBar
+                jumpTo={jumpTo}
+                layout={layout}
+                navigationState={navigationState}
+                position={position}
+                indicatorStyle={styles.indicatorStyle}
+                renderIndicator={(props) => {
+                  const width = props.getTabWidth(navigationState.index) - 10;
+                  return <TabBarIndicator {...props} width={width} />;
+                }}
+                renderTabBarItem={(props) => (
+                  <TabBarItem
+                    {...props}
+                    renderLabel={({ focused, route }) => (
+                      <Text
+                        style={[
+                          styles.label,
+                          {
+                            fontWeight: focused
+                              ? fontConfig.default.semiBold.fontWeight
+                              : fontConfig.default.regular.fontWeight,
+                            color: focused
+                              ? colors.mediumAquamarine.color
+                              : colors.white.color,
+                          },
+                        ]}
+                        key={route.title}
+                      >
+                        {route.title}
+                        {route.title === 'My Channels' && (
+                          <Text>
+                            {getUnReadMessageCount(ChannelType.MyChannels)}
+                          </Text>
+                        )}
+                        {route.title === 'Principal' && (
+                          <Text>
+                            {getUnReadMessageCount(
+                              ChannelType.PrincipalChannels
+                            )}
+                          </Text>
+                        )}
+                        {route.title === 'Customer' && (
+                          <Text>
+                            {getUnReadMessageCount(
+                              ChannelType.CustomerChannels
+                            )}
+                          </Text>
+                        )}
+                      </Text>
+                    )}
+                  />
+                )}
+                scrollEnabled={true}
+                style={styles.tabBarStyle}
+                gap={30}
+                tabStyle={styles.tabStyle}
+              />
+            )}
+          />
+        </View>
+      ) : (
+        <LoadingSpinner size={'large'} />
+      )}
       {renderAddChannelForMobile()}
     </>
   );

@@ -48,9 +48,22 @@ export const shareFile = (
   accessToken: string,
   setLoading: (state: boolean) => void,
   download = false,
-  type = 'pdf'
+  type = 'pdf',
+  isSignedUrl = false
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
+  const getMimeType = (type: string) => {
+    switch (type) {
+      case 'csv':
+        return 'text/plain';
+      case 'pdf':
+        return 'application/pdf';
+      case 'image/jpeg':
+        return 'image/jpeg';
+      default:
+        return '**/**';
+    }
+  };
   requestPermission();
   ReactNativeBlobUtil.config({
     fileCache: true,
@@ -59,15 +72,23 @@ export const shareFile = (
     addAndroidDownloads: {
       useDownloadManager: true,
       notification: true,
-      mime: type === 'csv' ? 'text/plain' : 'application/pdf',
+      mime: getMimeType(type),
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
-    .fetch('GET', url, {
-      Accept: type === 'csv' ? 'text/plain' : 'application/pdf',
-      'Content-Type': type === 'csv' ? 'text/plain' : 'application/pdf',
-      Authorization: `Bearer ${accessToken}`,
-    })
+    .fetch(
+      'GET',
+      url,
+      isSignedUrl
+        ? {
+            'Content-Type': getMimeType(type),
+          }
+        : {
+            Accept: getMimeType(type),
+            'Content-Type': getMimeType(type),
+            Authorization: `Bearer ${accessToken}`,
+          }
+    )
     .then(async (res) => {
       if (!download) {
         const base64 = await res.base64();

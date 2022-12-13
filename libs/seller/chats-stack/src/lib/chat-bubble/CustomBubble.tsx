@@ -35,7 +35,6 @@ export const Bubble = (props) => {
     const currentMessage = { ...props.currentMessage };
 
     if (currentMessage.type === MessageContentType.IMAGE) {
-      currentMessage.image = 'image';
       if (props.renderMessageImage) {
         return props.renderMessageImage({
           ...messageImageProps,
@@ -43,7 +42,8 @@ export const Bubble = (props) => {
         });
       }
 
-      return <MessageImage {...messageImageProps} />;
+      //TEST TO-DO
+      // return <MessageImage {...messageImageProps} />;
     }
     return null;
   };
