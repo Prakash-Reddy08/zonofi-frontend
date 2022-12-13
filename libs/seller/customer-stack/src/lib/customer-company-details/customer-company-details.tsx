@@ -1,7 +1,19 @@
-import { colors, FloatingLabelInput, fontConfig } from '@zonofi/shared';
+import {
+  colors,
+  FloatingLabelInput,
+  fontConfig,
+  valueRequired,
+} from '@zonofi/shared';
 import { View, StyleSheet, Text } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/shared';
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {
+  getAddCustomerData,
+  updateAddCustomerData,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CustomerCompanyDetailsProps {}
@@ -9,6 +21,10 @@ export interface CustomerCompanyDetailsProps {}
 export const CustomerCompanyDetails: React.FC<
   CustomerCompanyDetailsProps
 > = () => {
+  const [companyName, setCompanyName] = useState('');
+  const dispatch = useDispatch();
+  const customerDetails = useAppSelector(getAddCustomerData);
+
   return (
     <View>
       <View style={styles.detailsContainer}>
@@ -17,10 +33,21 @@ export const CustomerCompanyDetails: React.FC<
       </View>
       <FloatingLabelInput
         label={Strings.COMPANY_TRADE_TEXT}
-        initialValue={''}
-        validationRules={[]}
+        initialValue={companyName}
+        validationRules={[valueRequired]}
         labelStyle={styles.label}
         cursorHidden={false}
+        onChangeText={(text) => setCompanyName(text)}
+        onValidate={(isValid, text) => {
+          if (isValid) {
+            dispatch(
+              updateAddCustomerData({
+                ...customerDetails,
+                companyName: text,
+              })
+            );
+          }
+        }}
       />
     </View>
   );
