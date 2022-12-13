@@ -3,7 +3,9 @@ import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Media, Message } from '@zonofi/seller-rtk-store';
+import { Media } from '@zonofi/seller-rtk-store';
+import { getSignedUrl } from '@zonofi/seller-utilities';
+import { shareFile } from '@zonofi/shared';
 
 export const convertBytesToSize = (bytes) => {
   let size = '';
@@ -20,9 +22,7 @@ export const convertBytesToSize = (bytes) => {
 };
 
 export const ProgressiveDocuments = (props) => {
-  const { currentMessage } = props;
-
-  const [pdfUrl, setPdfUrl] = useState('');
+  const { currentMessage, channelItem } = props;
   const [isLoading, setIsLoading] = useState(false);
 
   const media = currentMessage?.media[0] as Media;
@@ -32,43 +32,30 @@ export const ProgressiveDocuments = (props) => {
   );
 
   const channelTitle = media?.cUrl;
-  const onSuccess = (url) => {
-    console.log('onSuccessurl', url);
-    setPdfUrl(url);
-  };
+
   const title = media ? channelTitle : orderTitle;
 
-  const onError = () => {};
-  //TO-DO
-  // {
-  //   mediaItem
-  //     ? mediaService.downloadMediaWeb(mediaItem, onSuccess, onError)
-  //     : mediaService.getDocumentUrl(media, onSuccess, onError);
-  // }
-  const contentType = media?.mime === 'application/pdf' && 'pdf';
-  const downloadAndOpenApps = async () => {
-    //TO-DO
-    // const response = await DocumentDownloader.downloadAndOpenDocuments(
-    //   pdfUrl,
-    //   `${mediaItem.messageID}.${contentType}`,
-    //   mediaItem.mimeType
-    // );
-    // console.log('response', response);
-    // if (response) {
-    //   setIsLoading(false);
-    // }
+  const setLoadingFalse = (state: boolean) => {
+    setIsLoading(state);
   };
-  // console.log(
-  //   'isLoading',
-  //   isLoading,
-  //   mediaItem?.size,
-  //   convertBytesToSize(mediaItem?.size)
-  // );
+
+  const downloadFile = async () => {
+    // const message = getMessageById(messageID);
+    // const mediaItem = message.media.find((x) => x._id === mediaID);
+    const media = currentMessage?.media[0] as Media;
+    const fileUrl = await getSignedUrl(
+      media,
+      channelItem?.id,
+      currentMessage._id
+    );
+    shareFile(media.name, fileUrl, '', setLoadingFalse, true, media.mime, true);
+  };
+
   return (
     <TouchableOpacity
       onPress={() => {
         setIsLoading(true);
-        downloadAndOpenApps();
+        downloadFile();
       }}
       style={{
         flexDirection: 'row',

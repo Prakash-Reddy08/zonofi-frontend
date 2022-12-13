@@ -4,13 +4,16 @@ import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ProgressiveImage } from '../../lib';
+import { Message } from '@zonofi/seller-rtk-store';
 
 export const TwoImagesLayout = (props) => {
+  console.log(props.currentMessage, 'TWOIMAGES');
   const theme = useTheme() as any;
+  const message: Message = props.currentMessage;
   const { fonts, fontSize, colors } = theme;
   return (
     <View style={styles.container}>
-      {props?.currentMessage.storageStatus === 'UF' && (
+      {message.sSts === 'UF' && (
         <TouchableOpacity
           style={{
             alignItems: 'center',
@@ -24,7 +27,7 @@ export const TwoImagesLayout = (props) => {
           </Text>
         </TouchableOpacity>
       )}
-      {props.currentMessage?.media?.map((item) => (
+      {message?.media?.map((item) => (
         <ProgressiveImage
           {...props}
           imageStyle={styles.images}
