@@ -11,10 +11,11 @@ import {
   PaymentDetailsResponse,
   PaymentDetailsRequest,
   PaymentIdRequest,
+  PaymentSummaryDetailsRequest,
+  PaymentSummaryDetailsResponse,
   CustomerSearchRecordsResponse,
-  CustomerSearchRecordsRequest
+  CustomerSearchRecordsRequest,
 } from './model';
-
 import { Api } from '../api';
 import _ from 'lodash';
 
@@ -30,24 +31,24 @@ export const paymentApi = Api.injectEndpoints({
           url: 'invoiceservice/payments/paymentrequest',
           body: CreatePaymentRequest,
           params: { env },
-          method: 'POST'
+          method: 'POST',
         };
       },
-      invalidatesTags: ['Payment']
+      invalidatesTags: ['Payment'],
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
         url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
-        params: { paymentRequestId: id }
-      })
+        params: { paymentRequestId: id },
+      }),
     }),
     getOfflinePaymentDetails: builder.query<OfflinePaymentDetails, string>({
       query: (id) => ({
         url: `invoiceservice/payments/find`,
         method: 'GET',
-        params: { paymentId: id }
-      })
+        params: { paymentId: id },
+      }),
     }),
     getPaymentLink: builder.query<
       PaymentLinkResponse,
@@ -59,18 +60,38 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/party/shortlink/${workspaceId}`,
           method: 'GET',
-          params: { inviteId }
+          params: { inviteId },
         };
-      }
+      },
     }),
     getCustomerPayments: builder.mutation<PaymentsResponse, PaymentsRequest>({
-      query(PaymentsRequest: PaymentsRequest) {
+      query(params: PaymentsRequest) {
+        const queryParams = Object.keys(params)
+          .map((key) => {
+            const qString: string[] = [];
+            //@ts-ignore
+            if (Array.isArray(params[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                //@ts-ignore
+                const value = params[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(
+              //@ts-ignore
+              params[key]
+            )}`;
+          })
+          .join('&');
         return {
-          url: `invoiceservice/payments`,
+          url: `invoiceservice/payments/?${queryParams}`,
           method: 'GET',
-          params: PaymentsRequest
         };
-      }
+      },
     }),
     getPaymentDetails: builder.query<
       PaymentDetailsResponse,
@@ -80,9 +101,9 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/payments/aggregated`,
           method: 'GET',
-          params: PaymentDetailsRequest
+          params: PaymentDetailsRequest,
         };
-      }
+      },
     }),
     getIndividualPayments: builder.query<
       OfflinePaymentDetails,
@@ -92,9 +113,9 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/payments/find`,
           method: 'GET',
-          params: PaymentIdRequest
+          params: PaymentIdRequest,
         };
-      }
+      },
     }),
     recordPayment: builder.mutation<
       RecordPaymentResponse,
@@ -104,9 +125,21 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: 'invoiceservice/payments',
           body: RecordPaymentRequest,
-          method: 'POST'
+          method: 'POST',
         };
-      }
+      },
+    }),
+    paymentSummaryDetails: builder.query<
+      PaymentSummaryDetailsResponse,
+      PaymentSummaryDetailsRequest
+    >({
+      query(PaymentSummaryDetailsRequest) {
+        return {
+          url: `invoiceservice/reports/payments/summary`,
+          method: 'GET',
+          params: PaymentSummaryDetailsRequest,
+        };
+      },
     }),
     getCustomerSearchRecords: builder.query<
       CustomerSearchRecordsResponse,
@@ -120,27 +153,29 @@ export const paymentApi = Api.injectEndpoints({
           ? {
               url: `customers/${workspaceId}`,
               method: 'GET',
-              params: updatedParams
+              params: updatedParams,
             }
           : {
               url: `customers/${workspaceId}`,
               method: 'GET',
-              params: sepratedParams
+              params: sepratedParams,
             };
-      }
-    })
-  })
+      },
+    }),
+  }),
 });
 
 export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentLinkQuery,
+  useGetPaymentLinkQuery,
   useGetCustomerPaymentsMutation,
   useRecordPaymentMutation,
   useLazyGetPaymentQuery,
   useLazyGetOfflinePaymentDetailsQuery,
   useLazyGetPaymentDetailsQuery,
   useLazyGetIndividualPaymentsQuery,
+  useLazyPaymentSummaryDetailsQuery,
   useGetCustomerSearchRecordsQuery,
-  useLazyGetCustomerSearchRecordsQuery
+  useLazyGetCustomerSearchRecordsQuery,
 } = paymentApi;

@@ -1,41 +1,33 @@
-import { Button, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { fontConfig, Tag } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import {
-  areNil,
   ShimmerRefObject,
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/zono-money-helpers';
 import {
+  getCurrentFinancialYearDates,
   getFormattedAmount,
   getFormattedDate,
-  getFormattedString,
   StatusVariants,
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
 import {
-  getCustomerInvoiceItemData,
   getWorkspace,
-  updateAmountToPay,
-  useGetCustomerInvoicesMutation,
+  useLazyGetCollectionByTeamMembersQuery,
   useLazyGetIndividualPaymentsQuery,
-  useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { shareMessage } from '@zonofi/shared';
-import { useDispatch } from 'react-redux';
-import {
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/field-collection-design-system';
+import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import { PaymentDetailsCardItem } from '../payment-details-card-item/payment-details-card-item';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsCardProps {
@@ -54,7 +46,15 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       includeSettlement: true,
     });
   }, []);
-
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const [fetch, response] = useLazyGetCollectionByTeamMembersQuery();
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceId,
+      startDate: getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart,
+      endDate: moment().format('YYYY-MM-DD'),
+    });
+  }, [workspaceId]);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
@@ -63,19 +63,22 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       ? Strings.OFFLINE
       : Strings.ONLINE;
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!paymentResponse.isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        viewRef.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        viewRef.current?.hide();
-      }
-    }, 800);
-  }, [paymentResponse.isLoading]);
-
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      viewRef.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      viewRef.current?.hide();
+    }
+    // }, 800);
+  }, [isLoading]);
+  const getTeamMember = (mode: string) => {
+    return response?.data?.records.find((x) => x.teamMemberId === mode)
+      ?.teamMemberName;
+  };
   return (
     <View style={styles.detailsContainer}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -132,9 +135,12 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       />
       <PaymentDetailsCardItem
         heading1={Strings.TRANSACTION_ID}
-        value1={paymentResponse?.data?.paymentRefCode ?? Strings.EMPTY}
+        value1={paymentResponse?.data?.bankReference ?? Strings.EMPTY}
         heading2={Strings.TEAM_MEMBER}
-        value2={''}
+        value2={
+          getTeamMember(paymentResponse?.data?.teamMemberId ?? Strings.EMPTY) ??
+          Strings.EMPTY
+        }
       />
     </View>
   );
@@ -142,14 +148,14 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
 
 const styles = StyleSheet.create({
   detailsContainer: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginBottom: 10,
     marginHorizontal: wp(-3),
     paddingBottom: 10,
   },
   regularText18: {
     ...fontConfig.default.medium,
-    fontSize: 18,
+    fontSize: 16,
     color: colors.white.color,
     paddingLeft: 20,
     paddingTop: 10,

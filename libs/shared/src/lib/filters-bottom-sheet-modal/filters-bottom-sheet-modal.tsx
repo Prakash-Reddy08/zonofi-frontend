@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Modal, StyleSheet, Text, View } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
-import BottomSheet, {
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
+import { StyleSheet, Text } from 'react-native';
+import {
   BottomSheetModal,
   BottomSheetScrollView,
   BottomSheetView,
@@ -70,9 +70,8 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
           style={styles.bottomSheetViewContainer}
           onLayout={handleContentLayout}
         >
-          <Text style={styles.header}>{Strings.FILTERS}</Text>
-
-          <GlobalFilter />
+          <Text style={styles.header}>{'Strings.FILTERS'}</Text>
+          {/* <GlobalFilter /> */}
         </BottomSheetView>
       </BottomSheetModal>
     );

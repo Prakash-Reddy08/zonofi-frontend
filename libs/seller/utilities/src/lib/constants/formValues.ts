@@ -1,13 +1,16 @@
-import { colors } from '@zonofi/seller-design-system';
 import {
+  colors,
   chequeNumberValidate,
   dateValidation,
   InputKeyboardType,
   Inputs,
   RecordPaymentInputFormKeys,
   Strings,
-  valueRequired
-} from '@zonofi/zono-money-helpers';
+  valueRequired,
+  UserCreationInfoFormKeys,
+  nameValidate,
+  emailValidate,
+} from '@zonofi/shared';
 
 export const InputFormValuesCheque: Inputs[] = [
   {
@@ -19,7 +22,7 @@ export const InputFormValuesCheque: Inputs[] = [
     inputKeyBoardType: InputKeyboardType.PHONE,
     maxLength: 6,
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
+    cursorHidden: false,
   },
   {
     key: RecordPaymentInputFormKeys.CHQDAY,
@@ -30,7 +33,7 @@ export const InputFormValuesCheque: Inputs[] = [
     maskType: 'datetime',
     validationRules: [dateValidation],
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
+    cursorHidden: false,
   },
   {
     key: RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
@@ -38,7 +41,7 @@ export const InputFormValuesCheque: Inputs[] = [
     initialValue: '',
     validationRules: [valueRequired],
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
+    cursorHidden: false,
   },
   {
     key: RecordPaymentInputFormKeys.NOTES,
@@ -46,8 +49,8 @@ export const InputFormValuesCheque: Inputs[] = [
     initialValue: '',
     validationRules: [],
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
-  }
+    cursorHidden: false,
+  },
 ];
 
 export const InputFormValuesUPI: Inputs[] = [
@@ -57,7 +60,7 @@ export const InputFormValuesUPI: Inputs[] = [
     initialValue: '',
     validationRules: [valueRequired],
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
+    cursorHidden: false,
   },
   {
     key: RecordPaymentInputFormKeys.NOTES,
@@ -65,8 +68,8 @@ export const InputFormValuesUPI: Inputs[] = [
     initialValue: '',
     validationRules: [],
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
-  }
+    cursorHidden: false,
+  },
 ];
 
 export const InputFormValuesNote: Inputs[] = [
@@ -76,6 +79,24 @@ export const InputFormValuesNote: Inputs[] = [
     initialValue: '',
     validationRules: [],
     backgroundColor: colors.charlestonGrey.color,
-    cursorHidden: false
-  }
+    cursorHidden: false,
+  },
+];
+
+export const InputFormValuesUserCreation: Inputs[] = [
+  {
+    key: UserCreationInfoFormKeys.NAME,
+    label: Strings.YOUR_NAME,
+    initialValue: '',
+    validationRules: [valueRequired, nameValidate],
+    cursorHidden: false,
+  },
+  {
+    key: UserCreationInfoFormKeys.EMAIL,
+    label: Strings.ENTER_EMAIL,
+    initialValue: '',
+    validationRules: [emailValidate],
+    cursorHidden: false,
+    inputKeyBoardType: InputKeyboardType.EMAIL,
+  },
 ];

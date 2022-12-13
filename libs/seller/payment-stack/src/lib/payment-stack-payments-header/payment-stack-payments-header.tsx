@@ -4,9 +4,11 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Avatar, FiltersBottomModalSheet, Header } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
-  getBottomSheetModalState,
   getWorkspace,
+  getBottomSheetModalState,
   toggleBottomSheetModal,
+  getCustomerPaymentSearch,
+  setCustomerPaymentSearch,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -27,15 +29,14 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
   CustomerPaymentStackPaymentsHeaderProps
 > = ({}) => {
   const workspace = useAppSelector(getWorkspace);
-  const dispatch = useDispatch();
-  const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
   // const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   // const presentModal = React.useCallback(() => {
   //   bottomSheetModalRef.current?.present();
   // }, []);
-
+  const dispatch = useDispatch();
   const toggleBottomSheet = () => {
     dispatch(toggleBottomSheetModal(true));
+    // dispatch(setCustomerPaymentSearch(true));
   };
   return (
     <Header
@@ -54,6 +55,7 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
         <TouchableOpacity
           style={[styles.rowContainer, styles.margin]}
           onPress={toggleBottomSheet}
+          // onPress={() => presentModal()}
         >
           <View style={styles.padding}>
             <Z_SVGS.Filter
@@ -62,6 +64,12 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
               width={20}
             />
           </View>
+          {/* <FiltersBottomModalSheet
+            ref={bottomSheetModalRef}
+            navigate={function (): void {
+              throw new Error('Function not implemented.');
+            }}
+          /> */}
         </TouchableOpacity>
       }
     />

@@ -1,24 +1,8 @@
-import {
-  colors,
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/field-collection-design-system';
-import {
-  ShimmerRefObject,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
-import moment from 'moment';
-import React, { memo } from 'react';
+import { colors, ShimmerText } from '@zonofi/shared';
+import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import React from 'react';
 
-import {
-  View,
-  TouchableOpacity,
-  StyleSheet,
-  StyleProp,
-  TextStyle,
-} from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { View, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -26,10 +10,7 @@ import {
 import _ from 'lodash';
 import { getFormattedAmount, getFormattedDate } from '@zonofi/seller-utilities';
 import { fontConfig } from '@zonofi/seller-design-system';
-import {
-  heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
-} from '@zonofi/shared';
+import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface PaidInvoiceItemProps {
@@ -50,17 +31,17 @@ export const PaidInvoiceItem: React.FC<PaidInvoiceItemProps> = ({
   const ref4 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref4.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref4.current?.hide();
-      }
-    }, 1200);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref4.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref4.current?.hide();
+    }
+    // }, 1200);
   }, [isLoading]);
 
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
@@ -101,7 +82,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: colors.charlestonGrey.color,
+    backgroundColor: colors.gunMetal.opacity50,
     marginBottom: hp(2),
     paddingHorizontal: wp(2.6),
     paddingVertical: hp(2.5),

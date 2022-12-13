@@ -1,5 +1,6 @@
 {
-  "root": "apps/seller-native-app",
+  "name": "seller-native-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/seller-native-app/src",
   "projectType": "application",
   "targets": {
@@ -10,7 +11,7 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "nx start seller-native-app"
       }
@@ -21,9 +22,9 @@
     },
     "bundle-ios": {
       "executor": "@nrwl/react-native:bundle",
-      "outputs": ["apps/seller-native-app/build"],
+      "outputs": ["{projectRoot}/build"],
       "options": {
-        "entryFile": "apps/seller-native-app/src/main.tsx",
+        "entryFile": "src/main.tsx",
         "platform": "ios",
         "bundleOutput": "dist/apps/seller-native-app/ios/main.jsbundle"
       }
@@ -35,8 +36,8 @@
     "build-android": {
       "executor": "@nrwl/react-native:build-android",
       "outputs": [
-        "apps/seller-native-app/android/app/build/outputs/bundle",
-        "apps/seller-native-app/android/app/build/outputs/apk"
+        "{projectRoot}/android/app/build/outputs/bundle",
+        "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {
         "apk": true
@@ -45,7 +46,7 @@
     "bundle-android": {
       "executor": "@nrwl/react-native:bundle",
       "options": {
-        "entryFile": "apps/seller-native-app/src/main.tsx",
+        "entryFile": "src/main.tsx",
         "platform": "android",
         "bundleOutput": "dist/apps/seller-native-app/android/main.jsbundle"
       }
@@ -67,9 +68,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/apps/seller-native-app"],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "apps/seller-native-app/jest.config.js",
+        "jestConfig": "apps/seller-native-app/jest.config.ts",
         "passWithNoTests": true
       }
     }

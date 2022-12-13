@@ -1,6 +1,7 @@
-import { ShimmerText } from '@zonofi/field-collection-design-system';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerText } from '../shimmer-text/shimmer-text';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+import { ShimmerTextRefObject } from '../types/interfaces';
 import React from 'react';
 
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
@@ -13,7 +14,7 @@ import {
 /* eslint-disable-next-line */
 interface FontX extends Font {
   fontSize: number;
-  letterSpacing?:number;
+  letterSpacing?: number;
 }
 export interface HeaderSubheaderProps {
   header: string;
@@ -38,13 +39,13 @@ export const HeaderSubheader: React.FC<HeaderSubheaderProps> = ({
 }) => {
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!loading) {
-        contentRef.current?.show();
-      } else {
-        contentRef.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!loading) {
+      contentRef.current?.show();
+    } else {
+      contentRef.current?.hide();
+    }
+    // }, 800);
   }, [loading]);
   return (
     <View style={containerStyle}>

@@ -1,20 +1,46 @@
 import { Api } from '../api';
-import { Workspace } from './model';
+import { Workspace, WorkspacePostRequest } from './model';
+import { updateChannels } from '../channels';
+import _ from 'lodash';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getWorkspace: builder.query<Workspace, void>({
+    getWorkspace: builder.query<Workspace[], void>({
       query() {
         return {
           url: `workspaces`,
           method: 'GET',
         };
       },
-      transformResponse: (responseData: Workspace[]) => {
-        return responseData[0];
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          data.map(async (workspace) => {
+            //defaultChannels
+            if (workspace?.channels) {
+              await dispatch(updateChannels(workspace.channels));
+            }
+            //principalChannels
+            if (workspace?.principal) {
+              workspace?.principal.map(async (principal) => {
+                if (principal?.channels) {
+                  await dispatch(updateChannels(principal.channels));
+                }
+              });
+            }
+          });
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    createWorkspace: builder.mutation<Workspace, WorkspacePostRequest>({
+      query(arg) {
+        return { url: `workspaces`, method: 'POST', body: arg };
       },
     }),
   }),
 });
 
-export const { useLazyGetWorkspaceQuery } = workspaceApi;
+export const { useLazyGetWorkspaceQuery, useCreateWorkspaceMutation } =
+  workspaceApi;

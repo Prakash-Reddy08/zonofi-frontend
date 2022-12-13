@@ -24,7 +24,6 @@ export const PaymentDetailsScreen: React.FC<
         <Text style={styles.text}>{Strings.PAID_INVOICES}</Text>
       </View>
       <PaidInvoiceList paymentId={paymentId} />
-      <PaymentGroupButton />
     </GradientView>
   );
 };
@@ -32,7 +31,7 @@ export const PaymentDetailsScreen: React.FC<
 const styles = StyleSheet.create({
   text: {
     ...fontConfig.default.medium,
-    fontSize: 20,
+    fontSize: 18,
     color: colors.white.color,
   },
   textView: {

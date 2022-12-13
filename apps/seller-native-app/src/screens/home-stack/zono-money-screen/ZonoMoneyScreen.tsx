@@ -13,6 +13,7 @@ import {
 import {
   SliceDiceMap,
   CustomerActivityFinanceSummaryCard,
+  CollectionGraph,
 } from '@zonofi/seller-home-stack';
 import { getWorkspaceId } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -47,6 +48,7 @@ export const ZonoMoneyScreen: React.FC<
     <ScrollView style={styles.container}>
       <CustomerActivityFinanceSummaryCard workspaceId={workspaceId} />
       <SliceDiceMap />
+      <CollectionGraph font={font} fontLight={font_light} />
       <View style={styles.treemapWrapperContainer}>
         <View style={styles.treemapHeader}>
           <Text style={styles.dueTodayCustomerText}>
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
   },
   treemapWrapperContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    marginTop: hvp(10),
+    marginVertical: hvp(10),
     borderBottomLeftRadius: 6,
     borderBottomRightRadius: 6,
   },

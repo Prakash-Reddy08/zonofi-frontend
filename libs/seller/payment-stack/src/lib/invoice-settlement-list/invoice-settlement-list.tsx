@@ -7,15 +7,14 @@ import {
 import React, { useEffect, useState } from 'react';
 import { Text, View, FlatList, StyleSheet } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { InvoiceItem } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import {
-  getAmountToPay,
   getCustomerInvoiceItemData,
   showToast,
   updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
   SelectedInvoices,
+  getAmountToPay,
 } from '@zonofi/seller-rtk-store';
 import {
   areNil,
@@ -26,15 +25,18 @@ import {
 } from '@zonofi/zono-money-helpers';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
+import InvoiceItem from '../invoice-item/invoice-item';
 
 /* eslint-disable-next-line */
 export interface InvoiceSettlementListProps {
   amountToPay: number;
 }
 
-export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
-  amountToPay,
-}) => {
+export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = (
+  {
+    // amountToPay,
+  }
+) => {
   const dispatch = useDispatch();
   const [getInvoiceDetailsRequest, getInvoiceDetailsResponse] =
     useGetInvoiceDetailsBySellerMutation();
@@ -43,6 +45,8 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
   const [list, setList] = useState<UnpaidInvoiceItem[]>([]);
   const customerItemData = useAppSelector(getCustomerInvoiceItemData);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const amountToPay = useAppSelector(getAmountToPay);
+
   useEffect(() => {
     if (
       !areNil([
@@ -162,6 +166,10 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
     }
   };
 
+  useEffect(() => {
+    setSelectedIds(selectInvoices(list));
+  }, [amountToPay]);
+
   const onListEnd = () => {
     if (!config.noMoreData) {
       nextPage();
@@ -197,7 +205,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
       <View style={styles.container}>
         <Text style={styles.regularText}>{Strings.SELECT_INVOICE_SETTLE}</Text>
       </View>
-      {config.loading && pageNo === 1 ? (
+      {getInvoiceDetailsResponse?.isLoading && pageNo === 1 ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <FlatList
@@ -220,12 +228,6 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
               days={item.days}
               onPress={() => {
                 onItemPress(item.id);
-              }}
-              font={{
-                fontLight: fontConfig.default.firaSansBook,
-                fontRegular: fontConfig.default.regular,
-                fontBold: fontConfig.default.bold,
-                fontMedium: fontConfig.default.medium,
               }}
             />
           )}

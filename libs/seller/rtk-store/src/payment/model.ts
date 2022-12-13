@@ -367,7 +367,7 @@ export interface RecordPaymentResponse {
 
 export enum PaymentMode {
   OFFLINE = 'offline',
-  ONLINE = 'online'
+  ONLINE = 'online',
 }
 export interface PaymentDetailsResponse {
   successfulPaymentAmount: number;
@@ -390,6 +390,24 @@ export interface PaymentDetailsRequest {
 export interface PaymentIdRequest {
   paymentId: string;
   includeSettlement: boolean;
+}
+
+export interface PaymentSummaryDetailsRequest {
+  sellerWorkspaceId: string;
+  startDate?: string;
+  endDate?: string;
+  teamMemberId?: string;
+}
+export interface PaymentSummaryDetailsResponse {
+  payments: PaymentSummaryDetailsList[];
+  totalAmount: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentSummaryDetailsList {
+  paymentMode: string;
+  amount: number;
 }
 
 export interface CustomerSearchRecordsResponse {
@@ -446,4 +464,22 @@ export interface CustomerSearchRecordsRequest {
   pageSize: number;
   searchKey: string | undefined;
   workspaceId: string;
+}
+
+export interface CustomerPaymentFilter {
+  customerName?: string[];
+  customerCode?: string;
+  pendingAmount?: {
+    value: string;
+    key: string;
+  };
+  paymentId?: string;
+  status?: string[];
+  includePendingPayments?: boolean;
+  routeName?: string[];
+  outstandingAmount?: {
+    value: string;
+    key: string;
+  };
+  InvoiceNumber?: string;
 }

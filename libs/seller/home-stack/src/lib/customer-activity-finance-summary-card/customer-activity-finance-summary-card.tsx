@@ -11,7 +11,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import {
   getCurrentFinancialYearDates,
   getFormattedAmount,

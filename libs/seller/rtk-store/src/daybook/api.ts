@@ -1,5 +1,9 @@
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
+import { getConfigValue } from '@zonofi/shared';
 import { Api } from '../api';
 import {
+  CollectionByTeamMember,
+  CollectionByTeamMemberRequest,
   DaybookDueByRouteRecordsRequest,
   DaybookDueByRouteRecordsResponse,
   DaybookSummaryRequest,
@@ -16,7 +20,9 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DaybookDueByRouteRecordsRequest) {
         return {
-          url: `https://integration.zonoapp.com/stage/reports/daybook/due-by-route`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}reports/daybook/due-by-route`,
           method: 'GET',
           params: params,
         };
@@ -28,7 +34,9 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DueTodayByCustomersRequest) {
         return {
-          url: `https://integration.zonoapp.com/stage/reports/daybook/due-today-by-customer`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}reports/daybook/due-today-by-customer`,
           method: 'GET',
           params: params,
         };
@@ -47,6 +55,20 @@ export const daybookApi = Api.injectEndpoints({
         };
       },
     }),
+    getCollectionByTeamMembers: builder.query<
+      CollectionByTeamMember,
+      CollectionByTeamMemberRequest
+    >({
+      query(params: CollectionByTeamMemberRequest) {
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}reports/daybook/today-collection-by-member`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -57,4 +79,5 @@ export const {
   useGetDueTodayByCustomersQuery,
   useLazyGetDueTodayByCustomersQuery,
   useLazyGetDaybookSummaryQuery,
+  useLazyGetCollectionByTeamMembersQuery,
 } = daybookApi;

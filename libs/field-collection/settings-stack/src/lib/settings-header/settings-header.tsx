@@ -2,7 +2,7 @@ import {
   fontConfig,
   colors as DColors,
 } from '@zonofi/zono-money-design-system';
-import { colors } from '@zonofi/field-collection-design-system';
+import { colors } from '@zonofi/shared';
 import { getConfigValue, shareFile, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';

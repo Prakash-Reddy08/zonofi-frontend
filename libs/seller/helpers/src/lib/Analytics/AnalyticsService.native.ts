@@ -1,5 +1,5 @@
 import Flurry from 'react-native-flurry-sdk';
-import analytics from '@react-native-firebase/analytics';
+// import analytics from '@react-native-firebase/analytics';
 export default {
   get name() {
     return 'AnalyticsService';
@@ -44,9 +44,9 @@ export default {
   async logEvent(params) {
     const { action, category } = params;
     Flurry.logEvent(action);
-    await analytics().logEvent(action, {
-      category,
-    });
+    // await analytics().logEvent(action, {
+    //   category,
+    // });
   },
 
   getInstance() {

@@ -48,6 +48,13 @@
     "react-native-blob-util": "*",
     "react-native-share": "*",
     "@react-native-community/netinfo": "*",
-    "react-native-restart": "*"
+    "react-native-restart": "*",
+    "metro-config": "*",
+    "reselect": "*",
+    "redux-thunk": "*",
+    "redux-flipper": "*",
+    "moment-timezone": "*",
+    "@react-native-picker/picker": "*",
+    "@react-navigation/elements": "*"
   }
 }

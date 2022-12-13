@@ -15,18 +15,21 @@ import {
   userOperations,
   useAppSelector,
   getReceivePaymentsState,
-  getReceivedPaymentsDetails,
+  updateSelectedTeamMemberForReceivePayments,
+  dispatch,
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
 import _, { update } from 'lodash';
 import _isUndefined from 'lodash/isUndefined';
 import { SVGS } from '../../Assets';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 // import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import RecordReceivingSummaryDetails from './RecordReceivingSummaryDetails';
 import RecordReceivingTable from './RecordReceivingTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
+import { AlertMessage } from '../../AlertMessage';
 
 interface Props extends PropsFromRedux {}
 interface SelectState {
@@ -43,6 +46,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   submitReceivedPayments,
   getPaymentsList,
   getPaymentsListSummary,
+  getReceivedPaymentsDetails,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -65,13 +69,11 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     isChequeEdit: false,
     isOthersEdit: false,
   });
-  const [data, setData] = useState([]);
-  const [deSelectedList, setDeSelectedList] = useState([]);
 
   useEffect(() => {
-    setData(paymentsData);
     updateSelectedState(paymentsData);
-    updatePaymentsNarration(paymentsData);
+    filterPaymentModes(paymentsData);
+    setCanSubmit(paymentsData?.length > 0);
   }, [paymentsData]);
 
   useEffect(() => {
@@ -89,10 +91,13 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   const [paymentNarration, setPaymentNarration] = useState<PaymentNarration[]>(
     []
   );
-  const [selectState, setSelectState] = useState<SelectState[]>([]);
-  const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(false);
+  const [selectAllCheckBoxState, setSelectAllCheckBoxState] = useState(true);
 
   const navigateToReceivedPayments = () => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'receivingPayments' }],
+    });
     //@ts-ignore
     navigation.navigate('payments', {
       screen: 'receivingPayments',
@@ -101,6 +106,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
 
   useEffect(() => {
     async function getData() {
+      setIsLoading(true);
       const payloadObj = {
         sellerWorkspaceId: workspaceId,
         teamMemberId: userData?.teamMemberId,
@@ -108,8 +114,10 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         status: 'P',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
         endDate: `${userData?.selectedReceiveDate} 23:59:59`,
+        paymentType: 'OFLN',
       };
       const response = await getPaymentsList(payloadObj);
+      setIsLoading(false);
     }
     async function getSummary() {
       const payloadObj = {
@@ -132,76 +140,43 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
 
   useEffect(() => {
     async function getData() {
+      setIsLoading(true);
       const payloadObj = {
         paymentReceivedId: paymentReceivedId,
       };
       const response = await getReceivedPaymentsDetails(payloadObj);
+      updateSelectedTeamMember(response);
+      setIsLoading(false);
     }
     if (paymentReceivedId !== null) {
       getData();
     }
   }, [paymentReceivedId]);
 
-  useEffect(() => {
-    const newTableData = [...data];
-    selectState.map((x) => {
-      const updatedRow = {
-        ...newTableData.find((y) => y.id === x.value),
-        isSelected: null,
-      };
-      if (!_isUndefined(updatedRow)) {
-        updatedRow.isSelected = x?.selected;
-        newTableData[newTableData.findIndex((y) => y.id === x.value)] =
-          updatedRow;
-      }
-    });
-
-    setDeSelectedList(
-      newTableData.filter((x) => {
-        return x?.isSelected === false && x;
+  const updateSelectedTeamMember = (summary) => {
+    dispatch(
+      updateSelectedTeamMemberForReceivePayments({
+        teamMemberId: summary?.collectionAgentTeamMemberId,
+        teamMemberName: summary?.collectionAgentTeamMemberName,
+        selectedReceiveDate: moment(summary?.receivedDate).format('YYYY-MM-DD'),
+        cashierId: summary?.cashierTeamMemberId,
+        cashierName: summary?.cashierTeamMemberName,
       })
     );
+  };
 
-    SetSelectAllCheckBoxState(
-      _.isEmpty(newTableData)
-        ? false
-        : newTableData
-            .map((x) => {
-              const filteredValue = selectState.find((y) => y.value === x.id);
-              if (filteredValue && filteredValue.selected) {
-                return true;
-              } else {
-                return false;
-              }
-            })
-            .every((x) => x)
-    );
-    setData(newTableData);
-  }, [selectState]);
-
-  useEffect(() => {
-    const newTableData = [...data];
-    paymentNarration.map((x) => {
-      const updatedRow = {
-        ...newTableData.find((y) => y.id === x.paymentTransactionId),
-      };
-      if (!_isUndefined(updatedRow)) {
-        updatedRow.narration = x?.narration;
-        newTableData[
-          newTableData.findIndex((y) => y.id === x.paymentTransactionId)
-        ] = updatedRow;
-      }
+  const filterPaymentModes = (paymentsData) => {
+    const cashList = paymentsData?.filter((x) => {
+      if (x?.isSelected === false && x?.paymentMode === 'CASH') return x;
     });
-    setData(newTableData);
-  }, [paymentNarration]);
-
-  useEffect(() => {
-    const cashList = deSelectedList?.filter((x) => x?.paymentMode === 'CASH');
-    const chequesList = deSelectedList?.filter((x) => x?.paymentMode === 'CHQ');
-    const othersList = deSelectedList?.filter(
-      (x) => !['CASH', 'CHQ'].includes(x?.paymentMode)
-    );
-    if (_.isEmpty(deSelectedList)) {
+    const chequesList = paymentsData?.filter((x) => {
+      if (x?.isSelected === false && x?.paymentMode === 'CHQ') return x;
+    });
+    const othersList = paymentsData?.filter((x) => {
+      if (x?.isSelected === false && !['CASH', 'CHQ'].includes(x?.paymentMode))
+        return x;
+    });
+    if (_.isEmpty(paymentsData)) {
       setAmountReceived(
         summaryData?.totalAmountByCheque +
           summaryData?.totalAmountByOthers +
@@ -217,94 +192,53 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         isOthersEdit: false,
       });
     }
-    if (!_.isEmpty(cashList)) {
-      const cashSum = cashList?.map((x) => x.amount).reduce((a, b) => a + b, 0);
-      setAmountReceived(
-        editDetails.amountByCheque +
-          editDetails.amountByOthers +
-          summaryData?.totalAmountByCash -
-          cashSum
-      );
-      setEditDetails({
-        ...editDetails,
-        amountByCash: summaryData?.totalAmountByCash - cashSum,
-        isCashEdit: true,
-      });
-    }
-    if (!_.isEmpty(chequesList)) {
-      const chequesSum = chequesList
-        ?.map((x) => x.amount)
-        .reduce((a, b) => a + b, 0);
-      setAmountReceived(
-        editDetails.amountByCash +
-          editDetails.amountByOthers +
-          summaryData?.totalAmountByCheque -
-          chequesSum
-      );
-      setEditDetails({
-        ...editDetails,
-        amountByCheque: summaryData?.totalAmountByCheque - chequesSum,
-        isChequeEdit: true,
-      });
-    }
-    if (!_.isEmpty(othersList)) {
-      const othersSum = othersList
-        ?.map((x) => x.amount)
-        .reduce((a, b) => a + b, 0);
-      setAmountReceived(
-        editDetails.amountByCheque +
-          editDetails.amountByCash +
-          summaryData?.totalAmountByOthers -
-          othersSum
-      );
-      setEditDetails({
-        ...editDetails,
-        amountByOthers: summaryData?.totalAmountByOthers - othersSum,
-        isOthersEdit: true,
-      });
-    }
-  }, [deSelectedList]);
 
-  const updateSelectedState = (paymentsData) => {
-    if (!_isUndefined(paymentsData)) {
-      if (!_.isEmpty(paymentsData)) {
-        const paymentsRecords = paymentsData.map((item) => {
-          const filteredItem = selectState.find((x) => x.value === item.id);
-          return {
-            value: item.id,
-            selected: !_isUndefined(filteredItem)
-              ? filteredItem?.selected
-              : true,
-          };
-        });
-        setSelectState(_.unionBy(paymentsRecords, selectState, 'value'));
-      } else {
-        setSelectState([]);
-      }
-    }
+    const cashSum = cashList?.map((x) => x.amount).reduce((a, b) => a + b, 0);
+    const chequesSum = chequesList
+      ?.map((x) => x.amount)
+      .reduce((a, b) => a + b, 0);
+
+    const othersSum = othersList
+      ?.map((x) => x.amount)
+      .reduce((a, b) => a + b, 0);
+
+    setEditDetails({
+      ...editDetails,
+      amountByCash: summaryData?.totalAmountByCash - cashSum,
+      amountByCheque: summaryData?.totalAmountByCheque - chequesSum,
+      amountByOthers: summaryData?.totalAmountByOthers - othersSum,
+      isOthersEdit: othersSum > 0,
+      isChequeEdit: chequesSum > 0,
+      isCashEdit: cashSum > 0,
+    });
+    setAmountReceived(
+      summaryData?.totalAmountReceived - (cashSum + chequesSum + othersSum)
+    );
   };
 
-  const updatePaymentsNarration = (paymentsData) => {
-    if (!_isUndefined(paymentsData)) {
-      if (!_.isEmpty(paymentsData)) {
-        const paymentsRecords = paymentsData.map((item) => {
-          const filteredItem = paymentNarration.find(
-            (x) => x.paymentTransactionId === item.id
-          );
-          return {
-            paymentTransactionId: item.id,
-            narration: !_isUndefined(filteredItem)
-              ? filteredItem?.narration
-              : item.narration,
-          };
-        });
-        setPaymentNarration(
-          _.unionBy(paymentsRecords, paymentNarration, 'paymentTransactionId')
-        );
-      } else {
-        setPaymentNarration([]);
-      }
-    }
+  const updateSelectedState = (paymentsData) => {
+    const isSelectAll = _.isEmpty(paymentsData)
+      ? false
+      : paymentsData
+          .map((x) => {
+            return x?.isSelected;
+          })
+          .every((x) => x);
+    setSelectAllCheckBoxState(isSelectAll);
+
+    const updatedNarrationData = _.isEmpty(paymentsData)
+      ? []
+      : paymentsData
+          ?.filter((x) => {
+            if (x?.isSelected === true) return x;
+          })
+          ?.map((x) => {
+            return {
+              paymentTransactionId: x?.id,
+              narration: x?.narration ?? '',
+            };
+          });
+    setPaymentNarration(updatedNarrationData);
   };
 
   const resetEditedAmount = (key: string) => {
@@ -363,24 +297,16 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       narration: editDetails?.comment,
     };
     if (paymentReceivedId !== null) {
-      payloadObj['paymentReceivedid'] = paymentReceivedId;
+      payloadObj['paymentReceivedId'] = paymentReceivedId;
     }
     const response = await submitReceivedPayments(payloadObj);
     if (response?.status === 200) {
       navigateToReceivedPayments();
+    } else {
+      AlertMessage('Error', response?.data?.message);
     }
   };
 
-  const getAllIds = (selected) => {
-    if (data?.length > 0) {
-      setSelectState(
-        data?.map((item) => ({
-          value: item?.id,
-          selected: selected,
-        }))
-      );
-    }
-  };
   const updateEditedValue = (key, value) => {
     switch (key) {
       case 'cash':
@@ -474,18 +400,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     );
   };
 
-  return isLoading ? (
-    <ActivityIndicator
-      color={Colors.zonoDarkGrey}
-      size={'large'}
-      style={{
-        height: '9.25vh',
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    />
-  ) : (
+  return (
     <>
       <View style={styles.header}>
         <RecordReceivingPaymentsHeader
@@ -546,13 +461,30 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         )}
       </View>
       <View style={styles.tableHeaderStyle}>
-        <RecordReceivingTable
-          data={data ?? []}
-          selectAllCheckBoxState={selectAllCheckBoxState}
-          setSelectState={setSelectState}
-          setPaymentNarration={setPaymentNarration}
-          getAllIds={getAllIds}
-        />
+        {isLoading ? (
+          <ActivityIndicator
+            color={Colors.zonoDarkGrey}
+            size={'large'}
+            style={{
+              height: '9.25vh',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        ) : !_.isNull(paymentsData) && !_.isEmpty(paymentsData) ? (
+          <RecordReceivingTable
+            data={paymentsData ?? []}
+            selectAllCheckBoxState={selectAllCheckBoxState}
+          />
+        ) : (
+          <View style={styles.emptyState}>
+            <EmptyStateView
+              link={SVGS.WarningSymbol}
+              title={'At this moment, there is no data.'}
+            />
+          </View>
+        )}
       </View>
     </>
   );
@@ -697,6 +629,13 @@ const styles = EStyleSheet.create({
   marginBottomTwo: {
     marginBottom: '2%',
   },
+  emptyState: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100%',
+    width: '100%',
+  },
 });
 
 const mapStateToProps = () => {
@@ -711,6 +650,8 @@ const mapDispatchToProps = {
   submitReceivedPayments: receivePaymentsOperations.submitReceivedPayments,
   getPaymentsList: receivePaymentsOperations.getPaymentsList,
   getPaymentsListSummary: receivePaymentsOperations.getPaymentsListSummary,
+  getReceivedPaymentsDetails:
+    receivePaymentsOperations.getReceivedPaymentsDetails,
 };
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
 

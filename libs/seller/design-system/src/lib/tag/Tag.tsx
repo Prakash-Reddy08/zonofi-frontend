@@ -1,4 +1,4 @@
-import { StatusVariants } from '@zonofi/seller-utilities';
+import { StatusVariants } from '@zonofi/shared';
 import React from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import {
@@ -11,7 +11,7 @@ import { fontConfig } from '../fonts/fonts';
 export interface TagProps {
   variant: StatusVariants;
   text: string;
-  style?: StyleProp<ViewStyle>;
+  padding?: number;
 }
 
 interface TagColors {
@@ -19,7 +19,7 @@ interface TagColors {
   textColor: string;
 }
 
-export const Tag: React.FC<TagProps> = ({ variant, text, style }) => {
+export const Tag: React.FC<TagProps> = ({ variant, text, padding }) => {
   const getColors = (type: string): TagColors => {
     switch (type) {
       case StatusVariants.ERROR:
@@ -60,9 +60,10 @@ export const Tag: React.FC<TagProps> = ({ variant, text, style }) => {
   return (
     <View
       style={[
-        style ? style : styles.container,
+        styles.container,
         {
           backgroundColor: tagColors.tagBackground,
+          paddingHorizontal: padding ? padding : wp(1),
         },
       ]}
     >

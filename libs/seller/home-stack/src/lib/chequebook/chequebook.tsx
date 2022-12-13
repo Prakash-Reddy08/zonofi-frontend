@@ -14,11 +14,17 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import {
   ChequeBookRequest,
   getSelectedPrincipal,
+  getToken,
+  getWorkspaceId,
   QueryParams,
   Record,
   SearchChequeBookRequest,
+  showToast,
   useDownloadChequeBookReportsMutation,
+  useGetChequeDownloadQuery,
+  useGetChequeSignUrlMutation,
   useLazyGetChequeBookReportsQuery,
+  useLazyGetChequeDownloadQuery,
   useLazySearchChequeBookReportsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ChequeBookListItem } from '../chequebook-list-item/chequebook-list-item';
@@ -28,6 +34,10 @@ import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { getConfigValue, shareFile } from '@zonofi/shared';
+import RNFetchBlob from 'rn-fetch-blob';
+import { useDispatch } from 'react-redux';
+import { ErrorVariants } from '@zonofi/zono-money-helpers';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -44,10 +54,10 @@ export interface ChequeBookProps {
   chequeItems: any;
   getChequeBookReports: any;
   searchChequeBookReports: any;
+  navigation: any;
 }
-export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
+export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [range, setRange] = useState({ startDate, endDate });
   const [searchResultExist, setSearchResultExist] = useState(false);
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
 
@@ -63,6 +73,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
   const [endDatePicker, setEndDatePicker] = useState(false);
   const [endDate, setEndDate] = useState(getInitialEndDate);
 
+  const [range, setRange] = useState({ startDate, endDate });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedFilter, setSelectedFilter] = useState(new Map());
@@ -79,11 +90,14 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
   const filterArray = Array.from(selectedFilter.keys());
   const flatListRef = useRef(null);
   const [listData, setListData] = useState([]);
+  const token = useAppSelector(getToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const dispatch = useDispatch();
+
   const [downloadChequeBook, fetchDownloadChequeBook] =
     useDownloadChequeBookReportsMutation();
 
   useEffect(() => {
-    // console.log('useEffect 1', 12345);
     if (
       (!isSearchOpen || filterArray?.length) &&
       selectedPrincipal?.clientWorkspaceId
@@ -92,6 +106,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
     }
   }, [startDate, endDate, selectedFilter, isSearchOpen, selectedPrincipal]);
 
+  const baseUrl = getConfigValue('API_ENDPOINT');
   useEffect(() => {
     setEndDate(getInitialEndDate);
     setStartDate(getInitialStartDate);
@@ -129,6 +144,52 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
     }
   };
 
+  const [fetchSignedUrl, responseSignedUrl] = useGetChequeSignUrlMutation();
+  const checkDownloadResponse = useGetChequeDownloadQuery({
+    workspaceId: workspaceId,
+    params: {
+      partyWorkspaceId: selectedPrincipal?.id ?? '',
+      partyType: partyType,
+      fromDate: moment(startDate).format('DD/MM/YYYY'),
+      toDate: moment(endDate).format('DD/MM/YYYY'),
+      downloadContentType: 'csv',
+    },
+  });
+
+  const download = () => {
+    fetchSignedUrl({
+      params: {
+        destination: 'workspaces',
+        workspaceId: workspaceId,
+        fileName: `/${checkDownloadResponse?.data?.id}.csv`,
+        method: 'get',
+        contentType: 'text/plain',
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (responseSignedUrl.isSuccess && responseSignedUrl.data) {
+      const url = responseSignedUrl?.data?.presignedUrl ?? '';
+      const { config, fs } = RNFetchBlob;
+      let RootDir = fs.dirs.DownloadDir;
+      let options = {
+        fileCache: true,
+        addAndroidDownloads: {
+          path: RootDir + '/' + checkDownloadResponse?.data?.id,
+          description: 'downloading file...',
+          notification: true,
+          // useDownloadManager works with Android only
+          useDownloadManager: true,
+        },
+      };
+      config(options)
+        .fetch('GET', url)
+        .then(async (res: any) => {
+          // console.log('res -> ', JSON.stringify(res));
+        });
+    }
+  }, [responseSignedUrl]);
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
     return () => {
@@ -146,12 +207,10 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
     }
     return true;
   };
-
   React.useEffect(() => {
     if (fetchCheckResponse?.data?.records) {
       setListData(fetchCheckResponse?.data?.records);
     }
-    console.log(fetchCheckResponse?.data?.records, 'fetchCheckResponse');
   }, [fetchCheckResponse]);
 
   React.useEffect(() => {
@@ -160,36 +219,17 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
     }
   }, [fetchSearchCheckResponse]);
 
-  const handleDownload = () => {
-    if (selectedPrincipal && selectedPrincipal.clientWorkspaceId) {
-      let payload: QueryParams = {
-        workspaceId: selectedPrincipal?.clientWorkspaceId,
-        downloadContentType: 'csv',
-        partyWorkspaceId: selectedPrincipal?.id,
-        partyType,
-        fromDate: moment(startDate).format('DD/MM/YYYY'),
-        toDate: moment(endDate).format('DD/MM/YYYY'),
-      };
-      downloadChequeBook({
-        workspaceId: selectedPrincipal?.clientWorkspaceId,
-        params: payload,
-      });
-    }
-  };
-
   const onChangeText = (text: React.SetStateAction<string>) => {
     setSearchText(text);
   };
 
   const onFilterSelection = (item: { type: any; name: any }) => {
-    // console.log('onFilterSelection', item);
     let oldSelectedFilter = new Map(selectedFilter);
     if (oldSelectedFilter.get(`${item.type}`)) {
       oldSelectedFilter.delete(`${item.type}`);
     } else {
       oldSelectedFilter.set(`${item.type}`, item.name);
     }
-    // console.log('oldSelectedFilter', oldSelectedFilter);
     setPageNo(1);
     setSelectedFilter(oldSelectedFilter);
   };
@@ -200,7 +240,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
   }, [openDateRange]);
 
   useEffect(() => {
-    // console.log(openDateRange);
     if (openDateRange) {
       setData([]);
     }
@@ -208,17 +247,24 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
 
   const onConfirm = React.useCallback(
     ({ startDate, endDate }) => {
-      // console.log('onConfirm', startDate, endDate);
       setPageNo(1);
       setOpenDateRange(false);
-      // setRange({ startDate, endDate });
       setStartDate(startDate);
       setEndDate(endDate);
     },
-    // [setOpenDateRange, setRange]
     [setOpenDateRange]
   );
 
+  const downloadEmpty = () => {
+    return dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'No cheques to download',
+        responseStatus: 'ERROR',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
   const handleChequeTransactions = async () => {
     try {
       if (selectedPrincipal && selectedPrincipal?.clientWorkspaceId) {
@@ -254,7 +300,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
   };
 
   const onPagination = () => {
-    // console.log('onPagination', stopFetching);
     if (stopFetching) {
       setIsLoading(true);
       setPageNo(pageNo + 1);
@@ -286,14 +331,14 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
             if (showExpandView) {
               setShowExpandView(false);
             } else {
-              // props.navigation.goBack();
+              navigation.goBack();
             }
           }}
           linkedWorkSpaceData={selectedPrincipal}
           isSearchView={true}
           showExpandView={showExpandView}
           onCloseExpandView={() => setShowExpandView(false)}
-          onDownload={handleDownload}
+          onDownload={listData.length > 0 ? download : downloadEmpty}
           isDownloadInProgress={fetchDownloadChequeBook?.isLoading}
         />
       ) : (
@@ -325,6 +370,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
           triggerSearch={() => console.log('search triggered')}
           showExpandView={showExpandView}
           onCloseExpandView={() => setShowExpandView(false)}
+          onDownload={listData.length > 0 ? download : downloadEmpty}
         />
       )}
       <View style={{ flex: 1 }}>
@@ -430,6 +476,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
         )}
 
         <DatePickerModal
+          locale="en"
           mode="range"
           visible={openDateRange}
           onDismiss={onDismiss}

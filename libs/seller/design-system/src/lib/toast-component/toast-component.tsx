@@ -1,13 +1,13 @@
 import { getToast, hideToast } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { colors, Snackbar } from '@zonofi/zono-money-design-system';
+import { colors } from '@zonofi/shared';
 import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import { fontConfig } from '../fonts/fonts';
-
+import { Snackbar } from '@zonofi/zono-money-design-system';
 /* eslint-disable-next-line */
 export interface ToastComponentProps {}
 
@@ -19,23 +19,23 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
     switch (variant) {
       case ErrorVariants.DANGER:
         return [
-          colors.redLinearGradient.firstRedColor,
-          colors.redLinearGradient.secondRedColor,
+          colors.redLinearGradientToast.firstRedColor,
+          colors.redLinearGradientToast.secondRedColor,
         ];
       case ErrorVariants.SUCCESS:
         return [
-          colors.greenLinearGradient.firstGreenColor,
-          colors.greenLinearGradient.secondGreenColor,
+          colors.greenLinearGradientToast.firstGreenColor,
+          colors.greenLinearGradientToast.secondGreenColor,
         ];
       case ErrorVariants.WARNING:
         return [
-          colors.yellowLinearGradient.firstYellowColor,
-          colors.yellowLinearGradient.secondYellowColor,
+          colors.yellowLinearGradientToast.firstYellowColor,
+          colors.yellowLinearGradientToast.secondYellowColor,
         ];
       default:
         return [
-          colors.greenLinearGradient.firstGreenColor,
-          colors.greenLinearGradient.secondGreenColor,
+          colors.greenLinearGradientToast.firstGreenColor,
+          colors.greenLinearGradientToast.secondGreenColor,
         ];
     }
   };
@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'flex-start',
     flex: 1,
+    paddingRight: wp(2),
   },
   rightContainer: {
     alignItems: 'center',

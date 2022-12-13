@@ -1,21 +1,23 @@
 import React from 'react';
-import { Text, StyleSheet, View } from 'react-native';
-import { TouchableOpacity } from '@gorhom/bottom-sheet';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 interface CheckListItemProps {
-  listItem: CustomerRecordsEntity;
-  selectedId: string;
+  listItem: {
+    id: string;
+    value: string;
+    icon?: string;
+    subHeader?: string;
+  };
   onPress: (id: string) => void;
+  selectedIds: string[];
 }
 
 export const CheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
-  selectedId,
   onPress,
+  selectedIds,
 }) => {
   return (
     <TouchableOpacity
@@ -24,9 +26,14 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       }}
       style={styles.container}
     >
-      <Text style={styles.regularText}>{listItem.companyName}</Text>
-
-      {selectedId === listItem.id ? (
+      {listItem.icon && listItem.icon}
+      <View>
+        <Text style={styles.regularText}>{listItem.value}</Text>
+        {listItem.subHeader && (
+          <Text style={styles.regularText10}>{listItem.subHeader}</Text>
+        )}
+      </View>
+      {selectedIds.includes(listItem.id) ? (
         <Icon
           type="material"
           name="check-circle"
@@ -50,6 +57,11 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
+  },
+  regularText10: {
+    ...fontConfig.default.regular,
+    fontSize: 10,
+    color: colors.manatee.color,
   },
   container: {
     justifyContent: 'space-between',

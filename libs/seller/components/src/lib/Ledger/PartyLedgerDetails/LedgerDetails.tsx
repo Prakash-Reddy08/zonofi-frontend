@@ -30,6 +30,7 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import { envConfig } from '@zonofi/seller-helpers';
 // import {voucherType} from '../voucherType';
 
 // const voucherType = [
@@ -68,12 +69,18 @@ const LedgerDetails = (props) => {
     ? moment(date).endOf('month').toDate()
     : new Date();
 
+  const jnjPrincipalWorkspaceIds: string[] = envConfig
+    .getConfigValue('JNJ_PRINCIPAL_IDs')
+    ?.split(',');
+  const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
   let monthStartDate = new Date();
   monthStartDate.setDate(monthStartDate.getDate() - 29);
 
   const [tabIndex, setTabIndex] = useState(date ? 1 : 0);
-  const [startDate, setStartDate] = useState(getInitialStartDate);
-  const [endDate, setEndDate] = useState(getInitialEndDate);
+  const [startDate, setStartDate] = useState<Date>();
+  const [endDate, setEndDate] = useState<Date>();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedFilter, setSelectedFilter] = useState(new Map());
@@ -94,7 +101,6 @@ const LedgerDetails = (props) => {
   const [voucherTypes, setVoucherTypes] = useState([]);
   // console.log('ledgerItems', ledgerItems);
   const flatListRef = useRef(null);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   // let isShowHeader;
   // if (isSearchOpen) {
   //   if (selectedFilter?.size) {
@@ -105,6 +111,29 @@ const LedgerDetails = (props) => {
   // } else {
   //   isShowHeader = true;
   // }
+
+  const getInitialDates = () => {
+    if (
+      selectedPrincipal?.principalWorkspaceId &&
+      jnjPrincipalWorkspaceIds?.includes(
+        selectedPrincipal?.principalWorkspaceId
+      ) &&
+      cutOffDate &&
+      moment(cutOffDate).diff(moment(getInitialStartDate), 'days') >= 0 &&
+      moment(cutOffDate).diff(moment(getInitialEndDate), 'days') <= 0
+    ) {
+      setStartDate(moment().month(10).startOf('month').toDate());
+      setEndDate(moment().toDate());
+    } else {
+      setStartDate(getInitialStartDate);
+      setEndDate(getInitialEndDate);
+    }
+  };
+  useEffect(() => {
+    if (selectedPrincipal?.principalWorkspaceId || selectedPrincipal?.id) {
+      getInitialDates();
+    }
+  }, [selectedPrincipal]);
 
   useEffect(() => {
     if (isFocused) {
@@ -247,54 +276,61 @@ const LedgerDetails = (props) => {
   };
 
   const handleLedgerSummary = async () => {
-    let partyWorkspaceId = selectedPrincipal?.id;
+    if (startDate && endDate) {
+      let partyWorkspaceId = selectedPrincipal?.id;
 
-    const summaryResponse = await getLedgerSummary({
-      workspaceId: workspaceData.id,
-      // partyType: 'CUSTOMER',
-      partyWorkspaceId,
-      fromDate: moment(startDate).format('DD/MM/YYYY'),
-      toDate: moment(endDate).format('DD/MM/YYYY'),
-    });
-    setSummaryData(summaryResponse?.data);
+      const summaryResponse = await getLedgerSummary({
+        workspaceId: workspaceData.id,
+        // partyType: 'CUSTOMER',
+        partyWorkspaceId,
+        fromDate: moment(startDate).format('DD/MM/YYYY'),
+        toDate: moment(endDate).format('DD/MM/YYYY'),
+      });
+      setSummaryData(summaryResponse?.data);
+    }
   };
 
   const handleLedgerTransactions = async (number = 1) => {
-    let partyWorkspaceId = selectedPrincipal?.id;
-    let payloadObj = {
-      workspaceId: workspaceData.id,
-      partyWorkspaceId,
-      pageNo: number,
-      pageSize: pageSize,
-      paginate: true,
-      fromDate: moment(startDate).format('DD/MM/YYYY'),
-      toDate: moment(endDate).format('DD/MM/YYYY'),
-      filter: '',
-    };
+    if (startDate && endDate) {
+      let partyWorkspaceId = selectedPrincipal?.id;
+      let payloadObj = {
+        workspaceId: workspaceData.id,
+        partyWorkspaceId,
+        pageNo: number,
+        pageSize: pageSize,
+        paginate: true,
+        fromDate: moment(startDate).format('DD/MM/YYYY'),
+        toDate: moment(endDate).format('DD/MM/YYYY'),
+        filter: '',
+      };
 
-    if (selectedFilter?.size) {
-      payloadObj.filter = JSON.stringify({
-        voucherType: Array.from(selectedFilter.keys()),
-      });
-    }
-    const response = await getLedgerTransactions(payloadObj);
-    // // console.log("3432432432", response);
-    if (response?.data?.records?.length) {
-      setTotalRecords(response?.data?.totalCount);
-      setStartRecord(response?.data?.startRecord);
-      setEndRecord(response?.data?.endRecord);
-      const voucherTypesArray = _uniq(
-        response?.data?.voucherTypes.map((item) => {
-          return { name: item.value.trim(), type: item.voucherType };
-        })
-      );
-      setVoucherTypes(voucherTypesArray);
-      setStopFetching(true);
-    } else {
-      setStopFetching(false);
-    }
+      if (selectedFilter?.size) {
+        payloadObj.filter = JSON.stringify({
+          voucherType: Array.from(selectedFilter.keys()),
+        });
+      }
+      const response = await getLedgerTransactions(payloadObj);
+      // // console.log("3432432432", response);
+      if (response?.data?.records?.length) {
+        setTotalRecords(response?.data?.totalCount);
+        setStartRecord(response?.data?.startRecord);
+        setEndRecord(response?.data?.endRecord);
+        const voucherTypesArray = _uniq(
+          response?.data?.voucherTypes.map((item) => {
+            return { name: item.value.trim(), type: item.voucherType };
+          })
+        );
+        setVoucherTypes(voucherTypesArray);
+        setStopFetching(true);
+      } else {
+        setStopFetching(false);
+        setTotalRecords(0);
+        setStartRecord(0);
+        setEndRecord(0);
+      }
 
-    setIsLoading(false);
+      setIsLoading(false);
+    }
   };
 
   const onChangeText = (text) => {

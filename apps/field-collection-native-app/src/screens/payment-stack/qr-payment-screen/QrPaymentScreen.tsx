@@ -16,7 +16,7 @@ import {
   colors,
   GradientView,
   Button,
-} from '@zonofi/field-collection-design-system';
+} from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,

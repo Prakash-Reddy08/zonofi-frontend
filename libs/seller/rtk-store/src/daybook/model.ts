@@ -52,3 +52,23 @@ export interface DaybookSummaryResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface CollectionByTeamMemberRequest {
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface CollectionByTeamMember {
+  totalAmount: number;
+  totalTeamMembers: number;
+  records: CollectionByTeamMemberRecord[];
+}
+export interface CollectionByTeamMemberRecord {
+  teamMemberId: string;
+  teamMemberName: string;
+  workspaceId: string;
+  noOfCustomer: number;
+  noOfInvoices: number;
+  amount: number;
+}

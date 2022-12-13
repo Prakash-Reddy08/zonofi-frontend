@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180.021" height="150.796" viewBox="0 0 180.021 150.796">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#64e6ba"/>
+      <stop offset="1" stop-color="#00c481"/>
+    </linearGradient>
+  </defs>
+  <g id="Group_214173" data-name="Group 214173" transform="translate(-129 -289.9)">
+    <path id="Path_1052" data-name="Path 1052" d="M589,1291.293a72.228,72.228,0,0,1-21.489,51.516,71.288,71.288,0,0,1-50.662,20.777A72.293,72.293,0,1,1,589,1291.293Z" transform="translate(-286.242 -922.889)" fill="url(#linear-gradient)"/>
+    <path id="Path_1053" data-name="Path 1053" d="M543.435,1239.969a5.835,5.835,0,1,0-5.835-5.834A5.839,5.839,0,0,0,543.435,1239.969Z" transform="translate(-246.937 -919.331)" fill="url(#linear-gradient)"/>
+    <path id="Path_1054" data-name="Path 1054" d="M548.885,1222.869a3.985,3.985,0,1,0-3.985-3.985A3.991,3.991,0,0,0,548.885,1222.869Z" transform="translate(-243.849 -925)" fill="url(#linear-gradient)"/>
+    <path id="Path_1055" data-name="Path 1055" d="M447.485,1238.769a3.985,3.985,0,1,0-3.985-3.985A3.991,3.991,0,0,0,447.485,1238.769Z" transform="translate(-286.75 -918.273)" fill="url(#linear-gradient)"/>
+    <path id="Path_1056" data-name="Path 1056" d="M431.4,1294.8a7.4,7.4,0,1,0-7.4-7.4A7.4,7.4,0,0,0,431.4,1294.8Z" transform="translate(-295 -897.457)" fill="url(#linear-gradient)"/>
+    <g id="Group_139745" data-name="Group 139745" transform="translate(0 -1.61)">
+      <rect id="Rectangle_26861" data-name="Rectangle 26861" width="103" height="103" rx="51.5" transform="translate(179 318.721)" fill="#fff"/>
+      <g id="Group_139744" data-name="Group 139744" transform="translate(2 8)">
+        <path id="Path_1058" data-name="Path 1058" d="M504.556,1281.144l-19.824-19.824-6.743,6.746,19.824,19.823Z" transform="translate(-272.158 -905.36)" fill="#41a784"/>
+        <path id="Path_1059" data-name="Path 1059" d="M516.879,1254.4l-29.585,29.586,6.743,6.731,29.585-29.586Z" transform="translate(-268.221 -908.288)" fill="#41a784"/>
+      </g>
+    </g>
+  </g>
+</svg>

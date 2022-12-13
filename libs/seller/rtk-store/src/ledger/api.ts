@@ -9,19 +9,23 @@ import {
   LedgerTransactions,
   LedgerRequest,
   LedgerSummary,
+  LedgerDownloadResponse,
+  LedgerDownloadRequest,
+  signedUrlResponse,
+  signedUrlRequest,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getCustomerLedger: builder.query<
+    getCustomerLedger: builder.mutation<
       CustomerLedgerResponse,
       CustomerLedgerRequest
     >({
-      query(params: CustomerLedgerRequest) {
+      query(CustomerLedgerRequest: CustomerLedgerRequest) {
         return {
-          url: 'invoiceservice/partyAccountBook/list',
+          url: `invoiceservice/partyAccountBook/list`,
           method: 'GET',
-          params: params,
+          params: CustomerLedgerRequest,
         };
       },
     }),
@@ -54,7 +58,7 @@ export const ledgerApi = Api.injectEndpoints({
         const groupedLedgerItems = _.groupBy(descLedgerItems, (item) => {
           return moment(item.postingDate).format('DD MMMM, YYYY');
         });
-        let ledgerItemArray: LedgerList[] = [];
+        const ledgerItemArray: LedgerList[] = [];
         Object.entries(groupedLedgerItems).map(([key, value]) => {
           ledgerItemArray.push({
             title: key,
@@ -76,13 +80,41 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
+    getLedgerDownload: builder.query<
+      LedgerDownloadResponse,
+      { workspaceId: string; params: LedgerDownloadRequest }
+    >({
+      query(arg) {
+        return {
+          url: `ledgers/download/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getLedgerSignUrl: builder.mutation<
+      signedUrlResponse,
+      { params: signedUrlRequest }
+    >({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: arg.params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
 
 export const {
-  useLazyGetCustomerLedgerQuery,
+  // useLazyGetCustomerLedgerQuery,
+  useGetCustomerLedgerMutation,
   useLazyGetPartyLedgerQuery,
   useLazyGetLedgerTransactionsQuery,
   useLazyGetLedgerSummaryQuery,
+  useLazyGetLedgerDownloadQuery,
+  useGetLedgerSignUrlMutation,
+  useGetLedgerDownloadQuery,
 } = ledgerApi;

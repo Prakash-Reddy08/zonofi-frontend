@@ -1,19 +1,24 @@
-import { PaymentStackNavProps } from '../../../navigation';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import {
+  PaymentStackNavProps,
+  RecordPaymentStackNavProps,
+} from '../../../navigation';
+import React, { useEffect } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors, GradientView, Button } from '@zonofi/seller-design-system';
 import { CustomerInfoCard } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
-import { QrCode } from '@zonofi/shared';
 import { Share } from 'react-native';
 import { getPaymentRequestId, getQRCodeBase64 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import {PaymentRequestStatusEnum, usePaymentVerificationStatus} from '@zonofi/shared';
-
-export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
-  navigation,
-}) => {
+import {
+  useAppSelector,
+  usePaymentVerificationStatus,
+} from '@zonofi/seller-utilities';
+import { PaymentRequestStatusEnum } from '@zonofi/shared';
+import { QrCode } from '@zonofi/seller-payment-stack';
+export const QrCodeScreen: React.FC<
+  RecordPaymentStackNavProps<'QrCodeScreen'>
+> = ({ navigation }) => {
   const shareMessage = (message: string) => {
     try {
       Share.share({
@@ -23,9 +28,21 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
       alert(error);
     }
   };
+  const hardwareBackPress = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+    });
+    return true;
+  };
+  useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, []);
   const qrCode = useAppSelector(getQRCodeBase64);
   const paymentRequestId = useAppSelector(getPaymentRequestId);
-  
 
   const navigate = (status: string) => {
     switch (status) {
@@ -60,7 +77,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
     <GradientView>
       <CustomerInfoCard />
       <QrCode qrImage={qrCode} />
-      <View style={styles.buttonContainer}>
+      {/* <View style={styles.buttonContainer}>
         <Button variant={'gradient'} text={Strings.DONE} onPress={() => {}} />
         <Button
           variant={'plain'}
@@ -70,7 +87,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
           }}
           style={styles.plainContainer}
         />
-      </View>
+      </View> */}
     </GradientView>
   );
 };

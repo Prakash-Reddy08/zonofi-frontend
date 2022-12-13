@@ -41,7 +41,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
 
 const styles = StyleSheet.create({
   toastContainer: {
-    margin: '15%',
+    margin: '2%',
     padding: 7,
     shadowColor: 'black',
     shadowOffset: {

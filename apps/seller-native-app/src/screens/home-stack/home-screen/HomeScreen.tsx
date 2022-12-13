@@ -1,14 +1,7 @@
-import { CustomerStackNavProps, HomeStackNavProps } from '../../../navigation';
+import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
-import { Text, StyleSheet, View } from 'react-native';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
-import {
-  CustomerInvoiceList,
-  LedgerList,
-  OutstandingInvoiceAmountCard,
-  UserAccountDetails,
-} from '@zonofi/seller-customer-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { Text, StyleSheet } from 'react-native';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   SceneMap,
   TabBar,
@@ -16,24 +9,49 @@ import {
   TabBarItem,
   TabView,
 } from 'react-native-tab-view';
-import {
-  CustomerPaymentList,
-  RecordPaymentBottomModalSheet,
-} from '@zonofi/seller-payment-stack';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
-import Animated from 'react-native-reanimated';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+import {
+  getWorkspaceId,
+  useLazyGetEventsQuery,
+  getLinkedWorkspaces,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import notifee from '@notifee/react-native';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
   route,
 }) => {
   const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState([
-    { key: 'PrincipalScreen', title: 'Principal' },
-    { key: 'DashboardScreen', title: 'Dashboard' },
-  ]);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const [routes] = React.useState(
+    !_.isEmpty(linkedWorkspaces)
+      ? [
+          { key: 'PrincipalScreen', title: 'Principal' },
+          { key: 'DashboardScreen', title: 'Dashboard' },
+        ]
+      : [{ key: 'DashboardScreen', title: 'Dashboard' }]
+  );
+  const { addListenersAndSubscribers, updateUnreadMessageCounts } =
+    usePubNubService();
+  const [fetchEvents] = useLazyGetEventsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  React.useEffect(() => {
+    addListenersAndSubscribers();
+    updateUnreadMessageCounts();
+    fetchEvents({
+      workspaceId: workspaceId,
+      params: {
+        startDate: moment().format('MM-DD-YYYY'),
+        pageNo: 1,
+      },
+    });
+  }, []);
 
   const Principal = () => (
     <PrincipalScreen navigation={navigation} route={route} />
@@ -47,6 +65,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     PrincipalScreen: Principal,
     DashboardScreen: Dashboard,
   });
+
   return (
     <TabView
       navigationState={{ index, routes }}
@@ -89,7 +108,9 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           scrollEnabled={true}
           style={styles.tabBarStyle}
           gap={30}
-          tabStyle={styles.tabStyle}
+          tabStyle={
+            !_.isEmpty(linkedWorkspaces) ? { width: 'auto' } : styles.tabStyle
+          }
         />
       )}
     />
@@ -104,7 +125,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tabStyle: {
-    width: 'auto',
+    width: wp(26),
   },
   tabBarStyle: {
     backgroundColor: colors.richBlack.color,

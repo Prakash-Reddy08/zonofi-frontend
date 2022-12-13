@@ -7,7 +7,9 @@ import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
 import { EntityType } from '@zonofi/seller-store';
 import _ from 'lodash';
-import OnHoverScrollContainer from '../../CustomScrollDiv';
+import OnHoverScrollContainer, {
+  ClassnameWrapper,
+} from '../../CustomScrollDiv';
 
 export interface TimeLineProps {
   getEvents: any;
@@ -80,22 +82,24 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     <View style={styles.container}>
       <Text style={styles.headingText}>Live Feed</Text>
       <Divider style={styles.divider} />
-      <OnHoverScrollContainer
+      {/* <OnHoverScrollContainer
         className={undefined}
-        style={{ rightPosition: '-6px', height: '97%' }}
-      >
-        <FlatList
-          data={data}
-          renderItem={({ item }) => (
-            <TimelineItem
-              item={item}
-              selectedPrincipal={selectedPrincipal}
-            />
-          )}
-          onEndReached={onFetchNewData}
-          extraData={data}
-        />
-      </OnHoverScrollContainer>
+        style={{ rightPosition: '-6px', height: '95vh' }}
+      > */}
+      <ClassnameWrapper>
+        <View style={{ height: '95vh' }}>
+          <FlatList
+            data={data}
+            renderItem={({ item }) => (
+              <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+            )}
+            onEndReached={onFetchNewData}
+            extraData={data}
+          />
+        </View>
+      </ClassnameWrapper>
+
+      {/* </OnHoverScrollContainer> */}
     </View>
   );
 };
@@ -103,7 +107,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
-    height: '100%',
+    height: '100vh',
     width: '100%',
     backgroundColor: Colors.darkGunMetal,
     margin: '1%',

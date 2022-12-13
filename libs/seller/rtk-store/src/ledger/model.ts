@@ -28,6 +28,7 @@ export interface CustomerLedgerRequest {
   endDate: string;
   pageNo?: number;
   pageSize?: number;
+  searchKey?: string;
 }
 
 export interface CustomerLedgerResponse {
@@ -131,4 +132,41 @@ export interface LedgerSummary {
   PR: number;
   CN: number;
   DN: number;
+}
+
+export interface LedgerDownloadResponse {
+  id: string;
+  queryParams: QueryParams;
+  numberofRowsDownloaded: number;
+  taskType: string;
+  status: string;
+  downloadContentType: string;
+  createdDate: string;
+  userId: string;
+  workspaceId: string;
+}
+export interface QueryParams {
+  workspaceId: string;
+  partyWorkspaceId: string;
+  fromDate: string;
+  toDate: string;
+  downloadContentType: string;
+}
+
+export interface LedgerDownloadRequest {
+  downloadContentType: string;
+  partyWorkspaceId: string;
+  fromDate: string;
+  toDate: string;
+}
+
+export interface signedUrlRequest {
+  destination: string;
+  workspaceId: string;
+  fileName: string;
+  method: string;
+  contentType: string;
+}
+export interface signedUrlResponse {
+  presignedUrl: string;
 }

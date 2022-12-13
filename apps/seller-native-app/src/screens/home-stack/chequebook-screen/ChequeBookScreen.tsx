@@ -6,5 +6,16 @@ import { ChequeBook } from '@zonofi/seller-home-stack';
 export const ChequeBookScreen: React.FC<HomeStackNavProps<'OrdersScreen'>> = ({
   navigation,
 }) => {
-  return <ChequeBook />;
+  return (
+    <ChequeBook
+      workspaceData={undefined}
+      linkedWorkSpaceData={undefined}
+      downloadChequeBookReports={undefined}
+      pendingLedgerDownloadTasks={undefined}
+      chequeItems={undefined}
+      getChequeBookReports={undefined}
+      searchChequeBookReports={undefined}
+      navigation={navigation}
+    />
+  );
 };

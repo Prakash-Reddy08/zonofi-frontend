@@ -1,5 +1,5 @@
 {
-  "root": "libs/zono-money/auth-stack",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/auth-stack/src",
   "projectType": "library",
   "tags": [],
@@ -13,9 +13,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/zono-money/auth-stack"],
+      "outputs": ["{workspaceRoot}/coverage/libs/zono-money/auth-stack"],
       "options": {
-        "jestConfig": "libs/zono-money/auth-stack/jest.config.js",
+        "jestConfig": "libs/zono-money/auth-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }

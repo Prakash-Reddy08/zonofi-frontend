@@ -23,7 +23,6 @@ export default class PubNubHistoryManager {
       userOperations.getUser().lastMessageTimetoken ?? 0,
     ];
   }
-
   updateData = () => {
     console.log(
       'before insertion history',
@@ -48,7 +47,7 @@ export default class PubNubHistoryManager {
           message.contentType === 'document'
         ) {
           finalMedia = [...finalMedia, ...message.data.items];
-          const mediaIDs = message.data.items.map((item) => item.mediaID);
+          const mediaIDs = message?.data?.items?.map((item) => item.mediaID);
           message.data.items = mediaIDs;
         }
         return message;
@@ -135,10 +134,75 @@ export default class PubNubHistoryManager {
   };
 
   execute = async () => {
+    console.log(this.channels, '###');
+
     for (let mIndex = 0; mIndex < this.messages.length; mIndex++) {
       let msg = this.messages[mIndex];
-      this.processMessage(msg.entity, msg.timetoken);
+      const messageEntity = getMessageForV1(msg.entity);
+      this.processMessage(messageEntity, msg.timetoken);
     }
+    console.log(this.channels, '###');
+
     this.updateData();
   };
 }
+
+const getMessageForV1 = (msg) => {
+  if (msg?._v === 2) {
+    const messageEntity = {
+      _id: msg._id,
+      text: msg.text,
+      location: [],
+      messageType: msg.type || msg.sType,
+      channelID: msg.channelID ?? msg.cId,
+      createdAt: msg.channelID,
+      senderID: msg.sId,
+      contentType: msg.type,
+      status: msg.status,
+      additionalInfo: [],
+      user: {
+        mobile: msg.user.mbl,
+        firstName: msg.user.fName,
+        lastName: msg.user.lName,
+        email: msg.user.email,
+        id: msg.user.id,
+      },
+      system:
+        msg.type === 'CLMC' ||
+        msg.type === 'CLMA' ||
+        msg.sType === 'CLMA' ||
+        msg.type === 'ORDR' ||
+        msg.type === 'CLM' ||
+        msg.type === 'CLMS',
+      isChannel: true,
+      repliedFor: msg.rFor,
+      data: {
+        channelType: msg.chnType,
+      },
+      storageStatus: msg.sSts,
+    };
+    const mediaItems = [];
+    if (msg.media && msg.media?.length > 0) {
+      msg.media.map((x) => {
+        mediaItems.push({
+          channelID: msg.cId,
+          channelType: msg.chnType,
+          contentType: x.cType,
+          contentUrl: x.cUrl,
+          isLoading: false,
+          localPath: x.path,
+          mediaID: x._id,
+          messageID: msg._id,
+          mimeType: x.mime,
+          storageStatus: x.sSts,
+        });
+      });
+      messageEntity.data.items = mediaItems;
+      messageEntity.data.channelType = msg.chnType;
+      messageEntity.data.channelID = msg.cId;
+    }
+
+    return messageEntity;
+  }
+  return msg;
+};

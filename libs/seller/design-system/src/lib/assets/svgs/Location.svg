@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="59.28" height="64.718" viewBox="0 0 59.28 64.718">
+  <g id="Location" transform="translate(-257.109 -236)">
+    <rect id="Rectangle_18" data-name="Rectangle 18" width="26.805" height="21.054" rx="10.527" transform="translate(273.346 263.426)" fill="#313131" opacity="0.686"/>
+    <path id="Path_33390" data-name="Path 33390" d="M22.633,0A22.633,22.633,0,1,1,0,22.633,22.633,22.633,0,0,1,22.633,0Z" transform="translate(264 236)" fill="#34353e"/>
+    <g id="Group_30" data-name="Group 30" transform="translate(275.4 247.401)">
+      <g id="Group_29" data-name="Group 29" transform="translate(0.6 0.6)">
+        <circle id="Ellipse_4" data-name="Ellipse 4" cx="9.569" cy="9.569" r="9.569" transform="translate(1.431 1.431)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+        <line id="Line_2" data-name="Line 2" y2="1.431" transform="translate(11)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+        <line id="Line_3" data-name="Line 3" x2="1.431" transform="translate(0 11)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+        <line id="Line_4" data-name="Line 4" y1="1.431" transform="translate(11 20.569)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+        <line id="Line_5" data-name="Line 5" x1="1.431" transform="translate(20.569 11)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+      </g>
+      <circle id="Ellipse_5" data-name="Ellipse 5" cx="2.861" cy="2.861" r="2.861" transform="translate(8.739 8.739)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>
+    </g>
+  </g>
+</svg>

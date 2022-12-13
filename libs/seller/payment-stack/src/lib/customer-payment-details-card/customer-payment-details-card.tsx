@@ -65,7 +65,7 @@ export const CustomerPaymentDetailsCard: React.FC<
   const totalAmount = useAppSelector(getAmountToPay);
 
   return (
-    <>
+    <View style={{ flex: 1, justifyContent: 'center' }}>
       <AmountDetailsItem
         amount={totalAmount}
         dateTime={moment(paymentBuyerDetails?.paymentDate).toString()}
@@ -86,7 +86,7 @@ export const CustomerPaymentDetailsCard: React.FC<
           value={paymentBuyerDetails?.paymentId}
         />
       </View>
-    </>
+    </View>
   );
 };
 

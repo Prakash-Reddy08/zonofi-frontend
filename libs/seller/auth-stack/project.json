@@ -1,5 +1,5 @@
 {
-  "root": "libs/seller/auth-stack",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/auth-stack/src",
   "projectType": "library",
   "tags": [],
@@ -13,9 +13,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/seller/auth-stack"],
+      "outputs": ["{workspaceRoot}/coverage/libs/seller/auth-stack"],
       "options": {
-        "jestConfig": "libs/seller/auth-stack/jest.config.js",
+        "jestConfig": "libs/seller/auth-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }

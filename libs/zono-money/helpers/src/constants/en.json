@@ -305,7 +305,7 @@
   "NUM_CUSTOMER": "No Of Customer",
   "TODAY_TARGET": "Today’s Target",
   "INVOICE_CLEARED": "Invoice Cleared",
-  "DUE_TODAY_BY_CUST": "Due Today By Customer",
+  "DUE_TODAY_BY_CUST": "Due By Customer",
   "LESS_THAN_30DAYS": "Less then 30 Days",
   "RANGE_DAYS": "X Days",
   "NOT_DUE": "Not Due",
@@ -427,7 +427,7 @@
   "SUMMARY": "Summary",
   "NO_TRANSACTIONS": "There are no transactions in the given dates",
   "LAST_30_DAYS": "Last 30 Days",
-  "DATE_RANGE": "Date Range",
+  "DATE_RANGE": "Date Range: ",
   "DASHBOARD": "Dashboard",
   "PRINCIPAL_LEDGER": "Principal Ledger",
   "TOT_SUCCESSFUL_PAYMENT": "Successful Payment",
@@ -439,6 +439,8 @@
   "DOWNLOAD_PDF": "Download Pdf",
   "PAID_INVOICES": "Paid Invoices",
   "LAST_PAYMENT_DATE": "LAST PAYMENT DATE",
+  "ALL_NOTIFICATIONS": "All Notifications",
+  "COLLECTED_BY": "Collected by X",
   "FILTERS": "Filters",
   "ALL_FILTERS": "All Filters",
   "INCLUDE_PENDING_PAYMENTS": "Include Pending Payments",
@@ -450,5 +452,8 @@
   "ALL_CUSTOMERS": "All Customers",
   "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
   "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount",
-  "PAYMENT_MODE": "Payment Mode"
+  "PAYMENT_MODE": "Payment Mode",
+  "DUE_INVOICES": "Due Invoices",
+  "TOTAL": "Total",
+  "QR": "QR Code"
 }

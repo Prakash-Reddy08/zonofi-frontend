@@ -1,15 +1,17 @@
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { List } from 'react-native-paper';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { TouchableOpacity } from '@gorhom/bottom-sheet';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
 
 interface AccordionProps {
   list: {
     title: string;
+    // icon?: React.ReactChild;
     icon?: JSX.Element;
     contents: React.ReactNode;
+    selectedIcon?: JSX.Element;
   }[];
 }
 
@@ -31,10 +33,12 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
               return (
                 <TouchableOpacity
                   onPress={() => {
-                    console.log(color, 'COLOR');
+                    // console.log(color, 'COLOR');
                   }}
                 >
-                  {item.icon}
+                  {expandedId === index.toString()
+                    ? item.selectedIcon
+                    : item.icon}
                 </TouchableOpacity>
               );
             }}

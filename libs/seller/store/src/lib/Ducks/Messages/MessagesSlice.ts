@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { messagesCRUD } from './Adapter';
 
-let initialState = { entities: {}, byChannelID: {} };
+const initialState = { entities: {}, byChannelID: {} };
 
 export const messagesSlice = createSlice({
   name: 'messages',
@@ -22,10 +22,10 @@ export const messagesSlice = createSlice({
       return state;
     },
     updateMessages(state, action) {
-      console.log('in update channel Message start', action.payload);
+      console.log('in update channel Message start 1', action.payload);
       const { channelID, messages } = action.payload;
       messagesCRUD.upsertMany(channelID, messages, state);
-      console.log('in update channel Message end', state);
+      console.log('in update channel Message end 1', state);
       return state;
     },
     upsertMessages(state, action) {
@@ -41,9 +41,9 @@ export const messagesSlice = createSlice({
       return state;
     },
     updateMessagesWithoutChannelID(state, action) {
-      console.log('in update channel Message start', action.payload);
+      console.log('in update channel Message start 2', action.payload);
       const { messages } = action.payload;
-      let channelMessages = {};
+      const channelMessages = {};
 
       for (
         let messageIndex = 0;
@@ -64,7 +64,7 @@ export const messagesSlice = createSlice({
         messagesCRUD.upsertMany(channelID, channelMessages[channelID], state);
       }
 
-      console.log('in update channel Message end', state);
+      console.log('in update channel Message end 2', state);
       return state;
     },
   },

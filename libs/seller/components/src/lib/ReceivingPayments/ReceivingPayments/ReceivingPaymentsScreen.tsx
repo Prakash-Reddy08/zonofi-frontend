@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Modal } from 'react-native-paper';
@@ -37,12 +38,14 @@ import { DateRangePickerModal } from '../../Payments/PaymentTransactionsList/Dat
 import useReceivePaymentsPage from '../custom-hooks/getReceivePaymentsScreen';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import _ from 'lodash';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 
 interface ReceivingPaymentsScreenProps {
   workspaceId: string;
   getReceivePaymentsList: any;
   teamInvitesList: any;
   getTeamInvite: any;
+  mobile: string;
 }
 
 const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
@@ -50,7 +53,9 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   getReceivePaymentsList,
   teamInvitesList,
   getTeamInvite,
+  mobile,
 }) => {
+  const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -62,7 +67,9 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [teamMembers, setTeamMembers] = useState([]);
   const [selectedTeamMember, setSelectedTeamMember] = useState('');
-  const [selectedReceivingDate, setSelectedReceivingDate] = useState('');
+  const [selectedReceivingDate, setSelectedReceivingDate] = useState(
+    new Date()
+  );
   const [selectedTeamMemberId, setSelectedTeamMemberId] = useState('');
   const [cashierId, setCashierId] = useState('');
   const [cashierName, setCashierName] = useState('');
@@ -138,9 +145,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
     const teamList = teamInvitesList.filter(
       (member) => member?.inviteStatus === 'A'
     );
-    const cashierData = teamList.filter(
-      (member) => member?.inviteType === 'teamowner'
-    );
+    const cashierData = teamList.filter((member) => member?.mobile === mobile);
     setCashierId(cashierData[0]?.id);
     setCashierName(cashierData[0]?.name);
     return teamList;
@@ -148,6 +153,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
 
   useEffect(() => {
     async function getData() {
+      setIsLoading(true);
       let payloadObj: any = {
         sellerWorkspaceId: workspaceId,
         pageNo: pageNo,
@@ -159,7 +165,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
       };
       if (teamMemberIds?.length > 0) {
         payloadObj = {
-          collectionAgentTeamMemberId: teamMemberIds,
+          collectionAgentTeamMemberIds: teamMemberIds,
           ...payloadObj,
         };
       }
@@ -176,6 +182,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
       setStartRecord(response?.startRecord);
       setEndRecord(response?.endRecord);
       setTotalRecords(response?.total);
+      setIsLoading(false);
     }
     if (workspaceId) {
       getData();
@@ -279,44 +286,31 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
                 Select Receiving Date
               </Text>
               <DatePicker
-                className="date-picker-input"
+                className="date-picker-container"
                 selected={selectedReceivingDate}
                 onChange={setSelectedReceivingDate}
                 dateFormat="MMMM d, yyyy"
               />
             </View>
-            <Pressable
-              onPress={() => {
-                navigateToRecordReceivePayments();
-              }}
-              disabled={
-                selectedTeamMember?.length <= 0 ||
-                selectedReceivingDate?.length <= 0
-              }
-            >
-              <View style={styles.modalButtonContainer}>
-                <LinearGradient
-                  colors={['#50C9FF', '#007AB2']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
+            <View style={styles.modalButtonContainer}>
+              <LinearGradient
+                colors={['#50C9FF', '#007AB2']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.buttonContainer}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    updateSelectedTeamMember();
+                    navigateToRecordReceivePayments();
+                  }}
                   style={styles.modalButton}
+                  disabled={selectedTeamMember?.length <= 0}
                 >
-                  <Button
-                    onPress={() => {
-                      updateSelectedTeamMember();
-                      navigateToRecordReceivePayments();
-                    }}
-                    uppercase={false}
-                    disabled={
-                      selectedTeamMember?.length <= 0 ||
-                      selectedReceivingDate?.length <= 0
-                    }
-                  >
-                    <Text style={styles.recordPaymentButtonLabel}>Add</Text>
-                  </Button>
-                </LinearGradient>
-              </View>
-            </Pressable>
+                  <Text style={styles.recordPaymentButtonLabel}>Add</Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
           </View>
         </View>
       </Modal>
@@ -394,13 +388,33 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
           { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
         ]}
       >
-        <ReactTable
-          columns={Columns(sortDirection, setSortDirection)}
-          data={data?.records ?? []}
-          isCustomer={false}
-          navigation={navigateToDetails}
-          padding={3}
-        />
+        {isLoading ? (
+          <ActivityIndicator
+            color={Colors.zonoDarkGrey}
+            size={'large'}
+            style={{
+              height: '9.25vh',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        ) : !_.isNull(data) && !_.isEmpty(data?.records) ? (
+          <ReactTable
+            columns={Columns(sortDirection, setSortDirection)}
+            data={data?.records ?? []}
+            isCustomer={false}
+            navigation={navigateToDetails}
+            padding={3}
+          />
+        ) : (
+          <View style={styles.emptyState}>
+            <EmptyStateView
+              link={SVGS.WarningSymbol}
+              title={'At this moment, there is no data.'}
+            />
+          </View>
+        )}
       </View>
       {openDateRangePickerModal && (
         <DateRangePickerModal
@@ -488,8 +502,12 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     marginTop: '50rem',
   },
-  modalButton: {
+  buttonContainer: {
+    borderRadius: 6,
     width: '66%',
+  },
+  modalButton: {
+    width: '100%',
     borderRadius: 6,
     justifyContent: 'center',
     height: '56rem',
@@ -588,6 +606,13 @@ const styles = EStyleSheet.create({
     paddingLeft: '15rem',
     fontFamily: 'Fira Sans',
     fontWeight: 500,
+  },
+  emptyState: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100%',
+    width: '100%',
   },
 });
 

@@ -6,7 +6,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 
 interface DividerSplitDataItemProps {
@@ -35,19 +35,19 @@ export const DividerSplitDataItem: React.FC<DividerSplitDataItemProps> = ({
   const secondaryContentRef = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!primaryContentLoading) {
-        primaryContentRef.current?.show();
-      } else {
-        primaryContentRef.current?.hide();
-      }
+    // setTimeout(() => {
+    if (!primaryContentLoading) {
+      primaryContentRef.current?.show();
+    } else {
+      primaryContentRef.current?.hide();
+    }
 
-      if (!secondaryContentLoading) {
-        secondaryContentRef.current?.show();
-      } else {
-        secondaryContentRef.current?.hide();
-      }
-    }, 800);
+    if (!secondaryContentLoading) {
+      secondaryContentRef.current?.show();
+    } else {
+      secondaryContentRef.current?.hide();
+    }
+    // }, 800);
   }, [primaryContentLoading, secondaryContentLoading]);
   return (
     <View style={styles.container}>

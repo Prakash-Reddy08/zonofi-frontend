@@ -12,6 +12,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getCustomerInvoiceItemData,
   getWorkspace,
+  useGetPaymentLinkQuery,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
@@ -41,26 +42,21 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
     }
   };
   const customer = useAppSelector(getCustomerInvoiceItemData);
-  const [fetch, response] = useLazyGetPaymentLinkQuery();
   const workspaceDetails = useAppSelector(getWorkspace);
-
-  const sharePaymentLink = () => {
-    fetch({
+  const { data, isFetching } = useGetPaymentLinkQuery(
+    {
       workspaceId: workspaceDetails?.id,
       inviteId: customer?.inviteId,
-    });
-  };
+    },
+    { skip: _.isEmpty(customer?.inviteId) }
+  );
 
-  React.useEffect(() => {
-    if (
-      !response?.isFetching &&
-      response?.isSuccess &&
-      response?.data?.linkURL
-    ) {
-      const message = `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+  const sharePaymentLink = () => {
+    if (data) {
+      const message = `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
       shareMessage(message);
     }
-  }, [response, customer?.inviteId]);
+  };
 
   return (
     <Header
@@ -106,17 +102,24 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   rightButton: {
-    paddingHorizontal: wvp(4),
+    paddingHorizontal: wvp(8),
     paddingVertical: hvp(2),
-    backgroundColor: 'rgba(41,46,54,1)',
-    borderRadius: 4,
+    backgroundColor: colors.gunMetal.opacity50,
+    borderRadius: 6,
     height: hvp(40),
     alignSelf: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   edit: {
     ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 12,
+  },
+  text: {
+    color: colors.mayaBlue.color,
+    fontSize: 12,
+    ...fontConfig.default.regular,
   },
 });

@@ -24,16 +24,18 @@ export interface CustomerInfoCardProps {
   displayoutStanding?: boolean;
 }
 
-const getInvoiceDetails = (docNumber: string, amount: number) => {
+const getInvoiceDetails = (
+  docNumber: string,
+  amount: number,
+  date?: string
+) => {
   return (
     <View style={styles.invoiceInfoContainer}>
       <View>
         <Text
           style={styles.boldText16}
         >{`${Strings.INVOICE_NUMBER} • ${docNumber}`}</Text>
-        {/* <Text style={styles.regularText14}>
-          {getFormattedDate(moment().toString())}
-        </Text> */}
+        <Text style={styles.regularText14}>{getFormattedDate(date)}</Text>
       </View>
       <View style={styles.paddingV}>
         <Text style={styles.boldText18}>{getFormattedAmount(amount)}</Text>
@@ -59,12 +61,20 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
       <Divider style={styles.divider} />
       {displayInvoices &&
         selectedInvoices?.map((invoice) => {
-          return getInvoiceDetails(invoice?.docNumber, invoice?.invoiceAmount);
+          return getInvoiceDetails(
+            invoice?.docNumber,
+            invoice?.invoiceAmount,
+            invoice?.invoiceDate
+          );
         })}
       {displayoutStanding && (
         <View style={styles.outstandingContainer}>
-          <Text style={styles.boldText}>{Strings.TOTAL_OUTSTANDING}</Text>
-          <Text style={styles.boldText}>{formattedOutstanding}</Text>
+          <View style={{ paddingRight: 100 }}>
+            <Text style={styles.boldText}>{Strings.TOTAL_OUTSTANDING}</Text>
+          </View>
+          <View style={{ width: wp(30) }}>
+            <Text style={[styles.boldText]}>{formattedOutstanding}</Text>
+          </View>
         </View>
       )}
     </View>
@@ -115,7 +125,7 @@ const styles = StyleSheet.create({
   },
   outstandingContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
     paddingVertical: hp(1),
     borderRadius: 4,
   },
