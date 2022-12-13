@@ -61,14 +61,13 @@ export const RootNavigator = () => {
         component={OnboardingStack}
         options={{ headerShown: false }}
       />
+    ) : conditionForKyc ? (
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
+        component={KycStack}
+        options={{ headerShown: false }}
+      />
     ) : (
-      // : conditionForKyc ? (
-      //   <Stack.Screen
-      //     name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
-      //     component={KycStack}
-      //     options={{ headerShown: false }}
-      //   />
-      // )
       AppNavigator()
     );
   };

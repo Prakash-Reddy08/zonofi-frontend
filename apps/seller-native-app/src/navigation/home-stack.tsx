@@ -42,6 +42,9 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
           header: ({ navigation }) => {
             return (
               <Header
+                openDrawer={() => {
+                  navigation.openDrawer();
+                }}
                 navigate={() =>
                   navigation.navigate(SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN)
                 }
