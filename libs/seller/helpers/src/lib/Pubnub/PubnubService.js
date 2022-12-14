@@ -897,9 +897,6 @@ class PubnubService {
         },
         message: async (message) => {
           console.log('received message', message);
-          const chaanlessss = await pubnub.channelGroups.listChannels({
-            channelGroup: `${userId}_CGD`,
-          });
 
           msgFromPubnub(message.message, message.timetoken, userId);
         },
