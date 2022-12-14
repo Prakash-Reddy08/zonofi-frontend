@@ -1,25 +1,66 @@
+import { MessageType } from '@zonofi/shared';
+
+export interface PubNubMessage {
+  entity: Message;
+  type: 'ChatMessage';
+  pn_gcm: PnGcm;
+}
+
 export interface Message {
   status: string;
   text?: string;
-  cId: string; // Channel Id
-  sId: string; // sender Id
-  type: MessageType; // message type
-  rFor?: string; // repliedFor
+  /**
+   * Channel Id.
+   */
+  cId: string;
+  /**
+   *  sender Id.
+   */
+  sId: string;
+  /**
+   *  message type.
+   */
+  type: MessageContentType;
+  /**
+   *  repliedFor.
+   */
+  rFor?: string;
   _id: string;
   media?: Media[];
   data?: OrderMessage | ClaimMessage;
-  cAt: number; //created at
-  user?: MessagedUser;
-  iId?: string; //Invite Id
+  /**
+   *  Created At.
+   */
+  cAt: number;
+  user?: UserData;
+  /**
+   *  Invite Id.
+   */
+  iId?: string;
   isInDB?: boolean;
-  chnType: string; //channel Type
-  _v: number; // version
-  thId?: string; //Thread id
-  sType?: string; //SubType
-  sSts?: string; //storage status
+  /**
+   * channel Type.
+   */
+  chnType: string;
+  /**
+   *  version.
+   */
+  _v: number;
+  /**
+   *  Thread id.
+   */
+  thId?: string;
+  /**
+   *  SubType.
+   */
+  sType?: string;
+  /**
+   *  storage status.
+   */
+  sSts?: string;
   system?: boolean;
 }
-export enum MessageType {
+export enum MessageContentType {
   TEXT = 'text',
   IMAGE = 'image',
   DOCUMENT = 'document',
@@ -27,18 +68,189 @@ export enum MessageType {
   ORDER = 'ORDR',
   CLAIM = 'CLM',
   CLAIMS = 'CLMS',
+  CLMA = 'CLMA',
 }
+
+export interface PnGcm {
+  data: PnGcmData;
+  android?: Android;
+}
+export interface PnGcmData {
+  notification: Notification | string;
+  eventDate: string;
+  eventId: string;
+  eventType?: EventType;
+  messageType: MessageType;
+  messageSubType?: MessageType;
+  inviteId?: string;
+  customerName?: string;
+  workspace?: Workspace;
+  addInfo:
+    | PaymentAdditionalInfo
+    | OrderAdditionalInfo
+    | BatchAdditionalInfo
+    | SettlementAdditionalInfo
+    | ClaimAdditionalInfo
+    | MessageAdditionalInfo
+    | string
+    | WorkspaceInviteAdditionalInfo
+    | WorkspaceMemberUpdateAdditionalInfo;
+}
+
+export interface WorkspaceInviteAdditionalInfo {
+  isTeams: boolean;
+}
+export interface WorkspaceMemberUpdateAdditionalInfo {
+  isAdmin: boolean;
+  channelId: string;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+}
+export interface Android {
+  priority: string;
+  importance: string;
+}
+
+export interface Notification {
+  body: string;
+  title: string;
+}
+
+export interface MessageAdditionalInfo {
+  channelId: string;
+  senderId: string;
+}
+
+export enum EventType {
+  Customer = 'customer',
+  Invoice = 'invoice',
+  Order = 'order',
+  Payment = 'payment',
+  Claim = 'claim',
+  Ledger = 'ledger',
+  Settlement = 'settlement',
+}
+
+export interface SettlementAdditionalInfo {
+  paymentMode: string;
+  amount: string;
+  collectedBy: string;
+  utr: string;
+  transId: string;
+}
+export interface ClaimAdditionalInfo {
+  claimId: string;
+  claimCode: string;
+  amount: number;
+  status: ClaimStatus;
+  principalId: string;
+  principalName: string;
+  createdBy: string;
+  year: string;
+  month: string;
+}
+
+//Time Being Model Name has to be
+export interface PaymentAdditionalInfo {
+  mode: string;
+  amount: string;
+  collectedBy: string;
+  id: string;
+  type: string;
+}
+
+export interface BatchAdditionalInfo {
+  count: number;
+  otherCount: number;
+  batchType: BatchType;
+}
+
+export interface OrderAdditionalInfo {
+  channelId: string;
+  orderId: string;
+  status: OrderStatus;
+  erpOrderNo: string;
+  refOrderNo: string;
+  suggestedValue: number;
+  orderValue: number;
+  principalId: string;
+  principalName: string;
+  billNo: string;
+  createdBy: string;
+}
+export enum BatchType {
+  CUSTOMERS = 'customers',
+  INVOICES = 'invoices',
+  PAYMENTS = 'payments',
+  LEDGERS = 'ledgers',
+  ORDERS = 'orders',
+  CLAIMS = 'claims',
+}
+
+export enum ClaimStatus {
+  INITIATED = 'INIT',
+  DRAFT = 'DFT',
+  SUBMITTED = 'FNZ',
+  ABI_APPROVED = 'AA',
+  ABI_REJECTED = 'AR',
+  FT_REJECTED = 'VTR',
+  FT_APPROVED = 'VTA',
+  CREDIT_NOTE_GEN = 'CNI',
+  RE_FINAILIZED = 'RFNZ',
+}
+
+export enum OrderStatus {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
 export interface Media {
   _id: string;
-  cUrl: string; // content Url
-  path: string; // local path
-  sSts: string; // store status
+  /**
+   *  content Url.
+   */
+  cUrl: string;
+  /**
+   *  local path.
+   */
+  path: string;
+  /**
+   *  store status.
+   */
+  sSts: string;
+
   mime: string;
-  cntType: string; //content Type
-  isL: boolean; // Is Loading
+  /**
+   *  content Type.
+   */
+  cntType: string;
+  /**
+   *  Is Loading.
+   */
+  isL: boolean;
+
   size: number;
+
   name: string;
-  dstn: string; // destination
+  /**
+   *  destination.
+   */
+  dstn: string;
 }
 
 export interface ClaimMessage {
@@ -77,12 +289,10 @@ export interface OrderMessage {
   orderDate: string;
   billingRefNumber: string;
 }
-export interface MessagedUser {
+export interface UserData {
   fName: string;
-  mbl: string;
+  mbl: string; // mobile Number
   lName: string;
-  id: string;
-  wId: string; // Workspace ID
   avatar?: UserAvatar;
   email: string;
 }

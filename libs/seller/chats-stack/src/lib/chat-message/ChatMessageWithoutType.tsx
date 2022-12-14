@@ -27,7 +27,6 @@ export const ChatMessage = (props) => {
     channelItem,
     selectedMessage,
     setIsHovered,
-
     onDeleteMessage,
     onForwardMessage,
     setIsModalVisible,
@@ -43,13 +42,16 @@ export const ChatMessage = (props) => {
   const isExistingUser = currentMessage.user.id === user.id ? true : false;
 
   const renderDay = (props) => {
-    const { currentMessage } = props;
-    if (currentMessage.cAt) {
+    if (props.currentMessage.cAt) {
+      const temp = props.currentMessage;
+      const newKeys = { cAt: 'createdAt' };
+      const newObj = renameKeys(temp, newKeys);
+      const tempProps = { ...props, currentMessage: newObj };
       return (
         <Day
-          {...props}
+          {...tempProps}
           dateFormat={
-            moment().isSame(currentMessage.cAt, 'day')
+            moment().isSame(currentMessage.createdAt, 'day')
               ? 'today'
               : 'MMMM D[,] YYYY'
           }

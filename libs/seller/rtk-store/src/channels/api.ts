@@ -152,6 +152,7 @@ export const channelsApi = Api.injectEndpoints({
           url: `channels/publishToHierarchy`,
           body: PublishMessageToChannelHierarchyRequest,
           method: 'POST',
+          responseHandler: (response) => response.text(),
         };
       },
     }),

@@ -13,18 +13,20 @@ import {
   parseRemoveChannelMemberData,
   parseMakeMemberAsAdminData,
   getMessageById,
-  updateChannel,
   getAllChannelIds,
-  getFCMToken,
   updateMediaItems,
   Message,
+  PnGcm,
+  MessageAdditionalInfo,
+  PubNubMessage,
+  WorkspaceMemberUpdateAdditionalInfo,
+  customerChannelGroupsApi,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import {
-  NotificationMessages,
-  NotificationTitle,
   parseAndDispatchAddChannelMessages,
   parseAndDispatchDeleteChannelMessages,
   parsePubNubMessage,
@@ -33,9 +35,10 @@ import {
 import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
-  Entity,
-  MessageType,
 } from '../types';
+import moment from 'moment';
+import { v4 as uuidv4 } from 'uuid';
+import { MessageType } from '@zonofi/shared';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
@@ -45,10 +48,7 @@ export const usePubNubService = () => {
 
   const listener = {
     message: async (response: any) => {
-      await processRealTimeMessages(
-        response?.message?.entity,
-        response?.timeToken
-      );
+      await processRealTimeMessages(response?.message, response?.timeToken);
     },
   };
   const addListenersAndSubscribers = async () => {
@@ -69,9 +69,19 @@ export const usePubNubService = () => {
     pubNub.removeListener(listener);
     pubNub.unsubscribeAll();
   };
-  const processRealTimeMessages = async (entity: Entity, timeToken: number) => {
-    await dispatch(updateLastMessageTimeToken(timeToken));
-    return realTimeMessagesStack[entity?.messageType](entity, timeToken);
+  const processRealTimeMessages = async (
+    message: PubNubMessage,
+    timeToken: number
+  ) => {
+    try {
+      await dispatch(updateLastMessageTimeToken(timeToken));
+      return realTimeMessagesStack[message?.pn_gcm.data.messageType](
+        message,
+        timeToken
+      );
+    } catch (ex) {
+      console.log(`${message?.pn_gcm.data.messageType} not handled`);
+    }
   };
 
   const fetchWorkspace = async () => {
@@ -81,32 +91,50 @@ export const usePubNubService = () => {
       })
     );
   };
+  const fetchCustomerChannels = async () => {
+    const workspaceId = getWorkspaceId(store.getState());
+    await dispatch(
+      customerChannelGroupsApi.endpoints.getCustomerGroupChannels.initiate(
+        { workspaceId },
+        {
+          forceRefetch: true,
+        }
+      )
+    );
+  };
 
-  const processChannelMemberRemoved = (entity: Entity, timeToken: number) => {
-    processTextMessages(entity, timeToken);
-    if (entity?.data && user) {
+  const processChannelMemberRemoved = (
+    message: PubNubMessage,
+    timeToken: number
+  ) => {
+    processTextMessages(message, timeToken);
+    if (message.entity && user) {
       const channelData = parseRemoveChannelMemberData(
-        entity?.data?.channelID,
+        message.entity?.cId,
         user?.id
       );
       channelData && dispatch(channelsOperations.updateChannel(channelData));
     }
   };
 
-  const processTextMessages = async (entity: any, timeToken: number) => {
-    if (user && entity?.data) {
-      if (['DEL1', 'DEL2'].includes(entity?.storageStatus || entity?.sSts)) {
+  const processTextMessages = async (
+    message: PubNubMessage,
+    timeToken: number
+  ) => {
+    if (user && message.entity) {
+      if (['DEL1', 'DEL2'].includes(message.entity.sSts ?? '')) {
         dispatch(
           removeMessages({
-            channelID: entity?.channelID || entity?.cId,
-            ids: [entity?._id],
+            channelID: message.entity?.cId,
+            ids: [message.entity?._id],
           })
         );
       }
       const { messages, channels } = parsePubNubMessage(
-        [entity],
+        [message.entity],
         timeToken,
-        user?.id
+        user?.id,
+        message.pn_gcm.data.messageType
       );
       if (!_.isEmpty(messages)) {
         const messagesMap: Message[] = [];
@@ -134,15 +162,20 @@ export const usePubNubService = () => {
       }
     }
   };
-  const processTimeLineMessages = (entity: Entity) => {
-    entity?.data && dispatch(addEvent(entity?.data as Event));
+  const processTimeLineMessages = (message: PubNubMessage) => {
+    //message?.entity?.data && dispatch(addEvent(message.entity?.data as Event));
   };
 
-  const processChannelMemberUpdated = (entity: Entity, timeToken: number) => {
-    processTextMessages(entity, timeToken);
-    if (entity?.data?.role === 'admin' && user) {
+  const processChannelMemberUpdated = (
+    message: PubNubMessage,
+    timeToken: number
+  ) => {
+    processTextMessages(message, timeToken);
+    const addInfo = message.pn_gcm.data
+      .addInfo as WorkspaceMemberUpdateAdditionalInfo;
+    if (addInfo.isAdmin && user) {
       const channelData = parseMakeMemberAsAdminData(
-        entity?.data?.channelID,
+        addInfo?.channelId,
         user?.id
       );
       channelData && dispatch(channelsOperations.updateChannel(channelData));
@@ -204,6 +237,14 @@ export const usePubNubService = () => {
     fetchWorkspace();
     //TODO: InviteOperations
   };
+  const processChannelMemberCreated = async (
+    message: PubNubMessage,
+    timeToken: number
+  ) => {
+    await processTextMessages(message, timeToken);
+    //fetchCustomerChannels();
+    //await fetchWorkspace();
+  };
 
   const addChannelMessages = async (
     args: ChannelMessagesUpdateOrAddProps,
@@ -245,71 +286,58 @@ export const usePubNubService = () => {
   const publishMessage = (userId: string, entity: Message) => {
     const channelNames = [];
     channelNames.push(entity.cId);
-    // if (entity.media) {
-    //   entity.media.map((x: any) => (x.path = ''));
-    // }
 
-    const message = {
-      type: 'ChatMessage',
-      pn_gcm: {},
-      entity: entity,
-    };
-
-    let path = '';
-    let params = {};
-    const userMobile = '';
-    const systemFirstName = '';
-    const messageType = '';
-    const imgUrl = '';
-
-    path = '/Chat';
-    params = {
-      channelId: entity.cId,
-    };
     const channelLen = channelNames.length;
     for (let index = 0; index < channelLen; index++) {
       const channelName = channelNames[index];
 
       if (channelName !== inboundChannel) {
-        message.pn_gcm = {
-          notification: {
-            body: NotificationMessages(entity, 'fcm'),
-            title: NotificationTitle(entity, 'fcm'),
-            color: '#7ABB3E',
-            priority: 'high',
-            importance: 'high',
-          },
+        const pnGcm: PnGcm = {
           data: {
-            path,
-            params,
-            userId,
-            userMobile,
-            systemFirstName,
-            messageType,
-            imgUrl,
-            body: NotificationMessages(entity, 'fcm'),
-            title: NotificationTitle(entity, 'fcm'),
+            notification: {
+              body: entity.text ?? '',
+              title: entity.user?.fName ?? '',
+            },
+            eventDate: moment().toDate().toDateString(),
+            eventId: uuidv4(),
+            messageType: MessageType.TEXT_MESSAGE,
+            addInfo: {
+              channelId: entity.cId,
+              type: entity.type,
+              text: entity.text,
+              senderId: entity.sId,
+            } as MessageAdditionalInfo,
           },
           android: {
             priority: 'high',
             importance: 'high',
           },
         };
-      }
-
-      pubNub.publish(
-        {
-          message,
-          channel: channelName,
-          sendByPost: false, // true to send via post
-          storeInHistory: true, // override default storage options
-        },
-        (status, response) => {
-          if (status.error) {
-            // handle error
-          }
+        const entityUpdated = { ...entity };
+        if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
+          entityUpdated.media.map((x) => {
+            x.path = '';
+          });
         }
-      );
+        const message = {
+          type: 'ChatMessage',
+          entity: entityUpdated,
+          pn_gcm: pnGcm,
+        };
+        pubNub.publish(
+          {
+            message,
+            channel: channelName,
+            sendByPost: false,
+            storeInHistory: true,
+          },
+          (status, response) => {
+            if (status.error) {
+              // handle error
+            }
+          }
+        );
+      }
     }
   };
 
@@ -333,11 +361,12 @@ export const usePubNubService = () => {
   };
 
   const realTimeMessagesStack: {
-    [K: string]: (entity: Entity, timeToken: number) => void;
+    [K: string]: (message: PubNubMessage, timeToken: number) => void;
   } = {
     [MessageType.TEXT_MESSAGE]: processTextMessages,
+    [MessageType.TEXT]: processTextMessages,
     [MessageType.TIMELINE]: processTimeLineMessages,
-    [MessageType.CHANNEL_MEMBER_CREATED]: processTextMessages,
+    [MessageType.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
     [MessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
     [MessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
     [MessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,

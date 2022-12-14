@@ -8,7 +8,7 @@ import {
   Media,
   MediaItem,
   Message,
-  MessageType,
+  MessageContentType,
   OrderMessage,
   removeMessages,
   store,
@@ -18,7 +18,7 @@ import {
   updateMediaItems,
   updateMessages,
 } from '@zonofi/seller-rtk-store';
-import { ThreadTypesEnum } from '@zonofi/shared';
+import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
@@ -36,7 +36,8 @@ export interface ChannelEntity {
 export const parsePubNubMessage = (
   messages: Entity[] | Message[],
   timeToken: string | number,
-  userId: string
+  userId: string,
+  type?: MessageType
 ) => {
   const channelsData: any[] = [];
   let mediaIDs: MediaItem[] = [];
@@ -47,8 +48,8 @@ export const parsePubNubMessage = (
     if (messages[i]._v === 'v1' || _.isUndefined(messages[i]._v)) {
       const message = messages[i] as Entity;
       if (
-        message.contentType === MessageType.IMAGE ||
-        message.contentType === MessageType.DOCUMENT
+        message.contentType === MessageContentType.IMAGE ||
+        message.contentType === MessageContentType.DOCUMENT
       ) {
         const newMedia = getMediaFromV1(message.data.items)?.filter(
           (x) => x.mime !== undefined && x._id !== undefined
@@ -63,10 +64,10 @@ export const parsePubNubMessage = (
 
       const newMessage = getMessageFromV1(message);
 
-      if (message.messageType === MessageType.ORDER) {
+      if (message.messageType === MessageContentType.ORDER) {
         newMessage.data = getOrderItemsFromV1(message?.data);
       }
-      if (message.messageType === MessageType.CLAIMS) {
+      if (message.messageType === MessageContentType.CLAIMS) {
         newMessage.data = getClaimItemsFromV1(message?.data);
       }
       if (!_.isEmpty(mediaData)) {
@@ -83,14 +84,16 @@ export const parsePubNubMessage = (
     } else {
       const message = messages[i] as Message;
 
-      if (
-        (message.type === MessageType.IMAGE ||
-          message.type === MessageType.DOCUMENT) &&
-        message.media
-      ) {
+      if (message.media && !_.isEmpty(message?.media)) {
         mediaIDs = message.media.map((x) => ({ id: x._id }));
       }
-      messagesData.push(message);
+      messagesData.push({
+        ...message,
+        type: !_.isUndefined(type)
+          ? getMessageContentType(message, type)
+          : message.type,
+      });
+
       channelsData.push({
         id: message.cId,
         latestSentMessageTime: message.sId === userId ? message.cAt : null,
@@ -105,6 +108,22 @@ export const parsePubNubMessage = (
   };
 };
 
+const getMessageContentType = (message: Message, messageType: MessageType) => {
+  if (message.media && !_.isEmpty(message.media)) {
+    return message.media[0].mime.includes(MessageContentType.IMAGE)
+      ? MessageContentType.IMAGE
+      : MessageContentType.DOCUMENT;
+  } else {
+    switch (messageType) {
+      case MessageType.TEXT_MESSAGE:
+        return MessageContentType.TEXT;
+      case MessageType.CHANNEL_MEMBER_CREATED:
+        return MessageContentType.CLMC;
+      default:
+        return MessageContentType.TEXT;
+    }
+  }
+};
 const getMediaFromV1 = (mediaItem: any[]) => {
   return mediaItem.map((x) => {
     return {
@@ -132,8 +151,8 @@ const getMessageFromV1 = (message: any) => {
     status: message.status,
     cAt: message.createdAt,
     type:
-      (message.contentType as MessageType) ||
-      (message.messageType as MessageType),
+      (message.contentType as MessageContentType) ||
+      (message.messageType as MessageContentType),
     cId: message.channelID,
     text: message.text,
     sId: message.senderID,
@@ -147,10 +166,10 @@ const getMessageFromV1 = (message: any) => {
       email: message.user.email ?? '',
     },
     system:
-      message.messageType === MessageType.CLAIM ||
-      message.messageType === MessageType.CLAIMS ||
-      message.messageType === MessageType.CLMC ||
-      message.messageType === MessageType.ORDER,
+      message.messageType === MessageContentType.CLAIM ||
+      message.messageType === MessageContentType.CLAIMS ||
+      message.messageType === MessageContentType.CLMC ||
+      message.messageType === MessageContentType.ORDER,
     _v: 2,
   } as Message;
 };
@@ -232,11 +251,7 @@ export const parseAndDispatchAddChannelMessages = (
   };
 
   messages.map((message) => {
-    if (
-      (message.type === MessageType.IMAGE ||
-        message.type === MessageType.DOCUMENT) &&
-      message.media
-    ) {
+    if (message.media && !_.isEmpty(message.media)) {
       const media = [...message.media];
       const mediaIDs = media.map((item) => ({ id: item._id }));
       dispatch(updateMediaItems(mediaIDs));
@@ -321,7 +336,6 @@ export const parseAndDispatchAddChannelMessages = (
     //   );
     // }
 
-    dispatch(updateChannel(updatedData));
     unreadMessegeCountChannel();
     const channel = getChannelById(updatedData.id);
     if (channel) {
@@ -329,6 +343,7 @@ export const parseAndDispatchAddChannelMessages = (
         ...updatedData,
         customerGroupId: channel.customerGroupId,
       };
+      dispatch(updateChannel(updateDataChannel));
       unreadMessegeObjectUpdateInTree(updateDataChannel);
     }
   }

@@ -77,6 +77,20 @@ import ShareIcon from './svgs/share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
 import Link from './svgs/link.svg';
 import WhiteTick from './svgs/whiteTick.svg';
+import Microphone from './svgs/microphone.svg';
+import AtSymbol from './svgs/atSymbol.svg';
+import DownArrow from './svgs/downArrow.svg';
+import Invoice from './svgs/invoice.svg';
+import Outstanding from './svgs/outstanding.svg';
+import UserOutline from './svgs/userOutline.svg';
+import MapPin from './svgs/map-pin.svg';
+import QrPlain from './svgs/qr_plain.svg';
+import Share_Plain from './svgs/share_plain.svg';
+import Rupee_Plain from './svgs/rupeeDownload_plain.svg';
+import RupeeWhite from './svgs/rupeeWhite.svg';
+import MapPinGreen from './svgs/map-pin-green.svg';
+import OutstandingGreen from './svgs/outstandingGreen.svg';
+import InvoiceGreen from './svgs/invoicegreen.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -158,4 +172,18 @@ export const Z_SVGS = {
   RupeeDownload: RupeeDownload,
   Link: Link,
   WhiteTick: WhiteTick,
+  Microphone: Microphone,
+  AtSymbol: AtSymbol,
+  DownArrow: DownArrow,
+  Invoice: Invoice,
+  Outstanding: Outstanding,
+  UserOutline: UserOutline,
+  MapPin: MapPin,
+  QrPlain: QrPlain,
+  Share_Plain: Share_Plain,
+  Rupee_Plain: Rupee_Plain,
+  RupeeWhite: RupeeWhite,
+  MapPinGreen: MapPinGreen,
+  OutstandingGreen: OutstandingGreen,
+  InvoiceGreen: InvoiceGreen,
 };

@@ -22,14 +22,14 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
-  let title = channel.channelName ?? 'Unknown';
+  let title = channel?.channelName ?? 'Unknown';
   return (
     <View style={styles.headerView}>
       <View>
         <CustomAvatar
           style={[styles.imageStyle]}
           userName={title}
-          source={channel.avatar}
+          source={channel?.avatar}
           titleStyle={styles.imageTextStyle}
           title={imageTitle(title, 1)}
         />

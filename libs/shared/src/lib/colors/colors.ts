@@ -123,7 +123,7 @@ export const colors = {
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
-  black: { color: '#000000' },
+  black: { color: '#000000', opacity80: '#000000D9' },
   babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
   mayaBlue: { color: '#6ED2FF' },
   japaneseIndigo: { primary: '#2F4445', secondary: '#1E4253' },
@@ -196,4 +196,8 @@ export const colors = {
   starCommandBlue: { color: '#127BB0' },
   paleCyan: { color: '#86D1FA' },
   cultured: { color: '#F6F6F6' },
+  headerGradient: {
+    firstColor: '#1C1D25',
+    secondColor: '#1C1D2500',
+  },
 };

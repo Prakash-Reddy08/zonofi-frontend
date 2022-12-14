@@ -1,6 +1,8 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   Customer,
+  CustomerInvoicesRequest,
+  getCustomerFilterList,
   getFilterText,
   getWorkspaceId,
   updateCustomerInvoiceItemData,
@@ -36,6 +38,8 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   const [list, setList] = useState<Customer[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [fetchData, setFetchData] = useState(true);
+  const appliedFilter = useAppSelector(getCustomerFilterList);
+
   useEffect(() => {
     setPageNo(1);
     setList([]);
@@ -55,16 +59,47 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         });
         setFetchData(false);
       } else {
-        fetch({
+        let payload: any = {
           sellerWorkspaceId: workspaceId,
           includeDueInvoice: true,
           includeInvoiceDetails: true,
           includeLastPayment: true,
           status: variant,
           pageNo: pageNo,
-          // pageSize: 10,
+          pageSize: 10,
           includeOverDue: variant === CollectionListVariants.OVERDUE,
-        });
+        };
+        if (appliedFilter?.customerCode?.length ?? 0 > 0) {
+          payload = {
+            customerCode: appliedFilter?.customerCode ?? '',
+            ...payload,
+          };
+        }
+        if (appliedFilter?.customerName?.length ?? 0 > 0) {
+          payload = {
+            inviteIds: appliedFilter?.customerName[0],
+            ...payload,
+          };
+        }
+        if (appliedFilter?.routeName?.length ?? 0 > 0) {
+          payload = {
+            customerGroupIds: appliedFilter?.routeName[0],
+            ...payload,
+          };
+        }
+        if (appliedFilter?.outstandingAmount?.value?.length ?? 0 > 0) {
+          payload = {
+            outstandingAmount: appliedFilter.outstandingAmount?.value,
+            ...payload,
+          };
+        }
+        if (appliedFilter?.outstandingAmount?.key?.length ?? 0 > 0) {
+          payload = {
+            outstandingAmountOperation: appliedFilter.outstandingAmount?.key,
+            ...payload,
+          };
+        }
+        fetch(payload);
       }
     }
   }, [variant, filterText, pageNo, workspaceId]);

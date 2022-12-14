@@ -15,11 +15,11 @@ import { PaymentStack } from './payment-stack';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   getWorkspace,
-  Workspace,
   getFCMToken,
   getIsAuthenticated,
-  getWorkspaceId,
   storeFCMToken,
+  getKycStatus,
+  getPrincipalInvite,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';

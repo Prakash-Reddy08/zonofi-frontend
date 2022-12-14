@@ -45,7 +45,6 @@ export const ChatBoxScreen: React.FC<
     const messagess = getMessagesByFilteringChannelId(state, channelID);
     return messagess;
   });
-  console.log(messages, 'MESS123');
   const threadsData = [];
   const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});
@@ -112,14 +111,14 @@ export const ChatBoxScreen: React.FC<
         alert('Problem loading chats! Please try again.');
       } else {
         const updateData: any = {
-          id: channelID,
+          ...channel,
           unreadMessageCount: 0,
         };
 
         dispatch(updateChannel(updateData));
       }
     });
-  }, [channelID, channel.unreadMessageCount]);
+  }, [channelID, channel?.unreadMessageCount]);
 
   const { width, height } = Dimensions.get('window');
   let isIpad = false;
@@ -159,7 +158,7 @@ export const ChatBoxScreen: React.FC<
 
   ///// Logic for keyBoard disable state
   useEffect(() => {
-    if (channel.accessType === 'ALL') {
+    if (channel?.accessType === 'ALL') {
       setHideInput(false);
     } else {
       channel &&

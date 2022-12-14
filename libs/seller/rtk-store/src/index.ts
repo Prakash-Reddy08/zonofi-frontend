@@ -22,3 +22,4 @@ export * from './media';
 export * from './linked-workspaces';
 export * from './sent-team-invites';
 export * from './kyc';
+export * from './routes';

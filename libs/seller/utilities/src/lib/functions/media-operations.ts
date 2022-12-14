@@ -5,7 +5,7 @@ import {
   Media,
   mediaApi,
   Message,
-  MessageType,
+  MessageContentType,
   store,
   updateMessages,
 } from '@zonofi/seller-rtk-store';
@@ -91,8 +91,8 @@ export const publishMediaItems = async (
   let canPublish = true;
   if (!receiverSide) {
     if (
-      (messageData.type === MessageType.IMAGE ||
-        messageData.type === MessageType.DOCUMENT) &&
+      (messageData.type === MessageContentType.IMAGE ||
+        messageData.type === MessageContentType.DOCUMENT) &&
       messageData.media
     ) {
       if (messageData?.sType === 'FRWD') {

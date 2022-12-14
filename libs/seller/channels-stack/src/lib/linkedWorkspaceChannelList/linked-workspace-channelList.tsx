@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
-import { Avatar, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import _orderBy from 'lodash/orderBy';
 import moment from 'moment';
 import {
   getChannelsById,
   unreadMessegeCountMyChannels,
 } from '@zonofi/seller-rtk-store';
-import { imageTitle, titleTruncate } from '@zonofi/shared';
+import { Avatar, imageTitle, titleTruncate } from '@zonofi/shared';
 import ChannelList from '../channel-list/channel-list';
 import Icon from 'react-native-easy-icon';
 
@@ -77,13 +77,13 @@ const LinkedWorkspaceChannelList = (props) => {
     }
   };
 
-  const handleSetSelectedChannel = (id:string)=>{
-      if (id === channelId) {
-        setChannelId('');
-      } else {
-        setChannelId(id);
-      } 
-  }
+  const handleSetSelectedChannel = (id: string) => {
+    if (id === channelId) {
+      setChannelId('');
+    } else {
+      setChannelId(id);
+    }
+  };
 
   return (
     <View
@@ -105,12 +105,9 @@ const LinkedWorkspaceChannelList = (props) => {
             alignItems: 'center',
           }}
         >
-          <Avatar.Text
-            style={styles.imageStyle}
-            label={title ?? '#'}
-            size={20}
-          />
-
+          <View style={{ paddingRight: 5 }}>
+            <Avatar title={title} size={20} />
+          </View>
           <View style={styles.unreadCountMainView}>
             <Text
               style={[

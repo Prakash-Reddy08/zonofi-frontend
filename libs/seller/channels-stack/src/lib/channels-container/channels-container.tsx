@@ -72,8 +72,7 @@ export const ChannelsContainer = () => {
       position: 1,
       color: '#e85b49',
       buttonSize: 40,
-      //@ts-ignore
-      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
     },
     {
@@ -88,8 +87,7 @@ export const ChannelsContainer = () => {
       name: 'channel',
       position: 2,
       text: 'New Channel',
-      //@ts-ignore
-      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
       color: '#137fb7',
       buttonSize: 40,
@@ -133,8 +131,6 @@ export const ChannelsContainer = () => {
         return orderedChannels?.filter(
           (x) => x.channelType === ChannelType.CustomerChannels
         );
-
-        break;
     }
   };
 
@@ -178,20 +174,10 @@ export const ChannelsContainer = () => {
       <ScrollView style={{ marginTop: 20 }}>
         {!_.isEmpty(customerGroupChannels) ? (
           customerGroupChannels?.map((group, index) => {
-            return (
-              <CustomerChannels
-                key={index}
-                index={index}
-                item={group}
-                // onChannelPress={onChannelPress}
-                // onselectSubGroupId={onselectSubGroupId}
-                // setOnSelectSubGroupId={setOnSelectSubGroupId}
-                // handleLeaveChannel={handleLeaveChannel}
-                // selectedChannelId={selectedChannelId}
-                // forward={forward}
-                // forwardSelectedChannels={forwardSelectedChannels}
-              />
-            );
+            if (!_.isEmpty(group?.channels))
+              return (
+                <CustomerChannels key={index} index={index} item={group} />
+              );
           })
         ) : (
           <View style={styles.notFoundContainer}>
@@ -204,7 +190,7 @@ export const ChannelsContainer = () => {
     );
   };
 
-  const unreadCountShow = (channelType: ChannelType) => {
+  const getUnReadMessageCount = (channelType: ChannelType) => {
     return (
       channelHeaderCount(channelType) > 0 && (
         <View style={styles.unreadmsgCountView}>
@@ -246,12 +232,11 @@ export const ChannelsContainer = () => {
   };
 
   const renderAddChannelForMobile = () => {
-    // if ( !forward) {
     return (
       <FloatingAction
         color={floatingIcon ? '#4a4c58' : '#e85b49'}
         iconWidth={floatingIcon ? 22 : 20}
-        overlayColor="rgba(37,38,48, 1)"
+        overlayColor="rgba(37,38,48, 0.5)"
         onPressBackdrop={() => setFloatingIcon(false)}
         onPressMain={() => {
           setFloatingIcon(!floatingIcon);
@@ -280,11 +265,18 @@ export const ChannelsContainer = () => {
     third: CustomerChannel,
   });
   const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState([
+  const [routes] = React.useState(
+    _.isEmpty(customerGroupChannels)
+      ? [
+          { key: 'first', title: 'My Channels' },
+          { key: 'second', title: 'Principal' },
+        ]
+      : [
           { key: 'first', title: 'My Channels' },
           { key: 'second', title: 'Principal' },
           { key: 'third', title: 'Customer' },
-        ]);
+        ]
+  );
 
   return (
     <>
@@ -325,16 +317,18 @@ export const ChannelsContainer = () => {
                     >
                       {route.title}
                       {route.title === 'My Channels' && (
-                        <Text>{unreadCountShow(ChannelType.MyChannels)}</Text>
-                      )}
-                      {route.title === 'Principal Channels' && (
                         <Text>
-                          {unreadCountShow(ChannelType.PrincipalChannels)}
+                          {getUnReadMessageCount(ChannelType.MyChannels)}
                         </Text>
                       )}
-                      {route.title === 'Customer Channels' && (
+                      {route.title === 'Principal' && (
                         <Text>
-                          {unreadCountShow(ChannelType.CustomerChannels)}
+                          {getUnReadMessageCount(ChannelType.PrincipalChannels)}
+                        </Text>
+                      )}
+                      {route.title === 'Customer' && (
+                        <Text>
+                          {getUnReadMessageCount(ChannelType.CustomerChannels)}
                         </Text>
                       )}
                     </Text>
