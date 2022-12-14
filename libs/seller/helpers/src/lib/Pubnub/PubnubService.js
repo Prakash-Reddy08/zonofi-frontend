@@ -202,6 +202,7 @@ const getMediaFromV1 = (mediaItem) => {
       isL: true, // Is Loading
       size: x.size,
       name: x.contentUrl,
+      cId: x.channelID,
     };
   });
 };
@@ -765,7 +766,7 @@ const getMessageForV1 = (msg) => {
     if (msg.media && msg.media?.length > 0) {
       msg.media.map((x) => {
         mediaItems.push({
-          channelID: msg.cId,
+          channelID: x.cId,
           channelType: msg.chnType,
           contentType: x.cType,
           contentUrl: x.cUrl,
@@ -894,8 +895,11 @@ class PubnubService {
             //  this.removeOutboxWatch ();
           }
         },
-        message: (message) => {
+        message: async (message) => {
           console.log('received message', message);
+          const chaanlessss = await pubnub.channelGroups.listChannels({
+            channelGroup: `${userId}_CGD`,
+          });
 
           msgFromPubnub(message.message, message.timetoken, userId);
         },

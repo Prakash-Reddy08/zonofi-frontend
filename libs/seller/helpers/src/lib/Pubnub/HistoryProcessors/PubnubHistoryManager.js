@@ -155,7 +155,7 @@ const getMessageForV1 = (msg) => {
       location: [],
       messageType: msg.type || msg.sType,
       channelID: msg.channelID ?? msg.cId,
-      createdAt: msg.channelID,
+      createdAt: msg.cAt,
       senderID: msg.sId,
       contentType: msg.type,
       status: msg.status,

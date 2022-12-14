@@ -197,6 +197,7 @@ export const Conversation = (props) => {
         size: image.size,
         name: contentUrl,
         dstn: 'channels',
+        cId: channelItem?.id,
       });
     });
     if (media.length) {
@@ -480,9 +481,11 @@ export const Conversation = (props) => {
       }}
     >
       <GiftedChat
-        messages={ messages?.length > 0
+        messages={
+          messages?.length > 0
             ? messages.filter((m) => m !== undefined && m?.sSts !== 'DEL2')
-            : []}
+            : []
+        }
         renderMessage={(props) => {
           return renderMessage(props);
         }}
