@@ -200,7 +200,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginVertical: hp(0.5),
     paddingBottom: hp(1),
     paddingTop: hp(1),

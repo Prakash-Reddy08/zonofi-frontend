@@ -121,10 +121,10 @@ export const OutstandingInvoiceAmountCard: React.FC<
 
 const styles = StyleSheet.create({
   detailsContainer: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginBottom: 10,
     paddingRight: wp(2),
-    borderColor: colors.mediumAquamarine.color,
+    borderColor: colors.crayolaGreen.color,
     borderWidth: 1,
     borderRadius: 10,
     marginHorizontal: wp(2),

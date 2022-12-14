@@ -72,7 +72,7 @@ export const CustomerLedgerSummaryCard: React.FC<
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginVertical: hvp(10),
     borderRadius: 6,
   },

@@ -13,6 +13,7 @@ import {
   getUserData,
   MessageModel,
   updateChannel,
+  useLazyGetChannelMembersQuery,
   // sampleThreadsData,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, ThreadTypesEnum } from '@zonofi/shared';
@@ -59,6 +60,7 @@ export const ChatBoxScreen: React.FC<
   const [modeType, setModeType] = useState('');
   const MESSAGE_COUNT = 20;
   const { getHistoryMessages } = usePubNubService();
+  const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
 
   const hardwareBackPress = () => {
     if (
@@ -92,6 +94,9 @@ export const ChatBoxScreen: React.FC<
     setIsImagesModalActive(false);
     setIsPreviewImageModalActive(false);
     setIsDocumentModalActive(false);
+    fetchChannelMembers({
+      id: channelID,
+    });
   }, [channelID]);
 
   useEffect(() => {
@@ -127,7 +132,9 @@ export const ChatBoxScreen: React.FC<
   }
 
   const headerCount = channel?.membersCount ?? channel?.membersCount;
-  const membersCountChannel = channel?.accessType === 'PVT' ? headerCount : 0;
+  const membersCountChannel: any =
+    channel?.accessType === 'PVT' ? headerCount : 0;
+
   const handleSelectedMessage = (msg) => {
     setSelectedMessage(msg);
   };
@@ -187,7 +194,11 @@ export const ChatBoxScreen: React.FC<
       {!(isPreviewImageModalActive || isImagesModalActive) && (
         <ChatHeader
           title={channel?.channelName ?? 'Unknown'}
-          membersCount={membersCountChannel ?? 0}
+          membersCount={
+            (typeof membersCountChannel === 'object'
+              ? membersCountChannel?.count
+              : membersCountChannel) ?? 0
+          }
           goBack={() => {
             navigation.goBack();
           }}
