@@ -317,6 +317,7 @@ export const usePubNubService = () => {
         if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
           entityUpdated.media.map((x) => {
             x.path = '';
+            x.sSts = 'P';
           });
         }
         const message = {
