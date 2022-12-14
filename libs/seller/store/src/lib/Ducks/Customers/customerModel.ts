@@ -42,6 +42,10 @@ export interface Customer {
   Invoices: CustomerPaymentInvoices;
   Payments: PaymentTransactions;
   messageHistory?: MessageHistory;
+  customerCode?: string;
+  lastPaymentDate?: Date;
+  dueDate?: Date;
+  isSelected?: boolean;
 }
 
 export interface PartyAccountBook {
@@ -404,4 +408,69 @@ export interface MessageHistory {
   lastFailedMessageTime?: string;
   lastSuccessMessageTime: string;
   lastMessageBody: string;
+}
+
+export interface ReminderPayload {
+  isSMS?: boolean;
+  isEmail?: boolean;
+  isWhatsapp?: boolean;
+  scheduledTime?: string;
+  triggerAmount?: number;
+  inviteIds?: InviteIds[];
+  reminderFrequency?: RemindersFrequency[];
+}
+
+interface InviteIds {
+  inviteId?: string;
+  profilePic?: string;
+  companyName?: string;
+}
+interface RemindersFrequency {
+  weekDay?: string;
+  monthDay?: number;
+  scheduleType?: string;
+}
+
+export interface ReminderRecord {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isSMS: boolean;
+  isEmail: boolean;
+  isWhatsapp: boolean;
+  inviteId: string;
+  workspaceId: string;
+  scheduledTime: string;
+  triggerAmount: number;
+  reminderFrequency: Frequency[];
+  phone: string;
+  email: string;
+  customerName: string;
+  isSelected?: boolean;
+}
+interface Frequency {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  weekDay: string;
+  monthDay: number;
+  scheduledDate: string;
+  scheduleType: string;
+  reminderId: string;
+  reminderJobHistory: ReminderJobHistory;
+}
+interface ReminderJobHistory {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  reminderId: string;
+  reminderFrequencyId: string;
+  isSentEmail: boolean;
+  isSentWhatsapp: boolean;
+  isSentSMS: boolean;
+  lastInitiatedDate: string;
+  lastSentEmailDate: string;
+  lastSentSMSDate: string;
+  lastSentWhatsappDate: string;
+  status: string;
 }

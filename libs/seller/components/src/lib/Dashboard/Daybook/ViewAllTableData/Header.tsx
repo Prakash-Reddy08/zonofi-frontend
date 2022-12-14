@@ -17,7 +17,7 @@ const Header = ({
   getDateSelectedId,
   selectedId,
   dateRange,
-  sendSMS,
+  setShowTemplateModal,
   setSelectedFilters,
   workspaceId,
   appliedFilters,
@@ -67,7 +67,9 @@ const Header = ({
         {route.name === 'due' && (
           <>
             <TouchableOpacity
-              onPress={sendSMS}
+              onPress={() => {
+                setShowTemplateModal(true);
+              }}
               disabled={smsState.disabled}
               style={
                 smsState.disabled

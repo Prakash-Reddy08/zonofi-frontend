@@ -32,6 +32,48 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
             <TouchableOpacity
               style={{ marginLeft: '4%' }}
               onPress={() => {
+                navigateTo('customers');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  fonts.bold,
+                  [
+                    'list',
+                    'profile',
+                    'ledger',
+                    'invoice',
+                    'transaction',
+                    'accountDetails',
+                  ].includes(route.name)
+                    ? styles.selectedTab
+                    : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                Customers
+              </Text>
+              {[
+                'list',
+                'profile',
+                'ledger',
+                'invoice',
+                'transaction',
+                'accountDetails',
+              ].includes(route.name) && (
+                <View
+                  style={[
+                    styles.selectedTabHighlighter,
+                    styles.marginLeftTwenty,
+                  ]}
+                />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginLeft: '16%' }}
+              onPress={() => {
                 navigateTo('daybook');
               }}
             >
@@ -170,48 +212,6 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                 Received
               </Text>
               {route.name === 'receivingPayments' && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('customers');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  [
-                    'list',
-                    'profile',
-                    'ledger',
-                    'invoice',
-                    'transaction',
-                    'accountDetails',
-                  ].includes(route.name)
-                    ? styles.selectedTab
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                Customers
-              </Text>
-              {[
-                'list',
-                'profile',
-                'ledger',
-                'invoice',
-                'transaction',
-                'accountDetails',
-              ].includes(route.name) && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,

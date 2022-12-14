@@ -227,7 +227,7 @@ export const getCommunicationTemplateData = (payload) => async () => {
       )
       .join('&');
     const response = await Api.get(
-      `communication/template/invoice?${queryParams}`
+      `invoiceservice/communication/invoices/template?${queryParams}`
     );
     return response;
   } catch (err) {
@@ -247,7 +247,7 @@ export const triggerShareEvent = (payload) => async () => {
     const user = userOperations.getUser();
     const { workspaceId } = user;
     const response = await Api.post(
-      `communication/trigger/invoice/${workspaceId}`,
+      `invoiceservice/communication/invoices`,
       payload
     );
     return response;
@@ -486,7 +486,7 @@ export const sendSMS = (payload) => async () => {
     const user = userOperations.getUser();
     const { workspaceId } = user;
     const response = await Api.post(
-      `communication/trigger/invoice/${workspaceId}`,
+      `invoiceservice/communication/invoices`,
       payload
     );
     return response;

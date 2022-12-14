@@ -9,6 +9,7 @@ import UploadProgressBar from '../UploadProgressBar';
 import { useNavigation } from '@react-navigation/native';
 import { InvoiceFilter } from '../../InvoiceFilter';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { truncate } from 'lodash';
 
 interface InvoiceHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -20,7 +21,7 @@ interface InvoiceHeaderProps {
   workspaceId: string;
   appliedFilters: any;
   smsState: any;
-  sendSMS: any;
+  setShowTemplateModal: any;
 }
 
 const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
@@ -33,7 +34,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
   workspaceId,
   appliedFilters,
   smsState,
-  sendSMS,
+  setShowTemplateModal,
 }) => {
   const navigation = useNavigation();
   const [openSwitchOptions, setOpenSwitchOptions] = useState(false);
@@ -92,7 +93,9 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             />
           )}
           <TouchableOpacity
-            onPress={sendSMS}
+            onPress={() => {
+              setShowTemplateModal(true);
+            }}
             disabled={smsState.disabled}
             style={
               smsState.disabled

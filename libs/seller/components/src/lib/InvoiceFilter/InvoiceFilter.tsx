@@ -43,6 +43,7 @@ export enum FilterType {
   pendingAmount,
   includePendingPayments,
   teamMembers,
+  mobileNumber,
 }
 interface InvoiceFilterProps {
   workspaceID: string;
@@ -74,6 +75,7 @@ export interface FilterInputs {
   status: InputItem[];
   includePendingPayments: boolean;
   teamMembers: InputItem[];
+  mobileNumber: string;
 }
 
 const filterStatusData = [
@@ -86,7 +88,6 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
   workspaceID,
   setSelectedFilters,
   appliedFilters,
-  filters,
   includePayments,
   isReceivePayments,
   screenForFilters,
@@ -103,6 +104,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     includePendingPayments: false,
     paymentId: '',
     teamMembers: [],
+    mobileNumber: '',
   };
   const [filterInputs, setFilterInputs] =
     useState<FilterInputs>(initialFilterState);
@@ -127,6 +129,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           ...prevState,
           pendingAmount: appliedFilters?.pendingAmount,
           customerCode: appliedFilters?.customerCode,
+          mobileNumber: appliedFilters?.mobileNumber,
           paymentId: appliedFilters?.paymentId,
           includePendingPayments: appliedFilters?.includePendingPayments,
         }));
@@ -155,6 +158,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     const state =
       (!_.isNil(filters) &&
         (!_.isEmpty(filters.customerCode) ||
+          !_.isEmpty(filters.mobileNumber) ||
           !_.isEmpty(filters.paymentId) ||
           filters.customers.length > 0 ||
           filters.status.length > 0 ||
@@ -330,6 +334,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       status.selected && selectedFilteredValues.status.push(status);
     });
     selectedFilteredValues.customerCode = filterInputs?.customerCode;
+    selectedFilteredValues.mobileNumber = filterInputs?.mobileNumber;
     selectedFilteredValues.paymentId = filterInputs?.paymentId;
     selectedFilteredValues.pendingAmount = filterInputs?.pendingAmount;
     selectedFilteredValues.includePendingPayments =
@@ -499,14 +504,41 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.status,
               FilterType.paymentId,
               FilterType.teamMembers,
+              FilterType.mobileNumber,
             ].includes(x.type)
         );
         return invoicesFilterList;
       case 'payments':
         const paymentsFilterList = accordionList?.filter(
-          (x) => ![FilterType.routes, FilterType.teamMembers].includes(x.type)
+          (x) =>
+            ![
+              FilterType.routes,
+              FilterType.teamMembers,
+              FilterType.mobileNumber,
+            ].includes(x.type)
         );
         return paymentsFilterList;
+      case 'customers':
+        const customersFilterList = accordionList?.filter(
+          (x) =>
+            ![
+              FilterType.status,
+              FilterType.paymentId,
+              FilterType.teamMembers,
+              FilterType.pendingAmount,
+            ].includes(x.type)
+        );
+        return customersFilterList;
+      case 'outstanding customers':
+        const outstandingCustomersFilterList = accordionList?.filter(
+          (x) =>
+            ![
+              FilterType.status,
+              FilterType.paymentId,
+              FilterType.teamMembers,
+            ].includes(x.type)
+        );
+        return outstandingCustomersFilterList;
       default:
         const receivedPaymentsFilterList = accordionList?.filter(
           (x) =>
@@ -516,9 +548,23 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.routes,
               FilterType.cutomerCode,
               FilterType.customers,
+              FilterType.mobileNumber,
             ].includes(x.type)
         );
         return receivedPaymentsFilterList;
+    }
+  };
+
+  const NameForAmountFilter = () => {
+    switch (screenForFilters.toLowerCase()) {
+      case 'invoices':
+        return 'Pending Amount';
+      case 'receivedpayments':
+        return 'Received Amount';
+      case 'outstanding customers':
+        return 'Outstanding Amount';
+      default:
+        return 'Paid Amount';
     }
   };
 
@@ -873,11 +919,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       ),
     },
     {
-      title: includePayments
-        ? 'Paid Amount'
-        : isReceivePayments
-        ? 'Received Amount'
-        : 'Pending Amount',
+      title: includePayments ? 'Paid Amount' : NameForAmountFilter(),
       type: FilterType.pendingAmount,
       contents: (
         <>
@@ -927,6 +969,34 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         />
       ),
     },
+    {
+      title: 'Mobile Number',
+      type: FilterType.mobileNumber,
+      contents: (
+        <>
+          <View style={styles.inputBox}>
+            <TextInput
+              value={filterInputs.mobileNumber}
+              onChangeText={(text) =>
+                setFilterInputs((prevState) => ({
+                  ...prevState,
+                  mobileNumber: text,
+                }))
+              }
+              style={styles.lightText}
+            />
+          </View>
+        </>
+      ),
+      icon: (
+        <Icon
+          type="font-awesome5"
+          name={'at'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
   ];
 
   return (
@@ -966,13 +1036,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
             </View>
           )}
           <Text style={styles.semiBoldText}>FILTERS</Text>
-          <Accordion
-            list={
-              !_.isUndefined(filters) && !_.isEmpty(filters)
-                ? accordionList?.filter((x) => filters.indexOf(x.type) !== -1)
-                : FilterListForScreen()
-            }
-          />
+          <Accordion list={FilterListForScreen()} />
           <GradiantButton
             colors={[colors.pictonBlue, colors.starCommandBlue]}
             text={'Apply Filter'}

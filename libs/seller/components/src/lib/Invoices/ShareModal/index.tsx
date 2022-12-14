@@ -30,15 +30,8 @@ const ShareModal = ({
   isShare,
   subjectText,
   bodyText,
-  setSubjectText,
-  setBodyText,
   isLoading,
-  setIsLoading,
   getInviteLink,
-  editedSubject,
-  setEditedSubject,
-  editedBody,
-  setEditedBody,
   setShowAddNumberModal,
   getCustomerDetails,
 }) => {
@@ -46,7 +39,7 @@ const ShareModal = ({
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
   const [mobileNumber, setMobileNumber] = useState('');
-  
+
   useEffect(() => {
     const getLink = async () => {
       const response = await getInviteLink({
@@ -65,11 +58,6 @@ const ShareModal = ({
     getLink();
     getCustomer();
   }, []);
-
-  useEffect(() => {
-    setEditedSubject(subjectText);
-    setEditedBody(bodyText);
-  }, [subjectText, bodyText]);
 
   useEffect(() => {
     activeTab === STRINGS.WHATSAPP &&
@@ -96,7 +84,7 @@ const ShareModal = ({
 
   const handleSmsShare = () => {
     if (!_.isNull(mobileNumber)) {
-      handleShareClick(editedSubject, editedBody);
+      handleShareClick();
     } else {
       setShowShareModal(false);
       setShowAddNumberModal(true);
@@ -139,7 +127,7 @@ const ShareModal = ({
               ? handleWhatsappShare()
               : activeTab === STRINGS.SMS
               ? handleSmsShare()
-              : handleShareClick(editedSubject, editedBody);
+              : handleShareClick();
           }}
           style={styles.button}
         >
@@ -147,17 +135,6 @@ const ShareModal = ({
         </TouchableOpacity>
       </LinearGradient>
     );
-  };
-
-  const handleEditSubject = () => {
-    if (activeTab === STRINGS.MAIL) {
-      setEditedSubject(document.getElementById('editedSubject').innerHTML);
-    }
-  };
-  const handleEditBody = () => {
-    if (activeTab === STRINGS.MAIL) {
-      setEditedBody(document.getElementById('editedText').innerHTML);
-    }
   };
 
   return (
@@ -218,8 +195,6 @@ const ShareModal = ({
                       <div
                         id="editedSubject"
                         dangerouslySetInnerHTML={{ __html: subjectText }}
-                        contentEditable
-                        onInput={handleEditSubject}
                         style={{
                           color: '#FFFFFF',
                           font: 'normal normal normal 12px/18px Fira Sans',
@@ -229,8 +204,6 @@ const ShareModal = ({
                       <div
                         id="editedText"
                         dangerouslySetInnerHTML={{ __html: bodyText }}
-                        contentEditable
-                        onInput={handleEditBody}
                         style={{
                           color: '#FFFFFF',
                           font: 'normal normal normal 12px/18px Fira Sans',
@@ -243,19 +216,13 @@ const ShareModal = ({
                       <TextInput
                         value={subjectText}
                         style={styles.subject}
-                        onChangeText={(e) => {
-                          setSubjectText(e);
-                          setEditedSubject(e);
-                        }}
+                        editable={false}
                       />
                       <TextInput
+                        editable={false}
                         multiline={true}
                         value={bodyText}
                         style={styles.whatsappContent}
-                        onChangeText={(e) => {
-                          setBodyText(e);
-                          setEditedBody(e);
-                        }}
                       />
                     </>
                   )

@@ -7,7 +7,9 @@ import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
-import { InvoiceFilter, FilterType } from '../../InvoiceFilter';
+import { InvoiceFilter } from '../../InvoiceFilter';
+import LinearGradient from 'react-native-linear-gradient';
+import { dispatch, updateSelectedTab } from '@zonofi/seller-store';
 
 const Header = (props) => {
   let {
@@ -24,6 +26,15 @@ const Header = (props) => {
     setSelectedFilters,
     workspaceId,
     appliedFilters,
+    isAllCustomersTab,
+    setPageNo,
+    isSendReminder,
+    setIsSendReminder,
+    setShowReminderMethod,
+    isSendSMS,
+    setIsSendSMS,
+    setShowTemplateModal,
+    isDisabledNextButton,
   } = props;
   const navigation = useNavigation();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -44,6 +55,10 @@ const Header = (props) => {
     // navigation.navigate('list');
   };
 
+  const updateSelectedListTab = (value) => {
+    dispatch(updateSelectedTab(value));
+  };
+
   const handleKeyDown = (e) => {
     if (e.nativeEvent.key === 'Enter') {
       setCustomerSearch(customerSearch);
@@ -62,86 +77,221 @@ const Header = (props) => {
       }}
     >
       {isCustomerListPage ? (
-        <>
-          {!isSearchOpen ? (
-            <TouchableOpacity
-              onPress={() => setIsSearchOpen(true)}
-              style={styles.searchButton}
+        !isSendReminder ? (
+          <>
+            {!isSearchOpen && (
+              <View style={styles.tabcontainer}>
+                <TouchableOpacity
+                  onPress={() => {
+                    updateSelectedListTab(true);
+                    setPageNo(1);
+                  }}
+                  style={[
+                    styles.allTab,
+                    {
+                      backgroundColor: isAllCustomersTab
+                        ? '#E85B49'
+                        : 'transparent',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.tabText,
+                      {
+                        color: isAllCustomersTab ? Colors.zonoWhite : '#9295A5',
+                      },
+                    ]}
+                  >
+                    All Customers
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    updateSelectedListTab(false);
+                    setPageNo(1);
+                  }}
+                  style={[
+                    styles.outstandingTab,
+                    {
+                      backgroundColor: !isAllCustomersTab
+                        ? '#E85B49'
+                        : 'transparent',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.tabText,
+                      {
+                        color: !isAllCustomersTab
+                          ? Colors.zonoWhite
+                          : '#9295A5',
+                      },
+                    ]}
+                  >
+                    Outstanding
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!isSearchOpen ? (
+              <TouchableOpacity
+                onPress={() => setIsSearchOpen(true)}
+                style={styles.searchButton}
+              >
+                <img src={SVGS.SearchIcon} />
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.searchTextInputView}>
+                <TextInput
+                  style={styles.textInputWithCustomer}
+                  onChangeText={setCustomerSearch}
+                  value={customerSearch}
+                  placeholder={'Search Customer'}
+                  placeholderTextColor="#9295a5"
+                  onKeyPress={handleKeyDown}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    setCustomerSearch('');
+                    setIsSearchOpen(false);
+                  }}
+                  style={styles.closeButton}
+                >
+                  <img src={SVGS.CloseIconSVG} />
+                </TouchableOpacity>
+              </View>
+            )}
+            <View
+              style={{
+                padding: 10,
+              }}
             >
-              <img src={SVGS.SearchIcon} />
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.searchTextInputView}>
-              <TextInput
-                style={styles.textInputWithCustomer}
-                onChangeText={setCustomerSearch}
-                value={customerSearch}
-                placeholder={'Search Customer'}
-                placeholderTextColor="#9295a5"
-                onKeyPress={handleKeyDown}
+              <InvoiceFilter
+                setSelectedFilters={setSelectedFilters}
+                workspaceID={workspaceId}
+                appliedFilters={appliedFilters}
+                screenForFilters={
+                  isAllCustomersTab ? 'customers' : 'outstanding customers'
+                }
               />
-              <TouchableOpacity
-                onPress={() => {
-                  setCustomerSearch('');
-                  setIsSearchOpen(false);
-                }}
-                style={styles.closeButton}
-              >
-                <img src={SVGS.CloseIconSVG} />
-              </TouchableOpacity>
             </View>
-          )}
-          <View
-            style={{
-              padding: 10,
-            }}
-          >
-            <InvoiceFilter
-              setSelectedFilters={setSelectedFilters}
-              workspaceID={workspaceId}
-              appliedFilters={appliedFilters}
-              filters={[FilterType.routes]}
-              screenForFilters={'customers'}
-            />
-          </View>
-          {!isSearchOpen && (
-            <>
-              <Text style={[fontSize.p1, styles.totalRecordText]}>
-                {`${startRecord}-${endRecord} of ${totalRecords}`}
-              </Text>
+            {!isSearchOpen && !isAllCustomersTab && (
               <TouchableOpacity
-                disabled={startRecord === 1 ? true : false}
+                style={styles.setReminderStyle}
                 onPress={() => {
-                  onPreviousPage();
+                  setIsSendReminder(true);
                 }}
-                style={styles.leftArrowStyle}
               >
-                <img
-                  src={
-                    startRecord === 1
-                      ? SVGS.LeftArrowCircleIcon
-                      : SVGS.LeftArrowCircleIconActive
-                  }
-                />
+                <img src={SVGS.CalendarIcon} />
               </TouchableOpacity>
+            )}
+            {!isSearchOpen && !isAllCustomersTab && (
+              <LinearGradient
+                colors={['#50C9FF', '#007AB2']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.sendSMSStyle}
+              >
+                <TouchableOpacity
+                  style={styles.sendSMS}
+                  onPress={() => {
+                    setIsSendSMS(true);
+                    setIsSendReminder(true);
+                  }}
+                >
+                  <Text style={styles.sendSMSText}>Send SMS</Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            )}
+            {!isSearchOpen && (
+              <>
+                <Text style={[fontSize.p1, styles.totalRecordText]}>
+                  {`${startRecord}-${endRecord} of ${totalRecords}`}
+                </Text>
+                <TouchableOpacity
+                  disabled={startRecord === 1 ? true : false}
+                  onPress={() => {
+                    onPreviousPage();
+                  }}
+                  style={styles.leftArrowStyle}
+                >
+                  <img
+                    src={
+                      startRecord === 1
+                        ? SVGS.LeftArrowCircleIcon
+                        : SVGS.LeftArrowCircleIconActive
+                    }
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  disabled={endRecord === totalRecords ? true : false}
+                  onPress={() => {
+                    onNextPage();
+                  }}
+                  style={styles.rightArrowStyle}
+                >
+                  <img
+                    src={
+                      endRecord === totalRecords
+                        ? SVGS.RightArrowCircleIcon
+                        : SVGS.RightArrowCircleIconActive
+                    }
+                  />
+                </TouchableOpacity>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <LinearGradient
+              colors={['#34353E', '#34353E']}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.cancelStyle}
+            >
               <TouchableOpacity
-                disabled={endRecord === totalRecords ? true : false}
+                style={styles.cancel}
                 onPress={() => {
-                  onNextPage();
+                  setIsSendReminder(false);
+                  setIsSendSMS(false);
                 }}
-                style={styles.rightArrowStyle}
               >
-                <img
-                  src={
-                    endRecord === totalRecords
-                      ? SVGS.RightArrowCircleIcon
-                      : SVGS.RightArrowCircleIconActive
-                  }
-                />
+                <Text style={styles.sendSMSText}>Cancel</Text>
               </TouchableOpacity>
-            </>
-          )}
-        </>
+            </LinearGradient>
+            <LinearGradient
+              colors={
+                isDisabledNextButton
+                  ? ['#34353E', '#34353E']
+                  : ['#50C9FF', '#007AB2']
+              }
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.nextStyle}
+            >
+              <TouchableOpacity
+                disabled={isDisabledNextButton}
+                style={styles.next}
+                onPress={() => {
+                  isSendSMS
+                    ? setShowTemplateModal(true)
+                    : setShowReminderMethod(true);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.sendSMSText,
+                    { color: isDisabledNextButton ? '#909195' : '#FFFFFF' },
+                  ]}
+                >
+                  Next
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
+          </>
+        )
       ) : (
         <View style={styles.titleContainer}>
           <TouchableOpacity
@@ -216,6 +366,111 @@ const styles = EStyleSheet.create({
     height: '35px',
     width: '100%',
     padding: 10,
+  },
+  tabcontainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: '40rem',
+    width: '200rem',
+    padding: 5,
+    backgroundColor: '#1A1B23',
+    marginRight: '20rem',
+  },
+  allTab: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    width: '49%',
+    borderRadius: 4,
+  },
+  outstandingTab: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    width: '49%',
+    borderRadius: 4,
+  },
+  tabText: {
+    fontSize: '12rem',
+    lineHeight: '14rem',
+    fontFamily: 'Fira Sans',
+    fontWeight: 'bold',
+  },
+  setReminderStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '36rem',
+    width: '40rem',
+    borderRadius: 6,
+    marginRight: '10rem',
+    marginLeft: '5rem',
+    backgroundColor: '#34353E',
+  },
+  sendSMSStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '36rem',
+    width: '80rem',
+    borderRadius: 6,
+    marginRight: '10rem',
+    marginLeft: '5rem',
+  },
+  sendSMS: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    width: '100%',
+    borderRadius: 6,
+  },
+  sendSMSText: {
+    fontSize: '12rem',
+    lineHeight: '14rem',
+    fontFamily: 'Fira Sans',
+    fontWeight: 'bold',
+    color: Colors.zonoWhite,
+  },
+  cancelStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '36rem',
+    width: '140rem',
+    borderRadius: 6,
+    marginRight: '10rem',
+    marginLeft: '5rem',
+  },
+  cancel: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    width: '100%',
+    borderRadius: 6,
+  },
+  nextStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '36rem',
+    width: '140rem',
+    borderRadius: 6,
+    marginRight: '10rem',
+    marginLeft: '5rem',
+  },
+  next: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    width: '100%',
+    borderRadius: 6,
   },
 });
 

@@ -22,6 +22,9 @@ import {
 import moment from 'moment-timezone';
 import { GroupOperations } from '../../GroupOperations';
 import { BlurView } from '../../BlurView';
+import AllCustomersList from './AllCustomersData';
+import OutstandingCustomersList from './OutstandingCustomersData';
+import ManageReminders from './ManageReminders';
 
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
@@ -652,479 +655,43 @@ const CustomerList = (props: any) => {
     }
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        id: 'companyName',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '20rem',
-                display: 'flex',
-                justifyContent: 'flex-start',
-                alignItems: 'center',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  textAlign: 'left',
-                  paddingLeft: '25px',
-                }}
-              >
-                Company Name
-              </span>
-            </div>
-          );
-        },
-        accessor: (data: {
-          profilePic: any;
-          status: any;
-          companyName: any;
-          id: string;
-          distributorCode: any;
-          senderWorkspaceId: any;
-        }) => {
-          let profilePic = data.profilePic ?? '';
-          let companyName = data.companyName ?? 'Unknown';
-          // console.log(companyName, 'axxesor');
-          const status = getStatus(data?.status);
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                width: '20rem',
-                alignItems: 'center',
-                paddingBottom: 5,
-                paddingTop: 5,
-              }}
-            >
-              <span style={{ textDecoration: 'none' }}>
-                <CustomAvatar
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 24,
-                    marginLeft: 10,
-                    marginRight: 15,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  userName={companyName}
-                  source={profilePic}
-                  title={imageChar(companyName)}
-                />
-              </span>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  width: '15rem',
-                  maxWidth: '85%',
-                }}
-              >
-                <span
-                  style={{
-                    textDecoration: 'none',
-                    fontFamily: 'Fira Sans',
-                    fontWeight: 600,
-                    fontSize: 16,
-                    color: Colors.zonoWhite,
-                    width: '15rem',
-                    maxWidth: '85%',
-                    overflow: 'hidden',
-                    whiteSpace: 'nowrap',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {companyName}
-                </span>
-                {['P', 'N'].includes(data?.status) && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      marginTop: 4,
-                    }}
-                  >
-                    <img src={SVGS.UserAddIcon} />
-                    <span
-                      style={{
-                        fontSize: 12,
-                        fontFamily: 'Fira Sans',
-                        color: '#aaa',
-                        marginLeft: 5,
-                      }}
-                    >
-                      {status}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'customerCode',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Customer Code
-              </span>
-            </div>
-          );
-        },
-        accessor: (data: { distributorCode: any }) => {
-          let customerCode = data.distributorCode ?? '-';
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {customerCode.length < 13 ? (
-                <span
-                  style={{
-                    fontFamily: 'Fira Sans',
-                    fontSize: 14,
-                    fontWeight: 500,
-                    color: Colors.zonoWhite,
-                    textAlign: 'center',
-                  }}
-                >
-                  {customerCode && customerCode.length > 0 ? customerCode : '-'}
-                </span>
-              ) : (
-                <Popup
-                  trigger={
-                    <span
-                      style={{
-                        fontFamily: 'Fira Sans',
-                        fontSize: 14,
-                        fontWeight: 500,
-                        color: Colors.zonoWhite,
-                        textAlign: 'center',
-                        width: '10rem',
-                        flexWrap: 'wrap',
-                        maxWidth: '70%',
-                        overflow: 'hidden',
-                        whiteSpace: 'nowrap',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {customerCode}
-                    </span>
-                  }
-                  on={'hover'}
-                  closeOnDocumentClick
-                >
-                  <div
-                    style={{
-                      backgroundColor: '#21222b',
-                      borderRadius: 5,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '100%',
-                      padding: 5,
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: 12,
-                        fontFamily: 'Fira Sans',
-                        color: Colors.zonoWhite,
-                      }}
-                    >
-                      {customerCode}
-                    </span>
-                  </div>
-                </Popup>
-              )}
-            </div>
-          );
-        },
-      },
-      {
-        id: 'mobile',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '6rem',
-                justifyContent: 'center',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Mobile Number
-              </span>
-            </div>
-          );
-        },
-        accessor: (data: { phone: any }) => {
-          let mobileNumber = data?.phone?.slice(1, 13) ?? '-';
-          return (
-            <div
-              style={{
-                width: '6rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {mobileNumber}
-              </span>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'location',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '8rem',
-                justifyContent: 'center',
-              }}
-            >
-              <span
-                style={{
-                  fontWeight: 500,
-                  fontSize: 12,
-                  fontFamily: 'Fira Sans',
-                  color: '#9295a5',
-                }}
-              >
-                City Name
-              </span>
-            </div>
-          );
-        },
-        accessor: (data: { cityName: string }) => {
-          return (
-            <div
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: '5px 0px',
-                textAlign: 'center',
-                width: '8rem',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 14,
-                  fontWeight: 500,
-                  fontFamily: 'Fira Sans',
-                  color: Colors.zonoWhite,
-                  alignItems: 'center',
-                  padding: '10px 0px',
-                  textAlign: 'center',
-                  width: '8rem',
-                  flexWrap: 'wrap',
-                }}
-              >
-                {data?.cityName ?? '-'}
-              </span>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'groups',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                width: '13rem',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  color: '#9295a5',
-                  paddingLeft: '10px',
-                }}
-              >
-                Groups
-              </span>
-            </div>
-          );
-        },
-        accessor: (data: { customerGroups: any }) => {
-          let customerGroups = data?.customerGroups ?? [];
-          return (
-            <div style={{ width: '13rem' }}>{renderGroups(customerGroups)}</div>
-          );
-        },
-      },
-      {
-        id: 'view',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                justifyContent: 'center',
-                width: '5rem',
-              }}
-            ></div>
-          );
-        },
-        accessor: (data: { id: any }) => {
-          let id = data?.id ?? '';
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: '5px 16px',
-                textAlign: 'center',
-                width: '100%',
-              }}
-            >
-              <a
-                onClick={(event) => viewLedger(event, id)}
-                style={{
-                  fontSize: 12,
-                  fontWeight: 600,
-                  fontFamily: 'Fira Sans',
-                  color: '#99CFF6',
-                  alignItems: 'center',
-                  padding: '10px 0px',
-                  textAlign: 'center',
-                  flexWrap: 'wrap',
-                  display: 'flex',
-                  flexDirection: 'row',
-                }}
-              >
-                View Ledger
-                <img src={SVGS.ArrowNavigate} style={{ marginLeft: 5 }} />
-              </a>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'options',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                justifyContent: 'center',
-                width: '5rem',
-              }}
-            ></div>
-          );
-        },
-        accessor: (data: { id: any }) => {
-          let id = data?.id ?? '';
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                padding: '5px 16px',
-                textAlign: 'center',
-                width: '100%',
-                display: 'flex',
-                flexDirection: 'row',
-              }}
-            >
-              <a
-                onClick={(event) => editCustomer(event, id)}
-                style={{ marginRight: '15%' }}
-              >
-                <img src={SVGS.CreateIcon} />
-              </a>
-              <a
-                onClick={(event) => viewProfile(event, id)}
-                style={{ marginRight: '15%' }}
-              >
-                <img src={SVGS.User} />
-              </a>
-              {renderPopOver(data)}
-            </div>
-          );
-        },
-      },
-    ],
-    []
-  );
-  return (
-    <>
-      <ReactTable
-        columns={columns}
-        data={props.customersList}
-        isCustomer={true}
-        navigation={navigateDetailPage}
+  return !props?.isManageReminders ? (
+    props?.isAllCustomersTab ? (
+      <AllCustomersList
+        viewLedger={viewLedger}
+        editCustomer={editCustomer}
+        viewProfile={viewProfile}
+        imageChar={imageChar}
+        renderGroups={renderGroups}
+        renderPopOver={renderPopOver}
+        navigateDetailPage={navigateDetailPage}
+        inviteSuccessModal={inviteSuccessModal}
+        renderModal={renderModal}
+        renderAddTeamModal={renderAddTeamModal}
+        customersList={props.customersList ?? []}
       />
-      {inviteSuccessModal && renderModal()}
-      {renderAddTeamModal()}
-    </>
+    ) : (
+      <OutstandingCustomersList
+        viewLedger={viewLedger}
+        editCustomer={editCustomer}
+        viewProfile={viewProfile}
+        imageChar={imageChar}
+        renderGroups={renderGroups}
+        renderPopOver={renderPopOver}
+        navigateDetailPage={navigateDetailPage}
+        inviteSuccessModal={inviteSuccessModal}
+        renderModal={renderModal}
+        renderAddTeamModal={renderAddTeamModal}
+        customersList={props.customersList ?? []}
+        isSendReminder={props?.isSendReminder}
+      />
+    )
+  ) : (
+    <ManageReminders
+      imageChar={imageChar}
+      isSendReminder={props?.isSendReminder}
+      setShowReminderMethod={props?.setShowReminderMethod}
+    />
   );
 };
 
