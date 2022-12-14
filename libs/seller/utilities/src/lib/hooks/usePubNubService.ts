@@ -140,7 +140,7 @@ export const usePubNubService = () => {
         const messagesMap: Message[] = [];
         messages?.messages.map((mes) => {
           const message = getMessageById(mes._id);
-          if (!message) {
+          if (!message || (message && message.cId !== mes.cId)) {
             messagesMap.push({
               ...mes,
               status: 'RCVD',

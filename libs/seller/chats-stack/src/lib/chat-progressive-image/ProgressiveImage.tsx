@@ -4,6 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
+  getChannelById,
   getMediaItemById,
   getMessageById,
   updateMediaItem,
@@ -23,6 +24,7 @@ export const ProgressiveImage = (props) => {
   const messageData = getMessageById(messageId);
   const mediaItem = messageData?.media?.find((x) => x?._id === mediaID);
 
+  const channel = getChannelById(messageData?.cId);
   const theme = useTheme();
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
@@ -44,7 +46,7 @@ export const ProgressiveImage = (props) => {
       if (_.isUndefined(media?.content)) {
         const response = await getSignedUrl(
           mediaItem,
-          messageData.cId,
+          channel.parentChannelId ? channel.parentChannelId : messageData.cId,
           messageData._id
         );
         if (response) {

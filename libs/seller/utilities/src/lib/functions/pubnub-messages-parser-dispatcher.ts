@@ -415,10 +415,16 @@ const sendMessages = async (messages: Message[], receiverSide = false) => {
               workspaceId,
             };
           } else {
+            const entityUpdated = _.cloneDeep(messageData);
+            if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
+              entityUpdated.media.map((x) => {
+                x.path = '';
+              });
+            }
             const requestObj = {
               channelId: msg?.cId,
               channelType: msg?.chnType,
-              message: messageData,
+              message: entityUpdated,
             };
             const response: any = await dispatch(
               channelsApi.endpoints.publishMessageToChannelHierarchy.initiate(
