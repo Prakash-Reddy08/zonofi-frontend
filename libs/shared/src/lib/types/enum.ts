@@ -219,3 +219,9 @@ export enum KYCStepStatus {
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
 }
+
+export enum TeamInviteStatus {
+  ACCEPTED = 'A',
+  PENDING = 'P',
+  NOTINVITED = 'N',
+}

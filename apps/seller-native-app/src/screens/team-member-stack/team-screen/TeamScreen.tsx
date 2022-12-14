@@ -14,7 +14,7 @@ export const TeamScreen: React.FC<TeamMemberStackNavProps<'TeamScreen'>> = ({
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.ADD_TEAM_MEMBER_SCREEN);
   };
   return (
-    <GradientView>
+    <GradientView style={{ paddingTop: 0 }}>
       <TeamList />
       <FAB
         icon={'plus'}

@@ -1,5 +1,10 @@
 import { Api } from '../api';
-import { sentTeamInvite, TeamInvitesRequest } from './modal';
+import {
+  ReinviteRequest,
+  RevokeRequest,
+  sentTeamInvite,
+  TeamInvitesRequest,
+} from './modal';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -26,6 +31,36 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateInviteStatus: builder.mutation<string, string>({
+      query(id) {
+        return {
+          url: `teams/${id}`,
+          method: 'PUT',
+          body: { status: 'P' },
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    reinviteTeamMember: builder.mutation<string, ReinviteRequest>({
+      query(args) {
+        return {
+          url: 'teams/reinvite',
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    revokeTeamMember: builder.mutation<string, RevokeRequest>({
+      query(args) {
+        return {
+          url: 'workspaces/members/revoke',
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -33,4 +68,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
 export const {
   useLazyGetChannelMembersSentInviteQuery,
   useSendTeamMemberInviteMutation,
+  useUpdateInviteStatusMutation,
+  useReinviteTeamMemberMutation,
+  useRevokeTeamMemberMutation,
 } = sentTeamsInvitesApi;

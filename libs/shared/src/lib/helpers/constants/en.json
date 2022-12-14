@@ -550,5 +550,14 @@
   "ADD_TEAM_GET_STARTED": "Get started by entering the team you want to add",
   "SEND_INVITE": "Send Invite",
   "ENTER_FULL_NAME": "Enter Full Name",
-  "ENTER_MOBILE_NUMBER": "Enter Mobile Number"
+  "ENTER_MOBILE_NUMBER": "Enter Mobile Number",
+  "TEAM_MEMBERS": "TEAM MEMBERS",
+  "INVITE_PENDING": "INVITE PENDING",
+  "MORE_OPTIONS": "More Options",
+  "PROMOTE_AS_ADMIN": "Promote as Admin",
+  "REVOKE_ACCESS": "Revoke Access",
+  "INVITE": "Invite",
+  "REINVITE": "Re-invite",
+  "ADD_TO_GROUP": "Add to a Group",
+  "EDIT_ASSIGNED_GROUPS": "Edit Assigned Groups"
 }

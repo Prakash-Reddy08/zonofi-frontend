@@ -70,3 +70,13 @@ export interface TeamInvites {
   name: string;
   phone: string;
 }
+
+export interface ReinviteRequest {
+  phone: string;
+  senderWorkspaceId: string;
+}
+
+export interface RevokeRequest {
+  workspaceId: string;
+  userId: string;
+}
