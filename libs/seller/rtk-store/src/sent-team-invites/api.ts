@@ -4,6 +4,7 @@ import {
   RevokeRequest,
   sentTeamInvite,
   TeamInvitesRequest,
+  UpdateRoleRequest,
 } from './modal';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -61,6 +62,16 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateTeamMemberRole: builder.mutation<string, UpdateRoleRequest>({
+      query(args) {
+        return {
+          url: 'workspaces/members/role',
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -71,4 +82,5 @@ export const {
   useUpdateInviteStatusMutation,
   useReinviteTeamMemberMutation,
   useRevokeTeamMemberMutation,
+  useUpdateTeamMemberRoleMutation,
 } = sentTeamsInvitesApi;

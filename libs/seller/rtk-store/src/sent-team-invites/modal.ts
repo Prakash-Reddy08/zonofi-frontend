@@ -80,3 +80,9 @@ export interface RevokeRequest {
   workspaceId: string;
   userId: string;
 }
+
+export interface UpdateRoleRequest {
+  workspaceId: string;
+  userId: string;
+  userRole: string;
+}

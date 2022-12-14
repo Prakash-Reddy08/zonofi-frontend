@@ -184,9 +184,6 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
   WAITING = 'waiting',
-  SUCCESSFUL = 'successful',
-  CANCELLED = 'Cancelled',
-  FAILED = 'Failed',
   NEUTRAL = 'neutral',
 }
 export enum SellerButtonVariants {

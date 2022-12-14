@@ -6,6 +6,7 @@ import {
   useReinviteTeamMemberMutation,
   useRevokeTeamMemberMutation,
   useUpdateInviteStatusMutation,
+  useUpdateTeamMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
@@ -59,6 +60,8 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
   const [invite, inviteResponse] = useUpdateInviteStatusMutation();
   const [reInvite, reInviteResponse] = useReinviteTeamMemberMutation();
   const [revoke, revokeResponse] = useRevokeTeamMemberMutation();
+  const [updateRole, updateRoleResponse] = useUpdateTeamMemberRoleMutation();
+
   const formattedMobile = `+${mobile.slice(1, 3)} ${mobile.slice(3)}`;
 
   const onInvite = () => {
@@ -73,6 +76,11 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
 
   const onRevoke = () => {
     revoke({ workspaceId: workspaceId, userId: userId });
+    closeModal();
+  };
+
+  const onPromote = () => {
+    updateRole({ workspaceId: workspaceId, userId: userId, userRole: 'admin' });
     closeModal();
   };
 
@@ -142,6 +150,28 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
     }
   }, [revokeResponse]);
 
+  useEffect(() => {
+    if (updateRoleResponse.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Team member promoted succeessfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    } else if (updateRoleResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error in promoting the team member',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [updateRoleResponse]);
+
   const getColors = (type?: string): ButtonColors => {
     switch (type) {
       case StatusVariants.ERROR:
@@ -176,11 +206,6 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
             onPress: onInvite,
             colors: getColors(StatusVariants.SUCCESS),
           },
-          {
-            text: Strings.ADD_TO_GROUP,
-            onPress: () => {},
-            colors: getColors(StatusVariants.NEUTRAL),
-          },
           { text: Strings.CANCEL, onPress: closeModal, colors: getColors() },
         ];
       case TeamInviteStatus.PENDING:
@@ -190,47 +215,22 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
             onPress: onReinvite,
             colors: getColors(StatusVariants.SUCCESS),
           },
-          {
-            text: Strings.ADD_TO_GROUP,
-            onPress: () => {},
-            colors: getColors(StatusVariants.NEUTRAL),
-          },
           { text: Strings.CANCEL, onPress: closeModal, colors: getColors() },
         ];
       case TeamInviteStatus.ACCEPTED:
-        if (routes.length > 0)
-          return [
-            {
-              text: Strings.REVOKE_ACCESS,
-              onPress: onRevoke,
-              colors: getColors(StatusVariants.ERROR),
-            },
-            {
-              text: Strings.ADD_TO_GROUP,
-              onPress: () => {},
-              colors: getColors(StatusVariants.NEUTRAL),
-            },
-            {
-              text: Strings.EDIT_ASSIGNED_GROUPS,
-              onPress: () => {},
-              colors: getColors(StatusVariants.NEUTRAL),
-            },
-            { text: Strings.CANCEL, onPress: closeModal, colors: getColors() },
-          ];
-        else
-          return [
-            {
-              text: Strings.REVOKE_ACCESS,
-              onPress: onRevoke,
-              colors: getColors(StatusVariants.ERROR),
-            },
-            {
-              text: Strings.ADD_TO_GROUP,
-              onPress: () => {},
-              colors: getColors(StatusVariants.NEUTRAL),
-            },
-            { text: Strings.CANCEL, onPress: closeModal, colors: getColors() },
-          ];
+        return [
+          {
+            text: Strings.PROMOTE_AS_ADMIN,
+            onPress: onPromote,
+            colors: getColors(StatusVariants.NEUTRAL),
+          },
+          {
+            text: Strings.REVOKE_ACCESS,
+            onPress: onRevoke,
+            colors: getColors(StatusVariants.ERROR),
+          },
+          { text: Strings.CANCEL, onPress: closeModal, colors: getColors() },
+        ];
       default:
         return [
           { text: Strings.CANCEL, onPress: closeModal, colors: getColors() },
