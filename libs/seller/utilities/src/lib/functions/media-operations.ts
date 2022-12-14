@@ -1,5 +1,6 @@
 import {
   dispatch,
+  getChannelById,
   getMediaItemById,
   getUserData,
   Media,
@@ -95,6 +96,7 @@ export const publishMediaItems = async (
         messageData.type === MessageContentType.DOCUMENT) &&
       messageData.media
     ) {
+      const channel = getChannelById(messageData.cId);
       if (messageData?.sType === 'FRWD') {
         // const mediaItems = [];
         // for (const media of messageData.media) {
@@ -116,7 +118,9 @@ export const publishMediaItems = async (
             }
             const isUploaded = await uploadMedia(
               media,
-              messageData.cId,
+              channel?.parentChannelId
+                ? channel?.parentChannelId
+                : messageData.cId,
               messageData._id,
               receiverSide
             );
