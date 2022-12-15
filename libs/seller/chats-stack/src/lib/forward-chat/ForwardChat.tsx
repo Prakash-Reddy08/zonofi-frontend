@@ -80,6 +80,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
             destinationChannelId: channelID,
           })
         );
+        
         if (response?.data) {
           addChannelMessages({
             channelID,
