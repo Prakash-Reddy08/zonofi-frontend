@@ -10,7 +10,9 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
   route: RouteProp<AuthStackParamList, T>;
 };
 
-export type BottomNavigationStackParamList = {};
+export type BottomNavigationStackParamList = {
+  CustomersScreen: undefined;
+};
 export type BottomNavigationStackNavProps<
   T extends keyof BottomNavigationStackParamList
 > = {
@@ -79,7 +81,6 @@ export type ChatsStackNavProps<T extends keyof ChatsStackParamList> = {
 export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
-  CustomerScreen: undefined;
 };
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;

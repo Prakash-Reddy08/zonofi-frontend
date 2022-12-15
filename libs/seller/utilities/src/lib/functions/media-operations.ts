@@ -1,12 +1,9 @@
 import {
   dispatch,
-  getChannelById,
-  getMediaItemById,
   getUserData,
   Media,
   mediaApi,
   Message,
-  MessageContentType,
   store,
   updateMessages,
 } from '@zonofi/seller-rtk-store';
@@ -16,7 +13,7 @@ import { InteractionManager } from 'react-native';
 export const uploadMedia = async (
   mediaItem: Media,
   messageId: string,
-  receiverSide: boolean
+  receiver: boolean
 ) => {
   let filename = '';
   let contentType = '';
@@ -40,7 +37,7 @@ export const uploadMedia = async (
         contentType: contentType,
         destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',
         channelId: mediaItem.cId,
-        method: receiverSide ? 'get' : 'put',
+        method: receiver ? 'get' : 'put',
         messageId: messageId,
       })
     );
@@ -86,65 +83,48 @@ export const getSignedUrl = async (
 };
 export const publishMediaItems = async (
   messageData: Message,
-  receiverSide = false
+  receiver = false
 ) => {
   let canPublish = true;
-  if (!receiverSide) {
-    if (
-      (messageData.type === MessageContentType.IMAGE ||
-        messageData.type === MessageContentType.DOCUMENT) &&
-      messageData.media
-    ) {
-      if (messageData?.sType === 'FRWD') {
-        // const mediaItems = [];
-        // for (const media of messageData.media) {
-        //   const mediaItem = getMediaItemById(media._id);
-        //   const mediaItemCopy = { ...mediaItem };
-        //   mediaItemCopy.content = '';
-        //   mediaItems.push(mediaItemCopy);
-        // }
-        return { messageData: messageData, canPublish: canPublish };
-      } else {
-        const mediaItems: Media[] = [];
-        for (const media of messageData.media) {
-          if (media) {
-            if (media.sSts === 'F' || media.sSts === 'UF') {
-              mediaItems.push({
-                ...media,
-                sSts: 'P',
-              });
-            }
-            const isUploaded = await uploadMedia(
-              media,
-              messageData._id,
-              receiverSide
-            );
-            if (isUploaded) {
-              mediaItems.push({
-                ...media,
-                sSts: 'U',
-              });
-            } else {
-              canPublish = false;
-              mediaItems.push({
-                ...media,
-                sSts: 'UF',
-              });
-              mediaItems.push(media);
-            }
-          }
+
+  if (!receiver && messageData.media) {
+    if (messageData?.sType === 'FRWD') {
+      // const mediaItems = [];
+      // for (const media of messageData.media) {
+      //   const mediaItem = getMediaItemById(media._id);
+      //   const mediaItemCopy = { ...mediaItem };
+      //   mediaItemCopy.content = '';
+      //   mediaItems.push(mediaItemCopy);
+      // }
+      return { messageData: messageData, canPublish: canPublish };
+    } else {
+      const mediaItems: Media[] = [];
+      for (const media of messageData.media) {
+        if (media.sSts === 'F' || media.sSts === 'UF') {
+          mediaItems.push({
+            ...media,
+            sSts: 'P',
+          });
         }
-        messageData.media = mediaItems;
-        dispatch(
-          updateMessages({
-            messages: [messageData],
-            channelID: messageData.cId,
-          })
-        );
-        return { messageData: messageData, canPublish: canPublish };
+        const isUploaded = await uploadMedia(media, messageData._id, receiver);
+        mediaItems.push({
+          ...media,
+          sSts: isUploaded ? 'U' : 'UF',
+        });
+        canPublish = false;
       }
+      messageData.media = mediaItems;
+      dispatch(
+        updateMessages({
+          messages: [messageData],
+          channelID: messageData.cId,
+        })
+      );
+      return {
+        messageData: messageData,
+        canPublish: canPublish,
+      };
     }
-    return { messageData: messageData, canPublish: canPublish };
   }
   return { messageData: messageData, canPublish: canPublish };
 };
