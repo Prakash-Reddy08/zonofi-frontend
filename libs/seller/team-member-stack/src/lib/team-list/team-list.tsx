@@ -12,8 +12,9 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
+  getSentAcceptedTeamInvites,
+  getSentNotAcceptedTeamInvites,
   getWorkspaceId,
-  sentTeamInvite,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -30,15 +31,9 @@ export const TeamList: React.FC<TeamListProps> = () => {
   useEffect(() => {
     fetch({ workspaceId: workspaceId });
   }, [workspaceId]);
-  const [acceptedInvites, setAcceptedInvites] = useState<sentTeamInvite[]>([]);
-  const [pendingInvites, setPendingInvites] = useState<sentTeamInvite[]>([]);
 
-  useEffect(() => {
-    if (response.isSuccess && response.data) {
-      setAcceptedInvites(response.data.filter((x) => x.inviteStatus === 'A'));
-      setPendingInvites(response.data.filter((x) => x.inviteStatus !== 'A'));
-    }
-  }, [response]);
+  const acceptedInvites = useAppSelector(getSentAcceptedTeamInvites);
+  const pendingInvites = useAppSelector(getSentNotAcceptedTeamInvites);
 
   return response.isFetching ? (
     <LoadingSpinner size={'large'} />

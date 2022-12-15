@@ -3,6 +3,7 @@ import {
   ErrorVariants,
   getWorkspaceId,
   showToast,
+  useLazyGetChannelMembersSentInviteQuery,
   useReinviteTeamMemberMutation,
   useRevokeTeamMemberMutation,
   useUpdateInviteStatusMutation,
@@ -16,6 +17,7 @@ import {
   Strings,
   TeamInviteStatus,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
@@ -61,26 +63,31 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
   const [reInvite, reInviteResponse] = useReinviteTeamMemberMutation();
   const [revoke, revokeResponse] = useRevokeTeamMemberMutation();
   const [updateRole, updateRoleResponse] = useUpdateTeamMemberRoleMutation();
+  const [fetch] = useLazyGetChannelMembersSentInviteQuery();
 
   const formattedMobile = `+${mobile.slice(1, 3)} ${mobile.slice(3)}`;
 
   const onInvite = () => {
     invite(id);
+    fetch({ workspaceId: workspaceId });
     closeModal();
   };
 
   const onReinvite = () => {
     reInvite({ phone: mobile, senderWorkspaceId: workspaceId });
+    fetch({ workspaceId: workspaceId });
     closeModal();
   };
 
   const onRevoke = () => {
     revoke({ workspaceId: workspaceId, userId: userId });
+    fetch({ workspaceId: workspaceId });
     closeModal();
   };
 
   const onPromote = () => {
     updateRole({ workspaceId: workspaceId, userId: userId, userRole: 'admin' });
+    fetch({ workspaceId: workspaceId });
     closeModal();
   };
 
@@ -242,7 +249,7 @@ export const InviteOptions: React.FC<InviteOptionsProps> = ({
 
   return (
     <View>
-      <Text style={styles.header}>{name}</Text>
+      <Text style={styles.header}>{_.startCase(_.camelCase(name))}</Text>
       <Text style={styles.subHeader}>{formattedMobile}</Text>
       {options.map(({ text, onPress, colors }) => (
         <TouchableOpacity

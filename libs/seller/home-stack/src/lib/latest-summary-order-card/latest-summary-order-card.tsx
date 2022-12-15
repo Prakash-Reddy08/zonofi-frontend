@@ -1,4 +1,4 @@
-import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import { useLazyGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
 import {
   HeaderSubheader,
@@ -21,6 +21,10 @@ import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { EmptyCheckWrapper } from '@zonofi/shared';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryOrderCardProps {
@@ -386,8 +390,17 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               {getBottomCard(response?.data?.status ?? '')}
             </View>
           }
-          text={'No Data'}
           check={_.isEmpty(response?.data)}
+          emptyView={
+            <View style={styles.emptyContainer}>
+              <Z_SVGS.Warning
+                //@ts-ignore
+                height={40}
+                width={70}
+              />
+              <Text style={styles.emptyText}>{Strings.NO_DATA}</Text>
+            </View>
+          }
         />
       )}
     </>
@@ -471,5 +484,18 @@ const styles = StyleSheet.create({
   loadingSpinner: {
     paddingVertical: hvp(80),
     paddingHorizontal: wvp(60),
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: wp(20),
+    height: hp(20),
+  },
+  emptyText: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.manatee.color,
+    textAlign: 'center',
   },
 });

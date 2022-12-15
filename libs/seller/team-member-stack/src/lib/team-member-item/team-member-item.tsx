@@ -1,10 +1,8 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import { CustomerGroup } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
   colors,
-  widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
   fontConfig,
   TeamInviteStatus,

@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -38,12 +38,18 @@ export const InviteOptionsModal: React.FC<InviteOptionsModalProps> = forwardRef(
 
     const blurBackground = () => {
       return (
-        <BlurView
+        <TouchableOpacity
           style={StyleSheet.absoluteFill}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+          onPress={closeModal}
+          activeOpacity={1}
+        >
+          <BlurView
+            style={StyleSheet.absoluteFill}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
       );
     };
     return (

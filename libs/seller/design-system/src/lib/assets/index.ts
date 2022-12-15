@@ -93,6 +93,7 @@ import OutstandingGreen from './svgs/outstandingGreen.svg';
 import InvoiceGreen from './svgs/invoicegreen.svg';
 import Team from './svgs/team.svg';
 import TeamGrey from './svgs/teamGrey.svg';
+import Warning from './svgs/warningSymbol.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -190,4 +191,5 @@ export const Z_SVGS = {
   InvoiceGreen: InvoiceGreen,
   Team: Team,
   TeamGrey: TeamGrey,
+  Warning: Warning,
 };

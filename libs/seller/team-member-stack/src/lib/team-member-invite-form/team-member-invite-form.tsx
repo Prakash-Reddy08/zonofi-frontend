@@ -22,6 +22,7 @@ import { useDispatch } from 'react-redux';
 import {
   getWorkspaceId,
   showToast,
+  useLazyGetChannelMembersSentInviteQuery,
   useSendTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
 
@@ -39,6 +40,7 @@ export const TeamMemberInviteForm: React.FC<TeamMemberInviteFormProps> = ({
   const [valid, setValid] = useState({ name: false, mobile: false });
   const [post, response] = useSendTeamMemberInviteMutation();
   const workspaceID = useAppSelector(getWorkspaceId);
+  const [fetch] = useLazyGetChannelMembersSentInviteQuery();
   const dispatch = useDispatch();
 
   const onSend = () => {
@@ -57,6 +59,15 @@ export const TeamMemberInviteForm: React.FC<TeamMemberInviteFormProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Team Member invited',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      fetch({ workspaceId: workspaceID });
       navigate();
     } else if (response.isError) {
       dispatch(
