@@ -43,17 +43,13 @@ export const uploadMedia = async (
     );
 
     if (getSignedUrlResponse.data.presignedUrl) {
-      const isUploaded = await UploadToS3(
-        getSignedUrlResponse.data.presignedUrl,
-        file
-      );
-      return isUploaded;
+      await UploadToS3(getSignedUrlResponse.data.presignedUrl, file);
     }
   } catch (error) {
     console.log(error, 'uploadError');
     return false;
   }
-  return null;
+  return true;
 };
 export const getSignedUrl = async (
   mediaItem: Media,
@@ -101,7 +97,7 @@ export const publishMediaItems = async (
         ...media,
         sSts: isUploaded ? 'U' : 'UF',
       });
-      canPublish = false;
+      canPublish = isUploaded;
     }
     messageData.media = mediaItems;
     dispatch(
