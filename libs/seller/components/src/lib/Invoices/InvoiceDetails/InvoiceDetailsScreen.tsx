@@ -41,7 +41,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   const [showModal, setShowModal] = useState(false);
   const [customerDetails, setCustomerDetails] = useState<CustomerData>();
   const [isShare, setIsShare] = useState(true);
-  const [inviteId, setInvteId] = useState('');
+  const [invoiceId, setInvoiceId] = useState('');
   const [communicationType, setCommunicationType] = useState('EMAIL');
   const [communicationEvent, setCommunicationEvent] = useState('');
   const [docNumber, setDocNumber] = useState('');
@@ -115,7 +115,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       setIsShare(false);
       setCommunicationEvent('REMINDER');
     }
-    setInvteId(data.inviteId);
+    setInvoiceId(data.id);
     setDocNumber(data.docNumber);
     setCustomerDetails({
       name: data.customerName,
@@ -132,10 +132,10 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     }));
 
     const payloadObj = {
-      inviteId: inviteId,
+      workspaceId: customerDetails.workspaceId,
+      invoiceId: invoiceId,
       communicationType: communicationType,
       communicationEvent: communicationEvent,
-      docNumber: docNumber,
     };
     const response = await getCommunicationTemplateData(payloadObj);
     if (response?.status === 200) {
@@ -151,27 +151,22 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend = true) => {
-   if(canSend){
-    const payloadObj = {
-      inviteId: inviteId,
-      communicationType: communicationType,
-      communicationEvent: communicationEvent,
-      providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
-      providedEmail: emailList,
-      providedSubject: editedSubject,
-      providedContent: editedBody,
-      docNumber: [docNumber],
-    };
+  const handleShareClick = async (canSend = true) => {
+    if (canSend) {
+      const payloadObj = {
+        invoiceIds: [invoiceId],
+        communicationType: communicationType,
+        communicationEvent: communicationEvent,
+        workspaceId: customerDetails.workspaceId,
+      };
 
-    const response = await triggerShareEvent(payloadObj);
-    if (response?.status === 200) {
-      setShowModal(false);
-      setCommunicationType('EMAIL');
-      AlertMessage('Success', 'Message sent successfully', true);
+      const response = await triggerShareEvent(payloadObj);
+      if (response?.status === 200) {
+        setShowModal(false);
+        setCommunicationType('EMAIL');
+        AlertMessage('Success', 'Message sent successfully', true);
+      }
     }
-   }
-    
   };
 
   const handleCancelInvoice = async () => {
@@ -259,15 +254,8 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           isShare={isShare}
           subjectText={subjectText}
           bodyText={bodyText}
-          setSubjectText={setSubjectText}
-          setBodyText={setBodyText}
           isLoading={isLoading}
-          setIsLoading={setIsLoading}
           getInviteLink={getInviteLink}
-          editedSubject={editedSubject}
-          setEditedSubject={setEditedSubject}
-          editedBody={editedBody}
-          setEditedBody={setEditedBody}
           setShowAddNumberModal={setShowAddNumberModal}
           getCustomerDetails={getCustomerDetails}
         />
@@ -279,9 +267,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           handleShareClick={handleShareClick}
           customerData={customerDetails}
           updatePhone={updatePhone}
-          editedSubject={editedSubject}
-          editedBody={editedBody}
-          setCustomerData={setCustomerDetails}
         />
       )}
     </View>

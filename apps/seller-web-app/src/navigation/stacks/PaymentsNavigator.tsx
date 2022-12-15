@@ -172,7 +172,7 @@ const PaymentsNavigator = (props) => {
           isKycCompleted
             ? !isPaymentInvoicesAvailable
               ? 'invoiceHelp'
-              : 'daybook'
+              : 'customers'
             : isInitStep
             ? 'getStarted'
             : 'ekyc'

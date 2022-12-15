@@ -24,6 +24,7 @@ import { FilterInputs, AppliedFiltersView } from '../../../InvoiceFilter';
 import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import Card from '../../../DayBook/ViewAll/Card';
+import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
 
 interface SelectState {
   value: string;
@@ -38,6 +39,7 @@ const ViewAllTableData = ({
   smartFilter,
   downloadCollectionSummary,
   downloadOutstandingSummary,
+  getCommunicationTemplateData,
 }) => {
   const route = useRoute();
   const [smsState, setSMSState] = useState({
@@ -88,6 +90,9 @@ const ViewAllTableData = ({
   const [pageNo, setPageNo] = useState(1);
   const [pageLimit, setPageLimit] = useState(20);
   const [isLoading, setIsLoading] = useState(false);
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [isTemplateLoading, setIsTemplateLoading] = useState(false);
+  const [templateBody, setTemplatebody] = useState('');
 
   const getDateRange = () => {
     if (!_isUndefined(date)) {
@@ -288,7 +293,8 @@ const ViewAllTableData = ({
         return y.value;
       });
     const payLoad = {
-      invoices: invoiceIds,
+      workspaceId: workspaceId,
+      invoiceIds: invoiceIds,
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
@@ -310,6 +316,30 @@ const ViewAllTableData = ({
       AlertMessage('SMS Failed', 'Something Went wrong...');
     }
     // setSmsLoading(false);
+  };
+
+  const getCommunicationMessageData = async () => {
+    setIsTemplateLoading(true);
+    const invoiceIds = selectState
+      .filter((item) => {
+        if (item.selected === true) {
+          return item;
+        } else {
+          return null;
+        }
+      })
+      ?.map((x) => x.value);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      invoiceId: invoiceIds[0],
+      communicationType: 'SMS',
+      communicationEvent: 'REMINDER',
+    };
+    const response = await getCommunicationTemplateData(payloadObj);
+    if (response?.status === 200) {
+      setTemplatebody(response.data?.body ?? '');
+      setIsTemplateLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -531,7 +561,7 @@ const ViewAllTableData = ({
           }}
           selectedId={selectedId}
           dateRange={getDateRange()}
-          sendSMS={sendSMS}
+          setShowTemplateModal={setShowTemplateModal}
           setSelectedFilters={setSelectedFilters}
           workspaceId={workspaceId}
           appliedFilters={appliedFilters}
@@ -668,6 +698,16 @@ const ViewAllTableData = ({
           }}
         />
       )}
+      {showTemplateModal && (
+        <SendTemplateModal
+          showTemplateModal={showTemplateModal}
+          setShowTemplateModal={setShowTemplateModal}
+          sendSMS={sendSMS}
+          getSMSTemplate={getCommunicationMessageData}
+          isTemplateLoading={isTemplateLoading}
+          body={templateBody}
+        />
+      )}
     </LinearGradient>
   );
 };
@@ -742,6 +782,8 @@ const mapDispatchToProps = {
   smartFilter: paymentInvoiceOperations.smartFilter,
   downloadCollectionSummary: dayBookOperations.downloadCollectionSummary,
   downloadOutstandingSummary: dayBookOperations.downloadOutstandingSummary,
+  getCommunicationTemplateData:
+    paymentInvoiceOperations.getCommunicationTemplateData,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ViewAllTableData);

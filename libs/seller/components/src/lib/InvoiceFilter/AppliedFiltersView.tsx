@@ -63,6 +63,12 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
           customerCode: '',
         }));
         break;
+      case 'mobileNumber':
+        setFilters((prevState) => ({
+          ...prevState,
+          mobileNumber: '',
+        }));
+        break;
       case 'paymentId':
         setFilters((prevState) => ({
           ...prevState,
@@ -305,6 +311,9 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
       case 'paymentid':
         keyValue = 'Payment Id';
         break;
+      case 'mobilenumber':
+        keyValue = 'Mobile Number';
+        break;
       default:
         keyValue = 'Customer Code';
         break;
@@ -372,6 +381,7 @@ const appliedFilterState = (filters: FilterInputs) => {
   const state =
     !_.isNil(filters) &&
     (!_.isEmpty(filters.customerCode) ||
+      !_.isEmpty(filters.mobileNumber) ||
       !_.isEmpty(filters.paymentId) ||
       filters.customers.length > 0 ||
       filters.status.length > 0 ||

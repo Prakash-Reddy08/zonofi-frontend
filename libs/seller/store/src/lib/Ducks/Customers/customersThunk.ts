@@ -12,6 +12,8 @@ import {
   UpdateMobile,
   InvitedCustomer,
   MessageHistory,
+  ReminderPayload,
+  ReminderRecord,
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -24,6 +26,8 @@ import {
   updateInvoices,
   updatePayments,
   updateMessageHistory,
+  addOutstandingCustomerList,
+  addRemindersData,
 } from './customersSlice';
 import { addCustomerList } from './customersSlice';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -46,6 +50,65 @@ export const getCustomerList = (payload: Payload) => async (dispatch) => {
     )}`
   );
   response?.data && dispatch(addCustomerList(response.data));
+  return response.data;
+};
+
+export const getOutstandingCustomerList = (payload) => async (dispatch) => {
+  const { ...paramObject } = payload;
+  const response = await Api.get<CustomerPartyAccount>(
+    `invoiceservice/partyAccountBook/balanceBySeller?${getParams(paramObject)}`
+  );
+  response?.data && dispatch(addOutstandingCustomerList(response.data));
+  return response.data;
+};
+
+export const createCustomerReminder =
+  (payload: ReminderPayload) => async () => {
+    const response = await Api.post(`communication/reminder`, payload);
+    if (response?.data?.statusCode === 422 && response?.data?.message) {
+      AlertMessage('ERROR', response?.data?.message);
+    }
+    return response.data;
+  };
+
+export const removeCustomerReminder = (payload) => async () => {
+  const response = await Api.get(
+    `communication/reminder/delete?${getParams(payload)}`
+  );
+  if (response?.data?.statusCode === 422 && response?.data?.message) {
+    AlertMessage('ERROR', response?.data?.message);
+  }
+  return response.data;
+};
+
+export const getReminders = (payload) => async (dispatch) => {
+  const { workspaceId, ...paramObject } = payload;
+  const response = await Api.get(
+    `communication/reminder?workspaceId=${workspaceId}`
+  );
+  response?.data &&
+    dispatch(addRemindersData(response.data?.reminderRecords ?? []));
+  return response.data;
+};
+
+export const sendSMSToCustomers = (payload) => async () => {
+  const response = await Api.post(
+    `invoiceservice/communication/invites`,
+    payload
+  );
+  if (response?.data?.statusCode === 422 && response?.data?.message) {
+    AlertMessage('ERROR', response?.data?.message);
+  }
+  return response.data;
+};
+
+export const getCustomerSMSTemplate = (payload) => async () => {
+  const response = await Api.get(
+    `invoiceservice/communication/invites/template?${getParams(payload)}`
+  );
+  if (response?.data?.statusCode === 422 && response?.data?.message) {
+    AlertMessage('ERROR', response?.data?.message);
+  }
   return response.data;
 };
 

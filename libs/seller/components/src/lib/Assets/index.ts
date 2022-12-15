@@ -92,6 +92,9 @@ import Switch from './svgs/Switch.svg';
 import NoPrincipalData from './svgs/NoPrincipalData.svg';
 import RouteIcon from './svgs/route_icon.svg';
 import ZonoBrand from './pngs/ZonoBrand.png';
+import RadioActive from './svgs/RadioActive.svg';
+import RadioInactive from './svgs/RadioInactive.svg';
+import ReminderSuccess from './svgs/ReminderSuccess.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -109,7 +112,7 @@ export const PNGS = {
   ZonoLogoSimple: ZonoLogoSimple,
   ZonoLogo: ZonoLogo,
   ZonoSettingsLogo: ZonoSettingsLogo,
-  ZonoLogoV2: ZonoBrand
+  ZonoLogoV2: ZonoBrand,
 };
 
 export const SVGS = {
@@ -191,5 +194,8 @@ export const SVGS = {
   FilterStatus: FilterStatus,
   NoPrincipalData: NoPrincipalData,
   RouteIcon: RouteIcon,
-  RouteIconRequire: require('./svgs/route_icon.svg')
+  RouteIconRequire: require('./svgs/route_icon.svg'),
+  RadioActive: RadioActive,
+  RadioInactive: RadioInactive,
+  ReminderSuccess: ReminderSuccess,
 };
