@@ -83,6 +83,7 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
           }}
           searchText={() => dispatch(updateCustomerLedgerSearchKey(searchText))}
           width={wp(75)}
+          variant={'oncancel'}
         />
       ) : (
         <View style={styles.container}>
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   button: {
-    backgroundColor: colors.onyx.color,
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 4,
     padding: wvp(9),
     marginHorizontal: wvp(1),

@@ -19,6 +19,8 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import { EmptyCheckWrapper } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryOrderCardProps {
@@ -206,7 +208,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 Number(response?.data?.totalWithTax ?? '0')
               )}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
           </View>
@@ -227,7 +230,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 )
               )}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
@@ -252,7 +256,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                   : colors.munsellGreen.color
               }
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
           </View>
@@ -270,7 +275,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 )
               )}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
@@ -287,7 +293,8 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               subHeaderColor={colors.munsellGreen.color}
               containerStyle={styles.headerSubheaderContainer}
-              loading={response?.isLoading}
+              // loading={response?.isLoading}
+              loading={false}
               headerFontConfig={styles.headerText}
             />
             {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
@@ -314,60 +321,76 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
   const orderData = getOrderData(response?.data?.status ?? '');
 
   return (
-    <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
-          <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
-          <Text
-            style={[styles.orderNo, styles.underline]}
-            onPress={() => navigate(response?.data?.id?.toString())}
-          >
-            {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
-          </Text>
-        </View>
-        {getStatusTag(response?.data?.status ?? '')}
-      </View>
-      <Divider style={styles.divider} />
-      {getTopCard(response?.data?.status ?? '')}
-      <View style={styles.row}>
-        <View style={styles.HeaderSubheaderOne}>
-          <HeaderSubheader
-            header={orderData[0].header}
-            subHeader={orderData[0].subHeader}
-            loading={response?.isLoading}
-            headerFontConfig={styles.headerText}
-          />
-        </View>
-        <View style={styles.HeaderSubheaderTwo}>
-          <HeaderSubheader
-            header={orderData[2].header}
-            subHeader={orderData[2].subHeader}
-            loading={response?.isLoading}
-            headerFontConfig={styles.headerText}
-          />
-        </View>
-      </View>
-      <View style={styles.row}>
-        <View style={styles.HeaderSubheaderOne}>
-          <HeaderSubheader
-            header={orderData[1].header}
-            subHeader={orderData[1].subHeader}
-            loading={response?.isLoading}
-            headerFontConfig={styles.headerText}
-          />
-        </View>
+    <>
+      {response?.isFetching ? (
+        <LoadingSpinner size={'large'} containerStyle={styles.loadingSpinner} />
+      ) : (
+        <EmptyCheckWrapper
+          Component={
+            <View style={styles.container}>
+              <View style={styles.headerRow}>
+                <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
+                  <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
+                  <Text
+                    style={[styles.orderNo, styles.underline]}
+                    onPress={() => navigate(response?.data?.id?.toString())}
+                  >
+                    {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
+                  </Text>
+                </View>
+                {getStatusTag(response?.data?.status ?? '')}
+              </View>
+              <Divider style={styles.divider} />
+              {getTopCard(response?.data?.status ?? '')}
+              <View style={styles.row}>
+                <View style={styles.HeaderSubheaderOne}>
+                  <HeaderSubheader
+                    header={orderData[0].header}
+                    subHeader={orderData[0].subHeader}
+                    // loading={response?.isLoading}
+                    loading={false}
+                    headerFontConfig={styles.headerText}
+                  />
+                </View>
+                <View style={styles.HeaderSubheaderTwo}>
+                  <HeaderSubheader
+                    header={orderData[2].header}
+                    subHeader={orderData[2].subHeader}
+                    // loading={response?.isLoading}
+                    loading={false}
+                    headerFontConfig={styles.headerText}
+                  />
+                </View>
+              </View>
+              <View style={styles.row}>
+                <View style={styles.HeaderSubheaderOne}>
+                  <HeaderSubheader
+                    header={orderData[1].header}
+                    subHeader={orderData[1].subHeader}
+                    // loading={response?.isLoading}
+                    loading={false}
+                    headerFontConfig={styles.headerText}
+                  />
+                </View>
 
-        <View style={styles.HeaderSubheaderTwo}>
-          <HeaderSubheader
-            header={orderData[3].header}
-            subHeader={orderData[3].subHeader}
-            loading={response?.isLoading}
-            headerFontConfig={styles.headerText}
-          />
-        </View>
-      </View>
-      {getBottomCard(response?.data?.status ?? '')}
-    </View>
+                <View style={styles.HeaderSubheaderTwo}>
+                  <HeaderSubheader
+                    header={orderData[3].header}
+                    subHeader={orderData[3].subHeader}
+                    // loading={response?.isLoading}
+                    loading={false}
+                    headerFontConfig={styles.headerText}
+                  />
+                </View>
+              </View>
+              {getBottomCard(response?.data?.status ?? '')}
+            </View>
+          }
+          text={'No Data'}
+          check={_.isEmpty(response?.data)}
+        />
+      )}
+    </>
   );
 };
 
@@ -444,5 +467,9 @@ const styles = StyleSheet.create({
     ...fontConfig.default.medium,
     fontSize: 10,
     letterSpacing: 1,
+  },
+  loadingSpinner: {
+    paddingVertical: hvp(80),
+    paddingHorizontal: wvp(60),
   },
 });

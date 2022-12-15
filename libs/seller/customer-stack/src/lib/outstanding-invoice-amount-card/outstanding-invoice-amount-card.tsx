@@ -29,11 +29,12 @@ import { ShimmerText } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface OutstandingInvoiceAmountCardProps {
   onPress: () => void;
+  isLoading?: boolean;
 }
 
 export const OutstandingInvoiceAmountCard: React.FC<
   OutstandingInvoiceAmountCardProps
-> = ({ onPress }) => {
+> = ({ onPress, isLoading = false }) => {
   const [request, response] = useGetCustomerInvoicesMutation();
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
@@ -69,18 +70,18 @@ export const OutstandingInvoiceAmountCard: React.FC<
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!response.isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref3.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref3.current?.hide();
-      }
-    }, 800);
-  }, [response.isLoading]);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
+    }
+    // }, 800);
+  }, [isLoading]);
 
   return (
     <View style={styles.detailsContainer}>
@@ -120,9 +121,13 @@ export const OutstandingInvoiceAmountCard: React.FC<
 
 const styles = StyleSheet.create({
   detailsContainer: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginBottom: 10,
-    paddingHorizontal: wp(2),
+    paddingRight: wp(2),
+    borderColor: colors.crayolaGreen.color,
+    borderWidth: 1,
+    borderRadius: 10,
+    marginHorizontal: wp(2),
   },
   regularText18: {
     ...fontConfig.default.medium,

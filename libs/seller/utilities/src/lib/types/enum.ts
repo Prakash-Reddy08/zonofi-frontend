@@ -14,15 +14,10 @@ export enum StatusVariants {
   NEUTRAL = 'neutral',
 }
 
-export enum MessageType {
-  TIMELINE = 'TMLN',
-  TEXT_MESSAGE = '',
-  CHANNEL_CREATED = 'CLMC',
-  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
-  WORK_SPACE_INVITE_SENT = 'WSIS',
-  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
+export enum MessageStorageStatus {
+  DELETE_VER1 = 'DEL1',
+  DELETE_VER2 = 'DEL2',
 }
-
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',
@@ -142,11 +137,9 @@ export enum PaymentStatus {
   SETTLMENT_INITIATED = 'SSI',
 }
 
-export enum PaymentStatus {
-  SUCCESSFUL = 'P',
-  PENDING = 'C',
-  UNSUCCESSFUL = 'F',
-  CANCELLED = 'N',
-  SETTLED = 'SS',
-  SETTLMENT_INITIATED = 'SSI',
+export enum NotificationChannelIds {
+  TIMELINE = 'TIMELINE',
+  CHATMESSAGES = 'CHATSANDMESSAGES',
+  INSIGHTS = 'GRAPHSANDINSIGHTS',
+  PROMOTIONAL = 'MARKETINGANDPROMOTIONAL',
 }

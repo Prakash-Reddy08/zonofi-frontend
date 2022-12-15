@@ -1,6 +1,6 @@
 import { Menu } from 'react-native-paper';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
@@ -13,15 +13,13 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface PaymentLinkMenuProps {
-  sharePaymentLink: () => void;
   amount?: number;
-  isLoading?: boolean;
+  fetchPaymentLink: () => void;
 }
 
 export const PaymentLinkMenu: React.FC<PaymentLinkMenuProps> = ({
-  sharePaymentLink,
   amount,
-  isLoading,
+  fetchPaymentLink,
 }) => {
   const [showOptions, setShowOptions] = useState(false);
 
@@ -54,35 +52,29 @@ export const PaymentLinkMenu: React.FC<PaymentLinkMenuProps> = ({
             {!_.isUndefined(amount) && (
               <TouchableOpacity
                 style={styles.button}
-                onPress={sharePaymentLink}
+                onPress={fetchPaymentLink}
               >
-                {isLoading ? (
-                  <LoadingSpinner size={'small'} />
-                ) : (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <Icon
-                      name="forward"
-                      type="entypo"
-                      color={colors.mayaBlue.color}
-                      size={22}
-                    />
-                    <Text style={styles.buttonText}>
-                      {Strings.PAYMENT_LINK}
-                    </Text>
-                  </View>
-                )}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Icon
+                    name="forward"
+                    type="entypo"
+                    color={colors.mayaBlue.color}
+                    size={22}
+                    onPress={fetchPaymentLink}
+                  />
+                  <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
+                </View>
               </TouchableOpacity>
             )}
           </>
         }
-        onPress={sharePaymentLink}
-        disabled={isLoading}
+        onPress={fetchPaymentLink}
         contentStyle={{ padding: 0 }}
       />
     </Menu>
@@ -97,12 +89,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mayaBlue.color,
     paddingLeft: wp(1),
-    // marginTop: -hvp(5),
   },
   button: {
     backgroundColor: colors.arsenic.teritiary,
-    // paddingVertical: hp(2),
-    // paddingHorizontal: wp(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,

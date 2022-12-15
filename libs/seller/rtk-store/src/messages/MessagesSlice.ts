@@ -1,7 +1,13 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import { messagesCRUD } from './Adapter';
+import { Message } from './model';
 
-const initialState = { entities: {}, byChannelID: {} };
+type MessageState = {
+  entities: { [id: string]: Message };
+  byChannelID: { [id: string]: string[] };
+};
+
+const initialState: MessageState = { entities: {}, byChannelID: {} };
 
 export const messagesSlice = createSlice({
   name: 'messages',
@@ -18,14 +24,13 @@ export const messagesSlice = createSlice({
       console.log('in remove Channel Message', action.payload);
       const { channelID, ids } = action.payload;
       messagesCRUD.removeMany(channelID, ids, state);
-      console.log('in remove Channel Message end', state);
+      console.log('in remove Channel Message end ', state);
       return state;
     },
     updateMessages(state, action) {
-      console.log('in update channel Message start', action.payload);
+      console.log('in update channel Message start 1', action.payload);
       const { channelID, messages } = action.payload;
       messagesCRUD.upsertMany(channelID, messages, state);
-      console.log('in update channel Message end', state);
       return state;
     },
     upsertMessages(state, action) {
@@ -41,7 +46,7 @@ export const messagesSlice = createSlice({
       return state;
     },
     updateMessagesWithoutChannelID(state, action) {
-      console.log('in update channel Message start', action.payload);
+      console.log('in update channel Message start 2', action.payload);
       const { messages } = action.payload;
       const channelMessages: any = {};
 
@@ -51,25 +56,67 @@ export const messagesSlice = createSlice({
         messageIndex++
       ) {
         const msg = messages[messageIndex];
-        if (channelMessages[msg.channelID]) {
-          console.log('11', channelMessages[msg.channelID]);
-          channelMessages[msg.channelID].push(msg);
+        if (channelMessages[msg.cId]) {
+          channelMessages[msg.cId].push(msg);
         } else {
-          console.log('112', channelMessages[msg.channelID]);
-          channelMessages[`${msg.channelID}`] = [msg];
+          channelMessages[`${msg.cId}`] = [msg];
         }
       }
 
-      for (const channelID in channelMessages) {
-        messagesCRUD.upsertMany(channelID, channelMessages[channelID], state);
+      for (const cId in channelMessages) {
+        messagesCRUD.upsertMany(cId, channelMessages[cId], state);
       }
 
-      console.log('in update channel Message end', state);
       return state;
     },
   },
 });
 
+// [messagesSlice.actions.addMessages]: (state, action) => {
+//   const {messages, userId, isHistory} = action.payload;
+//   // console.log('in queue slice', isHistory);
+//   if (!isHistory) {
+//     let queueMessages = messages.filter(message =>
+//       queue.isMessageToBeQueued(message, userId),
+//     );
+//     // console.log('in queue slice', queueMessages);
+//     queueMessagesAdapter.upsertMany(state, queueMessages);
+//     setTimeout(() => processMessagesToPubnub(queueMessages), 0);
+//   }
+//   return state;
+// },
+// [messagesSlice.actions.updateMessages]: (state, action) => {
+//   const {messages, userId} = action.payload;
+//   let queueMessages = messages.filter(message =>
+//     queue.isMessageToBeQueued(message, userId),
+//   );
+//   queueMessagesAdapter.upsertMany(state, queueMessages);
+//   setTimeout(() => processMessagesToPubnub(queueMessages), 0);
+//   return state;
+// },
+// [messagesSlice.actions.upsertMessages]: (state, action) => {
+//   const {messages, userId} = action.payload;
+//   let queueMessages = messages.filter(message =>
+//     queue.isMessageToBeQueued(message, userId),
+//   );
+//   queueMessagesAdapter.upsertMany(state, queueMessages);
+//   setTimeout(() => processMessagesToPubnub(queueMessages), 0);
+//   return state;
+// },
+// [messagesSlice.actions.replaceAllMessages]: (state, action) => {
+//   const {messages, userId} = action.payload;
+//   let queueMessages = messages.filter(message =>
+//     queue.isMessageToBeQueued(message, userId),
+//   );
+//   queueMessagesAdapter.upsertMany(state, queueMessages);
+//   setTimeout(() => processMessagesToPubnub(queueMessages), 0);
+//   return state;
+// },
+// [messagesSlice.actions.removeMessages]: (state, action) => {
+//   const {ids} = action.payload;
+//   queueMessagesAdapter.removeMany(state, ids);
+//   return state;
+// },
 /*
   Thunks
   */

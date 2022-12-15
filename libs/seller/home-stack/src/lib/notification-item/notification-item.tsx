@@ -21,6 +21,7 @@ import {
 import {
   Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
+  shift,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { Strings } from '@zonofi/zono-money-helpers';
@@ -67,20 +68,32 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     ),
   };
   const navigateTo = (type: string) => {
-    switch (type) {
-      case EntityType.Payment:
-        return getPaymentFeed();
-      case EntityType.Order:
-        return getOrderFeed();
-      case EntityType.Settlement:
-        return getSettlementFeed();
-      case EntityType.Claim:
-        return getClaimFeed();
-      case EntityType.Ledger:
-        return getLedgerFeed();
-      default:
-        return null;
-    }
+    const conditionalNavigation = shift(
+      {
+        [EntityType.Payment]: getPaymentFeed,
+        [EntityType.Order]: getOrderFeed,
+        [EntityType.Claim]: getClaimFeed,
+        [EntityType.Settlement]: getSettlementFeed,
+        [EntityType.Ledger]: getLedgerFeed,
+        default: null,
+      },
+      'default'
+    );
+    conditionalNavigation(type);
+    // switch (type) {
+    //   case EntityType.Payment:
+    //     return getPaymentFeed();
+    //   case EntityType.Order:
+    //     return getOrderFeed();
+    //   case EntityType.Settlement:
+    //     return getSettlementFeed();
+    //   case EntityType.Claim:
+    //     return getClaimFeed();
+    //   case EntityType.Ledger:
+    //     return getLedgerFeed();
+    //   default:
+    //     return null;
+    // }
   };
   const getPaymentFeed = () => {
     const addInfo = info as PaymentAddInfo;
@@ -202,6 +215,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     switch (type) {
       case EntityType.Payment: {
         const addInfo = info as PaymentAddInfo;
+        console.warn(addInfo, type);
         return `Payment received from ${_.startCase(
           _.toLower(addInfo?.clientInfo?.buyer?.name)
         )} ${addInfo?.paymentRefCode}`;
@@ -338,7 +352,7 @@ const styles = StyleSheet.create({
   },
   regularText20: {
     ...fontConfig.default.regular,
-    fontSize: 20,
+    fontSize: 20 * 0.77,
     color: colors.white.color,
   },
 });

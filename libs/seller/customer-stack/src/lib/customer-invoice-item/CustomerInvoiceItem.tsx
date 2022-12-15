@@ -1,6 +1,12 @@
-import { Button, colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import {
+  Button,
+  colors,
+  fontConfig,
+  Tag,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
@@ -61,25 +67,25 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const [fetch, response] = useLazyGetPaymentLinkQuery();
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref3.current?.show();
-        viewRef.current?.show();
-        viewRef1.current?.show();
-        viewRef2.current?.show();
-        viewRef3.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref3.current?.hide();
-        viewRef.current?.hide();
-        viewRef1.current?.hide();
-        viewRef2.current?.hide();
-        viewRef3.current?.hide();
-      }
-    }, 1200);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      viewRef.current?.show();
+      viewRef1.current?.show();
+      viewRef2.current?.show();
+      viewRef3.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
+      viewRef.current?.hide();
+      viewRef1.current?.hide();
+      viewRef2.current?.hide();
+      viewRef3.current?.hide();
+    }
+    // }, 1200);
   }, [isLoading]);
 
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
@@ -129,19 +135,32 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
           {moment(date).diff(moment(), 'days') < 0 && (
-            <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-              <Tag variant={StatusVariants.ERROR} text={overdueDays} />
+            <ShimmerView
+              ref={viewRef}
+              shimmerStyle={styles.shimmer20}
+              style={{ paddingLeft: wp(20) }}
+            >
+              <Tag
+                variant={StatusVariants.ERROR}
+                text={overdueDays}
+                padding={10}
+              />
             </ShimmerView>
           )}
         </View>
       </View>
       <Divider style={styles.divider} />
-      <View style={styles.rowContainer}>
+      <View style={styles.buttonRowContainer}>
         <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}>
           <Button
             variant="plain"
+            Icon={
+              <View style={{ paddingTop: 2.5, paddingRight: 5 }}>
+                <Z_SVGS.Rupee_Plain height={14} width={13} />
+              </View>
+            }
             text={Strings.RECORD_MANUALLY}
-            outerStyle={styles.width35}
+            outerStyle={{ width: wp(35) }}
             style={styles.buttonContainer}
             textStyle={styles.buttonText}
             onPress={onRecordManually}
@@ -158,16 +177,13 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
         <ShimmerView ref={viewRef3} shimmerStyle={styles.shimmerButtonSmall}>
           <Button
             variant="plain"
-            text={''}
             Icon={
-              <Icon
-                name="forward"
-                type="entypo"
-                color={colors.mayaBlue.color}
-                size={18}
-              />
+              <View style={{ paddingTop: 5.5, paddingRight: 5 }}>
+                <Z_SVGS.Share_Plain height={10.5} width={10.5} />
+              </View>
             }
-            outerStyle={styles.width10}
+            text={Strings.SHARE}
+            outerStyle={{ width: wp(22) }}
             style={styles.buttonContainer}
             textStyle={styles.buttonText}
             onPress={() =>
@@ -184,7 +200,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginVertical: hp(0.5),
     paddingBottom: hp(1),
     paddingTop: hp(1),
@@ -194,7 +210,12 @@ const styles = StyleSheet.create({
   rowContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: wp(4),
+    paddingLeft: wp(4),
+    paddingRight: wp(3),
+  },
+  buttonRowContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   mediumText: {
     ...fontConfig.default.medium,
@@ -211,6 +232,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.white.color,
     textAlign: 'right',
+    paddingRight: wp(1),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -225,13 +247,12 @@ const styles = StyleSheet.create({
     width: wp(10),
   },
   buttonContainer: {
-    backgroundColor: colors.arsenic.teritiary,
-    paddingVertical: hp(1.5),
+    paddingVertical: hp(1),
     borderRadius: 4,
   },
   buttonText: {
     ...fontConfig.default.medium,
-    color: colors.mayaBlue.color,
+    color: colors.manatee.color,
     fontSize: 12,
     textAlign: 'center',
   },
@@ -245,14 +266,15 @@ const styles = StyleSheet.create({
     marginVertical: hp(0.5),
   },
   shimmerButton: {
-    width: wp(35),
+    width: wp(33),
     height: hp(4),
     marginVertical: hp(0.5),
   },
   shimmerButtonSmall: {
-    width: wp(10),
+    width: wp(25),
     height: hp(4),
     marginVertical: hp(0.5),
+    marginHorizontal: wp(1),
   },
 });
 

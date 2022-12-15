@@ -1,3 +1,4 @@
+export * from './lib/animated-header/animated-header';
 export * from './lib/search-bar/search-bar';
 export * from './lib/check-list-item/check-list-item';
 export * from './lib/filters-bottom-sheet-modal/filters-bottom-sheet-modal';
@@ -23,3 +24,6 @@ export * from './lib/header-subheader/header-subheader';
 export * from './lib/icon-card/icon-card';
 export * from './lib/empty-check-wrapper/empty-check-wrapper';
 export * from './lib/check-indicator-button/check-indicator-button';
+export * from './lib/floating-label-input/floating-label-input';
+export * from './lib/fast-image';
+export * from './lib/helpers/s3-upload';

@@ -14,6 +14,13 @@ import { customerGroupSlice } from '../customer-group-groups';
 import { messagesReducer } from '../messages';
 import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
+import { inviteSlice } from '../invite';
+import { onboardingSlice } from '../onboarding';
+import { linkedWorkspacesReducer } from '../linked-workspaces';
+import { mediaSlice } from '../media';
+import { sentTeamInvitesSlice } from '../sent-team-invites';
+import { miscellaneousSlice } from '../miscellaneous';
+import { kycSlice } from '../kyc';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -36,6 +43,13 @@ const appReducer = combineReducers({
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   [customerGroupSlice.name]: customerGroupSlice.reducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
+  [inviteSlice.name]: inviteSlice.reducer,
+  [onboardingSlice.name]: onboardingSlice.reducer,
+  [mediaSlice.name]: mediaSlice.reducer,
+  linkedWorkspacesData: linkedWorkspacesReducer,
+  [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
+  [miscellaneousSlice.name]: miscellaneousSlice.reducer,
+  [kycSlice.name]: kycSlice.reducer,
 });
 
 export default appReducer;

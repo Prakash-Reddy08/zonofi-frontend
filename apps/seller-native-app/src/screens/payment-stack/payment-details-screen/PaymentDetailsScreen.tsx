@@ -31,7 +31,7 @@ export const PaymentDetailsScreen: React.FC<
 const styles = StyleSheet.create({
   text: {
     ...fontConfig.default.medium,
-    fontSize: 20,
+    fontSize: 18,
     color: colors.white.color,
   },
   textView: {

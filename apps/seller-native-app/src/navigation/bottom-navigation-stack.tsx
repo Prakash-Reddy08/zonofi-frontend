@@ -12,6 +12,7 @@ import { Svgs } from '../assets/svgs';
 import { PaymentStack } from './payment-stack';
 import { SettingsStack } from './settings-stack';
 import { ChannelsStack } from './channels-stack';
+import notifee from '@notifee/react-native';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -106,6 +107,18 @@ export const BottomNavigationStack: React.FC<
       />
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            if (
+              //@ts-ignore
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CH
+            ) {
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+              });
+            }
+          },
+        })}
         component={ChannelsStack}
         options={{
           unmountOnBlur: true,

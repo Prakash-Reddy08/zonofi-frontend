@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { PaymentMode } from './model';
+import { CustomerPaymentFilter, PaymentMode } from './model';
 import { RootState } from '../root';
 import { FormValue } from '@zonofi/shared';
 
@@ -13,6 +13,11 @@ export interface PaymentState {
   paymentDate?: Date;
   manualPaymentFormValid: boolean;
   manualPaymentForm: FormValue[];
+  bottomSheetModalState?: boolean;
+  customerPaymentSearch: boolean;
+  customerPaymentFilter: CustomerPaymentFilter;
+  customerBottomSheetModalState?: boolean;
+  customerFilter: CustomerPaymentFilter;
 }
 
 export const initialPaymentState: PaymentState = {
@@ -22,6 +27,31 @@ export const initialPaymentState: PaymentState = {
   paymentDate: new Date(),
   manualPaymentFormValid: false,
   manualPaymentForm: [],
+  bottomSheetModalState: false,
+  customerPaymentSearch: false,
+  customerPaymentFilter: {
+    customerName: [],
+    customerCode: '',
+    pendingAmount: {
+      value: '',
+      key: 'lt',
+    },
+    paymentId: '',
+    // status: ['P', 'F', 'N'],
+    status: [],
+    includePendingPayments: false,
+  },
+  customerBottomSheetModalState: false,
+  customerFilter: {
+    customerName: [],
+    routeName: [],
+    customerCode: '',
+    outstandingAmount: {
+      value: '',
+      key: 'lt',
+    },
+    InvoiceNumber: '',
+  },
 };
 
 export const paymentSlice = createSlice({
@@ -46,6 +76,29 @@ export const paymentSlice = createSlice({
     updateManualPaymentForm(state, action: PayloadAction<FormValue[]>) {
       state.manualPaymentForm = action.payload;
     },
+    toggleBottomSheetModal(state, action: PayloadAction<boolean>) {
+      state.bottomSheetModalState = action.payload;
+    },
+    setCustomerPaymentSearch(state, action: PayloadAction<boolean>) {
+      state.customerPaymentSearch = action.payload;
+    },
+    customerPaymentFilterList(
+      state,
+      action: PayloadAction<CustomerPaymentFilter>
+    ) {
+      state.customerPaymentFilter = {
+        ...action.payload,
+        status: action.payload.includePendingPayments
+          ? [...(action.payload.status ?? []), 'C']
+          : action.payload.status,
+      };
+    },
+    toggleCustomerBottomSheetModal(state, action: PayloadAction<boolean>) {
+      state.customerBottomSheetModalState = action.payload;
+    },
+    customerFilterList(state, action: PayloadAction<CustomerPaymentFilter>) {
+      state.customerFilter = action.payload;
+    },
   },
 });
 
@@ -58,6 +111,11 @@ export const {
   updatePaymentDate,
   updateFormValid,
   updateManualPaymentForm,
+  toggleBottomSheetModal,
+  setCustomerPaymentSearch,
+  customerPaymentFilterList,
+  toggleCustomerBottomSheetModal,
+  customerFilterList,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -90,4 +148,29 @@ export const getManualFormValid = createSelector(
 export const getManualPaymentForm = createSelector(
   getPaymentSliceState,
   (state) => state.manualPaymentForm
+);
+
+export const getBottomSheetModalState = createSelector(
+  getPaymentSliceState,
+  (state) => state.bottomSheetModalState
+);
+
+export const getCustomerPaymentSearch = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerPaymentSearch
+);
+
+export const getCustomerNameFilterList = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerPaymentFilter
+);
+
+export const getCustomerFilterList = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerFilter
+);
+
+export const getCustomerBottomSheetModalState = createSelector(
+  getPaymentSliceState,
+  (state) => state.customerBottomSheetModalState
 );

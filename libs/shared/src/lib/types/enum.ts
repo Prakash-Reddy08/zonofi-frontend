@@ -12,6 +12,18 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
+export enum MessageType {
+  TIMELINE = 'TMLN',
+  TEXT_MESSAGE = '',
+  CHANNEL_MEMBER_CREATED = 'CLMC',
+  CHANNEL_MEMBER_ADDED = 'CLMA',
+  CHANNEL_MEMBER_REMOVED = 'CLMR',
+  CHANNEL_MEMBER_UPDATED = 'CLMU',
+  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
+  WORK_SPACE_INVITE_SENT = 'WSIS',
+  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
+  TEXT = 'TEXT',
+}
 export enum InputErrorType {
   ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
   NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
@@ -180,4 +192,30 @@ export enum StatusVariants {
 export enum SellerButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
+}
+
+export enum UserCreationInfoFormKeys {
+  NAME = 'name',
+  EMAIL = 'email',
+}
+
+export enum SearchBarVariants {
+  CANCEL = 'oncancel',
+  NOTCANCEL = 'notcancel',
+}
+
+export enum KYCStatus {
+  INIT = 'INIT',
+  PAN = 'PAN',
+  AADHAR = 'AADHAR',
+  BANK = 'BANK',
+  SUBMIT = 'SUBMIT',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}
+
+export enum KYCStepStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
 }

@@ -9,7 +9,7 @@ export const customerChannelGroupsSelectors =
 export const getCustomerChannelStore = () =>
   store.getState().CustomerChannelGroups;
 
-export const getCustomerChannelItems = () =>
+export const getCustomerChannelGroups = () =>
   customerChannelGroupsSelectors.selectAll(store?.getState());
 
 export const getCustomerChannelItemIds = () =>

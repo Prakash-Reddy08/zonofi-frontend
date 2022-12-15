@@ -47,6 +47,8 @@ interface members {
   user: User;
   subscriptionDate?: string;
   unSubscriptionDate?: string;
+  isRemoved?: boolean;
+  hasLeft?: boolean;
 }
 
 export interface CreateCustomerChannel {
@@ -126,4 +128,10 @@ export interface Member {
 }
 export interface MembersCount {
   count: number;
+}
+
+export interface PublishMessageToChannelHierarchyRequest {
+  channelId: string;
+  channelType: string;
+  message: any;
 }

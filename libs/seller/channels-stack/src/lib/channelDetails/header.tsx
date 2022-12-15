@@ -1,26 +1,39 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, Pressable, View, Platform, StyleSheet } from 'react-native';
-//todo
 import { Appbar, useTheme } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
-import { imageTitle, titleTruncate } from '@zonofi/shared';
+import { colors, imageTitle, titleTruncate } from '@zonofi/shared';
 import { Avatar } from 'react-native-paper';
+import { getChannelById } from '@zonofi/seller-rtk-store';
+import { CustomAvatar } from '@zonofi/seller-chats-stack';
 
-export const Header = (props) => {
-  const {
-    goBack = () => {},
-    title,
-    membersCount,
-    accessType,
-    onPressEdit,
-    onShowChannelDetailsModal,
-    isDefaultChannel,
-    role,
-    isMemberNotPresent,
-  } = props;
-
+export interface HeaderProps {
+  goBack: () => void;
+  title: string;
+  membersCount: number;
+  accessType: string;
+  onPressEdit: any;
+  onShowChannelDetailsModal: () => void;
+  isDefaultChannel: any;
+  role: string;
+  isMemberNotPresent?: string;
+  channelId: string;
+}
+export const Header: React.FC<HeaderProps> = ({
+  goBack,
+  title,
+  membersCount,
+  accessType,
+  onPressEdit,
+  onShowChannelDetailsModal,
+  isDefaultChannel,
+  role,
+  isMemberNotPresent,
+  channelId,
+}) => {
   // Style definition
+  const channelDetails = getChannelById(channelId);
+
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const { h3 } = fontSize;
@@ -31,9 +44,10 @@ export const Header = (props) => {
       <View
         style={{
           backgroundColor: '#020203',
-          height: 70,
+          height: 80,
           flexDirection: 'row',
           alignItems: 'center',
+          paddingTop: 20,
         }}
       >
         <Pressable onPress={goBack}>
@@ -45,15 +59,17 @@ export const Header = (props) => {
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 8,
             }}
           />
         </Pressable>
 
-        <Avatar.Text
-          size={36}
+        <CustomAvatar
           style={[styles.imageStyle]}
-          label={title ? imageTitle(title) : 'U'}
+          userName={title}
+          title={imageTitle(title)}
+          // source={avatar}
+          channelID={channelId}
+          // contentType={contentType}
         />
 
         <Pressable
@@ -65,9 +81,9 @@ export const Header = (props) => {
             <Text
               style={[
                 fonts.regular,
-                h3,
+                // h3,
                 styles.marginLeftStyles,
-                { color: colors.white },
+                { color: colors.white, fontSize: 20 },
               ]}
             >
               {titleTruncate(title, 20)}
@@ -157,6 +173,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 20,
     marginLeft: 5,
+    color: colors.white.color,
   },
   iconstyle: {
     paddingLeft: 5,

@@ -6,8 +6,10 @@ import {
   filterList,
   getCustomerSearch,
   getFilterText,
+  getCustomerBottomSheetModalState,
   getWorkspace,
   setCustomerSearch,
+  toggleCustomerBottomSheetModal,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -21,6 +23,8 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import CustomerFilterBottomModal from '../customer-filter-bottom-modal/customer-filter-bottom-modal';
 
 /* eslint-disable-next-line */
 export interface CustomerSideStackHeaderProps {}
@@ -34,7 +38,10 @@ export const CustomerSideStackHeader: React.FC<
   );
   const searchOpen = useAppSelector(getCustomerSearch);
   const dispatch = useDispatch();
-
+  const toggleBottomSheet = () => {
+    dispatch(toggleCustomerBottomSheetModal(true));
+  };
+  const toggle = useAppSelector(getCustomerBottomSheetModalState);
   return searchOpen ? (
     <View
       style={{
@@ -58,45 +65,51 @@ export const CustomerSideStackHeader: React.FC<
           setSearchText('');
           dispatch(filterList(''));
         }}
+        variant={'oncancel'}
       />
     </View>
   ) : (
-    <Header
-      leftContainer={
-        <View style={styles.rowContainer}>
-          <Avatar
-            title={workspace?.spaceName ? workspace?.spaceName : ''}
-            profileUrl={workspace.profilePic}
-          />
-          <Text style={styles.spaceName}>
-            {_.startCase(_.camelCase(workspace.spaceName))}
-          </Text>
-        </View>
-      }
-      rightContainer={
-        <View style={[styles.rowContainer, styles.margin]}>
-          <TouchableOpacity
-            style={styles.padding}
-            onPress={() => {
-              dispatch(setCustomerSearch(true));
-            }}
-          >
-            <Z_SVGS.Search
-              //@ts-ignore
-              height={20}
-              width={20}
+    <>
+      <Header
+        leftContainer={
+          <View style={styles.rowContainer}>
+            <Avatar
+              title={workspace?.spaceName ? workspace?.spaceName : ''}
+              profileUrl={workspace.profilePic}
             />
-          </TouchableOpacity>
-          <View style={styles.padding}>
-            <Z_SVGS.Filter
-              //@ts-ignore
-              height={20}
-              width={20}
-            />
+            <Text style={styles.spaceName}>
+              {_.startCase(_.camelCase(workspace.spaceName))}
+            </Text>
           </View>
-        </View>
-      }
-    />
+        }
+        rightContainer={
+          <View style={[styles.rowContainer, styles.margin]}>
+            <TouchableOpacity
+              style={styles.padding}
+              onPress={() => {
+                dispatch(setCustomerSearch(true));
+              }}
+            >
+              <Z_SVGS.Search
+                //@ts-ignore
+                height={20}
+                width={20}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.padding}
+              onPress={toggleBottomSheet}
+            >
+              <Z_SVGS.Filter
+                //@ts-ignore
+                height={20}
+                width={20}
+              />
+            </TouchableOpacity>
+          </View>
+        }
+      />
+    </>
   );
 };
 

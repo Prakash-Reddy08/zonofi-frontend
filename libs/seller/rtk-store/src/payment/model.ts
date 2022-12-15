@@ -409,3 +409,77 @@ export interface PaymentSummaryDetailsList {
   paymentMode: string;
   amount: number;
 }
+
+export interface CustomerSearchRecordsResponse {
+  records?: CustomerRecordsEntity[] | null;
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+}
+export interface CustomerRecordsEntity {
+  id: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  gstin?: string | null;
+  businessPAN?: string | null;
+  distributorCode: string;
+  postalCode?: string | null;
+  physicalAddress?: string | null;
+  companyName: string;
+  stateId?: string | null;
+  countryId?: string | null;
+  mobile?: string | null;
+  cityName?: string | null;
+  name?: string | null;
+  email?: string | null;
+  spaceName?: string | null;
+  address?: null;
+  profilePic?: null;
+  wgstin?: string | null;
+  workspaceMembersCount: number;
+  customerGroups?: CustomerGroupsEntity[] | null;
+}
+export interface CustomerGroupsEntity {
+  id: string;
+  name: string;
+  groupRefCode?: null;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  updatedBy?: null;
+  parentGroupId?: string | null;
+  lineage?: null;
+  heritage?: null;
+  groupsHierarchyDimensionsId: string;
+}
+
+export interface CustomerSearchRecordsRequest {
+  includeWorkspaceMembers: number;
+  includeCustomerGroupAssignments: number;
+  pageNo: number;
+  pageSize: number;
+  searchKey: string | undefined;
+  workspaceId: string;
+}
+
+export interface CustomerPaymentFilter {
+  customerName?: string[];
+  customerCode?: string;
+  pendingAmount?: {
+    value: string;
+    key: string;
+  };
+  paymentId?: string;
+  status?: string[];
+  includePendingPayments?: boolean;
+  routeName?: string[];
+  outstandingAmount?: {
+    value: string;
+    key: string;
+  };
+  InvoiceNumber?: string;
+}

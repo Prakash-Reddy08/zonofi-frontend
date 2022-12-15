@@ -1,4 +1,9 @@
-import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
+import {
+  Button,
+  colors,
+  fontConfig,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import {
   addQRImage,
   getCustomerInvoiceItemData,
@@ -17,7 +22,7 @@ import {
   Strings,
 } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import {
   heightPercentageToDP as hp,
@@ -97,11 +102,15 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       );
     }
   }, [createPaymentWithoutTokenResponse]);
-
   return (
     <Button
       variant="plain"
-      text={Strings.QR_CODE}
+      Icon={
+        <View style={{ paddingTop: 5, paddingRight: 5 }}>
+          <Z_SVGS.QrPlain height={10} width={10} />
+        </View>
+      }
+      text={Strings.QR}
       outerStyle={styles.width35}
       style={styles.buttonContainer}
       textStyle={styles.buttonText}
@@ -113,16 +122,15 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
 
 const styles = StyleSheet.create({
   width35: {
-    width: wp(35),
+    width: wp(22),
   },
   buttonContainer: {
-    backgroundColor: colors.arsenic.teritiary,
-    paddingVertical: hp(1.5),
+    paddingVertical: hp(1),
     borderRadius: 4,
   },
   buttonText: {
     ...fontConfig.default.medium,
-    color: colors.mayaBlue.color,
+    color: colors.manatee.color,
     fontSize: 12,
     textAlign: 'center',
   },

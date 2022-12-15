@@ -11,6 +11,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
   const navigateToOtpScreen = (mobileNumber: string) => {
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.OTP_SCREEN, {
       mobileNumber: mobileNumber,
     });
@@ -19,8 +20,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   return (
     <GradientView>
       <View style={styles.logoContainer}>
-        <ZonoLogo align={'latest'} />
-        <Text style={styles.logoText}>{Strings.ZONO}</Text>
+        <ZonoLogo align={'latest-title'} />
       </View>
       <LoginForm
         navigateToOtpScreen={(mobileNumber) =>

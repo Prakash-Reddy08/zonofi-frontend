@@ -99,7 +99,7 @@ export const PrincipalScreen: React.FC<
             /> */}
 
             <Text style={styles.spaceName}>
-              {_.startCase(_.camelCase(selectedPrincipal.spaceName))}
+              {_.startCase(_.camelCase(selectedPrincipal?.spaceName))}
             </Text>
           </View>
 
@@ -161,6 +161,7 @@ export const PrincipalScreen: React.FC<
           principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
           principalInviteId={selectedPrincipal?.inviteId}
           navigate={navigateToClaimScreen}
+          loading={false}
         />
       </GradientView>
     </ScrollView>

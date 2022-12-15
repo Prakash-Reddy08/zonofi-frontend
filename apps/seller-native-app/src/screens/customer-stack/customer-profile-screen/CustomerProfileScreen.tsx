@@ -1,6 +1,6 @@
 import { CustomerStackNavProps } from '../../../navigation';
 import React from 'react';
-import { Text, StyleSheet, View } from 'react-native';
+import { Text, StyleSheet, View, ScrollView } from 'react-native';
 import {
   colors,
   FabGroup,
@@ -34,11 +34,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
+import { LoadingSpinner } from '@zonofi/shared';
+import { AnimatedHeader, Strings } from '@zonofi/shared';
+import { Animated, useWindowDimensions } from 'react-native';
+
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const dispatch = useDispatch();
+  const scrollPosition = React.useRef(new Animated.Value(0)).current;
+  const { width } = useWindowDimensions();
 
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
@@ -54,30 +60,31 @@ export const CustomerProfileScreen: React.FC<
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const [selectedTab, setSelectedTab] = React.useState(0);
 
   const navigate = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN,
     });
   };
   const navigateToPaymentReceiptScreen = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
     });
   };
 
   const navigateToRecordManually = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN,
     });
   };
 
   const navigateToRecordPaymentScreen = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
     });
   };
@@ -124,76 +131,111 @@ export const CustomerProfileScreen: React.FC<
     </View>
   );
 
-  const renderScene = SceneMap({
-    InvoiceList: Invoices,
-    PaymentList: Payments,
-    LedgerList: Ledgers,
-    ProfileAccountDetails: ProfileAccountDetails,
-  });
+  const renderScene = ({ route }) => {
+    if (route.key === SELLER_NATIVE_APP_ROUTES.INVOICE_LIST && index === 0) {
+      return <Invoices />;
+    }
+    if (route.key === SELLER_NATIVE_APP_ROUTES.PAYMENT_LIST && index === 1) {
+      return <Payments />;
+    }
+    if (route.key === SELLER_NATIVE_APP_ROUTES.LEDGER_LIST && index === 2) {
+      return <Ledgers />;
+    }
+    if (
+      route.key === SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS &&
+      index === 3
+    ) {
+      return <ProfileAccountDetails />;
+    }
+    return (
+      <GradientView>
+        <LoadingSpinner size={'large'} />
+      </GradientView>
+    );
+  };
 
   return (
     <GradientView style={styles.container}>
-      <OutstandingInvoiceAmountCard
-        onPress={() => {
-          //@ts-ignore
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
-          });
-        }}
+      <AnimatedHeader
+        scrollPosition={scrollPosition}
+        selectedTab={routes[selectedTab].title}
       />
-      <TabView
-        navigationState={{ index, routes }}
-        renderScene={renderScene}
-        onIndexChange={setIndex}
-        renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-          <>
-            {index === 2 && (
-              <LedgerTabOptions
-                customerInviteId={customerItem?.inviteId}
-                search={false}
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
+        scrollEventThrottle={1}
+        contentContainerStyle={[
+          styles.scrollContainer,
+          { width: width, flexGrow: 1 },
+        ]}
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
+      >
+        <OutstandingInvoiceAmountCard
+          onPress={() => {
+            //@ts-ignore
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+            });
+          }}
+        />
+        <TabView
+          navigationState={{ index, routes }}
+          renderScene={renderScene}
+          onIndexChange={setIndex}
+          renderTabBar={({ jumpTo, layout, navigationState, position }) => (
+            <>
+              <TabBar
+                jumpTo={jumpTo}
+                layout={layout}
+                navigationState={navigationState}
+                position={position}
+                indicatorStyle={styles.indicatorStyle}
+                renderIndicator={(props) => {
+                  setSelectedTab(navigationState.index);
+                  const width = props.getTabWidth(navigationState.index) - 24;
+                  return <TabBarIndicator {...props} width={width} />;
+                }}
+                renderTabBarItem={(props) => (
+                  <TabBarItem
+                    {...props}
+                    renderLabel={({ focused, route }) => (
+                      <Text
+                        style={[
+                          styles.label,
+                          {
+                            fontWeight: focused
+                              ? fontConfig.default.semiBold.fontWeight
+                              : fontConfig.default.regular.fontWeight,
+                            color: focused
+                              ? colors.crayolaGreen.color
+                              : colors.white.color,
+                          },
+                        ]}
+                        key={route.title}
+                      >
+                        {route.title}
+                      </Text>
+                    )}
+                  />
+                )}
+                scrollEnabled={true}
+                style={styles.tabBarStyle}
+                gap={30}
+                tabStyle={styles.tabStyle}
               />
-            )}
-            <TabBar
-              jumpTo={jumpTo}
-              layout={layout}
-              navigationState={navigationState}
-              position={position}
-              indicatorStyle={styles.indicatorStyle}
-              renderIndicator={(props) => {
-                const width = props.getTabWidth(navigationState.index) - 24;
-                return <TabBarIndicator {...props} width={width} />;
-              }}
-              renderTabBarItem={(props) => (
-                <TabBarItem
-                  {...props}
-                  renderLabel={({ focused, route }) => (
-                    <Text
-                      style={[
-                        styles.label,
-                        {
-                          fontWeight: focused
-                            ? fontConfig.default.semiBold.fontWeight
-                            : fontConfig.default.regular.fontWeight,
-                          color: focused
-                            ? colors.white.color
-                            : colors.philippineGrey.color,
-                        },
-                      ]}
-                      key={route.title}
-                    >
-                      {route.title}
-                    </Text>
-                  )}
+              {index === 2 && (
+                <LedgerTabOptions
+                  customerInviteId={customerItem?.inviteId}
+                  search={false}
                 />
               )}
-              scrollEnabled={true}
-              style={styles.tabBarStyle}
-              gap={30}
-              tabStyle={styles.tabStyle}
-            />
-          </>
-        )}
-      />
+            </>
+          )}
+        />
+      </Animated.ScrollView>
       {customerItem?.outStandingBalance > 0 && (
         <FabGroup
           actions={[
@@ -232,7 +274,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   indicatorStyle: {
-    backgroundColor: colors.venetianRed.color,
+    backgroundColor: colors.crayolaGreen.color,
     height: 3,
     left: 12,
     borderRadius: 6,
@@ -241,8 +283,9 @@ const styles = StyleSheet.create({
     width: 'auto',
   },
   tabBarStyle: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: 'transparent',
     marginBottom: hp(1),
+    height: hp(6),
   },
   label: {
     fontFamily: fontConfig.default.regular.fontFamily,
@@ -250,4 +293,8 @@ const styles = StyleSheet.create({
   },
   tabBarView: { flex: 1, backgroundColor: 'transparent' },
   container: { paddingHorizontal: 0, paddingVertical: 0 },
+  scrollContainer: {
+    alignItems: 'center',
+    minHeight: hp('100%'),
+  },
 });

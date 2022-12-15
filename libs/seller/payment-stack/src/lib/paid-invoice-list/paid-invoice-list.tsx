@@ -74,7 +74,8 @@ export const PaidInvoiceList: React.FC<PaidInvoiceListProps> = ({
           key={item.id}
           amount={item?.invoice?.invoiceAmount ?? Strings.EMPTY}
           date={item?.invoice?.invoiceDate ?? Strings.EMPTY}
-          isLoading={getPaymentDetailsResponse?.isLoading}
+          // isLoading={getPaymentDetailsResponse?.isLoading}
+          isLoading={false}
           invoiceNumber={item?.invoice?.docNumber}
         />
       )}

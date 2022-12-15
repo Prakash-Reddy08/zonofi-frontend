@@ -8,6 +8,7 @@ import {
   CreateChannelResponse,
   CreateCustomerChannel,
   EditChannel,
+  PublishMessageToChannelHierarchyRequest,
 } from './model';
 import _ from 'lodash';
 import {
@@ -17,12 +18,14 @@ import {
   parseCreateChannelData,
   parseCreateCustomerChannelData,
   parseEditChannelData,
+  parseLeaveChannelMemberData,
+  parseMakeMemberAsAdminData,
   parseRemoveChannelMemberData,
 } from './parser';
 
 export const channelsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createChannel: builder.mutation<Channel[], CreateChannel>({
+    createChannel: builder.mutation<Channel, CreateChannel>({
       query: (CreateChannel) => {
         return {
           url: 'channel',
@@ -34,18 +37,20 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateChannelData(response);
       },
     }),
-    addChannelMembers: builder.mutation<Channel[], AddChannelMembers>({
-      query: (AddChannelMembers) => {
-        return {
-          url: 'channel/addMember',
-          body: AddChannelMembers,
-          method: 'POST',
-        };
-      },
-      transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
-        return parseAddChannelMembersResponse(response, arg.channelId);
-      },
-    }),
+    addChannelMembers: builder.mutation<Channel | undefined, AddChannelMembers>(
+      {
+        query: (AddChannelMembers) => {
+          return {
+            url: 'channel/addMember',
+            body: AddChannelMembers,
+            method: 'POST',
+          };
+        },
+        transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
+          return parseAddChannelMembersResponse(response, arg.channelId);
+        },
+      }
+    ),
     createCustomerChannel: builder.mutation<Channel[], CreateCustomerChannel>({
       query: (CustomerChannel) => {
         return {
@@ -58,16 +63,16 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateCustomerChannelData(response);
       },
     }),
-    getChannelMembers: builder.query<Channel[], { id: string }>({
+    getChannelMembers: builder.query<Channel, { id: string }>({
       query: (args) => ({
         url: `channel/${args.id}`,
         method: 'GET',
       }),
       transformResponse: (response: Channel) => {
-        return [channelParser(response)];
+        return channelParser(response);
       },
     }),
-    editChannel: builder.mutation<Channel[], EditChannel>({
+    editChannel: builder.mutation<Channel | undefined, EditChannel>({
       query: (EditChannel: EditChannel) => {
         return {
           url: 'channel',
@@ -81,27 +86,28 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     changeAccessType: builder.mutation<
-      Channel[],
+      Channel | undefined,
       { id: string; accessType: string }
     >({
       query: (args) => {
         return {
-          url: `channels/access/${args.id}`,
+          url: `channels/access/${args.id}/${args?.accessType}`,
           method: 'POST',
+          responseHandler: (response) => response.text(),
         };
       },
       transformResponse: (response: Channel, meta, arg) => {
-        return parseChangeAccessTypeData(arg?.accessType, arg.id, response);
+        return parseChangeAccessTypeData(arg?.accessType, arg.id);
       },
     }),
     removeChannelMember: builder.mutation<
-      Channel[],
+      Channel | undefined,
       { userId: string; channelId: string }
     >({
       query: (args) => {
         return {
           url: `channelmember/remove/${args.userId}?channelId=${args.channelId}`,
-          method: 'POST',
+          method: 'DELETE',
           responseHandler: (response) => response.text(),
         };
       },
@@ -110,7 +116,7 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     leaveChannel: builder.mutation<
-      Channel[],
+      Channel,
       { userId: string; channelId: string }
     >({
       query: (args) => {
@@ -121,19 +127,33 @@ export const channelsApi = Api.injectEndpoints({
         };
       },
       transformErrorResponse: (response, meta, args) => {
-        return parseRemoveChannelMemberData(args?.channelId, args?.userId);
+        return parseLeaveChannelMemberData(args?.channelId, args?.userId);
       },
     }),
-    makeMemberAsAdmin: builder.mutation<Channel[], AdminRequest>({
+    makeMemberAsAdmin: builder.mutation<Channel | undefined, AdminRequest>({
       query: (AdminRequest: AdminRequest) => {
         return {
           url: `channelmember/role`,
           method: 'POST',
           body: AdminRequest,
+          responseHandler: (response) => response.text(),
         };
       },
-      transformErrorResponse: (response, meta, args) => {
-        return parseRemoveChannelMemberData(args?.channelId, args?.userId);
+      transformResponse: (response, meta, args) => {
+        return parseMakeMemberAsAdminData(args?.channelId, args?.userId);
+      },
+    }),
+    publishMessageToChannelHierarchy: builder.mutation<
+      any,
+      PublishMessageToChannelHierarchyRequest
+    >({
+      query: (PublishMessageToChannelHierarchyRequest) => {
+        return {
+          url: `channels/publishToHierarchy`,
+          body: PublishMessageToChannelHierarchyRequest,
+          method: 'POST',
+          responseHandler: (response) => response.text(),
+        };
       },
     }),
   }),
@@ -147,4 +167,7 @@ export const {
   useEditChannelMutation,
   useChangeAccessTypeMutation,
   useCreateChannelMutation,
+  usePublishMessageToChannelHierarchyMutation,
+  useMakeMemberAsAdminMutation,
+  useAddChannelMembersMutation,
 } = channelsApi;

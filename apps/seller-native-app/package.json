@@ -103,6 +103,12 @@
     "redux": "*",
     "react-native-parsed-text": "*",
     "react-native-communications": "*",
-    "rn-fetch-blob": "*"
+    "rn-fetch-blob": "*",
+    "react-native-get-random-values": "*",
+    "@react-native-firebase/app": "*",
+    "@react-native-firebase/messaging": "*",
+    "@notifee/react-native": "*",
+    "react-native-bootsplash": "*",
+    "react-native-image-crop-picker": "*"
   }
 }

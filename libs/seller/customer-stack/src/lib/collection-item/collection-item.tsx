@@ -8,7 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
@@ -22,7 +22,13 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { getWorkspace, useGetPaymentLinkQuery } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getWorkspace,
+  paymentApi,
+  useGetPaymentLinkQuery,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
@@ -64,20 +70,19 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   variant,
 }) => {
   const workspaceDetails = useAppSelector(getWorkspace);
-  const { data, isFetching } = useGetPaymentLinkQuery(
-    {
-      workspaceId: workspaceDetails?.id,
-      inviteId: inviteId,
-    },
-    { skip: _.isEmpty(inviteId) }
-  );
 
-  const sharePaymentLink = () => {
-    if (data) {
-      const message = `Dear ${customerName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
-      shareMessage(message);
-    }
+  const paymentLinkEnable = async () => {
+    const response = await dispatch(
+      paymentApi.endpoints.getPaymentLink.initiate({
+        workspaceId: workspaceDetails?.id,
+        inviteId: inviteId,
+      })
+    );
+    return shareMessage(
+      `Dear ${customerName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
+    );
   };
+
   const formattedName = getFormattedString(titleTruncate(customerName, 20));
   const formattedAmount = getFormattedAmount(amount);
   const formattedDueDate = getFormattedDate(dueDate, 'short-simple');
@@ -119,21 +124,21 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   };
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        ref3.current?.show();
-        viewRef1.current?.show();
-        viewRef2.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        ref3.current?.hide();
-        viewRef1.current?.hide();
-        viewRef2.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      viewRef1.current?.show();
+      viewRef2.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
+      viewRef1.current?.hide();
+      viewRef2.current?.hide();
+    }
+    // }, 800);
   }, [isLoading]);
 
   return (
@@ -169,9 +174,8 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
               shimmerStyle={styles.shimmer15}
             />
             <PaymentLinkMenu
-              sharePaymentLink={sharePaymentLink}
+              fetchPaymentLink={paymentLinkEnable}
               amount={amount}
-              isLoading={isFetching}
             />
           </View>
           {variant !== CollectionListVariants.OVERDUE && (
@@ -213,7 +217,6 @@ const styles = StyleSheet.create({
   upperSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // alignItems: 'center',
     paddingLeft: wp(4),
     paddingRight: wp(2),
   },
@@ -230,8 +233,6 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: colors.arsenic.teritiary,
-    // paddingVertical: hp(2),
-    // paddingHorizontal: wp(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,
@@ -242,7 +243,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.mayaBlue.color,
     paddingLeft: wp(1),
-    // marginTop: -hvp(5),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -252,7 +252,8 @@ const styles = StyleSheet.create({
   lowerSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: wp(4),
+    paddingRight: wp(1.3),
+    paddingLeft: wp(2),
   },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   shimmer15: {
@@ -278,6 +279,10 @@ const styles = StyleSheet.create({
     color: colors.jellyBean.color,
   },
   tag: { marginTop: wp(1), marginRight: wp(5) },
+  shimmerCard: {
+    width: wp(96),
+    height: hp(16),
+  },
 });
 
 export default CollectionItem;

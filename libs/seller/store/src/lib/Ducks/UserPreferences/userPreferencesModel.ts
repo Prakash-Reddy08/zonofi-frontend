@@ -40,9 +40,9 @@ export interface SettlementInputs {
 export interface SelectedPrincipal {
   customerName: string;
   id: string;
-  inviteId: string;
-  principalWorkspaceId: string;
-  spaceName: string;
+  inviteId?: string;
+  principalWorkspaceId?: string;
+  spaceName?: string;
 }
 
 export interface PaymentPreferences {

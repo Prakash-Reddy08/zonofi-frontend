@@ -2,9 +2,12 @@ import { Api } from '../api';
 import {
   ChequeBookRequest,
   ChequeBookResponse,
+  DownloadChequeBookRequest,
   DownloadChequeBookResponse,
   QueryParams,
   SearchChequeBookRequest,
+  signedUrlChequeRequest,
+  signedUrlChequeResponse,
 } from './model';
 
 export const chequebookApi = Api.injectEndpoints({
@@ -45,6 +48,30 @@ export const chequebookApi = Api.injectEndpoints({
         };
       },
     }),
+    getChequeDownload: builder.query<
+      DownloadChequeBookResponse,
+      { workspaceId: string; params: DownloadChequeBookRequest }
+    >({
+      query(arg) {
+        return {
+          url: `paymentinstruments/download/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getChequeSignUrl: builder.mutation<
+      signedUrlChequeResponse,
+      { params: signedUrlChequeRequest }
+    >({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -52,4 +79,7 @@ export const {
   useLazyGetChequeBookReportsQuery,
   useLazySearchChequeBookReportsQuery,
   useDownloadChequeBookReportsMutation,
+  useLazyGetChequeDownloadQuery,
+  useGetChequeSignUrlMutation,
+  useGetChequeDownloadQuery,
 } = chequebookApi;

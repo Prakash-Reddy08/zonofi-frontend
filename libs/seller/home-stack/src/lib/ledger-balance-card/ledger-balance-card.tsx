@@ -67,7 +67,6 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
   const primaryContent = `${getFormattedAmount(
     response?.data?.openingBalance
   )} ${response.data?.openingBalanceType[0]}r`;
-
   const secondaryContent = `${getFormattedAmount(
     response?.data?.closingBalance
   )} ${response.data?.closingBalanceType[0]}r`;
@@ -85,11 +84,13 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
             dividerColor={colors.metallicSilver.color}
             primaryContent={primaryContent}
             primaryHeader={Strings.OPENG_BALANCE}
-            primaryContentLoading={response?.isLoading}
+            // primaryContentLoading={response?.isLoading}
+            primaryContentLoading={false}
             primaryContentColor={getContentColor(response.data?.openingBalance)}
             secondaryHeader={PAY_OR_RECIEVE}
             secondaryContent={secondaryContent}
-            secondaryContentLoading={response?.isLoading}
+            secondaryContentLoading={false}
+            // secondaryContentLoading={response?.isLoading}
             secondaryContentColor={getContentColor(
               response.data?.closingBalance
             )}
@@ -111,14 +112,16 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
           subHeader={getFormattedAmount(response.data?.creditAmount)}
           headerColor={colors.metallicSilver.color}
           subHeaderColor={colors.munsellGreen.color}
-          loading={response.isLoading}
+          // loading={response.isLoading}
+          loading={false}
         />
         <HeaderSubheader
           header={Strings.DEBITED}
           subHeader={getFormattedAmount(response.data?.debitAmount)}
           headerColor={colors.metallicSilver.color}
           subHeaderColor={colors.venetianRed.color}
-          loading={response.isLoading}
+          // loading={response.isLoading}
+          loading={false}
         />
       </View>
     </View>
@@ -127,7 +130,7 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 4,
     marginVertical: hp(2),
     marginHorizontal: wp(3),
