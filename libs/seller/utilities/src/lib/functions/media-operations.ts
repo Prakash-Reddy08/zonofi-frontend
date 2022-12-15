@@ -15,7 +15,6 @@ import { InteractionManager } from 'react-native';
 
 export const uploadMedia = async (
   mediaItem: Media,
-  channelId: string,
   messageId: string,
   receiverSide: boolean
 ) => {
@@ -40,7 +39,7 @@ export const uploadMedia = async (
         userId: userId,
         contentType: contentType,
         destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',
-        channelId,
+        channelId: mediaItem.cId,
         method: receiverSide ? 'get' : 'put',
         messageId: messageId,
       })
@@ -96,7 +95,6 @@ export const publishMediaItems = async (
         messageData.type === MessageContentType.DOCUMENT) &&
       messageData.media
     ) {
-      const channel = getChannelById(messageData.cId);
       if (messageData?.sType === 'FRWD') {
         // const mediaItems = [];
         // for (const media of messageData.media) {
@@ -118,9 +116,6 @@ export const publishMediaItems = async (
             }
             const isUploaded = await uploadMedia(
               media,
-              channel?.parentChannelId
-                ? channel?.parentChannelId
-                : messageData.cId,
               messageData._id,
               receiverSide
             );

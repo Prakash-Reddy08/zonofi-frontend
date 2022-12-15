@@ -23,8 +23,6 @@ export const ProgressiveImage = (props) => {
   const media = getMediaItemById(mediaID);
   const messageData = getMessageById(messageId);
   const mediaItem = messageData?.media?.find((x) => x?._id === mediaID);
-
-  const channel = getChannelById(messageData?.cId);
   const theme = useTheme();
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
@@ -46,32 +44,29 @@ export const ProgressiveImage = (props) => {
       if (_.isUndefined(media?.content)) {
         const response = await getSignedUrl(
           mediaItem,
-          channel.parentChannelId ? channel.parentChannelId : messageData.cId,
+          mediaItem.cId,
           messageData._id
         );
-        if (response) {
-          const updateData = { ...messageData };
-          const mediaData = updateData?.media.map((x) => {
-            if (x._id === mediaID) {
-              return { ...x, sSts: 'D' };
-            }
-          });
-          updateData.media = mediaData;
-          dispatch(
-            updateMessages({
-              messages: [updateData],
-              channelID: updateData.cId,
-            })
-          );
-          setUri(response);
-        }
-
-        if (mediaItem?.sSts === 'U') {
-          // const response11 = await DownloadFromS3(response);
-          //checkInFileStorageAndDownload();
-        }
+        updateMedia(response);
       }
     }
+  };
+
+  const updateMedia = (response) => {
+    const updateData = { ...messageData };
+    const mediaData = updateData?.media.map((x) => {
+      if (x._id === mediaID) {
+        return { ...x, sSts: response ? 'D' : 'N' };
+      }
+    });
+    updateData.media = mediaData;
+    dispatch(
+      updateMessages({
+        messages: [updateData],
+        channelID: updateData.cId,
+      })
+    );
+    setUri(response);
   };
 
   // const uploadFailedMedia = () => {
