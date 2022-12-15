@@ -7,16 +7,23 @@ import {
 import React, { useState } from 'react';
 import {
   FlatList,
+  StyleProp,
   StyleSheet,
   Text,
+  TextStyle,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface DropDownInputProps {
   label: string;
+  labelStyle?: StyleProp<TextStyle>;
   optionList: {
     mainText: string;
     subText?: string;
@@ -30,6 +37,7 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
   label,
   optionList,
   onPress,
+  labelStyle,
 }) => {
   const [focus, setFocus] = useState(false);
   const inputColor = focus ? colors.starCommandBlue.color : colors.onyx.color;
@@ -70,6 +78,14 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
           }}
           value={value}
           onChangeText={(text) => setValue(text)}
+          style={{ width: wp(70) }}
+        />
+        <Icon
+          type={'entypo'}
+          name={'chevron-down'}
+          size={18}
+          color={colors.manatee.color}
+          onPress={() => setFocus(true)}
         />
       </View>
       {focus && (
@@ -106,7 +122,11 @@ const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 6,
-    paddingHorizontal: wvp(10),
+    paddingRight: wvp(10),
+    paddingLeft: wvp(5),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   regularText14Grey: {
     ...fontConfig.default.regular,

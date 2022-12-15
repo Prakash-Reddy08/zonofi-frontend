@@ -156,7 +156,7 @@ export const CustomerAddressDetails: React.FC<
               dispatch(
                 updateAddCustomerData({
                   ...customerDetails,
-                  distributorCode: text,
+                  postalCode: text,
                 })
               );
             }

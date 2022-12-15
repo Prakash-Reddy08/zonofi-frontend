@@ -251,6 +251,11 @@ export interface Media {
    *  destination.
    */
   dstn: string;
+
+  /**
+   *  channel Id.
+   */
+  cId: string;
 }
 
 export interface ClaimMessage {

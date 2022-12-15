@@ -29,6 +29,7 @@ export const AddCustomer: React.FC<AddCustomerProps> = () => {
       inviteDetails: customerDetails,
       inviteStatus: 'sent',
     });
+    console.warn(submitResponse, 'submitResponse');
   };
   return (
     <View>

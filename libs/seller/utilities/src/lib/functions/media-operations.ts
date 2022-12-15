@@ -1,5 +1,6 @@
 import {
   dispatch,
+  getChannelById,
   getMediaItemById,
   getUserData,
   Media,
@@ -14,7 +15,6 @@ import { InteractionManager } from 'react-native';
 
 export const uploadMedia = async (
   mediaItem: Media,
-  channelId: string,
   messageId: string,
   receiverSide: boolean
 ) => {
@@ -39,7 +39,7 @@ export const uploadMedia = async (
         userId: userId,
         contentType: contentType,
         destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',
-        channelId,
+        channelId: mediaItem.cId,
         method: receiverSide ? 'get' : 'put',
         messageId: messageId,
       })
@@ -116,7 +116,6 @@ export const publishMediaItems = async (
             }
             const isUploaded = await uploadMedia(
               media,
-              messageData.cId,
               messageData._id,
               receiverSide
             );
