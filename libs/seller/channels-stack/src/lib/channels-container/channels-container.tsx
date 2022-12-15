@@ -176,7 +176,7 @@ export const ChannelsContainer = () => {
           customerGroupChannels?.map((group, index) => {
             if (!_.isEmpty(group?.channels))
               return (
-                <CustomerChannels key={index} index={index} item={group} />
+                <CustomerChannels key={index} index={index} item={group} forward={true} />
               );
           })
         ) : (
