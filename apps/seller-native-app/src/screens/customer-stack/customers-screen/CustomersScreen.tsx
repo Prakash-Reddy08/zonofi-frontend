@@ -1,4 +1,4 @@
-import { HomeStackNavProps } from '../../../navigation';
+import { BottomNavigationStackNavProps } from '../../../navigation';
 import React, { useEffect } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
@@ -20,12 +20,10 @@ import {
   getCustomerBottomSheetModalState,
   toggleCustomerBottomSheetModal,
 } from '@zonofi/seller-rtk-store';
-import { CustomerFilterBottomModal } from '@zonofi/seller-customer-stack';
 
-export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
-  navigation,
-  route,
-}) => {
+export const CustomersScreen: React.FC<
+  BottomNavigationStackNavProps<'CustomersScreen'>
+> = ({ navigation, route }) => {
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: 'OutstandingScreen', title: 'Outstanding' },
