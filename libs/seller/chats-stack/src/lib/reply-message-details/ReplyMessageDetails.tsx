@@ -21,7 +21,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
     const tempMsg = getMessageById(
       currentMessage.repliedFor || currentMessage.rFor
     );
-    const contentType = tempMsg?.contentType ?? tempMsg?.cntType;
+    const contentType = tempMsg?.contentType ?? tempMsg?.type;
     if (!_.isEmpty(tempMsg)) {
       return (
         <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
@@ -130,14 +130,11 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                 <View style={{ position: 'absolute', right: 0 }}>
                   <Image
                     style={styles.replyImage}
-                    source={{ uri: tempMsg.contentUrl || tempMsg.cUrl }}
+                    source={{ uri: tempMsg.cUrl || tempMsg.contentUrl }}
                   />
                 </View>
               )}
             </View>
-          </View>
-          <View>
-            <Text style={{ padding: 5 }}>{currentMessage.text}</Text>
           </View>
         </TouchableOpacity>
       );
@@ -148,14 +145,14 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
 
 const styles = StyleSheet.create({
   rplyContainer: {
-    // padding: 5,
-    // width: '90%',
     flexWrap: 'wrap',
-    // marginLeft: 42,
     // backgroundColor: 'red',
-    // marginBottom: 3,
     borderRadius: 5,
-    borderWidth:1
+    borderWidth: 1,
+    paddingTop: -20,
+    position: 'absolute',
+    paddingLeft: 54,
+    marginTop: -16,
   },
   repliedForText: {
     color: '#000',
