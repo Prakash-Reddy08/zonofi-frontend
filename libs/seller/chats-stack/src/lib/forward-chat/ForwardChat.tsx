@@ -14,6 +14,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useBottomSheet } from '@gorhom/bottom-sheet';
+import moment from 'moment';
 /* eslint-disable-next-line */
 export interface ForwardChatProps {
   selectedMessage: any;
@@ -55,7 +56,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       message.sSts = 'toBeSent';
       message.cId = channel.id;
       message.chnType = channel.channelType;
-
+      message.cAt = moment().valueOf();
       message.media?.forEach((x) => {
         x._id = uuidv4();
         x.cId = channel.id;
