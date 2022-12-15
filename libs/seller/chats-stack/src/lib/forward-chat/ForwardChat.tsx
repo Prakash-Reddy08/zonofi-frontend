@@ -1,5 +1,4 @@
 import React from 'react';
-
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { v4 as uuidv4 } from 'uuid';
@@ -37,6 +36,114 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   const { addChannelMessages } = usePubNubService();
+
+  const getMediaFromV1 = (mediaItem) => {
+    return mediaItem.map((x) => {
+      return {
+        _id: x.mediaID,
+        cUrl: x.contentUrl, // file Name
+        path: x.localPath, // local path
+        sSts: x.storageStatus, // store status
+        mime: x.mimeType,
+        cntType: x.contentType, //content Type
+        isL: true, // Is Loading
+        size: x.size,
+        name: x.contentUrl,
+        cId: x.channelID,
+      };
+    });
+  };
+
+  const getMessageFromV1 = (message) => {
+    const messageV2 = {
+      _id: message._id,
+      chnType:
+        message.data.channelType ||
+        (message?.data?.items?.length > 0
+          ? message?.data?.items[0]?.channelType ?? 'T'
+          : null),
+      status: message.status,
+      cAt: message.createdAt,
+      type: message.contentType || message.messageType,
+      cId: message.channelID,
+      text: message.text,
+      sId: message.senderID,
+      rFor: message.repliedFor,
+      sSts: message.storageStatus,
+      user: {
+        fName: message.user.firstName,
+        lName: message.user.lastName ?? '',
+        mbl: message.user.mobile ?? '',
+        email: message.user.email ?? '',
+      },
+      system:
+        message.messageType === 'CLAIM' ||
+        message.messageType === 'CLAIMS' ||
+        message.messageType === 'CLMC' ||
+        message.messageType === 'ORDER',
+      _v: 2,
+    };
+
+    if (message.messageType === 'ORDER') {
+      messageV2.data = getOrderItemsFromV1(message?.data);
+    }
+    if (message.messageType === 'CLAIMS') {
+      messageV2.data = getClaimItemsFromV1(message?.data);
+    }
+    if (message.contentType === 'image' || message.contentType === 'document') {
+      const mediaData = getMediaFromV1(message.data.items)?.filter(
+        (x) => x.mime !== undefined && x._id !== undefined
+      );
+      if (!_.isEmpty(mediaData)) {
+        messageV2.media = mediaData;
+      }
+    }
+    return messageV2;
+  };
+
+  const getOrderItemsFromV1 = (orderData) => {
+    return {
+      orderId: orderData?.orderId,
+      totalWithTax: orderData?.totalWithTax,
+      refOrderNumber: orderData?.refOrderNumber,
+      suggestedOrderNumber: orderData?.suggestedOrderNumber,
+      principalWorkspaceId: orderData?.principalWorkspaceId,
+      profilePic: orderData?.profilePic,
+      generationType: orderData?.generationType,
+      eventStatus: orderData?.eventStatus,
+      eventTimestamp: orderData?.eventTimestamp,
+      itemCount: orderData?.itemCount,
+      erpOrderNumber: orderData?.erpOrderNumber,
+      orderDate: orderData?.orderDate,
+      billingRefNumber: orderData?.billingRefNumber,
+      status: orderData?.status,
+    };
+  };
+  const getClaimItemsFromV1 = (claimData) => {
+    return {
+      channelId: claimData?.channelId,
+      channelName: claimData?.channelName,
+      channelType: claimData?.channelType,
+      claimActivityCount: claimData?.claimActivityCount,
+      claimCode: claimData?.claimCode,
+      claimId: claimData?.claimId,
+      claimLockTime: claimData?.claimLockTime,
+      claimMonth: claimData?.claimMonth,
+      claimSubmissionDate: claimData?.claimSubmissionDate,
+      claimYear: claimData?.claimYear,
+      claimedActivityCount: claimData?.claimedActivityCount,
+      claimedAmount: claimData?.claimedAmount,
+      eventStatus: claimData?.eventStatus,
+      inviteId: claimData?.inviteId,
+      invoiceRefNumber: claimData?.invoiceRefNumber,
+      nonClaimedActivityCount: claimData?.nonClaimedActivityCount,
+      principalWorkspaceId: claimData?.principalWorkspaceId,
+      profilePic: claimData?.profilePic,
+      status: claimData?.status,
+      taxAmount: claimData?.taxAmount,
+      totalAmount: claimData?.totalAmount,
+    };
+  };
 
   const onChannelClicked = (item) => {
     const oldSelectedChannels = new Map(selectedChannels);
@@ -149,7 +256,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         channelID,
         createdAt: moment().valueOf(),
         senderID: userData.id,
-        contentType: copyMsg.contentType,
+        contentType: copyMsg.contentType || copyMsg.type,
         status: 'toBeSent',
         additionalInfo: copyMsg?.additionalInfo ?? [],
         user: userToContactData,
@@ -160,9 +267,12 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           ? {
               ...copyMsg?.data,
               items: items,
-              channelType: copyMsg?.data?.channelType,
+              channelType: copyMsg?.data?.channelType || copyMsg.chnType,
             }
-          : { ...copyMsg?.data, channelType: copyMsg?.data?.channelType } ?? {},
+          : {
+              ...copyMsg?.data,
+              channelType: copyMsg?.data?.channelType || copyMsg.chnType,
+            } ?? {},
         messageSubtype: 'FRWD',
       };
       if (isMessageWithImages || isImageWithoutMessage) {
@@ -182,18 +292,20 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         const response = await Api.post('images/copy', params);
         console.log('response in upload images', params, response);
         console.log('media itm', newMessage.data.items);
+        const v2Mess = getMessageFromV1(newMessage);
 
         if (response) {
           addChannelMessages({
             channelID,
-            messages: [newMessage],
+            messages: [v2Mess],
             updateCount: true,
           });
         }
       } else {
+        const v2Mess = getMessageFromV1(newMessage);
         addChannelMessages({
           channelID,
-          messages: [newMessage],
+          messages: [v2Mess],
           updateCount: true,
           userId: userData.id,
         });
@@ -202,39 +314,14 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       // forwardMessages.push(newMessage);
     });
 
-    if (isWeb()) {
-      // closeForwardModal({
-      //   param: 'rootModal',
-      //   value: { visible: false, url: '' },
-      // });
-      // if (selectedChannels.size > 1) {
-      //   linkTo(`/admin/channels/chat?channelID=${oldChannelID}`);
-      //   // console.log('CHANNELID');
-      // } else {
-      //   linkTo(
-      //     `/admin/channels/chat?channelID=${
-      //       Array.from(selectedChannels.keys())[0]
-      //     }`
-      //   );
-      // }
+    if (selectedChannels.size > 1) {
+      navigation.goBack();
     } else {
-      if (selectedChannels.size > 1) {
-        //WHAT?
-        //TO-DO
-      } else {
-        navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-          screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-          params: { channelId: Array.from(selectedChannels.keys())[0] },
-        });
-      }
-      // linkTo()
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+        params: { channelId: Array.from(selectedChannels.keys())[0] },
+      });
     }
-
-    // dispatch(
-    //   messagesOperations.updateMessagesWithoutChannelID({
-    //     messages: forwardMessages,
-    //   }),
-    // );
   };
   const canSend = selectedChannels.size;
 
@@ -292,7 +379,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
                   { color: colors.white, justifyContent: 'center' },
                 ]}
               >
-                {` Forward to ${selectedChannels.size} chat${
+                {`Forward to ${selectedChannels.size} chat${
                   selectedChannels.size > 1 ? 's' : ''
                 }`}
               </Text>
