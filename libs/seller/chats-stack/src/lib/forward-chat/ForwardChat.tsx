@@ -23,11 +23,13 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 export interface ForwardChatProps {
   closeForwardModal: () => void;
   selectedMessage: any;
+  handleCloseModal: () => void;
 }
 
 export const ForwardChat: React.FC<ForwardChatProps> = ({
   closeForwardModal,
   selectedMessage,
+  handleCloseModal,
 }) => {
   const userData = useAppSelector(getUserData);
   const navigation = useNavigation();
@@ -189,9 +191,10 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
     console.log(oldChannelID, 'older', oldMessageID);
 
     const userToContactData = {
-      mobile: userData.mobile,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
+      fName: userData.firstName,
+      lName: userData.lastName ?? '',
+      mbl: userData.mobile ?? '',
+      email: userData.email ?? '',
       company: userData.company,
       email: userData.email,
       id: userData.id,
@@ -248,33 +251,26 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
 
       const newMessage = {
         _id: newMsgID,
+        chnType: copyMsg.chnType,
         text: copyMsg.text || '',
         location: copyMsg?.location?.latitude
           ? [copyMsg.location.latitude, copyMsg.location.longitude]
           : [],
         messageType: copyMsg.messageType || '',
-        channelID,
-        createdAt: moment().valueOf(),
-        senderID: userData.id,
-        contentType: copyMsg.contentType || copyMsg.type,
+        cId: channelID,
+        cAt: moment().valueOf(),
+        sId: userData.id,
+        type: copyMsg.contentType || copyMsg.type,
         status: 'toBeSent',
         additionalInfo: copyMsg?.additionalInfo ?? [],
         user: userToContactData,
         system: copyMsg?.system ?? false,
         isChannel: true,
-        repliedFor: '',
-        data: items.length
-          ? {
-              ...copyMsg?.data,
-              items: items,
-              channelType: copyMsg?.data?.channelType || copyMsg.chnType,
-            }
-          : {
-              ...copyMsg?.data,
-              channelType: copyMsg?.data?.channelType || copyMsg.chnType,
-            } ?? {},
-        messageSubtype: 'FRWD',
+        rFor: '',
+        sType: 'FRWD',
+        _v: 2,
       };
+
       if (isMessageWithImages || isImageWithoutMessage) {
         let params: any = {
           sourceChannelId: mediaObj?.channelID ?? oldChannelID,
@@ -302,10 +298,9 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           });
         }
       } else {
-        const v2Mess = getMessageFromV1(newMessage);
         addChannelMessages({
           channelID,
-          messages: [v2Mess],
+          messages: [newMessage],
           updateCount: true,
           userId: userData.id,
         });
@@ -322,6 +317,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         params: { channelId: Array.from(selectedChannels.keys())[0] },
       });
     }
+    handleCloseModal();
   };
   const canSend = selectedChannels.size;
 
@@ -348,6 +344,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           <ForwardChannelsList
             forwardSelectedChannels={selectedChannels}
             onChannelPress={onChannelClicked}
+            selectedMessageId={selectedMessage.cId}
           />
         </BottomSheetView>
       </View>

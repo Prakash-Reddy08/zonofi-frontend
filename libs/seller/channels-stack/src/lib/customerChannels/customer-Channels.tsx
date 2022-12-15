@@ -23,6 +23,7 @@ const CustomerChannels = (props) => {
     selectedChannelId,
     forward,
     forwardSelectedChannels,
+    selectedMessageId,
   } = props;
 
   const [channelId, setChannelId] = useState('');
@@ -75,15 +76,17 @@ const CustomerChannels = (props) => {
                     // forward={forward}
                   />
                 ) : (
-                  <ForwardChatChannelItem
-                    key={index}
-                    channel={channel}
-                    onChannelPress={onChannelPress}
-                    // selectedChannelId={selectedChannelId}
-                    // handleLeaveChannel={handleLeaveChannel}
-                    // forward={forward}
-                    selectedChannels={forwardSelectedChannels}
-                  />
+                  selectedMessageId !== channel.id && (
+                    <ForwardChatChannelItem
+                      key={index}
+                      channel={channel}
+                      onChannelPress={onChannelPress}
+                      // selectedChannelId={selectedChannelId}
+                      // handleLeaveChannel={handleLeaveChannel}
+                      // forward={forward}
+                      selectedChannels={forwardSelectedChannels}
+                    />
+                  )
                 )}
               </View>
             );
