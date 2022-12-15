@@ -1,6 +1,5 @@
 // eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { ValidationRule } from './function-types';
-import { ValidationResult, InputErrorType } from '../types';
+import { ValidationRule,ValidationResult, InputErrorType } from '../../lib';
 
 export const onlyDigits: ValidationRule = (
   value: string,

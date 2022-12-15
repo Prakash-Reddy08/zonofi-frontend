@@ -6,6 +6,8 @@ export const filePickerNative = () => {
   };
 };
 
+//TO-DO
+//@ts-ignore
 const getDocumentAsync = async () => {
   try {
     const response = await DocumentPicker.pick({

@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleProp, ViewStyle, ViewProps } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { colors } from '../colors/colors';
 import LinearGradient from 'react-native-linear-gradient';
+import { colors } from '../../lib';
 
 /* eslint-disable-next-line */
 export interface ShimmerPlaceHolderProps {

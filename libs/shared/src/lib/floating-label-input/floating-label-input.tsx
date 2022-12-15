@@ -9,14 +9,16 @@ import {
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
-import { InputKeyboardType } from '../types/enum';
-import { useInput } from '../hooks/';
-import { ValidationRule, isNative } from '../helpers';
-import { fontConfig } from '../fonts/fonts';
-
+import {
+  InputKeyboardType,
+  useInput,
+  ValidationRule,
+  isNative,
+  fontConfig,
+  colors,
+} from '../../lib';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
-import { colors } from '../colors/colors';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,

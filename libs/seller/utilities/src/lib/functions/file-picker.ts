@@ -1,6 +1,10 @@
 import _ from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
+//TO-DO
+                //@ts-ignore
 import { convertCsvToJson } from '../assits';
+//TO-DO
+                //@ts-ignore
 import { FinalDataFile, FinalDataFileEx } from '../types';
 
 export const filePickerWeb = () => {
@@ -36,7 +40,11 @@ const getJSONDocumentAsync = async ({ type = '*/*', multiple = false }) => {
             reader.onload = function () {
               const result = reader.result;
               finalData[index] = {
+                //TO-DO
+                //@ts-ignore
                 data: isJSON(result) ? JSON.parse(result) : null,
+                //TO-DO
+                //@ts-ignore
                 name: input.files[index].name,
               };
               if (index === files.length - 1) {
@@ -88,6 +96,8 @@ const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
               );
             };
             reader.onload = function ({ target }) {
+              //TO-DO
+                //@ts-ignore
               const uri = target.result;
               const targetFile = files[index];
               finalData[index] = {
@@ -123,6 +133,8 @@ const getCSVDocumentAsync = async ({
   type = '*/*',
   multiple = false,
   convertHeaderToCamelCase = false,
+  //TO-DO
+                //@ts-ignore
   mapper,
 }) => {
   const input = document.createElement('input');
@@ -152,11 +164,17 @@ const getCSVDocumentAsync = async ({
             reader.onload = async function () {
               let data = reader.result;
               if (convertHeaderToCamelCase) {
+                //TO-DO
+                //@ts-ignore
                 data = convertHeadersToCamelCase(data, mapper);
               }
               const result = await convertCsvToJson(data);
               finalData[index] = {
+                //TO-DO
+                //@ts-ignore
                 data: result ? result : null,
+                //TO-DO
+                //@ts-ignore
                 name: input.files[index].name,
               };
               if (index === files.length - 1) {
@@ -196,7 +214,7 @@ const convertHeadersToCamelCase = (data: string, mapper: any) => {
   const headers = mainHeaders.split(',');
   let newHeaders = '';
   for (let hIndex = 0; hIndex < headers.length; hIndex++) {
-    const headerMapper = mapper?.find((m) => m.key === headers[hIndex])?.value;
+    const headerMapper = mapper?.find((m: { key: string; }) => m.key === headers[hIndex])?.value;
     const element = headerMapper ?? _.camelCase(headers[hIndex]);
     newHeaders += `${element}${hIndex === headers.length - 1 ? '' : ','}`;
   }

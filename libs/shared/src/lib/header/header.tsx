@@ -1,14 +1,8 @@
-import  {colors} from '../colors/colors';
 import React from 'react';
-
 import { View, StyleSheet } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useHeaderHeight } from '@react-navigation/elements';
-import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
-
+import { heightPercentageToDPBoundsViewPort as hvp, colors } from '../../lib';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {

@@ -1,8 +1,7 @@
 import React from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
-
 import { ActivityIndicator } from 'react-native-paper';
-import  {colors} from '../colors/colors';
+import { colors } from '../../lib';
 
 /* eslint-disable-next-line */
 export interface LoadingSpinnerProps {

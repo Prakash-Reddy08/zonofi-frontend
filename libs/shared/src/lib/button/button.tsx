@@ -1,8 +1,5 @@
-import { fontConfig } from '../fonts/fonts';
-import { FCButtonVariants } from '../types/enum';
 import _ from 'lodash';
 import React from 'react';
-
 import {
   View,
   Text,
@@ -12,8 +9,8 @@ import {
   TextStyle,
   StyleSheet,
 } from 'react-native';
+import { fontConfig, colors, FCButtonVariants } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {

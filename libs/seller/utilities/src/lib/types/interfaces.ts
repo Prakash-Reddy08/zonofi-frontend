@@ -1,5 +1,6 @@
-import { MessageType } from './enum';
+// import { MessageType } from './enum';
 import { Message } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/shared';
 
 export interface UnpaidInvoiceItem {
   id: string;

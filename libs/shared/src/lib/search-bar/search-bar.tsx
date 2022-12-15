@@ -1,4 +1,3 @@
-import { SearchBarVariants, Strings } from '@zonofi/shared';
 import React from 'react';
 import {
   View,
@@ -7,15 +6,18 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
-
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors } from '../colors/colors';
-import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
-import { fontConfig } from '../fonts/fonts';
+import {
+  SearchBarVariants,
+  Strings,
+  colors,
+  FloatingLabelInput,
+  fontConfig,
+} from '../../lib';
 
 interface SearchBarProps {
   variant: 'oncancel' | 'notcancel';

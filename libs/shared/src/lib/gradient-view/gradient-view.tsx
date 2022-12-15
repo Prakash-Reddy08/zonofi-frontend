@@ -2,7 +2,7 @@ import React from 'react';
 
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '../colors/colors';
+import { colors } from '../../lib';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,

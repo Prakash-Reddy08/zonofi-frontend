@@ -1,8 +1,8 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
+import { colors, fontConfig } from '../../lib';
+
 interface CheckListItemProps {
   listItem: {
     id: string;

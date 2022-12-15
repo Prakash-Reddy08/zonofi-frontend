@@ -1,5 +1,3 @@
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -10,6 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { colors } from '../../lib';
 
 interface AnimatedIconProps {
   visible: boolean;

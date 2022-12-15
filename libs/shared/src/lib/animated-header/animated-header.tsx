@@ -1,13 +1,11 @@
 import React from 'react';
-
 import { View, Animated, TouchableOpacity, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
+import { colors, fontConfig } from '../../lib';
 
 /* eslint-disable-next-line */
 export interface AnimatedHeaderProps {

@@ -4,7 +4,7 @@ import {
   Strings,
   ValidationResult,
   ValidationRule,
-} from '@zonofi/zono-money-helpers';
+} from '../../lib';
 
 export const useInput = () => {
   const checkValue = (

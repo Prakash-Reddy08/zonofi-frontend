@@ -1,5 +1,4 @@
 import ImageResizer from 'react-image-file-resizer';
-// import { DeleteFile } from './DeleteFile';
 
 export const ResizeImages = (
   images: any,

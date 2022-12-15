@@ -1,0 +1,103 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { RootState,Customer, SelectedInvoices } from '../../lib';
+
+export const INVOICE_FEATURE_KEY = 'invoiceData';
+
+export interface InitialState {
+  customerInvoiceItem: Customer;
+  selectedInvoiceItems: SelectedInvoices[];
+  amountToPay: number;
+  filterText: string;
+  customerSearch: boolean;
+}
+
+export const initialState: InitialState = {
+  customerInvoiceItem: {
+    sellerWorkspaceId: '',
+    inviteId: '',
+    companyName: '',
+    address: '',
+    city: '',
+    phone: '',
+    email: '',
+    outStandingBalance: 0,
+    overdueAmount: 0,
+    totalDebit: 0,
+    totalCredit: 0,
+    lastPayment: undefined,
+    dueInvoice: undefined,
+    openingBalance: null,
+    closingBalance: 0,
+    lastPaidInvoice: undefined,
+    invoiceAmount: 0,
+    totalInvoices: 0,
+    customerCode: '',
+  },
+  selectedInvoiceItems: [],
+  amountToPay: 0,
+  filterText: '',
+  customerSearch: false,
+};
+
+export const invoiceSlice = createSlice({
+  name: INVOICE_FEATURE_KEY,
+  initialState: initialState,
+  reducers: {
+    updateCustomerInvoiceItemData(state, action: PayloadAction<Customer>) {
+      state.customerInvoiceItem = action.payload;
+    },
+    updateSelectedInvoiceItems(
+      state,
+      action: PayloadAction<SelectedInvoices[]>
+    ) {
+      state.selectedInvoiceItems = action.payload;
+    },
+    updateAmountToPay(state, action: PayloadAction<number>) {
+      state.amountToPay = action.payload;
+    },
+    filterList(state, action: PayloadAction<string>) {
+      state.filterText = action.payload;
+    },
+    setCustomerSearch(state, action: PayloadAction<boolean>) {
+      state.customerSearch = action.payload;
+    },
+  },
+});
+
+export const invoiceReducer = invoiceSlice.reducer;
+
+export const {
+  updateCustomerInvoiceItemData,
+  updateAmountToPay,
+  updateSelectedInvoiceItems,
+  filterList,
+  setCustomerSearch,
+} = invoiceSlice.actions;
+
+export const getInvoiceSliceState = (rootState: RootState): InitialState =>
+  rootState[INVOICE_FEATURE_KEY];
+
+export const getCustomerInvoiceItemData = createSelector(
+  getInvoiceSliceState,
+  (state) => state.customerInvoiceItem
+);
+
+export const getSelectedInvoicesItems = createSelector(
+  getInvoiceSliceState,
+  (state) => state.selectedInvoiceItems
+);
+
+export const getAmountToPay = createSelector(
+  getInvoiceSliceState,
+  (state) => state.amountToPay
+);
+
+export const getFilterText = createSelector(
+  getInvoiceSliceState,
+  (state) => state.filterText
+);
+
+export const getCustomerSearch = createSelector(
+  getInvoiceSliceState,
+  (state) => state.customerSearch
+);

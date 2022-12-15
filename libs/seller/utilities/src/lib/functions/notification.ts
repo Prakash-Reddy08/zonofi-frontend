@@ -30,6 +30,8 @@ export const NotificationMessages = (msg: any, type = '') => {
     let messageContent = '';
 
     if (type === 'fcm') {
+      //TO-DO
+      //@ts-ignore
       messageContent = {
         ONBD: 'Say Hello!',
       };
@@ -79,6 +81,8 @@ export const NotificationMessages = (msg: any, type = '') => {
           : '';
       }
     } else {
+      //TO-DO
+      //@ts-ignore
       messageContent = {
         ONBD: 'Say Hello!',
       };

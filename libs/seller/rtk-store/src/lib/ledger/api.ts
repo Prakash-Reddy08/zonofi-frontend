@@ -1,0 +1,120 @@
+import _ from 'lodash';
+import moment from 'moment';
+import {
+  Api,
+  CustomerLedgerRequest,
+  CustomerLedgerResponse,
+  Ledger,
+  LedgerList,
+  LedgerTransactions,
+  LedgerRequest,
+  LedgerSummary,
+  LedgerDownloadResponse,
+  LedgerDownloadRequest,
+  signedUrlResponse,
+  signedUrlRequest,
+} from '../../lib';
+
+export const ledgerApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    getCustomerLedger: builder.mutation<
+      CustomerLedgerResponse,
+      CustomerLedgerRequest
+    >({
+      query(CustomerLedgerRequest: CustomerLedgerRequest) {
+        return {
+          url: `invoiceservice/partyAccountBook/list`,
+          method: 'GET',
+          params: CustomerLedgerRequest,
+        };
+      },
+    }),
+    getPartyLedger: builder.query<Ledger, { workspaceId: string }>({
+      query(args) {
+        return {
+          url: `ledgers/party/${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getLedgerTransactions: builder.query<
+      LedgerList[],
+      { workspaceId: string; params: LedgerRequest }
+    >({
+      query(arg) {
+        return {
+          url: `ledgers/transactions/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+      transformResponse: (response: LedgerTransactions) => {
+        const ledgerItems = response.records;
+        const descLedgerItems = _.orderBy(
+          ledgerItems,
+          ['postingDate'],
+          ['desc']
+        );
+        const groupedLedgerItems = _.groupBy(descLedgerItems, (item) => {
+          return moment(item.postingDate).format('DD MMMM, YYYY');
+        });
+        const ledgerItemArray: LedgerList[] = [];
+        Object.entries(groupedLedgerItems).map(([key, value]) => {
+          ledgerItemArray.push({
+            title: key,
+            data: value,
+          });
+        });
+        return ledgerItemArray;
+      },
+    }),
+    getLedgerSummary: builder.query<
+      LedgerSummary,
+      { workspaceId: string; params: LedgerRequest }
+    >({
+      query(arg) {
+        return {
+          url: `ledgers/summary/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getLedgerDownload: builder.query<
+      LedgerDownloadResponse,
+      { workspaceId: string; params: LedgerDownloadRequest }
+    >({
+      query(arg) {
+        return {
+          url: `ledgers/download/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
+    getLedgerSignUrl: builder.mutation<
+      signedUrlResponse,
+      { params: signedUrlRequest }
+    >({
+      query(arg) {
+        return {
+          url: `sign/url`,
+          method: 'POST',
+          body: arg.params,
+        };
+      },
+    }),
+  }),
+  overrideExisting: true,
+});
+
+export const {
+  // useLazyGetCustomerLedgerQuery,
+  useGetCustomerLedgerMutation,
+  useLazyGetPartyLedgerQuery,
+  useLazyGetLedgerTransactionsQuery,
+  useLazyGetLedgerSummaryQuery,
+  useLazyGetLedgerDownloadQuery,
+  useGetLedgerSignUrlMutation,
+  useGetLedgerDownloadQuery,
+} = ledgerApi;

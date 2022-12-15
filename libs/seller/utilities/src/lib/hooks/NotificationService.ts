@@ -28,6 +28,8 @@ export const displayNotifications = async (
       await notifee.displayNotification({
         title: notification.title,
         body: notification.body,
+      //TO-DO
+      //@ts-ignore
         data: message.data,
         android: {
           color: AndroidColor.PURPLE,
@@ -48,6 +50,8 @@ export const displayNotifications = async (
 export const notificationForegroundEvent = () => {
   return notifee.onForegroundEvent(({ type, detail }) => {
     if (!_.isUndefined(detail.notification?.data)) {
+      //TO-DO
+      //@ts-ignore
       const message: PnGcmData = detail?.notification?.data;
       switch (type) {
         case EventType.DISMISSED:
@@ -67,6 +71,8 @@ export const notificationForegroundEvent = () => {
 export const notificationAppOpenedListener = (
   remoteMessage: FirebaseMessagingTypes.RemoteMessage | PnGcm
 ) => {
+        //TO-DO
+      //@ts-ignore
   const messageData: PnGcmData = remoteMessage?.data;
   conditionalNavigation(messageData);
 };
@@ -74,6 +80,8 @@ export const notificationAppOpenedListener = (
 const navigateToScreen = (stack: string, screen: string, params?: any) => {
   const navigatorIsReady = navigationRef.isReady();
   if (navigatorIsReady) {
+          //TO-DO
+      //@ts-ignore
     navigationRef.navigate(stack, {
       screen: screen,
       params: params,

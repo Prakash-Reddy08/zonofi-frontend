@@ -6,17 +6,19 @@ import { Routes } from '../navigation';
 import { isWeb, envConfig, bugsnagService } from '@zonofi/seller-helpers';
 import { ZonoDarkTheme } from '@zonofi/seller-styles';
 // import 'react-notifications-component/dist/theme.css';
-import { Provider as ReduxProvider } from 'react-redux';
+import { Provider as ReduxProvider, ReactReduxContextValue } from 'react-redux';
 import {
   getToastState,
   persistor,
   store,
   useAppSelector,
 } from '@zonofi/seller-store';
+import { store as rtkStore } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
+import { rtkStoreContext } from '@zonofi/shared';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -33,6 +35,7 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 };
 
 export default () => {
+  console.log(rtkStore.getState(), 'POPI');
   return (
     <SafeAreaView
       style={{
@@ -40,13 +43,15 @@ export default () => {
       }}
     >
       <style type="text/css">{fonts}</style>
-      <ReduxProvider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <PaperProvider theme={ZonoDarkTheme}>
-            <Routes />
-          </PaperProvider>
-          <ToastComponent />
-        </PersistGate>
+      <ReduxProvider store={rtkStore} context={rtkStoreContext}>
+        <ReduxProvider store={store}>
+          <PersistGate loading={null} persistor={persistor}>
+            <PaperProvider theme={ZonoDarkTheme}>
+              <Routes />
+            </PaperProvider>
+            <ToastComponent />
+          </PersistGate>
+        </ReduxProvider>
       </ReduxProvider>
     </SafeAreaView>
   );

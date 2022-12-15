@@ -50,6 +50,7 @@ function getCustomWebpackConfig(webpackConfig) {
           return (
             /node_modules/.test(content) &&
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
+            !/\/react-native-shimmer-placeholder\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
             !/\/react-native-reanimated\//.test(content) &&

@@ -1,6 +1,5 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import { FormValue, Inputs } from '@zonofi/zono-money-helpers';
-import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
+import React, { Fragment, useState } from 'react';
+import { FloatingLabelInput, FormValue, Inputs } from '../../lib';
 import _ from 'lodash';
 interface InputFormProps {
   inputs: Inputs[];

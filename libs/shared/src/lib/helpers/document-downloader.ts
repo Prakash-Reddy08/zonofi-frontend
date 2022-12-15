@@ -15,10 +15,14 @@ const downloadJSON = (data, fileName: string) => {
   // eslint-disable-next-line no-undef
   const fileToSave = new Blob([JSON.stringify(data)], {
     type: 'application/json',
+    //TO-DO
+         //@ts-ignore
     name: fileName,
   });
 
   // Save the file
+  //TO-DO
+         //@ts-ignore
   FileSaver.saveAs(fileToSave, fileName);
 };
 
@@ -27,9 +31,13 @@ const downloadExcel = (data, fileName) => {
   // eslint-disable-next-line no-undef
   const fileToSave = new Blob([data], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    //TO-DO
+         //@ts-ignore
     name: fileName,
   });
   // Save the file
+  //TO-DO
+         //@ts-ignore
   FileSaver.saveAs(fileToSave, fileName);
 };
 
@@ -38,6 +46,8 @@ export const downloadPdf = (data, fileName) => {
   // eslint-disable-next-line no-undef
   const fileToSave = new Blob([data], {
     type: 'application/pdf',
+    //TO-DO
+         //@ts-ignore
     name: fileName,
   });
   // Save the file
@@ -49,6 +59,8 @@ export const downloadText = (data, fileName) => {
   // eslint-disable-next-line no-undef
   const fileToSave = new Blob([data], {
     type: 'text/plain',
+    //TO-DO
+         //@ts-ignore
     name: fileName,
   });
 
@@ -66,5 +78,7 @@ const downloadFile = async (linkSource, fileName) => {
   link.setAttribute('download', fileName); //or any other extension
   document.body.appendChild(link);
   link.click();
+  //TO-DO
+         //@ts-ignore
   link.parentNode.removeChild(link);
 };

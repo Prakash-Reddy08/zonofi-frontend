@@ -1,12 +1,12 @@
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
-import {
-  heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
-} from '../helpers/responsive-dimensions-viewport';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import {
+  fontConfig,
+  colors,
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '../../lib';
 import Animated, {
   Easing,
   interpolate,

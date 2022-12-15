@@ -2,10 +2,10 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import { getUserData, persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-import { colors, isWeb } from '@zonofi/shared';
+import { colors, isWeb, useRtkStoreSelector } from '@zonofi/shared';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
@@ -43,6 +43,7 @@ const pubNubClient = new PubNub({
 });
 
 const App = () => {
+  const doss = useRtkStoreSelector(getUserData);
   //SUBSCRIBE TO FIREBASE
   React.useEffect(() => {
     const unsubscribe = messaging().onMessage(displayNotifications);
@@ -67,6 +68,10 @@ const App = () => {
         notificationAppOpenedListener(remoteMessage);
       });
   }, []);
+
+  React.useEffect(() => {
+    console.log(doss, 'DOSS');
+  }, [doss]);
 
   return (
     <Provider store={store}>

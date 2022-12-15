@@ -1,0 +1,118 @@
+import {
+  createEntityAdapter,
+  createSlice,
+  EntityState,
+  PayloadAction,
+} from '@reduxjs/toolkit';
+import _ from 'lodash';
+import { RootState,channelsApi,Channel,channelParser } from '../../lib';
+
+export const channelsAdapter = createEntityAdapter<Channel>({
+  selectId: (channel) => channel?.id,
+});
+const initialState = channelsAdapter.getInitialState();
+
+export const channelsSlice = createSlice({
+  name: 'channelsData',
+  initialState: initialState,
+  reducers: {
+    addChannel: channelsAdapter.addOne,
+    addChannels: channelsAdapter.addMany,
+    updateChannel: channelsAdapter.upsertOne,
+    updateChannelsPropsById: channelsAdapter.upsertMany,
+    updateChannels(state, action: PayloadAction<Channel[]>) {
+      const channels: Channel[] = [];
+      action?.payload.forEach((item) => {
+        const oldChannel = state.entities[item.id];
+        const channel = channelParser(item, oldChannel);
+        channels.push(channel);
+      });
+      channelsAdapter.upsertMany(state, channels);
+    },
+    removeChannel: channelsAdapter.removeOne,
+    replaceChannels: channelsAdapter.setAll,
+    modifyAndUpdateChannels(state, action: PayloadAction<any>) {
+      const { channels } = action.payload;
+      const modifiedChannels = channels.map((channel: any) => {
+        const newChannel: any = {};
+        newChannel['name'] = channel.name ?? 'unknown';
+        return newChannel;
+      });
+      channelsAdapter.upsertMany(state, modifiedChannels);
+      return state;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      channelsApi.endpoints.createChannel.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.addChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.createCustomerChannel.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.addChannels(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.editChannel.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.getChannelMembers.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.changeAccessType.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.removeChannelMember.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.leaveChannel.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.addChannelMembers.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.updateChannel(state, action);
+      }
+    );
+  },
+});
+
+export const {
+  addChannel,
+  addChannels,
+  updateChannel,
+  updateChannels,
+  updateChannelsPropsById,
+  replaceChannels,
+  modifyAndUpdateChannels,
+  removeChannel,
+} = channelsSlice.actions;
+
+export const getChannelsSliceState = (
+  rootState: RootState
+): EntityState<Channel> => rootState[channelsSlice.name];
+
+export const ChannelsReducer = channelsSlice.reducer;
