@@ -43,17 +43,8 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
 
   const onForwardClick = async () => {
     const messageID = selectedMessage?._id;
-    const mediaID = '';
 
-    let copyMsg: any = {};
-    let isMessageWithImages = false;
-    const isImageWithoutMessage = !!mediaID;
     const storeMessage = getMessageById(messageID);
-    const copyMsgData = storeMessage.data?.items
-      ? { ...(storeMessage.data ?? {}), items: storeMessage.data.items }
-      : storeMessage.data;
-    copyMsg = { ...storeMessage, data: copyMsgData };
-    isMessageWithImages = !_.isEmpty(copyMsg.data?.items);
 
     const message = _.cloneDeep(storeMessage);
     const newMsgId = uuidv4();
@@ -68,10 +59,12 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       message.media?.forEach((x) => {
         x._id = uuidv4();
         x.cId = channel.id;
+        x.sSts = 'P';
+        x.isL = true;
       });
       message.sType = 'FRWD';
 
-      if (isMessageWithImages || isImageWithoutMessage) {
+      if (message.media) {
         const response: any = await dispatch(
           mediaApi.endpoints.copyMedia.initiate({
             sourceChannelId: storeMessage?.media[0].cId,
@@ -80,7 +73,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
             destinationChannelId: channelID,
           })
         );
-        
+
         if (response?.data) {
           addChannelMessages({
             channelID,
