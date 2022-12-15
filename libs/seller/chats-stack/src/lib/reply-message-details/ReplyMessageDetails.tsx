@@ -1,14 +1,12 @@
+import React from 'react';
 import {
   getMessageById,
   MessageModel,
   VerifyOTPResponse as User,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import React from 'react';
-
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-
 /* eslint-disable-next-line */
 export interface ReplyMessageDetailsProps {
   currentMessage: MessageModel;
@@ -19,36 +17,28 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
   currentMessage,
   user,
 }) => {
-  if (currentMessage.repliedFor) {
-    const tempMsg = getMessageById(currentMessage.repliedFor);
+  if (currentMessage.repliedFor || currentMessage.rFor) {
+    const tempMsg = getMessageById(
+      currentMessage.repliedFor || currentMessage.rFor
+    );
+    const contentType = tempMsg?.contentType ?? tempMsg?.cntType;
     if (!_.isEmpty(tempMsg)) {
       return (
         <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
           <View style={[styles.borderRadiusRightTopBottom]}>
             <View style={styles.repliedForContainer}>
-              {/* <View style={styles.repliedForLine} /> */}
               <View
                 style={{
                   flexDirection: 'row',
                   flexWrap: 'wrap',
                   alignItems: 'center',
-                  paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
+                  paddingRight: contentType === 'image' ? 10 : 0,
                 }}
               >
                 <Icon type="material" name="reply" color="#9295a5" size={16} />
+                <Text style={[{ color: '#9295a5' }]}> Replying to</Text>
                 <Text
                   style={[
-                    // fonts.regular, fontSize.p0,
-                    { color: '#9295a5' },
-                  ]}
-                >
-                  {' '}
-                  Replying to
-                </Text>
-                <Text
-                  style={[
-                    // fonts.semiBold,
-                    // fontSize.p0,
                     styles.repliedForText,
                     {
                       color: 'white',
@@ -58,15 +48,13 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   numberOfLines={1}
                 >
                   {' '}
-                  {tempMsg?.user?.firstName}
+                  {tempMsg?.user?.firstName || tempMsg?.user?.fName}
                 </Text>
 
-                {tempMsg.contentType === 'image' ? (
+                {contentType === 'image' ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text
                       style={[
-                        // fonts.regular,
-                        // fontSize.p0,
                         styles.repliedForText,
                         {
                           color: '#9295a5',
@@ -87,23 +75,16 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                       />
                     )}
                     <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        { color: '#9295a5' },
-                      ]}
+                      style={[styles.repliedForText, { color: '#9295a5' }]}
                       numberOfLines={1}
                     >
                       {!tempMsg?.text?.length ? 'Photo' : ''}
                     </Text>
                   </View>
-                ) : tempMsg.contentType === 'document' ? (
+                ) : contentType === 'document' ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text
                       style={[
-                        // fonts.regular,
-                        // fontSize.p0,
                         styles.repliedForText,
                         {
                           color: '#9295a5',
@@ -124,12 +105,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                       />
                     )}
                     <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        { color: '#9295a5' },
-                      ]}
+                      style={[styles.repliedForText, { color: '#9295a5' }]}
                       numberOfLines={1}
                     >
                       {!tempMsg?.text?.length ? 'Attachment' : ''}
@@ -138,8 +114,6 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                 ) : (
                   <Text
                     style={[
-                      // fonts.regular,
-                      // fontSize.p0,
                       styles.repliedForText,
                       {
                         color: '#9295a5',
@@ -152,19 +126,19 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   </Text>
                 )}
               </View>
-              {tempMsg.contentType === 'image' && (
+              {contentType === 'image' && (
                 <View style={{ position: 'absolute', right: 0 }}>
                   <Image
                     style={styles.replyImage}
-                    source={{ uri: tempMsg.contentUrl }}
+                    source={{ uri: tempMsg.contentUrl || tempMsg.cUrl }}
                   />
                 </View>
               )}
             </View>
           </View>
-          {/* <View>
-              <Text style={{padding: 5}}>{currentMessage.text}</Text>
-            </View> */}
+          <View>
+            <Text style={{ padding: 5 }}>{currentMessage.text}</Text>
+          </View>
         </TouchableOpacity>
       );
     }
@@ -174,40 +148,28 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
 
 const styles = StyleSheet.create({
   rplyContainer: {
-    padding: 5,
-    // backgroundColor: '#fff',
-    width: '90%',
+    // padding: 5,
+    // width: '90%',
     flexWrap: 'wrap',
-    marginLeft: 42,
+    // marginLeft: 42,
     // backgroundColor: 'red',
-    marginBottom: 3,
+    // marginBottom: 3,
     borderRadius: 5,
+    borderWidth:1
   },
   repliedForText: {
     color: '#000',
     paddingLeft: 3,
-    // paddingTop: 5,
-    // fontSize: 14,
-    // fontFamily: 'FiraSans-Regular',
   },
   repliedForLine: {
-    // height: '100%',
-    // minHeight: 60,
     width: 5,
-    // backgroundColor: '#3683c1',
-    // borderTopLeftRadius: 15,
-    // borderBottomLeftRadius: 15,
   },
   repliedForTextContainer: {
     flexDirection: 'row',
     paddingBottom: 5,
   },
   repliedForContainer: { flexDirection: 'row' },
-  borderRadiusRightTopBottom: {
-    // borderTopRightRadius: 5,
-    // borderBottomRightRadius: 5,
-    // minHeight: 60,
-  },
+  borderRadiusRightTopBottom: {},
   replyImage: {
     height: 60,
     width: 60,
