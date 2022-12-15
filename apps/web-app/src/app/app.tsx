@@ -10,12 +10,24 @@ import { ToastComponent } from '@zonofi/zono-money-design-system';
 import { ErrorVariants, getConfigValue } from '@zonofi/zono-money-helpers';
 import { Button, SafeAreaView } from 'react-native';
 
+function addExternalLib(url: string) {
+  const script = document.createElement('script');
+  script.src = url;
+  script.async = true;
+  document.body.appendChild(script);
+}
+
 export function App() {
   const pubNubClient = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     uuid: PubNub.generateUUID(),
   });
+  React.useEffect(() => {
+    const cashfreeUrl = getConfigValue('CASHFREE_SDK_URL');
+    addExternalLib(cashfreeUrl);
+  }, []);
+
   return (
     <SafeAreaView>
       <style type="text/css">{fonts}</style>

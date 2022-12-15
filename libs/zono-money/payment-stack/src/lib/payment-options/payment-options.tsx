@@ -3,7 +3,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import {
   useCreatePaymentMutation,
   getCustomerInvite,
@@ -164,6 +164,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       RNPgReactNativeSdk.startPaymentUPI(checkout, env, responseHandler);
     } else {
       checkout.set('paymentModes', appPaymentState.paymentMode);
+
       RNPgReactNativeSdk.startPaymentWEB(checkout, env, responseHandler);
     }
   };
@@ -174,7 +175,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       appId: upiId ? upiId : appPaymentState.appId,
       mode: mode,
     }));
-    if (customerInviteData && customerInviteData?.buyer) {
+    if (
+      customerInviteData &&
+      customerInviteData?.buyer &&
+      Platform.OS !== 'web'
+    ) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
@@ -274,10 +279,14 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       }
 
       _startCheckOut(appPaymentState.mode, upiIdresponse.data?.upi);
-      if (createPaymentWithoutTokenResponse?.data?.paymentLink) {
+      if (createPaymentWithoutTokenResponse?.data?.paymentSessionId) {
         if (isWeb()) {
-          window.location.href =
-            createPaymentWithoutTokenResponse.data.paymentLink;
+          const paymentSessionId =
+            createPaymentWithoutTokenResponse.data.paymentSessionId;
+          //@ts-ignore
+          const cf = new window.Cashfree(paymentSessionId);
+          console.log(cf, 'CFF');
+          cf.redirect();
         }
       }
     } else if (
