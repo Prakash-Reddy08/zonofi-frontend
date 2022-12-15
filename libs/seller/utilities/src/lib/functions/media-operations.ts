@@ -88,43 +88,32 @@ export const publishMediaItems = async (
   let canPublish = true;
 
   if (!receiver && messageData.media) {
-    if (messageData?.sType === 'FRWD') {
-      // const mediaItems = [];
-      // for (const media of messageData.media) {
-      //   const mediaItem = getMediaItemById(media._id);
-      //   const mediaItemCopy = { ...mediaItem };
-      //   mediaItemCopy.content = '';
-      //   mediaItems.push(mediaItemCopy);
-      // }
-      return { messageData: messageData, canPublish: canPublish };
-    } else {
-      const mediaItems: Media[] = [];
-      for (const media of messageData.media) {
-        if (media.sSts === 'F' || media.sSts === 'UF') {
-          mediaItems.push({
-            ...media,
-            sSts: 'P',
-          });
-        }
-        const isUploaded = await uploadMedia(media, messageData._id, receiver);
+    const mediaItems: Media[] = [];
+    for (const media of messageData.media) {
+      if (media.sSts === 'F' || media.sSts === 'UF') {
         mediaItems.push({
           ...media,
-          sSts: isUploaded ? 'U' : 'UF',
+          sSts: 'P',
         });
-        canPublish = false;
       }
-      messageData.media = mediaItems;
-      dispatch(
-        updateMessages({
-          messages: [messageData],
-          channelID: messageData.cId,
-        })
-      );
-      return {
-        messageData: messageData,
-        canPublish: canPublish,
-      };
+      const isUploaded = await uploadMedia(media, messageData._id, receiver);
+      mediaItems.push({
+        ...media,
+        sSts: isUploaded ? 'U' : 'UF',
+      });
+      canPublish = false;
     }
+    messageData.media = mediaItems;
+    dispatch(
+      updateMessages({
+        messages: [messageData],
+        channelID: messageData.cId,
+      })
+    );
+    return {
+      messageData: messageData,
+      canPublish: canPublish,
+    };
   }
   return { messageData: messageData, canPublish: canPublish };
 };
