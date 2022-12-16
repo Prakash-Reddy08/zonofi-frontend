@@ -3,25 +3,33 @@ import {
   getAddCustomerData,
   getMobileNumber,
   getWorkspaceId,
+  showToast,
   useAddCustomerDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { ErrorVariants, useAppSelector } from '@zonofi/seller-utilities';
+import { navigationRef } from '@zonofi/zono-money-helpers';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
 import CustomerAddressDetails from '../customer-address-details/customer-address-details';
 import CustomerBusinessDetails from '../customer-business-details/customer-business-details';
 import CustomerCompanyDetails from '../customer-company-details/customer-company-details';
 import CustomerRepresentativeDetails from '../customer-representative-details/customer-representative-details';
 
 /* eslint-disable-next-line */
-export interface AddCustomerProps {}
+export interface AddCustomerProps {
+  navigation: () => void;
+}
 
-export const AddCustomer: React.FC<AddCustomerProps> = () => {
+export const AddCustomer: React.FC<AddCustomerProps> = ({ navigation }) => {
   const [post, submitResponse] = useAddCustomerDetailsMutation();
   const mobileNumber = useAppSelector(getMobileNumber);
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerDetails = useAppSelector(getAddCustomerData);
+  console.warn(customerDetails);
+  const dispatch = useDispatch();
   const addCustomer = () => {
     post({
       phone: `091${mobileNumber}`,
@@ -29,8 +37,32 @@ export const AddCustomer: React.FC<AddCustomerProps> = () => {
       inviteDetails: customerDetails,
       inviteStatus: 'sent',
     });
-    console.warn(submitResponse, 'submitResponse');
   };
+  console.warn(submitResponse, 'submitResponse');
+
+  useEffect(() => {
+    if (submitResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Customer Added Successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      navigation();
+    } else if (submitResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: submitResponse?.error?.data?.message,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  });
   return (
     <View>
       <KeyboardAwareScrollView>
