@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { View, Animated, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Animated, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
@@ -22,11 +22,11 @@ export const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   const AnimatedLinearGradient =
     Animated.createAnimatedComponent(LinearGradient);
   const MIN_HEADER_HEIGHT = hp(3);
-  const MAX_HEADER_HEIGHT = hp(5);
+  const MAX_HEADER_HEIGHT = hp(20);
 
   const headerHeight = scrollPosition.interpolate({
     inputRange: [0, 500],
-    outputRange: [MAX_HEADER_HEIGHT, MIN_HEADER_HEIGHT],
+    outputRange: [MIN_HEADER_HEIGHT, MAX_HEADER_HEIGHT],
     extrapolate: 'clamp',
   });
 
@@ -53,8 +53,6 @@ export const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
       ]}
     >
       <View style={styles.left}>
-        <TouchableOpacity></TouchableOpacity>
-
         <Animated.Text
           style={[
             {
@@ -66,6 +64,18 @@ export const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
         >
           {selectedTab}
         </Animated.Text>
+        {selectedTab && (
+          <Animated.View
+            style={[
+              {
+                opacity: textOpacity,
+                transform: [{ translateX: textLeftOffset }],
+              },
+              styles.animatedView,
+              { width: wp(selectedTab.length * 1.8) },
+            ]}
+          ></Animated.View>
+        )}
       </View>
     </AnimatedLinearGradient>
   );
@@ -79,11 +89,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  left: { flexDirection: 'row', alignItems: 'center', paddingLeft: wp(3) },
+  left: { flexDirection: 'column', alignItems: 'center', paddingLeft: wp(3) },
   animatedText: {
     color: colors.crayolaGreen.color,
     fontFamily: fontConfig.default.semiBold.fontFamily,
     fontWeight: fontConfig.default.semiBold.fontWeight,
     fontSize: 14,
+  },
+  animatedView: {
+    backgroundColor: colors.crayolaGreen.color,
+    height: 3,
+    borderRadius: 5,
+    marginVertical: hp(0.5),
   },
 });

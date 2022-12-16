@@ -144,6 +144,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   KYC_SUBMISSION_SCREEN: 'KycSubmissionScreen',
   PRINCIPAL_INVITE_SCREEN: 'PrincipalInviteScreen',
   PRINCIPAL_INVITE_ACCEPT_SCREEN: 'PrincipalInviteAcceptScreen',
+  ADD_CUSTOMER_SCREEN: 'AddCustomerScreen',
   TEAM_SCREEN: 'TeamScreen',
   ADD_TEAM_MEMBER_SCREEN: 'AddTeamMemberScreen',
 };

@@ -81,6 +81,8 @@ export type ChatsStackNavProps<T extends keyof ChatsStackParamList> = {
 export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
+  CustomerScreen: undefined;
+  AddCustomerScreen: undefined;
 };
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;

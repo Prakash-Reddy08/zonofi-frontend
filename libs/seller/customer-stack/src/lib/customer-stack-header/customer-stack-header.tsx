@@ -25,12 +25,14 @@ export interface CustomerStackHeaderProps {
   onBackPress?: () => void;
   navigation: any;
   title: string;
+  allowShare?: boolean;
 }
 
 export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
   onBackPress,
   navigation,
   title,
+  allowShare = true,
 }) => {
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
@@ -77,14 +79,21 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
         </View>
       }
       rightContainer={
-        <TouchableOpacity onPress={sharePaymentLink} style={styles.rightButton}>
-          <Icon
-            type={'evilicon'}
-            name={'share-google'}
-            size={25}
-            color={colors.mayaBlue.color}
-          />
-        </TouchableOpacity>
+        <>
+          {allowShare && (
+            <TouchableOpacity
+              onPress={sharePaymentLink}
+              style={styles.rightButton}
+            >
+              <Icon
+                type={'evilicon'}
+                name={'share-google'}
+                size={25}
+                color={colors.mayaBlue.color}
+              />
+            </TouchableOpacity>
+          )}
+        </>
       }
     />
   );

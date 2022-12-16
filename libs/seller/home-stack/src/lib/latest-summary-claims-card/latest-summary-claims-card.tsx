@@ -16,7 +16,7 @@ import {
 import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -366,14 +366,14 @@ export const LatestSummaryClaimsCard: React.FC<
       ) : (
         <EmptyCheckWrapper
           Component={
-            <View style={styles.container}>
+            <TouchableOpacity
+              onPress={() => navigate(response?.data?.id?.toString())}
+              style={styles.container}
+            >
               <View style={styles.headerRow}>
                 <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
                   <Text style={styles.claimsNo}>{Strings.CLAIM_NUMBER_X}</Text>
-                  <Text
-                    style={[styles.claimsNo, styles.underline]}
-                    onPress={() => navigate(response?.data?.id?.toString())}
-                  >
+                  <Text style={[styles.claimsNo]}>
                     {titleTruncate(response?.data?.claimCode ?? '', 15)}
                   </Text>
                 </View>
@@ -439,7 +439,7 @@ export const LatestSummaryClaimsCard: React.FC<
                   {bottomCardData.message}
                 </Text>
               </View>
-            </View>
+            </TouchableOpacity>
           }
           check={_.isEmpty(response?.data)}
           emptyView={

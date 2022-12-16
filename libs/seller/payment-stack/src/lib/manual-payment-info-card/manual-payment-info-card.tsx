@@ -20,7 +20,7 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { useDispatch } from 'react-redux';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoCardProps {}
@@ -63,10 +63,10 @@ export const ManualPaymentInfoCard: React.FC<
             {getFormattedDate(selectedInvoice.invoiceDate, 'short-with-year')}
           </Text>
           <View style={styles.row}>
-            <View style={{ width: widthPercentageToDP(55) }}>
+            <View style={{ width: wp(55) }}>
               <Text style={styles.boldText20}>{formattedInvoiceNumber}</Text>
             </View>
-            <View style={{ width: widthPercentageToDP(30), paddingLeft: 20 }}>
+            <View style={{ alignItems: 'flex-end' }}>
               <Text style={styles.boldText24}>
                 {getFormattedAmount(
                   selectedInvoice.invoiceAmount -
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    // justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   boldText20: {
     ...fontConfig.default.bold,

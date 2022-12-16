@@ -22,9 +22,13 @@ import {
   getOverDueDays,
   ShimmerRefObject,
   ShimmerTextRefObject,
-  Strings,
 } from '@zonofi/zono-money-helpers';
-import { ShimmerText, ShimmerView } from '@zonofi/shared';
+import {
+  ShimmerText,
+  ShimmerView,
+  Strings,
+  titleTruncate,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 import _ from 'lodash';
@@ -87,10 +91,9 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
     }
     // }, 1200);
   }, [isLoading]);
-
-  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
-    'X',
-    invoiceNumber
+  const formattedInvoiceNumber = titleTruncate(
+    Strings.INV_NO.replace('X', invoiceNumber),
+    21
   );
 
   const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
@@ -127,7 +130,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
         </View>
-        <View style={styles.center}>
+        <View style={[styles.center, { paddingRight: wp(1) }]}>
           <ShimmerText
             ref={ref3}
             text={getFormattedAmount(amount)}
@@ -183,7 +186,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
               </View>
             }
             text={Strings.SHARE}
-            outerStyle={{ width: wp(22) }}
+            outerStyle={{ width: wp(20) }}
             style={styles.buttonContainer}
             textStyle={styles.buttonText}
             onPress={() =>
@@ -256,7 +259,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
   },
-  center: { justifyContent: 'center' },
+  center: { justifyContent: 'center', width: wp(45) },
   shimmer40: {
     width: wp(40),
     marginVertical: hp(0.5),

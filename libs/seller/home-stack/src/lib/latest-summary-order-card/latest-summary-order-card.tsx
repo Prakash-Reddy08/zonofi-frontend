@@ -14,7 +14,7 @@ import {
   OrderStatus,
   StatusVariants,
 } from '@zonofi/seller-utilities';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
@@ -331,14 +331,14 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
       ) : (
         <EmptyCheckWrapper
           Component={
-            <View style={styles.container}>
+            <TouchableOpacity
+              onPress={() => navigate(response?.data?.id?.toString())}
+              style={styles.container}
+            >
               <View style={styles.headerRow}>
                 <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
                   <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
-                  <Text
-                    style={[styles.orderNo, styles.underline]}
-                    onPress={() => navigate(response?.data?.id?.toString())}
-                  >
+                  <Text style={[styles.orderNo]}>
                     {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
                   </Text>
                 </View>
@@ -388,7 +388,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 </View>
               </View>
               {getBottomCard(response?.data?.status ?? '')}
-            </View>
+            </TouchableOpacity>
           }
           check={_.isEmpty(response?.data)}
           emptyView={
