@@ -101,7 +101,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       ? navigate(
           SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK,
           SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
-          { paymentId: addInfo.id }
+          { paymentId: addInfo.id, fromNotifications: true }
         )
       : null;
   };

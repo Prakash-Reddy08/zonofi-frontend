@@ -17,17 +17,10 @@ import { widthPercentageToDP } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface TeamHeaderProps {
   title: string;
-  navigation: any;
+  goBack: () => void;
 }
 
-export const TeamHeader: React.FC<TeamHeaderProps> = ({
-  title,
-  navigation,
-}) => {
-  const goBack = () => {
-    navigation.goBack();
-  };
-
+export const TeamHeader: React.FC<TeamHeaderProps> = ({ title, goBack }) => {
   return (
     <Header
       leftContainer={

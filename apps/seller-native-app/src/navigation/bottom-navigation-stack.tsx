@@ -64,7 +64,7 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN}
         component={PaymentsScreen}
         options={{
           unmountOnBlur: true,
@@ -81,7 +81,7 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
+        name={SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN}
         listeners={({ navigation, route }) => ({
           tabPress: () => {
             if (

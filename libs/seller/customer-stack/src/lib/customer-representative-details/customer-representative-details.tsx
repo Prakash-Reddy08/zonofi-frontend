@@ -9,6 +9,7 @@ import {
   emailValidate,
   FloatingLabelInput,
   fontConfig,
+  InputKeyboardType,
   mobileNumberValidate,
   nameValidate,
   Strings,
@@ -71,6 +72,7 @@ export const CustomerRepresentativeDetails: React.FC<
             dispatch(updateMobileNumber(text));
           }
         }}
+        keyboardType={InputKeyboardType.PHONE}
       />
       <FloatingLabelInput
         label={Strings.REPRESENTATIVE_EMAIL_ADDERESS}
@@ -86,6 +88,7 @@ export const CustomerRepresentativeDetails: React.FC<
             );
           }
         }}
+        keyboardType={InputKeyboardType.EMAIL}
       />
     </View>
   );

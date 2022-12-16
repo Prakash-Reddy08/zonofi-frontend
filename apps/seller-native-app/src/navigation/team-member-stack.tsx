@@ -17,7 +17,15 @@ export const TeamMemberStack: React.FC<TeamMemberStackProps> = () => {
         component={TeamScreen}
         options={{
           header: ({ navigation }) => (
-            <TeamHeader title={Strings.TEAM} navigation={navigation} />
+            <TeamHeader
+              title={Strings.TEAM}
+              goBack={() =>
+                navigation.navigate(
+                  SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                  { screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK }
+                )
+              }
+            />
           ),
         }}
       />
@@ -26,7 +34,12 @@ export const TeamMemberStack: React.FC<TeamMemberStackProps> = () => {
         component={AddTeamMemberScreen}
         options={{
           header: ({ navigation }) => (
-            <TeamHeader title={Strings.ADD_TEAM} navigation={navigation} />
+            <TeamHeader
+              title={Strings.ADD_TEAM}
+              goBack={() =>
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.TEAM_SCREEN)
+              }
+            />
           ),
         }}
       />

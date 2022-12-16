@@ -20,10 +20,13 @@ export default (props) => {
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Pressable
           onPress={() => {
-            //@ts-ignore
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-            });
+            navigation.navigate(
+              //@ts-ignore
+              SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+              {
+                screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+              }
+            );
           }}
         >
           <Icon

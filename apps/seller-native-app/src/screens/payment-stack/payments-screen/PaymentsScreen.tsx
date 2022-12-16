@@ -35,8 +35,6 @@ export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
   const navigate = (id: string) => {
-    console.warn(navigation.getState());
-
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,

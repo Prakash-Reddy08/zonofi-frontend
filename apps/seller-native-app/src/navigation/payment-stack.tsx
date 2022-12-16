@@ -43,8 +43,17 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                             SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
                         }
                       )
+                    : //@ts-ignore
+                    route.params?.fromNotifications
+                    ? navigation.navigate(
+                        SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                        {
+                          screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+                        }
+                      )
                     : navigation.navigate(
-                        SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN
+                        SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                        { screen: SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN }
                       )
                 }
               />
