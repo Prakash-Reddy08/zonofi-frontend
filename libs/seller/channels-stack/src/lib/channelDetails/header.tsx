@@ -16,7 +16,7 @@ export interface HeaderProps {
   onShowChannelDetailsModal: () => void;
   isDefaultChannel: any;
   role: string;
-  isMemberNotPresent?: string;
+  isMemberNotPresent?: boolean;
   channelId: string;
 }
 export const Header: React.FC<HeaderProps> = ({

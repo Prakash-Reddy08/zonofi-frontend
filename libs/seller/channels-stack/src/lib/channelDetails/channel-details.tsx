@@ -285,7 +285,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
       >
         {renderHeader()}
 
-        {channelDetails?.members?.map((item, index) => (
+        {channelDetails?.accessType === 'PVT' && channelDetails?.members?.map((item, index) => (
           <ChannelMemberItem
             key={index}
             item={item}
@@ -369,6 +369,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
         onShowChannelDetailsModal={() => setIsChannelDetailsModal(true)}
         role={role}
         channelId={channelId}
+        isMemberNotPresent={isMemberNotPresent}
       />
       <ScrollView>{renderContent()}</ScrollView>
       {selectedItem?.user?.id !== workspaceData.userId &&
@@ -398,7 +399,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
           />
         )}
 
-      {isChannelDetailsModal && (
+      {isChannelDetailsModal  && (
         <MobileActionModal
           isModalVisible={isChannelDetailsModal}
           onModalClose={() => {

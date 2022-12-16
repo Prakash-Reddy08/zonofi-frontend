@@ -99,8 +99,7 @@ export const Conversation = (props) => {
   const [isActionSheet, setIsActionSheet] = useState(false);
 
   let viewThread;
-  const validateDelete =
-    selectedMessage?.user?.workspaceId === user?.workspaceId ? true : false;
+  const validateDelete = selectedMessage?.user?.mbl === user?.mobile ? true : false;
   if (selectedMessage?.data?.channelType === 'TH') {
     viewThread = true;
   } else {
@@ -646,7 +645,7 @@ export const Conversation = (props) => {
           ]}
         />
       )}
-      {isModalVisible && (
+      {isModalVisible && !hideInput && (
         <MobileActionModal
           isModalVisible={isModalVisible}
           onModalClose={() => setIsModalVisible(false)}

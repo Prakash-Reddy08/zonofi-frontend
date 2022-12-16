@@ -139,7 +139,7 @@ export const MobileActionModal = (props) => {
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
           <Text style={[styles.heading, { color: '#9295a5' }]}>
-            MORE OPTIONS
+            MORE OPTIONS 89
           </Text>
           <View style={{ marginTop: 5 }}>
             {actionButton.map((item) => {
