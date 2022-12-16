@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     position: 'absolute',
     left: 8,
-    top: 14,
+    top: 25,
     justifyContent: 'center',
     alignContent: 'center',
   },

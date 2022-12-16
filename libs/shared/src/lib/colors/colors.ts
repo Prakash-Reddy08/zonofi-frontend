@@ -59,6 +59,7 @@ export const colors = {
     secondary: '#202129',
     tertiary: '#24252F',
     quaternary: '#20212A',
+    color: '#21222B',
   },
   backgroundLinearGradient: {
     firstColor: '#21222B',
@@ -109,6 +110,7 @@ export const colors = {
   gunMetal: {
     color: '#2D2F39B3',
     opacity50: '#2D2F3980',
+    secondary: '#252d38',
   },
   maximumBlue: {
     color: '#4CA6D0',

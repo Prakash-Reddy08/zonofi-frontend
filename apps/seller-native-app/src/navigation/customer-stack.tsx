@@ -20,15 +20,6 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN}
-        component={CustomersScreen}
-        options={{
-          header: () => {
-            return <CustomerSideStackHeader />;
-          },
-        }}
-      />
-      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN}
         component={CustomerProfileScreen}
         options={{

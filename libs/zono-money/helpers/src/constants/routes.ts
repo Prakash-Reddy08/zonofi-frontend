@@ -94,6 +94,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   KYCSTACK: 'KycStack',
   CHATS_STACK: 'ChatsStack',
   RECORD_PAYMENT_STACK: 'RecordPaymentStack',
+  TEAM_MEMBER_STACK: 'TeamMemberStack',
   LOGIN_SCREEN: 'LoginScreen',
   OTP_SCREEN: 'OtpScreen',
   PRINCIPAL_SCREEN: 'PrincipalScreen',
@@ -121,7 +122,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   CLAIMS_SCREEN: 'ClaimsScreen',
   HOME_SCREEN: 'HomeScreen',
   PAYMENTS_SCREEN: 'PaymentsScreen',
-  CUSTOMERS_SCREEN: 'CustomerScreen',
+  CUSTOMERS_SCREEN: 'CustomersScreen',
   LOGOUT_SCREEN: 'LogoutScreen',
   PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
   CREATE_CHANNEL_SCREEN: 'CreateChannel',
@@ -144,4 +145,6 @@ export const SELLER_NATIVE_APP_ROUTES = {
   PRINCIPAL_INVITE_SCREEN: 'PrincipalInviteScreen',
   PRINCIPAL_INVITE_ACCEPT_SCREEN: 'PrincipalInviteAcceptScreen',
   ADD_CUSTOMER_SCREEN: 'AddCustomerScreen',
+  TEAM_SCREEN: 'TeamScreen',
+  ADD_TEAM_MEMBER_SCREEN: 'AddTeamMemberScreen',
 };

@@ -130,40 +130,49 @@ export const usePubNubService = () => {
           })
         );
       }
+      const validateAndDispatch = async (
+        messages: Message[],
+        channelId: string
+      ) => {
+        if (!_.isEmpty(messages)) {
+          const messagesMap: Message[] = [];
+          messages?.map((mes) => {
+            const message = getMessageById(mes._id);
+            if (!message || (message && message.cId !== mes.cId)) {
+              messagesMap.push({
+                ...mes,
+                status: 'RCVD',
+              });
+            }
+          });
+          if (!_.isEmpty(messagesMap)) {
+            await addChannelMessages(
+              {
+                channelID: channelId,
+                messages: messagesMap,
+                updateCount: true,
+                userId: user?.id,
+              },
+              false,
+              true
+            );
+          }
+        }
+      };
+
       const { messages, channels } = parsePubNubMessage(
         [message.entity],
         timeToken,
         user?.id,
         message.pn_gcm.data.messageType
       );
-      if (!_.isEmpty(messages)) {
-        const messagesMap: Message[] = [];
-        messages?.messages.map((mes) => {
-          const message = getMessageById(mes._id);
-          if (!message || (message && message.cId !== mes.cId)) {
-            messagesMap.push({
-              ...mes,
-              status: 'RCVD',
-            });
-          }
-        });
-        if (!_.isEmpty(messagesMap)) {
-          await addChannelMessages(
-            {
-              channelID: channels[0].id,
-              messages: messagesMap,
-              updateCount: true,
-              userId: user.id,
-            },
-            false,
-            true
-          );
-        }
-      }
+
+      await validateAndDispatch(messages.messages, channels[0].channelID);
     }
   };
   const processTimeLineMessages = (message: PubNubMessage) => {
-    //message?.entity?.data && dispatch(addEvent(message.entity?.data as Event));
+    //@ts-ignore
+    message?.entity?.data && dispatch(addEvent(message.entity?.data as Event));
   };
 
   const processChannelMemberUpdated = (
@@ -249,96 +258,77 @@ export const usePubNubService = () => {
   const addChannelMessages = async (
     args: ChannelMessagesUpdateOrAddProps,
     publish = true,
-    receiverSide = false
+    receiver = false
   ) => {
-    const processedArgs = parseAndDispatchAddChannelMessages(
-      args,
-      receiverSide
-    );
-
+    const processedArgs = parseAndDispatchAddChannelMessages(args, receiver);
     if (publish) {
-      processedArgs?.messagesObj.map((msg: Message) => {
-        if (
-          processedArgs?.userId &&
-          !(msg?.chnType === 'C' || msg?.chnType === 'P')
-        ) {
-          publishMessage(processedArgs?.userId, msg);
-        }
+      processedArgs?.messagesObj.forEach((msg) => {
+        publishMessage(msg);
       });
     }
   };
 
   const deleteChannelMessages = async (
     payload: ChannelMessagesDeleteProps,
-    receiverSide = false
+    receiver = false
   ) => {
     if (user?.id) {
-      parseAndDispatchDeleteChannelMessages(payload, user?.id, receiverSide);
+      parseAndDispatchDeleteChannelMessages(payload, user?.id, receiver);
       const messages = Object.values(payload.messagesMap);
-      messages?.map((msg) => {
-        if (user?.id && !(msg?.chnType === 'C' || msg?.chnType === 'P')) {
-          publishMessage(user?.id, msg);
-        }
+      messages?.forEach((msg) => {
+        publishMessage(msg);
       });
     }
   };
 
-  const publishMessage = (userId: string, entity: Message) => {
-    const channelNames = [];
-    channelNames.push(entity.cId);
-
-    const channelLen = channelNames.length;
-    for (let index = 0; index < channelLen; index++) {
-      const channelName = channelNames[index];
-
-      if (channelName !== inboundChannel) {
-        const pnGcm: PnGcm = {
-          data: {
-            notification: {
-              body: entity.text ?? '',
-              title: entity.user?.fName ?? '',
-            },
-            eventDate: moment().toDate().toDateString(),
-            eventId: uuidv4(),
-            messageType: MessageType.TEXT_MESSAGE,
-            addInfo: {
-              channelId: entity.cId,
-              type: entity.type,
-              text: entity.text,
-              senderId: entity.sId,
-            } as MessageAdditionalInfo,
+  const publishMessage = (entity: Message) => {
+    if (!(entity?.chnType === 'C' || entity?.chnType === 'P')) {
+      const pnGcm: PnGcm = {
+        data: {
+          notification: {
+            body: entity.text ?? '',
+            title: entity.user?.fName ?? '',
           },
-          android: {
-            priority: 'high',
-            importance: 'high',
-          },
-        };
-        const entityUpdated = _.cloneDeep(entity);
-        if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
-          entityUpdated.media.map((x) => {
-            x.path = '';
-            x.sSts = 'P';
-          });
-        }
-        const message = {
-          type: 'ChatMessage',
-          entity: entityUpdated,
-          pn_gcm: pnGcm,
-        };
-        pubNub.publish(
-          {
-            message,
-            channel: channelName,
-            sendByPost: false,
-            storeInHistory: true,
-          },
-          (status, response) => {
-            if (status.error) {
-              // handle error
-            }
-          }
-        );
+          eventDate: moment().toDate().toDateString(),
+          eventId: uuidv4(),
+          messageType: MessageType.TEXT_MESSAGE,
+          addInfo: {
+            channelId: entity.cId,
+            type: entity.type,
+            text: entity.text,
+            senderId: entity.sId,
+          } as MessageAdditionalInfo,
+        },
+        android: {
+          priority: 'high',
+          importance: 'high',
+        },
+      };
+      const entityUpdated = _.cloneDeep(entity);
+      if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
+        entityUpdated.media.map((x) => {
+          x.path = '';
+          x.sSts = 'P';
+        });
       }
+      const message = {
+        type: 'ChatMessage',
+        entity: entityUpdated,
+        pn_gcm: pnGcm,
+      };
+      pubNub.publish(
+        {
+          message,
+          channel: entity.cId,
+          sendByPost: false,
+          storeInHistory: true,
+        },
+        (status, response) => {
+          if (status.error) {
+            // handle error
+          }
+        }
+      );
     }
   };
 
