@@ -31,6 +31,7 @@ import { RecordPaymentStack } from './record-payment-stack';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { KycStack } from './kyc-stack';
 import { KYCStatus, KYCStepStatus } from '@zonofi/shared';
+import { TeamMemberStack } from './team-member-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -126,6 +127,11 @@ export const RootNavigator = () => {
             options={{ headerShown: false }}
           />
         )}
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.TEAM_MEMBER_STACK}
+          component={TeamMemberStack}
+          options={{ headerShown: false }}
+        />
       </>
     );
   };

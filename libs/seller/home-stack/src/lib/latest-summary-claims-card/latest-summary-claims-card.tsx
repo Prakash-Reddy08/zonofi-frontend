@@ -1,5 +1,5 @@
-import { EmptyCheckWrapper, LoadingSpinner, ShimmerText } from '@zonofi/shared';
-import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { EmptyCheckWrapper, LoadingSpinner, Strings } from '@zonofi/shared';
+import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
 import {
   ClaimStatus,
@@ -13,11 +13,7 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -25,6 +21,10 @@ import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryClaimsCardProps {
@@ -441,8 +441,17 @@ export const LatestSummaryClaimsCard: React.FC<
               </View>
             </View>
           }
-          text={'No Data'}
           check={_.isEmpty(response?.data)}
+          emptyView={
+            <View style={styles.emptyContainer}>
+              <Z_SVGS.Warning
+                //@ts-ignore
+                height={40}
+                width={70}
+              />
+              <Text style={styles.emptyText}>{Strings.NO_DATA}</Text>
+            </View>
+          }
         />
       )}
     </>
@@ -526,5 +535,18 @@ const styles = StyleSheet.create({
   loadingSpinner: {
     paddingVertical: hvp(80),
     paddingHorizontal: wvp(60),
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: wp(20),
+    height: hp(20),
+  },
+  emptyText: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.manatee.color,
+    textAlign: 'center',
   },
 });

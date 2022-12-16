@@ -33,6 +33,7 @@
     "seller-settings-stack": "libs/seller/settings-stack",
     "seller-store": "libs/seller/store",
     "seller-styles": "libs/seller/styles",
+    "seller-team-member-stack": "libs/seller/team-member-stack",
     "seller-utilities": "libs/seller/utilities",
     "seller-web-app": "apps/seller-web-app",
     "seller-web-app-e2e": "apps/seller-web-app-e2e",

@@ -184,9 +184,6 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
   WAITING = 'waiting',
-  SUCCESSFUL = 'successful',
-  CANCELLED = 'Cancelled',
-  FAILED = 'Failed',
   NEUTRAL = 'neutral',
 }
 export enum SellerButtonVariants {
@@ -218,4 +215,10 @@ export enum KYCStepStatus {
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
+}
+
+export enum TeamInviteStatus {
+  ACCEPTED = 'A',
+  PENDING = 'P',
+  NOTINVITED = 'N',
 }
