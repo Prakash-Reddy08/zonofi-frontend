@@ -381,7 +381,7 @@ const ManageReminders = ({
                 data?.reminderFrequency[0]?.reminderJobHistory
                   ?.lastSentEmailDate
               ).format('h:mm A');
-        return (
+        return data?.reminderFrequency?.length > 0 ? (
           <div
             style={{
               alignItems: 'center',
@@ -392,37 +392,36 @@ const ManageReminders = ({
               flexDirection: 'row',
             }}
           >
-            <div
-              //onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: 6 }}
-            >
-              {createdReminder(
-                SVGS.Whatsapp,
-                lastSentWhatsappDate,
-                data?.reminderFrequency[0]?.reminderJobHistory?.isSentWhatsapp
-              )}
-            </div>
-            <div
-              //onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: 6 }}
-            >
-              {createdReminder(
-                SVGS.MailIcon,
-                lastSentEmailDate,
-                data?.reminderFrequency[0]?.reminderJobHistory?.isSentEmail
-              )}
-            </div>
-            <div
-              //onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: 6 }}
-            >
-              {createdReminder(
-                SVGS.SMS,
-                lastSentSMSDate,
-                data?.reminderFrequency[0]?.reminderJobHistory?.isSentSMS
-              )}
-            </div>
+            {data?.isWhatsapp && (
+              <div style={{ marginRight: 6 }}>
+                {createdReminder(
+                  SVGS.Whatsapp,
+                  lastSentWhatsappDate,
+                  data?.reminderFrequency[0]?.reminderJobHistory?.isSentWhatsapp
+                )}
+              </div>
+            )}
+            {data?.isEmail && (
+              <div style={{ marginRight: 6 }}>
+                {createdReminder(
+                  SVGS.MailIcon,
+                  lastSentEmailDate,
+                  data?.reminderFrequency[0]?.reminderJobHistory?.isSentEmail
+                )}
+              </div>
+            )}
+            {data?.isSMS && (
+              <div style={{ marginRight: 6 }}>
+                {createdReminder(
+                  SVGS.SMS,
+                  lastSentSMSDate,
+                  data?.reminderFrequency[0]?.reminderJobHistory?.isSentSMS
+                )}
+              </div>
+            )}
           </div>
+        ) : (
+          <></>
         );
       },
     },
@@ -455,7 +454,10 @@ const ManageReminders = ({
             }}
           >
             <a
-              onClick={() => setShowReminderMethod(true)}
+              onClick={() => {
+                handleReminderSelection(data?.id, true);
+                setShowReminderMethod(true);
+              }}
               style={{ marginRight: '15%' }}
             >
               <img src={SVGS.CreateIcon} />
@@ -464,7 +466,7 @@ const ManageReminders = ({
               onClick={() => deleteReminder(data?.inviteId)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.Delete} />
+              <img src={SVGS.DeleteEnabled} />
             </a>
           </div>
         );
