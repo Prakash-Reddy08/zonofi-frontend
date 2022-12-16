@@ -83,15 +83,9 @@ export const publishMediaItems = async (
 ) => {
   let canPublish = true;
 
-  if (!receiver && messageData.media) {
+  if (!receiver && messageData.media && messageData?.sType !== 'FRWD') {
     const mediaItems: Media[] = [];
     for (const media of messageData.media) {
-      if (media.sSts === 'F' || media.sSts === 'UF') {
-        mediaItems.push({
-          ...media,
-          sSts: 'P',
-        });
-      }
       const isUploaded = await uploadMedia(media, messageData._id, receiver);
       mediaItems.push({
         ...media,

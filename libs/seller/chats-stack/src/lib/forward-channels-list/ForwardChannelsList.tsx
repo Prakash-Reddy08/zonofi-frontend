@@ -16,12 +16,16 @@ import { View, TouchableOpacity, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { ForwardChatChannelItem } from '../../lib';
-import { CustomerChannels, ChannelTitle } from '@zonofi/seller-channels-stack';
+import {
+  CustomerChannels,
+  ChannelTitle,
+} from '@zonofi/seller-channels-stack';
 
 /* eslint-disable-next-line */
 export interface ForwardChannelsListProps {
   onChannelPress: (channel: Channel) => void;
   forwardSelectedChannels: any;
+  selectedMessageId:string;
 }
 
 enum ChannelType {
@@ -34,6 +38,7 @@ enum ChannelType {
 export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
   onChannelPress,
   forwardSelectedChannels,
+  selectedMessageId,
 }) => {
   const theme = useTheme();
   const [selectedChannel, setSelectedChannel] = useState(
@@ -116,15 +121,17 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
               <View style={{ marginTop: -10, marginBottom: 10 }}>
                 {getChannels(channelType).map((channel, index) => {
                   return (
-                    <View>
-                      <ForwardChatChannelItem
-                        key={index}
-                        selectedChannels={forwardSelectedChannels}
-                        channel={channel}
-                        onChannelPress={onChannelPress}
-                        // selectedChannelId={selectedChannelId}
-                      />
-                    </View>
+                    channel.id !== selectedMessageId && (
+                      <View>
+                        <ForwardChatChannelItem
+                          key={index}
+                          selectedChannels={forwardSelectedChannels}
+                          channel={channel}
+                          onChannelPress={onChannelPress}
+                          // selectedChannelId={selectedChannelId}
+                        />
+                      </View>
+                    )
                   );
                 })}
               </View>
@@ -140,7 +147,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                         console.log(channel, 'nmilogerrrrr');
                         return (
                           <View>
-                            {
+                            {channel.id !== selectedMessageId && (
                               <ForwardChatChannelItem
                                 key={index}
                                 selectedChannels={forwardSelectedChannels}
@@ -148,7 +155,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                                 onChannelPress={onChannelPress}
                                 // selectedChannelId={selectedChannelId}
                               />
-                            }
+                            )}
                           </View>
                         );
                       })}
@@ -175,6 +182,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                         // selectedChannelId={selectedChannelId}
                         forward={false}
                         forwardSelectedChannels={forwardSelectedChannels}
+                        selectedMessageId={selectedMessageId}
                       />
                     );
                   })}

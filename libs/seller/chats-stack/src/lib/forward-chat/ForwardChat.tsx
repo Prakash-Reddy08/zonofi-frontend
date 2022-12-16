@@ -14,13 +14,16 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useBottomSheet } from '@gorhom/bottom-sheet';
+import moment from 'moment';
 /* eslint-disable-next-line */
 export interface ForwardChatProps {
   selectedMessage: any;
+  handleCloseModal: () => void;
 }
 
 export const ForwardChat: React.FC<ForwardChatProps> = ({
   selectedMessage,
+  handleCloseModal,
 }) => {
   const navigation = useNavigation();
   const [selectedChannels, setSelectedChannels] = React.useState(new Map());
@@ -41,29 +44,45 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
 
   const onForwardClick = async () => {
     const messageID = selectedMessage?._id;
+
     const storeMessage = getMessageById(messageID);
+
     const message = _.cloneDeep(storeMessage);
     const newMsgId = uuidv4();
+
     Array.from(selectedChannels.keys()).map(async (channelID) => {
       const channel = selectedChannels.get(channelID);
       message._id = newMsgId;
       message.sSts = 'toBeSent';
       message.cId = channel.id;
       message.chnType = channel.channelType;
+      message.cAt = moment().valueOf();
       message.media?.forEach((x) => {
         x._id = uuidv4();
         x.cId = channel.id;
+        x.sSts = 'P';
+        x.isL = true;
       });
       message.sType = 'FRWD';
-      const response: any = await dispatch(
-        mediaApi.endpoints.copyMedia.initiate({
-          sourceChannelId: storeMessage?.media[0].cId,
-          destinationMessageId: newMsgId,
-          sourceMessageId: storeMessage?._id,
-          destinationChannelId: channelID,
-        })
-      );
-      if (response?.data) {
+
+      if (message.media) {
+        const response: any = await dispatch(
+          mediaApi.endpoints.copyMedia.initiate({
+            sourceChannelId: storeMessage?.media[0].cId,
+            destinationMessageId: newMsgId,
+            sourceMessageId: storeMessage?._id,
+            destinationChannelId: channelID,
+          })
+        );
+
+        if (response?.data) {
+          addChannelMessages({
+            channelID,
+            messages: [message],
+            updateCount: true,
+          });
+        }
+      } else {
         addChannelMessages({
           channelID,
           messages: [message],
@@ -81,6 +100,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         params: { channelId: Array.from(selectedChannels.keys())[0] },
       });
     }
+    handleCloseModal();
   };
   const canSend = selectedChannels.size;
 
@@ -107,6 +127,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           <ForwardChannelsList
             forwardSelectedChannels={selectedChannels}
             onChannelPress={onChannelClicked}
+            selectedMessageId={selectedMessage.cId}
           />
         </BottomSheetView>
       </View>

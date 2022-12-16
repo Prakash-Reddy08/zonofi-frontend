@@ -41,7 +41,7 @@ export const ProgressiveImage = (props) => {
     if (mediaItem?.path) {
       setUri(mediaItem?.path);
     } else {
-      if (_.isUndefined(media?.content)) {
+      if (_.isUndefined(media?.content && mediaItem?.sSts === 'P')) {
         const response = await getSignedUrl(
           mediaItem,
           mediaItem.cId,
@@ -80,6 +80,7 @@ export const ProgressiveImage = (props) => {
   // };
 
   useEffect(() => {
+    console.log(mediaItem?.sSts, mediaID, 'sSts');
     downloadMedia();
   }, [mediaItem?.sSts, mediaID]);
 

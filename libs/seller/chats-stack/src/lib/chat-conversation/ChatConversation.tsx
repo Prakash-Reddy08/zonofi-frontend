@@ -53,7 +53,9 @@ export const Conversation = (props) => {
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
+  const handleCloseModal =  React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
@@ -679,6 +681,7 @@ export const Conversation = (props) => {
         ref={bottomSheetModalRef}
         selectedMessage={selectedMessage}
         navigate={() => {}}
+        handleCloseModal={handleCloseModal}
       />
     </View>
   );
