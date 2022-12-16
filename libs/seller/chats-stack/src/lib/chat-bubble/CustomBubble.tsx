@@ -164,7 +164,7 @@ export const Bubble = (props) => {
   const { currentMessage } = props;
   const profilePic = currentMessage.user?.profilePic ?? '';
   const userName = currentMessage.user?.fName ?? 'Unknown';
-  const isExistingUser = currentMessage.user.id === props.user.id;
+  const isExistingUser = currentMessage.sId === props.user.id;
 
   return (
     <View
@@ -185,7 +185,7 @@ export const Bubble = (props) => {
         <View
           style={[
             styles.left.line,
-            { backgroundColor: !isExistingUser ? '#1ec17f' : '#9395a4' },
+            { backgroundColor: isExistingUser ? '#1ec17f' : '#9395a4' },
           ]}
         />
         <View style={{ justifyContent: 'center', width: wp(75) }}>

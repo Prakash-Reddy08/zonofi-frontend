@@ -222,3 +222,15 @@ export enum TeamInviteStatus {
   PENDING = 'P',
   NOTINVITED = 'N',
 }
+
+export enum DevicePlatform {
+  ANDROID = 'ANDROID',
+  IOS = 'IOS',
+  WEB = 'WEB',
+}
+
+export enum AppName {
+  SELLER = 'SELLER',
+  FIELD_COLLECT = 'FIELD_COLLECT',
+  ZONO_MONEY = 'ZONO_MONEY',
+}

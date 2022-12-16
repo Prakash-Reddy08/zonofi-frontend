@@ -1,3 +1,5 @@
+import { AppName, DevicePlatform } from '@zonofi/shared';
+
 export interface User {
   mobile: string;
   firstName: string;
@@ -42,4 +44,27 @@ export interface SendOTPResponse {
 export interface UserTokens {
   token: string;
   refreshToken: string;
+}
+
+export interface FCMTokenRequest {
+  appName: AppName;
+  deviceId?: string;
+  token: string;
+  userId: string;
+  workspaceId?: string;
+  devicePlatform: DevicePlatform;
+}
+export interface FCMTokenResponse {
+  appName: string;
+  deviceId: string;
+  token: string;
+  inviteId: string;
+  workspaceId: string;
+  devicePlatform: string;
+  lastUpdatedTime: string;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  statusCode: number;
+  responseStatus: string;
 }

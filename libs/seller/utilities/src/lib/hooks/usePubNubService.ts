@@ -39,12 +39,14 @@ import {
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/shared';
+import { useFCMService } from './useFCMService';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();
   const user = getUserData(store.getState());
   const channelGroup = `${user?.id}_CGD`;
   const inboundChannel = `${user?.id}_inbound_v1`;
+  const { initializeAndDispatchFCMToken } = useFCMService();
 
   const listener = {
     message: async (response: any) => {
@@ -332,23 +334,16 @@ export const usePubNubService = () => {
     }
   };
 
-  const connectPubnubToFCM = (fcmToken: string) => {
-    const channels = getAllChannelIds().map((val) => val?.toString());
-    pubNub.push
-      .addChannels({
+  const connectPubNubToFCM = async () => {
+    if (user) {
+      const fcmToken = await initializeAndDispatchFCMToken(user?.id);
+      const channels = getAllChannelIds().map((val) => val?.toString());
+      pubNub.push.addChannels({
         channels: [inboundChannel, ...channels],
         device: fcmToken,
         pushGateway: 'gcm',
-      })
-      .then((value) =>
-        console.log(
-          'value-12',
-          value,
-          fcmToken,
-          JSON.stringify(channels),
-          'done'
-        )
-      );
+      });
+    }
   };
 
   const realTimeMessagesStack: {
@@ -371,6 +366,6 @@ export const usePubNubService = () => {
     updateUnreadMessageCounts,
     addChannelMessages,
     deleteChannelMessages,
-    connectPubnubToFCM,
+    connectPubNubToFCM,
   };
 };
