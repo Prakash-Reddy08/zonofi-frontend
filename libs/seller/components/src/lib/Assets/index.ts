@@ -35,6 +35,7 @@ import CreateIcon from './svgs/createIcon.svg';
 import CreditCard from './svgs/credit-card.svg';
 import CustomersIcon from './svgs/customers.svg';
 import Delete from './svgs/Delete.svg';
+import DeleteEnabled from './svgs/DeleteEnabled.svg';
 import DeleteRed from './svgs/DeleteRed.svg';
 import DocumentIcon from './svgs/document.svg';
 import DropdownIcon from './svgs/Dropdown.svg';
@@ -138,6 +139,7 @@ export const SVGS = {
   CreditCard: CreditCard,
   CustomersIcon: CustomersIcon,
   Delete: Delete,
+  DeleteEnabled: DeleteEnabled,
   DeleteRed: DeleteRed,
   DocumentIcon: DocumentIcon,
   Dropdown: Dropdown,

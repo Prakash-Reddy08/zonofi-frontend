@@ -21,8 +21,6 @@ const Header = (props) => {
     lastPage,
     pageNo,
     screenName,
-    customerSearch,
-    setCustomerSearch,
     setSelectedFilters,
     workspaceId,
     appliedFilters,
@@ -37,7 +35,6 @@ const Header = (props) => {
     isDisabledNextButton,
   } = props;
   const navigation = useNavigation();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isCustomerListPage, setIsCustomerListPage] = useState(
     screenName === 'list'
   );
@@ -59,12 +56,6 @@ const Header = (props) => {
     dispatch(updateSelectedTab(value));
   };
 
-  const handleKeyDown = (e) => {
-    if (e.nativeEvent.key === 'Enter') {
-      setCustomerSearch(customerSearch);
-    }
-  };
-
   return (
     <View
       style={{
@@ -79,90 +70,58 @@ const Header = (props) => {
       {isCustomerListPage ? (
         !isSendReminder ? (
           <>
-            {!isSearchOpen && (
-              <View style={styles.tabcontainer}>
-                <TouchableOpacity
-                  onPress={() => {
-                    updateSelectedListTab(true);
-                    setPageNo(1);
-                  }}
-                  style={[
-                    styles.allTab,
-                    {
-                      backgroundColor: isAllCustomersTab
-                        ? '#E85B49'
-                        : 'transparent',
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.tabText,
-                      {
-                        color: isAllCustomersTab ? Colors.zonoWhite : '#9295A5',
-                      },
-                    ]}
-                  >
-                    All Customers
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    updateSelectedListTab(false);
-                    setPageNo(1);
-                  }}
-                  style={[
-                    styles.outstandingTab,
-                    {
-                      backgroundColor: !isAllCustomersTab
-                        ? '#E85B49'
-                        : 'transparent',
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.tabText,
-                      {
-                        color: !isAllCustomersTab
-                          ? Colors.zonoWhite
-                          : '#9295A5',
-                      },
-                    ]}
-                  >
-                    Outstanding
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-            {!isSearchOpen ? (
+            <View style={styles.tabcontainer}>
               <TouchableOpacity
-                onPress={() => setIsSearchOpen(true)}
-                style={styles.searchButton}
+                onPress={() => {
+                  updateSelectedListTab(true);
+                  setPageNo(1);
+                }}
+                style={[
+                  styles.allTab,
+                  {
+                    backgroundColor: isAllCustomersTab
+                      ? '#E85B49'
+                      : 'transparent',
+                  },
+                ]}
               >
-                <img src={SVGS.SearchIcon} />
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.searchTextInputView}>
-                <TextInput
-                  style={styles.textInputWithCustomer}
-                  onChangeText={setCustomerSearch}
-                  value={customerSearch}
-                  placeholder={'Search Customer'}
-                  placeholderTextColor="#9295a5"
-                  onKeyPress={handleKeyDown}
-                />
-                <TouchableOpacity
-                  onPress={() => {
-                    setCustomerSearch('');
-                    setIsSearchOpen(false);
-                  }}
-                  style={styles.closeButton}
+                <Text
+                  style={[
+                    styles.tabText,
+                    {
+                      color: isAllCustomersTab ? Colors.zonoWhite : '#9295A5',
+                    },
+                  ]}
                 >
-                  <img src={SVGS.CloseIconSVG} />
-                </TouchableOpacity>
-              </View>
-            )}
+                  All Customers
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  updateSelectedListTab(false);
+                  setPageNo(1);
+                }}
+                style={[
+                  styles.outstandingTab,
+                  {
+                    backgroundColor: !isAllCustomersTab
+                      ? '#E85B49'
+                      : 'transparent',
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.tabText,
+                    {
+                      color: !isAllCustomersTab ? Colors.zonoWhite : '#9295A5',
+                    },
+                  ]}
+                >
+                  Outstanding
+                </Text>
+              </TouchableOpacity>
+            </View>
             <View
               style={{
                 padding: 10,
@@ -177,7 +136,7 @@ const Header = (props) => {
                 }
               />
             </View>
-            {!isSearchOpen && !isAllCustomersTab && (
+            {!isAllCustomersTab && (
               <TouchableOpacity
                 style={styles.setReminderStyle}
                 onPress={() => {
@@ -187,7 +146,7 @@ const Header = (props) => {
                 <img src={SVGS.CalendarIcon} />
               </TouchableOpacity>
             )}
-            {!isSearchOpen && !isAllCustomersTab && (
+            {!isAllCustomersTab && (
               <LinearGradient
                 colors={['#50C9FF', '#007AB2']}
                 start={{ x: 0, y: 1 }}
@@ -205,43 +164,41 @@ const Header = (props) => {
                 </TouchableOpacity>
               </LinearGradient>
             )}
-            {!isSearchOpen && (
-              <>
-                <Text style={[fontSize.p1, styles.totalRecordText]}>
-                  {`${startRecord}-${endRecord} of ${totalRecords}`}
-                </Text>
-                <TouchableOpacity
-                  disabled={startRecord === 1 ? true : false}
-                  onPress={() => {
-                    onPreviousPage();
-                  }}
-                  style={styles.leftArrowStyle}
-                >
-                  <img
-                    src={
-                      startRecord === 1
-                        ? SVGS.LeftArrowCircleIcon
-                        : SVGS.LeftArrowCircleIconActive
-                    }
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  disabled={endRecord === totalRecords ? true : false}
-                  onPress={() => {
-                    onNextPage();
-                  }}
-                  style={styles.rightArrowStyle}
-                >
-                  <img
-                    src={
-                      endRecord === totalRecords
-                        ? SVGS.RightArrowCircleIcon
-                        : SVGS.RightArrowCircleIconActive
-                    }
-                  />
-                </TouchableOpacity>
-              </>
-            )}
+            <>
+              <Text style={[fontSize.p1, styles.totalRecordText]}>
+                {`${startRecord}-${endRecord} of ${totalRecords}`}
+              </Text>
+              <TouchableOpacity
+                disabled={startRecord === 1 ? true : false}
+                onPress={() => {
+                  onPreviousPage();
+                }}
+                style={styles.leftArrowStyle}
+              >
+                <img
+                  src={
+                    startRecord === 1
+                      ? SVGS.LeftArrowCircleIcon
+                      : SVGS.LeftArrowCircleIconActive
+                  }
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                disabled={endRecord === totalRecords ? true : false}
+                onPress={() => {
+                  onNextPage();
+                }}
+                style={styles.rightArrowStyle}
+              >
+                <img
+                  src={
+                    endRecord === totalRecords
+                      ? SVGS.RightArrowCircleIcon
+                      : SVGS.RightArrowCircleIconActive
+                  }
+                />
+              </TouchableOpacity>
+            </>
           </>
         ) : (
           <>
@@ -376,7 +333,7 @@ const styles = EStyleSheet.create({
     width: '200rem',
     padding: 5,
     backgroundColor: '#1A1B23',
-    marginRight: '20rem',
+    marginRight: '5rem',
   },
   allTab: {
     display: 'flex',

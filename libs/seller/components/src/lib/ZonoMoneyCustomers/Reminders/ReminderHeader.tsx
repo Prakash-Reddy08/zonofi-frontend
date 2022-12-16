@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 //todo
+import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { ArrowBack } from '../../Icons';
@@ -9,6 +10,10 @@ import LinearGradient from 'react-native-linear-gradient';
 
 const ReminderHeader = (props) => {
   let { setIsManageReminders, setShowReminderMethod, deleteReminder } = props;
+  const customerState = useAppSelector(getCustomerState);
+  const reminderPayload = customerState?.reminderPayload;
+  const isEnable = reminderPayload?.inviteIds?.length > 0;
+
   return (
     <View
       style={{
@@ -32,27 +37,36 @@ const ReminderHeader = (props) => {
       </View>
       <View style={styles.rightContainer}>
         <LinearGradient
-          colors={['#50C9FF', '#007AB2']}
+          colors={isEnable ? ['#50C9FF', '#007AB2'] : ['#34353E', '#34353E']}
           start={{ x: 0, y: 1 }}
           end={{ x: 1, y: 0 }}
           style={styles.editStyle}
         >
           <TouchableOpacity
+            disabled={!isEnable}
             style={styles.edit}
             onPress={() => {
               setShowReminderMethod(true);
             }}
           >
-            <Text style={styles.editText}>Edit</Text>
+            <Text
+              style={[
+                styles.editText,
+                { color: !isEnable ? '#909195' : '#FFFFFF' },
+              ]}
+            >
+              Edit
+            </Text>
           </TouchableOpacity>
         </LinearGradient>
         <TouchableOpacity
-          style={styles.deleteStyle}
+          disabled={!isEnable}
+          style={[styles.deleteStyle, { backgroundColor: '#34353E' }]}
           onPress={() => {
             deleteReminder();
           }}
         >
-          <img src={SVGS.Delete} color="#FFFFFF" />
+          <img src={isEnable ? SVGS.DeleteEnabled : SVGS.Delete} />
         </TouchableOpacity>
       </View>
     </View>
@@ -95,7 +109,6 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     marginRight: '10rem',
     marginLeft: '5rem',
-    backgroundColor: '#34353E',
   },
   editStyle: {
     display: 'flex',
@@ -120,7 +133,6 @@ const styles = EStyleSheet.create({
     lineHeight: '14rem',
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
-    color: Colors.zonoWhite,
   },
 });
 

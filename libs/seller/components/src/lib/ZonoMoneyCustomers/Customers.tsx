@@ -39,7 +39,6 @@ import {
 
 const Customers = (props) => {
   const [pageNo, setPageNo] = useState(1);
-  const [customerSearch, setCustomerSearch] = useState('');
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const linkTo = useLinkTo();
@@ -93,13 +92,20 @@ const Customers = (props) => {
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
+  const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
 
   useEffect(() => {
-    !(customerGroupId?.length > 0) &&
+    !showSearchedCustomers &&
       (isAllCustomersTab ? buildData() : buildOutstandingCustomerData());
   }, [pageNo, isAllCustomersTab]);
 
   useEffect(() => {
+    setShowSearchedCustomers(
+      customerGroupId?.length > 0 ||
+        customerIds?.length > 0 ||
+        mobileNumber?.length > 0 ||
+        customerCode?.length > 0
+    );
     isAllCustomersTab ? buildSearchData() : buildOutstandingCustomerData();
   }, [
     customerGroupId,
@@ -108,10 +114,11 @@ const Customers = (props) => {
     customerCode,
     outstandingAmountOperator,
     outstandingAmount,
+    isAllCustomersTab,
   ]);
 
   useEffect(() => {
-    if (customerGroupId?.length > 0) {
+    if (showSearchedCustomers) {
       setPageNo(1);
       setStartRecord(customerState?.customerFilterInfo?.startRecord ?? 0);
       setEndRecord(customerState?.customerFilterInfo?.endRecord ?? 0);
@@ -401,8 +408,6 @@ const Customers = (props) => {
               pageNo={pageNo}
               setPageNo={setPageNo}
               screenName={'list'}
-              customerSearch={customerSearch}
-              setCustomerSearch={setCustomerSearch}
               setSelectedFilters={setSelectedFilters}
               workspaceId={workspaceId}
               appliedFilters={appliedFilters}
@@ -460,7 +465,7 @@ const Customers = (props) => {
           >
             <CustomerList
               customersList={
-                customerSearch?.length >= 3 || customerGroupId.length > 0
+                showSearchedCustomers
                   ? isAllCustomersTab
                     ? searchList
                     : outstandingData

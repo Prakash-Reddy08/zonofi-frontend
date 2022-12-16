@@ -55,8 +55,25 @@ export const getCustomerList = (payload: Payload) => async (dispatch) => {
 
 export const getOutstandingCustomerList = (payload) => async (dispatch) => {
   const { ...paramObject } = payload;
+  const params = _pickBy(paramObject, _identity);
+  const queryParams = Object.keys(params)
+    .map((key) => {
+      const qString: string[] = [];
+      if (Array.isArray(params[key])) {
+        //@ts-ignore
+        for (let index = 0; index < params[key].length; index++) {
+          const value = params[key][index];
+          qString.push(
+            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+          );
+        }
+        return qString.join('&');
+      }
+      return `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`;
+    })
+    .join('&');
   const response = await Api.get<CustomerPartyAccount>(
-    `invoiceservice/partyAccountBook/balanceBySeller?${getParams(paramObject)}`
+    `invoiceservice/partyAccountBook/balanceBySeller?${queryParams}`
   );
   response?.data && dispatch(addOutstandingCustomerList(response.data));
   return response.data;
@@ -72,8 +89,25 @@ export const createCustomerReminder =
   };
 
 export const removeCustomerReminder = (payload) => async () => {
+  const params = _pickBy(payload, _identity);
+  const queryParams = Object.keys(params)
+    .map((key) => {
+      const qString: string[] = [];
+      if (Array.isArray(params[key])) {
+        //@ts-ignore
+        for (let index = 0; index < params[key].length; index++) {
+          const value = params[key][index];
+          qString.push(
+            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+          );
+        }
+        return qString.join('&');
+      }
+      return `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`;
+    })
+    .join('&');
   const response = await Api.get(
-    `communication/reminder/delete?${getParams(payload)}`
+    `communication/reminder/delete?${queryParams}`
   );
   if (response?.data?.statusCode === 422 && response?.data?.message) {
     AlertMessage('ERROR', response?.data?.message);
