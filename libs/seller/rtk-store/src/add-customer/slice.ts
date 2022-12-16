@@ -11,7 +11,6 @@ export interface AddCustomerState {
 
 export const initialAddCustomerState: AddCustomerState = {
   customerInviteDetails: {
-    email: '',
     name: '',
     gstin: '',
     businessPAN: '',

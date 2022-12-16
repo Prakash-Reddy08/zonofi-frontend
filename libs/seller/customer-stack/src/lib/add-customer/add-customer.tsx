@@ -4,6 +4,7 @@ import {
   getMobileNumber,
   getWorkspaceId,
   showToast,
+  updateAddCustomerData,
   useAddCustomerDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { ErrorVariants, useAppSelector } from '@zonofi/seller-utilities';
@@ -38,7 +39,6 @@ export const AddCustomer: React.FC<AddCustomerProps> = ({ navigation }) => {
       inviteStatus: 'sent',
     });
   };
-  console.warn(submitResponse, 'submitResponse');
 
   useEffect(() => {
     if (submitResponse?.isSuccess) {
@@ -51,6 +51,23 @@ export const AddCustomer: React.FC<AddCustomerProps> = ({ navigation }) => {
         })
       );
       navigation();
+      dispatch(
+        updateAddCustomerData({
+          name: '',
+          gstin: '',
+          businessPAN: '',
+          distributorCode: '',
+          companyName: '',
+          physicalAddress: {
+            address1: '',
+            address2: '',
+          },
+          postalCode: '',
+          stateId: '',
+          countryId: '',
+          cityName: '',
+        })
+      );
     } else if (submitResponse?.isError) {
       dispatch(
         showToast({
