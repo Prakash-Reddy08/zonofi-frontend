@@ -22,11 +22,11 @@ export const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   const AnimatedLinearGradient =
     Animated.createAnimatedComponent(LinearGradient);
   const MIN_HEADER_HEIGHT = hp(3);
-  const MAX_HEADER_HEIGHT = hp(5);
+  const MAX_HEADER_HEIGHT = hp(20);
 
   const headerHeight = scrollPosition.interpolate({
     inputRange: [0, 500],
-    outputRange: [MAX_HEADER_HEIGHT, MIN_HEADER_HEIGHT],
+    outputRange: [MIN_HEADER_HEIGHT, MAX_HEADER_HEIGHT],
     extrapolate: 'clamp',
   });
 

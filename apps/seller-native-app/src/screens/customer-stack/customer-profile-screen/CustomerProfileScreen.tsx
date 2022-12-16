@@ -61,6 +61,9 @@ export const CustomerProfileScreen: React.FC<
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const closeModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
   const [selectedTab, setSelectedTab] = React.useState(0);
 
   const navigate = () => {
@@ -289,6 +292,7 @@ export const CustomerProfileScreen: React.FC<
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
         navigate={navigateToPaymentReceiptScreen}
+        closeModal={closeModal}
       />
     </GradientView>
   );

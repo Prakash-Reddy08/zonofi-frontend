@@ -576,5 +576,6 @@
   "REINVITE": "Re-invite",
   "ADD_TO_GROUP": "Add to a Group",
   "EDIT_ASSIGNED_GROUPS": "Edit Assigned Groups",
-  "NO_DATA": "At this moment, there is no data."
+  "NO_DATA": "At this moment, there is no data.",
+  "INV_NO": "INV No. X"
 }
