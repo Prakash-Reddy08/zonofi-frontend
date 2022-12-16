@@ -17,6 +17,7 @@ import {
   getUserData,
   getWorkspace,
   useChangeAccessTypeMutation,
+  useDeleteChannelMutation,
   useLazyGetChannelMembersQuery,
   useLeaveChannelMutation,
   useMakeMemberAsAdminMutation,
@@ -51,7 +52,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const theme = useTheme();
   const { fonts } = theme;
   const channelId = route?.params?.channelId ?? ' ';
-  const allChannels = useAppSelector(getAllChannels)
+  const allChannels = useAppSelector(getAllChannels);
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
@@ -61,6 +62,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const [removeMemberChannel] = useRemoveChannelMemberMutation();
   const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
   const [changeChannelAccessType] = useChangeAccessTypeMutation();
+  const [deleteChannel, deleteChannelResponse] = useDeleteChannelMutation();
 
   useEffect(() => {
     fetchChannelMembers({
@@ -70,12 +72,23 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
 
   useEffect(() => {
     if (leaveChannelResponse.isSuccess) {
+      //@ts-ignore
       navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
         screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
         params: { channelId: channelId },
       });
     }
   }, [leaveChannelResponse]);
+
+  useEffect(() => {
+    if (deleteChannelResponse.isSuccess) {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+        params: { channelId: channelId },
+      });
+    }
+  }, [deleteChannelResponse]);
 
   const [showModal, setShowModal] = useState(false);
   const [isChannelDetailsModal, setIsChannelDetailsModal] = useState(false);
@@ -86,11 +99,13 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const privateChannelActions = [
     { title: 'Make Channel Public', type: 'changeChannelType' },
     { title: 'Leave Channel', type: 'leave' },
+    { title: 'Delete Channel', type: 'delete-channel' },
     { title: 'Cancel', type: 'cancel' },
   ];
 
   const publicChannelActions = [
     { title: 'Make Channel Private', type: 'changeChannelType' },
+    { title: 'Delete Channel', type: 'delete-channel' },
     { title: 'Cancel', type: 'cancel' },
   ];
 
@@ -346,6 +361,17 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
     }
   };
 
+  const onDeleteChannel = () => {
+    if (channelDetails) {
+      deleteChannel({
+        workspaceId: workspaceData.id,
+        channelId: channelDetails?.id,
+        channelType: channelDetails?.channelType ?? '',
+      });
+      setIsChannelDetailsModal(false);
+    }
+  };
+
   return (
     <View style={{ flex: 1 }}>
       <Header
@@ -356,6 +382,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
         goBack={() => navigation.goBack()}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
+          //@ts-ignore
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
             screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
             params: {
@@ -412,6 +439,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
           subTitle={count}
           channelType={channelDetails?.accessType}
           actionButton={actionButton}
+          onDeleteChannel={onDeleteChannel}
         />
       )}
     </View>
