@@ -55,6 +55,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           includeInvoiceDetails: true,
           includeLastPayment: true,
           searchKey: filterText,
+          includeOverDue: variant === CollectionListVariants.OVERDUE,
         });
         setFetchData(false);
       } else {

@@ -105,7 +105,7 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
         showToast({
           canDisplay: true,
           //@ts-ignore
-          message: response.error.data.message,
+          message: JSON.parse(response.error.data.message).message,
           responseStatus: 'ERROR',
           type: ErrorVariants.WARNING,
         })

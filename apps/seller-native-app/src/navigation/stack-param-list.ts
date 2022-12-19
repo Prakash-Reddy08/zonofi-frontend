@@ -10,7 +10,9 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
   route: RouteProp<AuthStackParamList, T>;
 };
 
-export type BottomNavigationStackParamList = {};
+export type BottomNavigationStackParamList = {
+  CustomersScreen: undefined;
+};
 export type BottomNavigationStackNavProps<
   T extends keyof BottomNavigationStackParamList
 > = {
@@ -80,6 +82,7 @@ export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
   CustomerScreen: undefined;
+  AddCustomerScreen: undefined;
 };
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
@@ -107,10 +110,6 @@ export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
 };
 
 export type PaymentStackParamList = {
-  // QrCodeScreen: undefined;
-  // RecordPaymentScreen: undefined;
-  // PaymentReceiptScreen: undefined;
-  // ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
   PaymentDetailsScreen: { paymentId: string };
 };
@@ -159,3 +158,13 @@ export type RecordPaymentStackNavProps<
   navigation: NativeStackNavigationProp<RecordPaymentStackParamList, T>;
   route: RouteProp<RecordPaymentStackParamList, T>;
 };
+
+export type TeamMemberStackParamList = {
+  TeamScreen: undefined;
+  AddTeamMemberScreen: undefined;
+};
+export type TeamMemberStackNavProps<T extends keyof TeamMemberStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<TeamMemberStackParamList, T>;
+    route: RouteProp<TeamMemberStackParamList, T>;
+  };

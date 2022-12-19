@@ -1,5 +1,5 @@
 import { Api } from '../api';
-import { MediaHeadersRequest, MediaRequest } from './model';
+import { MediaCopyRequest, MediaHeadersRequest, MediaRequest } from './model';
 
 export const mediaApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -21,8 +21,21 @@ export const mediaApi = Api.injectEndpoints({
         };
       },
     }),
+    copyMedia: builder.mutation<any, MediaCopyRequest>({
+      query(MediaCopyRequest) {
+        return {
+          url: `images/copy`,
+          method: 'POST',
+          body: MediaCopyRequest,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetSignUrlMutation, useGetSignUrlWithHeadersMutation } =
-  mediaApi;
+export const {
+  useGetSignUrlMutation,
+  useGetSignUrlWithHeadersMutation,
+  useCopyMediaMutation,
+} = mediaApi;

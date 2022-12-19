@@ -7,27 +7,37 @@ import {
 import React, { useState } from 'react';
 import {
   FlatList,
+  StyleProp,
   StyleSheet,
   Text,
+  TextStyle,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface DropDownInputProps {
   label: string;
+  labelStyle?: StyleProp<TextStyle>;
   optionList: {
     mainText: string;
     subText?: string;
     icon?: React.ReactChild;
     id: string;
   }[];
+  onPress?: (selected: string) => void;
 }
 
 export const DropDownInput: React.FC<DropDownInputProps> = ({
   label,
   optionList,
+  onPress,
+  labelStyle,
 }) => {
   const [focus, setFocus] = useState(false);
   const inputColor = focus ? colors.starCommandBlue.color : colors.onyx.color;
@@ -36,6 +46,10 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
   const onItemPress = (id: string) => {
     setSelectedItem([id]);
     setValue(optionList.find((x) => x.id === id)?.mainText ?? '');
+    if (onPress) {
+      onPress(id);
+    }
+    setFocus(false);
   };
   return (
     <View>
@@ -64,22 +78,41 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
           }}
           value={value}
           onChangeText={(text) => setValue(text)}
+          style={{ width: wp(70) }}
+        />
+        <Icon
+          type={'entypo'}
+          name={'chevron-down'}
+          size={18}
+          color={colors.manatee.color}
+          onPress={() => setFocus(true)}
         />
       </View>
       {focus && (
-        <FlatList
-          data={optionList}
-          renderItem={({ item }) => (
-            <CheckListItem
-              listItem={{
-                id: item.id,
-                value: item.mainText,
-              }}
-              onPress={onItemPress}
-              selectedIds={selectedItem}
-            />
-          )}
-        />
+        <View
+          style={{
+            borderRadius: 5,
+            borderWidth: 1,
+            borderColor: colors.manatee.color,
+          }}
+        >
+          <FlatList
+            data={optionList}
+            renderItem={({ item }) => (
+              <CheckListItem
+                listItem={{
+                  id: item.id,
+                  value: item.mainText,
+                }}
+                onPress={onItemPress}
+                selectedIds={selectedItem}
+              />
+            )}
+            style={{ maxHeight: hp(30) }}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+          />
+        </View>
       )}
     </View>
   );
@@ -89,7 +122,11 @@ const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 6,
-    paddingHorizontal: wvp(10),
+    paddingRight: wvp(10),
+    paddingLeft: wvp(5),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   regularText14Grey: {
     ...fontConfig.default.regular,

@@ -70,6 +70,9 @@
       ],
       "@zonofi/seller-store": ["libs/seller/store/src/index.ts"],
       "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
+      "@zonofi/seller-team-member-stack": [
+        "libs/seller/team-member-stack/src/index.ts"
+      ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],

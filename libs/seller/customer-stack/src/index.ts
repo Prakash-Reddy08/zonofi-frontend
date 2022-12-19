@@ -1,3 +1,4 @@
+export * from './lib/customer-address-details/customer-address-details';
 export * from './lib/customer-filter-bottom-modal/customer-filter-bottom-modal';
 export * from './lib/ledger-tab-options/ledger-tab-options';
 export * from './lib/payment-link-menu/payment-link-menu';
@@ -19,3 +20,7 @@ export * from './lib/customer-invoice-item/CustomerInvoiceItem';
 export * from './lib/customer-invoice-list/CustomerInvoiceList';
 export * from './lib/seller-customer-stack';
 export * from './lib/outstanding-invoice-amount-card/outstanding-invoice-amount-card';
+export * from './lib/add-customer/add-customer';
+export * from './lib/customer-business-details/customer-business-details';
+export * from './lib/customer-company-details/customer-company-details';
+export * from './lib/customer-representative-details/customer-representative-details';

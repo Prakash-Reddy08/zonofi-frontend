@@ -1,4 +1,4 @@
-import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import { useLazyGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
 import {
   HeaderSubheader,
@@ -14,13 +14,17 @@ import {
   OrderStatus,
   StatusVariants,
 } from '@zonofi/seller-utilities';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { EmptyCheckWrapper } from '@zonofi/shared';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryOrderCardProps {
@@ -327,14 +331,14 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
       ) : (
         <EmptyCheckWrapper
           Component={
-            <View style={styles.container}>
+            <TouchableOpacity
+              onPress={() => navigate(response?.data?.id?.toString())}
+              style={styles.container}
+            >
               <View style={styles.headerRow}>
                 <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
                   <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
-                  <Text
-                    style={[styles.orderNo, styles.underline]}
-                    onPress={() => navigate(response?.data?.id?.toString())}
-                  >
+                  <Text style={[styles.orderNo]}>
                     {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
                   </Text>
                 </View>
@@ -384,10 +388,19 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 </View>
               </View>
               {getBottomCard(response?.data?.status ?? '')}
+            </TouchableOpacity>
+          }
+          check={_.isEmpty(response?.data)}
+          emptyView={
+            <View style={styles.emptyContainer}>
+              <Z_SVGS.Warning
+                //@ts-ignore
+                height={40}
+                width={70}
+              />
+              <Text style={styles.emptyText}>{Strings.NO_DATA}</Text>
             </View>
           }
-          text={'No Data'}
-          check={_.isEmpty(response?.data)}
         />
       )}
     </>
@@ -471,5 +484,18 @@ const styles = StyleSheet.create({
   loadingSpinner: {
     paddingVertical: hvp(80),
     paddingHorizontal: wvp(60),
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: wp(20),
+    height: hp(20),
+  },
+  emptyText: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.manatee.color,
+    textAlign: 'center',
   },
 });

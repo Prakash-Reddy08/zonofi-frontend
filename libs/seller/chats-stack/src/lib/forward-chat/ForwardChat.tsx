@@ -1,42 +1,36 @@
 import React from 'react';
-
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { v4 as uuidv4 } from 'uuid';
 import { Button, useTheme } from 'react-native-paper';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
-import {
-  getMediaItemById,
-  getMessageById,
-  getUserData,
-} from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
+import { dispatch, getMessageById, mediaApi } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
-import moment from 'moment';
+import { usePubNubService } from '@zonofi/seller-utilities';
 import { isWeb } from '@zonofi/shared';
 import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { ForwardChannelsList } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-
+import { useBottomSheet } from '@gorhom/bottom-sheet';
+import moment from 'moment';
 /* eslint-disable-next-line */
 export interface ForwardChatProps {
-  closeForwardModal: () => void;
   selectedMessage: any;
+  handleCloseModal: () => void;
 }
 
 export const ForwardChat: React.FC<ForwardChatProps> = ({
-  closeForwardModal,
   selectedMessage,
+  handleCloseModal,
 }) => {
-  const userData = useAppSelector(getUserData);
   const navigation = useNavigation();
   const [selectedChannels, setSelectedChannels] = React.useState(new Map());
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const linkTo = useLinkTo();
   const { addChannelMessages } = usePubNubService();
+  const bootmSheet = useBottomSheet();
 
   const onChannelClicked = (item) => {
     const oldSelectedChannels = new Map(selectedChannels);
@@ -49,192 +43,64 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
   };
 
   const onForwardClick = async () => {
-    /*
-    1. Forwarding message with Images/without images
-    2. Forwarding Image
-    */
     const messageID = selectedMessage?._id;
-    // urlParams?.messageID ?? '';
-    // let messageID = 'd1875505-7222-4ca8-9c06-cc1cf1f5e36c';
-    const mediaID = '';
-    // urlParams?.mediaID ?? '';
-    // let mediaID = '';
-    const mediaItem: any = {};
-    const message: any = {};
-    let copyMsg: any = {};
-    let oldMessageID = '';
-    let oldChannelID = '';
-    let oldFileName = '';
-    let isMessageWithImages = false;
 
-    const isImageWithoutMessage = !!mediaID;
-    if (messageID) {
-      const message = getMessageById(messageID);
-      const copyMsgData = message.data?.items
-        ? { ...(message.data ?? {}), items: message.data.items }
-        : message.data;
-      copyMsg = { ...message, data: copyMsgData };
-      isMessageWithImages = !_.isEmpty(copyMsg.data?.items);
-      oldMessageID = messageID;
-      oldChannelID = message.channelID;
-    }
+    const storeMessage = getMessageById(messageID);
 
-    console.log(oldChannelID, 'older', oldMessageID);
-
-    const userToContactData = {
-      mobile: userData.mobile,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-      company: userData.company,
-      email: userData.email,
-      id: userData.id,
-      avatar: userData?.avatar,
-      name: userData?.name,
-      isTappitUser: true,
-      inPhoneBook: true,
-      systemFirstName: userData.firstName,
-      systemLastName: '',
-      lastAccessedTime: 0,
-      city: userData.city,
-      subtitle: userData.subtitle,
-    };
+    const message = _.cloneDeep(storeMessage);
+    const newMsgId = uuidv4();
 
     Array.from(selectedChannels.keys()).map(async (channelID) => {
-      const newMsgID = uuidv4();
-      let items = [],
-        mediaObj;
+      const channel = selectedChannels.get(channelID);
+      message._id = newMsgId;
+      message.sSts = 'toBeSent';
+      message.cId = channel.id;
+      message.chnType = channel.channelType;
+      message.cAt = moment().valueOf();
+      message.media?.forEach((x) => {
+        x._id = uuidv4();
+        x.cId = channel.id;
+        x.sSts = 'P';
+        x.isL = true;
+      });
+      message.sType = 'FRWD';
 
-      if (isMessageWithImages) {
-        items = copyMsg.data.items.map((item) => {
-          mediaObj = getMediaItemById(item);
-          const newItem = { ...mediaObj };
-          newItem.mediaID = uuidv4();
-          newItem.messageID = newMsgID;
-          newItem.channelID = channelID;
-          newItem.localPath = '';
-          newItem.storageStatus = 'P';
-          newItem.isLoading = true;
-          return newItem;
-        });
-      } else if (isImageWithoutMessage) {
-        mediaObj = getMediaItemById(mediaID);
-        oldChannelID = mediaObj.channelID;
-        oldMessageID = mediaObj.messageID;
-        oldFileName = mediaObj.contentUrl;
-        const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
-        const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
-        const newItem = { ...mediaObj };
-        newItem.mediaID = uuidv4();
-        newItem.channelID = channelID;
-        newItem.messageID = newMsgID;
-        newItem.contentUrl = `01.${fileExt}`;
-        newItem.localPath = '';
-        newItem.storageStatus = 'P';
-        newItem.isLoading = true;
-        copyMsg = {
-          messageType: '',
-          contentType: 'image',
-          data: {},
-        };
-        items = [newItem];
-      }
+      if (message.media) {
+        const response: any = await dispatch(
+          mediaApi.endpoints.copyMedia.initiate({
+            sourceChannelId: storeMessage?.media[0].cId,
+            destinationMessageId: newMsgId,
+            sourceMessageId: storeMessage?._id,
+            destinationChannelId: channelID,
+          })
+        );
 
-      const newMessage = {
-        _id: newMsgID,
-        text: copyMsg.text || '',
-        location: copyMsg?.location?.latitude
-          ? [copyMsg.location.latitude, copyMsg.location.longitude]
-          : [],
-        messageType: copyMsg.messageType || '',
-        channelID,
-        createdAt: moment().valueOf(),
-        senderID: userData.id,
-        contentType: copyMsg.contentType,
-        status: 'toBeSent',
-        additionalInfo: copyMsg?.additionalInfo ?? [],
-        user: userToContactData,
-        system: copyMsg?.system ?? false,
-        isChannel: true,
-        repliedFor: '',
-        data: items.length
-          ? {
-              ...copyMsg?.data,
-              items: items,
-              channelType: copyMsg?.data?.channelType,
-            }
-          : { ...copyMsg?.data, channelType: copyMsg?.data?.channelType } ?? {},
-        messageSubtype: 'FRWD',
-      };
-      if (isMessageWithImages || isImageWithoutMessage) {
-        let params: any = {
-          sourceChannelId: mediaObj?.channelID ?? oldChannelID,
-          destinationMessageId: newMsgID,
-          sourceMessageId: mediaObj?.messageID ?? oldMessageID,
-          destinationChannelId: channelID,
-        };
-        if (isImageWithoutMessage) {
-          params = {
-            ...params,
-            oldFileName,
-            newFileName: newMessage.data.items[0].contentUrl,
-          };
-        }
-        const response = await Api.post('images/copy', params);
-        console.log('response in upload images', params, response);
-        console.log('media itm', newMessage.data.items);
-
-        if (response) {
+        if (response?.data) {
           addChannelMessages({
             channelID,
-            messages: [newMessage],
+            messages: [message],
             updateCount: true,
           });
         }
       } else {
         addChannelMessages({
           channelID,
-          messages: [newMessage],
+          messages: [message],
           updateCount: true,
-          userId: userData.id,
         });
       }
-
-      // forwardMessages.push(newMessage);
     });
 
-    if (isWeb()) {
-      // closeForwardModal({
-      //   param: 'rootModal',
-      //   value: { visible: false, url: '' },
-      // });
-      // if (selectedChannels.size > 1) {
-      //   linkTo(`/admin/channels/chat?channelID=${oldChannelID}`);
-      //   // console.log('CHANNELID');
-      // } else {
-      //   linkTo(
-      //     `/admin/channels/chat?channelID=${
-      //       Array.from(selectedChannels.keys())[0]
-      //     }`
-      //   );
-      // }
+    if (selectedChannels.size > 1) {
+      navigation.goBack();
     } else {
-      if (selectedChannels.size > 1) {
-        //WHAT?
-        //TO-DO
-      } else {
-        navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-          screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-          params: { channelId: Array.from(selectedChannels.keys())[0] },
-        });
-      }
-      // linkTo()
+      bootmSheet.close();
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+        params: { channelId: Array.from(selectedChannels.keys())[0] },
+      });
     }
-
-    // dispatch(
-    //   messagesOperations.updateMessagesWithoutChannelID({
-    //     messages: forwardMessages,
-    //   }),
-    // );
+    handleCloseModal();
   };
   const canSend = selectedChannels.size;
 
@@ -261,6 +127,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
           <ForwardChannelsList
             forwardSelectedChannels={selectedChannels}
             onChannelPress={onChannelClicked}
+            selectedMessageId={selectedMessage.cId}
           />
         </BottomSheetView>
       </View>
@@ -292,7 +159,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
                   { color: colors.white, justifyContent: 'center' },
                 ]}
               >
-                {` Forward to ${selectedChannels.size} chat${
+                {`Forward to ${selectedChannels.size} chat${
                   selectedChannels.size > 1 ? 's' : ''
                 }`}
               </Text>

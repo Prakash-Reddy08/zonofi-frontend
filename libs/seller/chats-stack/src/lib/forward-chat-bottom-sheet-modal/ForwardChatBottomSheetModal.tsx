@@ -18,9 +18,10 @@ interface ForwardChatBottomSheetModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
   selectedMessage?: any;
   navigate: () => void;
+  handleCloseModal:()=> void;
 }
 export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalProps> =
-  forwardRef(({ navigate, selectedMessage }, ref) => {
+  forwardRef(({ navigate, selectedMessage,handleCloseModal }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     // const activeOffsetX = [-999, 999];
     const activeOffsetY = [-50, 50];
@@ -82,6 +83,7 @@ export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalPr
           <ForwardChat
             selectedMessage={selectedMessage}
             closeForwardModal={() => {}}
+            handleCloseModal={handleCloseModal}
           />
         </ScrollView>
         {/* </BottomSheetView> */}

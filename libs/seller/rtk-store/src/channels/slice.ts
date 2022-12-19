@@ -100,6 +100,15 @@ export const channelsSlice = createSlice({
         channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
+    builder.addMatcher(
+      channelsApi.endpoints.deleteChannel.matchFulfilled,
+      (state, action) => {
+        channelsSlice.caseReducers.removeChannel(
+          state,
+          action.payload.channelId
+        );
+      }
+    );
   },
 });
 

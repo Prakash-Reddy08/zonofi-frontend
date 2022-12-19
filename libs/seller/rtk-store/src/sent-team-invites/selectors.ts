@@ -16,6 +16,10 @@ const acceptedTeamInvitesStatus = createSelector(getInvitesState, (invite) =>
   _filter(invite, (i) => i?.inviteStatus === 'A')
 );
 
+const notAcceptedTeamInvitesStatus = createSelector(getInvitesState, (invite) =>
+  _filter(invite, (i) => i?.inviteStatus !== 'A')
+);
+
 export const getAllSentTeamInvites = (
   invitesState: any = getInvitesState()
 ) => {
@@ -49,3 +53,7 @@ export const getSentPendingTeamInvites = (
 export const getSentAcceptedTeamInvites = (
   invitesState: any = getInvitesState()
 ) => acceptedTeamInvitesStatus(invitesState);
+
+export const getSentNotAcceptedTeamInvites = (
+  invitesState: any = getInvitesState()
+) => notAcceptedTeamInvitesStatus(invitesState);

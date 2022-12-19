@@ -88,8 +88,9 @@ const AddChannel = (props) => {
         // contentType: images[0]?.mime,
         // localPath: images[0]?.path,
       };
-      createCustomerChannel(channelObj)
+      createCustomerChannel(channelObj);
     }
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
       screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
       params: { channelId: id, channelName: name },
@@ -98,7 +99,13 @@ const AddChannel = (props) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <Header goBack={() => navigation.goBack()} title={title ?? ' '} />
+      <Header
+        goBack={() =>
+          //@ts-ignore
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN)
+        }
+        title={title ?? ' '}
+      />
 
       <ScrollView
         style={styles.container}

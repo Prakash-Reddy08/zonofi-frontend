@@ -1,6 +1,6 @@
 import React, { forwardRef, useState } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Strings } from '@zonofi/zono-money-helpers';
 import BottomSheet, {
   BottomSheetModal,
@@ -64,12 +64,18 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
     }, [bottomSheetModalState]);
     const blurBackground = () => {
       return (
-        <BlurView
+        <TouchableOpacity
+          onPress={() => dispatch(toggleBottomSheetModal(false))}
           style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+          activeOpacity={1}
+        >
+          <BlurView
+            style={styles.absolute}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
       );
     };
     return (

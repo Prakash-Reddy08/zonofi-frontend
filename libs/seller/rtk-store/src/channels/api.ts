@@ -7,6 +7,8 @@ import {
   CreateChannel,
   CreateChannelResponse,
   CreateCustomerChannel,
+  DeleteChannelRequest,
+  DeleteChannelResponse,
   EditChannel,
   PublishMessageToChannelHierarchyRequest,
 } from './model';
@@ -156,6 +158,21 @@ export const channelsApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteChannel: builder.mutation<
+      DeleteChannelResponse,
+      DeleteChannelRequest
+    >({
+      query(params) {
+        return {
+          url: 'channel/delete',
+          method: 'DELETE',
+          body: params,
+        };
+      },
+      transformResponse: (response: DeleteChannelResponse[]) => {
+        return response[0];
+      },
+    }),
   }),
 });
 
@@ -170,4 +187,5 @@ export const {
   usePublishMessageToChannelHierarchyMutation,
   useMakeMemberAsAdminMutation,
   useAddChannelMembersMutation,
+  useDeleteChannelMutation,
 } = channelsApi;

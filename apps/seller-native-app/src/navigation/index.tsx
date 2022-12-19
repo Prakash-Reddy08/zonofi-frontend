@@ -15,22 +15,20 @@ import { PaymentStack } from './payment-stack';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   getWorkspace,
-  getFCMToken,
   getIsAuthenticated,
-  storeFCMToken,
   getKycStatus,
   getPrincipalInvite,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
 import { ChatsStack } from './chats-stack';
-import { useDispatch } from 'react-redux';
 import RNBootSplash from 'react-native-bootsplash';
-import messaging from '@react-native-firebase/messaging';
 import { RecordPaymentStack } from './record-payment-stack';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { KycStack } from './kyc-stack';
 import { KYCStatus, KYCStepStatus } from '@zonofi/shared';
+import { TeamMemberStack } from './team-member-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -39,10 +37,12 @@ export const RootNavigator = () => {
   const workspaceDetails = useAppSelector(getWorkspace);
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
+  const userDetails = useAppSelector(getUserData);
   const conditionForKyc =
     _.isEmpty(workspaceDetails.principal) &&
     !hasPrincipalInvite &&
     kycStatus !== KYCStepStatus.APPROVED;
+  const { connectPubNubToFCM } = usePubNubService();
 
   const AuthNavigator = () => {
     return (
@@ -126,28 +126,18 @@ export const RootNavigator = () => {
             options={{ headerShown: false }}
           />
         )}
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.TEAM_MEMBER_STACK}
+          component={TeamMemberStack}
+          options={{ headerShown: false }}
+        />
       </>
     );
   };
 
-  const { connectPubnubToFCM } = usePubNubService();
-  const fcmToken = useAppSelector(getFCMToken);
-  const dispatch = useDispatch();
-
-  const initializeFCM = async () => {
-    await messaging().registerDeviceForRemoteMessages();
-
-    const token = await messaging().getToken();
-
-    if (fcmToken !== token) {
-      dispatch(storeFCMToken(token));
-    }
-    connectPubnubToFCM(token);
-  };
-
   React.useEffect(() => {
-    initializeFCM();
-  }, [fcmToken]);
+    connectPubNubToFCM();
+  }, [userDetails]);
 
   return (
     <NavigationContainer

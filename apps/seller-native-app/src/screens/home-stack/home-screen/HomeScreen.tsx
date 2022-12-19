@@ -20,7 +20,6 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import notifee from '@notifee/react-native';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -31,7 +30,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   const [routes] = React.useState(
     !_.isEmpty(linkedWorkspaces)
       ? [
-          { key: 'PrincipalScreen', title: 'Principal' },
+          { key: 'PrincipalScreen', title: 'Principle' },
           { key: 'DashboardScreen', title: 'Dashboard' },
         ]
       : [{ key: 'DashboardScreen', title: 'Dashboard' }]
@@ -80,7 +79,14 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           indicatorStyle={styles.indicatorStyle}
           renderIndicator={(props) => {
             const width = props.getTabWidth(navigationState.index) - 10;
-            return <TabBarIndicator {...props} width={width} />;
+            const widthSingle = props.getTabWidth(navigationState.index) - 50;
+
+            return (
+              <TabBarIndicator
+                {...props}
+                width={!_.isEmpty(linkedWorkspaces) ? width : widthSingle}
+              />
+            );
           }}
           renderTabBarItem={(props) => (
             <TabBarItem
@@ -125,7 +131,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tabStyle: {
-    width: wp(26),
+    // width: wp(26),
+    maxWidth: wp(30),
   },
   tabBarStyle: {
     backgroundColor: colors.richBlack.color,
