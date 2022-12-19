@@ -722,7 +722,7 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
       let notifyPath = messageObj?.pn_gcm?.data?.path ?? '/Channels';
       let notifyParams = messageObj?.pn_gcm?.data?.params ?? {};
 
-      const messageEntity = getMessageForV1(msg);
+      const messageEntity = getMessageForV1(msg, messageObj);
       const process = new ChatMessageProcessor(
         { ...messageEntity },
         userId,
@@ -734,13 +734,13 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
   }
 }
 
-const getMessageForV1 = (msg) => {
+const getMessageForV1 = (msg, messageObj) => {
   if (msg?._v === 2) {
     const messageEntity = {
       _id: msg._id,
       text: msg.text,
       location: [],
-      messageType: msg.type,
+      messageType: msg.type || messageObj?.pn_gcm?.data?.messageType,
       channelID: msg.cId,
       createdAt: msg.cAt,
       senderID: msg.sId,
@@ -782,7 +782,7 @@ const getMessageForV1 = (msg) => {
       messageEntity.data.channelType = msg.chnType;
       messageEntity.data.channelID = msg.cId;
     }
-
+    messageEntity.data.workspaceId = messageObj?.pn_gcm?.data?.workspace?.id;
     return messageEntity;
   }
   return msg;
