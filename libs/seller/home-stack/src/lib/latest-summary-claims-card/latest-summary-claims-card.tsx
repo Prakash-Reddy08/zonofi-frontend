@@ -324,7 +324,7 @@ export const LatestSummaryClaimsCard: React.FC<
             `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+            getFormattedDate(response?.data?.validatedDate, 'long')
           ),
         };
       case ClaimStatus.FT_REJECTED:
