@@ -27,9 +27,11 @@ import {
   eventsOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
+import { store as rtkStore } from '@zonofi/seller-rtk-store';
 import { MarketPromotionLabel, AnalyticsService } from '@zonofi/seller-helpers';
 
 const ChatsLayout = (props) => {
+  console.log(rtkStore.getState(), 'POPI123');
   const { width, height } = Dimensions.get('window');
   const [channelItem, setChannelItem] = useState();
   const [showChannelDetails, setShowChannelDetails] = useState(false);

@@ -1,8 +1,4 @@
-import {
-  getMessageById,
-  MessageModel,
-  VerifyOTPResponse as User,
-} from '@zonofi/seller-rtk-store';
+import { getMessageById, Message, User } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React from 'react';
 
@@ -11,7 +7,7 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ReplyMessageDetailsProps {
-  currentMessage: MessageModel;
+  currentMessage: Message;
   user: User;
 }
 
@@ -19,8 +15,8 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
   currentMessage,
   user,
 }) => {
-  if (currentMessage.repliedFor) {
-    const tempMsg = getMessageById(currentMessage.repliedFor);
+  if (currentMessage.rFor) {
+    const tempMsg = getMessageById(currentMessage.rFor);
     if (!_.isEmpty(tempMsg)) {
       return (
         <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
@@ -32,7 +28,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   flexDirection: 'row',
                   flexWrap: 'wrap',
                   alignItems: 'center',
-                  paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
+                  paddingRight: tempMsg.type === 'image' ? 10 : 0,
                 }}
               >
                 <Icon type="material" name="reply" color="#9295a5" size={16} />
@@ -58,11 +54,99 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   numberOfLines={1}
                 >
                   {' '}
-                  {tempMsg?.user?.firstName}
+                  {
+                    //TO-DO
+                    //@ts-ignore
+                    tempMsg?.user?.firstName
+                  }
                 </Text>
 
-                {tempMsg.contentType === 'image' ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {
+                  //TO-DO
+                  //@ts-ignore
+                  tempMsg.contentType === 'image' ? (
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <Text
+                        style={[
+                          // fonts.regular,
+                          // fontSize.p0,
+                          styles.repliedForText,
+                          {
+                            color: '#9295a5',
+                            flexWrap: 'wrap',
+                            maxWidth: '90%',
+                          },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {tempMsg.text.length > 0 ? '• ' + tempMsg.text : ' • '}
+                      </Text>
+                      {!tempMsg.text.length && (
+                        <Icon
+                          type="evilicon"
+                          name="image"
+                          size={15}
+                          color="#9295a5"
+                        />
+                      )}
+                      <Text
+                        style={[
+                          // fonts.regular,
+                          // fontSize.p0,
+                          styles.repliedForText,
+                          { color: '#9295a5' },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {!tempMsg?.text?.length ? 'Photo' : ''}
+                      </Text>
+                    </View>
+                  ) : //TO-DO
+                  //@ts-ignore
+                  tempMsg.contentType === 'document' ? (
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <Text
+                        style={[
+                          // fonts.regular,
+                          // fontSize.p0,
+                          styles.repliedForText,
+                          {
+                            color: '#9295a5',
+                            flexWrap: 'wrap',
+                            maxWidth: '90%',
+                          },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {tempMsg.text.length > 0
+                          ? ' •  ' + tempMsg.text
+                          : ' • '}
+                      </Text>
+                      {!tempMsg.text.length && (
+                        <Icon
+                          type="entypo"
+                          name="attachment"
+                          size={12}
+                          color="#9295a5"
+                        />
+                      )}
+                      <Text
+                        style={[
+                          // fonts.regular,
+                          // fontSize.p0,
+                          styles.repliedForText,
+                          { color: '#9295a5' },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {!tempMsg?.text?.length ? 'Attachment' : ''}
+                      </Text>
+                    </View>
+                  ) : (
                     <Text
                       style={[
                         // fonts.regular,
@@ -71,95 +155,32 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                         {
                           color: '#9295a5',
                           flexWrap: 'wrap',
-                          maxWidth: '90%',
                         },
                       ]}
                       numberOfLines={1}
                     >
-                      {tempMsg.text.length > 0 ? '• ' + tempMsg.text : ' • '}
+                      {'• ' + tempMsg.text}
                     </Text>
-                    {!tempMsg.text.length && (
-                      <Icon
-                        type="evilicon"
-                        name="image"
-                        size={15}
-                        color="#9295a5"
-                      />
-                    )}
-                    <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        { color: '#9295a5' },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {!tempMsg?.text?.length ? 'Photo' : ''}
-                    </Text>
-                  </View>
-                ) : tempMsg.contentType === 'document' ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        {
-                          color: '#9295a5',
-                          flexWrap: 'wrap',
-                          maxWidth: '90%',
-                        },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {tempMsg.text.length > 0 ? ' •  ' + tempMsg.text : ' • '}
-                    </Text>
-                    {!tempMsg.text.length && (
-                      <Icon
-                        type="entypo"
-                        name="attachment"
-                        size={12}
-                        color="#9295a5"
-                      />
-                    )}
-                    <Text
-                      style={[
-                        // fonts.regular,
-                        // fontSize.p0,
-                        styles.repliedForText,
-                        { color: '#9295a5' },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {!tempMsg?.text?.length ? 'Attachment' : ''}
-                    </Text>
-                  </View>
-                ) : (
-                  <Text
-                    style={[
-                      // fonts.regular,
-                      // fontSize.p0,
-                      styles.repliedForText,
-                      {
-                        color: '#9295a5',
-                        flexWrap: 'wrap',
-                      },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {'• ' + tempMsg.text}
-                  </Text>
-                )}
+                  )
+                }
               </View>
-              {tempMsg.contentType === 'image' && (
-                <View style={{ position: 'absolute', right: 0 }}>
-                  <Image
-                    style={styles.replyImage}
-                    source={{ uri: tempMsg.contentUrl }}
-                  />
-                </View>
-              )}
+              {
+                //TO-DO
+                //@ts-ignore
+                tempMsg.contentType === 'image' && (
+                  <View style={{ position: 'absolute', right: 0 }}>
+                    <Image
+                      style={styles.replyImage}
+                      source={{
+                        uri:
+                          //TO-DO
+                          //@ts-ignore
+                          tempMsg.contentUrl,
+                      }}
+                    />
+                  </View>
+                )
+              }
             </View>
           </View>
           {/* <View>

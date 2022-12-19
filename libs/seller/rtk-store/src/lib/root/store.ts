@@ -1,7 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { localAppStorage } from './local-storage';
 import { persistReducer, persistStore } from 'redux-persist';
-import { Api,userSlice,workspaceSlice,channelsSlice,kycSlice,inviteSlice } from '../../lib';
+import {
+  Api,
+  userSlice,
+  workspaceSlice,
+  channelsSlice,
+  kycSlice,
+  inviteSlice,
+} from '../../lib';
 import appReducer from './appReducer';
 import thunk from 'redux-thunk';
 
@@ -27,8 +34,6 @@ const rootReducer = (state: any, action: any) => {
 };
 
 const pReducer = persistReducer(persistConfig, rootReducer);
-//@ts-ignore
-const createDebugger = require('redux-flipper').default;
 
 const reduxStore = configureStore({
   reducer: pReducer,
@@ -36,7 +41,7 @@ const reduxStore = configureStore({
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat([Api.middleware, thunk, createDebugger()]),
+    }).concat(Api.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

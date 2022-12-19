@@ -5,7 +5,7 @@ import notifee, {
   EventType,
 } from '@notifee/react-native';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import { navigationRef } from '@zonofi/zono-money-helpers';
+// import { navigationRef } from '@zonofi/zono-money-helpers';
 import { getConditionalNavigationShiftCases } from '../functions';
 import { Notification, PnGcm, PnGcmData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -28,8 +28,8 @@ export const displayNotifications = async (
       await notifee.displayNotification({
         title: notification.title,
         body: notification.body,
-      //TO-DO
-      //@ts-ignore
+        //TO-DO
+        //@ts-ignore
         data: message.data,
         android: {
           color: AndroidColor.PURPLE,
@@ -71,22 +71,23 @@ export const notificationForegroundEvent = () => {
 export const notificationAppOpenedListener = (
   remoteMessage: FirebaseMessagingTypes.RemoteMessage | PnGcm
 ) => {
-        //TO-DO
-      //@ts-ignore
+  //TO-DO
+  //@ts-ignore
   const messageData: PnGcmData = remoteMessage?.data;
   conditionalNavigation(messageData);
 };
 
 const navigateToScreen = (stack: string, screen: string, params?: any) => {
-  const navigatorIsReady = navigationRef.isReady();
-  if (navigatorIsReady) {
-          //TO-DO
-      //@ts-ignore
-    navigationRef.navigate(stack, {
-      screen: screen,
-      params: params,
-    });
-  }
+  //TO-DO
+  // const navigatorIsReady = navigationRef.isReady();
+  // if (navigatorIsReady) {
+  //         //TO-DO
+  //     //@ts-ignore
+  //   navigationRef.navigate(stack, {
+  //     screen: screen,
+  //     params: params,
+  //   });
+  // }
 };
 
 const conditionalNavigation = (data: PnGcmData) => {

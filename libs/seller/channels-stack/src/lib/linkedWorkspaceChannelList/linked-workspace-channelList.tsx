@@ -20,6 +20,8 @@ const LinkedWorkspaceChannelList = (props) => {
   const title = item ? imageTitle(channelName, 1) : '';
   const unreadCountTotal = unreadMessegeCountMyChannels(item?.channels);
 
+  //TO-DO
+  //@ts-ignore
   const renderItem = (item: any) => {
     const principalids = item.channels.map((el) => el.id);
     const channels = item?.channels ? getChannelsById(principalids) : [];

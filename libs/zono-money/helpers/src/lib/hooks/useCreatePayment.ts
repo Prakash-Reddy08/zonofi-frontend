@@ -14,9 +14,9 @@ import {
 import _ from 'lodash';
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { areNil } from '../assits/functions';
+import { areNil } from '../../lib';
 
-import { CheckOutType, ErrorVariants, PaymentProvider } from '../types/enum';
+import { CheckOutType, ErrorVariants, PaymentProvider } from '../../lib';
 
 export const useCreatePayment = (navigate: (param: string) => void) => {
   const teamMember = getTeamMember(store.getState());

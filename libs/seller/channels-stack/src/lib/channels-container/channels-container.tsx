@@ -16,12 +16,16 @@ import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { LoadingSpinner, Strings } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  Strings,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
 import { useNavigation } from '@react-navigation/native';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+//TO-DO
 import {
   SceneMap,
   TabBar,
@@ -72,6 +76,8 @@ export const ChannelsContainer = () => {
       position: 1,
       color: '#e85b49',
       buttonSize: 40,
+      //TO-DO
+      //@ts-ignore
       textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
     },
@@ -87,6 +93,8 @@ export const ChannelsContainer = () => {
       name: 'channel',
       position: 2,
       text: 'New Channel',
+      //TO-DO
+      //@ts-ignore
       textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
       color: '#137fb7',
@@ -173,6 +181,8 @@ export const ChannelsContainer = () => {
     return (
       <ScrollView style={{ marginTop: 20 }}>
         {!_.isEmpty(customerGroupChannels) ? (
+          //TO-DO
+          //@ts-ignore
           customerGroupChannels?.map((group, index) => {
             if (!_.isEmpty(group?.channels))
               return (
@@ -246,9 +256,11 @@ export const ChannelsContainer = () => {
         position="right"
         onPressItem={(name) => {
           setFloatingIcon(!floatingIcon);
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
-          });
+          //TO-DO
+          //@ts-ignore
+          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          //   screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
+          // });
         }}
       />
     );

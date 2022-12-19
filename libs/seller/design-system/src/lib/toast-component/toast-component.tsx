@@ -1,13 +1,14 @@
 import { getToast, hideToast } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { colors } from '@zonofi/shared';
-import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, Strings } from '@zonofi/shared';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import { fontConfig } from '../fonts/fonts';
-import { Snackbar } from '@zonofi/zono-money-design-system';
+//TO-DO
+// import { Snackbar } from '@zonofi/zono-money-design-system';
 /* eslint-disable-next-line */
 export interface ToastComponentProps {}
 
@@ -40,15 +41,16 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
     }
   };
   return (
-    <Snackbar
-      borderRadius={10}
-      colors={variantToColors(toast.type)}
-      delay={10000}
-      trigger={toast.canDisplay}
-      dismiss={() => {
-        dispatch(hideToast());
-      }}
-    >
+    // <Snackbar
+    //   borderRadius={10}
+    //   colors={variantToColors(toast.type)}
+    //   delay={10000}
+    //   trigger={toast.canDisplay}
+    //   dismiss={() => {
+    //     dispatch(hideToast());
+    //   }}
+    // >
+    <View>
       <View style={[styles.container]}>
         <View style={styles.leftContainer}>
           <Text style={styles.headerText}>{toast.message}</Text>
@@ -63,7 +65,9 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
           <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
         </TouchableOpacity>
       </View>
-    </Snackbar>
+    </View>
+
+    // </Snackbar>
   );
 };
 

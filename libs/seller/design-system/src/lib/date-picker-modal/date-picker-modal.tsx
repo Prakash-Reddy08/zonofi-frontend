@@ -23,7 +23,7 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BlurView } from '@react-native-community/blur';
+// import { BlurView } from '@react-native-community/blur';
 import { Strings } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
@@ -47,12 +47,13 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
 
     const blurBackground = () => {
       return (
-        <BlurView
-          style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+        // <BlurView
+        //   style={styles.absolute}
+        //   blurType="dark"
+        //   blurAmount={10}
+        //   reducedTransparencyFallbackColor="white"
+        // />
+        <View></View>
       );
     };
 

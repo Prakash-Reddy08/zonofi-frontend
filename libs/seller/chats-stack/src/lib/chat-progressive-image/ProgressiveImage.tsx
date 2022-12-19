@@ -54,6 +54,8 @@ export const ProgressiveImage = (props) => {
 
   const updateMedia = (response) => {
     const updateData = { ...messageData };
+    //TO-DO
+    //@ts-ignore
     const mediaData = updateData?.media.map((x) => {
       if (x._id === mediaID) {
         return { ...x, sSts: response ? 'D' : 'N' };

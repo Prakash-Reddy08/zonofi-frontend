@@ -1,6 +1,6 @@
 import { useLazyGetPaymentQuery } from '@zonofi/zono-money-store';
 import React from 'react';
-import { PaymentRequestStatusEnum } from '../types/enum';
+import { PaymentRequestStatusEnum } from '../../lib';
 
 export const usePaymentVerificationTimer = (
   navigate: (status: PaymentRequestStatusEnum) => void,

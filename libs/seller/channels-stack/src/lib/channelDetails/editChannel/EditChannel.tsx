@@ -67,8 +67,6 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
     // };
     // const isUploaded =
     //   await mediaService.uploadMedia(mediaItem);
-
-    console.log('isUploaded', isUploaded);
   };
 
   const updateChannel = async () => {

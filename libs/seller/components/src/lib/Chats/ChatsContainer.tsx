@@ -2,13 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dimensions, InteractionManager, BackHandler } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+
 import {
   channelsOperations,
   messagesOperations,
@@ -19,25 +13,64 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
-import Conversation from './Conversation';
-import ChatHeader from './ChatHeader';
+// import Conversation from './Conversation';
+// import ChatHeader from './ChatHeader';
+
+// import {
+//   pubnub,
+//   isWeb,
+//   PubNubHistoryManager,
+//   NavigationService,
+//   RouteName,
+//   ThreadTypesEnum,
+// } from '@zonofi/seller-helpers';
+import {
+  useIsFocused,
+  useLinkTo,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+// import { ChatHeader } from '@zonofi/seller-chats-stack';
 
 import {
-  pubnub,
-  isWeb,
-  PubNubHistoryManager,
-  NavigationService,
-  RouteName,
-  ThreadTypesEnum,
-} from '@zonofi/seller-helpers';
+  addChannelMessages,
+  deleteChannelMessagesFromUI,
+  dispatch,
+  getChannelById,
+  getMessagesByFilteringChannelId,
+  getUserData,
+  updateChannel,
+  useLazyGetChannelMembersQuery,
+  // sampleThreadsData,
+} from '@zonofi/seller-rtk-store';
+import { isWeb, ThreadTypesEnum } from '@zonofi/shared';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+import _ from 'lodash';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 const ChatsContainer = (props) => {
-  // console.log('props in chat', props);
   const route = useRoute();
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  const channelID = props.channelID ?? route?.params?.channelID ?? '';
+  const channelID = route?.params?.channelID ?? '';
+  const channel = getChannelById(channelID);
+  const user = useAppSelector(getUserData);
+  // const messages = useAppSelector((state) => {
+  //   getMessagesByChannelID(channelID).map((message: MessageModel) => {
+  //     return {
+  //       ...message,
+  //       user: { ...message?.user, _id: message?.user?.id },
+  //     };
+  //   });
+  // });
+  const messages = useAppSelector((state) => {
+    const messagess = getMessagesByFilteringChannelId(state, channelID);
+    return messagess;
+  });
+  const threadsData = [];
   const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});
   const [dontShowLoadEarlier, setDontShowLoadEarlier] = useState({});
@@ -50,148 +83,8 @@ const ChatsContainer = (props) => {
   const [hideInput, setHideInput] = useState(false);
   const [modeType, setModeType] = useState('');
   const MESSAGE_COUNT = 20;
-
-  // console.log('route in app', route, channelID, props);
-
-  const getMessagesFromPubnub = async () => {
-    setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: true });
-    // console.log('in getting Messages from pubnub', isLoadingEarlier);
-    let channelDetails = props.channel;
-    let subscriptionDate;
-    let unSubscriptionDate;
-
-    channelDetails &&
-      channelDetails.members &&
-      channelDetails.members.map((el) => {
-        if (el.user.id === props.user.id) {
-          subscriptionDate = Date.parse(el.subscriptionDate);
-          unSubscriptionDate = Date.parse(el.unSubscriptionDate);
-        }
-      });
-
-    const payload = {
-      channels: [channelID],
-      count: MESSAGE_COUNT,
-    };
-
-    //// to set Start.
-    if (!lastMsgFetchedTimetoken[channelID] && unSubscriptionDate) {
-      payload.start = unSubscriptionDate;
-    }
-
-    // to set a end.
-    if (subscriptionDate) {
-      payload.end = subscriptionDate;
-    }
-
-    if (lastMsgFetchedTimetoken[channelID] > subscriptionDate) {
-      payload.start = lastMsgFetchedTimetoken[channelID];
-    }
-    let messageMapOBj = {};
-
-    // console.log('payload', payload);
-    await pubnub.fetchMessages(payload, async (status, response) => {
-      setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: false });
-
-      // console.log('status - response', status, response);
-      if (
-        ['PNNetworkIssuesCategory', 'PNTimeoutCategory'].includes(
-          status.category
-        ) ||
-        status.error
-      ) {
-      }
-      if (response && !_isEmpty(response.channels)) {
-        let messages = response.channels[channelID];
-        if (channelID === '408e4120-8352-4366-a40f-f66aedce9b61') {
-          // console.log('Claim channel123456', messages);
-        }
-        // console.log('messages', messages);
-        let lastMsgTimetoken = lastMsgFetchedTimetoken;
-        for (let i = 0; i < messages.length; i++) {
-          const timetoken = messages[i].timetoken;
-          let pMessage = { ...messages[i].message };
-          // console.log('in history loop', pMessage, messages[i].timetoken);
-
-          pMessage.channelName = channelID;
-
-          if (
-            pMessage?.entity?.oldMsgId &&
-            pMessage?.entity?.data?.channelType !== ThreadTypesEnum.Thread
-          ) {
-            pMessage.entity = {
-              ...pMessage.entity,
-              data: {
-                ...pMessage.entity.data,
-                threadId: pMessage.entity.threadId,
-              },
-              threadId: pMessage.entity.threadId,
-              _id: pMessage.entity.oldMsgId,
-            };
-          }
-
-          if (pMessage.entity) {
-            if (pMessage.data?.channelType === ThreadTypesEnum.Thread) {
-              pMessage = {
-                ...pMessage,
-                entity: {
-                  ...pMessage.entity,
-                  channelID: pMessage.channelID,
-                  channelType: pMessage.data?.channelType,
-                },
-              };
-            }
-            let msg = {};
-            pMessage.timetoken = timetoken;
-            if (!lastMsgTimetoken || timetoken < lastMsgTimetoken) {
-              // console.log('check token', timetoken);
-              lastMsgTimetoken = timetoken;
-            }
-            if (
-              typeof pMessage.entity === 'string' ||
-              pMessage.entity instanceof String
-            ) {
-              msg = JSON.parse(pMessage.entity);
-            } else {
-              msg = pMessage.entity;
-            }
-            pMessage.entity = msg;
-            // this.messages.push(pMessage);
-          }
-          // console.log('in history', pMessage.entity, timetoken);
-          let _idMessage = pMessage?.entity?._id;
-          messageMapOBj[_idMessage] = pMessage;
-        }
-        setLastMsgFetchedTimetoken({
-          ...lastMsgFetchedTimetoken,
-          [channelID]: lastMsgTimetoken,
-        });
-        // console.log(
-        //   'msgLentg',
-        //   messages.length,
-        //   MESSAGE_COUNT,
-        //   dontShowLoadEarlier[channelID],
-        // );
-        if (messages.length < MESSAGE_COUNT) {
-          setDontShowLoadEarlier({ ...dontShowLoadEarlier, [channelID]: true });
-        }
-      } else {
-        setDontShowLoadEarlier({ ...dontShowLoadEarlier, [channelID]: true });
-      }
-
-      // console.log('messages list', lastMsgFetchedTimetoken);
-      const propertyValues = Object.values(messageMapOBj);
-      let messageMap = {
-        channelName: propertyValues,
-      };
-
-      const pubNubHistoryManager = new PubNubHistoryManager(
-        messageMap.channelName,
-        props.user.id
-      );
-      pubNubHistoryManager.execute();
-    });
-  };
+  const { getHistoryMessages } = usePubNubService();
+  const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
 
   const hardwareBackPress = () => {
     if (
@@ -217,15 +110,17 @@ const ChatsContainer = (props) => {
 
   useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
-      const { channel } = props;
       // console.log('channel in mount chats234', channel);
-      if (!_isEmpty(channel)) {
-        getMessagesFromPubnub();
+      if (!_.isEmpty(channel)) {
+        getHistoryMessages(channel);
       }
     });
     setIsImagesModalActive(false);
     setIsPreviewImageModalActive(false);
     setIsDocumentModalActive(false);
+    fetchChannelMembers({
+      id: channelID,
+    });
   }, [channelID]);
 
   useEffect(() => {
@@ -233,70 +128,37 @@ const ChatsContainer = (props) => {
   }, [isFocused]);
 
   const buildLocalStorage = async () => {
-    let type = await AsyncStorage.getItem('modeType');
-    // // console.log('7587587575', type);
+    const type = await AsyncStorage.getItem('modeType');
     setModeType(type);
   };
 
   useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
-      const { channel } = props;
       // console.log('channel in mount chats', channel);
 
       if (!channel) {
         alert('Problem loading chats! Please try again.');
-        // navigation.navigate('Chats');
       } else {
-        const { name: routeName, params } =
-          NavigationService?.getCurrentRoute();
+        const updateData: any = {
+          ...channel,
+          unreadMessageCount: 0,
+        };
 
-        const paramsChannelID =
-          channel.channelType === ThreadTypesEnum.Thread
-            ? params?.threadChannelID
-            : params?.channelID;
-        // console.log('clear count', routeName, params);
-        /*
-       channels - (web)
-       chat- (mobile)
-       */
-        if (routeName) {
-          if (
-            [
-              'channels',
-              'Channels',
-              'chat',
-              'Chat',
-              'threads',
-              'ThreadsChat',
-            ].includes(routeName) &&
-            paramsChannelID === channel.id
-          ) {
-            // console.log('before clearing count', channelID);
-            props.resetMessageCount({ channelID: channel.id });
-          }
-        }
+        dispatch(updateChannel(updateData));
       }
     });
-  }, [channelID, props.channel.unreadMessageCount]);
+  }, [channelID, channel?.unreadMessageCount]);
 
   const { width, height } = Dimensions.get('window');
-  // console.log('dim', width, height);
   let isIpad = false;
   if (width < 1024) {
     isIpad = true;
   }
-  const {
-    channel,
-    user,
-    addChannelMessages,
-    deleteChannelMessagesFromUI,
-    threadsData,
-  } = props;
 
-  // console.log('messages3432423', channel);
+  const headerCount = channel?.membersCount ?? channel?.membersCount;
+  const membersCountChannel: any =
+    channel?.accessType === 'PVT' ? headerCount : 0;
 
-  let headerCount = channel?.membersCount?.count ?? channel?.membersCount;
-  let membersCountChannel = channel?.accessType === 'PVT' ? headerCount : 0;
   const handleSelectedMessage = (msg) => {
     setSelectedMessage(msg);
   };
@@ -311,7 +173,8 @@ const ChatsContainer = (props) => {
     setReplyingFor({});
   };
 
-  const onShowOverlay = (bool) => {
+  const onShowOverlay = (bool: boolean) => {
+    console.log(onShowOverlay, bool);
     setIsImagesModalActive(bool);
   };
 
@@ -326,13 +189,13 @@ const ChatsContainer = (props) => {
 
   ///// Logic for keyBoard disable state
   useEffect(() => {
-    if (props.channel.accessType === 'ALL') {
+    if (channel?.accessType === 'ALL') {
       setHideInput(false);
     } else {
-      props.channel &&
-        props.channel.members &&
-        props.channel.members.map((el) => {
-          if (props.user.id === el.user.id) {
+      channel &&
+        channel.members &&
+        channel.members.map((el) => {
+          if (user.id === el.user.id) {
             if (el.isRemoved === true || el.hasLeft === true) {
               setHideInput(true);
             } else {
@@ -341,7 +204,7 @@ const ChatsContainer = (props) => {
           }
         });
     }
-  }, [props.channel]);
+  }, [channel]);
 
   return (
     <LinearGradient
@@ -355,44 +218,38 @@ const ChatsContainer = (props) => {
       {!(isPreviewImageModalActive || isImagesModalActive) && (
         <ChatHeader
           title={channel?.channelName ?? 'Unknown'}
-          membersCount={membersCountChannel ?? 0}
+          membersCount={
+            (typeof membersCountChannel === 'object'
+              ? membersCountChannel?.count
+              : membersCountChannel) ?? 0
+          }
           goBack={() => {
-            if (isImagesModalActive) {
-              setIsImagesModalActive(false);
-            } else {
-              navigation.goBack();
-            }
+            navigation.goBack();
           }}
+          channelID={channel?.id}
           isOrder={channel?.appId === 'ORDAPP01' ? true : false}
           isClaim={channel?.appId === 'CLMAPP01'}
           avatar={channel?.avatar}
           id={channel?.id}
           accessType={channel?.accessType}
           appId={channel?.appId}
-          openEvents={props.onShowEvents}
+          openEvents={() => {
+            //onShowEvents
+            //TO-Do
+          }}
           navigateToChannelDetailsScreen={() => {
-            if (!isWeb()) {
-              linkTo(
-                `/admin/${
-                  props.isThreadChannel ? 'threads' : 'channels'
-                }/channelDetails?${
-                  props.isThreadChannel ? 'threadChannelID' : 'channelID'
-                }=${channel.id}`
-              );
-            } else {
-              linkTo(
-                `/admin/${
-                  props.isThreadChannel ? 'threads' : 'channels'
-                }/chat/details?${
-                  props.isThreadChannel ? 'threadChannelID' : 'channelID'
-                }=${channel.id}`
-              );
-            }
+            //@ts-ignore
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
+              params: {
+                channelId: channel?.id,
+              },
+            });
           }}
         />
       )}
       <Conversation
-        messages={props.messages}
+        messages={messages}
         user={user}
         channelItem={channel}
         addChannelMessages={addChannelMessages}
@@ -403,8 +260,9 @@ const ChatsContainer = (props) => {
         onShowPreviewImage={onShowPreviewImage}
         isPreviewImageModalActive={isPreviewImageModalActive}
         resetReplyingFor={resetReplyingFor}
-        deleteChannelMessagesFromUI={deleteChannelMessagesFromUI}
-        loadEarlierMessages={() => getMessagesFromPubnub()}
+        loadEarlierMessages={() => {
+          getHistoryMessages(channel);
+        }}
         showLoadEarlier={!dontShowLoadEarlier[channelID]}
         isModalImage={isImagesModalActive}
         setIsImagesModalActive={setIsImagesModalActive}
@@ -413,7 +271,10 @@ const ChatsContainer = (props) => {
         isPreviewDocuments={isDocumentModalActive}
         onShowOverlay={onShowOverlay}
         isLoadingEarlier={isLoadingEarlier[channelID] || false}
-        openForwardModal={props.openForwardModal}
+        openForwardModal={() => {
+          //openForwardModal
+          //TO-DO
+        }}
         modeType={modeType}
         threadsData={threadsData}
         hideInput={hideInput}
@@ -422,81 +283,81 @@ const ChatsContainer = (props) => {
   );
 };
 
-const mapStateToProps = ({ channelsData }, props) => {
-  // console.log('prp', props?.route?.name);
-  const channelID = props.channelID ?? '';
+// const mapStateToProps = ({ channelsData }, props) => {
+//   // console.log('prp', props?.route?.name);
+//   const channelID = props.channelID ?? '';
 
-  if (
-    props.isThreadChannel ||
-    props?.route?.name == RouteName.Threads ||
-    props?.route.name == RouteName.ThreadDetails ||
-    props?.route.name == RouteName.ThreadsChat
-  ) {
-    const thread = threadOperations.getThreadsById(channelID) || {};
+//   if (
+//     props.isThreadChannel ||
+//     props?.route?.name == RouteName.Threads ||
+//     props?.route.name == RouteName.ThreadDetails ||
+//     props?.route.name == RouteName.ThreadsChat
+//   ) {
+//     const thread = threadOperations.getThreadsById(channelID) || {};
 
-    const channel = {
-      ...thread,
-      channelName: thread?.channelName,
-      latestMessageId: thread?.latestMessageId,
-      latestMessageTime: thread?.latestMessageTime,
-      latestSentMessageTime: thread?.latestSentMessageTime,
-      membersCount: thread?.membersCount?.count,
-      textMessage: thread?.textMessage,
-    };
-    return {
-      messages: messagesOperations
-        .getMessagesByChannelID(channel.id)
-        .map((message) => {
-          return {
-            ...message,
-            user: { ...message?.user, _id: message?.user?.id },
-          };
-        }),
-      channel,
-      user: userOperations.getUser(),
-      threadsData: threadOperations.getAllThreads(),
-    };
-  } else {
-    const channel =
-      channelsOperations.getChannelById(channelID, channelsData.channels) || {};
-    const m = messagesOperations.getMessagesByChannelID(channel.id);
-    const messages = messagesOperations
-      .getMessagesByChannelID(channel.id)
-      .map((message) => {
-        return {
-          ...message,
-          user: { ...message?.user, _id: message?.user?.id },
-        };
-      });
-    console.log('Messages :-', m, channel.id, messages);
+//     const channel = {
+//       ...thread,
+//       channelName: thread?.channelName,
+//       latestMessageId: thread?.latestMessageId,
+//       latestMessageTime: thread?.latestMessageTime,
+//       latestSentMessageTime: thread?.latestSentMessageTime,
+//       membersCount: thread?.membersCount?.count,
+//       textMessage: thread?.textMessage,
+//     };
+//     return {
+//       messages: messagesOperations
+//         .getMessagesByChannelID(channel.id)
+//         .map((message) => {
+//           return {
+//             ...message,
+//             user: { ...message?.user, _id: message?.user?.id },
+//           };
+//         }),
+//       channel,
+//       user: userOperations.getUser(),
+//       threadsData: threadOperations.getAllThreads(),
+//     };
+//   } else {
+//     const channel =
+//       channelsOperations.getChannelById(channelID, channelsData.channels) || {};
+//     const m = messagesOperations.getMessagesByChannelID(channel.id);
+//     const messages = messagesOperations
+//       .getMessagesByChannelID(channel.id)
+//       .map((message) => {
+//         return {
+//           ...message,
+//           user: { ...message?.user, _id: message?.user?.id },
+//         };
+//       });
+//     console.log('Messages :-', m, channel.id, messages);
 
-    return {
-      messages: messagesOperations
-        .getMessagesByChannelID(channel.id)
-        .map((message) => {
-          return {
-            ...message,
-            user: { ...message?.user, _id: message?.user?.id },
-          };
-        }),
-      channel,
-      user: userOperations.getUser(),
-      threadsData: threadOperations.getAllThreads(),
-    };
-  }
-};
+//     return {
+//       messages: messagesOperations
+//         .getMessagesByChannelID(channel.id)
+//         .map((message) => {
+//           return {
+//             ...message,
+//             user: { ...message?.user, _id: message?.user?.id },
+//           };
+//         }),
+//       channel,
+//       user: userOperations.getUser(),
+//       threadsData: threadOperations.getAllThreads(),
+//     };
+//   }
+// };
 
-function mapDispatchToProps(dispatch) {
-  return bindActionCreators(
-    {
-      addChannelMessages: messagesOperations.addChannelMessages,
-      deleteChannelMessagesFromUI:
-        messagesOperations.deleteChannelMessagesFromUI,
-      resetMessageCount: messagesOperations.resetMessageCount,
-      openForwardModal: sessionOperations.writeSessionData,
-    },
-    dispatch
-  );
-}
+// function mapDispatchToProps(dispatch) {
+//   return bindActionCreators(
+//     {
+//       addChannelMessages: messagesOperations.addChannelMessages,
+//       deleteChannelMessagesFromUI:
+//         messagesOperations.deleteChannelMessagesFromUI,
+//       resetMessageCount: messagesOperations.resetMessageCount,
+//       openForwardModal: sessionOperations.writeSessionData,
+//     },
+//     dispatch
+//   );
+// }
 
-export default connect(mapStateToProps, mapDispatchToProps)(ChatsContainer);
+export default ChatsContainer;

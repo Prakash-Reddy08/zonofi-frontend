@@ -19,7 +19,8 @@ import {
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+//TO-DO
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export default (props) => {
   const {
@@ -51,7 +52,7 @@ export default (props) => {
   function OrderIcon() {
     return (
       <Svg
-        xmlns="http://www.w3.org/2000/svg"
+        // xmlns="http://www.w3.org/2000/svg"
         width="24.891"
         height="24.891"
         viewBox="0 0 24.891 24.891"
@@ -143,12 +144,14 @@ export default (props) => {
                 justifyContent: 'center',
               }}
               onPress={() => {
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-                  params: {
-                    channelId: channelID,
-                  },
-                });
+                //TO-DO
+                //@ts-ignore
+                // navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                //   screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+                //   params: {
+                //     channelId: channelID,
+                //   },
+                // });
               }}
             >
               <OrderIcon />
@@ -162,12 +165,14 @@ export default (props) => {
                 justifyContent: 'center',
               }}
               onPress={() => {
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-                  params: {
-                    channelId: channelID,
-                  },
-                });
+                //TO-DO
+                //@ts-ignore
+                // navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                //   screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+                //   params: {
+                //     channelId: channelID,
+                //   },
+                // });
               }}
             >
               <OrderIcon />

@@ -7,7 +7,8 @@ import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import { ProgressiveDocuments, CustomAvatar } from '../../lib';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+//TO-DO
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export const OrderCard = (props) => {
   const { currentMessage, modeType } = props;
@@ -15,13 +16,15 @@ export const OrderCard = (props) => {
   const navigation = useNavigation();
 
   const navigateToOrderDetailsScreen = () => {
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-      params: {
-        orderId: currentMessage?.data?.orderId,
-        channelId: currentMessage.cId,
-      },
-    });
+    //TO-DO
+    //@ts-ignore
+    // navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    //   screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+    //   params: {
+    //     orderId: currentMessage?.data?.orderId,
+    //     channelId: currentMessage.cId,
+    //   },
+    // });
   };
   //@ts-ignore
   const calculateTimeLeft = () => {

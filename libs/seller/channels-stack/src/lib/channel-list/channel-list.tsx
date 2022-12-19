@@ -1,8 +1,12 @@
 import { useNavigation } from '@react-navigation/native';
 import { unreadMessegeObjectDecreaseInTree } from '@zonofi/seller-rtk-store';
 import { hash } from '@zonofi/seller-utilities';
-import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import {
+  colors,
+  fontConfig,
+  titleTruncate,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/shared';
 import { StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
@@ -37,6 +41,8 @@ export const ChannelList = (props: any) => {
       <TouchableOpacity
         style={styles.itemStyle}
         onPress={() => {
+          //TO-DO
+          //@ts-ignore
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
             screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
             params: { channelId: channel?.id },
@@ -166,4 +172,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ChannelList
+export default ChannelList;

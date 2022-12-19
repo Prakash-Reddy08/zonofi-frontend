@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { useNavigation } from '@react-navigation/native';
 import {
   getCustomerGroupItems,
@@ -6,8 +7,9 @@ import {
   useLazyGetCustomerGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
+//TO-DO
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import {
   ScrollView,
   StyleSheet,
@@ -156,6 +158,8 @@ export const CreateChannelMain = (props) => {
               {
                 //@ts-ignore
                 customerGroupsData.length > 0 &&
+                  //TO-DO
+                  //@ts-ignoreS
                   customerGroupsData?.map((group, index) => {
                     if (group?.isParent) {
                       return (
@@ -199,6 +203,8 @@ export const CreateChannelMain = (props) => {
                   : 'My Channels';
 
               if (id !== '') {
+                //TO-DO
+                //@ts-ignore
                 navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
                   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
                   params: { channelId: id, channelName: name },
@@ -227,6 +233,8 @@ export const CreateChannelMain = (props) => {
             style={[styles.loginButton, { backgroundColor: 'grey' }]}
             onPress={() => {
               if (id !== '') {
+                //TO-DO
+                //@ts-ignore
                 navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
                   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
                   params: { channelId: id },

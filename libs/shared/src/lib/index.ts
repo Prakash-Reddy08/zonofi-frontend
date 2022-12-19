@@ -26,4 +26,6 @@ export * from './empty-check-wrapper/empty-check-wrapper';
 export * from './check-indicator-button/check-indicator-button';
 export * from './floating-label-input/floating-label-input';
 export * from './fast-image';
-export * from './hooks'
+export * from './hooks';
+export * from './appear-animated-component/AppearAnimatedComponent';
+export * from './snack-bar/SnackBar';

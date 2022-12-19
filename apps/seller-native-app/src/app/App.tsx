@@ -5,7 +5,12 @@ import { RootNavigator } from '../navigation';
 import { getUserData, persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-import { colors, isWeb, useRtkStoreSelector } from '@zonofi/shared';
+import {
+  colors,
+  isWeb,
+  rtkStoreContext,
+  useRtkStoreSelector,
+} from '@zonofi/shared';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
@@ -74,7 +79,7 @@ const App = () => {
   }, [doss]);
 
   return (
-    <Provider store={store}>
+    <Provider store={store} context={rtkStoreContext}>
       <PersistGate loading={null} persistor={persistor}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <ThemeProvider theme={ZonoDarkTheme}>

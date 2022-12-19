@@ -6,7 +6,8 @@ import moment from 'moment';
 import { CustomAvatar } from '../../lib';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+//TO-DO
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import { useNavigation } from '@react-navigation/native';
 
 export const ClaimCard = (props) => {
@@ -54,13 +55,15 @@ export const ClaimCard = (props) => {
 
   const { fonts, colors, fontSize } = theme;
   const navigateToClaimDetailsScreen = () => {
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-      params: {
-        claimId: currentMessage?.data?.claimId,
-        channelId: currentMessage.cId,
-      },
-    });
+    //TO-DO
+    //@ts-ignore
+    // navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    //   screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+    //   params: {
+    //     claimId: currentMessage?.data?.claimId,
+    //     channelId: currentMessage.cId,
+    //   },
+    // });
   };
   return (
     <View style={styles.container}>

@@ -21,7 +21,8 @@ import Icon from 'react-native-easy-icon';
 import { Button, useTheme } from 'react-native-paper';
 import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+//TO-DO
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 import { useCreateChannelMutation } from '@zonofi/seller-rtk-store';
 
 const AddChannel = (props) => {
@@ -31,6 +32,8 @@ const AddChannel = (props) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  //TO-DO
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   const [channelName, setChannelName] = useState('');
@@ -88,12 +91,15 @@ const AddChannel = (props) => {
         // contentType: images[0]?.mime,
         // localPath: images[0]?.path,
       };
-      createCustomerChannel(channelObj)
+      createCustomerChannel(channelObj);
     }
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-      params: { channelId: id, channelName: name },
-    });
+    //TO-DO
+    //@ts-ignore
+    // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+
+    //   screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+    //   params: { channelId: id, channelName: name },
+    // });
   };
 
   return (

@@ -1,8 +1,6 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Dimensions, StyleSheet, Text } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
-import { FormValue } from '@zonofi/zono-money-helpers';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import BottomSheet, {
   BottomSheetModal,
   BottomSheetScrollView,
@@ -10,7 +8,8 @@ import BottomSheet, {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { BlurView } from '@react-native-community/blur';
+//TO-DO
+// import { BlurView } from '@react-native-community/blur';
 import { ForwardChat } from '../../lib';
 import { ScrollView } from 'react-native-gesture-handler';
 
@@ -35,12 +34,13 @@ export const ForwardChatBottomSheetModal: React.FC<ForwardChatBottomSheetModalPr
 
     const blurBackground = () => {
       return (
-        <BlurView
-          style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+        // <BlurView
+        //   style={styles.absolute}
+        //   blurType="dark"
+        //   blurAmount={10}
+        //   reducedTransparencyFallbackColor="white"
+        // />
+        <View></View>
       );
     };
 

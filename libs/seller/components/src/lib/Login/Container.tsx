@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import {
@@ -7,6 +8,16 @@ import {
 } from '@zonofi/seller-store';
 import Login from './Login';
 import { AlertMessage } from '../AlertMessage';
+import {
+  authenticate,
+  onAuthSuccess,
+  useVerifyOTPMutation,
+  store as rtkStore,
+  useLazyGetWorkspaceQuery,
+  WorkspaceD,
+  updateChannels,
+} from '@zonofi/seller-rtk-store';
+import { useRtkStoreDispatch } from '@zonofi/shared';
 
 const Container = (props) => {
   const [showOTPForm, setOTPForm] = useState(false);
@@ -17,10 +28,38 @@ const Container = (props) => {
   const [resendAttemptsCount, setResendAttemptsCount] = useState(0);
   const [loginType, setLoginType] = useState('');
   const [loginAttemptsMessage, setLoginAttemptsMessage] = useState('');
+  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
+  const rtkStoreDispatch = useRtkStoreDispatch();
 
   const onEditPhoneNumber = () => setOTPForm(false);
 
   useEffect(() => {}, [failedCounts]);
+
+  const updateChannelsDataInRtkStore = (data: WorkspaceD[]) => {
+    data.map(async (workspace) => {
+      //defaultChannels
+      if (workspace?.channels) {
+        await rtkStoreDispatch(updateChannels(workspace.channels));
+      }
+      //principalChannels
+      if (workspace?.principal) {
+        workspace?.principal.map(async (principal) => {
+          if (principal?.channels) {
+            await rtkStoreDispatch(updateChannels(principal.channels));
+          }
+        });
+      }
+    });
+  };
+
+  // useEffect(() => {
+  //   console.log(verifyUserResponse, 'POPI');
+  //   if (verifyUserResponse.isSuccess) {
+  //     console.log(verifyUserResponse.data, 'REMEMBER');
+  //     rtkStoreDispatch(onAuthSuccess(verifyUserResponse.data));
+  //   }
+  // }, [verifyUserResponse]);
 
   const onLoginSubmit = async (mobile) => {
     const response = await props.onSendOTP({ mobile });
@@ -56,24 +95,32 @@ const Container = (props) => {
 
   const onOTPSubmit = async ({ mobile, otp }) => {
     const response = await props.onVerifyOTP({ mobile, otp });
-    console.log('onOTPSubmit', response);
+    const authResponse = await verifyUser({
+      mobile,
+      otp,
+    }).unwrap();
+    rtkStoreDispatch(onAuthSuccess(authResponse));
+    const workspaceResponse = await fetchWorkspace().unwrap();
+    updateChannelsDataInRtkStore(workspaceResponse);
+
+    console.log('onOTPSubmit', rtkStore.getState(), 'YES', response);
     console.log(response, 'responseresponseresponse');
-    if (response?.status === 200) {
-      if (response?.data?.alertMessage) {
+    if (authResponse) {
+      if (response?.alertMessage) {
         AlertMessage('INCORRECT OTP', response?.data?.alertMessage);
       }
 
-      if (response?.data?.loginAttemptsLeftmessage) {
-        setLoginAttemptsMessage(response?.data?.loginAttemptsLeftmessage);
-        setFailedCounts(response?.data?.attemptsLeft);
+      if (response?.loginAttemptsLeftmessage) {
+        setLoginAttemptsMessage(response?.loginAttemptsLeftmessage);
+        setFailedCounts(response?.attemptsLeft);
         setTimeLeft('');
         setResendAttemptsCount(0);
       }
 
-      if (response?.data?.message) {
-        setErrorMessage(response?.data?.message);
-        setTimeLeft(response?.data?.timeLeft);
-        setFailedCounts(response?.data?.attemptsLeft);
+      if (response?.message) {
+        setErrorMessage(response?.message);
+        setTimeLeft(response?.timeLeft);
+        setFailedCounts(response?.attemptsLeft);
       }
     }
   };

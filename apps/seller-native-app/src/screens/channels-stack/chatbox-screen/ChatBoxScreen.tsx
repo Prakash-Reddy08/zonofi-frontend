@@ -11,7 +11,6 @@ import {
   getChannelById,
   getMessagesByFilteringChannelId,
   getUserData,
-  MessageModel,
   updateChannel,
   useLazyGetChannelMembersQuery,
   // sampleThreadsData,
@@ -22,7 +21,7 @@ import { BackHandler, Dimensions, InteractionManager } from 'react-native';
 import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
 
 export const ChatBoxScreen: React.FC<
   ChannelsStackNavProps<'ChatBoxScreen'>

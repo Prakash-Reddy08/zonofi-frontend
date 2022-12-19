@@ -13,12 +13,19 @@ import {
   store,
   useAppSelector,
 } from '@zonofi/seller-store';
-import { store as rtkStore } from '@zonofi/seller-rtk-store';
+import {
+  store as rtkStore,
+  persistor as rtkPersistor,
+} from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
-import { rtkStoreContext } from '@zonofi/shared';
+import { getConfigValue, rtkStoreContext } from '@zonofi/shared';
+import { PubNubProvider } from 'pubnub-react';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import Pubnub from 'pubnub';
+import _ from 'lodash';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -34,6 +41,13 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
   });
 };
 
+const pubNubClient = new Pubnub({
+  publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+  subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+  secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
+  uuid: _.uniqueId(),
+});
+
 export default () => {
   console.log(rtkStore.getState(), 'POPI');
   return (
@@ -45,11 +59,17 @@ export default () => {
       <style type="text/css">{fonts}</style>
       <ReduxProvider store={rtkStore} context={rtkStoreContext}>
         <ReduxProvider store={store}>
-          <PersistGate loading={null} persistor={persistor}>
-            <PaperProvider theme={ZonoDarkTheme}>
-              <Routes />
-            </PaperProvider>
-            <ToastComponent />
+          <PersistGate loading={null} persistor={rtkPersistor}>
+            <PersistGate loading={null} persistor={persistor}>
+              <PaperProvider theme={ZonoDarkTheme}>
+                <PubNubProvider client={pubNubClient}>
+                  <BottomSheetModalProvider>
+                    <Routes />
+                  </BottomSheetModalProvider>
+                </PubNubProvider>
+              </PaperProvider>
+              <ToastComponent />
+            </PersistGate>
           </PersistGate>
         </ReduxProvider>
       </ReduxProvider>

@@ -1,6 +1,5 @@
 import { store } from '@zonofi/zono-money-store';
-import { InputKeyboardType } from './enum';
-import { ValidationRule } from './function-types';
+import { InputKeyboardType, ValidationRule } from '../../lib';
 
 export interface ValidationResult {
   error?: string;

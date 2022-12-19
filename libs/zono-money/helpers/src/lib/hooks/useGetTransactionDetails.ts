@@ -8,9 +8,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/zono-money-store';
 
-import { areNil } from '../assits/functions';
-import { CheckOutType, PaymentMode } from '../types/enum';
-import { useAppSelector } from './useReduxHooks';
+import { areNil, CheckOutType, PaymentMode, useAppSelector } from '../../lib';
 
 interface TransactionConfig {
   paymentMode: PaymentMode;

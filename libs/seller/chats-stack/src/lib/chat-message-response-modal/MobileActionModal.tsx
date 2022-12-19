@@ -142,11 +142,15 @@ export const MobileActionModal = (props) => {
             MORE OPTIONS
           </Text>
           <View style={{ marginTop: 5 }}>
-            {actionButton.map((item) => {
-              if (!_.isEmpty(item)) {
-                return renderItem(item?.title, item?.type);
-              }
-            })}
+            {
+              //TO-DO
+              //@ts-ignore
+              actionButton.map((item) => {
+                if (!_.isEmpty(item)) {
+                  return renderItem(item?.title, item?.type);
+                }
+              })
+            }
           </View>
         </View>
       </View>

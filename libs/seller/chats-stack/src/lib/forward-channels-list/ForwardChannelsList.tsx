@@ -185,7 +185,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
         </TouchableOpacity>
       );
     }
-    return;
+    return null;
   };
 
   return (

@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useState, useEffect } from 'react';
 import {
   Text,
@@ -12,7 +13,8 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from '@react-native-community/blur';
+//TO-DO
+// import { BlurView } from '@react-native-community/blur';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
@@ -54,7 +56,11 @@ export const DocumentPreview = (props) => {
     Keyboard.addListener('keyboardDidShow', onKeyboardDidShow);
     Keyboard.addListener('keyboardDidHide', onKeyboardDidHide);
     return () => {
+      //TO-DO
+      //@ts-ignore
       Keyboard.removeListener('keyboardDidShow', onKeyboardDidShow);
+      //TO-DO
+      //@ts-ignore
       Keyboard.removeListener('keyboardDidHide', onKeyboardDidHide);
     };
   }, []);
@@ -74,12 +80,12 @@ export const DocumentPreview = (props) => {
       onBackdropPress={onCloseModal}
       onRequestClose={onCloseModal}
     >
-      <BlurView
+      {/* <BlurView
         style={StyleSheet.absoluteFill}
         blurType="dark"
         blurAmount={10}
         reducedTransparencyFallbackColor="white"
-      />
+      /> */}
 
       <View style={styles.container}>
         <View style={styles.modal}>
@@ -93,12 +99,24 @@ export const DocumentPreview = (props) => {
             <Text
               style={[
                 fonts.regular,
+                //TO-DO
+                //@ts-ignore
                 { color: colors.white, fontSize: 18, textAlign: 'center' },
               ]}
             >
               Send{' '}
-              <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
-                “{selectedImage?.contentUrl ?? ''}“
+              <Text
+                //TO-DO
+                //@ts-ignore
+                style={[fonts.bold, { color: colors.white, fontSize: 18 }]}
+              >
+                “
+                {
+                  //TO-DO
+                  //@ts-ignore
+                  selectedImage?.contentUrl ?? ''
+                }
+                “
               </Text>{' '}
               to channel {title}?
             </Text>
@@ -123,8 +141,12 @@ export const DocumentPreview = (props) => {
               >
                 <Text
                   style={[
+                    //TO-DO
+                    //@ts-ignore
                     fonts.semiBold,
                     fontSize.p2,
+                    //TO-DO
+                    //@ts-ignore
                     { color: colors.white, letterSpacing: 0 },
                   ]}
                 >

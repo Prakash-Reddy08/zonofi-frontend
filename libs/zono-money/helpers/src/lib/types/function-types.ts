@@ -1,4 +1,4 @@
-import { InputValueResult, ValidationResult } from '@zonofi/zono-money-helpers';
+import { InputValueResult, ValidationResult } from '../../lib';
 
 export type ValidationRule = (value: string) => ValidationResult;
 

@@ -5,7 +5,7 @@ import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import ImagePicker from 'react-native-image-crop-picker';
+// import ImagePicker from 'react-native-image-crop-picker';
 
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -490,6 +490,8 @@ export const Conversation = (props) => {
           return renderMessage(props);
         }}
         renderAvatar={null}
+        //TO-DO
+        //@ts-ignore
         onSend={onSend}
         user={{
           _id: user.id, // sent messages should have same user.id
@@ -559,14 +561,14 @@ export const Conversation = (props) => {
               if (isWeb()) {
                 pickImage();
               } else {
-                ImagePicker.openPicker({
-                  multiple: true,
-                  mediaType: 'photo',
-                }).then(async (images) => {
-                  const resizedPics: any = await ResizeImages(images);
-                  const array = [...selectedImages, ...resizedPics];
-                  setSelectedImages(array);
-                });
+                // ImagePicker.openPicker({
+                //   multiple: true,
+                //   mediaType: 'photo',
+                // }).then(async (images) => {
+                //   const resizedPics: any = await ResizeImages(images);
+                //   const array = [...selectedImages, ...resizedPics];
+                //   setSelectedImages(array);
+                // });
               }
             }}
             handleDeleteImage={handleDeleteImage}
@@ -602,34 +604,34 @@ export const Conversation = (props) => {
           isModalVisible={isActionSheet}
           onPressGallery={() => {
             setIsActionSheet(false);
-            ImagePicker.openPicker({
-              multiple: true,
-              mediaType: 'photo',
-            })
-              .then(async (images) => {
-                try {
-                  const resizedPics: any = await ResizeImages(images);
-                  setSelectedImages(resizedPics);
-                  onShowOverlay(true);
-                } catch (ex) {
-                  console.log(ex);
-                }
-              })
-              .catch((ex) => {
-                console.log(ex);
-              });
+            // ImagePicker.openPicker({
+            //   multiple: true,
+            //   mediaType: 'photo',
+            // })
+            //   .then(async (images) => {
+            //     try {
+            //       const resizedPics: any = await ResizeImages(images);
+            //       setSelectedImages(resizedPics);
+            //       onShowOverlay(true);
+            //     } catch (ex) {
+            //       console.log(ex);
+            //     }
+            //   })
+            //   .catch((ex) => {
+            //     console.log(ex);
+            //   });
           }}
           onPressCamera={() => {
             setIsActionSheet(false);
-            ImagePicker.openCamera({
-              useFrontCamera: true,
-            })
-              .then(async (image) => {
-                const resizedPics: any = await ResizeImages(image);
-                setSelectedImages(resizedPics);
-                onShowOverlay(true);
-              })
-              .catch((e) => console.log(e));
+            // ImagePicker.openCamera({
+            //   useFrontCamera: true,
+            // })
+            //   .then(async (image) => {
+            //     const resizedPics: any = await ResizeImages(image);
+            //     setSelectedImages(resizedPics);
+            //     onShowOverlay(true);
+            //   })
+            //   .catch((e) => console.log(e));
           }}
           onModalClose={() => setIsActionSheet(false)}
           onPressDocument={async () => {
