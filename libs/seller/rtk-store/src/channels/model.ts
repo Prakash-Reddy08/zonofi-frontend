@@ -147,3 +147,10 @@ export interface DeleteChannelResponse {
   channelName: string;
   channelType: string;
 }
+
+export interface PubnubPayloadHistory {
+  channels: any;
+  count: number;
+  start?: string;
+  end?: string;
+}
