@@ -12,13 +12,16 @@ import { Header } from './header';
 import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
+  ErrorVariants,
   getAllChannels,
   getChannelById,
   getUserData,
   getWorkspace,
+  showToast,
   useChangeAccessTypeMutation,
   useDeleteChannelMutation,
   useLazyGetChannelMembersQuery,
+  useLazyGetWorkspaceQuery,
   useLeaveChannelMutation,
   useMakeMemberAsAdminMutation,
   User,
@@ -29,6 +32,7 @@ import MobileActionModal from '../MobileActionModal';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 
 export interface ChannelDetailsProps {
   route: any;
@@ -56,7 +60,9 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
+  const dispatch = useDispatch();
 
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
   const [addMemberAsAdmin] = useMakeMemberAsAdminMutation();
   const [removeMemberChannel] = useRemoveChannelMemberMutation();
@@ -82,11 +88,21 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
 
   useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
+      fetchWorkspace();
       //@ts-ignore
-      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
         screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-        params: { channelId: channelId },
       });
+    } else if (deleteChannelResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: deleteChannelResponse.error.data.message,
+          type: ErrorVariants.DANGER,
+          responseStatus: 'ERROR',
+        })
+      );
     }
   }, [deleteChannelResponse]);
 
@@ -300,15 +316,16 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
       >
         {renderHeader()}
 
-        {channelDetails?.accessType === 'PVT' && channelDetails?.members?.map((item, index) => (
-          <ChannelMemberItem
-            key={index}
-            item={item}
-            onClickActions={onClickActions}
-            userId={workspaceData.userId}
-            userRole={role}
-          />
-        ))}
+        {channelDetails?.accessType === 'PVT' &&
+          channelDetails?.members?.map((item, index) => (
+            <ChannelMemberItem
+              key={index}
+              item={item}
+              onClickActions={onClickActions}
+              userId={workspaceData.userId}
+              userRole={role}
+            />
+          ))}
       </View>
     );
   };
@@ -426,7 +443,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
           />
         )}
 
-      {isChannelDetailsModal  && (
+      {isChannelDetailsModal && (
         <MobileActionModal
           isModalVisible={isChannelDetailsModal}
           onModalClose={() => {
