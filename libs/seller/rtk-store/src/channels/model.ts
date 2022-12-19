@@ -136,6 +136,18 @@ export interface PublishMessageToChannelHierarchyRequest {
   message: any;
 }
 
+export interface DeleteChannelRequest {
+  workspaceId: string;
+  channelId: string;
+  channelType: string;
+}
+
+export interface DeleteChannelResponse {
+  channelId: string;
+  channelName: string;
+  channelType: string;
+}
+
 export interface PubnubPayloadHistory {
   channels: any;
   count: number;
