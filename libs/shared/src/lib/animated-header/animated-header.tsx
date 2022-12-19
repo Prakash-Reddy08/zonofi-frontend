@@ -25,7 +25,7 @@ export const AnimatedHeader: React.FC<AnimatedHeaderProps> = ({
   const MAX_HEADER_HEIGHT = hp(20);
 
   const headerHeight = scrollPosition.interpolate({
-    inputRange: [0, 500],
+    inputRange: [0, 400],
     outputRange: [MIN_HEADER_HEIGHT, MAX_HEADER_HEIGHT],
     extrapolate: 'clamp',
   });
