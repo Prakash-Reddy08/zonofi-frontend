@@ -22,6 +22,7 @@ import {
   WorkspaceMemberUpdateAdditionalInfo,
   customerChannelGroupsApi,
   getWorkspaceId,
+  useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -47,6 +48,7 @@ export const usePubNubService = () => {
   const channelGroup = `${user?.id}_CGD`;
   const inboundChannel = `${user?.id}_inbound_v1`;
   const { initializeAndDispatchFCMToken } = useFCMService();
+  const [fetchEvents] = useLazyGetEventsQuery();
 
   const listener = {
     message: async (response: any) => {
@@ -173,8 +175,17 @@ export const usePubNubService = () => {
     }
   };
   const processTimeLineMessages = (message: PubNubMessage) => {
-    //@ts-ignore
-    message?.entity?.data && dispatch(addEvent(message.entity?.data as Event));
+    if (message?.pn_gcm?.data?.workspace?.id) {
+      dispatch(
+        fetchEvents({
+          workspaceId: message.pn_gcm.data.workspace.id,
+          params: {
+            startDate: moment().format('MM-DD-YYYY'),
+            pageNo: 1,
+          },
+        })
+      );
+    }
   };
 
   const processChannelMemberUpdated = (

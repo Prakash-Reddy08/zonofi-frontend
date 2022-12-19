@@ -20,7 +20,6 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import notifee from '@notifee/react-native';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
