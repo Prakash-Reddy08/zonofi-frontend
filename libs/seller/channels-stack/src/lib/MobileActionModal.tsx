@@ -132,7 +132,7 @@ const MobileActionModal = (props) => {
             type="ionicon"
             name="camera"
             color={textColor}
-            style={styles.editIcon}
+            style={styles.editIcon} 
           />
         )}
         {actionType === 'document' && (
@@ -213,7 +213,7 @@ const MobileActionModal = (props) => {
       </TouchableOpacity>
     );
   };
-  const onHandleMsgType = (type) => {
+  const onHandleMsgType = (type: any) => {
     switch (type) {
       case 'delete':
         onDeleteMessage();
@@ -262,6 +262,7 @@ const MobileActionModal = (props) => {
         leaveChannel();
         break;
       case 'camera':
+        // console.log('pressed');
         onPressCamera();
         break;
       case 'gallery':
@@ -299,7 +300,7 @@ const MobileActionModal = (props) => {
       hideModalContentWhileAnimating
       style={{
         margin: 0,
-        justifyContent: 'flex-end',
+        justifyContent: 'flex-end', 
         position: 'absolute',
         height: height,
         backgroundColor: 'rgba(68, 68, 68, 0.6)',

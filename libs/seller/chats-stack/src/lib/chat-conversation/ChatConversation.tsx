@@ -610,7 +610,12 @@ export const Conversation = (props) => {
               });
           }}
           onPressCamera={() => {
+            // request(Platform.OS === 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA).then((result) => {
+              
+            //   console.log(result)
+            // });
             setIsActionSheet(false);
+            console.log('clicked');
             ImagePicker.openCamera({
               useFrontCamera: true,
             })
