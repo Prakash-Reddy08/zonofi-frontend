@@ -58,23 +58,23 @@ export const ChannelsContainer = () => {
   }, [customerGroupResponse]);
 
   const actions = [
-    {
-      icon: (
-        <Icon
-          type="ionicon"
-          name="chatbox-ellipses-outline"
-          size={22}
-          color="#fff"
-        />
-      ),
-      name: 'chat',
-      text: 'New Chat',
-      position: 1,
-      color: '#e85b49',
-      buttonSize: 40,
-      textStyle: [{ color: colors.white.color }, fonts.semiBold],
-      textBackground: '#24252e',
-    },
+    // {
+    //   icon: (
+    //     <Icon
+    //       type="ionicon"
+    //       name="chatbox-ellipses-outline"
+    //       size={22}
+    //       color="#fff"
+    //     />
+    //   ),
+    //   name: 'chat',
+    //   text: 'New Chat',
+    //   position: 1,
+    //   color: '#e85b49',
+    //   buttonSize: 40,
+    //   textStyle: [{ color: colors.white.color }, fonts.semiBold],
+    //   textBackground: '#24252e',
+    // },
     {
       icon: (
         <Icon
