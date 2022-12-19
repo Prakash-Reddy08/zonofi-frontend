@@ -43,8 +43,17 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                             SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
                         }
                       )
+                    : //@ts-ignore
+                    route.params?.fromNotifications
+                    ? navigation.navigate(
+                        SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                        {
+                          screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+                        }
+                      )
                     : navigation.navigate(
-                        SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN
+                        SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                        { screen: SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN }
                       )
                 }
               />
@@ -52,86 +61,6 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
           },
         }}
       />
-      {/* <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN}
-        component={RecordPaymentScreen}
-        options={{
-          header: ({ navigation }) => {
-            return (
-              <PaymentStackHeader
-                navigation={navigation}
-                title="Record Payment"
-                buttonText="Share"
-                onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
-                }
-                isVisible={false}
-              />
-            );
-          },
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN}
-        component={QrCodeScreen}
-        options={{
-          header: ({ navigation }) => {
-            return (
-              <PaymentStackHeader
-                navigation={navigation}
-                title="Qr Code"
-                isVisible={false}
-                onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
-                }
-              />
-            );
-          },
-        }}
-      />
-
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN}
-        component={ManualPaymentScreen}
-        options={{
-          header: ({ navigation }) => {
-            return (
-              <PaymentStackHeader
-                navigation={navigation}
-                title="Record Payment"
-                onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
-                }
-                isVisible={false}
-              />
-            );
-          },
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN}
-        component={PaymentReceiptScreen}
-        options={{
-          header: ({ navigation }) => {
-            return (
-              <PaymentStackHeader
-                navigation={navigation}
-                onBackPress={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
-                  })
-                }
-              />
-            );
-          },
-        }}
-      /> */}
     </Stack.Navigator>
   );
 };

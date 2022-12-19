@@ -6,16 +6,9 @@ import {
   PaymentReceiptScreen,
   QrCodeScreen,
   RecordPaymentScreen,
-  PaymentsScreen,
-  PaymentDetailsScreen,
 } from '../screens';
 import { RecordPaymentStackParamList } from './stack-param-list';
-import { Strings } from '@zonofi/zono-money-helpers';
-import {
-  CustomerPaymentStackPaymentsHeader,
-  PaymentDetailsHeader,
-  PaymentStackHeader,
-} from '@zonofi/seller-payment-stack';
+import { PaymentStackHeader } from '@zonofi/seller-payment-stack';
 const Stack = createNativeStackNavigator<RecordPaymentStackParamList>();
 type RecordPaymentStackProps = {};
 
@@ -29,9 +22,7 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
           header: ({ navigation }) => {
             return (
               <PaymentStackHeader
-                navigation={navigation}
                 title="Record Payment"
-                buttonText="Share"
                 onBackPress={() =>
                   navigation.navigate(
                     SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
@@ -53,7 +44,6 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
           header: ({ navigation }) => {
             return (
               <PaymentStackHeader
-                navigation={navigation}
                 title="Qr Code"
                 isVisible={false}
                 onBackPress={() =>
@@ -77,7 +67,6 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
           header: ({ navigation }) => {
             return (
               <PaymentStackHeader
-                navigation={navigation}
                 title="Record Payment"
                 onBackPress={() =>
                   navigation.navigate(
@@ -100,7 +89,6 @@ export const RecordPaymentStack: React.FC<RecordPaymentStackProps> = () => {
           header: ({ navigation }) => {
             return (
               <PaymentStackHeader
-                navigation={navigation}
                 onBackPress={() =>
                   navigation.navigate(
                     SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,

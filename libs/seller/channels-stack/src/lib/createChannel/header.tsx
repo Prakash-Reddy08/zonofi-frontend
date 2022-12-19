@@ -18,13 +18,17 @@ export default (props) => {
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable onPress={() =>
-           {
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
-            })
-           }}
-          >
+        <Pressable
+          onPress={() => {
+            navigation.navigate(
+              //@ts-ignore
+              SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+              {
+                screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+              }
+            );
+          }}
+        >
           <Icon
             type="ionicon"
             name="chevron-back"

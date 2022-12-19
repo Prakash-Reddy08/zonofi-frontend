@@ -2,7 +2,6 @@ import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
-  Avatar,
   Header,
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
@@ -13,39 +12,26 @@ import {
   getCustomerInvoiceItemData,
   getWorkspace,
   useGetPaymentLinkQuery,
-  useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface CustomerStackHeaderProps {
   onBackPress?: () => void;
-  navigation: any;
   title: string;
   allowShare?: boolean;
 }
 
 export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
   onBackPress,
-  navigation,
   title,
   allowShare = true,
 }) => {
-  const onBackButtonPress = () => {
-    if (_.isUndefined(onBackPress)) {
-      if (navigation.canGoBack) {
-        navigation.goBack();
-      }
-    } else {
-      onBackPress();
-    }
-  };
   const customer = useAppSelector(getCustomerInvoiceItemData);
   const workspaceDetails = useAppSelector(getWorkspace);
-  const { data, isFetching } = useGetPaymentLinkQuery(
+  const { data } = useGetPaymentLinkQuery(
     {
       workspaceId: workspaceDetails?.id,
       inviteId: customer?.inviteId,
@@ -64,10 +50,7 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
     <Header
       leftContainer={
         <View style={styles.container}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={onBackButtonPress}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={onBackPress}>
             <Icon
               name="chevron-left"
               type="entypo"

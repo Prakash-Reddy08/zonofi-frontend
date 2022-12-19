@@ -87,9 +87,9 @@ export default (props) => {
         </Pressable>
         <CustomAvatar
           style={[styles.imageStyle]}
-          userName={title}
+          userName={_.startCase(_.camelCase(title ?? 'unknown'))}
           source={avatar}
-          title={imageTitle(title, 1)}
+          title={imageTitle(_.startCase(_.camelCase(title ?? 'unknown')), 1)}
           channelID={channelID}
           contentType={contentType}
         />
