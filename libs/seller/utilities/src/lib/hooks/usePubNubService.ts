@@ -22,6 +22,7 @@ import {
   WorkspaceMemberUpdateAdditionalInfo,
   customerChannelGroupsApi,
   getWorkspaceId,
+  PubnubPayloadHistory,
 } from '@zonofi/seller-rtk-store';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -193,33 +194,32 @@ export const usePubNubService = () => {
     }
   };
 
-  const getHistoryMessages = async (channel: Channel) => {
+  const getHistoryMessages = async (
+    channel: Channel,
+    payload: PubnubPayloadHistory,
+    updateHistoryStates: (response: any) => void
+  ) => {
     if (user) {
-      await pubNub.fetchMessages(
-        {
-          channels: [channel?.id],
-          count: 20,
-        },
-        async (status, response) => {
-          if (response && !_.isEmpty(response.channels)) {
-            const channelData = filterHistoryMessages(
-              response?.channels[channel?.id]
-            );
-            const { channels, messages, mediaItems } = parsePubNubMessage(
-              channelData,
-              channelData[0].timetoken,
-              user.id
-            );
-            dispatch(
-              updateMessagesWithoutChannelID({
-                messages: messages.messages,
-              })
-            );
-            dispatch(updateChannelsPropsById(channels));
-            dispatch(updateMediaItems(mediaItems));
-          }
+      await pubNub.fetchMessages(payload, async (status, response) => {
+        updateHistoryStates(response);
+        if (response && !_.isEmpty(response.channels)) {
+          const channelData = filterHistoryMessages(
+            response?.channels[channel?.id]
+          );
+          const { channels, messages, mediaItems } = parsePubNubMessage(
+            channelData,
+            channelData[0].timetoken,
+            user.id
+          );
+          dispatch(
+            updateMessagesWithoutChannelID({
+              messages: messages.messages,
+            })
+          );
+          dispatch(updateChannelsPropsById(channels));
+          dispatch(updateMediaItems(mediaItems));
         }
-      );
+      });
     }
   };
 

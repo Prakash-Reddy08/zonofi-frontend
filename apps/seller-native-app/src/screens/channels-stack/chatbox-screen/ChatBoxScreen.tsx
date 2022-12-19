@@ -11,22 +11,20 @@ import {
   getMessagesByFilteringChannelId,
   getUserData,
   updateChannel,
-  updateChannelsPropsById,
-  updateMediaItems,
-  updateMessagesWithoutChannelID,
   useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
-  parsePubNubMessage,
-  useAppSelector,
-  usePubNubService,
-} from '@zonofi/seller-utilities';
-import { BackHandler, Dimensions, InteractionManager } from 'react-native';
+  BackHandler,
+  Dimensions,
+  InteractionManager,
+  View,
+  ActivityIndicator,
+} from 'react-native';
 import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { usePubNub } from 'pubnub-react';
 
 export const ChatBoxScreen: React.FC<
   ChannelsStackNavProps<'ChatBoxScreen'>
@@ -50,7 +48,6 @@ export const ChatBoxScreen: React.FC<
     const messagess = getMessagesByFilteringChannelId(state, channelID);
     return messagess;
   });
-  const pubNub = usePubNub();
   const threadsData = [];
   const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});
@@ -63,14 +60,48 @@ export const ChatBoxScreen: React.FC<
     useState(false);
   const [hideInput, setHideInput] = useState(false);
   const [modeType, setModeType] = useState('');
-  const MESSAGE_COUNT = 2;
+  const MESSAGE_COUNT = 20;
   const { getHistoryMessages } = usePubNubService();
   const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
+  const [isLoading, setIsLoading] = useState(false);
 
-  ////
+  const updateHistoryStates = (response) => {
+    setIsLoading(false);
+    setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: false });
+    if (response && !_.isEmpty(response.channels)) {
+      const messagesList = response.channels[channelID];
+      let lastMsgTimetoken = lastMsgFetchedTimetoken;
+      for (let i = 0; i < messagesList.length; i++) {
+        const timetoken = messagesList[i].timetoken;
+        const pMessage = { ...messagesList[i].message };
+        if (pMessage) {
+          if (!lastMsgTimetoken || timetoken < lastMsgTimetoken) {
+            lastMsgTimetoken = timetoken;
+          }
+        }
+      }
+
+      setLastMsgFetchedTimetoken({
+        ...lastMsgFetchedTimetoken,
+        [channelID]: lastMsgTimetoken,
+      });
+
+      if (messagesList.length < MESSAGE_COUNT) {
+        setDontShowLoadEarlier({
+          ...dontShowLoadEarlier,
+          [channelID]: true,
+        });
+      }
+    } else {
+      setDontShowLoadEarlier({
+        ...dontShowLoadEarlier,
+        [channelID]: true,
+      });
+    }
+  };
+
   const getMessagesFromPubnub = async (props) => {
     setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: true });
-    // console.log('in getting Messages from pubnub', isLoadingEarlier);
     const channelDetails = channel;
     let subscriptionDate;
     let unSubscriptionDate;
@@ -90,93 +121,20 @@ export const ChatBoxScreen: React.FC<
       channels: [channelID],
       count: MESSAGE_COUNT,
     };
-
     //// to set Start.
     if (!lastMsgFetchedTimetoken[channelID] && unSubscriptionDate) {
       payload.start = unSubscriptionDate;
     }
-
     // to set a end.
     if (subscriptionDate) {
       payload.end = subscriptionDate;
     }
-
     if (lastMsgFetchedTimetoken[channelID] > subscriptionDate) {
       payload.start = lastMsgFetchedTimetoken[channelID];
     }
-
     if (user) {
-      await pubNub.fetchMessages(payload, async (status, response) => {
-        setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: false });
-
-        if (response && !_.isEmpty(response.channels)) {
-          const channelData = filterHistoryMessages(
-            response?.channels[channel?.id]
-          );
-
-          const { channels, messages, mediaItems } = parsePubNubMessage(
-            channelData,
-            channelData[0].timetoken,
-            user.id
-          );
-
-          const messagesList = response.channels[channelID];
-          let lastMsgTimetoken = lastMsgFetchedTimetoken;
-          for (let i = 0; i < messagesList.length; i++) {
-            const timetoken = messagesList[i].timetoken;
-            const pMessage = { ...messagesList[i].message };
-            if (pMessage) {
-              if (!lastMsgTimetoken || timetoken < lastMsgTimetoken) {
-                lastMsgTimetoken = timetoken;
-              }
-            }
-          }
-
-          setLastMsgFetchedTimetoken({
-            ...lastMsgFetchedTimetoken,
-            [channelID]: lastMsgTimetoken,
-          });
-
-          if (messagesList.length < MESSAGE_COUNT) {
-            setDontShowLoadEarlier({
-              ...dontShowLoadEarlier,
-              [channelID]: true,
-            });
-          }
-
-          dispatch(
-            updateMessagesWithoutChannelID({
-              messages: messages.messages,
-            })
-          );
-          dispatch(updateChannelsPropsById(channels));
-          dispatch(updateMediaItems(mediaItems));
-        } else {
-          setDontShowLoadEarlier({
-            ...dontShowLoadEarlier,
-            [channelID]: true,
-          });
-        }
-      });
+      await getHistoryMessages(channel, payload, updateHistoryStates);
     }
-  };
-
-  const filterHistoryMessages = (response: any) => {
-    //TODO: Time being stuff
-    const channelData = response
-      ?.filter(
-        (x: any) => x.message?.entity?.isChannel || x.message?.entity?._v === 2
-      )
-      ?.map((y: any) => y.message.entity);
-
-    const delIds: string[] = _.uniq(
-      channelData.map((x: any) => {
-        if (['DEL1', 'DEL2'].includes(x.sSts || x.storageStatus)) {
-          return x._id;
-        }
-      })
-    );
-    return channelData?.filter((x: any) => !delIds.includes(x._id));
   };
 
   ////
@@ -203,6 +161,7 @@ export const ChatBoxScreen: React.FC<
   }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
 
   useEffect(() => {
+    setIsLoading(true);
     InteractionManager.runAfterInteractions(() => {
       // console.log('channel in mount chats234', channel);
       if (!_.isEmpty(channel)) {
@@ -342,37 +301,52 @@ export const ChatBoxScreen: React.FC<
           }}
         />
       )}
-      <Conversation
-        messages={messages}
-        user={user}
-        channelItem={channel}
-        addChannelMessages={addChannelMessages}
-        handleSelectedMessage={handleSelectedMessage}
-        selectedMessage={selectedMessage}
-        handleReply={handleReply}
-        replyingFor={replyingFor}
-        onShowPreviewImage={onShowPreviewImage}
-        isPreviewImageModalActive={isPreviewImageModalActive}
-        resetReplyingFor={resetReplyingFor}
-        loadEarlierMessages={() => {
-          getMessagesFromPubnub(channel);
-        }}
-        showLoadEarlier={!dontShowLoadEarlier[channelID]}
-        isModalImage={isImagesModalActive}
-        setIsImagesModalActive={setIsImagesModalActive}
-        setIsDocumentModalActive={setIsDocumentModalActive}
-        onShowPreviewDocuments={onShowPreviewDocuments}
-        isPreviewDocuments={isDocumentModalActive}
-        onShowOverlay={onShowOverlay}
-        isLoadingEarlier={isLoadingEarlier[channelID] || false}
-        openForwardModal={() => {
-          //openForwardModal
-          //TO-DO
-        }}
-        modeType={modeType}
-        threadsData={threadsData}
-        hideInput={hideInput}
-      />
+      {isLoading ? (
+        <View
+          style={[
+            {
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderColor: '#9295a5',
+              flex: 1,
+            },
+          ]}
+        >
+          <ActivityIndicator size={50} color="#9295A5" />
+        </View>
+      ) : (
+        <Conversation
+          messages={messages}
+          user={user}
+          channelItem={channel}
+          addChannelMessages={addChannelMessages}
+          handleSelectedMessage={handleSelectedMessage}
+          selectedMessage={selectedMessage}
+          handleReply={handleReply}
+          replyingFor={replyingFor}
+          onShowPreviewImage={onShowPreviewImage}
+          isPreviewImageModalActive={isPreviewImageModalActive}
+          resetReplyingFor={resetReplyingFor}
+          loadEarlierMessages={() => {
+            getMessagesFromPubnub(channel);
+          }}
+          showLoadEarlier={!dontShowLoadEarlier[channelID]}
+          isModalImage={isImagesModalActive}
+          setIsImagesModalActive={setIsImagesModalActive}
+          setIsDocumentModalActive={setIsDocumentModalActive}
+          onShowPreviewDocuments={onShowPreviewDocuments}
+          isPreviewDocuments={isDocumentModalActive}
+          onShowOverlay={onShowOverlay}
+          isLoadingEarlier={isLoadingEarlier[channelID] || false}
+          openForwardModal={() => {
+            //openForwardModal
+            //TO-DO
+          }}
+          modeType={modeType}
+          threadsData={threadsData}
+          hideInput={hideInput}
+        />
+      )}
     </LinearGradient>
   );
 };
