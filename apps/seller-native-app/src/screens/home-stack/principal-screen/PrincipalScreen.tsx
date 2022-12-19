@@ -14,6 +14,7 @@ import {
   LinkedWorkspaceBottomModalSheet,
 } from '@zonofi/seller-home-stack';
 import {
+  Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,
@@ -91,12 +92,12 @@ export const PrincipalScreen: React.FC<
       <GradientView>
         <View style={styles.workspaceContainer}>
           <View style={styles.flexRowCenter}>
-            {/* <Avatar
+            <Avatar
               title={
                 selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
               }
               profileUrl={selectedPrincipal.profilePic}
-            /> */}
+            />
 
             <Text style={styles.spaceName}>
               {_.startCase(_.camelCase(selectedPrincipal?.spaceName))}

@@ -94,16 +94,26 @@ export const LatestSummaryClaimsCard: React.FC<
           type === ClaimStatus.CREDIT_NOTE_GEN
         ? {
             header: Strings.TOTAL_CLAIMED_AMOUNT,
-            subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) +
-                (response?.data?.taxAmount ?? 0)
+            subHeader: (
+              <Text style={styles.regularText}>
+                {`${getFormattedAmount(
+                  (response?.data?.claimedAmount ?? 0) +
+                    (response?.data?.taxAmount ?? 0)
+                )} `}
+                <Text style={styles.includingTax}>{Strings.TAX_INCLUDED}</Text>
+              </Text>
             ),
           }
         : {
             header: Strings.APPROVED_AMOUNT,
-            subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) +
-                (response?.data?.taxAmount ?? 0)
+            subHeader: (
+              <Text style={styles.regularText}>
+                {`${getFormattedAmount(
+                  (response?.data?.claimedAmount ?? 0) +
+                    (response?.data?.taxAmount ?? 0)
+                )} `}
+                <Text style={styles.includingTax}>{Strings.TAX_INCLUDED}</Text>
+              </Text>
             ),
           },
       type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
@@ -548,5 +558,15 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.manatee.color,
     textAlign: 'center',
+  },
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+  },
+  includingTax: {
+    ...fontConfig.default.regular,
+    fontSize: 8,
+    color: colors.white.color,
   },
 });

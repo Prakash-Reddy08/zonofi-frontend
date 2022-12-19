@@ -102,6 +102,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       );
     }
   }, [createPaymentWithoutTokenResponse]);
+  console.warn(createPaymentWithoutTokenResponse, 'response');
   return (
     <Button
       variant="plain"
@@ -115,7 +116,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       style={styles.buttonContainer}
       textStyle={styles.buttonText}
       onPress={onCollectPayment}
-      isLoading={createPaymentWithoutTokenResponse.isLoading}
+      isLoading={createPaymentWithoutTokenResponse?.isLoading}
     />
   );
 };

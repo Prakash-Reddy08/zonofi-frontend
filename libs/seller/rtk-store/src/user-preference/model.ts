@@ -28,6 +28,6 @@ export enum FilterType {
   THIS_WEEK = 'This Week',
   THIS_MONTH = 'This Month',
   THIS_QUARTER = 'This Quarter',
-  THIS_FINANCIAL_YEAR = 'This Financial Year',
-  SELECT_DATE_RANGE = 'Select Date Range',
+  THIS_FINANCIAL_YEAR = 'This Year',
+  SELECT_DATE_RANGE = 'Date Range',
 }
