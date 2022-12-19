@@ -53,7 +53,7 @@ export const Conversation = (props) => {
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const handleCloseModal =  React.useCallback(() => {
+  const handleCloseModal = React.useCallback(() => {
     bottomSheetModalRef.current?.close();
   }, []);
   //@ts-ignore
@@ -99,7 +99,8 @@ export const Conversation = (props) => {
   const [isActionSheet, setIsActionSheet] = useState(false);
 
   let viewThread;
-  const validateDelete = selectedMessage?.user?.mbl === user?.mobile ? true : false;
+  const validateDelete =
+    selectedMessage?.user?.mbl === user?.mobile ? true : false;
   if (selectedMessage?.data?.channelType === 'TH') {
     viewThread = true;
   } else {
@@ -422,9 +423,9 @@ export const Conversation = (props) => {
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={false}
-          loadEarlierMessages={() => {}}
-          showLoadEalier={false}
+          isLoading={props.isLoadingEarlier}
+          loadEarlierMessages={props.loadEarlierMessages}
+          showLoadEalier={props.showLoadEarlier}
         />
       );
     }

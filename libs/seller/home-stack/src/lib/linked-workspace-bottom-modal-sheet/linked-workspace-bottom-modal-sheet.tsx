@@ -10,6 +10,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import { AnimatedIcon, Avatar } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { forwardRef } from 'react';
+import { BlurView } from '@react-native-community/blur';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
@@ -17,10 +18,11 @@ import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface LinkedWorkspaceBottomModalSheetProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
+  closeModal: () => void;
 }
 
 export const LinkedWorkspaceBottomModalSheet: React.FC<LinkedWorkspaceBottomModalSheetProps> =
-  forwardRef(({}, ref) => {
+  forwardRef(({ closeModal }, ref) => {
     const selectedPrincipal = useAppSelector(getSelectedPrincipal);
     const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
     const dispatch = useDispatch();
@@ -29,7 +31,22 @@ export const LinkedWorkspaceBottomModalSheet: React.FC<LinkedWorkspaceBottomModa
       ref.current?.dismiss();
     }, []);
     const snapPoints = React.useMemo(() => ['25%', '50%'], []);
-
+    const blurBackground = () => {
+      return (
+        <TouchableOpacity
+          style={styles.absolute}
+          onPress={closeModal}
+          activeOpacity={1}
+        >
+          <BlurView
+            style={styles.absolute}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
+      );
+    };
     return (
       <BottomSheetModal
         ref={ref}
@@ -38,6 +55,7 @@ export const LinkedWorkspaceBottomModalSheet: React.FC<LinkedWorkspaceBottomModa
         handleIndicatorStyle={styles.quartzBackgroundColor}
         handleStyle={styles.gunMetalBackgroundColor}
         backgroundStyle={styles.gunMetalBackgroundColor}
+        backdropComponent={blurBackground}
       >
         <BottomSheetFlatList
           data={linkedWorkspaces}
@@ -92,5 +110,12 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 18,
     paddingLeft: 10,
+  },
+  absolute: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
   },
 });

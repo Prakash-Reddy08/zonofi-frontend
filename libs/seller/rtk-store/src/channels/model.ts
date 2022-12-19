@@ -135,3 +135,10 @@ export interface PublishMessageToChannelHierarchyRequest {
   channelType: string;
   message: any;
 }
+
+export interface PubnubPayloadHistory {
+  channels: any;
+  count: number;
+  start?: string;
+  end?: string;
+}
