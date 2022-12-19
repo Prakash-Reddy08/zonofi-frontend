@@ -43,6 +43,10 @@ export const PrincipalScreen: React.FC<
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const closeModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
 
@@ -146,7 +150,10 @@ export const PrincipalScreen: React.FC<
           />
         </View>
 
-        <LinkedWorkspaceBottomModalSheet ref={bottomSheetModalRef} />
+        <LinkedWorkspaceBottomModalSheet
+          ref={bottomSheetModalRef}
+          closeModal={closeModal}
+        />
         <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
           {Strings.LATEST_ORDERS}
         </Text>
