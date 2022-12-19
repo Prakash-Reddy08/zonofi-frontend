@@ -45,7 +45,6 @@ export const CustomerProfileScreen: React.FC<
   const dispatch = useDispatch();
   const scrollPosition = React.useRef(new Animated.Value(0)).current;
   const { width } = useWindowDimensions();
-
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
@@ -224,6 +223,7 @@ export const CustomerProfileScreen: React.FC<
         ]}
         nestedScrollEnabled={true}
         scrollEnabled={true}
+        bounces={false}
       >
         <OutstandingInvoiceAmountCard
           onPress={() => {

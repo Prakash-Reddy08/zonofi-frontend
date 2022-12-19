@@ -37,7 +37,10 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import { getConfigValue, shareFile } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
 import { useDispatch } from 'react-redux';
-import { ErrorVariants } from '@zonofi/zono-money-helpers';
+import {
+  ErrorVariants,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/zono-money-helpers';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -331,7 +334,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
             if (showExpandView) {
               setShowExpandView(false);
             } else {
-              navigation.goBack();
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN);
             }
           }}
           linkedWorkSpaceData={selectedPrincipal}

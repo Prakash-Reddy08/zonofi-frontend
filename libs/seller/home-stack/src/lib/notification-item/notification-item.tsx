@@ -80,30 +80,14 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       'default'
     );
     conditionalNavigation(type);
-    // switch (type) {
-    //   case EntityType.Payment:
-    //     return getPaymentFeed();
-    //   case EntityType.Order:
-    //     return getOrderFeed();
-    //   case EntityType.Settlement:
-    //     return getSettlementFeed();
-    //   case EntityType.Claim:
-    //     return getClaimFeed();
-    //   case EntityType.Ledger:
-    //     return getLedgerFeed();
-    //   default:
-    //     return null;
-    // }
   };
   const getPaymentFeed = () => {
     const addInfo = info as PaymentAddInfo;
-    addInfo?.clientInfo?.buyer?.name
-      ? navigate(
-          SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK,
-          SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
-          { paymentId: addInfo.id }
-        )
-      : null;
+    navigate(
+      SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK,
+      SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
+      { paymentId: addInfo.id, fromNotifications: true }
+    );
   };
 
   const getOrderFeed = () => {
@@ -222,9 +206,9 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       }
       case EntityType.Order: {
         const addInfo = info as OrderAddInfo;
-        return `Order #${addInfo?.erpOrderNumber} - ${_.startCase(
-          _.toLower(getOrderVariant(addInfo?.status))
-        )}`;
+        return `Order #${
+          addInfo?.erpOrderNumber || addInfo?.refOrderNumber
+        } - ${_.startCase(_.toLower(getOrderVariant(addInfo?.status)))}`;
       }
       case EntityType.Claim: {
         const addInfo = info as ClaimAddInfo;

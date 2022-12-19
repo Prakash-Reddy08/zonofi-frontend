@@ -28,7 +28,12 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
               <View style={{ flex: 0 }}>
                 <CustomerStackHeader
                   title="Customer Profile"
-                  navigation={navigation}
+                  onBackPress={() =>
+                    navigation.navigate(
+                      SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+                      { screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN }
+                    )
+                  }
                 />
               </View>
             );
@@ -44,8 +49,12 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
               <View style={{ flex: 0 }}>
                 <CustomerStackHeader
                   title="Add Customer"
-                  navigation={navigation}
                   allowShare={false}
+                  onBackPress={() =>
+                    navigation.navigate(
+                      SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN
+                    )
+                  }
                 />
               </View>
             );

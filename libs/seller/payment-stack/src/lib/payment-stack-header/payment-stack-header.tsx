@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
-  Avatar,
   Header,
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
@@ -19,33 +17,19 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface PaymentStackHeaderProps {
   onBackPress?: () => void;
-  navigation: any;
   title?: string;
-  onButtonPress?: () => void;
   isVisible?: boolean;
 }
 
 export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
   onBackPress,
-  navigation,
   title,
-  onButtonPress,
   isVisible = true,
 }) => {
   const token = useAppSelector(getToken);
   const paymentRequestId = useAppSelector(getPaymentRequestId);
   const [isLoading, setIsLoading] = useState(false);
   const baseUrl = getConfigValue('API_ENDPOINT');
-
-  const onBackButtonPress = () => {
-    if (_.isUndefined(onBackPress)) {
-      if (navigation.canGoBack) {
-        navigation.goBack();
-      }
-    } else {
-      onBackPress();
-    }
-  };
 
   const shareReceipt = () => {
     if (token) {
@@ -61,7 +45,7 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
     <Header
       leftContainer={
         <View style={styles.container}>
-          <TouchableOpacity style={styles.button} onPress={onBackButtonPress}>
+          <TouchableOpacity style={styles.button} onPress={onBackPress}>
             <Icon
               name="chevron-left"
               type="entypo"

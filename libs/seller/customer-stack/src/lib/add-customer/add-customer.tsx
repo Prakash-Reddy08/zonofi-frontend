@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ErrorVariants, useAppSelector } from '@zonofi/seller-utilities';
 import { navigationRef } from '@zonofi/zono-money-helpers';
+import _ from 'lodash';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -69,17 +70,30 @@ export const AddCustomer: React.FC<AddCustomerProps> = ({ navigation }) => {
         })
       );
     } else if (submitResponse?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: submitResponse?.error?.data?.message,
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
-        })
-      );
+      if (_.isEmpty(customerDetails?.companyName) || _.isEmpty(mobileNumber)) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: 'Company or Trade Name and Mobile Number are mandatory',
+            responseStatus: 'ERROR',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: submitResponse?.error?.data?.message,
+            responseStatus: 'ERROR',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
     }
-  });
+  }, [submitResponse]);
+
   return (
     <View>
       <KeyboardAwareScrollView>
