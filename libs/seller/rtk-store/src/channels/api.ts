@@ -169,6 +169,9 @@ export const channelsApi = Api.injectEndpoints({
           body: params,
         };
       },
+      transformResponse: (response: DeleteChannelResponse[], meta, args) => {
+        return response[0];
+      },
     }),
   }),
 });
