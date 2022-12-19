@@ -34,7 +34,6 @@ export const paymentApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
-      invalidatesTags: ['Payment'],
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
