@@ -2,6 +2,7 @@ import React from 'react';
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
+  DrawerItem,
 } from '@react-navigation/drawer';
 import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useDispatch } from 'react-redux';
@@ -14,8 +15,9 @@ import {
   Workspace,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { Avatar, GradientView } from '@zonofi/shared';
+import { Avatar, GradientView, Strings } from '@zonofi/shared';
 import _ from 'lodash';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface SideDrawerProps {}
@@ -28,6 +30,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const onChangeWorkspacePress = (workspace: Workspace) => {
     if (selectedWorkspace.id !== workspace.id) {
       dispatch(selectWorkspace(workspace));
+      props.navigation.closeDrawer();
     }
   };
 
@@ -50,6 +53,16 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
             </Text>
           </TouchableOpacity>
         ))}
+        <DrawerItem
+          label={Strings.TEAMS}
+          onPress={() =>
+            props.navigation.navigate(
+              SELLER_NATIVE_APP_ROUTES.TEAM_MEMBER_STACK,
+              { screen: SELLER_NATIVE_APP_ROUTES.TEAM_SCREEN }
+            )
+          }
+          inactiveTintColor="white"
+        />
       </DrawerContentScrollView>
     </GradientView>
   );

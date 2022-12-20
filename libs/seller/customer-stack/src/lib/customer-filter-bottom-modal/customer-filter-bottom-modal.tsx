@@ -5,7 +5,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import React, { forwardRef, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
@@ -61,12 +61,20 @@ export const CustomerFilterBottomModal: React.FC<CustomerFilterBottomModalProps>
     }, [bottomSheetModalState]);
     const blurBackground = () => {
       return (
-        <BlurView
+        <TouchableOpacity
           style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+          onPress={() => {
+            dispatch(toggleCustomerBottomSheetModal(false));
+          }}
+          activeOpacity={1}
+        >
+          <BlurView
+            style={styles.absolute}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
       );
     };
 

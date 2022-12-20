@@ -44,11 +44,10 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
   docNumber,
   invoiceDate,
 }) => {
-  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
-    useCreatePaymentWithOutTokenMutation();
+  const [createPaymentWithoutToken] = useCreatePaymentWithOutTokenMutation();
   const dispatch = useDispatch();
   const customerDetails = useAppSelector(getCustomerInvoiceItemData);
-  const onCollectPayment = () => {
+  const onCollectPayment = async () => {
     dispatch(updateAmountToPay(amount));
     dispatch(
       updateSelectedInvoiceItems([
@@ -59,7 +58,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
         },
       ])
     );
-    createPaymentWithoutToken({
+    const createPaymentWithoutTokenResponse = await createPaymentWithoutToken({
       CreatePaymentRequest: {
         inviteId: customerDetails?.inviteId,
         sellerWorkspaceId: customerDetails?.sellerWorkspaceId,
@@ -68,40 +67,35 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
         generateQr: true,
         paymentProvider: PaymentProvider.CFAUTOCOLLECT,
       },
-    });
-  };
-
-  React.useEffect(() => {
+    }).unwrap();
     if (
-      createPaymentWithoutTokenResponse.isSuccess &&
-      !areNil([
-        createPaymentWithoutTokenResponse?.data,
-        createPaymentWithoutTokenResponse?.data?.qrImage,
-        createPaymentWithoutTokenResponse?.data?.paymentRequestId,
-      ])
+      createPaymentWithoutTokenResponse &&
+      createPaymentWithoutTokenResponse?.qrImage &&
+      createPaymentWithoutTokenResponse?.paymentRequestId
     ) {
-      if (createPaymentWithoutTokenResponse?.data?.qrImage) {
-        dispatch(addQRImage(createPaymentWithoutTokenResponse?.data?.qrImage));
-        dispatch(
-          updatePaymentRequestId(
-            createPaymentWithoutTokenResponse?.data?.paymentRequestId
-          )
-        );
-        dispatch(updatePaymentMode(PaymentMode.ONLINE));
-        navigate(createPaymentWithoutTokenResponse?.data?.paymentRequestId);
-      }
-    } else if (createPaymentWithoutTokenResponse?.isError) {
+      dispatch(addQRImage(createPaymentWithoutTokenResponse?.qrImage));
+      dispatch(
+        updatePaymentRequestId(
+          createPaymentWithoutTokenResponse?.paymentRequestId
+        )
+      );
+      dispatch(updatePaymentMode(PaymentMode.ONLINE));
+      navigate(createPaymentWithoutTokenResponse?.paymentRequestId);
+    } else {
       dispatch(
         showToast({
           canDisplay: true,
-          //@ts-ignore
-          message: createPaymentWithoutTokenResponse?.error?.data?.message,
+          message:
+            //@ts-ignore
+            createPaymentWithoutTokenResponse?.error?.data?.message ||
+            'Something went wrong',
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );
     }
-  }, [createPaymentWithoutTokenResponse]);
+  };
+
   return (
     <Button
       variant="plain"
@@ -115,7 +109,6 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       style={styles.buttonContainer}
       textStyle={styles.buttonText}
       onPress={onCollectPayment}
-      isLoading={createPaymentWithoutTokenResponse.isLoading}
     />
   );
 };

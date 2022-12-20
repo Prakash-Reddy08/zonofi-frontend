@@ -45,7 +45,6 @@ export const CustomerProfileScreen: React.FC<
   const dispatch = useDispatch();
   const scrollPosition = React.useRef(new Animated.Value(0)).current;
   const { width } = useWindowDimensions();
-
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
@@ -56,9 +55,13 @@ export const CustomerProfileScreen: React.FC<
       title: 'Account Details',
     },
   ]);
+
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
+  }, []);
+  const closeModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
   }, []);
   const [selectedTab, setSelectedTab] = React.useState(0);
 
@@ -94,6 +97,13 @@ export const CustomerProfileScreen: React.FC<
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
       params: { paymentId: id, fromCustomer: true },
+    });
+  };
+
+  const navigateToAddCustomersScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.ADD_CUSTOMER_SCREEN,
     });
   };
   const Invoices = () => (
@@ -154,6 +164,47 @@ export const CustomerProfileScreen: React.FC<
     );
   };
 
+  const actions =
+    customerItem?.outStandingBalance > 0
+      ? [
+          {
+            icon: 'clock-outline',
+            label: 'Record Payment',
+            onPress: () => {
+              dispatch(updateAmountToPay(customerItem?.outStandingBalance));
+              navigateToRecordPaymentScreen();
+            },
+            style: { backgroundColor: colors.cadetGrey.color },
+            color: colors.white.color,
+            labelTextColor: colors.white.color,
+            labelStyle: { backgroundColor: colors.charlestonGrey.color },
+          },
+          {
+            icon: 'account',
+            label: 'Add Customer',
+            onPress: () => {
+              navigateToAddCustomersScreen();
+            },
+            style: { backgroundColor: colors.cadetGrey.color },
+            color: colors.white.color,
+            labelTextColor: colors.white.color,
+            labelStyle: { backgroundColor: colors.charlestonGrey.color },
+          },
+        ]
+      : [
+          {
+            icon: 'account',
+            label: 'Add Customer',
+            onPress: () => {
+              navigateToAddCustomersScreen();
+            },
+            style: { backgroundColor: colors.cadetGrey.color },
+            color: colors.white.color,
+            labelTextColor: colors.white.color,
+            labelStyle: { backgroundColor: colors.charlestonGrey.color },
+          },
+        ];
+
   return (
     <GradientView style={styles.container}>
       <AnimatedHeader
@@ -172,6 +223,7 @@ export const CustomerProfileScreen: React.FC<
         ]}
         nestedScrollEnabled={true}
         scrollEnabled={true}
+        bounces={false}
       >
         <OutstandingInvoiceAmountCard
           onPress={() => {
@@ -236,27 +288,11 @@ export const CustomerProfileScreen: React.FC<
           )}
         />
       </Animated.ScrollView>
-      {customerItem?.outStandingBalance > 0 && (
-        <FabGroup
-          actions={[
-            {
-              icon: 'clock-outline',
-              label: 'Record Payment',
-              onPress: () => {
-                dispatch(updateAmountToPay(customerItem?.outStandingBalance));
-                navigateToRecordPaymentScreen();
-              },
-              style: { backgroundColor: colors.cadetGrey.color },
-              color: colors.white.color,
-              labelTextColor: colors.white.color,
-              labelStyle: { backgroundColor: colors.charlestonGrey.color },
-            },
-          ]}
-        />
-      )}
+      <FabGroup actions={actions} />
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
         navigate={navigateToPaymentReceiptScreen}
+        closeModal={closeModal}
       />
     </GradientView>
   );

@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Strings } from '@zonofi/zono-money-helpers';
 import { FormValue } from '@zonofi/zono-money-helpers';
 import {
@@ -15,9 +15,10 @@ import { BlurView } from '@react-native-community/blur';
 interface RecordPaymentBottomModalSheetProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
   navigate: () => void;
+  closeModal: () => void;
 }
 export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalSheetProps> =
-  forwardRef(({ navigate }, ref) => {
+  forwardRef(({ navigate, closeModal }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
@@ -30,12 +31,18 @@ export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalShe
 
     const blurBackground = () => {
       return (
-        <BlurView
+        <TouchableOpacity
           style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+          activeOpacity={1}
+          onPress={closeModal}
+        >
+          <BlurView
+            style={styles.absolute}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
       );
     };
     return (

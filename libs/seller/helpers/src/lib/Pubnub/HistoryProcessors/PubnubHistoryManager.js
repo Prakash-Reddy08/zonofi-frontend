@@ -171,6 +171,7 @@ const getMessageForV1 = (msg) => {
         msg.type === 'CLMC' ||
         msg.type === 'CLMA' ||
         msg.sType === 'CLMA' ||
+        msg.sType === 'ORDR' ||
         msg.type === 'ORDR' ||
         msg.type === 'CLM' ||
         msg.type === 'CLMS',
@@ -201,8 +202,58 @@ const getMessageForV1 = (msg) => {
       messageEntity.data.channelType = msg.chnType;
       messageEntity.data.channelID = msg.cId;
     }
+    if (msg.sType === 'ORDR') {
+      messageEntity.data = getOrderItemsFromV1(msg?.data);
+    }
+    if (msg.sType === 'CLMS' || msg.sType === 'CLM') {
+      messageEntity.data = getClaimItemsFromV1(msg?.data);
+    }
 
     return messageEntity;
   }
   return msg;
+};
+
+const getOrderItemsFromV1 = (orderData) => {
+  return {
+    orderId: orderData?.orderId,
+    totalWithTax: orderData?.totalWithTax,
+    refOrderNumber: orderData?.refOrderNumber,
+    suggestedOrderNumber: orderData?.suggestedOrderNumber,
+    principalWorkspaceId: orderData?.principalWorkspaceId,
+    profilePic: orderData?.profilePic,
+    generationType: orderData?.generationType,
+    eventStatus: orderData?.eventStatus,
+    eventTimestamp: orderData?.eventTimestamp,
+    itemCount: orderData?.itemCount,
+    erpOrderNumber: orderData?.erpOrderNumber,
+    orderDate: orderData?.orderDate,
+    billingRefNumber: orderData?.billingRefNumber,
+    status: orderData?.status,
+  };
+};
+const getClaimItemsFromV1 = (claimData) => {
+  return {
+    channelId: claimData?.channelId,
+    channelName: claimData?.channelName,
+    channelType: claimData?.channelType,
+    claimActivityCount: claimData?.claimActivityCount,
+    claimCode: claimData?.claimCode,
+    claimId: claimData?.claimId,
+    claimLockTime: claimData?.claimLockTime,
+    claimMonth: claimData?.claimMonth,
+    claimSubmissionDate: claimData?.claimSubmissionDate,
+    claimYear: claimData?.claimYear,
+    claimedActivityCount: claimData?.claimedActivityCount,
+    claimedAmount: claimData?.claimedAmount,
+    eventStatus: claimData?.eventStatus,
+    inviteId: claimData?.inviteId,
+    invoiceRefNumber: claimData?.invoiceRefNumber,
+    nonClaimedActivityCount: claimData?.nonClaimedActivityCount,
+    principalWorkspaceId: claimData?.principalWorkspaceId,
+    profilePic: claimData?.profilePic,
+    status: claimData?.status,
+    taxAmount: claimData?.taxAmount,
+    totalAmount: claimData?.totalAmount,
+  };
 };

@@ -87,9 +87,9 @@ export default (props) => {
         </Pressable>
         <CustomAvatar
           style={[styles.imageStyle]}
-          userName={title}
+          userName={_.startCase(_.camelCase(title ?? 'unknown'))}
           source={avatar}
-          title={imageTitle(title, 1)}
+          title={imageTitle(_.startCase(_.camelCase(title ?? 'unknown')), 1)}
           channelID={channelID}
           contentType={contentType}
         />
@@ -134,47 +134,41 @@ export default (props) => {
             </Text>
           )}
         </Pressable>
-        <View style={{ flexDirection: 'row' }}>
-          {isOrder ? (
-            <TouchableOpacity
-              style={{
-                marginRight: 30,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-                  params: {
-                    channelId: channelID,
-                  },
-                });
-              }}
-            >
-              <OrderIcon />
-            </TouchableOpacity>
-          ) : null}
-          {isClaim ? (
-            <TouchableOpacity
-              style={{
-                marginRight: 30,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-                  params: {
-                    channelId: channelID,
-                  },
-                });
-              }}
-            >
-              <OrderIcon />
-            </TouchableOpacity>
-          ) : null}
-        </View>
       </View>
+      {isOrder && (
+        <Pressable
+          style={{
+            marginLeft: '28%',
+          }}
+          onPress={() => {
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+              params: {
+                channelId: channelID,
+              },
+            });
+          }}
+        >
+          <OrderIcon />
+        </Pressable>
+      )}
+      {isClaim && (
+        <Pressable
+          style={{
+            marginLeft: '28%',
+          }}
+          onPress={() => {
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+              params: {
+                channelId: channelID,
+              },
+            });
+          }}
+        >
+          <OrderIcon />
+        </Pressable>
+      )}
       <Pressable onPress={navigateToChannelDetailsScreen}>
         <Icon
           type="material-community"

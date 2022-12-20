@@ -36,12 +36,13 @@ const styles = EStyleSheet.create({
   },
   records: {
     backgroundColor: '#2D2F39',
-    height: '25%',
-    width: '10%',
+    maxHeight: '50%',
+    maxWidth: '13%',
     borderRadius: 4,
     marginTop: 10,
     justifyContent: 'center',
     paddingHorizontal: 10,
+    paddingVertical: 5,
   },
 });
 

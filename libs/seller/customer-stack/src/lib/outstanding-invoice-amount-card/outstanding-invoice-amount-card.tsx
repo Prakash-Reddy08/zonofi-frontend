@@ -22,10 +22,13 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { shareMessage, Strings } from '@zonofi/shared';
+import { LoadingSpinner, shareMessage, Strings } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import { ShimmerText } from '@zonofi/shared';
-
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface OutstandingInvoiceAmountCardProps {
   onPress: () => void;
@@ -69,53 +72,72 @@ export const OutstandingInvoiceAmountCard: React.FC<
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
 
-  React.useEffect(() => {
-    // setTimeout(() => {
-    if (!isLoading) {
-      ref1.current?.show();
-      ref2.current?.show();
-      ref3.current?.show();
-    } else {
-      ref1.current?.hide();
-      ref2.current?.hide();
-      ref3.current?.hide();
-    }
-    // }, 800);
-  }, [isLoading]);
+  // React.useEffect(() => {
+  //   // setTimeout(() => {
+  //   if (!isLoading) {
+  //     ref1.current?.show();
+  //     ref2.current?.show();
+  //     ref3.current?.show();
+  //   } else {
+  //     ref1.current?.hide();
+  //     ref2.current?.hide();
+  //     ref3.current?.hide();
+  //   }
+  //   // }, 800);
+  // }, [isLoading]);
 
   return (
-    <View style={styles.detailsContainer}>
-      <ShimmerText
+    <>
+      {response?.isLoading ? (
+        <LoadingSpinner
+          size={'large'}
+          containerStyle={[styles.loadingSpinner]}
+          customStyle={styles.customStyle}
+        />
+      ) : (
+        <View style={styles.detailsContainer}>
+          {/* <ShimmerText
         ref={ref1}
         text={_.startCase(customerDetails?.companyName?.toLocaleLowerCase())}
         textStyle={styles.regularText18}
         shimmerStyle={styles.shimmer30}
-      />
-      <View style={styles.invoiceInfoContainer}>
-        <View style={{ paddingLeft: 20, paddingRight: 50 }}>
-          <Text style={styles.mediumText10}>
-            {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+      /> */}
+          <Text style={styles.regularText18}>
+            {_.startCase(customerDetails?.companyName?.toLocaleLowerCase())}
           </Text>
-          <ShimmerText
+          <View style={styles.invoiceInfoContainer}>
+            <View style={{ paddingLeft: 20, paddingRight: 50 }}>
+              <Text style={styles.mediumText10}>
+                {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+              </Text>
+              {/* <ShimmerText
             ref={ref2}
             text={getFormattedAmount(customerDetails?.outStandingBalance)}
             textStyle={styles.regularText16}
             shimmerStyle={styles.shimmer15}
-          />
-        </View>
-        <View style={{ width: wp(45) }}>
-          <Text style={styles.mediumText10}>
-            {Strings.LAST_PAYMENT_AMT_DATE.toLocaleUpperCase()}
-          </Text>
-          <ShimmerText
+          /> */}
+              <Text style={styles.regularText16}>
+                {getFormattedAmount(customerDetails?.outStandingBalance)}
+              </Text>
+            </View>
+            <View style={{ width: wp(45) }}>
+              <Text style={styles.mediumText10}>
+                {Strings.LAST_PAYMENT_AMT_DATE.toLocaleUpperCase()}
+              </Text>
+              {/* <ShimmerText
             ref={ref3}
             text={formattedInvoiceAmountDate}
-            textStyle={styles.regularText16}
+            textS 
             shimmerStyle={styles.shimmer30}
-          />
+          /> */}
+              <Text style={styles.regularText16}>
+                {formattedInvoiceAmountDate}
+              </Text>
+            </View>
+          </View>
         </View>
-      </View>
-    </View>
+      )}
+    </>
   );
 };
 
@@ -170,5 +192,13 @@ const styles = StyleSheet.create({
   shimmer30: {
     width: wp(30),
     marginHorizontal: wp(3.5),
+  },
+  customStyle: {
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+  },
+  loadingSpinner: {
+    paddingHorizontal: wvp(60),
+    paddingVertical: hvp(10),
   },
 });

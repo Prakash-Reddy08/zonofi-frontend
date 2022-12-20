@@ -53,7 +53,9 @@ export const Conversation = (props) => {
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
+  const handleCloseModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
@@ -98,7 +100,7 @@ export const Conversation = (props) => {
 
   let viewThread;
   const validateDelete =
-    selectedMessage?.user?.workspaceId === user?.workspaceId ? true : false;
+    selectedMessage?.user?.mbl === user?.mobile ? true : false;
   if (selectedMessage?.data?.channelType === 'TH') {
     viewThread = true;
   } else {
@@ -421,9 +423,9 @@ export const Conversation = (props) => {
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={false}
-          loadEarlierMessages={() => {}}
-          showLoadEalier={false}
+          isLoading={props.isLoadingEarlier}
+          loadEarlierMessages={props.loadEarlierMessages}
+          showLoadEalier={props.showLoadEarlier}
         />
       );
     }
@@ -644,7 +646,7 @@ export const Conversation = (props) => {
           ]}
         />
       )}
-      {isModalVisible && (
+      {isModalVisible && !hideInput && (
         <MobileActionModal
           isModalVisible={isModalVisible}
           onModalClose={() => setIsModalVisible(false)}
@@ -679,6 +681,7 @@ export const Conversation = (props) => {
         ref={bottomSheetModalRef}
         selectedMessage={selectedMessage}
         navigate={() => {}}
+        handleCloseModal={handleCloseModal}
       />
     </View>
   );

@@ -1,5 +1,5 @@
-import { EmptyCheckWrapper, LoadingSpinner, ShimmerText } from '@zonofi/shared';
-import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { EmptyCheckWrapper, LoadingSpinner, Strings } from '@zonofi/shared';
+import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
 import {
   ClaimStatus,
@@ -13,18 +13,18 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryClaimsCardProps {
@@ -94,16 +94,26 @@ export const LatestSummaryClaimsCard: React.FC<
           type === ClaimStatus.CREDIT_NOTE_GEN
         ? {
             header: Strings.TOTAL_CLAIMED_AMOUNT,
-            subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) +
-                (response?.data?.taxAmount ?? 0)
+            subHeader: (
+              <Text style={styles.regularText}>
+                {`${getFormattedAmount(
+                  (response?.data?.claimedAmount ?? 0) +
+                    (response?.data?.taxAmount ?? 0)
+                )} `}
+                <Text style={styles.includingTax}>{Strings.TAX_INCLUDED}</Text>
+              </Text>
             ),
           }
         : {
             header: Strings.APPROVED_AMOUNT,
-            subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) +
-                (response?.data?.taxAmount ?? 0)
+            subHeader: (
+              <Text style={styles.regularText}>
+                {`${getFormattedAmount(
+                  (response?.data?.claimedAmount ?? 0) +
+                    (response?.data?.taxAmount ?? 0)
+                )} `}
+                <Text style={styles.includingTax}>{Strings.TAX_INCLUDED}</Text>
+              </Text>
             ),
           },
       type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
@@ -314,7 +324,7 @@ export const LatestSummaryClaimsCard: React.FC<
             `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+            getFormattedDate(response?.data?.validatedDate, 'long')
           ),
         };
       case ClaimStatus.FT_REJECTED:
@@ -366,14 +376,14 @@ export const LatestSummaryClaimsCard: React.FC<
       ) : (
         <EmptyCheckWrapper
           Component={
-            <View style={styles.container}>
+            <TouchableOpacity
+              onPress={() => navigate(response?.data?.id?.toString())}
+              style={styles.container}
+            >
               <View style={styles.headerRow}>
                 <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
                   <Text style={styles.claimsNo}>{Strings.CLAIM_NUMBER_X}</Text>
-                  <Text
-                    style={[styles.claimsNo, styles.underline]}
-                    onPress={() => navigate(response?.data?.id?.toString())}
-                  >
+                  <Text style={[styles.claimsNo]}>
                     {titleTruncate(response?.data?.claimCode ?? '', 15)}
                   </Text>
                 </View>
@@ -439,10 +449,19 @@ export const LatestSummaryClaimsCard: React.FC<
                   {bottomCardData.message}
                 </Text>
               </View>
+            </TouchableOpacity>
+          }
+          check={_.isEmpty(response?.data)}
+          emptyView={
+            <View style={styles.emptyContainer}>
+              <Z_SVGS.Warning
+                //@ts-ignore
+                height={40}
+                width={70}
+              />
+              <Text style={styles.emptyText}>{Strings.NO_DATA}</Text>
             </View>
           }
-          text={'No Data'}
-          check={_.isEmpty(response?.data)}
         />
       )}
     </>
@@ -526,5 +545,28 @@ const styles = StyleSheet.create({
   loadingSpinner: {
     paddingVertical: hvp(80),
     paddingHorizontal: wvp(60),
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: wp(20),
+    height: hp(20),
+  },
+  emptyText: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.manatee.color,
+    textAlign: 'center',
+  },
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+  },
+  includingTax: {
+    ...fontConfig.default.regular,
+    fontSize: 8,
+    color: colors.white.color,
   },
 });

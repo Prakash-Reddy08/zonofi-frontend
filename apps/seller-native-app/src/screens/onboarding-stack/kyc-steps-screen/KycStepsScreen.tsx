@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { KycStackNavProps } from '../../../navigation';
-import { StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { colors, GradientView } from '@zonofi/shared';
 import {
   BusinessDetails,
@@ -50,6 +50,22 @@ export const KycStepsScreen: React.FC<KycStackNavProps<'KycStepsScreen'>> = ({
   const [fetch, response] = useLazyGetKycDetailsQuery();
   const [fetchSummary, summaryResponse] = useLazyGetKycSummaryQuery();
   const ekycModal = useAppSelector(getEkycModalState);
+
+  const hardwareBackPress = () => {
+    if (!_.isEmpty(workspace.principal)) {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+      });
+    }
+    return true;
+  };
+  useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, []);
 
   const startKyc = () => {
     dispatch(updateEkycModalState(false));

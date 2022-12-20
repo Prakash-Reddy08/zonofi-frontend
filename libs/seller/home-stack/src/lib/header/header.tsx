@@ -56,7 +56,13 @@ export const Header: React.FC<HeaderProps> = ({
         </TouchableOpacity>
       }
       rightContainer={
-        <TouchableOpacity style={styles.feedsButton} onPress={navigate}>
+        <TouchableOpacity
+          style={styles.feedsButton}
+          onPress={() => {
+            setBadgeCount(0);
+            navigate();
+          }}
+        >
           <Z_SVGS.Bell />
           <View style={[styles.badge, { opacity: badgeCount ? 1 : 0 }]}>
             <Text style={styles.badgeCounter}>{badgeCount}</Text>
@@ -83,7 +89,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     position: 'absolute',
     left: 8,
-    top: 14,
+    top: 25,
     justifyContent: 'center',
     alignContent: 'center',
   },
