@@ -58,7 +58,7 @@ export const CustomersScreen: React.FC<
         navigationState={{ index, routes }}
         renderScene={renderScene}
         onIndexChange={setIndex}
-        lazy
+        // lazy
         renderTabBar={({ jumpTo, layout, navigationState, position }) => (
           <TabBar
             jumpTo={jumpTo}
@@ -70,6 +70,7 @@ export const CustomersScreen: React.FC<
               const width = props.getTabWidth(navigationState.index) - 10;
               return <TabBarIndicator {...props} width={width} />;
             }}
+            bounces={false}
             renderTabBarItem={(props) => (
               <TabBarItem
                 {...props}

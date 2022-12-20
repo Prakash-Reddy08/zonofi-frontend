@@ -9,6 +9,7 @@ import thunk from 'redux-thunk';
 import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
+import { miscellaneousSlice } from '../miscellaneous';
 
 const persistConfig = {
   key: 'root',
@@ -21,7 +22,7 @@ const persistConfig = {
     kycSlice.name,
     inviteSlice.name,
   ],
-  blacklist: ['messagesData'],
+  blacklist: ['messagesData', miscellaneousSlice.name],
 };
 
 const rootReducer = (state: any, action: any) => {
