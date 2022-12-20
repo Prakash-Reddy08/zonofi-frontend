@@ -50,6 +50,9 @@ export const workspaceSlice = createSlice({
     selectWorkspace(state, action: PayloadAction<Workspace>) {
       if (!_.isEmpty(action.payload)) {
         state.workspace = action.payload;
+        state.selectedPrincipal = action.payload.principal?.find(
+          (x) => x.clientWorkspaceId === action.payload.id
+        );
       }
     },
     selectPrincipal(state, action: PayloadAction<Principal>) {

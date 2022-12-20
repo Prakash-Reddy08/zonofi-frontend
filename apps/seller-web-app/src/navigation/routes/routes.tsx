@@ -27,6 +27,8 @@ import {
   authenticationTokenOperations,
   paymentInvoiceOperations,
   dispatch,
+  clearSession,
+  eventsOperations,
 } from '@zonofi/seller-store';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
@@ -73,6 +75,8 @@ const WorkspaceListVertical = (props) => {
             }}
             onPress={() => {
               dispatch(workspacesOperations.switchWorkspace(workspace.id));
+              dispatch(clearSession());
+              dispatch(eventsOperations.removeEvents());
             }}
           >
             <CustomAvatar
@@ -313,7 +317,7 @@ const linking = {
               },
             },
           },
-          sales:{
+          sales: {
             path: 'sales',
             screens: {
               orders: {
@@ -321,7 +325,7 @@ const linking = {
               },
               products: {
                 path: 'products',
-              }, 
+              },
             },
           },
           app: {
