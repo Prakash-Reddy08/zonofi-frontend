@@ -205,6 +205,13 @@ const customersSlice = createSlice({
     },
     clearSelectedCustomers(state) {
       state.selectedCustomerIds = [];
+      state.isSelectAllCustomers = false;
+      state.outStandingCustomers = state.outStandingCustomers.map((x) => {
+        return {
+          ...x,
+          isSelected: false,
+        };
+      });
     },
     updateSelectAllReminders(state, action) {
       state.isSelectAllReminders = action.payload?.isAllSelected;
