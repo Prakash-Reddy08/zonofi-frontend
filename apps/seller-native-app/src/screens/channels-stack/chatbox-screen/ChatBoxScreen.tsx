@@ -277,7 +277,13 @@ export const ChatBoxScreen: React.FC<
               : membersCountChannel) ?? 0
           }
           goBack={() => {
-            navigation.goBack();
+            navigation.navigate(
+              //@ts-ignore
+              SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK,
+              {
+                screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+              }
+            );
           }}
           channelID={channel?.id}
           isOrder={channel?.appId === 'ORDAPP01' ? true : false}

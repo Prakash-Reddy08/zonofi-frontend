@@ -63,8 +63,8 @@ export const TeamMemberInviteForm: React.FC<TeamMemberInviteFormProps> = ({
         showToast({
           canDisplay: true,
           message: 'Team Member invited',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
         })
       );
       fetch({ workspaceId: workspaceID });

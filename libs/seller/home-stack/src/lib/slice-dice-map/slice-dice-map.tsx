@@ -7,7 +7,11 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { DueCustomerSegments, useAppSelector } from '@zonofi/seller-utilities';
+import {
+  DueCustomerSegments,
+  getFormattedAmount,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import {
   DueTodayByCustomersResponse,
   getWorkspaceId,
@@ -90,12 +94,9 @@ export const SliceDiceMap: React.FC<SliceDiceMapProps> = () => {
                   {Strings.RANGE_DAYS.replace('X', val.segment)}
                 </Text>
               </View>
-              <View>
+              <View style={{ alignItems: 'flex-end' }}>
                 <Text style={styles.fontMedium14}>
-                  {Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    val.amount.toLocaleString()
-                  )}
+                  {getFormattedAmount(val.amount)}
                 </Text>
                 <Text style={styles.fontRegular12}>
                   {Strings.X_CUSTOMERS.replace(
