@@ -84,22 +84,28 @@ const displayNotification = async (
   });
 };
 
+export const onNotificationEvent = (
+  message: PnGcmData,
+  eventType: EventType
+) => {
+  if (!_.isUndefined(message)) {
+    switch (eventType) {
+      case EventType.DISMISSED:
+        break;
+      case EventType.PRESS:
+        conditionalNavigation(message);
+        break;
+      case EventType.ACTION_PRESS:
+        break;
+    }
+  }
+};
+
 export const notificationForegroundEvent = () => {
   return notifee.onForegroundEvent(({ type, detail }) => {
-    if (!_.isUndefined(detail.notification?.data)) {
-      const message: PnGcmData = detail?.notification?.data;
-      switch (type) {
-        case EventType.DISMISSED:
-          console.log('User dismissed notification', detail.notification);
-          break;
-        case EventType.PRESS:
-          conditionalNavigation(message);
-          break;
-        case EventType.ACTION_PRESS:
-          //This event when you reply
-          break;
-      }
-    }
+    console.log(type, JSON.stringify(detail), 'POPS');
+    const message: PnGcmData = detail?.notification?.data;
+    onNotificationEvent(message, type);
   });
 };
 
@@ -120,7 +126,7 @@ const navigateToScreen = (stack: string, screen: string, params?: any) => {
   }
 };
 
-const conditionalNavigation = (data: PnGcmData) => {
+export const conditionalNavigation = (data: PnGcmData) => {
   const navigationBody = getConditionalNavigationShiftCases(
     navigateToScreen,
     data.addInfo as string,

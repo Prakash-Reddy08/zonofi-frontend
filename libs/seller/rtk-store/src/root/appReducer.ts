@@ -52,6 +52,7 @@ const appReducer = combineReducers({
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [kycSlice.name]: kycSlice.reducer,
   [addCustomerSlice.name]: addCustomerSlice.reducer,
+  [miscellaneousSlice.name]: miscellaneousSlice.reducer,
 });
 
 export default appReducer;
