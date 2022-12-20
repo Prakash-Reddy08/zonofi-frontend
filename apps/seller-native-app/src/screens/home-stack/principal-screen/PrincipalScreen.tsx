@@ -94,26 +94,30 @@ export const PrincipalScreen: React.FC<
   return (
     <ScrollView style={styles.container}>
       <GradientView>
-        <View style={styles.workspaceContainer}>
-          <View style={styles.flexRowCenter}>
-            <Avatar
-              title={
-                selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
-              }
-              profileUrl={selectedPrincipal.profilePic}
-            />
+        {selectedPrincipal && (
+          <View style={styles.workspaceContainer}>
+            <View style={styles.flexRowCenter}>
+              <Avatar
+                title={
+                  selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
+                }
+                profileUrl={selectedPrincipal.profilePic}
+              />
 
-            <Text style={styles.spaceName}>
-              {_.startCase(_.camelCase(selectedPrincipal?.spaceName))}
-            </Text>
+              <Text style={styles.spaceName}>
+                {_.startCase(_.camelCase(selectedPrincipal?.spaceName))}
+              </Text>
+            </View>
+
+            {linkedWorkspaces && linkedWorkspaces?.length > 1 && (
+              <TouchableOpacity onPress={presentModal}>
+                <Text style={styles.change}>
+                  {Strings.CHANGE.toUpperCase()}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
-
-          {linkedWorkspaces && linkedWorkspaces?.length > 1 && (
-            <TouchableOpacity onPress={presentModal}>
-              <Text style={styles.change}>{Strings.CHANGE.toUpperCase()}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        )}
         <LedgerSummaryCard
           workspaceId={workspaceId}
           principalId={selectedPrincipal?.id}

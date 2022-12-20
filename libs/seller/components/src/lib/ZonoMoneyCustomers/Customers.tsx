@@ -97,7 +97,7 @@ const Customers = (props) => {
   useEffect(() => {
     !showSearchedCustomers &&
       (isAllCustomersTab ? buildData() : buildOutstandingCustomerData());
-  }, [pageNo, isAllCustomersTab]);
+  }, [pageNo, isAllCustomersTab, workspaceId]);
 
   useEffect(() => {
     setShowSearchedCustomers(

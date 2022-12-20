@@ -52,7 +52,7 @@ export const Orders: React.FC<OrdersProps> = ({
     if (sellerWorkspaceId) {
       loadOrders();
     }
-  }, [sellerWorkspaceId]);
+  }, [sellerWorkspaceId, workspaceId]);
 
   const orderState: OrdersState = useAppSelector(getOrdersState);
   const order = orderState?.data[0];
@@ -177,7 +177,8 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'OFFER ITEMS',
             value:
               order?.lineCountBySkuType
-                .find((x) => x.skuType === 'OF')?.totalLines?.toString() ?? '0',
+                .find((x) => x.skuType === 'OF')
+                ?.totalLines?.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {

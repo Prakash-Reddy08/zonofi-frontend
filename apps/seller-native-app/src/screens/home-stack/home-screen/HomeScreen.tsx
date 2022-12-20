@@ -1,7 +1,7 @@
 import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import {
   SceneMap,
   TabBar,
@@ -20,6 +20,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { LoadingSpinner } from '@zonofi/shared';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -27,14 +28,19 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
 }) => {
   const [index, setIndex] = React.useState(0);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const [routes] = React.useState(
-    !_.isEmpty(linkedWorkspaces)
-      ? [
-          { key: 'PrincipalScreen', title: 'Principal' },
-          { key: 'DashboardScreen', title: 'Dashboard' },
-        ]
-      : [{ key: 'DashboardScreen', title: 'Dashboard' }]
-  );
+  const [routes, setRoutes] = React.useState([]);
+
+  React.useEffect(() => {
+    setRoutes(
+      !_.isEmpty(linkedWorkspaces)
+        ? [
+            { key: 'PrincipalScreen', title: 'Principal' },
+            { key: 'DashboardScreen', title: 'Dashboard' },
+          ]
+        : [{ key: 'DashboardScreen', title: 'Dashboard' }]
+    );
+  }, [linkedWorkspaces]);
+
   const { addListenersAndSubscribers, updateUnreadMessageCounts } =
     usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
@@ -52,24 +58,27 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     });
   }, []);
 
-  const Principal = () => (
-    <PrincipalScreen navigation={navigation} route={route} />
-  );
-
-  const Dashboard = () => (
-    <ZonoMoneyScreen navigation={navigation} route={route} />
-  );
-
-  const renderScene = SceneMap({
-    PrincipalScreen: Principal,
-    DashboardScreen: Dashboard,
-  });
+  const renderScene = ({ route }) => {
+    if (route.key === 'PrincipalScreen' && index === 0) {
+      return <PrincipalScreen navigation={navigation} route={route} />;
+    } else if (route.key === 'DashboardScreen' && index === 1) {
+      return <ZonoMoneyScreen navigation={navigation} route={route} />;
+    } else if (_.isEmpty(linkedWorkspaces)) {
+      return <ZonoMoneyScreen navigation={navigation} route={route} />;
+    } else
+      return (
+        <GradientView>
+          <LoadingSpinner size={'large'} />
+        </GradientView>
+      );
+  };
 
   return (
     <TabView
       navigationState={{ index, routes }}
       renderScene={renderScene}
       onIndexChange={setIndex}
+      lazy
       renderTabBar={({ jumpTo, layout, navigationState, position }) => (
         <TabBar
           jumpTo={jumpTo}
