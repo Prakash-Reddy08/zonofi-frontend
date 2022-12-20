@@ -11,13 +11,19 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import {} from '@zonofi/seller-store';
+import { getReminders } from '@zonofi/seller-store';
 import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
+import { clearSelectedCustomers, dispatch } from '@zonofi/seller-store';
 
 const ReminderSuccessModal = (props) => {
-  const { showReminderSuccess, setShowReminderSuccess, setIsManageReminders } =
-    props;
+  const {
+    showReminderSuccess,
+    setShowReminderSuccess,
+    setIsManageReminders,
+    isManageReminders,
+    buildReminderData,
+  } = props;
 
   return (
     <Modal
@@ -47,7 +53,10 @@ const ReminderSuccessModal = (props) => {
               <TouchableOpacity
                 onPress={() => {
                   setShowReminderSuccess(false);
-                  setIsManageReminders(true);
+                  dispatch(clearSelectedCustomers());
+                  isManageReminders
+                    ? buildReminderData()
+                    : setIsManageReminders(true);
                 }}
                 style={styles.modalButton}
                 disabled={false}

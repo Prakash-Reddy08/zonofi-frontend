@@ -288,7 +288,13 @@ const Customers = (props) => {
   };
 
   const appliedFilterState = (filters: FilterInputs) => {
-    const state = filters?.routes?.length > 0;
+    const state =
+      !_.isNil(filters) &&
+      (!_.isEmpty(filters.customerCode) ||
+        !_.isEmpty(filters.mobileNumber) ||
+        filters.customers.length > 0 ||
+        filters.routes.length > 0 ||
+        parseFloat(filters.pendingAmount.value) > 0);
     return state;
   };
 
@@ -534,6 +540,8 @@ const Customers = (props) => {
           showReminderSuccess={showReminderSuccess}
           setShowReminderSuccess={setShowReminderSuccess}
           setIsManageReminders={setIsManageReminders}
+          isManageReminders={isManageReminders}
+          buildReminderData={buildReminderData}
         />
       )}
       {showTemplateModal && (

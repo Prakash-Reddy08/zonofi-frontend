@@ -33,29 +33,12 @@ const OutstandingCustomersList = (props: any) => {
     isSendReminder,
   } = props;
   const customerState = useAppSelector(getCustomerState);
-  const outstandingCustomersData = customerState?.outStandingCustomers;
+  const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
-  const [idList, setIdList] = useState([]);
 
   useEffect(() => {
-    setIdList(
-      outstandingCustomersData
-        ?.filter((x) => {
-          return x.isSelected === true;
-        })
-        .map((x) => {
-          return {
-            inviteId: x.inviteId,
-            profilePic: x.profilePic,
-            companyName: x.companyName,
-          };
-        })
-    );
-  }, [outstandingCustomersData]);
-
-  useEffect(() => {
-    dispatch(updateReminderPayload({ inviteIds: idList }));
-  }, [idList]);
+    dispatch(updateReminderPayload({ inviteIds: selectedCustomerIds }));
+  }, [selectedCustomerIds]);
 
   const handleAllSelection = (isSelected) => {
     dispatch(updateSelectAllCustomers({ isAllSelected: isSelected }));

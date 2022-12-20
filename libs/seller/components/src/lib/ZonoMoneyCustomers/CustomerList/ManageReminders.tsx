@@ -12,6 +12,7 @@ import {
   getCustomerState,
   updateSelectAllReminders,
   updateReminderSelectionById,
+  selectSingleReminder,
   updateReminderPayload,
   dispatch,
 } from '@zonofi/seller-store';
@@ -63,6 +64,9 @@ const ManageReminders = ({
     dispatch(
       updateReminderSelectionById({ id: selectedId, selected: isSelected })
     );
+  };
+  const singleReminder = (selectedId, isSelected) => {
+    dispatch(selectSingleReminder({ id: selectedId, selected: isSelected }));
   };
 
   const buildReminderData = async () => {
@@ -349,7 +353,7 @@ const ManageReminders = ({
               borderBottomWidth: 0.1,
               borderBottomColor: '#292933',
               justifyContent: 'center',
-              width: '25rem',
+              width: '27rem',
             }}
           ></div>
         );
@@ -390,6 +394,8 @@ const ManageReminders = ({
               width: '100%',
               display: 'flex',
               flexDirection: 'row',
+              minWidth: '27rem',
+              justifyContent: 'flex-start',
             }}
           >
             {data?.isWhatsapp && (
@@ -455,7 +461,7 @@ const ManageReminders = ({
           >
             <a
               onClick={() => {
-                handleReminderSelection(data?.id, true);
+                singleReminder(data?.id, true);
                 setShowReminderMethod(true);
               }}
               style={{ marginRight: '15%' }}
