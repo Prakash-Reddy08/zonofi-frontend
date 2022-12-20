@@ -22,7 +22,7 @@ const ProductsTable = (props) => {
   }, [state?.product]);
   const titleTruncate = (title: string, total: number) => {
     return title && title.length > total
-      ? `${title.substring(0, total - 3)}...`
+      ? `${title.substring(0, total - 5)}...`
       : title;
   };
   const columns = useMemo(
@@ -35,14 +35,13 @@ const ProductsTable = (props) => {
               style={{
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
-                justifyContent: 'flex-start',
+                justifyContent: 'center',
                 color: '#9295A5',
                 fontSize: 12,
-                width: '6rem',
+                width: 90,
                 height: 14,
                 marginLeft: 15,
                 font: 'normal normal normal 12px/15px Fira Sans',
-                textAlign: 'start',
               }}
             >
               SKU Code
@@ -54,21 +53,23 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '6rem',
+                width: '50%',
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
-                marginLeft: 15,
+                // marginLeft: '15%',
                 fontFamily: 'Fira Sans',
                 // paddingLeft: '1%',
                 height: 44,
-                textAlign: 'start',
+                justifyContent: 'flex-end',
+                textAlign: 'end',
               }}
             >
               {data?.variants[0]?.sku ?? '-'}
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'sku-name',
@@ -79,10 +80,9 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
-                textAlign: 'start',
-                marginLeft: '-10%',
-                alignItems: 'center',
-                width: '5rem',
+                textAlign: 'right',
+                // marginLeft: 10,
+                width: 100,
                 color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
@@ -96,20 +96,21 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
+                // width: '120px',
                 display: 'flex',
                 justifyContent: 'flex-start',
+                // marginLeft: 10,
                 flexDirection: 'row',
-                width: '15rem',
-                marginLeft: '-5%',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                textAlign: 'start',
+                textAlign: 'left',
               }}
             >
-              {titleTruncate(data?.translations[0]?.name ?? '-', 25)}
+              {titleTruncate(data?.translations[0]?.name ?? '-', 21)}
             </div>
           );
         },
+        alignment: 'flex-start',
       },
       {
         id: 'mdm-code',
@@ -119,14 +120,14 @@ const ProductsTable = (props) => {
               style={{
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
-                justifyContent: 'flex-start',
+                justifyContent: 'flex-end',
                 color: '#9295A5',
                 fontSize: 12,
-                width: '10rem',
+                width: '40%',
                 height: 14,
-                marginLeft: '30%',
+                marginLeft: 10,
                 font: 'normal normal normal 12px/15px Fira Sans',
-                textAlign: 'start',
+                textAlign: 'end',
               }}
             >
               MDM Code
@@ -138,21 +139,22 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '10rem',
+                width: '40%',
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
+                justifyContent: 'flex-end',
+                // marginLeft: '4%',
                 fontFamily: 'Fira Sans',
-                justifyContent: 'flex-start',
-                marginLeft: '24%',
-                height: 44,
-                textAlign: 'start',
+                color: 'white',
+                textAlign: 'end',
               }}
             >
               {'-'}
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'mrp',
@@ -160,16 +162,14 @@ const ProductsTable = (props) => {
           return (
             <div
               style={{
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
+                display: 'flex',
+                flexDirection: 'row',
                 justifyContent: 'flex-end',
+                // width: 110,
+                width: '24%',
                 color: '#9295A5',
-                fontSize: 12,
-                width: '10rem',
-                marginLeft: '-25%',
-                height: 14,
-                font: 'normal normal normal 12px/15px Fira Sans',
                 textAlign: 'end',
+                font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
               Price
@@ -181,14 +181,13 @@ const ProductsTable = (props) => {
             <span
               style={{
                 alignItems: 'center',
-                width: '10rem',
+                // width: '130px',
+                width: '30%',
                 display: 'flex',
+                justifyContent: 'flex-end',
                 flexDirection: 'row',
                 fontSize: 14,
-                marginLeft: '-28%',
-                justifyContent: 'flex-end',
                 fontFamily: 'Fira Sans',
-                color: 'white',
                 textAlign: 'end',
               }}
             >
@@ -196,6 +195,7 @@ const ProductsTable = (props) => {
             </span>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'hsn-code',
@@ -203,16 +203,16 @@ const ProductsTable = (props) => {
           return (
             <div
               style={{
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                justifyContent: 'flex-start',
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+                textAlign: 'end',
+                // marginLeft: 10,
+                // width: 120,
+                width: '30%',
                 color: '#9295A5',
-                fontSize: 12,
-                width: '10rem',
-                height: 14,
-                marginLeft: '15%',
+                // marginRight: '15%',
                 font: 'normal normal normal 12px/15px Fira Sans',
-                textAlign: 'start',
               }}
             >
               HSN Code
@@ -224,21 +224,22 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '10rem',
+                // width: '120px',
+                width: '40%',
                 display: 'flex',
+                justifyContent: 'flex-end',
+                // marginLeft: '15%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                justifyContent: 'flex-start',
-                marginLeft: '20%',
-                height: 44,
-                textAlign: 'start',
+                textAlign: 'end',
               }}
             >
               {'-'}
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'description',
@@ -249,12 +250,11 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
-                width: '15rem',
-                alignItems: 'center',
-                marginLeft: '-10%',
+                // marginLeft: 8,
+                // width: 100,
+                width: '10%',
                 color: '#9295A5',
                 textAlign: 'start',
-
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -267,20 +267,21 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
+                width: '130px',
                 display: 'flex',
-                width: '15rem',
-                justifyContent: 'flex-start',
-                marginLeft: '-3%',
+                // justifyContent: 'flex-end',
+                // marginLeft: '17%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'start',
               }}
             >
-              {titleTruncate(data?.translations[0]?.description ?? '-', 25)}
+              {titleTruncate(data?.translations[0]?.description ?? '-', 21)}
             </div>
           );
         },
+        alignment: 'flex-start',
       },
       {
         id: 'franchise',
@@ -290,11 +291,12 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                justifyContent: 'flex-start',
-                textAlign: 'left',
-                marginLeft: 10,
-                width: '10rem',
+                // justifyContent: 'center',
+                textAlign: 'right',
+                marginLeft: 2,
+                width: 100,
                 color: '#9295A5',
+
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -307,13 +309,13 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
+                width: '72%',
                 display: 'flex',
-                justifyContent: 'flex-start',
-                width: '10rem',
+                textAlign: 'right',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                marginLeft: '15%',
+                marginLeft: '17%',
               }}
             >
               {data?.facetValues[1]?.code ?? '-'}
@@ -329,10 +331,11 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                width: '10rem',
-                marginLeft: 8,
+                // justifyContent: 'center',
+                textAlign: 'right',
+                marginLeft: 2,
+                width: 100,
                 color: '#9295A5',
-                textAlign: 'start',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -345,13 +348,14 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '10rem',
+                width: '72%',
                 display: 'flex',
-                marginLeft: '20%',
+                textAlign: 'right',
                 flexDirection: 'row',
                 fontSize: 14,
+
                 fontFamily: 'Fira Sans',
-                textAlign: 'start',
+                marginLeft: '17%',
               }}
             >
               {data?.facetValues[0]?.code ?? '-'}

@@ -26,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   const headerHeight = getDefaultHeaderHeight(frame, false, insets.top);
 
   return (
-    <View style={[styles.container, { height: headerHeight + hvp(12) }]}>
+    <View style={[styles.container, { height: headerHeight }]}>
       {leftContainer && leftContainer}
       {rightContainer && rightContainer}
     </View>
@@ -40,5 +40,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: wp(3),
     alignContent: 'center',
+    paddingTop: hvp(20),
   },
 });

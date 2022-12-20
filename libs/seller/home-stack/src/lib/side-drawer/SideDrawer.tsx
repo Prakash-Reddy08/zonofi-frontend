@@ -30,6 +30,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const onChangeWorkspacePress = (workspace: Workspace) => {
     if (selectedWorkspace.id !== workspace.id) {
       dispatch(selectWorkspace(workspace));
+      props.navigation.closeDrawer();
     }
   };
 
