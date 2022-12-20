@@ -40,6 +40,7 @@ const ReminderMethodModal = (props) => {
   };
   const subList = list.length > 3 ? list.slice(0, 3) : list;
   const [method, setMethod] = useState<Method>();
+  const [enableButton, setEnableButton] = useState(false);
 
   useEffect(() => {
     setMethod({
@@ -47,28 +48,31 @@ const ReminderMethodModal = (props) => {
       isWhatsapp: reminderData?.isWhatsapp ?? false,
       isEmail: reminderData?.isEmail ?? false,
     });
+    setEnableButton(
+      reminderData?.isSMS || reminderData?.isWhatsapp || reminderData?.isEmail
+    );
   }, [reminderData]);
 
-  const updatePayloadMethod = () => {
-    dispatch(updateReminderPayload(method));
+  const updatePayloadMethod = (updatedObj) => {
+    dispatch(updateReminderPayload(updatedObj));
   };
 
   const updateMethod = (value, isSelected) => {
     switch (value) {
       case 'Whatsapp':
-        setMethod({
+        updatePayloadMethod({
           ...method,
           isWhatsapp: isSelected,
         });
         break;
       case 'Mail':
-        setMethod({
+        updatePayloadMethod({
           ...method,
           isEmail: isSelected,
         });
         break;
       case 'SMS':
-        setMethod({
+        updatePayloadMethod({
           ...method,
           isSMS: isSelected,
         });
@@ -239,21 +243,29 @@ const ReminderMethodModal = (props) => {
           </View>
           <View style={styles.modalButtonContainer}>
             <LinearGradient
-              colors={['#50C9FF', '#007AB2']}
+              colors={
+                enableButton ? ['#50C9FF', '#007AB2'] : ['#34353E', '#34353E']
+              }
               start={{ x: 0, y: 1 }}
               end={{ x: 1, y: 0 }}
               style={styles.buttonContainer}
             >
               <TouchableOpacity
                 onPress={() => {
-                  updatePayloadMethod();
                   setShowReminderFrequency(true);
                   setShowReminderMethod(false);
                 }}
                 style={styles.modalButton}
-                disabled={false}
+                disabled={!enableButton}
               >
-                <Text style={styles.recordPaymentButtonLabel}>Next</Text>
+                <Text
+                  style={[
+                    styles.recordPaymentButtonLabel,
+                    { color: !enableButton ? '#909195' : '#FFFFFF' },
+                  ]}
+                >
+                  Next
+                </Text>
               </TouchableOpacity>
             </LinearGradient>
           </View>

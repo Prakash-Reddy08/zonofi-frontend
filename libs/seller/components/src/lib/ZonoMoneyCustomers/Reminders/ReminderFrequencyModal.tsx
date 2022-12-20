@@ -46,6 +46,7 @@ const ReminderFrequencyModal = (props) => {
   });
   const [weekDaysList, setWeekDaysList] = useState([]);
   const [monthDaysList, setMonthDaysList] = useState([]);
+  const [enableButton, setEnableButton] = useState(false);
 
   useEffect(() => {
     if (reminderPayload?.reminderFrequency?.length > 0) {
@@ -76,7 +77,19 @@ const ReminderFrequencyModal = (props) => {
             isWeekly: true,
           });
     }
-  }, []);
+  }, [reminderPayload]);
+
+  useEffect(() => {
+    const isWeekly = frequency?.isWeekly
+      ? weekDaysList?.filter((x) => x.isSelected === true)?.length > 0
+      : false;
+    const isMonthly = frequency?.isMonthly
+      ? monthDaysList?.filter((x) => x.isSelected === true)?.length > 0
+      : false;
+    setEnableButton(
+      frequency?.isDueDate || frequency?.isEveryDay || isMonthly || isWeekly
+    );
+  }, [frequency, weekDaysList, monthDaysList]);
 
   useEffect(() => {
     setWeekDaysList(
@@ -353,7 +366,9 @@ const ReminderFrequencyModal = (props) => {
           </View>
           <View style={styles.modalButtonContainer}>
             <LinearGradient
-              colors={['#50C9FF', '#007AB2']}
+              colors={
+                enableButton ? ['#50C9FF', '#007AB2'] : ['#34353E', '#34353E']
+              }
               start={{ x: 0, y: 1 }}
               end={{ x: 1, y: 0 }}
               style={styles.buttonContainer}
@@ -365,9 +380,16 @@ const ReminderFrequencyModal = (props) => {
                   setShowReminderTime(true);
                 }}
                 style={styles.modalButton}
-                disabled={false}
+                disabled={!enableButton}
               >
-                <Text style={styles.recordPaymentButtonLabel}>Next</Text>
+                <Text
+                  style={[
+                    styles.recordPaymentButtonLabel,
+                    { color: !enableButton ? '#909195' : '#FFFFFF' },
+                  ]}
+                >
+                  Next
+                </Text>
               </TouchableOpacity>
             </LinearGradient>
           </View>

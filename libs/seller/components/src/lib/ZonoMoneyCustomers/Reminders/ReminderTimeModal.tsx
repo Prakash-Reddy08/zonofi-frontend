@@ -13,12 +13,15 @@ import {
 import { BlurView } from '../../BlurView';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
+import DropDown from './DropDown';
+import moment from 'moment-timezone';
 
 const ReminderTimeModal = (props) => {
   const { showReminderTime, setShowReminderTime, setShowReminderConfirm } =
     props;
+  const [showDropdown, setShowDropdown] = useState(false);
   const theme = useTheme() as any;
-  const [time, setTime] = useState('');
+  const [time, setTime] = useState('9:00 AM');
   const [amount, setAmount] = useState(null);
   const customerState = useAppSelector(getCustomerState);
   const reminderData = customerState?.reminderPayload;
@@ -34,6 +37,23 @@ const ReminderTimeModal = (props) => {
       triggerAmount: amount === null ? 0 : parseInt(amount),
     };
     dispatch(updateReminderPayload(data));
+  };
+
+  const timeDropDown = () => {
+    const locale = 'en';
+    const hours = [];
+    moment.locale(locale);
+
+    for (let hour = 0; hour < 24; hour++) {
+      hours.push(moment({ hour }).format('h:mm A'));
+      hours.push(
+        moment({
+          hour,
+          minute: 30,
+        }).format('h:mm A')
+      );
+    }
+    return hours;
   };
 
   return (
@@ -67,29 +87,42 @@ const ReminderTimeModal = (props) => {
               Step 03 : Set Reminder Time & Amount
             </Text>
           </View>
-          <View style={{ alignItems: 'center', marginTop: 30, width: '100%' }}>
+          <View
+            style={{
+              alignItems: 'center',
+              marginTop: 30,
+              width: '100%',
+              zIndex: 9999,
+            }}
+          >
             <View
-              style={{ display: 'flex', flexDirection: 'column', width: '70%' }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                width: '70%',
+                zIndex: 9999,
+              }}
             >
               <Text style={styles.sectionTitle}>
                 1. Set Time for the Reminder
               </Text>
-              <FloatingTextInput
-                //@ts-ignore
-                containerStyle={styles.viewInput}
-                placeholderTextstyle={[
-                  theme.fonts.regular,
-                  styles.placeholderTextstyle,
-                ]}
-                titleActiveColor="#9295a5"
-                titleInactiveColor="#9295a5"
-                textInputStyles={[theme.fonts.regular, styles.textInputStyle]}
-                title={'Time'}
-                value={time}
-                onChangeText={(value) => {
-                  setTime(value);
+              <View
+                style={{
+                  alignItems: 'center',
+                  marginTop: 10,
+                  zIndex: 9999,
+                  width: '100%',
                 }}
-              />
+              >
+                <DropDown
+                  data={timeDropDown()}
+                  title="Time"
+                  showDropdown={showDropdown}
+                  setShowDropdown={setShowDropdown}
+                  selectedValue={time}
+                  changeSelected={setTime}
+                />
+              </View>
             </View>
           </View>
           <View style={{ alignItems: 'center', marginTop: 30, width: '100%' }}>

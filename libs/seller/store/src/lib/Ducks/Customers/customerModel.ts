@@ -420,7 +420,7 @@ export interface ReminderPayload {
   reminderFrequency?: RemindersFrequency[];
 }
 
-interface InviteIds {
+export interface InviteIds {
   inviteId?: string;
   profilePic?: string;
   companyName?: string;
