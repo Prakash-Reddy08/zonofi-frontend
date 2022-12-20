@@ -18,6 +18,7 @@ import {
 } from '@zonofi/seller-store';
 import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
+import { weekDays } from './constants';
 
 const ReminderConfirmModal = (props) => {
   const {
@@ -53,13 +54,46 @@ const ReminderConfirmModal = (props) => {
         reminderPayload?.reminderFrequency[0].scheduleType === 'INVOICE_DATE'
           ? 'Due Date'
           : isMonthly
-          ? 'Monthly • '
+          ? `Monthly • ${getMonthDays()}`
           : isEveryDay
           ? 'Every Day'
-          : 'Weekly • ';
+          : `Weekly • ${getWeekDays()}`;
       return name;
     }
     return null;
+  };
+
+  const getWeekDays = () => {
+    let days = [''];
+    const freq = reminderPayload?.reminderFrequency;
+    if (freq?.length > 0) {
+      days = freq?.map((x) => weekDays[x.weekDay]);
+    }
+    return days.join(',');
+  };
+
+  const getMonthDays = () => {
+    let days = [''];
+    const freq = reminderPayload?.reminderFrequency;
+    if (freq?.length > 0) {
+      days = freq?.map((x) => getOrdinalSuffix(x.monthDay));
+    }
+    return days.join(',');
+  };
+
+  const getOrdinalSuffix = (i) => {
+    let j = i % 10;
+    let k = i % 100;
+    if (j == 1 && k != 11) {
+      return i + 'st';
+    }
+    if (j == 2 && k != 12) {
+      return i + 'nd';
+    }
+    if (j == 3 && k != 13) {
+      return i + 'rd';
+    }
+    return i + 'th';
   };
 
   useEffect(() => {

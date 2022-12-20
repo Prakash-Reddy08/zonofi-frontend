@@ -56,6 +56,46 @@ const Header = (props) => {
     dispatch(updateSelectedTab(value));
   };
 
+  const getPagination = () => {
+    return (
+      <>
+        <Text style={[fontSize.p1, styles.totalRecordText]}>
+          {`${startRecord}-${endRecord} of ${totalRecords}`}
+        </Text>
+        <TouchableOpacity
+          disabled={startRecord === 1 ? true : false}
+          onPress={() => {
+            onPreviousPage();
+          }}
+          style={styles.leftArrowStyle}
+        >
+          <img
+            src={
+              startRecord === 1
+                ? SVGS.LeftArrowCircleIcon
+                : SVGS.LeftArrowCircleIconActive
+            }
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          disabled={endRecord === totalRecords ? true : false}
+          onPress={() => {
+            onNextPage();
+          }}
+          style={styles.rightArrowStyle}
+        >
+          <img
+            src={
+              endRecord === totalRecords
+                ? SVGS.RightArrowCircleIcon
+                : SVGS.RightArrowCircleIconActive
+            }
+          />
+        </TouchableOpacity>
+      </>
+    );
+  };
+
   return (
     <View
       style={{
@@ -164,41 +204,7 @@ const Header = (props) => {
                 </TouchableOpacity>
               </LinearGradient>
             )}
-            <>
-              <Text style={[fontSize.p1, styles.totalRecordText]}>
-                {`${startRecord}-${endRecord} of ${totalRecords}`}
-              </Text>
-              <TouchableOpacity
-                disabled={startRecord === 1 ? true : false}
-                onPress={() => {
-                  onPreviousPage();
-                }}
-                style={styles.leftArrowStyle}
-              >
-                <img
-                  src={
-                    startRecord === 1
-                      ? SVGS.LeftArrowCircleIcon
-                      : SVGS.LeftArrowCircleIconActive
-                  }
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                disabled={endRecord === totalRecords ? true : false}
-                onPress={() => {
-                  onNextPage();
-                }}
-                style={styles.rightArrowStyle}
-              >
-                <img
-                  src={
-                    endRecord === totalRecords
-                      ? SVGS.RightArrowCircleIcon
-                      : SVGS.RightArrowCircleIconActive
-                  }
-                />
-              </TouchableOpacity>
-            </>
+            {getPagination()}
           </>
         ) : (
           <>
@@ -247,6 +253,7 @@ const Header = (props) => {
                 </Text>
               </TouchableOpacity>
             </LinearGradient>
+            {getPagination()}
           </>
         )
       ) : (

@@ -29,6 +29,16 @@ const AllCustomersList = (props: any) => {
     renderAddTeamModal,
     customersList,
   } = props;
+  const getStatus = (status) => {
+    switch (status) {
+      case 'P':
+        return 'Request Pending';
+      case 'N':
+        return 'Request Not Sent';
+      default:
+        return '';
+    }
+  };
   const columns = [
     {
       id: 'companyName',
@@ -70,6 +80,7 @@ const AllCustomersList = (props: any) => {
       }) => {
         let profilePic = data.profilePic ?? '';
         let companyName = data.companyName ?? 'Unknown';
+        let status = getStatus(data.status);
         return (
           <div
             style={{
@@ -121,6 +132,28 @@ const AllCustomersList = (props: any) => {
               >
                 {companyName}
               </span>
+              {['P', 'N'].includes(data?.status) && (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginTop: 4,
+                  }}
+                >
+                  <img src={SVGS.UserAddIcon} />
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontFamily: 'Fira Sans',
+                      color: '#aaa',
+                      marginLeft: 5,
+                    }}
+                  >
+                    {status}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         );
