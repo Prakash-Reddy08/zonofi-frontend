@@ -1,3 +1,8 @@
+import { EventType, Notification } from '@notifee/react-native';
+
 export interface Miscellaneous {
-  firebaseFCMToken: string;
+  notificationData: {
+    notification?: Notification;
+    eventType?: EventType;
+  };
 }

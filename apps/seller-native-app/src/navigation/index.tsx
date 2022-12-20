@@ -12,13 +12,18 @@ import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
-import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+import {
+  onNotificationEvent,
+  useAppSelector,
+  usePubNubService,
+} from '@zonofi/seller-utilities';
 import {
   getWorkspace,
   getIsAuthenticated,
   getKycStatus,
   getPrincipalInvite,
   getUserData,
+  getNotificationData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
@@ -38,6 +43,7 @@ export const RootNavigator = () => {
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
   const userDetails = useAppSelector(getUserData);
+  const notificationData = useAppSelector(getNotificationData);
   const conditionForKyc =
     _.isEmpty(workspaceDetails.principal) &&
     !hasPrincipalInvite &&
@@ -139,11 +145,24 @@ export const RootNavigator = () => {
     connectPubNubToFCM();
   }, [userDetails]);
 
+  React.useEffect(() => {
+    if (navigationRef.isReady()) {
+      if (!_.isUndefined(notificationData.notification)) {
+        onNotificationEvent(
+          notificationData?.notification?.data,
+          notificationData.eventType
+        );
+      }
+    }
+  }, [notificationData]);
+
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
-      onReady={() => RNBootSplash.hide({ fade: true })}
+      onReady={() => {
+        RNBootSplash.hide({ fade: true });
+      }}
     >
       <BottomSheetModalProvider>
         <StatusBar
