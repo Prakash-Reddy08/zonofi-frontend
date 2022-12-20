@@ -1,17 +1,15 @@
+import { currencyFormat, roundedCurrencyFormat } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
 import Strings from '../constants/strings';
 
 export const getFormattedAmount = (amt?: number | null) => {
   if (!_.isUndefined(amt) && !_.isNull(amt)) {
-    const amount = Strings.AMOUNT_RUPPES.replace(
-      'X',
-      Math.abs(amt).toLocaleString()
-    );
-    if (amount.includes('.') && amount.split('.')[1].length === 1) {
-      return `${amount}0`;
+    if (!Number.isInteger(amt)) {
+      return currencyFormat.format(amt);
+    } else {
+      return roundedCurrencyFormat.format(amt);
     }
-    return amount;
   }
   return Strings.AMOUNT_RUPPES.replace('X', '0');
 };

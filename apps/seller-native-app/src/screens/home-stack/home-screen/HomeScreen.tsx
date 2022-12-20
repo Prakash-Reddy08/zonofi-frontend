@@ -30,7 +30,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   const [routes] = React.useState(
     !_.isEmpty(linkedWorkspaces)
       ? [
-          { key: 'PrincipalScreen', title: 'Principle' },
+          { key: 'PrincipalScreen', title: 'Principal' },
           { key: 'DashboardScreen', title: 'Dashboard' },
         ]
       : [{ key: 'DashboardScreen', title: 'Dashboard' }]

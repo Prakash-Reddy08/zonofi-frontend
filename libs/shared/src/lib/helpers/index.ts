@@ -12,3 +12,4 @@ export * from './validation-rules';
 export * from './resize-images';
 export * from './document-downloader';
 export * from './shift-function';
+export * from './currency-formatter';
