@@ -75,7 +75,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         [EntityType.Claim]: getClaimFeed,
         [EntityType.Settlement]: getSettlementFeed,
         [EntityType.Ledger]: getLedgerFeed,
-        default: null,
+        default: () => {},
       },
       'default'
     );
