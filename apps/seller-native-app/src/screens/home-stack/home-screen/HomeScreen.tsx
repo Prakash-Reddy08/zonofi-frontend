@@ -28,7 +28,15 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
 }) => {
   const [index, setIndex] = React.useState(0);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const [routes, setRoutes] = React.useState([]);
+  const [routes, setRoutes] = React.useState([
+    { key: 'PrincipalScreen', title: 'Principal' },
+    { key: 'DashboardScreen', title: 'Dashboard' },
+  ]);
+
+  const { addListenersAndSubscribers, updateUnreadMessageCounts } =
+    usePubNubService();
+  const [fetchEvents] = useLazyGetEventsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
     setRoutes(
@@ -41,11 +49,6 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     );
   }, [linkedWorkspaces]);
 
-  const { addListenersAndSubscribers, updateUnreadMessageCounts } =
-    usePubNubService();
-  const [fetchEvents] = useLazyGetEventsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-
   React.useEffect(() => {
     addListenersAndSubscribers();
     updateUnreadMessageCounts();
@@ -56,14 +59,12 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
         pageNo: 1,
       },
     });
-  }, []);
+  }, [workspaceId]);
 
   const renderScene = ({ route }) => {
-    if (route.key === 'PrincipalScreen' && index === 0) {
+    if (route?.key === 'PrincipalScreen') {
       return <PrincipalScreen navigation={navigation} route={route} />;
-    } else if (route.key === 'DashboardScreen' && index === 1) {
-      return <ZonoMoneyScreen navigation={navigation} route={route} />;
-    } else if (_.isEmpty(linkedWorkspaces)) {
+    } else if (route?.key === 'DashboardScreen') {
       return <ZonoMoneyScreen navigation={navigation} route={route} />;
     } else
       return (
