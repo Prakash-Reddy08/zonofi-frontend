@@ -13,6 +13,8 @@ import {
   customerOperations,
   getCustomerState,
   onBoardingOperations,
+  dispatch,
+  clearSelectedCustomers,
 } from '@zonofi/seller-store';
 import Header from './Header';
 import CustomerList from './CustomerList';
@@ -368,6 +370,7 @@ const Customers = (props) => {
     };
     const response = await sendSMSToCustomers(payload);
     if (response?.statusCode === 200) {
+      dispatch(clearSelectedCustomers());
       AlertMessage('Success', 'SMS sent Successfully', true);
     }
   };

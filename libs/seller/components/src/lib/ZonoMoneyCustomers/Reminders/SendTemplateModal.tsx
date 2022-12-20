@@ -28,70 +28,9 @@ const SendTemplateModal = ({
   getSMSTemplate,
   body,
 }) => {
-  const [link, setLink] = useState('');
-  const [whatsappLink, setWhatsappLink] = useState('');
-  //const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
-  const [mobileNumber, setMobileNumber] = useState('');
-
   useEffect(() => {
     getSMSTemplate();
   }, []);
-
-  // useEffect(() => {
-  //   const getLink = async () => {
-  //     const response = await getInviteLink({
-  //       workspaceId: customerDetails.workspaceId,
-  //       inviteId: customerDetails.inviteId,
-  //     });
-  //     setLink(response);
-  //   };
-  //   const getCustomer = async () => {
-  //     const response = await getCustomerDetails(
-  //       customerDetails.inviteId,
-  //       customerDetails.workspaceId
-  //     );
-  //     response?.records && setMobileNumber(response?.records[0]?.phone);
-  //   };
-  //   getLink();
-  //   getCustomer();
-  // }, []);
-
-  // useEffect(() => {
-  //   setEditedSubject(subjectText);
-  //   setEditedBody(bodyText);
-  // }, [subjectText, bodyText]);
-
-  // useEffect(() => {
-  //   activeTab === STRINGS.WHATSAPP &&
-  //     setWhatsappLink(
-  //       `https://api.whatsapp.com/send?text= ${subjectText}${bodyText}`
-  //     );
-  // }, [subjectText, bodyText]);
-
-  // useEffect(() => {
-  //   getCommunicationMessageData();
-  // }, [communicationType]);
-
-  // const handleTabChange = (tab, type) => {
-  //   setActiveTab(tab);
-  //   if (!(tab === STRINGS.OTHER) && communicationType !== type) {
-  //     //setIsLoading(true);
-  //     setCommunicationType(type);
-  //   }
-  // };
-
-  // const handleWhatsappShare = () => {
-  //   window.open(whatsappLink, '_blank');
-  // };
-
-  // const handleSmsShare = () => {
-  //   if (!_.isNull(mobileNumber)) {
-  //     handleShareClick(editedSubject, editedBody);
-  //   } else {
-  //     setShowShareModal(false);
-  //     setShowAddNumberModal(true);
-  //   }
-  // };
 
   const tabs = (tab, lable, icon, type) => {
     return (
@@ -118,11 +57,6 @@ const SendTemplateModal = ({
           onPress={() => {
             sendSMS();
             setShowTemplateModal(false);
-            // activeTab === STRINGS.WHATSAPP
-            //   ? handleWhatsappShare()
-            //   : activeTab === STRINGS.SMS
-            //   ? handleSmsShare()
-            //   : handleShareClick(editedSubject, editedBody);
           }}
           style={styles.button}
         >
@@ -131,17 +65,6 @@ const SendTemplateModal = ({
       </LinearGradient>
     );
   };
-
-  // const handleEditSubject = () => {
-  //   if (activeTab === STRINGS.MAIL) {
-  //     setEditedSubject(document.getElementById('editedSubject').innerHTML);
-  //   }
-  // };
-  // const handleEditBody = () => {
-  //   if (activeTab === STRINGS.MAIL) {
-  //     setEditedBody(document.getElementById('editedText').innerHTML);
-  //   }
-  // };
 
   return (
     <Modal
@@ -161,16 +84,11 @@ const SendTemplateModal = ({
               style={styles.clearIcon}
               onPress={() => {
                 setShowTemplateModal(false);
-                // setCommunicationType('EMAIL');
-                // setShowShareModal(false);
               }}
             >
               <img src={SVGS.CloseIconSVG} />
             </Pressable>
           </View>
-          {/* <Text style={styles.modalSubTitleText}>
-            {STRINGS.REMINDER_SUB_HEADER} {customerDetails.name} Company
-          </Text> */}
           <View style={styles.textAreaContainer}>
             <View style={styles.tabsContainer}>
               {tabs('SMS', 'Send on SMS', SVGS.SMS, 'SMS')}

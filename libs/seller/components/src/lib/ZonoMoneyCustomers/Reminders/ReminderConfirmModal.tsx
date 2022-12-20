@@ -19,6 +19,7 @@ import {
 import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
 import { weekDays } from './constants';
+import moment from 'moment-timezone';
 
 const ReminderConfirmModal = (props) => {
   const {
@@ -102,6 +103,9 @@ const ReminderConfirmModal = (props) => {
       ...reminderPayload,
       inviteIds: inviteIds,
       workspaceId: workspaceId,
+      scheduledTime: moment(reminderPayload?.scheduledTime, 'h:mm A').format(
+        'HH:mm'
+      ),
     });
   }, [reminderPayload]);
 
