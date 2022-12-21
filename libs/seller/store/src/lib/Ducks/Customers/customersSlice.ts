@@ -213,6 +213,9 @@ const customersSlice = createSlice({
         };
       });
     },
+    clearReminderPayload(state) {
+      state.reminderPayload = initialState.reminderPayload;
+    },
     updateSelectAllReminders(state, action) {
       state.isSelectAllReminders = action.payload?.isAllSelected;
       const data = state.remindersData.map((reminder) => {
@@ -375,6 +378,7 @@ export const {
   updateReminderSelectionById,
   selectSingleReminder,
   clearSelectedCustomers,
+  clearReminderPayload,
 } = customersSlice.actions;
 
 export default customersSlice.reducer;
