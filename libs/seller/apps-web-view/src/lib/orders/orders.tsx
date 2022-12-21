@@ -1,7 +1,9 @@
 import {
+  dispatch,
   getChannels,
   getToken,
   getWorkspaceId,
+  updateMicroAppVisited,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useRef, useState } from 'react';
@@ -103,6 +105,7 @@ export const Orders: React.FC<OrdersProps> = ({
   const onReceiveMessage = async (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
+      dispatch(updateMicroAppVisited(true));
       channelId
         ? navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
             screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
