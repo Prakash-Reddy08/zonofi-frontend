@@ -100,12 +100,6 @@ export const CustomerProfileScreen: React.FC<
     });
   };
 
-  const navigateToAddCustomersScreen = () => {
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.ADD_CUSTOMER_SCREEN,
-    });
-  };
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
@@ -163,47 +157,6 @@ export const CustomerProfileScreen: React.FC<
       </GradientView>
     );
   };
-
-  const actions =
-    customerItem?.outStandingBalance > 0
-      ? [
-          {
-            icon: 'clock-outline',
-            label: 'Record Payment',
-            onPress: () => {
-              dispatch(updateAmountToPay(customerItem?.outStandingBalance));
-              navigateToRecordPaymentScreen();
-            },
-            style: { backgroundColor: colors.cadetGrey.color },
-            color: colors.white.color,
-            labelTextColor: colors.white.color,
-            labelStyle: { backgroundColor: colors.charlestonGrey.color },
-          },
-          {
-            icon: 'account',
-            label: 'Add Customer',
-            onPress: () => {
-              navigateToAddCustomersScreen();
-            },
-            style: { backgroundColor: colors.cadetGrey.color },
-            color: colors.white.color,
-            labelTextColor: colors.white.color,
-            labelStyle: { backgroundColor: colors.charlestonGrey.color },
-          },
-        ]
-      : [
-          {
-            icon: 'account',
-            label: 'Add Customer',
-            onPress: () => {
-              navigateToAddCustomersScreen();
-            },
-            style: { backgroundColor: colors.cadetGrey.color },
-            color: colors.white.color,
-            labelTextColor: colors.white.color,
-            labelStyle: { backgroundColor: colors.charlestonGrey.color },
-          },
-        ];
 
   return (
     <GradientView style={styles.container}>
@@ -288,7 +241,24 @@ export const CustomerProfileScreen: React.FC<
           )}
         />
       </Animated.ScrollView>
-      <FabGroup actions={actions} />
+      {customerItem?.outStandingBalance > 0 && (
+        <FabGroup
+          actions={[
+            {
+              icon: 'clock-outline',
+              label: 'Record Payment',
+              onPress: () => {
+                dispatch(updateAmountToPay(customerItem?.outStandingBalance));
+                navigateToRecordPaymentScreen();
+              },
+              style: { backgroundColor: colors.cadetGrey.color },
+              color: colors.white.color,
+              labelTextColor: colors.white.color,
+              labelStyle: { backgroundColor: colors.charlestonGrey.color },
+            },
+          ]}
+        />
+      )}
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
         navigate={navigateToPaymentReceiptScreen}
