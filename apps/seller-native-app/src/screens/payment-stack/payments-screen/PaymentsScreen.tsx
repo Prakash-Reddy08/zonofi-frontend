@@ -12,7 +12,7 @@ import {
   PaymentSummaryCard,
 } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -67,23 +67,29 @@ export const PaymentsScreen: React.FC<
       dispatch(updateEkycModalState(true));
     }
   }, [kycStatus]);
+  const { width } = useWindowDimensions();
 
   return (
     <GradientView>
       <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
-      {/* <ScrollView> */}
-      <PaymentSummaryCard dateFilterDates={dateFilterDates} />
-      <View style={styles.textView}>
-        <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
-      </View>
-      <CustomerPaymentList
-        navigate={navigate}
-        dateFilterDates={{
-          startDate: dateFilterDates.startDate,
-          endDate: dateFilterDates.endDate,
-        }}
-      />
-      {/* </ScrollView> */}
+      <ScrollView
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
+        bounces={false}
+        contentContainerStyle={[styles.scrollContainer]}
+      >
+        <PaymentSummaryCard dateFilterDates={dateFilterDates} />
+        <View style={styles.textView}>
+          <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
+        </View>
+        <CustomerPaymentList
+          navigate={navigate}
+          dateFilterDates={{
+            startDate: dateFilterDates.startDate,
+            endDate: dateFilterDates.endDate,
+          }}
+        />
+      </ScrollView>
       {bottomSheetModalState && <FiltersBottomModalSheet />}
     </GradientView>
   );
@@ -98,5 +104,11 @@ const styles = StyleSheet.create({
   textView: {
     marginLeft: wp(3),
     marginVertical: hp(1),
+  },
+  scrollContainer: {
+    // alignItems: 'center',
+    minHeight: hp('100%'),
+    flexGrow: 1,
+    flex: 1,
   },
 });

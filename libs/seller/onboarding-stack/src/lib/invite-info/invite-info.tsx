@@ -32,7 +32,9 @@ export const InviteInfo: React.FC<InviteInfoProps> = ({
           <Text style={[styles.teamText, styles.padding]}>
             {Strings.PART_OF_TEAM}
           </Text>
-          <Text style={styles.teamText}>{Strings.ACCEPT_INVITE}</Text>
+          <Text style={styles.teamText}>
+            {Strings.ACCEPT_INVITE.replace('X', userName)}
+          </Text>
         </View>
       </View>
     </View>

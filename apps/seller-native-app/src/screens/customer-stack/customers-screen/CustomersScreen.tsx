@@ -1,7 +1,12 @@
 import { BottomNavigationStackNavProps } from '../../../navigation';
 import React, { useEffect } from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  colors,
+  FabGroup,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 
 import {
   TabBar,
@@ -20,6 +25,7 @@ import {
   getCustomerBottomSheetModalState,
   toggleCustomerBottomSheetModal,
 } from '@zonofi/seller-rtk-store';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const CustomersScreen: React.FC<
   BottomNavigationStackNavProps<'CustomersScreen'>
@@ -52,6 +58,26 @@ export const CustomersScreen: React.FC<
       </GradientView>
     );
   };
+
+  const navigateToAddCustomersScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.ADD_CUSTOMER_SCREEN,
+    });
+  };
+  const actions = [
+    {
+      icon: 'account',
+      label: 'Add Customer',
+      onPress: () => {
+        navigateToAddCustomersScreen();
+      },
+      style: { backgroundColor: colors.cadetGrey.color },
+      color: colors.white.color,
+      labelTextColor: colors.white.color,
+      labelStyle: { backgroundColor: colors.charlestonGrey.color },
+    },
+  ];
   return (
     <>
       <TabView
@@ -101,6 +127,8 @@ export const CustomersScreen: React.FC<
           />
         )}
       />
+      <FabGroup actions={actions} />
+
       {/* {bottomSheetModalState && <CustomerFilterBottomModal />} */}
     </>
   );

@@ -89,7 +89,7 @@ export const Orders: React.FC<OrdersProps> = ({
         setQueryParams(getQueryParams(payload));
       }
     }
-  }, [selectedPrincipal]);
+  }, [selectedPrincipal, orderId]);
 
   const getQueryParams = (payload: any) => {
     return Object.keys(payload)

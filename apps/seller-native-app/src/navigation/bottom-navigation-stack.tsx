@@ -114,7 +114,6 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     alignItems: 'center',
     elevation: 10,
-    paddingHorizontal: 20,
   },
   tabLabelStyle: {
     fontSize: 12,

@@ -52,7 +52,7 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
                   allowShare={false}
                   onBackPress={() =>
                     navigation.navigate(
-                      SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN
+                      SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
                     )
                   }
                 />
