@@ -175,10 +175,7 @@ const Container = (props) => {
       setIsLoading(false);
       if (response?.payload?.data?.success) {
         // TODO: Replace this with linkTo
-        props.navigation.navigate('customers', {
-          customerAdded: true,
-          pageNo: pageNo,
-        });
+        props.navigation.goBack();
         AlertMessage(
           '',
           `${response?.payload?.data?.companyName} customer is added to the customer master`,
