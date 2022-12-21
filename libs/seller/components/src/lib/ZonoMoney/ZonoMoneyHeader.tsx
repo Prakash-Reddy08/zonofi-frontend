@@ -32,6 +32,43 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
             <TouchableOpacity
               style={{ marginLeft: '4%' }}
               onPress={() => {
+                navigateTo('daybook');
+              }}
+            >
+              <View
+                style={[
+                  ['details', 'collection', 'due', 'deposited'].includes(
+                    route.name
+                  )
+                    ? styles.selectedTab
+                    : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                <DaybookIcon
+                  color={
+                    ['details', 'collection', 'due', 'deposited'].includes(
+                      route.name
+                    )
+                      ? '#e85b49'
+                      : '#909195'
+                  }
+                />
+              </View>
+              {['details', 'collection', 'due', 'deposited'].includes(
+                route.name
+              ) && (
+                <View
+                  style={[
+                    styles.selectedTabHighlighter,
+                    styles.marginLeftTwenty,
+                  ]}
+                />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginLeft: '16%' }}
+              onPress={() => {
                 navigateTo('customers');
               }}
             >
@@ -63,43 +100,6 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                 'transaction',
                 'accountDetails',
               ].includes(route.name) && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('daybook');
-              }}
-            >
-              <View
-                style={[
-                  ['details', 'collection', 'due', 'deposited'].includes(
-                    route.name
-                  )
-                    ? styles.selectedTab
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                <DaybookIcon
-                  color={
-                    ['details', 'collection', 'due', 'deposited'].includes(
-                      route.name
-                    )
-                      ? '#e85b49'
-                      : '#909195'
-                  }
-                />
-              </View>
-              {['details', 'collection', 'due', 'deposited'].includes(
-                route.name
-              ) && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,
