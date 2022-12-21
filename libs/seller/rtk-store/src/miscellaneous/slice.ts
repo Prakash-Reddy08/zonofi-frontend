@@ -7,7 +7,6 @@ export const SLICE_FEATURE_KEY = 'miscellaneous';
 
 export const initialMiscellanousState: Miscellaneous = {
   notificationData: { notification: undefined, eventType: undefined },
-  microAppVisited: false,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -26,16 +25,12 @@ export const miscellaneousSlice = createSlice({
         notification: action.payload.notification,
       };
     },
-    updateMicroAppVisited(state, action: PayloadAction<boolean>) {
-      state.microAppVisited = true;
-    },
   },
 });
 
 export const miscellaneousReducer = miscellaneousSlice.reducer;
 
-export const { storeNotification, updateMicroAppVisited } =
-  miscellaneousSlice.actions;
+export const { storeNotification } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
   rootState: RootState
@@ -44,8 +39,4 @@ export const getMiscellaneousSliceState = (
 export const getNotificationData = createSelector(
   getMiscellaneousSliceState,
   (state) => state.notificationData
-);
-export const getMicroAppVisited = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.microAppVisited
 );

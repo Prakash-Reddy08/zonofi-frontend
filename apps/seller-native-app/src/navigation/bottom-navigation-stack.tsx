@@ -82,18 +82,6 @@ export const BottomNavigationStack: React.FC<
       />
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN}
-        listeners={({ navigation, route }) => ({
-          tabPress: () => {
-            if (
-              //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CH
-            ) {
-              navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-                screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-              });
-            }
-          },
-        })}
         component={MyChannelScreen}
         options={{
           unmountOnBlur: true,
