@@ -58,35 +58,38 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
         },
       ])
     );
-    const createPaymentWithoutTokenResponse = await createPaymentWithoutToken({
-      CreatePaymentRequest: {
-        inviteId: customerDetails?.inviteId,
-        sellerWorkspaceId: customerDetails?.sellerWorkspaceId,
-        amountPaid: amount,
-        currencyCode: 'INR',
-        generateQr: true,
-        paymentProvider: PaymentProvider.CFAUTOCOLLECT,
-      },
-    }).unwrap();
+    const createPaymentWithoutTokenResponse: any =
+      await createPaymentWithoutToken({
+        CreatePaymentRequest: {
+          inviteId: customerDetails?.inviteId,
+          sellerWorkspaceId: customerDetails?.sellerWorkspaceId,
+          amountPaid: amount,
+          currencyCode: 'INR',
+          generateQr: true,
+          paymentProvider: PaymentProvider.CFAUTOCOLLECT,
+        },
+      }).then((val) => {
+        return val;
+      });
+
     if (
       createPaymentWithoutTokenResponse &&
-      createPaymentWithoutTokenResponse?.qrImage &&
-      createPaymentWithoutTokenResponse?.paymentRequestId
+      createPaymentWithoutTokenResponse?.data?.qrImage &&
+      createPaymentWithoutTokenResponse?.data?.paymentRequestId
     ) {
-      dispatch(addQRImage(createPaymentWithoutTokenResponse?.qrImage));
+      dispatch(addQRImage(createPaymentWithoutTokenResponse?.data?.qrImage));
       dispatch(
         updatePaymentRequestId(
-          createPaymentWithoutTokenResponse?.paymentRequestId
+          createPaymentWithoutTokenResponse?.data?.paymentRequestId
         )
       );
       dispatch(updatePaymentMode(PaymentMode.ONLINE));
-      navigate(createPaymentWithoutTokenResponse?.paymentRequestId);
+      navigate(createPaymentWithoutTokenResponse?.data?.paymentRequestId);
     } else {
       dispatch(
         showToast({
           canDisplay: true,
           message:
-            //@ts-ignore
             createPaymentWithoutTokenResponse?.error?.data?.message ||
             'Something went wrong',
           responseStatus: 'ERROR',
