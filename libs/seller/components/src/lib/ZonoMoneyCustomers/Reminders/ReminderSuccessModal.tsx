@@ -14,7 +14,11 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { getReminders } from '@zonofi/seller-store';
 import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
-import { clearSelectedCustomers, dispatch } from '@zonofi/seller-store';
+import {
+  clearSelectedCustomers,
+  dispatch,
+  clearReminderPayload,
+} from '@zonofi/seller-store';
 
 const ReminderSuccessModal = (props) => {
   const {
@@ -54,6 +58,7 @@ const ReminderSuccessModal = (props) => {
                 onPress={() => {
                   setShowReminderSuccess(false);
                   dispatch(clearSelectedCustomers());
+                  dispatch(clearReminderPayload());
                   isManageReminders
                     ? buildReminderData()
                     : setIsManageReminders(true);

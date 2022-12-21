@@ -187,7 +187,7 @@ const Customers = (props) => {
       setIsLoading(false);
       setStartRecord(response?.startRecord);
       setEndRecord(response?.endRecord);
-      setTotalCount(response?.totalRecords);
+      pageNo === 1 && setTotalCount(response?.totalRecords);
     }
   };
 
