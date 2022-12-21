@@ -90,7 +90,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         setQueryParams(getQueryParams(payload));
       }
     }
-  }, [selectedPrincipal]);
+  }, [selectedPrincipal, claimId]);
 
   const getQueryParams = (payload: any) => {
     return Object.keys(payload)
