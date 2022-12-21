@@ -129,7 +129,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       </View>
     );
   };
-  console.warn('getPaymentDetailsResponse', list[list.length - 1]);
   return getPaymentDetailsResponse.isLoading && page === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
@@ -138,7 +137,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       removeClippedSubviews={true}
       nestedScrollEnabled={true}
       scrollEnabled={true}
-      initialNumToRender={list.length}
+      initialNumToRender={30}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}

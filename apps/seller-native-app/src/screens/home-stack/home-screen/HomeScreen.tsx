@@ -91,7 +91,6 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           renderIndicator={(props) => {
             const width = props.getTabWidth(navigationState.index) - 10;
             const widthSingle = props.getTabWidth(navigationState.index) - 50;
-
             return (
               <TabBarIndicator
                 {...props}
