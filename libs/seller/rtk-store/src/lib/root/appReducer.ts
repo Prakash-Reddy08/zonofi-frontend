@@ -1,8 +1,27 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import {Api ,workspaceSlice,mediaSlice, kycSlice,sentTeamInvitesSlice,onboardingSlice,linkedWorkspacesReducer,inviteSlice,messagesReducer,customerGroupSlice,customerChannelGroupsSlice,userPreferenceSlice ,userSlice,channelsSlice,toastSlice,paymentSlice,eventsSlice,invoiceSlice,ledgerSlice } from '../../lib'
+import {
+  Api,
+  workspaceSlice,
+  mediaSlice,
+  kycSlice,
+  sentTeamInvitesSlice,
+  onboardingSlice,
+  linkedWorkspacesReducer,
+  inviteSlice,
+  messagesReducer,
+  customerGroupSlice,
+  customerChannelGroupsSlice,
+  userPreferenceSlice,
+  userSlice,
+  channelsSlice,
+  toastSlice,
+  paymentSlice,
+  eventsSlice,
+  invoiceSlice,
+  ledgerSlice,
+} from '../../lib';
 import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
-
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -11,7 +30,7 @@ const messagesPersistConfig = {
 };
 
 const appReducer = combineReducers({
-  [Api.reducerPath]: Api.reducer,
+  zonoSellerApi: Api.reducer,
   [userSlice.name]: userSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,

@@ -16,14 +16,13 @@ const persistConfig = {
   key: 'root',
   storage: localAppStorage,
   whitelist: [
-    'Api',
     userSlice.name,
     workspaceSlice.name,
     channelsSlice.name,
     kycSlice.name,
     inviteSlice.name,
   ],
-  blacklist: ['messagesData'],
+  blacklist: ['zonoSellerApi', 'messagesData'],
 };
 
 const rootReducer = (state: any, action: any) => {
