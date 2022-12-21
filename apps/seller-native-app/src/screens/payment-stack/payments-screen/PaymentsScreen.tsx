@@ -71,19 +71,19 @@ export const PaymentsScreen: React.FC<
   return (
     <GradientView>
       <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
-      <ScrollView>
-        <PaymentSummaryCard dateFilterDates={dateFilterDates} />
-        <View style={styles.textView}>
-          <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
-        </View>
-        <CustomerPaymentList
-          navigate={navigate}
-          dateFilterDates={{
-            startDate: dateFilterDates.startDate,
-            endDate: dateFilterDates.endDate,
-          }}
-        />
-      </ScrollView>
+      {/* <ScrollView> */}
+      <PaymentSummaryCard dateFilterDates={dateFilterDates} />
+      <View style={styles.textView}>
+        <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
+      </View>
+      <CustomerPaymentList
+        navigate={navigate}
+        dateFilterDates={{
+          startDate: dateFilterDates.startDate,
+          endDate: dateFilterDates.endDate,
+        }}
+      />
+      {/* </ScrollView> */}
       {bottomSheetModalState && <FiltersBottomModalSheet />}
     </GradientView>
   );

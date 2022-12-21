@@ -63,28 +63,46 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
             startDate: dateFilterDates.startDate,
             endDate: dateFilterDates.endDate,
           };
-          if (appliedFilter?.customerCode?.length ?? 0 > 0) {
+          if (
+            appliedFilter?.customerCode?.length &&
+            appliedFilter?.customerCode?.length > 0
+          ) {
             payload = { customerCode: appliedFilter.customerCode, ...payload };
           }
-          if (appliedFilter?.customerName?.length ?? 0 > 0) {
+          if (
+            appliedFilter?.customerName?.length &&
+            appliedFilter?.customerName?.length > 0
+          ) {
             payload = { inviteIds: appliedFilter.customerName, ...payload };
           }
-          if (appliedFilter?.paymentId?.length ?? 0 > 0) {
+          if (
+            appliedFilter?.paymentId?.length &&
+            appliedFilter?.paymentId?.length > 0
+          ) {
             payload = { paymentIds: appliedFilter.paymentId, ...payload };
           }
-          if (appliedFilter?.pendingAmount?.value?.length ?? 0 > 0) {
+          if (
+            appliedFilter?.pendingAmount?.value?.length &&
+            appliedFilter?.pendingAmount?.value?.length > 0
+          ) {
             payload = {
               paidAmount: appliedFilter.pendingAmount?.value,
               ...payload,
             };
           }
-          if (appliedFilter?.pendingAmount?.key?.length ?? 0 > 0) {
+          if (
+            appliedFilter?.pendingAmount?.key?.length &&
+            appliedFilter?.pendingAmount?.key?.length > 0
+          ) {
             payload = {
               paidAmountOperation: appliedFilter.pendingAmount?.key,
               ...payload,
             };
           }
-          if (appliedFilter?.status?.length ?? 0 > 0) {
+          if (
+            appliedFilter?.status?.length &&
+            appliedFilter?.status?.length > 0
+          ) {
             payload = { status: appliedFilter.status, ...payload };
           }
           getPaymentDetailsRequest(payload);
@@ -103,16 +121,16 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   }, [page, dateFilterDates, fetchData]);
 
   React.useEffect(() => {
-    if (getPaymentDetailsResponse.isSuccess && getPaymentDetailsResponse.data) {
-      setList([...list, ...getPaymentDetailsResponse.data.payments]);
+    if (getPaymentDetailsResponse.isSuccess) {
+      if (!_.isEmpty(getPaymentDetailsResponse.data.payments))
+        setList([...list, ...getPaymentDetailsResponse.data.payments]);
+      else setFetchData(false);
     }
   }, [getPaymentDetailsResponse]);
 
   const onListEnd = () => {
-    if (!_.isEmpty(getPaymentDetailsResponse.data?.payments)) {
+    if (fetchData) {
       setPage(page + 1);
-    } else {
-      setFetchData(false);
     }
   };
 
@@ -154,7 +172,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           key={item.id}
           amount={item?.amountPaid ?? Strings.EMPTY}
           date={item?.paymentDate ?? Strings.EMPTY}
-          // isLoading={getPaymentDetailsResponse.isLoading}
           isLoading={false}
           navigate={navigate}
           paymentId={`# ${item?.paymentRefCode}` ?? Strings.EMPTY}
