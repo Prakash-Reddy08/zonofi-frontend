@@ -1,4 +1,4 @@
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { widthPercentageToDPBoundsViewPort as wvp } from '@zonofi/shared';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
@@ -24,13 +24,13 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
   const ref = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref.current?.show();
-      } else {
-        ref.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref.current?.show();
+    } else {
+      ref.current?.hide();
+    }
+    // }, 800);
   }, [isLoading]);
   return (
     <View style={styles.container}>
@@ -47,7 +47,7 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    // paddingHorizontal: wvp(5)
+    paddingHorizontal: wvp(5),
   },
   regularText: {
     ...fontConfig.default.medium,

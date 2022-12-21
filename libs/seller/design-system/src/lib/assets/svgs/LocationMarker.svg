@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="127.293" height="127.228" viewBox="0 0 127.293 127.228">
+  <g id="Location_Marker" data-name="Location Marker" transform="translate(-151 -88)">
+    <ellipse id="Ellipse_402" data-name="Ellipse 402" cx="63.647" cy="63.614" rx="63.647" ry="63.614" transform="translate(151 88)" fill="#00c17f" opacity="0.125"/>
+    <g id="Group_8054" data-name="Group 8054" transform="translate(10.898 -45.947)">
+      <ellipse id="Ellipse_401" data-name="Ellipse 401" cx="11" cy="2.5" rx="11" ry="2.5" transform="translate(192 214)" fill="#00c17f" opacity="0.319"/>
+      <path id="Path_8075" data-name="Path 8075" d="M-169.1,1487.8a18.3,18.3,0,0,0-18.3,18.3c0,7.242,3.51,14.724,9.364,21.672a55.316,55.316,0,0,0,6.875,6.858c.9.748,2.061,1.587,2.061,1.587s1.285-.946,2.061-1.587a55.316,55.316,0,0,0,6.875-6.858c5.854-6.948,9.364-14.43,9.364-21.672A18.3,18.3,0,0,0-169.1,1487.8Zm0,27.45a9.15,9.15,0,0,1-9.15-9.15,9.15,9.15,0,0,1,9.15-9.15,9.15,9.15,0,0,1,9.15,9.15A9.15,9.15,0,0,1-169.1,1515.25Z" transform="translate(372.502 -1318.853)" fill="#00c17f"/>
+    </g>
+  </g>
+</svg>

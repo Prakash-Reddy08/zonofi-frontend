@@ -12,82 +12,175 @@ import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  onNotificationEvent,
+  useAppSelector,
+  usePubNubService,
+} from '@zonofi/seller-utilities';
+import {
+  getWorkspace,
+  getIsAuthenticated,
+  getKycStatus,
+  getPrincipalInvite,
+  getUserData,
+  getNotificationData,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { OnboardingStack } from './onboarding-stack';
+import { ChatsStack } from './chats-stack';
+import RNBootSplash from 'react-native-bootsplash';
+import { RecordPaymentStack } from './record-payment-stack';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { KycStack } from './kyc-stack';
+import { KYCStatus, KYCStepStatus } from '@zonofi/shared';
+import { TeamMemberStack } from './team-member-stack';
+import { MicroAppStack } from './microapp-stack';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const kycStatus = useAppSelector(getKycStatus);
+  const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
+  const userDetails = useAppSelector(getUserData);
+  const notificationData = useAppSelector(getNotificationData);
+  const conditionForKyc =
+    _.isEmpty(workspaceDetails.principal) &&
+    !hasPrincipalInvite &&
+    kycStatus !== KYCStepStatus.APPROVED;
+  const { connectPubNubToFCM } = usePubNubService();
+
+  const AuthNavigator = () => {
+    return (
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.AUTHSTACK}
+        component={AuthStack}
+        options={{ headerShown: false }}
+      />
+    );
+  };
+
+  const principalNavigator = () => {
+    return _.isEmpty(workspaceDetails?.id) ? (
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
+        component={OnboardingStack}
+        options={{ headerShown: false }}
+      />
+    ) : conditionForKyc ? (
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
+        component={KycStack}
+        options={{ headerShown: false }}
+      />
+    ) : (
+      AppNavigator()
+    );
+  };
+
+  const AppNavigator = () => {
+    return (
+      <>
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK}
+          component={BottomNavigationStack}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
+          component={HomeStack}
+          options={{
+            headerShown: false,
+            statusBarTranslucent: true,
+          }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
+          component={CustomerStack}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
+          component={ChannelsStack}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.CHATS_STACK}
+          component={ChatsStack}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
+          component={PaymentStack}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_STACK}
+          component={RecordPaymentStack}
+          options={{ headerShown: false }}
+        />
+        {kycStatus !== KYCStatus.APPROVED && (
+          <Stack.Screen
+            name={SELLER_NATIVE_APP_ROUTES.KYCSTACK}
+            component={KycStack}
+            options={{ headerShown: false }}
+          />
+        )}
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.TEAM_MEMBER_STACK}
+          component={TeamMemberStack}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK}
+          component={MicroAppStack}
+          options={{ headerShown: false }}
+        />
+      </>
+    );
+  };
+
+  React.useEffect(() => {
+    connectPubNubToFCM();
+  }, [userDetails]);
+
+  React.useEffect(() => {
+    if (navigationRef.isReady()) {
+      if (!_.isUndefined(notificationData.notification)) {
+        onNotificationEvent(
+          notificationData?.notification?.data,
+          notificationData.eventType
+        );
+      }
+    }
+  }, [notificationData]);
 
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      onReady={() => {
+        RNBootSplash.hide({ fade: true });
+      }}
     >
-      <StatusBar
-        backgroundColor={'transparent'}
-        translucent={true}
-        animated={true}
-      />
-
-      <Stack.Navigator>
-        {isAuthenticated && !_.isEmpty(workspaceId)
-          ? AppNavigator()
-          : AuthNavigator()}
-      </Stack.Navigator>
+      <BottomSheetModalProvider>
+        <StatusBar
+          backgroundColor={'transparent'}
+          translucent={true}
+          animated={true}
+        />
+        <Stack.Navigator>
+          {!isAuthenticated ? AuthNavigator() : principalNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
-  );
-};
-
-const AuthNavigator = () => {
-  return (
-    <Stack.Screen
-      name={SELLER_NATIVE_APP_ROUTES.AUTHSTACK}
-      component={AuthStack}
-      options={{ headerShown: false }}
-    />
-  );
-};
-
-const AppNavigator = () => {
-  return (
-    <>
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK}
-        component={BottomNavigationStack}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
-        component={HomeStack}
-        options={{
-          headerShown: false,
-          statusBarTranslucent: true,
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
-        component={CustomerStack}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
-        component={ChannelsStack}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
-        component={PaymentStack}
-        options={{ headerShown: false }}
-      />
-    </>
   );
 };
 

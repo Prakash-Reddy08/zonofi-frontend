@@ -16,12 +16,14 @@ import { useFocusEffect } from '@react-navigation/native';
 /* eslint-disable-next-line */
 export interface HeaderProps {
   navigate: () => void;
+  openDrawer: () => void;
   badgeCounter?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   navigate,
   badgeCounter = 2,
+  openDrawer,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const events = useAppSelector(getEvents);
@@ -35,7 +37,6 @@ export const Header: React.FC<HeaderProps> = ({
         const count = events?.filter(
           (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
         )?.length;
-        console.log(events, count, 'EVENTS');
         setBadgeCount(count ?? 0);
       }
     }, [events, lastRefreshedDateTime])
@@ -44,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <HeaderX
       leftContainer={
-        <View style={styles.container}>
+        <TouchableOpacity style={styles.container} onPress={openDrawer}>
           <Avatar
             title={workspace?.spaceName ? workspace?.spaceName : ''}
             profileUrl={workspace.profilePic}
@@ -52,10 +53,16 @@ export const Header: React.FC<HeaderProps> = ({
           <Text style={styles.text}>
             {_.startCase(_.camelCase(workspace.spaceName))}
           </Text>
-        </View>
+        </TouchableOpacity>
       }
       rightContainer={
-        <TouchableOpacity style={styles.feedsButton} onPress={navigate}>
+        <TouchableOpacity
+          style={styles.feedsButton}
+          onPress={() => {
+            setBadgeCount(0);
+            navigate();
+          }}
+        >
           <Z_SVGS.Bell />
           <View style={[styles.badge, { opacity: badgeCount ? 1 : 0 }]}>
             <Text style={styles.badgeCounter}>{badgeCount}</Text>
@@ -82,7 +89,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     position: 'absolute',
     left: 8,
-    top: 14,
+    top: 25,
     justifyContent: 'center',
     alignContent: 'center',
   },

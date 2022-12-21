@@ -18,6 +18,7 @@ import {
   isMessageTypeVersionHigher,
   isMessageTypeVersionSupported,
 } from '../Chats/MessageVersion';
+import { v4 as uuidv4 } from 'uuid';
 
 // import createChatMessage from '../Features/cloudChatMessageCreation';
 import { isWeb } from '../config';
@@ -50,14 +51,13 @@ function publishMessage(userId, copy) {
   console.log('msg in publish', copy);
   const channelNames = [];
   channelNames.push(copy.channelID);
-  // channelNames.push(`inbound_${copy.user.id}_v3`);
-  // channelNames.push('5f374a9e227a4a9e2d1ba5f2_5ee21868392079942741c237');
 
-  // large message Object with more recipients.So,emptying it.
+  const messageV2 = getMessageFromV1(copy);
+
   const message = {
     type: 'ChatMessage',
     //  entity: JSON.stringify(copy),
-    entity: copy,
+    entity: messageV2,
   };
 
   let path = '';
@@ -83,24 +83,44 @@ function publishMessage(userId, copy) {
   for (let index = 0; index < channelLen; index++) {
     const channelName = channelNames[index];
     console.log('PATH IN SENDOR', path);
-    const pngcm = {
-      notification: {
-        body: NotificationMessages(copy, 'fcm'),
-        title: NotificationTitle(copy, 'fcm'),
-        color: '#7ABB3E',
-        priority: 'high',
-        importance: 'high',
-      },
+
+    // const pngcm = {
+    //   data: {
+    //     path,
+    //     params,
+    //     userId,
+    //     userMobile,
+    //     systemFirstName,
+    //     messageType,
+    //     imgUrl,
+    //     body: NotificationMessages(copy, 'fcm'),
+    //     title: NotificationTitle(copy, 'fcm'),
+    //     object: {
+    //       one: '1',
+    //       two: '2',
+    //     },
+    //   },
+    //   android: {
+    //     priority: 'high',
+    //     importance: 'high',
+    //   },
+    // };
+    const pnGcm = {
       data: {
-        path,
-        params,
-        userId,
-        userMobile,
-        systemFirstName,
-        messageType,
-        imgUrl,
-        body: NotificationMessages(copy, 'fcm'),
-        title: NotificationTitle(copy, 'fcm'),
+        notification: {
+          body: NotificationMessages(copy, 'fcm'),
+          title: NotificationTitle(copy, 'fcm'),
+        },
+        eventDate: copy.createdAt,
+        eventId: uuidv4(),
+        messageType: '',
+
+        addInfo: {
+          channelId: copy.channelID,
+          type: copy.type,
+          text: copy.text,
+          senderId: copy.senderID,
+        },
       },
       android: {
         priority: 'high',
@@ -111,9 +131,9 @@ function publishMessage(userId, copy) {
     console.log('inbound channel', inboundChannel);
     console.log('chanel name', channelName);
     if (channelName !== inboundChannel) {
-      message.pn_gcm = pngcm;
+      message.pn_gcm = pnGcm;
     } else {
-      delete message.pn_gcm;
+      delete message.pnGcm;
     }
 
     console.log('PUB NUG GCM', message);
@@ -170,6 +190,114 @@ function publishMessage(userId, copy) {
   // }
 }
 
+const getMediaFromV1 = (mediaItem) => {
+  return mediaItem.map((x) => {
+    return {
+      _id: x.mediaID,
+      cUrl: x.contentUrl, // file Name
+      path: x.localPath, // local path
+      sSts: x.storageStatus, // store status
+      mime: x.mimeType,
+      cntType: x.contentType, //content Type
+      isL: true, // Is Loading
+      size: x.size,
+      name: x.contentUrl,
+      cId: x.channelID,
+    };
+  });
+};
+
+const getMessageFromV1 = (message) => {
+  const messageV2 = {
+    _id: message._id,
+    chnType:
+      message.data.channelType ||
+      (message?.data?.items?.length > 0
+        ? message?.data?.items[0]?.channelType ?? 'T'
+        : null),
+    status: message.status,
+    cAt: message.createdAt,
+    type: message.contentType || message.messageType,
+    cId: message.channelID,
+    text: message.text,
+    sId: message.senderID,
+    rFor: message.repliedFor,
+    sSts: message.storageStatus,
+    user: {
+      fName: message.user.firstName,
+      lName: message.user.lastName ?? '',
+      mbl: message.user.mobile ?? '',
+      email: message.user.email ?? '',
+    },
+    system:
+      message.messageType === 'CLAIM' ||
+      message.messageType === 'CLAIMS' ||
+      message.messageType === 'CLMC' ||
+      message.messageType === 'ORDER',
+    _v: 2,
+  };
+
+  if (message.messageType === 'ORDER') {
+    messageV2.data = getOrderItemsFromV1(message?.data);
+  }
+  if (message.messageType === 'CLAIMS') {
+    messageV2.data = getClaimItemsFromV1(message?.data);
+  }
+  if (message.contentType === 'image' || message.contentType === 'document') {
+    const mediaData = getMediaFromV1(message.data.items)?.filter(
+      (x) => x.mime !== undefined && x._id !== undefined
+    );
+    if (!_.isEmpty(mediaData)) {
+      messageV2.media = mediaData;
+    }
+  }
+  return messageV2;
+};
+
+const getOrderItemsFromV1 = (orderData) => {
+  return {
+    orderId: orderData?.orderId,
+    totalWithTax: orderData?.totalWithTax,
+    refOrderNumber: orderData?.refOrderNumber,
+    suggestedOrderNumber: orderData?.suggestedOrderNumber,
+    principalWorkspaceId: orderData?.principalWorkspaceId,
+    profilePic: orderData?.profilePic,
+    generationType: orderData?.generationType,
+    eventStatus: orderData?.eventStatus,
+    eventTimestamp: orderData?.eventTimestamp,
+    itemCount: orderData?.itemCount,
+    erpOrderNumber: orderData?.erpOrderNumber,
+    orderDate: orderData?.orderDate,
+    billingRefNumber: orderData?.billingRefNumber,
+    status: orderData?.status,
+  };
+};
+const getClaimItemsFromV1 = (claimData) => {
+  return {
+    channelId: claimData?.channelId,
+    channelName: claimData?.channelName,
+    channelType: claimData?.channelType,
+    claimActivityCount: claimData?.claimActivityCount,
+    claimCode: claimData?.claimCode,
+    claimId: claimData?.claimId,
+    claimLockTime: claimData?.claimLockTime,
+    claimMonth: claimData?.claimMonth,
+    claimSubmissionDate: claimData?.claimSubmissionDate,
+    claimYear: claimData?.claimYear,
+    claimedActivityCount: claimData?.claimedActivityCount,
+    claimedAmount: claimData?.claimedAmount,
+    eventStatus: claimData?.eventStatus,
+    inviteId: claimData?.inviteId,
+    invoiceRefNumber: claimData?.invoiceRefNumber,
+    nonClaimedActivityCount: claimData?.nonClaimedActivityCount,
+    principalWorkspaceId: claimData?.principalWorkspaceId,
+    profilePic: claimData?.profilePic,
+    status: claimData?.status,
+    taxAmount: claimData?.taxAmount,
+    totalAmount: claimData?.totalAmount,
+  };
+};
+
 function trackPublishMsg(message, channelName) {
   if (
     !['inbound_zonosystem_v3', `inbound_${message.entity.user.id}_v3`].includes(
@@ -185,7 +313,7 @@ function trackPublishMsg(message, channelName) {
       });
     } else {
       const recipientID = channelName.split('_')[1];
-      message.entity.recipients.map((t) => {
+      message?.entity?.recipients?.map((t) => {
         if (t.contact.id === recipientID) {
           recipients.push(t.contact.mobile);
         }
@@ -312,7 +440,7 @@ export async function sendMessages(msgs) {
         let obj = {
           channelId: msg?.channelID,
           channelType: msg?.data?.channelType,
-          message: copy,
+          message: getMessageFromV1(copy),
         };
         if (msg?.data?.channelType === 'C' && copy.repliedFor) {
           const replyMessageUID = createUUID();
@@ -593,8 +721,10 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
       );
       let notifyPath = messageObj?.pn_gcm?.data?.path ?? '/Channels';
       let notifyParams = messageObj?.pn_gcm?.data?.params ?? {};
+
+      const messageEntity = getMessageForV1(msg, messageObj);
       const process = new ChatMessageProcessor(
-        { ...msg },
+        { ...messageEntity },
         userId,
         notifyPath,
         notifyParams
@@ -603,6 +733,60 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
     }
   }
 }
+
+const getMessageForV1 = (msg, messageObj) => {
+  if (msg?._v === 2) {
+    const messageEntity = {
+      _id: msg._id,
+      text: msg.text,
+      location: [],
+      messageType: msg.type || messageObj?.pn_gcm?.data?.messageType,
+      channelID: msg.cId,
+      createdAt: msg.cAt,
+      senderID: msg.sId,
+      contentType: msg.type,
+      status: msg.status,
+      additionalInfo: [],
+      user: {
+        mobile: msg.user.mbl,
+        firstName: msg.user.fName,
+        lastName: msg.user.lName,
+        email: msg.user.email,
+        id: msg.user.id,
+      },
+      system: false,
+      isChannel: true,
+      repliedFor: msg.rFor,
+      data: {
+        channelType: msg.chnType,
+      },
+      storageStatus: msg.sSts,
+    };
+    const mediaItems = [];
+    if (msg.media && msg.media?.length > 0) {
+      msg.media.map((x) => {
+        mediaItems.push({
+          channelID: x.cId,
+          channelType: msg.chnType,
+          contentType: x.cType,
+          contentUrl: x.cUrl,
+          isLoading: false,
+          localPath: x.path,
+          mediaID: x._id,
+          messageID: msg._id,
+          mimeType: x.mime,
+          storageStatus: x.sSts,
+        });
+      });
+      messageEntity.data.items = mediaItems;
+      messageEntity.data.channelType = msg.chnType;
+      messageEntity.data.channelID = msg.cId;
+    }
+    messageEntity.data.workspaceId = messageObj?.pn_gcm?.data?.workspace?.id;
+    return messageEntity;
+  }
+  return msg;
+};
 
 export function showNotification(msg, notifyPath, notifyParams) {
   console.log('Triggering local notification', msg, notifyPath, notifyParams);
@@ -711,7 +895,7 @@ class PubnubService {
             //  this.removeOutboxWatch ();
           }
         },
-        message: (message) => {
+        message: async (message) => {
           console.log('received message', message);
 
           msgFromPubnub(message.message, message.timetoken, userId);
@@ -983,7 +1167,6 @@ export const processMessagesToPubnub = (messages) => {
     }
   });
 
-  console.log('989', toBeSentMessages, toBeSentACKDMessages);
   sendMessages(toBeSentMessages, userId);
   publishACKD(toBeSentACKDMessages, userId);
 };

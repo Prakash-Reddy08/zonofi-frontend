@@ -1,24 +1,30 @@
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
 import _ from 'lodash';
 import React from 'react';
-
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
 
 /* eslint-disable-next-line */
 export interface EmptyCheckWrapperProps {
-  text: string;
+  text?: string;
   Component: React.ReactNode;
   check: boolean;
+  emptyView?: React.ReactNode;
 }
 
 export const EmptyCheckWrapper: React.FC<EmptyCheckWrapperProps> = ({
   text,
   check,
   Component,
+  emptyView,
 }) => {
   return check ? (
-    <Text style={styles.empty}>{text}</Text>
+    emptyView ? (
+      <React.Fragment>{emptyView}</React.Fragment>
+    ) : (
+      <Text style={styles.empty}>{text}</Text>
+    )
   ) : (
     <React.Fragment>{Component}</React.Fragment>
   );

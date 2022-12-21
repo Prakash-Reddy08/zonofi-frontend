@@ -1,15 +1,14 @@
-import { colors } from '@zonofi/seller-design-system';
-
+import { colors } from '../colors/colors';
 import React from 'react';
 
 import { View, StyleSheet } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import { useHeaderHeight } from '@react-navigation/elements';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
-
+import { getDefaultHeaderHeight } from '@react-navigation/elements';
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -21,10 +20,13 @@ export const Header: React.FC<HeaderProps> = ({
   leftContainer,
   rightContainer,
 }) => {
-  const headerHeight = useHeaderHeight();
+  const frame = useSafeAreaFrame();
+  const insets = useSafeAreaInsets();
+
+  const headerHeight = getDefaultHeaderHeight(frame, false, insets.top);
 
   return (
-    <View style={[styles.container]}>
+    <View style={[styles.container, { height: headerHeight }]}>
       {leftContainer && leftContainer}
       {rightContainer && rightContainer}
     </View>
@@ -37,8 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: wp(3),
-    height: hvp(80),
-    paddingTop: hvp(12),
     alignContent: 'center',
+    paddingTop: hvp(20),
   },
 });

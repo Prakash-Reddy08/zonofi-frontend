@@ -3,7 +3,9 @@ import {
   SendOTPRequest,
   SendOTPResponse,
   VerifyOTPRequest,
-  VerifyOTPResponse,
+  User,
+  FCMTokenRequest,
+  FCMTokenResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -18,7 +20,7 @@ export const userApi = Api.injectEndpoints({
       },
     }),
 
-    verifyOTP: build.mutation<VerifyOTPResponse, VerifyOTPRequest>({
+    verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
         return {
           url: 'verifyotp',
@@ -27,8 +29,21 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
+      query: (FCMTokenRequest) => {
+        return {
+          url: 'communication/fcm/details',
+          body: FCMTokenRequest,
+          method: 'POST',
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useSendOTPMutation, useVerifyOTPMutation } = userApi;
+export const {
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+  useUpdateFCMTokenMutation,
+} = userApi;

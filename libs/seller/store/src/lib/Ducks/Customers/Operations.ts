@@ -17,4 +17,10 @@ export {
   updateMobileNumber,
   getCustomerById,
   getMessageHistory,
+  getOutstandingCustomerList,
+  createCustomerReminder,
+  getReminders,
+  removeCustomerReminder,
+  sendSMSToCustomers,
+  getCustomerSMSTemplate,
 } from './customersThunk';

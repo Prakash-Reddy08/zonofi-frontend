@@ -27,9 +27,17 @@ import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
 
+import CustomersDropDown from './CustomersDropDown';
+
 interface ZonoMoneyHeaderProps {}
 
-const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
+const PrincipalHeader = ({
+  PrincipalTabSearch,
+  linkedWorkSpaces,
+  disable,
+  workspaceData,
+  getLedgerPartyList,
+}) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -60,17 +68,31 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
         })
       );
     }
+    if (
+      route?.name === 'order' &&
+      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
+    ) {
+      dispatch(
+        updateSelectedPrincipal({
+          id: '',
+          customerName: 'All',
+        })
+      );
+    }
+
     navigation.reset({
       routes: [{ name: 'Principal' }],
     });
   }, []);
 
-  return (
+  return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
     <View
       style={[
         styles.mainView,
         {
           height: '100%',
+          alignSelf: 'flex-start',
+          width: '100%',
         },
       ]}
     >
@@ -110,7 +132,7 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
             </View>
           )}
           {disable ? (
-            <View style={styles.tabView}>
+            <View style={[styles.tabView]}>
               <View
                 style={{
                   marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
@@ -320,7 +342,118 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
           )}
         </View>
       </Animated.View>
-      {/* {route.name === 'principalLedger' && PrincipalTabSearch()} */}
+    </View>
+  ) : (
+    <View
+      style={[
+        styles.mainView,
+        {
+          height: '100%',
+        },
+      ]}
+    >
+      <Animated.View>
+        <View style={[styles.animatedMainView]}>
+          {backbutton && (
+            <Pressable
+              onPress={() => navigation.goBack()}
+              style={{
+                justifyContent: 'center',
+              }}
+            >
+              <Icon
+                name="chevron-back"
+                color={colors.zonoWhite}
+                size={32}
+                style={{ alignItems: 'center', justifyContent: 'center' }}
+              />
+            </Pressable>
+          )}
+          {route.name !== 'principalLedger' && (
+            <View
+              style={
+                {
+                  // borderColor: 'red',
+                  // borderWidth: 1,
+                }
+              }
+            >
+              <CustomersDropDown
+                disable={
+                  selectedPrincipal?.customerName === 'All' &&
+                  selectedPrincipal.id === ''
+                }
+                getLedgerPartyList={getLedgerPartyList}
+                selectedLinkedWorkSpace={selectedPrincipal}
+                linkedWorkSpaces={linkedWorkSpaces ?? []}
+                show={show}
+                setShow={setShow}
+                workspaceId={workspaceData?.id}
+              />
+            </View>
+          )}
+
+          <View style={styles.tabView}>
+            <TouchableOpacity
+              style={{
+                marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
+              }}
+              onPress={() => {
+                navigateTo('ledgerDetails', '');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+
+                  fonts.bold,
+                  route.name === 'ledgerDetails'
+                    ? styles.selectedTab
+                    : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                Ledger
+              </Text>
+              {route.name === 'ledgerDetails' && (
+                <View
+                  style={[
+                    styles.selectedTabHighlighter,
+                    styles.marginLeftTwenty,
+                  ]}
+                />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{ marginLeft: '50%' }}
+              onPress={() => {
+                navigateTo('order');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  fonts.bold,
+                  ordersApp ? styles.selectedTab : styles.tab,
+                ]}
+              >
+                Orders
+              </Text>
+              {ordersApp && (
+                <View
+                  style={[
+                    styles.selectedTabHighlighter,
+                    styles.marginLeftTwenty,
+                  ]}
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Animated.View>
     </View>
   );
 };

@@ -16,11 +16,13 @@ import {
 import React from 'react';
 
 /* eslint-disable-next-line */
-export interface CustomerLedgerSummaryCardProps {}
+export interface CustomerLedgerSummaryCardProps {
+  dateFilterDates: { startDate: string; endDate: string };
+}
 
 export const CustomerLedgerSummaryCard: React.FC<
   CustomerLedgerSummaryCardProps
-> = () => {
+> = ({ dateFilterDates }) => {
   const [fetch, response] = useGetCustomerInvoicesMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customer = useAppSelector(getCustomerInvoiceItemData);
@@ -30,9 +32,11 @@ export const CustomerLedgerSummaryCard: React.FC<
       fetch({
         sellerWorkspaceId: workspaceId,
         inviteId: customer?.inviteId,
+        startDate: dateFilterDates.startDate,
+        endDate: dateFilterDates.endDate,
       });
     }
-  }, [workspaceId, customer?.inviteId]);
+  }, [workspaceId, customer?.inviteId, dateFilterDates]);
 
   const customerDetails = response.data?.customers[0];
   const PAY_OR_RECIEVE =
@@ -46,21 +50,21 @@ export const CustomerLedgerSummaryCard: React.FC<
         dividerColor={colors.metallicSilver.color}
         primaryContent={getFormattedAmount(customerDetails?.openingBalance)}
         primaryHeader={Strings.OPENG_BALANCE}
-        primaryContentLoading={response?.isLoading}
+        // primaryContentLoading={response?.isLoading}
         secondaryHeader={PAY_OR_RECIEVE}
         secondaryContent={getFormattedAmount(customerDetails?.closingBalance)}
-        secondaryContentLoading={response.isLoading}
+        // secondaryContentLoading={response.isLoading}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryContent={getFormattedAmount(customerDetails?.totalCredit)}
         primaryHeader={Strings.CREDITED}
         primaryContentColor={colors.crayolaGreen.color}
-        primaryContentLoading={response?.isLoading}
+        // primaryContentLoading={response?.isLoading}
         secondaryHeader={Strings.DEBITED}
         secondaryContent={getFormattedAmount(customerDetails?.totalDebit)}
         secondaryContentColor={colors.venetianRed.color}
-        secondaryContentLoading={response.isLoading}
+        // secondaryContentLoading={response.isLoading}
       />
     </View>
   );
@@ -68,7 +72,7 @@ export const CustomerLedgerSummaryCard: React.FC<
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginVertical: hvp(10),
     borderRadius: 6,
   },

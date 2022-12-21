@@ -14,7 +14,6 @@ import {
   LinkedWorkspaceBottomModalSheet,
 } from '@zonofi/seller-home-stack';
 import {
-  AnimatedIcon,
   Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
   IconCard,
@@ -44,12 +43,16 @@ export const PrincipalScreen: React.FC<
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const closeModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
 
   const navigateToOrderScreen = (orderId?: string) => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
       params: {
         orderId: orderId,
@@ -70,7 +73,7 @@ export const PrincipalScreen: React.FC<
 
   const navigateToClaimScreen = (claimId?: string) => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
       params: {
         claimId: claimId,
@@ -91,26 +94,30 @@ export const PrincipalScreen: React.FC<
   return (
     <ScrollView style={styles.container}>
       <GradientView>
-        <View style={styles.workspaceContainer}>
-          <View style={styles.flexRowCenter}>
-            {/* <Avatar
-              title={
-                selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
-              }
-              profileUrl={selectedPrincipal.profilePic}
-            /> */}
+        {selectedPrincipal && (
+          <View style={styles.workspaceContainer}>
+            <View style={styles.flexRowCenter}>
+              <Avatar
+                title={
+                  selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
+                }
+                profileUrl={selectedPrincipal.profilePic}
+              />
 
-            <Text style={styles.spaceName}>
-              {_.startCase(_.camelCase(selectedPrincipal.spaceName))}
-            </Text>
+              <Text style={styles.spaceName}>
+                {_.startCase(_.camelCase(selectedPrincipal?.spaceName))}
+              </Text>
+            </View>
+
+            {linkedWorkspaces && linkedWorkspaces?.length > 1 && (
+              <TouchableOpacity onPress={presentModal}>
+                <Text style={styles.change}>
+                  {Strings.CHANGE.toUpperCase()}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
-
-          {linkedWorkspaces && linkedWorkspaces?.length > 1 && (
-            <TouchableOpacity onPress={presentModal}>
-              <Text style={styles.change}>{Strings.CHANGE.toUpperCase()}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        )}
         <LedgerSummaryCard
           workspaceId={workspaceId}
           principalId={selectedPrincipal?.id}
@@ -147,7 +154,10 @@ export const PrincipalScreen: React.FC<
           />
         </View>
 
-        <LinkedWorkspaceBottomModalSheet ref={bottomSheetModalRef} />
+        <LinkedWorkspaceBottomModalSheet
+          ref={bottomSheetModalRef}
+          closeModal={closeModal}
+        />
         <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
           {Strings.LATEST_ORDERS}
         </Text>
@@ -163,6 +173,7 @@ export const PrincipalScreen: React.FC<
           principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
           principalInviteId={selectedPrincipal?.inviteId}
           navigate={navigateToClaimScreen}
+          loading={false}
         />
       </GradientView>
     </ScrollView>

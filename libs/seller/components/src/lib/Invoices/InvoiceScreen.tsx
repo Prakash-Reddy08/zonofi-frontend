@@ -46,6 +46,7 @@ import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import { BlurView } from '../BlurView';
+import { SendTemplateModal } from '../ZonoMoneyCustomers/Reminders';
 
 interface SelectState {
   value: string;
@@ -172,6 +173,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     disabled: true,
   });
   const [allSelected, setAllSelected] = useState(false);
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [isTemplateLoading, setIsTemplateLoading] = useState(false);
+  const [templateBody, setTemplatebody] = useState('');
 
   console.log(data, 'sms');
 
@@ -234,6 +238,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       );
     }
   }, [
+    date,
     date.type,
     route,
     sortValue,
@@ -638,7 +643,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       })
       ?.map((x) => x.value);
     const payLoad = {
-      invoices: invoiceIds,
+      workspaceId: workspaceId,
+      invoiceIds: invoiceIds,
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
@@ -663,6 +669,30 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       setData(prevData);
     } else {
       AlertMessage('SMS Failed', 'Something went wrong...');
+    }
+  };
+
+  const getCommunicationMessageData = async () => {
+    setIsTemplateLoading(true);
+    const invoiceIds = selectState
+      .filter((item) => {
+        if (item.selected === true) {
+          return item;
+        } else {
+          return null;
+        }
+      })
+      ?.map((x) => x.value);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      invoiceId: invoiceIds[0],
+      communicationType: 'SMS',
+      communicationEvent: 'REMINDER',
+    };
+    const response = await getCommunicationTemplateData(payloadObj);
+    if (response?.status === 200) {
+      setTemplatebody(response.data?.body ?? '');
+      setIsTemplateLoading(false);
     }
   };
 
@@ -718,7 +748,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           workspaceId={workspaceId}
           appliedFilters={appliedFilters}
           smsState={smsState}
-          sendSMS={sendSMS}
+          setShowTemplateModal={setShowTemplateModal}
         />
       </View>
       <View style={styles.summaryCard}>
@@ -851,6 +881,16 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         />
       )}
       {showUploadInvoicesModal && renderUploadInvoicesHistoryModal()}
+      {showTemplateModal && (
+        <SendTemplateModal
+          showTemplateModal={showTemplateModal}
+          setShowTemplateModal={setShowTemplateModal}
+          sendSMS={sendSMS}
+          getSMSTemplate={getCommunicationMessageData}
+          isTemplateLoading={isTemplateLoading}
+          body={templateBody}
+        />
+      )}
     </LinearGradient>
   );
 };

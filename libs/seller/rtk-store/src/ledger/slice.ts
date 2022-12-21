@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import moment from 'moment';
 import { RootState } from '../root';
-import { VoucherType } from './model';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 
@@ -8,12 +8,24 @@ export interface LedgerState {
   searchView: boolean;
   searchKey: string;
   filter: Map<string, string>;
+  customerLedgerSearchKey: string;
+  dateRange: {
+    startDate: Date;
+    endDate: Date;
+  };
+  listLength: number;
 }
 
 export const initialLedgerState: LedgerState = {
   searchView: false,
   searchKey: '',
   filter: new Map(),
+  customerLedgerSearchKey: '',
+  dateRange: {
+    startDate: moment().subtract(29, 'days').toDate(),
+    endDate: moment().toDate(),
+  },
+  listLength: 0,
 };
 
 export const ledgerSlice = createSlice({
@@ -29,6 +41,21 @@ export const ledgerSlice = createSlice({
     updateLedgerFilter(state, action: PayloadAction<Map<string, string>>) {
       state.filter = action.payload;
     },
+    updateCustomerLedgerSearchKey(state, action: PayloadAction<string>) {
+      state.customerLedgerSearchKey = action.payload;
+    },
+    updateLedgerDateRange(
+      state,
+      action: PayloadAction<{
+        startDate: Date;
+        endDate: Date;
+      }>
+    ) {
+      state.dateRange = action.payload;
+    },
+    updateListLength(state, action: PayloadAction<number>) {
+      state.listLength = action.payload;
+    },
   },
 });
 
@@ -38,6 +65,9 @@ export const {
   updateLedgerSearchView,
   updateLedgerSearchKey,
   updateLedgerFilter,
+  updateCustomerLedgerSearchKey,
+  updateLedgerDateRange,
+  updateListLength,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -56,4 +86,19 @@ export const getLedgerSearchKey = createSelector(
 export const getLedgerFilters = createSelector(
   getLedgerSliceState,
   (state) => state.filter
+);
+
+export const getCustomerLedgerSearchKey = createSelector(
+  getLedgerSliceState,
+  (state) => state.customerLedgerSearchKey
+);
+
+export const getLedgerDateRange = createSelector(
+  getLedgerSliceState,
+  (state) => state.dateRange
+);
+
+export const getListLength = createSelector(
+  getLedgerSliceState,
+  (state) => state.listLength
 );

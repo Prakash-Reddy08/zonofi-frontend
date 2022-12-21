@@ -16,7 +16,7 @@ import {
 
 import _flatMap from 'lodash/flatMap';
 import _compact from 'lodash/compact';
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import { fontConfig, colors } from '@zonofi/seller-design-system';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 

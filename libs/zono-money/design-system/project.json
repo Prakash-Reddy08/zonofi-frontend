@@ -1,5 +1,5 @@
 {
-  "root": "libs/zono-money/design-system",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/design-system/src",
   "projectType": "library",
   "tags": [],
@@ -15,9 +15,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/zono-money/design-system"],
+      "outputs": ["{workspaceRoot}/coverage/libs/zono-money/design-system"],
       "options": {
-        "jestConfig": "libs/zono-money/design-system/jest.config.js",
+        "jestConfig": "libs/zono-money/design-system/jest.config.ts",
         "passWithNoTests": true
       }
     },

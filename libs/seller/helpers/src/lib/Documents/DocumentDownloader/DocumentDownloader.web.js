@@ -55,7 +55,15 @@ export default {
   async downloadFile(linkSource, fileName) {
     // const linkSource = `data:${contentType};base64,${base64Data}`;
     // console.log('link src', linkSource);
+    console.log(linkSource, fileName, 'JLOOE');
+    // const response = await axios({
+    //   url: linkSource,
+    //   method: 'GET',
+    //   responseType: 'blob',
+    // });
+
     const response = await axios.get(linkSource, { responseType: 'blob' });
+
     const url = window.URL.createObjectURL(
       new Blob([response.data], { type: 'application/octet-stream' })
     );

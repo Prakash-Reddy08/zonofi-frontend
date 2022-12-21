@@ -45,7 +45,7 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
           sellerWorkspaceId: customerItem.sellerWorkspaceId,
           invoiceStatus: 'UD',
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
         };
         getInvoiceDetailsRequest(payload);
       }
@@ -54,7 +54,7 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
 
   const parseData = () => {
     if (getInvoiceDetailsResponse?.data?.invoices) {
-      setList([...list, ...getInvoiceDetailsResponse?.data?.invoices]);
+      setList([...list, ...(getInvoiceDetailsResponse?.data?.invoices ?? [])]);
     }
   };
 
@@ -109,7 +109,7 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
 
   const onRecordManually = (item: Invoice) => {
     dispatch(updateSelectedInvoiceItems([item]));
-    dispatch(updateAmountToPay(item.invoiceAmount));
+    dispatch(updateAmountToPay(item.invoiceAmount - item.paidAmount));
     navigateToRecordManually();
   };
 
@@ -118,6 +118,8 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   ) : (
     <FlatList
       data={list}
+      nestedScrollEnabled={true}
+      scrollEnabled={true}
       extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}

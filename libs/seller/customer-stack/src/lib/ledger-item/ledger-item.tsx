@@ -1,4 +1,4 @@
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
 import {
   getFormattedAmount,
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   container: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 6,
     paddingVertical: hvp(12),
     paddingHorizontal: wvp(10),

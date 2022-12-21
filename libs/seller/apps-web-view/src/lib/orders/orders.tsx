@@ -13,10 +13,10 @@ import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
-
 /* eslint-disable-next-line */
 interface OrdersProps {
   orderId?: string;
+  channelId?: string;
   navigate?: () => void;
 }
 
@@ -35,7 +35,11 @@ interface OrderDetailsPayload {
   view: string;
 }
 
-export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
+export const Orders: React.FC<OrdersProps> = ({
+  orderId,
+  channelId,
+  navigate,
+}) => {
   const token = useAppSelector(getToken);
   const appsEndPoint = getConfigValue('APPS_ENDPOINT');
   const apiEndPoint = getConfigValue('API_ENDPOINT');
@@ -85,7 +89,7 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
         setQueryParams(getQueryParams(payload));
       }
     }
-  }, [selectedPrincipal]);
+  }, [selectedPrincipal, orderId]);
 
   const getQueryParams = (payload: any) => {
     return Object.keys(payload)
@@ -96,27 +100,38 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
       .join('&');
   };
 
-  const onReceiveMessage = (data: any) => {
+  const onReceiveMessage = async (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
-      navigation.dispatch(
-        CommonActions.reset({
-          routes: [
-            {
-              name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
-              
-            },
-          ],
-        })
-      );
-    } else if (nativeData?.isDownload) {
+      channelId
+        ? navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+            params: { channelId: channelId },
+          })
+        : navigation.navigate(SELLER_NATIVE_APP_ROUTES?.HOME_SCREEN);
+    }
+    if (nativeData?.isDownload && token) {
       setLoading(true);
-      console.log(data, nativeData);
       shareFile(
-        data?.orderId,
-        `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
-        token!!,
-        setLoading
+        nativeData?.id,
+        `${apiEndPoint}orders/download/${sellerWorkspaceId}?orderId=${parseInt(
+          nativeData?.orderId
+        )}&downloadContentType=${nativeData?.type}`,
+        token,
+        setLoading,
+        true,
+        nativeData?.type
+      );
+    } else if (nativeData?.isShare && token) {
+      setLoading(true);
+      shareFile(
+        nativeData?.id,
+        `${apiEndPoint}orders/download/${sellerWorkspaceId}?orderId=${parseInt(
+          nativeData?.orderId
+        )}&downloadContentType=${nativeData?.type}`,
+        token,
+        setLoading,
+        false
       );
     }
   };
@@ -146,7 +161,7 @@ const styles = StyleSheet.create({
   containerBox: {
     flex: 1,
     marginTop: StatusBar.currentHeight,
-    },
+  },
   container: {
     alignContent: 'center',
     justifyContent: 'center',

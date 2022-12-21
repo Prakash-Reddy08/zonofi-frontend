@@ -12,12 +12,23 @@ const CustomersFloatingNav = (props) => {
     handleCustomerUpload,
     downloadFile,
     navigateToCustomerHelpSection,
+    setIsManageReminders,
   } = props;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const theme: any = useTheme();
   const { colors, fonts } = theme;
 
   const actions = [
+    {
+      icon: <UploadInvoiceHistory />,
+      name: 'manageReminders',
+      text: 'Manage Reminders',
+      position: 1,
+      color: '#9295a5',
+      buttonSize: 40,
+      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textBackground: '#252630',
+    },
     {
       icon: <UploadInvoiceHistory />,
       name: 'addCustomer',
@@ -73,6 +84,13 @@ const CustomersFloatingNav = (props) => {
   const onPressItem = (type) => {
     setFloatingIcon(!floatingIcon);
     switch (type) {
+      case 'manageReminders':
+        AnalyticsService.logEvent({
+          category: 'Customer',
+          action: 'manage_reminders_tab_clicked',
+        });
+        setIsManageReminders(true);
+        break;
       case 'addCustomer':
         AnalyticsService.logEvent({
           category: 'Customer',

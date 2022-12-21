@@ -61,6 +61,8 @@ const Conversation = (props) => {
     hideInput,
   } = props;
 
+  console.log(messages, 'messages');
+
   const [isHovered, setIsHovered] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -162,7 +164,7 @@ const Conversation = (props) => {
     selectedFiles = selectedFiles.length > 0 ? selectedFiles : selectedImages;
     // setIsModalVisible(false);
     let media = [];
-    let messageID = createUUID();
+    const messageID = createUUID();
     //selectedFiles
     selectedFiles.map((image, index) => {
       console.log('image path url', image);

@@ -6,7 +6,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentItemDataProps {
@@ -22,15 +22,15 @@ export const CustomerPaymentItemData: React.FC<
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-      }
-    }, 1200);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+    }
+    // }, 1200);
   }, [isLoading]);
 
   return (
@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.medium,
     color: colors.metallicSilver.primaryShade,
     fontSize: 10,
+    letterSpacing: 1,
   },
   value: {
     ...fontConfig.default.regular,

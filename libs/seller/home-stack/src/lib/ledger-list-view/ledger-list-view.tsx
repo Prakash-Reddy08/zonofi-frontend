@@ -1,10 +1,11 @@
-import { ShimmerText } from '@zonofi/field-collection-design-system';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { ShimmerText } from '@zonofi/shared';
+import { colors, fontConfig } from '@zonofi/shared';
 import {
   getLedgerFilters,
   getLedgerSearchKey,
   getWorkspace,
   LedgerList,
+  updateListLength,
   useLazyGetLedgerTransactionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
@@ -20,6 +21,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import LedgerListItem from '../ledger-list-item/ledger-list-item';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface LedgerListViewProps {
@@ -49,7 +51,7 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
   const searchKey = useAppSelector(getLedgerSearchKey);
   const selectedFilter = useAppSelector(getLedgerFilters);
   const [currPage, setCurrPage] = React.useState(1);
-
+  const dispatch = useDispatch();
   const nextPage = () => {
     setPage(page + 1);
   };
@@ -88,6 +90,7 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
     if (page === currPage && response.isSuccess && response.data) {
       setList([...list, ...response.data]);
       setCurrPage(page);
+      dispatch(updateListLength(response?.data?.length));
     }
   }, [response]);
 

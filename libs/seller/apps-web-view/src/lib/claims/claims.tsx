@@ -5,19 +5,17 @@ import React, { useState } from 'react';
 import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import {
-  useIsFocused,
-  useNavigation,
-  CommonActions,
-} from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import RNFetchBlob from 'rn-fetch-blob';
 
 /* eslint-disable-next-line */
 interface ClaimsProps {
   claimId?: string;
   navigate?: () => void;
+  channelId?: string;
 }
 
 interface ClaimsListPayload {
@@ -36,11 +34,16 @@ interface ClaimsDetailsPayload {
   view: string;
 }
 
-export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
+export const Claims: React.FC<ClaimsProps> = ({
+  claimId,
+  channelId,
+  navigate,
+}) => {
   const token = useAppSelector(getToken);
   const isFocused = useIsFocused();
   const apiEndPoint = getConfigValue('API_ENDPOINT');
   const appsEndPoint = getConfigValue('APPS_ENDPOINT');
+  // const appsEndPoint = 'http://localhost:3000/apps/';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
@@ -87,7 +90,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
         setQueryParams(getQueryParams(payload));
       }
     }
-  }, [selectedPrincipal]);
+  }, [selectedPrincipal, claimId]);
 
   const getQueryParams = (payload: any) => {
     return Object.keys(payload)
@@ -101,16 +104,36 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const onReceiveMessage = (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
-      navigation.dispatch(
-        CommonActions.reset({
-          routes: [
-            {
-              name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
-            },
-          ],
-        })
-      );
+      channelId
+        ? navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+            params: { channelId: channelId },
+          })
+        : navigation.navigate(SELLER_NATIVE_APP_ROUTES?.HOME_SCREEN);
     }
+    if (nativeData?.isDownload) {
+      downloadFile(nativeData?.url, nativeData?.filename);
+    }
+  };
+
+  const downloadFile = (fileUrl: any, fileName: any) => {
+    const { config, fs } = RNFetchBlob;
+    const RootDir = fs.dirs.PictureDir;
+    const options = {
+      fileCache: true,
+      addAndroidDownloads: {
+        path: RootDir + '/' + fileName,
+        description: 'downloading file...',
+        notification: true,
+        // useDownloadManager works with Android only
+        useDownloadManager: true,
+      },
+    };
+    config(options)
+      .fetch('GET', fileUrl)
+      .then((res: any) => {
+        // console.log('res -> ', JSON.stringify(res));
+      });
   };
 
   return (
@@ -142,7 +165,7 @@ const styles = StyleSheet.create({
   containerBox: {
     flex: 1,
     marginTop: StatusBar.currentHeight,
-    },
+  },
   container: {
     alignContent: 'center',
     justifyContent: 'center',

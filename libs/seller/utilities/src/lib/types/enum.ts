@@ -14,11 +14,22 @@ export enum StatusVariants {
   NEUTRAL = 'neutral',
 }
 
+export enum MessageStorageStatus {
+  DELETE_VER1 = 'DEL1',
+  DELETE_VER2 = 'DEL2',
+}
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',
   BETWEEN8AND15 = '8-14',
   BETWEEN1AND7 = '1-7',
+}
+
+export enum PaymentRequestStatusEnum {
+  PENDING = 'P',
+  FAILED = 'F',
+  SUCCESS = 'S',
+  CANCELLED = 'C',
 }
 
 export enum PaymentMode {
@@ -101,4 +112,34 @@ export enum FormKeys {
 export enum AvatarSizeVariants {
   SMALL = 'small',
   LARGE = 'large',
+}
+
+export enum PaymentModeVariants {
+  CASH = 'CASH',
+  CHEQUE = 'CHQ',
+  WALLET = 'WALLET',
+  ONLINE = 'ONLINE',
+  DD = 'DD',
+  BANKTRANSFER = 'BNTR',
+  UPI = 'UPI',
+  NETBANKING = 'NET_BANKING',
+  CARD = 'CARD',
+  CREDITCARD = 'CREDIT_CARD',
+  CN = 'CN',
+}
+
+export enum PaymentStatus {
+  SUCCESSFUL = 'P',
+  PENDING = 'C',
+  UNSUCCESSFUL = 'F',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLMENT_INITIATED = 'SSI',
+}
+
+export enum NotificationChannelIds {
+  TIMELINE = 'TIMELINE',
+  CHATMESSAGES = 'CHATSANDMESSAGES',
+  INSIGHTS = 'GRAPHSANDINSIGHTS',
+  PROMOTIONAL = 'MARKETINGANDPROMOTIONAL',
 }

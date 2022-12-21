@@ -5,7 +5,7 @@
   "INVOICE_NUMBER": "Invoice No",
   "TOTAL_OUTSTANDING": "Total Outstanding",
   "QR_CODE": "QR code",
-  "AMOUNT_RUPPES": "₹ X",
+  "AMOUNT_RUPPES": "₹X",
   "SHARE_QR_CODE": "Share QR code",
   "BANK_DETAILS": "Bank Details",
   "ACCOUNT_NAME": "Account Name",
@@ -42,5 +42,7 @@
   "OUTSTANDING": "Out- standing",
   "OVERDUE": "Overdue",
   "ALL": "All",
-  "ALL_CUSTOMERS": "All Customers"
+  "ALL_CUSTOMERS": "All Customers",
+  "PAYMENT_FAILURE_MESSAGE": "Sorry we could not get the confirmation of your payment. Please try again.",
+  "PAYMENT_FAILURE_HEADER_MESSAGE": "Payment Failed"
 }

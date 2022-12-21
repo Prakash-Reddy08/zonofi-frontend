@@ -23,7 +23,6 @@ export default class PubNubHistoryManager {
       userOperations.getUser().lastMessageTimetoken ?? 0,
     ];
   }
-
   updateData = () => {
     console.log(
       'before insertion history',
@@ -48,7 +47,7 @@ export default class PubNubHistoryManager {
           message.contentType === 'document'
         ) {
           finalMedia = [...finalMedia, ...message.data.items];
-          const mediaIDs = message.data.items.map((item) => item.mediaID);
+          const mediaIDs = message?.data?.items?.map((item) => item.mediaID);
           message.data.items = mediaIDs;
         }
         return message;
@@ -135,10 +134,126 @@ export default class PubNubHistoryManager {
   };
 
   execute = async () => {
+    console.log(this.channels, '###');
+
     for (let mIndex = 0; mIndex < this.messages.length; mIndex++) {
       let msg = this.messages[mIndex];
-      this.processMessage(msg.entity, msg.timetoken);
+      const messageEntity = getMessageForV1(msg.entity);
+      this.processMessage(messageEntity, msg.timetoken);
     }
+    console.log(this.channels, '###');
+
     this.updateData();
   };
 }
+
+const getMessageForV1 = (msg) => {
+  if (msg?._v === 2) {
+    const messageEntity = {
+      _id: msg._id,
+      text: msg.text,
+      location: [],
+      messageType: msg.type || msg.sType,
+      channelID: msg.channelID ?? msg.cId,
+      createdAt: msg.cAt,
+      senderID: msg.sId,
+      contentType: msg.type,
+      status: msg.status,
+      additionalInfo: [],
+      user: {
+        mobile: msg.user.mbl,
+        firstName: msg.user.fName,
+        lastName: msg.user.lName,
+        email: msg.user.email,
+        id: msg.user.id,
+      },
+      system:
+        msg.type === 'CLMC' ||
+        msg.type === 'CLMA' ||
+        msg.sType === 'CLMA' ||
+        msg.sType === 'ORDR' ||
+        msg.type === 'ORDR' ||
+        msg.type === 'CLM' ||
+        msg.type === 'CLMS',
+      isChannel: true,
+      repliedFor: msg.rFor,
+      data: {
+        channelType: msg.chnType,
+      },
+      storageStatus: msg.sSts,
+    };
+    const mediaItems = [];
+    if (msg.media && msg.media?.length > 0) {
+      msg.media.map((x) => {
+        mediaItems.push({
+          channelID: msg.cId,
+          channelType: msg.chnType,
+          contentType: x.cType,
+          contentUrl: x.cUrl,
+          isLoading: false,
+          localPath: x.path,
+          mediaID: x._id,
+          messageID: msg._id,
+          mimeType: x.mime,
+          storageStatus: x.sSts,
+        });
+      });
+      messageEntity.data.items = mediaItems;
+      messageEntity.data.channelType = msg.chnType;
+      messageEntity.data.channelID = msg.cId;
+    }
+    if (msg.sType === 'ORDR') {
+      messageEntity.data = getOrderItemsFromV1(msg?.data);
+    }
+    if (msg.sType === 'CLMS' || msg.sType === 'CLM') {
+      messageEntity.data = getClaimItemsFromV1(msg?.data);
+    }
+
+    return messageEntity;
+  }
+  return msg;
+};
+
+const getOrderItemsFromV1 = (orderData) => {
+  return {
+    orderId: orderData?.orderId,
+    totalWithTax: orderData?.totalWithTax,
+    refOrderNumber: orderData?.refOrderNumber,
+    suggestedOrderNumber: orderData?.suggestedOrderNumber,
+    principalWorkspaceId: orderData?.principalWorkspaceId,
+    profilePic: orderData?.profilePic,
+    generationType: orderData?.generationType,
+    eventStatus: orderData?.eventStatus,
+    eventTimestamp: orderData?.eventTimestamp,
+    itemCount: orderData?.itemCount,
+    erpOrderNumber: orderData?.erpOrderNumber,
+    orderDate: orderData?.orderDate,
+    billingRefNumber: orderData?.billingRefNumber,
+    status: orderData?.status,
+  };
+};
+const getClaimItemsFromV1 = (claimData) => {
+  return {
+    channelId: claimData?.channelId,
+    channelName: claimData?.channelName,
+    channelType: claimData?.channelType,
+    claimActivityCount: claimData?.claimActivityCount,
+    claimCode: claimData?.claimCode,
+    claimId: claimData?.claimId,
+    claimLockTime: claimData?.claimLockTime,
+    claimMonth: claimData?.claimMonth,
+    claimSubmissionDate: claimData?.claimSubmissionDate,
+    claimYear: claimData?.claimYear,
+    claimedActivityCount: claimData?.claimedActivityCount,
+    claimedAmount: claimData?.claimedAmount,
+    eventStatus: claimData?.eventStatus,
+    inviteId: claimData?.inviteId,
+    invoiceRefNumber: claimData?.invoiceRefNumber,
+    nonClaimedActivityCount: claimData?.nonClaimedActivityCount,
+    principalWorkspaceId: claimData?.principalWorkspaceId,
+    profilePic: claimData?.profilePic,
+    status: claimData?.status,
+    taxAmount: claimData?.taxAmount,
+    totalAmount: claimData?.totalAmount,
+  };
+};

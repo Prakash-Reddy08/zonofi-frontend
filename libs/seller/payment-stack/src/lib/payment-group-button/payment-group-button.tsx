@@ -6,7 +6,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { ShimmerRefObject, Strings } from '@zonofi/zono-money-helpers';
-import { ShimmerView } from '@zonofi/field-collection-design-system';
+import { ShimmerView } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 

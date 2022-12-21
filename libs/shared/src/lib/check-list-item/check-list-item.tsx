@@ -1,32 +1,39 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors } from '@zonofi/seller-design-system';
+import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 interface CheckListItemProps {
   listItem: {
-    selected: boolean;
-    // id: string;
+    id: string;
     value: string;
+    icon?: string;
+    subHeader?: string;
   };
-  // setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
+  onPress: (id: string) => void;
+  selectedIds: string[];
 }
 
 export const CheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
-  // setSelectedValue,
+  onPress,
+  selectedIds,
 }) => {
-  const [select, setSelect] = React.useState(listItem.selected);
   return (
     <TouchableOpacity
-      style={styles.container}
       onPress={() => {
-        // setSelectedValue(listItem.id, listItem.value, !select);
-        setSelect(!select);
+        onPress(listItem.id);
       }}
+      style={styles.container}
     >
-      <Text style={styles.lightText}>{listItem.value}</Text>
-      {select ? (
+      {listItem.icon && listItem.icon}
+      <View>
+        <Text style={styles.regularText}>{listItem.value}</Text>
+        {listItem.subHeader && (
+          <Text style={styles.regularText10}>{listItem.subHeader}</Text>
+        )}
+      </View>
+      {selectedIds.includes(listItem.id) ? (
         <Icon
           type="material"
           name="check-circle"
@@ -46,10 +53,15 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  lightText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 16,
     color: colors.white.color,
+  },
+  regularText10: {
+    ...fontConfig.default.regular,
+    fontSize: 10,
+    color: colors.manatee.color,
   },
   container: {
     justifyContent: 'space-between',

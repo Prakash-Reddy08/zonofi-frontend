@@ -12,12 +12,19 @@ import {
   CustomerPaymentInvoices,
   PaymentTransactions,
   MessageHistory,
+  CustomerPartyAccount,
+  ReminderPayload,
+  ReminderRecord,
+  InviteIds,
 } from './customerModel';
 import { getCustomerSearchList } from './customersThunk';
+import _ from 'lodash';
 
 const CUSTOMER_STATE_KEY = 'Customer';
 export interface CustomersState {
   data: Customers;
+  outStandingCustomers: Customer[];
+  reminderPayload: ReminderPayload;
   customerState: CustomerState;
   error: string | null;
   inviteId: string | null;
@@ -29,6 +36,11 @@ export interface CustomersState {
   paymentFilterInputs: ledgerSearchFilterInputs;
   profileLoadingState: CustomerState;
   customerFilterInfo: CustomerListResponse;
+  isAllCustomersTab: boolean;
+  isSelectAllCustomers: boolean;
+  remindersData: ReminderRecord[];
+  isSelectAllReminders: boolean;
+  selectedCustomerIds: InviteIds[];
 }
 
 export enum CustomerState {
@@ -48,6 +60,7 @@ type Customers = { [id: string]: Customer };
 
 const initialState: CustomersState = {
   data: {},
+  outStandingCustomers: null,
   customerState: CustomerState.IDLE,
   inviteId: null,
   error: null,
@@ -69,6 +82,12 @@ const initialState: CustomersState = {
     endRecord: null,
     totalCount: null,
   },
+  isAllCustomersTab: true,
+  isSelectAllCustomers: false,
+  reminderPayload: null,
+  remindersData: null,
+  isSelectAllReminders: false,
+  selectedCustomerIds: [],
 };
 
 const customersSlice = createSlice({
@@ -81,6 +100,131 @@ const customersSlice = createSlice({
         state.data[constomer.id] = constomer;
       });
       state.totalCount = action.payload.totalCount;
+    },
+    addOutstandingCustomerList(
+      state,
+      action: PayloadAction<CustomerPartyAccount>
+    ) {
+      const customers = action.payload.customers;
+      const ids = state.selectedCustomerIds.map((x) => x.inviteId);
+      const updatedCustomers = customers.map((customer) => {
+        return {
+          ...customer,
+          id: customer.inviteId,
+          cityName: customer.city,
+          distributorCode: customer.customerCode,
+          lastPaymentDate: customer?.lastPayment?.paymentDate,
+          dueDate: customer?.dueInvoice?.dueDate,
+          isSelected: ids.includes(customer.inviteId),
+        };
+      });
+      state.isSelectAllCustomers = updatedCustomers.every(
+        (x) => x.isSelected === true
+      );
+      state.outStandingCustomers = updatedCustomers;
+    },
+    addRemindersData(state, action: PayloadAction<ReminderRecord[]>) {
+      const data = action.payload;
+      const updatedRecords = data.map((reminder) => {
+        return {
+          ...reminder,
+          isSelected: false,
+        };
+      });
+      state.remindersData = updatedRecords;
+    },
+    updateSelectedTab(state, action: PayloadAction<boolean>) {
+      state.isAllCustomersTab = action.payload;
+    },
+    updateSelectAllCustomers(state, action) {
+      state.isSelectAllCustomers = action.payload?.isAllSelected;
+      const data = state.outStandingCustomers.map((customer) => {
+        return {
+          ...customer,
+          isSelected: action.payload?.isAllSelected,
+        };
+      });
+      state.outStandingCustomers = data;
+      const updateAdded = state.outStandingCustomers.map((x) => {
+        return {
+          inviteId: x.inviteId,
+          profilePic: x.profilePic,
+          companyName: x.companyName,
+        };
+      });
+      const updateRemoved = state.selectedCustomerIds.filter((x) =>
+        state.outStandingCustomers.every((y) => x.inviteId !== y.inviteId)
+      );
+
+      state.selectedCustomerIds = action.payload?.isAllSelected
+        ? _.unionBy(state.selectedCustomerIds, updateAdded, 'inviteId')
+        : updateRemoved;
+    },
+    updateCustomerSelectionById(state, action) {
+      const index = state.outStandingCustomers.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.outStandingCustomers[index].isSelected = action.payload.selected;
+      state.isSelectAllCustomers = state.outStandingCustomers.every(
+        (x) => x.isSelected === true
+      );
+      action.payload?.selected
+        ? state.selectedCustomerIds.push({
+            inviteId: state.outStandingCustomers[index]?.inviteId,
+            profilePic: state.outStandingCustomers[index]?.profilePic,
+            companyName: state.outStandingCustomers[index]?.companyName,
+          })
+        : (state.selectedCustomerIds = state.selectedCustomerIds.filter(
+            (x) => x.inviteId !== state.outStandingCustomers[index]?.inviteId
+          ));
+    },
+    updateReminderPayload(state, action: PayloadAction<ReminderPayload>) {
+      state.reminderPayload = {
+        ...state.reminderPayload,
+        ...action.payload,
+      };
+    },
+    updateReminderSelectionById(state, action) {
+      const index = state.remindersData.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.remindersData[index].isSelected = action.payload.selected;
+      state.isSelectAllReminders = state.remindersData.every(
+        (x) => x.isSelected === true
+      );
+    },
+    selectSingleReminder(state, action) {
+      const data = state.remindersData.map((x) => {
+        return {
+          ...x,
+          isSelected: x.id === action.payload?.id,
+        };
+      });
+      state.remindersData = data;
+      state.isSelectAllReminders = data.every((x) => x.isSelected === true);
+    },
+    clearSelectedCustomers(state) {
+      state.selectedCustomerIds = [];
+      state.isSelectAllCustomers = false;
+      state.outStandingCustomers = state.outStandingCustomers.map((x) => {
+        return {
+          ...x,
+          isSelected: false,
+        };
+      });
+    },
+    clearReminderPayload(state) {
+      state.reminderPayload = initialState.reminderPayload;
+    },
+    updateSelectAllReminders(state, action) {
+      state.isSelectAllReminders = action.payload?.isAllSelected;
+      const data = state.remindersData.map((reminder) => {
+        return {
+          ...reminder,
+          isSelected: action.payload?.isAllSelected,
+        };
+      });
+      state.remindersData = data;
     },
     updatePatyAccountBook(
       state,
@@ -224,6 +368,17 @@ export const {
   updateInvoices,
   updatePayments,
   updateMessageHistory,
+  addOutstandingCustomerList,
+  updateSelectedTab,
+  updateSelectAllCustomers,
+  updateCustomerSelectionById,
+  updateReminderPayload,
+  addRemindersData,
+  updateSelectAllReminders,
+  updateReminderSelectionById,
+  selectSingleReminder,
+  clearSelectedCustomers,
+  clearReminderPayload,
 } = customersSlice.actions;
 
 export default customersSlice.reducer;

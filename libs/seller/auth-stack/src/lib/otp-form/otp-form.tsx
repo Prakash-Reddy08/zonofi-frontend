@@ -1,4 +1,4 @@
-import { ErrorVariants, OtpStatus, Strings } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, OtpStatus, Strings } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -21,14 +21,20 @@ import {
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
   authenticate,
+  useLazyGetTeamInviteQuery,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetKycSummaryQuery,
+  updateKycSummary,
+  useLazyGetKycDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
   mobileNumber: string;
-  navigateToHomeScreen: () => void;
+  // navigateToHomeScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -36,7 +42,7 @@ const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   mobileNumber,
-  navigateToHomeScreen,
+  // navigateToHomeScreen,
 }) => {
   const [value, setValue] = useState('');
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -45,6 +51,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
+  const [fetchTeamInvite, fetchTeamInviteResponse] =
+    useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [fetchKycStatus, fetchKycStatusResponse] = useLazyGetKycDetailsQuery();
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getOtp);
 
@@ -59,7 +70,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       sendOTPResponse?.isSuccess &&
       sendOTPResponse?.data &&
       //@ts-ignore
-      sendOTPResponse?.data?.message === Strings.SELLER_OTP_MAX_LIMIT_MSG
+      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
     ) {
       InitializeToast(
         sendOTPResponse?.data?.loginAttemptsLeftMessage,
@@ -70,12 +81,51 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    if (fetchWorkspaceResponse?.isSuccess) {
+    if (
+      fetchWorkspaceResponse?.isSuccess &&
+      fetchTeamInviteResponse?.isSuccess &&
+      fetchPrincipalInviteResponse?.isSuccess &&
+      ((!_.isEmpty(fetchWorkspaceResponse.data) &&
+        fetchKycStatusResponse.isSuccess) ||
+        (_.isEmpty(fetchWorkspaceResponse.data) &&
+          fetchKycStatusResponse.isUninitialized))
+    ) {
       dispatch(authenticate());
-      navigateToHomeScreen();
+    }
+  }, [
+    fetchWorkspaceResponse,
+    fetchTeamInviteResponse,
+    fetchPrincipalInviteResponse,
+    fetchKycStatusResponse,
+  ]);
+
+  useEffect(() => {
+    if (
+      fetchWorkspaceResponse.data &&
+      !_.isEmpty(fetchWorkspaceResponse.data) &&
+      !_.isEmpty(fetchWorkspaceResponse.data[0]?.id)
+    ) {
+      fetchKycStatus({
+        workspaceId: fetchWorkspaceResponse.data[0]?.id,
+        includeStep: true,
+      });
     }
   }, [fetchWorkspaceResponse]);
 
+  const InitializeToast = (
+    errorMsg: string,
+    errorType: ErrorVariants,
+    responseStatus: string
+  ) => {
+    dispatch(
+      showToast({
+        message: errorMsg,
+        type: errorType,
+        canDisplay: true,
+        responseStatus: responseStatus,
+      })
+    );
+  };
   useEffect(() => {
     if (verifyUserResponse) {
       if (verifyUserResponse.isSuccess) {
@@ -94,6 +144,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             variantToContent(ErrorVariants.WARNING).headerText
           );
         } else {
+          fetchTeamInvite();
+          fetchPrincipalInvite();
           fetchWorkspace();
         }
       } else if (
@@ -139,21 +191,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [value]);
 
-  const InitializeToast = (
-    errorMsg: string,
-    errorType: ErrorVariants,
-    responseStatus: string
-  ) => {
-    dispatch(
-      showToast({
-        message: errorMsg,
-        type: errorType,
-        canDisplay: true,
-        responseStatus: responseStatus,
-      })
-    );
-  };
-
   const variantToContent = (variant: string) => {
     switch (variant) {
       case ErrorVariants.DANGER:
@@ -190,9 +227,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   };
 
   return (
-    <View>
+    <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <View style={styles.container}>
-        <Text style={styles.regularText16}>{Strings.START_COLLECTING}</Text>
+        <Text style={styles.regularText16}>{Strings.INTRO}</Text>
         <View style={{ paddingVertical: hp(2) }}>
           <Text style={styles.regularText14}>{Strings.WE_SENT_CODE_ON}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
@@ -282,7 +319,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             mobile: `091${mobileNumber}`,
             otp: value,
           })
-          //fetchWorkspace()
         }
       />
     </View>

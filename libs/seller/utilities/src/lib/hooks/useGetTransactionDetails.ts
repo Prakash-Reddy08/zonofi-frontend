@@ -9,10 +9,8 @@ import {
   Customer,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '../hooks';
-
 import { areNil } from '../assits';
 import { PaymentMode } from '../types/enum';
-
 interface TransactionConfig {
   paymentMode: PaymentMode;
   cardNetwork?: string;
@@ -26,7 +24,6 @@ interface TransactionConfig {
   customerName?: string;
   paymentDate?: string;
 }
-
 export const useGetTransactionDetails = (navigate: (param: string) => void) => {
   const customerInfo = useAppSelector(getCustomerInvoiceItemData);
   const [fetchPaymentDetails, paymentDetailsResponse] =
@@ -47,7 +44,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       });
     }
   };
-
   const getTransactionDetailsAPI = (id: string) => {
     if (paymentMode === Mode.ONLINE) {
       fetchPaymentDetails(id);
@@ -55,7 +51,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       fetchOfflinePaymentDetails(id);
     }
   };
-
   const getPaymentDetails = () => {
     let config: TransactionConfig = {
       paymentMode: PaymentMode.none,
@@ -78,7 +73,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
           paymentDetailsResponse?.data?.paymentTransaction?.paymentRefCode;
         const paymentDate =
           paymentDetailsResponse?.data?.paymentTransaction?.paymentDate;
-
         switch (paymentMode?.toLocaleLowerCase()) {
           case PaymentMode.credit_card: {
             const cardDetails =
@@ -95,7 +89,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             };
             return config;
           }
-
           case PaymentMode.net_banking: {
             const netbankDetails =
               paymentDetailsResponse?.data?.paymentResponse?.data?.payment
@@ -109,7 +102,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             };
             return config;
           }
-
           case PaymentMode.upi: {
             const upiDetails =
               paymentDetailsResponse?.data?.paymentResponse.data?.payment
@@ -126,7 +118,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             };
             return config;
           }
-
           case PaymentMode.wallet:
             config = {
               walletName: 'walletDetails?.wallet_name',
@@ -160,7 +151,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
         const paymentDate = offlinePaymentDetailsResponse?.data?.paymentDate;
         const paymentRefCode =
           offlinePaymentDetailsResponse?.data?.paymentRefCode;
-
         switch (paymentMode?.toLocaleLowerCase()) {
           case PaymentMode.cash: {
             config = {
@@ -172,7 +162,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             };
             return config;
           }
-
           case PaymentMode.cheque: {
             config = {
               paymentMode: PaymentMode.CHEQUE,
@@ -189,7 +178,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     }
     return config;
   };
-
   const getSellerBankAccount = () => {
     if (
       !areNil([
@@ -218,7 +206,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       };
     }
   };
-
   return {
     isPaymentLoading: paymentDetailsResponse.isFetching,
     isSellerLoading: sellerDataResponse.isFetching,

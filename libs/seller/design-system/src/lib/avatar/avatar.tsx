@@ -5,7 +5,7 @@ import { fontConfig } from '../fonts/fonts';
 import { Avatar } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { AvatarSizeVariants, hash } from '@zonofi/seller-utilities';
+import { AvatarSizeVariants, hash } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface AvatarIconProps {
   title: string;

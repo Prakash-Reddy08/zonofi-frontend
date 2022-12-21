@@ -1,3 +1,5 @@
+import { Channel } from '../channels';
+
 export interface Workspace {
   id: string;
   spaceName: string;
@@ -21,14 +23,14 @@ export interface Workspace {
 }
 
 export interface Address {
-  neighborhood: string;
-  suburb: string;
-  city: string;
-  state_district: string;
-  state: string;
-  country: string;
-  postcode: string;
-  formatted: string;
+  neighborhood?: string;
+  suburb?: string;
+  city?: string;
+  state_district?: string;
+  state?: string;
+  country?: string;
+  postcode?: string;
+  formatted?: string;
 }
 
 export interface WorkSpaceBusinessDetails {
@@ -68,7 +70,7 @@ export interface WorkspaceMember {
   workspaceId: string;
 }
 
-export interface Channel {
+export interface WorkspaceChannel {
   id: string;
   channelName: string;
   linkedWorkspaceId: string;
@@ -110,7 +112,7 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: Channel2[];
+  channels: Channel[];
   inviteId: string;
 }
 
@@ -135,4 +137,14 @@ export interface Channel2 {
   channelType: string;
   channelSubType: string;
   membersCount: number;
+}
+
+export interface WorkspacePostRequest {
+  address?: Address;
+  companyName: string;
+  location: string[];
+  gstin?: string;
+  spaceName: string;
+  companyEmail?: string;
+  principal: string[];
 }

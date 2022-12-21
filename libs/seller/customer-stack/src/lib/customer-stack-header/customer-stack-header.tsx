@@ -2,7 +2,6 @@ import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
-  Avatar,
   Header,
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
@@ -12,64 +11,46 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getCustomerInvoiceItemData,
   getWorkspace,
-  useLazyGetPaymentLinkQuery,
+  useGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface CustomerStackHeaderProps {
   onBackPress?: () => void;
-  navigation: any;
   title: string;
+  allowShare?: boolean;
 }
 
 export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
   onBackPress,
-  navigation,
   title,
+  allowShare = true,
 }) => {
-  const onBackButtonPress = () => {
-    if (_.isUndefined(onBackPress)) {
-      if (navigation.canGoBack) {
-        navigation.goBack();
-      }
-    } else {
-      onBackPress();
-    }
-  };
   const customer = useAppSelector(getCustomerInvoiceItemData);
-  const [fetch, response] = useLazyGetPaymentLinkQuery();
   const workspaceDetails = useAppSelector(getWorkspace);
-
-  const sharePaymentLink = () => {
-    fetch({
+  const { data } = useGetPaymentLinkQuery(
+    {
       workspaceId: workspaceDetails?.id,
       inviteId: customer?.inviteId,
-    });
-  };
+    },
+    { skip: _.isEmpty(customer?.inviteId) }
+  );
 
-  React.useEffect(() => {
-    if (
-      !response?.isFetching &&
-      response?.isSuccess &&
-      response?.data?.linkURL
-    ) {
-      const message = `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+  const sharePaymentLink = () => {
+    if (data) {
+      const message = `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
       shareMessage(message);
     }
-  }, [response, customer?.inviteId]);
+  };
 
   return (
     <Header
       leftContainer={
         <View style={styles.container}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={onBackButtonPress}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={onBackPress}>
             <Icon
               name="chevron-left"
               type="entypo"
@@ -81,14 +62,21 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
         </View>
       }
       rightContainer={
-        <TouchableOpacity onPress={sharePaymentLink} style={styles.rightButton}>
-          <Icon
-            type={'evilicon'}
-            name={'share-google'}
-            size={25}
-            color={colors.mayaBlue.color}
-          />
-        </TouchableOpacity>
+        <>
+          {allowShare && (
+            <TouchableOpacity
+              onPress={sharePaymentLink}
+              style={styles.rightButton}
+            >
+              <Icon
+                type={'evilicon'}
+                name={'share-google'}
+                size={25}
+                color={colors.mayaBlue.color}
+              />
+            </TouchableOpacity>
+          )}
+        </>
       }
     />
   );
@@ -106,17 +94,24 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   rightButton: {
-    paddingHorizontal: wvp(4),
+    paddingHorizontal: wvp(8),
     paddingVertical: hvp(2),
-    backgroundColor: 'rgba(41,46,54,1)',
-    borderRadius: 4,
+    backgroundColor: colors.gunMetal.opacity50,
+    borderRadius: 6,
     height: hvp(40),
     alignSelf: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   edit: {
     ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 12,
+  },
+  text: {
+    color: colors.mayaBlue.color,
+    fontSize: 12,
+    ...fontConfig.default.regular,
   },
 });

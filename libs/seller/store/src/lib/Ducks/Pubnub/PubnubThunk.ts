@@ -112,7 +112,7 @@ export const updateHistoryUnreadMessageCounts = async () => {
     //// For calling getMembership till it reach end.
     do {
       count++;
-      var recordsRecent = await pubnubService.getAllChannelMembershipsInfo({
+      const recordsRecent = await pubnubService.getAllChannelMembershipsInfo({
         page: nextPageCodeRecent ? nextPageCodeRecent : nextPageCode,
       });
       var nextPageCodeRecent = recordsRecent?.next;

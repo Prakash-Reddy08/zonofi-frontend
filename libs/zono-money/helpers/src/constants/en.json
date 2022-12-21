@@ -305,12 +305,12 @@
   "NUM_CUSTOMER": "No Of Customer",
   "TODAY_TARGET": "Today’s Target",
   "INVOICE_CLEARED": "Invoice Cleared",
-  "DUE_TODAY_BY_CUST": "Due By Customer",
+  "DUE_TODAY_BY_CUST": "Due by customers",
   "LESS_THAN_30DAYS": "Less then 30 Days",
   "RANGE_DAYS": "X Days",
   "NOT_DUE": "Not Due",
   "X_CUSTOMERS": "X Customers",
-  "DUE_BY_ROUTE": "Due By Route",
+  "DUE_BY_ROUTE": "Due by routes",
   "TODAYS_COLLECTION_TEAM_MEMBERS": "Todays Collection by team members",
   "OPENG_BALANCE": "Opening Balance",
   "CREDITED": "Credited",
@@ -427,7 +427,7 @@
   "SUMMARY": "Summary",
   "NO_TRANSACTIONS": "There are no transactions in the given dates",
   "LAST_30_DAYS": "Last 30 Days",
-  "DATE_RANGE": "Date Range",
+  "DATE_RANGE": "Date Range: ",
   "DASHBOARD": "Dashboard",
   "PRINCIPAL_LEDGER": "Principal Ledger",
   "TOT_SUCCESSFUL_PAYMENT": "Successful Payment",
@@ -452,5 +452,8 @@
   "ALL_CUSTOMERS": "All Customers",
   "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
   "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount",
-  "PAYMENT_MODE": "Payment Mode"
+  "PAYMENT_MODE": "Payment Mode",
+  "DUE_INVOICES": "Due Invoices",
+  "TOTAL": "Total",
+  "QR": "QR Code"
 }

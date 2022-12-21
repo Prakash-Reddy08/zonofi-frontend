@@ -1,10 +1,14 @@
-import { HomeStackNavProps } from '../../../navigation';
-import React from 'react';
+import { BottomNavigationStackNavProps } from '../../../navigation';
+import React, { useEffect } from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import {
+  colors,
+  FabGroup,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 
 import {
-  SceneMap,
   TabBar,
   TabBarIndicator,
   TabBarItem,
@@ -14,80 +18,119 @@ import {
 import { AllCustomersScreen } from '../all-customers-screen/AllCustomersScreen';
 import { OutstandingScreen } from '../outstanding-screen/OutstandingScreen';
 import { OverdueScreen } from '../overdue-screen/OverdueScreen';
+import { LoadingSpinner } from '@zonofi/shared';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {
+  dispatch,
+  getCustomerBottomSheetModalState,
+  toggleCustomerBottomSheetModal,
+} from '@zonofi/seller-rtk-store';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
-export const CustomersScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
-  navigation,
-  route,
-}) => {
+export const CustomersScreen: React.FC<
+  BottomNavigationStackNavProps<'CustomersScreen'>
+> = ({ navigation, route }) => {
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: 'OutstandingScreen', title: 'Outstanding' },
     { key: 'OverdueScreen', title: 'OverDue' },
     { key: 'AllCustomersScreen', title: 'All' },
   ]);
-
-  const Outstanding = () => (
-    <OutstandingScreen navigation={navigation} route={route}/>
+  const bottomSheetModalState = useAppSelector(
+    getCustomerBottomSheetModalState
   );
-  const OverDue = () => (
-    <OverdueScreen navigation={navigation} route={route} />
-  );
+  useEffect(() => {
+    dispatch(toggleCustomerBottomSheetModal(false));
+  }, []);
+  const renderScene = ({ route }) => {
+    if (route.key === 'OutstandingScreen' && index === 0) {
+      return <OutstandingScreen navigation={navigation} route={route} />;
+    }
+    if (route.key === 'OverdueScreen' && index === 1) {
+      return <OverdueScreen navigation={navigation} route={route} />;
+    }
+    if (route.key === 'AllCustomersScreen' && index === 2) {
+      return <AllCustomersScreen navigation={navigation} route={route} />;
+    }
+    return (
+      <GradientView>
+        <LoadingSpinner size={'large'} />
+      </GradientView>
+    );
+  };
 
-  const All = () => (
-    <AllCustomersScreen navigation={navigation} route={route} />
-  );
-
-  const renderScene = SceneMap({
-    OutstandingScreen: Outstanding,
-    OverdueScreen: OverDue,
-    AllCustomersScreen: All
-  });
+  const navigateToAddCustomersScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.ADD_CUSTOMER_SCREEN,
+    });
+  };
+  const actions = [
+    {
+      icon: 'account',
+      label: 'Add Customer',
+      onPress: () => {
+        navigateToAddCustomersScreen();
+      },
+      style: { backgroundColor: colors.cadetGrey.color },
+      color: colors.white.color,
+      labelTextColor: colors.white.color,
+      labelStyle: { backgroundColor: colors.charlestonGrey.color },
+    },
+  ];
   return (
-    <TabView
-      navigationState={{ index, routes }}
-      renderScene={renderScene}
-      onIndexChange={setIndex}
-      renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-        <TabBar
-          jumpTo={jumpTo}
-          layout={layout}
-          navigationState={navigationState}
-          position={position}
-          indicatorStyle={styles.indicatorStyle}
-          renderIndicator={(props) => {
-            const width = props.getTabWidth(navigationState.index) - 10;
-            return <TabBarIndicator {...props} width={width} />;
-          }}
-          renderTabBarItem={(props) => (
-            <TabBarItem
-              {...props}
-              renderLabel={({ focused, route }) => (
-                <Text
-                  style={[
-                    styles.label,
-                    {
-                      fontWeight: focused
-                        ? fontConfig.default.semiBold.fontWeight
-                        : fontConfig.default.regular.fontWeight,
-                      color: focused
-                        ? colors.mediumAquamarine.color
-                        : colors.white.color,
-                    },
-                  ]}
-                  key={route.title}
-                >
-                  {route.title}
-                </Text>
-              )}
-            />
-          )}
-          scrollEnabled={true}
-          style={styles.tabBarStyle}
-          gap={30}
-          tabStyle={styles.tabStyle}
-        />
-      )}
-    />
+    <>
+      <TabView
+        navigationState={{ index, routes }}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+        // lazy
+        renderTabBar={({ jumpTo, layout, navigationState, position }) => (
+          <TabBar
+            jumpTo={jumpTo}
+            layout={layout}
+            navigationState={navigationState}
+            position={position}
+            indicatorStyle={styles.indicatorStyle}
+            renderIndicator={(props) => {
+              const width = props.getTabWidth(navigationState.index) - 10;
+              return <TabBarIndicator {...props} width={width} />;
+            }}
+            bounces={false}
+            renderTabBarItem={(props) => (
+              <TabBarItem
+                {...props}
+                renderLabel={({ focused, route }) => (
+                  <Text
+                    style={[
+                      styles.label,
+                      {
+                        fontWeight: focused
+                          ? fontConfig.default.semiBold.fontWeight
+                          : fontConfig.default.regular.fontWeight,
+                        color: focused
+                          ? colors.mediumAquamarine.color
+                          : colors.white.color,
+                      },
+                    ]}
+                    key={route.title}
+                  >
+                    {route.title}
+                  </Text>
+                )}
+              />
+            )}
+            scrollEnabled={true}
+            style={styles.tabBarStyle}
+            gap={30}
+            tabStyle={styles.tabStyle}
+          />
+        )}
+      />
+      <FabGroup actions={actions} />
+
+      {/* {bottomSheetModalState && <CustomerFilterBottomModal />} */}
+    </>
   );
 };
 

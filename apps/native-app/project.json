@@ -1,5 +1,5 @@
 {
-  "root": "apps/native-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/native-app/src",
   "projectType": "application",
   "targets": {
@@ -10,7 +10,7 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "nx start native-app"
       }
@@ -21,9 +21,9 @@
     },
     "bundle-ios": {
       "executor": "@nrwl/react-native:bundle",
-      "outputs": ["apps/native-app/build"],
+      "outputs": ["{projectRoot}/build"],
       "options": {
-        "entryFile": "apps/native-app/src/main.tsx",
+        "entryFile": "src/main.tsx",
         "platform": "ios",
         "bundleOutput": "dist/apps/native-app/ios/main.jsbundle"
       }
@@ -35,15 +35,15 @@
     "build-android": {
       "executor": "@nrwl/react-native:build-android",
       "outputs": [
-        "apps/native-app/android/app/build/outputs/bundle",
-        "apps/native-app/android/app/build/outputs/apk"
+        "{projectRoot}/android/app/build/outputs/bundle",
+        "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {}
     },
     "bundle-android": {
       "executor": "@nrwl/react-native:bundle",
       "options": {
-        "entryFile": "apps/native-app/src/main.tsx",
+        "entryFile": "src/main.tsx",
         "platform": "android",
         "bundleOutput": "dist/apps/native-app/android/main.jsbundle"
       }
@@ -65,9 +65,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/apps/native-app"],
+      "outputs": ["{workspaceRoot}/coverage/apps/native-app"],
       "options": {
-        "jestConfig": "apps/native-app/jest.config.js",
+        "jestConfig": "apps/native-app/jest.config.ts",
         "passWithNoTests": true
       }
     }

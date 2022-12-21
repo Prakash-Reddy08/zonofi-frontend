@@ -20,10 +20,9 @@ export const getAllWorkspaceIds = (workspaces) => {
   }
   return workspacesNativeSelectors.selectIds(workspaces);
 };
-export const getWorkspaceById = (id, workspaces) => {
-  if (!workspaces) {
-    workspaces = store.getState().workspacesData.workspaces;
-  }
+export const getWorkspaceById = (id) => {
+  const workspaces = store.getState().workspacesData.workspaces;
+
   return workspacesNativeSelectors.selectById(workspaces, id);
 };
 export const getWorkspacesCount = (workspaces) => {

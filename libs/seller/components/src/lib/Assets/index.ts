@@ -35,6 +35,7 @@ import CreateIcon from './svgs/createIcon.svg';
 import CreditCard from './svgs/credit-card.svg';
 import CustomersIcon from './svgs/customers.svg';
 import Delete from './svgs/Delete.svg';
+import DeleteEnabled from './svgs/DeleteEnabled.svg';
 import DeleteRed from './svgs/DeleteRed.svg';
 import DocumentIcon from './svgs/document.svg';
 import DropdownIcon from './svgs/Dropdown.svg';
@@ -92,6 +93,9 @@ import Switch from './svgs/Switch.svg';
 import NoPrincipalData from './svgs/NoPrincipalData.svg';
 import RouteIcon from './svgs/route_icon.svg';
 import ZonoBrand from './pngs/ZonoBrand.png';
+import RadioActive from './svgs/RadioActive.svg';
+import RadioInactive from './svgs/RadioInactive.svg';
+import ReminderSuccess from './svgs/ReminderSuccess.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -109,7 +113,7 @@ export const PNGS = {
   ZonoLogoSimple: ZonoLogoSimple,
   ZonoLogo: ZonoLogo,
   ZonoSettingsLogo: ZonoSettingsLogo,
-  ZonoLogoV2: ZonoBrand
+  ZonoLogoV2: ZonoBrand,
 };
 
 export const SVGS = {
@@ -135,6 +139,7 @@ export const SVGS = {
   CreditCard: CreditCard,
   CustomersIcon: CustomersIcon,
   Delete: Delete,
+  DeleteEnabled: DeleteEnabled,
   DeleteRed: DeleteRed,
   DocumentIcon: DocumentIcon,
   Dropdown: Dropdown,
@@ -191,5 +196,8 @@ export const SVGS = {
   FilterStatus: FilterStatus,
   NoPrincipalData: NoPrincipalData,
   RouteIcon: RouteIcon,
-  RouteIconRequire: require('./svgs/route_icon.svg')
+  RouteIconRequire: require('./svgs/route_icon.svg'),
+  RadioActive: RadioActive,
+  RadioInactive: RadioInactive,
+  ReminderSuccess: ReminderSuccess,
 };

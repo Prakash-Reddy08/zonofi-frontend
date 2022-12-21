@@ -1,6 +1,15 @@
 export * from './responsive-dimensions-viewport';
-export * from './types';
 export * from './file-share-service';
 export * from './title-truncate';
 export * from './get-config';
-export * from './hash'
+export * from './hash';
+export { default as Strings } from './constants/strings';
+export * from './function-types';
+export * from './platform-check';
+export * from './are-nil';
+export * from './image-title';
+export * from './validation-rules';
+export * from './resize-images';
+export * from './document-downloader';
+export * from './shift-function';
+export * from './currency-formatter';

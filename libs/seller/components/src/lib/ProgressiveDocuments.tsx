@@ -32,14 +32,17 @@ const ProgressiveDocuments = (props) => {
     setPdfUrl(url);
   };
   let title = mediaItem ? channelTitle : orderTitle;
-  console.log('mediaItem', mediaItem);
 
   const onError = () => {};
-  {
-    mediaItem
-      ? mediaService.downloadMediaWeb(mediaItem, onSuccess, onError)
-      : mediaService.getDocumentUrl(media, onSuccess, onError);
-  }
+
+  React.useEffect(() => {
+    if (mediaItem) {
+      mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
+    } else {
+      mediaService.getDocumentUrl(media, onSuccess, onError);
+    }
+  }, [mediaItem]);
+
   const contentType = mediaItem?.mimeType === 'application/pdf' && 'pdf';
   const downloadAndOpenApps = async () => {
     const response = await DocumentDownloader.downloadAndOpenDocuments(
