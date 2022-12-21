@@ -79,6 +79,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
       navigationState={{ index, routes }}
       renderScene={renderScene}
       onIndexChange={setIndex}
+      style={{ backgroundColor: colors.richBlack.color }}
       // lazy
       renderTabBar={({ jumpTo, layout, navigationState, position }) => (
         <TabBar
