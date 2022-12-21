@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Platform, Text, InteractionManager } from 'react-native';
+import { View, Platform, Text } from 'react-native';
 import moment from 'moment';
 import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -26,9 +26,8 @@ import {
   getMessageById,
   Media,
   Message,
-  MessagedUser,
-  MessageType,
-  store,
+  UserData,
+  MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
@@ -54,13 +53,12 @@ export const Conversation = (props) => {
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-
+  const handleCloseModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  console.log(
-    'props in chat',
-    store?.getState()?.messagesData.messages.entities
-  );
+
   const {
     messages,
     user,
@@ -102,7 +100,7 @@ export const Conversation = (props) => {
 
   let viewThread;
   const validateDelete =
-    selectedMessage?.user?.workspaceId === user?.workspaceId ? true : false;
+    selectedMessage?.user?.mbl === user?.mobile ? true : false;
   if (selectedMessage?.data?.channelType === 'TH') {
     viewThread = true;
   } else {
@@ -114,28 +112,27 @@ export const Conversation = (props) => {
   }
   const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
-    const userToContactData: MessagedUser = {
+    const userToContactData: UserData = {
       fName: userData.firstName,
       lName: userData.lastName,
       email: userData.email,
-      id: userData.id,
+
       avatar: userData.avatar,
       mbl: userData.mobile,
-      wId: userData.workspaceId,
     };
     const newMsgID = message._id || uuidv4();
     const createdAt = moment().valueOf();
     const newMessage: Message = {
       _id: newMsgID,
       text: message.text || '',
-      type: message.type || MessageType.TEXT,
+      type: message.type || MessageContentType.TEXT,
       cId: channelID,
       cAt: Number(message.cAt) || createdAt,
       sId: user.id,
       status: 'toBeSent',
       user: userToContactData,
       rFor: replyingFor?._id || '',
-      chnType: channelItem.channelType,
+      chnType: channelItem?.channelType,
       sSts: '',
       _v: 2,
     };
@@ -143,7 +140,7 @@ export const Conversation = (props) => {
       newMessage.media = message?.media;
     }
     addChannelMessages({
-      channelID: props.channelItem.id,
+      channelID: props?.channelItem?.id,
       messages: [newMessage],
       updateCount: false,
       userId: user.id,
@@ -154,7 +151,7 @@ export const Conversation = (props) => {
   };
   const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
-      formatAndStoreMessage(message, props.channelItem.id)
+      formatAndStoreMessage(message, props?.channelItem?.id)
     );
   };
   const onChangeImageText = (text) => {
@@ -202,6 +199,7 @@ export const Conversation = (props) => {
         size: image.size,
         name: contentUrl,
         dstn: 'channels',
+        cId: channelItem?.id,
       });
     });
     if (media.length) {
@@ -212,12 +210,12 @@ export const Conversation = (props) => {
           cAt: moment().valueOf(),
           type:
             media[0].mime === 'application/pdf'
-              ? MessageType.DOCUMENT
-              : MessageType.IMAGE,
+              ? MessageContentType.DOCUMENT
+              : MessageContentType.IMAGE,
           status: 'unseen',
           media: media,
           chnType: channelItem?.channelType,
-          cId: channelItem.id,
+          cId: channelItem?.id,
           sId: user.id,
           _v: 2,
         },
@@ -229,7 +227,7 @@ export const Conversation = (props) => {
   };
   const onDeleteMessage = (msg) => {
     deleteChannelMessages({
-      channelID: channelItem.id,
+      channelID: channelItem?.id,
       messagesMap: [msg],
       deleteForEveryone: true,
     });
@@ -419,15 +417,15 @@ export const Conversation = (props) => {
     }
   };
   const renderLoadEarlier = () => {
-    if (channelItem.channelType === 'TH') {
+    if (channelItem?.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={false}
-          loadEarlierMessages={() => {}}
-          showLoadEalier={false}
+          isLoading={props.isLoadingEarlier}
+          loadEarlierMessages={props.loadEarlierMessages}
+          showLoadEalier={props.showLoadEarlier}
         />
       );
     }
@@ -436,8 +434,16 @@ export const Conversation = (props) => {
   const downloadFile = async (mediaID, messageID) => {
     const message = getMessageById(messageID);
     const mediaItem = message.media.find((x) => x._id === mediaID);
-    const fileUrl = await getSignedUrl(mediaItem, channelItem.id, messageID);
-    shareFile(mediaItem.name, fileUrl, '', undefined, true, mediaItem.mime);
+    const fileUrl = await getSignedUrl(mediaItem, channelItem?.id, messageID);
+    shareFile(
+      mediaItem.name,
+      fileUrl,
+      user.token,
+      undefined,
+      true,
+      mediaItem.mime,
+      true
+    );
   };
   const handleDeleteImage = (image) => {
     const images = selectedImages.filter((item) => {
@@ -478,7 +484,9 @@ export const Conversation = (props) => {
     >
       <GiftedChat
         messages={
-          messages?.length > 0 ? messages.filter((m) => m.sSts !== 'DEL2') : []
+          messages?.length > 0
+            ? messages.filter((m) => m !== undefined && m?.sSts !== 'DEL2')
+            : []
         }
         renderMessage={(props) => {
           return renderMessage(props);
@@ -638,7 +646,7 @@ export const Conversation = (props) => {
           ]}
         />
       )}
-      {isModalVisible && (
+      {isModalVisible && !hideInput && (
         <MobileActionModal
           isModalVisible={isModalVisible}
           onModalClose={() => setIsModalVisible(false)}
@@ -673,6 +681,7 @@ export const Conversation = (props) => {
         ref={bottomSheetModalRef}
         selectedMessage={selectedMessage}
         navigate={() => {}}
+        handleCloseModal={handleCloseModal}
       />
     </View>
   );

@@ -1,5 +1,11 @@
 import { Api } from '../api';
-import { sentTeamInvite } from './modal';
+import {
+  ReinviteRequest,
+  RevokeRequest,
+  sentTeamInvite,
+  TeamInvitesRequest,
+  UpdateRoleRequest,
+} from './modal';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,8 +20,67 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    sendTeamMemberInvite: builder.mutation<
+      sentTeamInvite[],
+      TeamInvitesRequest
+    >({
+      query(params) {
+        return {
+          url: `send/teaminvites`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    updateInviteStatus: builder.mutation<string, string>({
+      query(id) {
+        return {
+          url: `teams/${id}`,
+          method: 'PUT',
+          body: { status: 'P' },
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    reinviteTeamMember: builder.mutation<string, ReinviteRequest>({
+      query(args) {
+        return {
+          url: 'teams/reinvite',
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    revokeTeamMember: builder.mutation<string, RevokeRequest>({
+      query(args) {
+        return {
+          url: 'workspaces/members/revoke',
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    updateTeamMemberRole: builder.mutation<string, UpdateRoleRequest>({
+      query(args) {
+        return {
+          url: 'workspaces/members/role',
+          method: 'POST',
+          body: args,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useLazyGetChannelMembersSentInviteQuery } = sentTeamsInvitesApi;
+export const {
+  useLazyGetChannelMembersSentInviteQuery,
+  useSendTeamMemberInviteMutation,
+  useUpdateInviteStatusMutation,
+  useReinviteTeamMemberMutation,
+  useRevokeTeamMemberMutation,
+  useUpdateTeamMemberRoleMutation,
+} = sentTeamsInvitesApi;

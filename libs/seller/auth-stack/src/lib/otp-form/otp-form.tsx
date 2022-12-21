@@ -85,8 +85,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       fetchWorkspaceResponse?.isSuccess &&
       fetchTeamInviteResponse?.isSuccess &&
       fetchPrincipalInviteResponse?.isSuccess &&
-      (fetchKycStatusResponse.isUninitialized ||
-        fetchKycStatusResponse.isSuccess)
+      ((!_.isEmpty(fetchWorkspaceResponse.data) &&
+        fetchKycStatusResponse.isSuccess) ||
+        (_.isEmpty(fetchWorkspaceResponse.data) &&
+          fetchKycStatusResponse.isUninitialized))
     ) {
       dispatch(authenticate());
     }

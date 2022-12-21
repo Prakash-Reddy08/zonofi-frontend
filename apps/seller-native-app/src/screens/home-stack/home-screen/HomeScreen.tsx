@@ -1,7 +1,7 @@
 import { HomeStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import {
   SceneMap,
   TabBar,
@@ -20,7 +20,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import notifee from '@notifee/react-native';
+import { LoadingSpinner } from '@zonofi/shared';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -28,18 +28,26 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
 }) => {
   const [index, setIndex] = React.useState(0);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-  const [routes] = React.useState(
-    !_.isEmpty(linkedWorkspaces)
-      ? [
-          { key: 'PrincipalScreen', title: 'Principal' },
-          { key: 'DashboardScreen', title: 'Dashboard' },
-        ]
-      : [{ key: 'DashboardScreen', title: 'Dashboard' }]
-  );
+  const [routes, setRoutes] = React.useState([
+    { key: 'PrincipalScreen', title: 'Principal' },
+    { key: 'DashboardScreen', title: 'Dashboard' },
+  ]);
+
   const { addListenersAndSubscribers, updateUnreadMessageCounts } =
     usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  React.useEffect(() => {
+    setRoutes(
+      !_.isEmpty(linkedWorkspaces)
+        ? [
+            { key: 'PrincipalScreen', title: 'Principal' },
+            { key: 'DashboardScreen', title: 'Dashboard' },
+          ]
+        : [{ key: 'DashboardScreen', title: 'Dashboard' }]
+    );
+  }, [linkedWorkspaces]);
 
   React.useEffect(() => {
     addListenersAndSubscribers();
@@ -51,26 +59,27 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
         pageNo: 1,
       },
     });
-  }, []);
+  }, [workspaceId]);
 
-  const Principal = () => (
-    <PrincipalScreen navigation={navigation} route={route} />
-  );
-
-  const Dashboard = () => (
-    <ZonoMoneyScreen navigation={navigation} route={route} />
-  );
-
-  const renderScene = SceneMap({
-    PrincipalScreen: Principal,
-    DashboardScreen: Dashboard,
-  });
+  const renderScene = ({ route }) => {
+    if (route?.key === 'PrincipalScreen') {
+      return <PrincipalScreen navigation={navigation} route={route} />;
+    } else if (route?.key === 'DashboardScreen') {
+      return <ZonoMoneyScreen navigation={navigation} route={route} />;
+    } else
+      return (
+        <GradientView>
+          <LoadingSpinner size={'large'} />
+        </GradientView>
+      );
+  };
 
   return (
     <TabView
       navigationState={{ index, routes }}
       renderScene={renderScene}
       onIndexChange={setIndex}
+      // lazy
       renderTabBar={({ jumpTo, layout, navigationState, position }) => (
         <TabBar
           jumpTo={jumpTo}
@@ -78,9 +87,17 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           navigationState={navigationState}
           position={position}
           indicatorStyle={styles.indicatorStyle}
+          bounces={false}
           renderIndicator={(props) => {
             const width = props.getTabWidth(navigationState.index) - 10;
-            return <TabBarIndicator {...props} width={width} />;
+            const widthSingle = props.getTabWidth(navigationState.index) - 50;
+
+            return (
+              <TabBarIndicator
+                {...props}
+                width={!_.isEmpty(linkedWorkspaces) ? width : widthSingle}
+              />
+            );
           }}
           renderTabBarItem={(props) => (
             <TabBarItem
@@ -125,7 +142,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tabStyle: {
-    width: wp(26),
+    // width: wp(26),
+    maxWidth: wp(30),
   },
   tabBarStyle: {
     backgroundColor: colors.richBlack.color,

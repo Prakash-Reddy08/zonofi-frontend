@@ -18,17 +18,13 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface PaymentDetailsHeaderProps {
   onBackPress?: () => void;
-  navigation: any;
   title?: string;
-  onButtonPress?: () => void;
   paymentRequestId: string;
 }
 
 export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   onBackPress,
-  navigation,
   title,
-  onButtonPress,
   paymentRequestId,
 }) => {
   const token = useAppSelector(getToken);
@@ -37,15 +33,6 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
 
   const baseUrl = getConfigValue('API_ENDPOINT');
 
-  const onBackButtonPress = () => {
-    if (_.isUndefined(onBackPress)) {
-      if (navigation.canGoBack) {
-        navigation.goBack();
-      }
-    } else {
-      onBackPress();
-    }
-  };
   const shareReceipt = () => {
     if (token) {
       shareFile(
@@ -72,7 +59,7 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
     <Header
       leftContainer={
         <View style={styles.container}>
-          <TouchableOpacity style={styles.button} onPress={onBackButtonPress}>
+          <TouchableOpacity style={styles.button} onPress={onBackPress}>
             <Icon
               name="chevron-left"
               type="entypo"
@@ -136,7 +123,7 @@ const styles = StyleSheet.create({
   rightButton: {
     paddingHorizontal: wvp(10),
     paddingVertical: hvp(3),
-    backgroundColor: 'rgba(41,46,54,1)',
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',

@@ -24,24 +24,23 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
   const ref = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!isLoading) {
-        ref.current?.show();
-      } else {
-        ref.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref.current?.show();
+    } else {
+      ref.current?.hide();
+    }
+    // }, 800);
   }, [isLoading]);
   return (
     <View style={styles.container}>
       <Text style={styles.regularText}>{heading.toLocaleUpperCase()}</Text>
-      {/* <ShimmerText
+      <ShimmerText
         ref={ref}
         text={value}
         textStyle={styles.bold14Text}
         shimmerStyle={styles.shimmer10}
-      /> */}
-      <Text style={styles.bold14Text}>{value}</Text>
+      />
     </View>
   );
 };

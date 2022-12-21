@@ -42,14 +42,14 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
   const viewRef = React.useRef<ShimmerRefObject>(null);
   const [disabled, setDisabled] = React.useState(true);
   React.useEffect(() => {
-    setTimeout(() => {
-      ref1.current?.show();
-      ref2.current?.show();
-      ref3.current?.show();
-      ref4.current?.show();
-      viewRef.current?.show();
-      setDisabled(false);
-    }, 1000);
+    // setTimeout(() => {
+    ref1.current?.show();
+    ref2.current?.show();
+    ref3.current?.show();
+    ref4.current?.show();
+    viewRef.current?.show();
+    setDisabled(false);
+    // }, 1000);
   }, []);
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
     'X',

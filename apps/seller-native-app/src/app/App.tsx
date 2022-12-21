@@ -14,7 +14,7 @@ import PubNub from 'pubnub';
 import { ZonoDarkTheme } from './themes';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import messaging from '@react-native-firebase/messaging';
-import { Dimensions } from 'react-native';
+import { Dimensions, NativeModules } from 'react-native';
 import {
   notificationForegroundEvent,
   notificationAppOpenedListener,
@@ -27,14 +27,6 @@ EStyleSheet.build({
   $rem: rem,
 });
 
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: colors.black.color,
-  },
-};
-
 const pubNubClient = new PubNub({
   publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
   subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
@@ -45,6 +37,7 @@ const pubNubClient = new PubNub({
 const App = () => {
   //SUBSCRIBE TO FIREBASE
   React.useEffect(() => {
+    NativeModules.InAppUpdate.checkUpdate();
     const unsubscribe = messaging().onMessage(displayNotifications);
     return () => {
       unsubscribe();

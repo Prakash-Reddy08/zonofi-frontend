@@ -27,6 +27,8 @@ import {
   authenticationTokenOperations,
   paymentInvoiceOperations,
   dispatch,
+  clearSession,
+  eventsOperations,
 } from '@zonofi/seller-store';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
@@ -73,6 +75,8 @@ const WorkspaceListVertical = (props) => {
             }}
             onPress={() => {
               dispatch(workspacesOperations.switchWorkspace(workspace.id));
+              dispatch(clearSession());
+              dispatch(eventsOperations.removeEvents());
             }}
           >
             <CustomAvatar
@@ -310,6 +314,17 @@ const linking = {
               },
               ledgerDetails: {
                 path: 'ledgerDetails',
+              },
+            },
+          },
+          sales: {
+            path: 'sales',
+            screens: {
+              orders: {
+                path: 'orders',
+              },
+              products: {
+                path: 'products',
               },
             },
           },
@@ -1121,6 +1136,37 @@ const renderAppSidebar = (
               )}
             </View>
           )}
+          {prop.path === 'sales' && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <View
+                style={{
+                  paddingBottom: 3,
+                }}
+              >
+                <PrincipalIcon
+                  color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
+                  width={24}
+                  height={24}
+                />
+              </View>
+              <Text
+                style={{
+                  marginBottom: 10,
+                  color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
+                  textAlign: 'center',
+                  fontSize: 12,
+                  fontFamily: '"Fira Sans", sans-serif',
+                }}
+              >
+                Sales
+              </Text>
+            </View>
+          )}
           {prop.path === 'principal' && (
             <View
               style={{
@@ -1256,7 +1302,6 @@ const renderAppSidebar = (
               </Text>
             </View>
           )}
-
           {prop.path === 'settings' && (
             <Icon
               name="settings-sharp"

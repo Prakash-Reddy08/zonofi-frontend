@@ -30,8 +30,16 @@ export default class SpecialMessageProcessor {
     const user = userOperations.getUser();
     console.log('handleTMLN', data, user);
     if (data?.workspaceId === user?.workspaceId) {
-      dispatch(eventsOperations.addEvent(data));
-      dispatch(eventsOperations.updateEventsSummary(data));
+      // dispatch(eventsOperations.addEvent(data));
+
+      // dispatch(eventsOperations.updateEventsSummary(data));
+      dispatch(
+        eventsOperations.getEventsFromServer({
+          workspaceId: user?.workspaceId,
+          pageNo: 1,
+          startDate: moment().format('MM-DD-YYYY'),
+        })
+      );
     }
   };
 

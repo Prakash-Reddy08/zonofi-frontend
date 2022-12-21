@@ -203,6 +203,8 @@ export interface CustomerInvoicesRequest {
   pageSize?: number;
   includeOverDue?: boolean;
   searchKey?: string;
+  customerCode?: string;
+  inviteIds?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];

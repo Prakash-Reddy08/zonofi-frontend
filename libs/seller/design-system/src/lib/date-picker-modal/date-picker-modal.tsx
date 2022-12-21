@@ -1,5 +1,5 @@
 import React, { forwardRef, useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -47,12 +47,18 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
 
     const blurBackground = () => {
       return (
-        <BlurView
+        <TouchableOpacity
           style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+          onPress={closeModal}
+          activeOpacity={1}
+        >
+          <BlurView
+            style={styles.absolute}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
       );
     };
 

@@ -13,9 +13,10 @@ import { MessageImage, Time } from 'react-native-gifted-chat';
 import { CustomAvatar } from '../../lib';
 import {
   getLinkedWorkspaceByPrincipalId,
-  MessageType,
+  MessageContentType,
 } from '@zonofi/seller-rtk-store';
 import { isWeb, imageTitle } from '@zonofi/shared';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const Bubble = (props) => {
   const renderMessageText = () => {
@@ -33,8 +34,7 @@ export const Bubble = (props) => {
 
     const currentMessage = { ...props.currentMessage };
 
-    if (currentMessage.type === MessageType.IMAGE) {
-      currentMessage.image = 'image';
+    if (currentMessage.type === MessageContentType.IMAGE) {
       if (props.renderMessageImage) {
         return props.renderMessageImage({
           ...messageImageProps,
@@ -42,7 +42,8 @@ export const Bubble = (props) => {
         });
       }
 
-      return <MessageImage {...messageImageProps} />;
+      //TEST TO-DO
+      // return <MessageImage {...messageImageProps} />;
     }
     return null;
   };
@@ -51,7 +52,7 @@ export const Bubble = (props) => {
     const { containerStyle, wrapperStyle, ...messageImageProps } = props;
 
     const currentMessage = { ...props.currentMessage };
-    if (currentMessage.type === MessageType.DOCUMENT) {
+    if (currentMessage.type === MessageContentType.DOCUMENT) {
       return props.renderDocumentView({
         ...messageImageProps,
         currentMessage,
@@ -78,9 +79,9 @@ export const Bubble = (props) => {
       <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
         <Text style={[styles.left.username, props.usernameStyle]}>
           {userName}
+          <Text style={styles.left.dotStyle}>{`    •`}</Text>
         </Text>
-        <Text style={styles.left.dotStyle}> •</Text>
-        <View style={styles.left.timeView}>{renderTime()}</View>
+        {renderTime()}
       </View>
     );
   };
@@ -163,21 +164,42 @@ export const Bubble = (props) => {
   const { currentMessage } = props;
   const profilePic = currentMessage.user?.profilePic ?? '';
   const userName = currentMessage.user?.fName ?? 'Unknown';
-  const isExistingUser =
-    currentMessage.user._id !== props.user.id ? true : false;
+  const isExistingUser = currentMessage.sId === props.user.id;
 
   return (
     <View
       style={[
-        isExistingUser ? styles.left.leftContainerStyle : styles.left.container,
+        styles.left.container,
         props.containerStyle,
+        { flexDirection: 'row' },
       ]}
     >
       {renderCustomView()}
-      <TouchableOpacity
-        onPress={props.onMsgPress}
-        style={isExistingUser ? styles.left.dotView : styles.right.dotView}
-      >
+      <View style={{ flexDirection: 'row', width: wp(86) }}>
+        <CustomAvatar
+          style={[styles.left.imageStyle]}
+          userName={userName}
+          source={profilePic}
+          title={imageTitle(userName, 1)}
+        />
+        <View
+          style={[
+            styles.left.line,
+            { backgroundColor: isExistingUser ? '#1ec17f' : '#9395a4' },
+          ]}
+        />
+        <View style={{ justifyContent: 'center', width: wp(75) }}>
+          {renderUsername()}
+          {renderFirmName()}
+          {renderMessageText()}
+          {renderThreadDetails()}
+          <TouchableWithoutFeedback onPress={props.onImagePress}>
+            <View>{renderMessageImage()}</View>
+          </TouchableWithoutFeedback>
+          <View>{renderDocumentView()}</View>
+        </View>
+      </View>
+      <TouchableOpacity onPress={props.onMsgPress} style={styles.right.dotView}>
         {isWeb() ? (
           <View>{renderWebActions()}</View>
         ) : (
@@ -189,30 +211,6 @@ export const Bubble = (props) => {
           />
         )}
       </TouchableOpacity>
-      <View style={{ flexDirection: 'row', width: '90%' }}>
-        <CustomAvatar
-          style={[styles.left.imageStyle]}
-          userName={userName}
-          source={profilePic}
-          title={imageTitle(userName, 1)}
-        />
-        <View
-          style={[
-            styles.left.line,
-            { backgroundColor: !isExistingUser ? '#1ec17f' : '#9395a4' },
-          ]}
-        />
-        <View style={{ justifyContent: 'center' }}>
-          {renderUsername()}
-          {renderFirmName()}
-          {renderMessageText()}
-          {renderThreadDetails()}
-          <TouchableWithoutFeedback onPress={props.onImagePress}>
-            <View>{renderMessageImage()}</View>
-          </TouchableWithoutFeedback>
-          <View>{renderDocumentView()}</View>
-        </View>
-      </View>
     </View>
   );
 };
@@ -327,9 +325,8 @@ const styles = {
       alignItems: 'flex-start',
     },
     dotView: {
-      position: 'absolute',
-      top: 15,
-      right: -3,
+      justifyContent: 'flex-end',
+      alignSelf: 'center',
     },
     wrapper: {
       borderRadius: 5,

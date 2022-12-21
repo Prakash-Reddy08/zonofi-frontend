@@ -22,3 +22,6 @@ export * from './media';
 export * from './linked-workspaces';
 export * from './sent-team-invites';
 export * from './kyc';
+export * from './routes';
+export * from './add-customer';
+export * from './miscellaneous';

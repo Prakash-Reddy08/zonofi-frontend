@@ -36,14 +36,10 @@ const InvoicesScreen = (props) => {
   const [isShare, setIsShare] = useState(true);
   const [communicationType, setCommunicationType] = useState('EMAIL');
   const [communicationEvent, setCommunicationEvent] = useState('');
-  const [docNumber, setDocNumber] = useState('');
+  const [invoiceId, setInvoiceId] = useState('');
   const [subjectText, setSubjectText] = useState('');
   const [bodyText, setBodyText] = useState('');
-  const [emailList, setEmailList] = useState([]);
-  const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [editedSubject, setEditedSubject] = useState('');
-  const [editedBody, setEditedBody] = useState('');
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
 
   const navigation = useNavigation();
@@ -71,7 +67,7 @@ const InvoicesScreen = (props) => {
       setIsShare(false);
       setCommunicationEvent('REMINDER');
     }
-    setDocNumber(customerData.docNumber);
+    setInvoiceId(customerData.id);
     setCustomerDetails({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
@@ -83,34 +79,28 @@ const InvoicesScreen = (props) => {
   const getCommunicationMessageData = async () => {
     setIsLoading(true);
     const payloadObj = {
-      inviteId: inviteId,
+      workspaceId: customerDetails.workspaceId,
+      invoiceId: invoiceId,
       communicationType: communicationType,
       communicationEvent: communicationEvent,
-      docNumber: docNumber,
     };
     const response = await getCommunicationTemplateData(payloadObj);
     if (response?.status === 200) {
       setSubjectText(response.data?.subject ?? '');
       setBodyText(response.data?.body ?? '');
-      setEmailList(response.data?.toEmail ?? []);
-      setPhone(response.data?.toPhone ?? '');
       setIsLoading(false);
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend = true) => {
-    if(canSend){
+  const handleShareClick = async (canSend = true) => {
+    if (canSend) {
       const payloadObj = {
-        inviteId: inviteId,
+        invoiceIds: [invoiceId],
         communicationType: communicationType,
         communicationEvent: communicationEvent,
-        providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
-        providedEmail: emailList,
-        providedSubject: editedSubject,
-        providedContent: editedBody,
-        docNumber: [docNumber],
+        workspaceId: customerDetails.workspaceId,
       };
-  
+
       const response = await triggerShareEvent(payloadObj);
       if (response?.status === 200) {
         setShowModal(false);
@@ -118,7 +108,6 @@ const InvoicesScreen = (props) => {
         AlertMessage('Success', 'Message sent successfully', true);
       }
     }
-    
   };
 
   return (
@@ -162,15 +151,8 @@ const InvoicesScreen = (props) => {
           isShare={isShare}
           subjectText={subjectText}
           bodyText={bodyText}
-          setSubjectText={setSubjectText}
-          setBodyText={setBodyText}
           isLoading={isLoading}
-          setIsLoading={setIsLoading}
           getInviteLink={getInviteLink}
-          editedSubject={editedSubject}
-          setEditedSubject={setEditedSubject}
-          editedBody={editedBody}
-          setEditedBody={setEditedBody}
           setShowAddNumberModal={setShowAddNumberModal}
           getCustomerDetails={getCustomerDetails}
         />
@@ -182,9 +164,6 @@ const InvoicesScreen = (props) => {
           handleShareClick={handleShareClick}
           customerData={customerDetails}
           updatePhone={updatePhone}
-          editedSubject={editedSubject}
-          editedBody={editedBody}
-          setCustomerData={setCustomerDetails}
         />
       )}
     </View>

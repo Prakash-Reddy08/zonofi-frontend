@@ -190,3 +190,15 @@ export const aadharNumberValidate: ValidationRule = (
   }
   return { success: true };
 };
+
+export const pincodeValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter a valid 6 digit number'
+): ValidationResult => {
+  const reg = /^[0-9]{6}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};

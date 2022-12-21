@@ -16,7 +16,7 @@ export interface HeaderProps {
   onShowChannelDetailsModal: () => void;
   isDefaultChannel: any;
   role: string;
-  isMemberNotPresent?: string;
+  isMemberNotPresent?: boolean;
   channelId: string;
 }
 export const Header: React.FC<HeaderProps> = ({
@@ -44,9 +44,10 @@ export const Header: React.FC<HeaderProps> = ({
       <View
         style={{
           backgroundColor: '#020203',
-          height: 70,
+          height: 80,
           flexDirection: 'row',
           alignItems: 'center',
+          paddingTop: 20,
         }}
       >
         <Pressable onPress={goBack}>
@@ -115,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
           <View
             style={{
               flexDirection: 'row',
-              width: '16%',
+              width: '13.2%',
             }}
           >
             <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   editIconStyle: {
-    marginLeft: 9,
+    marginLeft: 8,
     width: '50%',
   },
   verticalDotStyle: {

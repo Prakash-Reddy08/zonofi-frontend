@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomAvatar } from '../../lib';
@@ -22,14 +22,14 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
-  let title = channel.channelName ?? 'Unknown';
+  let title = channel?.channelName ?? 'Unknown';
   return (
     <View style={styles.headerView}>
       <View>
         <CustomAvatar
           style={[styles.imageStyle]}
           userName={title}
-          source={channel.avatar}
+          source={channel?.avatar}
           titleStyle={styles.imageTextStyle}
           title={imageTitle(title, 1)}
         />
@@ -54,7 +54,10 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
         </Text>
       </View>
       {showLoadEalier && (
-        <TouchableOpacity onPress={loadEarlierMessages} style={styles.loadView}>
+        <TouchableOpacity
+          onPress={() => loadEarlierMessages()}
+          style={styles.loadView}
+        >
           <Text
             style={[
               fonts.regular,

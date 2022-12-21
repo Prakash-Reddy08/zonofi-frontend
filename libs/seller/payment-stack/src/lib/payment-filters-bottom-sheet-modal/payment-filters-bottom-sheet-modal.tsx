@@ -1,6 +1,6 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Strings } from '@zonofi/zono-money-helpers';
 import BottomSheet, {
   BottomSheetModal,
@@ -11,9 +11,17 @@ import BottomSheet, {
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { BlurView } from '@react-native-community/blur';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getBottomSheetModalState } from '@zonofi/seller-rtk-store';
+import {
+  CustomerPaymentFilter,
+  customerPaymentFilterList,
+  dispatch,
+  getBottomSheetModalState,
+  getCustomerNameFilterList,
+  toggleBottomSheetModal,
+} from '@zonofi/seller-rtk-store';
 import { Portal, Modal as RNPModal } from 'react-native-paper';
 import { PaymentFilter } from '../payment-filter/payment-filter';
+import { useDispatch } from 'react-redux';
 
 interface FiltersBottomModalSheetProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
@@ -25,7 +33,17 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
     const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
+    const Customer = useAppSelector(getCustomerNameFilterList);
+    const [filter, setFilter] = useState<CustomerPaymentFilter>(Customer);
     const [modalVisible, setModalVisible] = React.useState(false);
+    const dispatch = useDispatch();
+    const requiredFilters = [
+      'Payment Status',
+      'Customer Name',
+      'Customer Code',
+      'Payment Id',
+      'Paid Amount',
+    ];
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -46,12 +64,18 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
     }, [bottomSheetModalState]);
     const blurBackground = () => {
       return (
-        <BlurView
+        <TouchableOpacity
+          onPress={() => dispatch(toggleBottomSheetModal(false))}
           style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+          activeOpacity={1}
+        >
+          <BlurView
+            style={styles.absolute}
+            blurType="dark"
+            blurAmount={10}
+            reducedTransparencyFallbackColor="white"
+          />
+        </TouchableOpacity>
       );
     };
     return (
@@ -71,7 +95,16 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
         >
           <Text style={styles.header}>{Strings.FILTERS}</Text>
 
-          <PaymentFilter />
+          <PaymentFilter
+            filter={filter}
+            setFilter={setFilter}
+            requiredFilters={requiredFilters}
+            applyFilter={() => {
+              dispatch(customerPaymentFilterList(filter));
+              dispatch(toggleBottomSheetModal(false));
+            }}
+            includeToggleButton={true}
+          />
         </BottomSheetView>
       </BottomSheetModal>
     );
@@ -79,6 +112,8 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
 const styles = StyleSheet.create({
   gunMetalBackgroundColor: {
     backgroundColor: colors.onyx.color,
+    borderTopLeftRadius: 13,
+    borderTopRightRadius: 13,
   },
   bottomSheetViewContainer: {
     flex: 1,

@@ -1,5 +1,11 @@
 import React from 'react';
-import { Text, View, Dimensions, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  Text,
+  View,
+  Dimensions,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import { Avatar, useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
@@ -40,6 +46,7 @@ const MobileActionModal = (props) => {
     onNavigationToGroup,
     onPinChannel,
     onPressDocument,
+    onDeleteChannel,
   } = props;
   let name = item?.companyName ?? '';
   let profilePic = item?.profilePic ?? '';
@@ -47,7 +54,11 @@ const MobileActionModal = (props) => {
   const renderItem = (title, actionType) => {
     let textColor;
     let backgroundColor;
-    if (['delete', 'leave', 'remove', 'revoke'].includes(actionType)) {
+    if (
+      ['delete', 'leave', 'remove', 'revoke', 'delete-channel'].includes(
+        actionType
+      )
+    ) {
       textColor = '#e85b49';
       backgroundColor = '#382a31';
     } else if (actionType === 'cancel') {
@@ -94,7 +105,7 @@ const MobileActionModal = (props) => {
             color={textColor}
           />
         )}
-        {actionType === 'delete' && (
+        {(actionType === 'delete' || actionType === 'delete-channel') && (
           <Icon
             type="antdesign"
             name="delete"
@@ -282,6 +293,9 @@ const MobileActionModal = (props) => {
       case 'share':
         onShareToWhatsapp();
         break;
+      case 'delete-channel':
+        onDeleteChannel();
+        break;
       default:
         break;
     }
@@ -339,12 +353,11 @@ const MobileActionModal = (props) => {
           )}
           {isCustomer && (
             <View>
-
-            <Avatar.Text
-            size={36}
-            style={[styles.imageStyle]}        
-            label={name ? imageTitle(name) : "U"}
-          />
+              <Avatar.Text
+                size={36}
+                style={[styles.imageStyle]}
+                label={name ? imageTitle(name) : 'U'}
+              />
               {/* <CustomAvatar
                 style={[styles.imageStyle]}
                 userName={name}

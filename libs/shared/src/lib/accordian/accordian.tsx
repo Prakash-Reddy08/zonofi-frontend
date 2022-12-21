@@ -62,7 +62,7 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
                     ? 'chevron-up'
                     : 'chevron-down'
                 }
-                color={colors.manatee.color}
+                color={colors.white.color}
                 size={30}
               />
             )}

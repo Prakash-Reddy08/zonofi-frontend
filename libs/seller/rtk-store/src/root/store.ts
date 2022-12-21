@@ -8,8 +8,8 @@ import appReducer from './appReducer';
 import thunk from 'redux-thunk';
 import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
-import { onboardingSlice } from '../onboarding';
 import { inviteSlice } from '../invite';
+import { miscellaneousSlice } from '../miscellaneous';
 
 const persistConfig = {
   key: 'root',
@@ -20,10 +20,9 @@ const persistConfig = {
     workspaceSlice.name,
     channelsSlice.name,
     kycSlice.name,
-    onboardingSlice.name,
     inviteSlice.name,
   ],
-  blacklist: ['messagesData'],
+  blacklist: ['messagesData', miscellaneousSlice.name],
 };
 
 const rootReducer = (state: any, action: any) => {

@@ -19,19 +19,23 @@ export interface BankDetailsItemProps {
   heading: string;
   value: string;
   allowCopy?: boolean;
+  loading?: boolean;
 }
 
 export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
   heading,
   value,
   allowCopy,
+  loading = false,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   React.useEffect(() => {
-    setTimeout(() => {
+    // setTimeout(() => {
+    if (!loading) {
       ref1.current?.show();
-    }, 800);
-  }, []);
+    }
+    // }, 800);
+  }, [loading]);
   const handlePaymentIDCopy = () => {
     Clipboard.setString(value);
   };

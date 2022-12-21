@@ -21,6 +21,7 @@ import { mediaSlice } from '../media';
 import { sentTeamInvitesSlice } from '../sent-team-invites';
 import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
+import { addCustomerSlice } from '../add-customer';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -50,6 +51,8 @@ const appReducer = combineReducers({
   [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [kycSlice.name]: kycSlice.reducer,
+  [addCustomerSlice.name]: addCustomerSlice.reducer,
+  [miscellaneousSlice.name]: miscellaneousSlice.reducer,
 });
 
 export default appReducer;

@@ -116,7 +116,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = (
           date: value.invoiceDate,
           days: formatDueDay(value.dueDate),
           id: value.id,
-          invoiceNumber: value.referenceInvoiceNumber,
+          invoiceNumber: value.docNumber,
         };
       });
       setList([...list, ...moreItems]);

@@ -112,7 +112,7 @@ export const RenderSystemMessage = (props) => {
 
   const renderCard = () => {
     console.log('currentMessage90709707', currentMessage);
-    if (currentMessage.type === 'CLMC') {
+    if (currentMessage.type === 'CLMC' || currentMessage.sType === 'CLMA') {
       return (
         <View
           style={{
@@ -129,13 +129,18 @@ export const RenderSystemMessage = (props) => {
           <Text style={styles.textStyle}>{currentMessage.text}</Text>
         </View>
       );
-    } else if (currentMessage.type === 'ORDR') {
+    } else if (
+      currentMessage.type === 'ORDR' ||
+      currentMessage.sType === 'ORDR'
+    ) {
       return (
         <OrderCard currentMessage={currentMessage} modeType={'modeType'} />
       );
     } else if (
       currentMessage.type === 'CLM' ||
-      currentMessage.type === 'CLMS'
+      currentMessage.type === 'CLMS' ||
+      currentMessage.sType === 'CLMS' ||
+      currentMessage.sType === 'CLM'
     ) {
       return (
         <ClaimCard currentMessage={currentMessage} modeType={'modeType'} />

@@ -13,6 +13,7 @@ export interface LedgerState {
     startDate: Date;
     endDate: Date;
   };
+  listLength: number;
 }
 
 export const initialLedgerState: LedgerState = {
@@ -24,6 +25,7 @@ export const initialLedgerState: LedgerState = {
     startDate: moment().subtract(29, 'days').toDate(),
     endDate: moment().toDate(),
   },
+  listLength: 0,
 };
 
 export const ledgerSlice = createSlice({
@@ -51,6 +53,9 @@ export const ledgerSlice = createSlice({
     ) {
       state.dateRange = action.payload;
     },
+    updateListLength(state, action: PayloadAction<number>) {
+      state.listLength = action.payload;
+    },
   },
 });
 
@@ -62,6 +67,7 @@ export const {
   updateLedgerFilter,
   updateCustomerLedgerSearchKey,
   updateLedgerDateRange,
+  updateListLength,
 } = ledgerSlice.actions;
 
 export const getLedgerSliceState = (rootState: RootState): LedgerState =>
@@ -90,4 +96,9 @@ export const getCustomerLedgerSearchKey = createSelector(
 export const getLedgerDateRange = createSelector(
   getLedgerSliceState,
   (state) => state.dateRange
+);
+
+export const getListLength = createSelector(
+  getLedgerSliceState,
+  (state) => state.listLength
 );

@@ -4,6 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
+  getChannelById,
   getMediaItemById,
   getMessageById,
   updateMediaItem,
@@ -22,7 +23,6 @@ export const ProgressiveImage = (props) => {
   const media = getMediaItemById(mediaID);
   const messageData = getMessageById(messageId);
   const mediaItem = messageData?.media?.find((x) => x?._id === mediaID);
-
   const theme = useTheme();
   //@ts-ignore
   const { fonts, fontSize, colors } = theme;
@@ -41,35 +41,32 @@ export const ProgressiveImage = (props) => {
     if (mediaItem?.path) {
       setUri(mediaItem?.path);
     } else {
-      if (_.isUndefined(media?.content)) {
+      if (_.isUndefined(media?.content && mediaItem?.sSts === 'P')) {
         const response = await getSignedUrl(
           mediaItem,
-          messageData.cId,
+          mediaItem.cId,
           messageData._id
         );
-        if (response) {
-          const updateData = { ...messageData };
-          const mediaData = updateData?.media.map((x) => {
-            if (x._id === mediaID) {
-              return { ...x, sSts: 'D' };
-            }
-          });
-          updateData.media = mediaData;
-          dispatch(
-            updateMessages({
-              messages: [updateData],
-              channelID: updateData.cId,
-            })
-          );
-          setUri(response);
-        }
-
-        if (mediaItem?.sSts === 'U') {
-          // const response11 = await DownloadFromS3(response);
-          //checkInFileStorageAndDownload();
-        }
+        updateMedia(response);
       }
     }
+  };
+
+  const updateMedia = (response) => {
+    const updateData = { ...messageData };
+    const mediaData = updateData?.media.map((x) => {
+      if (x._id === mediaID) {
+        return { ...x, sSts: response ? 'D' : 'N' };
+      }
+    });
+    updateData.media = mediaData;
+    dispatch(
+      updateMessages({
+        messages: [updateData],
+        channelID: updateData.cId,
+      })
+    );
+    setUri(response);
   };
 
   // const uploadFailedMedia = () => {
@@ -83,6 +80,7 @@ export const ProgressiveImage = (props) => {
   // };
 
   useEffect(() => {
+    console.log(mediaItem?.sSts, mediaID, 'sSts');
     downloadMedia();
   }, [mediaItem?.sSts, mediaID]);
 

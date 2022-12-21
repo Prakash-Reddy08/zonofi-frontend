@@ -39,13 +39,13 @@ export const HeaderSubheader: React.FC<HeaderSubheaderProps> = ({
 }) => {
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!loading) {
-        contentRef.current?.show();
-      } else {
-        contentRef.current?.hide();
-      }
-    }, 800);
+    // setTimeout(() => {
+    if (!loading) {
+      contentRef.current?.show();
+    } else {
+      contentRef.current?.hide();
+    }
+    // }, 800);
   }, [loading]);
   return (
     <View style={containerStyle}>

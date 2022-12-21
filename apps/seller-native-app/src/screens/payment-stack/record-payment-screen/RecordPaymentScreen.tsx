@@ -76,6 +76,9 @@ export const RecordPaymentScreen: React.FC<
       );
     }
   };
+  const closeModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
   const [valid, setvalid] = useState(true);
 
   const navigate = () => {
@@ -168,6 +171,7 @@ export const RecordPaymentScreen: React.FC<
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
         navigate={navigate}
+        closeModal={closeModal}
       />
     </GradientView>
   );

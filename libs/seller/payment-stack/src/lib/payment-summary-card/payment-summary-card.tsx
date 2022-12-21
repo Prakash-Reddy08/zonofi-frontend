@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: colors.gunMetal.color,
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 6,
     marginHorizontal: wp(2),
     marginVertical: hp(1.5),

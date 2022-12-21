@@ -60,3 +60,29 @@ export interface CustomerGroup {
   customerGroupId: string;
   customerGroupName: string;
 }
+
+export interface TeamInvitesRequest {
+  senderWorkspaceId: string;
+  invites: TeamInvites[];
+}
+
+export interface TeamInvites {
+  name: string;
+  phone: string;
+}
+
+export interface ReinviteRequest {
+  phone: string;
+  senderWorkspaceId: string;
+}
+
+export interface RevokeRequest {
+  workspaceId: string;
+  userId: string;
+}
+
+export interface UpdateRoleRequest {
+  workspaceId: string;
+  userId: string;
+  userRole: string;
+}

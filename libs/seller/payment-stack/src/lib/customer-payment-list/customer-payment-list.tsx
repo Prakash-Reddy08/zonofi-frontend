@@ -63,28 +63,28 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
             startDate: dateFilterDates.startDate,
             endDate: dateFilterDates.endDate,
           };
-          if (appliedFilter?.customerCode?.length > 0) {
+          if (appliedFilter?.customerCode?.length ?? 0 > 0) {
             payload = { customerCode: appliedFilter.customerCode, ...payload };
           }
-          if (appliedFilter?.customerName?.length > 0) {
+          if (appliedFilter?.customerName?.length ?? 0 > 0) {
             payload = { inviteIds: appliedFilter.customerName, ...payload };
           }
-          if (appliedFilter?.paymentId?.length > 0) {
+          if (appliedFilter?.paymentId?.length ?? 0 > 0) {
             payload = { paymentIds: appliedFilter.paymentId, ...payload };
           }
-          if (appliedFilter?.pendingAmount.value?.length > 0) {
+          if (appliedFilter?.pendingAmount?.value?.length ?? 0 > 0) {
             payload = {
-              paidAmount: appliedFilter.pendingAmount.value,
+              paidAmount: appliedFilter.pendingAmount?.value,
               ...payload,
             };
           }
-          if (appliedFilter?.pendingAmount.key?.length > 0) {
+          if (appliedFilter?.pendingAmount?.key?.length ?? 0 > 0) {
             payload = {
-              paidAmountOperation: appliedFilter.pendingAmount.key,
+              paidAmountOperation: appliedFilter.pendingAmount?.key,
               ...payload,
             };
           }
-          if (appliedFilter?.status?.length > 0) {
+          if (appliedFilter?.status?.length ?? 0 > 0) {
             payload = { status: appliedFilter.status, ...payload };
           }
           getPaymentDetailsRequest(payload);
@@ -129,17 +129,24 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       </View>
     );
   };
-
+  console.warn('getPaymentDetailsResponse', list[list.length - 1]);
   return getPaymentDetailsResponse.isLoading && page === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
       data={list}
       removeClippedSubviews={true}
-      initialNumToRender={5}
+      nestedScrollEnabled={true}
+      scrollEnabled={true}
+      initialNumToRender={list.length}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}
+      ListFooterComponent={() =>
+        getPaymentDetailsResponse.isLoading && page > 1 ? (
+          <LoadingSpinner size={'small'} />
+        ) : null
+      }
       onEndReached={onListEnd}
       renderItem={({ item }) => (
         <CustomerPaymentItem
@@ -147,7 +154,8 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           key={item.id}
           amount={item?.amountPaid ?? Strings.EMPTY}
           date={item?.paymentDate ?? Strings.EMPTY}
-          isLoading={getPaymentDetailsResponse.isLoading}
+          // isLoading={getPaymentDetailsResponse.isLoading}
+          isLoading={false}
           navigate={navigate}
           paymentId={`# ${item?.paymentRefCode}` ?? Strings.EMPTY}
           invoiceCount={item?.invoices.length ?? Strings.EMPTY}

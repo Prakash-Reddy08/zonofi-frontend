@@ -4,6 +4,7 @@ import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
+import { fontConfig } from '@zonofi/shared';
 
 const width = Dimensions.get('screen').width;
 const height = Dimensions.get('window').height;
@@ -64,8 +65,8 @@ export const MobileActionModal = (props) => {
         )}
         {actionType === 'delete' && (
           <Icon
-            type="antdesign"
-            name="delete"
+            type="ionicon"
+            name="trash"
             style={styles.editIcon}
             color="#e85b49"
           />
@@ -137,8 +138,8 @@ export const MobileActionModal = (props) => {
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
-          <Text style={[styles.heading, fontSize.p1, { color: '#9295a5' }]}>
-            MORE OPTIONS
+          <Text style={[styles.heading, { color: '#9295a5' }]}>
+            MORE OPTIONS 89
           </Text>
           <View style={{ marginTop: 5 }}>
             {actionButton.map((item) => {
@@ -149,12 +150,6 @@ export const MobileActionModal = (props) => {
           </View>
         </View>
       </View>
-      {/* <View style={[styles.modalContainer, {backgroundColor: colors.white}]}>
-        {renderItem('Delete Message', 'delete')}
-        {renderItem('Edit Message', 'edit')}
-        {renderItem('Copy Message', 'copy')}
-        {renderItem('Reply', 'reply')}
-      </View> */}
     </Modal>
   );
 };
@@ -184,6 +179,8 @@ const styles = EStyleSheet.create({
   heading: {
     margin: '12rem',
     letterSpacing: '1.4rem',
+    ...fontConfig.default.semiBold,
+    fontSize: 14,
   },
   actionButton: {
     backgroundColor: '#34353e',

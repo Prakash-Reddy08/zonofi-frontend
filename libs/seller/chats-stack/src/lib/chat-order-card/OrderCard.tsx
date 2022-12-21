@@ -99,7 +99,7 @@ export const OrderCard = (props) => {
                 { color: '#9295a5', letterSpacing: 1.2 },
               ]}
             >
-              {moment(new Date(currentMessage.createdAt)).format('hh:mm A')}
+              {moment(new Date(currentMessage.cAt)).format('hh:mm A')}
             </Text>
           </View>
           <View style={{ flex: 0.9 }}>

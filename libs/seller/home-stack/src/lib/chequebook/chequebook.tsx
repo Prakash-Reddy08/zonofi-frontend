@@ -19,6 +19,7 @@ import {
   QueryParams,
   Record,
   SearchChequeBookRequest,
+  showToast,
   useDownloadChequeBookReportsMutation,
   useGetChequeDownloadQuery,
   useGetChequeSignUrlMutation,
@@ -35,6 +36,11 @@ import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-vi
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getConfigValue, shareFile } from '@zonofi/shared';
 import RNFetchBlob from 'rn-fetch-blob';
+import { useDispatch } from 'react-redux';
+import {
+  ErrorVariants,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/zono-money-helpers';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -89,6 +95,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   const [listData, setListData] = useState([]);
   const token = useAppSelector(getToken);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const dispatch = useDispatch();
 
   const [downloadChequeBook, fetchDownloadChequeBook] =
     useDownloadChequeBookReportsMutation();
@@ -251,6 +258,16 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
     [setOpenDateRange]
   );
 
+  const downloadEmpty = () => {
+    return dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'No cheques to download',
+        responseStatus: 'ERROR',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
   const handleChequeTransactions = async () => {
     try {
       if (selectedPrincipal && selectedPrincipal?.clientWorkspaceId) {
@@ -317,14 +334,14 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
             if (showExpandView) {
               setShowExpandView(false);
             } else {
-              navigation.goBack();
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN);
             }
           }}
           linkedWorkSpaceData={selectedPrincipal}
           isSearchView={true}
           showExpandView={showExpandView}
           onCloseExpandView={() => setShowExpandView(false)}
-          onDownload={download}
+          onDownload={listData.length > 0 ? download : downloadEmpty}
           isDownloadInProgress={fetchDownloadChequeBook?.isLoading}
         />
       ) : (
@@ -356,7 +373,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
           triggerSearch={() => console.log('search triggered')}
           showExpandView={showExpandView}
           onCloseExpandView={() => setShowExpandView(false)}
-          onDownload={download}
+          onDownload={listData.length > 0 ? download : downloadEmpty}
         />
       )}
       <View style={{ flex: 1 }}>

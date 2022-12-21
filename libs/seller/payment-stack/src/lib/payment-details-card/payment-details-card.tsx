@@ -1,14 +1,13 @@
-import { Button, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { fontConfig, Tag } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import {
-  areNil,
   ShimmerRefObject,
   ShimmerTextRefObject,
   Strings,
@@ -17,22 +16,15 @@ import {
   getCurrentFinancialYearDates,
   getFormattedAmount,
   getFormattedDate,
-  getFormattedString,
   StatusVariants,
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
 import {
-  getCustomerInvoiceItemData,
   getWorkspace,
-  updateAmountToPay,
-  useGetCustomerInvoicesMutation,
   useLazyGetCollectionByTeamMembersQuery,
   useLazyGetIndividualPaymentsQuery,
-  useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { shareMessage } from '@zonofi/shared';
-import { useDispatch } from 'react-redux';
 import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import { PaymentDetailsCardItem } from '../payment-details-card-item/payment-details-card-item';
 import moment from 'moment';
@@ -71,18 +63,18 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       ? Strings.OFFLINE
       : Strings.ONLINE;
   React.useEffect(() => {
-    setTimeout(() => {
-      if (!paymentResponse.isLoading) {
-        ref1.current?.show();
-        ref2.current?.show();
-        viewRef.current?.show();
-      } else {
-        ref1.current?.hide();
-        ref2.current?.hide();
-        viewRef.current?.hide();
-      }
-    }, 800);
-  }, [paymentResponse.isLoading]);
+    // setTimeout(() => {
+    if (!isLoading) {
+      ref1.current?.show();
+      ref2.current?.show();
+      viewRef.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
+      viewRef.current?.hide();
+    }
+    // }, 800);
+  }, [isLoading]);
   const getTeamMember = (mode: string) => {
     return response?.data?.records.find((x) => x.teamMemberId === mode)
       ?.teamMemberName;
@@ -156,14 +148,14 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
 
 const styles = StyleSheet.create({
   detailsContainer: {
-    backgroundColor: colors.darkGunmetal.primary,
+    backgroundColor: colors.gunMetal.opacity50,
     marginBottom: 10,
     marginHorizontal: wp(-3),
     paddingBottom: 10,
   },
   regularText18: {
     ...fontConfig.default.medium,
-    fontSize: 18,
+    fontSize: 16,
     color: colors.white.color,
     paddingLeft: 20,
     paddingTop: 10,

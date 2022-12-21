@@ -12,6 +12,18 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
+export enum MessageType {
+  TIMELINE = 'TMLN',
+  TEXT_MESSAGE = '',
+  CHANNEL_MEMBER_CREATED = 'CLMC',
+  CHANNEL_MEMBER_ADDED = 'CLMA',
+  CHANNEL_MEMBER_REMOVED = 'CLMR',
+  CHANNEL_MEMBER_UPDATED = 'CLMU',
+  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
+  WORK_SPACE_INVITE_SENT = 'WSIS',
+  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
+  TEXT = 'TEXT',
+}
 export enum InputErrorType {
   ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
   NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
@@ -172,9 +184,6 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
   WAITING = 'waiting',
-  SUCCESSFUL = 'successful',
-  CANCELLED = 'Cancelled',
-  FAILED = 'Failed',
   NEUTRAL = 'neutral',
 }
 export enum SellerButtonVariants {
@@ -206,4 +215,22 @@ export enum KYCStepStatus {
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
+}
+
+export enum TeamInviteStatus {
+  ACCEPTED = 'A',
+  PENDING = 'P',
+  NOTINVITED = 'N',
+}
+
+export enum DevicePlatform {
+  ANDROID = 'ANDROID',
+  IOS = 'IOS',
+  WEB = 'WEB',
+}
+
+export enum AppName {
+  SELLER = 'SELLER',
+  FIELD_COLLECT = 'FIELD_COLLECT',
+  ZONO_MONEY = 'ZONO_MONEY',
 }

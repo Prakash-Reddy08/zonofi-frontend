@@ -17,19 +17,21 @@ interface ClaimsProps {
   claimsData: any;
   inviteId: string;
   claimIds?: string;
+  workspaceId?: string;
 }
 
 export const Claims: React.FC<ClaimsProps> = ({
   principalWorkspaceID,
   inviteId,
   claimsData,
+  workspaceId,
 }) => {
   const linkTo = useLinkTo();
   useEffect(() => {
     if (principalWorkspaceID) {
       getClaimData();
     }
-  }, [principalWorkspaceID]);
+  }, [principalWorkspaceID, workspaceId]);
 
   async function getClaimData() {
     await claimsData({

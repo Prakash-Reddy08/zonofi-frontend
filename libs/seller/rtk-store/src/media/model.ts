@@ -21,3 +21,10 @@ export interface MediaHeadersRequest {
   contentType: string;
   messageId: string;
 }
+
+export interface MediaCopyRequest {
+  sourceChannelId: string;
+  destinationMessageId: string;
+  sourceMessageId: string;
+  destinationChannelId: string;
+}

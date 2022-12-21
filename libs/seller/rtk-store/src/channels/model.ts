@@ -1,25 +1,25 @@
 import { User } from '../auth/model';
 export interface Channel {
-  accessType: string;
+  accessType?: string;
   id: string;
   appChannelIds?: null;
   channelName: string;
   createdDate: string;
   description: string;
-  isDefault: boolean;
+  isDefault?: boolean;
   latestMessageId?: string;
-  latestMessageTime?: string;
+  latestMessageTime?: number;
   linkedWorkspaceId: string;
-  membersCount: number;
-  ownerId: string;
+  membersCount?: number;
+  ownerId?: string;
   unreadMessageCount: number;
-  updatedBy: null | string;
-  updatedDate: string;
-  workspaceId: string;
-  customerGroupId: string;
-  parentChannelId: null | string;
-  appId: string;
-  channelType: string;
+  updatedBy?: null | string;
+  updatedDate?: string;
+  workspaceId?: string;
+  customerGroupId?: string;
+  parentChannelId?: null | string;
+  appId?: string;
+  channelType?: string;
   avatar?: avatar;
   profilePic?: string;
   contentType?: string;
@@ -134,4 +134,23 @@ export interface PublishMessageToChannelHierarchyRequest {
   channelId: string;
   channelType: string;
   message: any;
+}
+
+export interface DeleteChannelRequest {
+  workspaceId: string;
+  channelId: string;
+  channelType: string;
+}
+
+export interface DeleteChannelResponse {
+  channelId: string;
+  channelName: string;
+  channelType: string;
+}
+
+export interface PubnubPayloadHistory {
+  channels: any;
+  count: number;
+  start?: string;
+  end?: string;
 }

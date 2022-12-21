@@ -8,17 +8,16 @@ import {
   Media,
   MediaItem,
   Message,
-  MessageType,
+  MessageContentType,
   OrderMessage,
   removeMessages,
   store,
-  unreadMessegeCountChannel,
   unreadMessegeObjectUpdateInTree,
   updateChannel,
   updateMediaItems,
   updateMessages,
 } from '@zonofi/seller-rtk-store';
-import { ThreadTypesEnum } from '@zonofi/shared';
+import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
@@ -36,7 +35,8 @@ export interface ChannelEntity {
 export const parsePubNubMessage = (
   messages: Entity[] | Message[],
   timeToken: string | number,
-  userId: string
+  userId: string,
+  type?: MessageType
 ) => {
   const channelsData: any[] = [];
   let mediaIDs: MediaItem[] = [];
@@ -47,8 +47,8 @@ export const parsePubNubMessage = (
     if (messages[i]._v === 'v1' || _.isUndefined(messages[i]._v)) {
       const message = messages[i] as Entity;
       if (
-        message.contentType === MessageType.IMAGE ||
-        message.contentType === MessageType.DOCUMENT
+        message.contentType === MessageContentType.IMAGE ||
+        message.contentType === MessageContentType.DOCUMENT
       ) {
         const newMedia = getMediaFromV1(message.data.items)?.filter(
           (x) => x.mime !== undefined && x._id !== undefined
@@ -60,21 +60,11 @@ export const parsePubNubMessage = (
           }));
         }
       }
-
       const newMessage = getMessageFromV1(message);
-
-      if (message.messageType === MessageType.ORDER) {
-        newMessage.data = getOrderItemsFromV1(message?.data);
-      }
-      if (message.messageType === MessageType.CLAIMS) {
-        newMessage.data = getClaimItemsFromV1(message?.data);
-      }
       if (!_.isEmpty(mediaData)) {
         newMessage.media = mediaData;
       }
-
       messagesData.push(newMessage);
-
       channelsData.push({
         id: message.channelID,
         latestSentMessageTime:
@@ -83,14 +73,16 @@ export const parsePubNubMessage = (
     } else {
       const message = messages[i] as Message;
 
-      if (
-        (message.type === MessageType.IMAGE ||
-          message.type === MessageType.DOCUMENT) &&
-        message.media
-      ) {
+      if (message.media && !_.isEmpty(message?.media)) {
         mediaIDs = message.media.map((x) => ({ id: x._id }));
       }
-      messagesData.push(message);
+      messagesData.push({
+        ...message,
+        type: !_.isUndefined(type)
+          ? getMessageContentType(message, type)
+          : message.type,
+      });
+
       channelsData.push({
         id: message.cId,
         latestSentMessageTime: message.sId === userId ? message.cAt : null,
@@ -105,6 +97,22 @@ export const parsePubNubMessage = (
   };
 };
 
+const getMessageContentType = (message: Message, messageType: MessageType) => {
+  if (message.media && !_.isEmpty(message.media)) {
+    return message.media[0].mime.includes(MessageContentType.IMAGE)
+      ? MessageContentType.IMAGE
+      : MessageContentType.DOCUMENT;
+  } else {
+    switch (messageType) {
+      case MessageType.TEXT_MESSAGE:
+        return MessageContentType.TEXT;
+      case MessageType.CHANNEL_MEMBER_CREATED:
+        return MessageContentType.CLMC;
+      default:
+        return MessageContentType.TEXT;
+    }
+  }
+};
 const getMediaFromV1 = (mediaItem: any[]) => {
   return mediaItem.map((x) => {
     return {
@@ -117,12 +125,13 @@ const getMediaFromV1 = (mediaItem: any[]) => {
       isL: true, // Is Loading
       size: x.size,
       name: x.contentUrl,
+      cId: x?.channelID,
     } as Media;
   });
 };
 
 const getMessageFromV1 = (message: any) => {
-  return {
+  const newMessage = {
     _id: message._id,
     chnType:
       message.data.channelType ||
@@ -132,8 +141,8 @@ const getMessageFromV1 = (message: any) => {
     status: message.status,
     cAt: message.createdAt,
     type:
-      (message.contentType as MessageType) ||
-      (message.messageType as MessageType),
+      (message.contentType as MessageContentType) ||
+      (message.messageType as MessageContentType),
     cId: message.channelID,
     text: message.text,
     sId: message.senderID,
@@ -147,12 +156,20 @@ const getMessageFromV1 = (message: any) => {
       email: message.user.email ?? '',
     },
     system:
-      message.messageType === MessageType.CLAIM ||
-      message.messageType === MessageType.CLAIMS ||
-      message.messageType === MessageType.CLMC ||
-      message.messageType === MessageType.ORDER,
+      message.messageType === MessageContentType.CLAIM ||
+      message.messageType === MessageContentType.CLAIMS ||
+      message.messageType === MessageContentType.CLMC ||
+      message.messageType === MessageContentType.ORDER,
     _v: 2,
   } as Message;
+  if (message.messageType === MessageContentType.ORDER) {
+    newMessage.data = getOrderItemsFromV1(message?.data);
+  }
+  if (message.messageType === MessageContentType.CLAIMS) {
+    newMessage.data = getClaimItemsFromV1(message?.data);
+  }
+
+  return newMessage;
 };
 
 const getOrderItemsFromV1 = (orderData: any) => {
@@ -201,154 +218,131 @@ const getClaimItemsFromV1 = (claimData: any) => {
 
 export const parseAndDispatchAddChannelMessages = (
   args: ChannelMessagesUpdateOrAddProps,
-  receiverSide: boolean
+  receiver: boolean
 ) => {
   const { messages, updateCount, channelID, channelMsgType, userId } = args;
   const messagesObj = [{ ...messages[0] }];
-
-  const latestMessage = messagesObj[0];
-  const channelType = channelMsgType ?? latestMessage?.chnType;
-  const threadUpdateId = latestMessage?.cId;
-
-  const channelIdMessage = threadUpdateId ?? channelID;
+  const message = messagesObj[0];
+  const channelType = channelMsgType ?? message?.chnType;
   const data = getChannelById(channelID);
-  // const data = channeltype == ThreadTypesEnum.Thread
-  //     ? //@ts-ignore
-  //       threadOperations.getThreadsById(channelID)
-  //     : getChannelById(channelID);
-
-  const latestSentMessageTime =
-    latestMessage.sId === userId ? latestMessage.cAt : null;
+  const channelId = message?.cId ?? channelID;
+  const latestSentMessageTime = message.sId === userId ? message.cAt : 0;
   const oldUnreadMessageCount = data?.unreadMessageCount ?? 0;
+  const channel = getChannelById(channelId);
 
-  const updatedData: any = {
-    id: channelIdMessage,
-    latestMessageTime: latestMessage.cAt,
-    latestSentMessageTime,
-    latestMessageId: latestMessage._id,
-    unreadMessageCount: updateCount
-      ? oldUnreadMessageCount + 1
-      : oldUnreadMessageCount,
-  };
+  if (channel) {
+    const channelUpdatedData = {
+      ...channel,
+      latestMessageTime: message.cAt,
+      latestSentMessageTime,
+      latestMessageId: message._id,
+      unreadMessageCount: updateCount
+        ? oldUnreadMessageCount + 1
+        : oldUnreadMessageCount,
+    };
 
-  messages.map((message) => {
-    if (
-      (message.type === MessageType.IMAGE ||
-        message.type === MessageType.DOCUMENT) &&
-      message.media
-    ) {
-      const media = [...message.media];
-      const mediaIDs = media.map((item) => ({ id: item._id }));
-      dispatch(updateMediaItems(mediaIDs));
-    }
-  });
+    messages.forEach((message) => {
+      if (message.media && !_.isEmpty(message.media)) {
+        const media = [...message.media];
+        const mediaIDs = media.map((item) => ({ id: item._id }));
+        dispatch(updateMediaItems(mediaIDs));
+      }
+    });
 
-  if (latestMessage.thId) {
+    const messagePayLoad = {
+      channelID: channelId,
+      messages: messagesObj,
+      userId,
+    };
+
     dispatch(
-      updateMessages({
-        channelID: channelIdMessage,
-        messages: messagesObj,
-        userId,
-      })
+      message.thId
+        ? updateMessages(messagePayLoad)
+        : addMessages(messagePayLoad)
     );
-  } else {
-    dispatch(
-      addMessages({
-        channelID: channelIdMessage,
-        messages: messagesObj,
-        userId,
-      })
-    );
-  }
 
-  if (channelType === ThreadTypesEnum.Thread) {
-    // const record = {
-    //   id: channelIdMessege,
-    //   latestSentMessageTime,
-    //   latestMessageId: latestMessage._id,
-    //   textMessage:
-    //     latestMessage.contentType === 'text'
-    //       ? latestMessage.text
-    //       : latestMessage.contentType,
-    //   latestMessageTime: `${latestMessage.createdAt} `,
-    // };
-    // const thread = threadOperations.getThreadsById(updateData.id);
-    // if (latestMessage.messageType === 'CLMC') {
-    //   const getThread = await dispatch(
-    //     threadOperations.getThreadById({
-    //       id: updateData.id,
-    //       unreadMessageCount: 0,
-    //       messageType: latestMessage.messageType,
-    //       messageSubType: latestMessage.messageSubType,
-    //       textMessage:
-    //         latestMessage.contentType === 'text'
-    //           ? latestMessage.text
-    //           : latestMessage.contentType,
-    //       latestMessageTime: `${latestMessage.createdAt} `,
-    //     })
-    //   );
-    //   @ts-ignore
-    //   dispatch(threadOperations.updateThread(record));
-    // } else if (thread) {
-    //   const threadObj = {
-    //     ...updateData,
-    //     //@ts-ignore
-    //     description: threadDescription ?? thread.description,
-    //     textMessage:
-    //       latestMessage.contentType === 'text'
-    //         ? latestMessage.text
-    //         : latestMessage.contentType,
-    //     latestMessageTime: `${latestMessage.createdAt} `,
-    //   };
-    //   dispatch(threadOperations.updateThread(threadObj));
-    // } else {
-    //   dispatch(
-    //     threadOperations.getThreadById({
-    //       id: updateData.id,
-    //       unreadMessageCount: updateData.unreadMessageCount,
-    //     })
-    //   );
-    // }
-    // unreadMessegeCountThread();
-    // getThreadSorted();
-  } else {
-    // if (latestMessage.messageType === 'CLMC') {
-    //   const getChannel = await dispatch(
-    //     threadOperations.getThreadById({
-    //       id: updateData.id,
-    //       unreadMessageCount: 0,
-    //     })
-    //   );
-    // }
+    if (channelType === ThreadTypesEnum.Thread) {
+      // const record = {
+      //   id: channelIdMessege,
+      //   latestSentMessageTime,
+      //   latestMessageId: latestMessage._id,
+      //   textMessage:
+      //     latestMessage.contentType === 'text'
+      //       ? latestMessage.text
+      //       : latestMessage.contentType,
+      //   latestMessageTime: `${latestMessage.createdAt} `,
+      // };
+      // const thread = threadOperations.getThreadsById(updateData.id);
+      // if (latestMessage.messageType === 'CLMC') {
+      //   const getThread = await dispatch(
+      //     threadOperations.getThreadById({
+      //       id: updateData.id,
+      //       unreadMessageCount: 0,
+      //       messageType: latestMessage.messageType,
+      //       messageSubType: latestMessage.messageSubType,
+      //       textMessage:
+      //         latestMessage.contentType === 'text'
+      //           ? latestMessage.text
+      //           : latestMessage.contentType,
+      //       latestMessageTime: `${latestMessage.createdAt} `,
+      //     })
+      //   );
+      //   @ts-ignore
+      //   dispatch(threadOperations.updateThread(record));
+      // } else if (thread) {
+      //   const threadObj = {
+      //     ...updateData,
+      //     //@ts-ignore
+      //     description: threadDescription ?? thread.description,
+      //     textMessage:
+      //       latestMessage.contentType === 'text'
+      //         ? latestMessage.text
+      //         : latestMessage.contentType,
+      //     latestMessageTime: `${latestMessage.createdAt} `,
+      //   };
+      //   dispatch(threadOperations.updateThread(threadObj));
+      // } else {
+      //   dispatch(
+      //     threadOperations.getThreadById({
+      //       id: updateData.id,
+      //       unreadMessageCount: updateData.unreadMessageCount,
+      //     })
+      //   );
+      // }
+      // unreadMessegeCountThread();
+      // getThreadSorted();
+    } else {
+      // if (latestMessage.messageType === 'CLMC') {
+      //   const getChannel = await dispatch(
+      //     threadOperations.getThreadById({
+      //       id: updateData.id,
+      //       unreadMessageCount: 0,
+      //     })
+      //   );
+      // }
 
-    dispatch(updateChannel(updatedData));
-    unreadMessegeCountChannel();
-    const channel = getChannelById(updatedData.id);
-    if (channel) {
-      const updateDataChannel = {
-        ...updatedData,
-        customerGroupId: channel.customerGroupId,
-      };
-      unreadMessegeObjectUpdateInTree(updateDataChannel);
+      dispatch(updateChannel(channelUpdatedData));
+      unreadMessegeObjectUpdateInTree(channelUpdatedData);
     }
-  }
-  sendMessages(messagesObj, receiverSide);
+    sendMessages(messagesObj, receiver);
 
-  return {
-    updatedData,
-    messagesObj,
-    channelIdMessage,
-    latestMessage,
-    userId,
-    channelType,
-    messages,
-  };
+    return {
+      channelUpdatedData,
+      messagesObj,
+      channelId,
+      message,
+      userId,
+      channelType,
+      messages,
+    };
+  }
+  return;
 };
 
 export const parseAndDispatchDeleteChannelMessages = async (
   payload: ChannelMessagesDeleteProps,
   userId: string,
-  receiverSide: boolean
+  receiver: boolean
 ) => {
   const { channelID, messagesMap } = payload;
   for (const [key, value] of Object.entries(messagesMap)) {
@@ -364,16 +358,17 @@ export const parseAndDispatchDeleteChannelMessages = async (
       userId,
     })
   );
-  sendMessages(Object.values(messagesMap), receiverSide);
+  sendMessages(Object.values(messagesMap), receiver);
 };
 
-const sendMessages = async (messages: Message[], receiverSide = false) => {
-  for (const msg of messages) {
+const sendMessages = async (messages: Message[], receiver = false) => {
+  //TOD: More cleanup needed
+  const messagesToBeSent = messages.filter((x) => x.status === 'toBeSent');
+  for (const msg of messagesToBeSent) {
     const message = { ...msg };
-
     const { messageData, canPublish } = await publishMediaItems(
       message,
-      receiverSide
+      receiver
     );
     if (canPublish) {
       if (msg?.chnType === 'C' || msg?.chnType === 'P') {
@@ -400,10 +395,16 @@ const sendMessages = async (messages: Message[], receiverSide = false) => {
             workspaceId,
           };
         } else {
+          const entityUpdated = _.cloneDeep(messageData);
+          if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
+            entityUpdated.media.map((x) => {
+              x.path = '';
+            });
+          }
           const requestObj = {
             channelId: msg?.cId,
             channelType: msg?.chnType,
-            message: messageData,
+            message: entityUpdated,
           };
           const response: any = await dispatch(
             channelsApi.endpoints.publishMessageToChannelHierarchy.initiate(
@@ -434,8 +435,6 @@ const sendMessages = async (messages: Message[], receiverSide = false) => {
             console.log(response, 'api error');
           }
         }
-      } else {
-        // publishMessage(userId, copy);
       }
     }
   }

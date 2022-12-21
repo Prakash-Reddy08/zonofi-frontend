@@ -1,11 +1,9 @@
 import {
   dispatch,
-  getMediaItemById,
   getUserData,
   Media,
   mediaApi,
   Message,
-  MessageType,
   store,
   updateMessages,
 } from '@zonofi/seller-rtk-store';
@@ -14,9 +12,8 @@ import { InteractionManager } from 'react-native';
 
 export const uploadMedia = async (
   mediaItem: Media,
-  channelId: string,
   messageId: string,
-  receiverSide: boolean
+  receiver: boolean
 ) => {
   let filename = '';
   let contentType = '';
@@ -39,24 +36,20 @@ export const uploadMedia = async (
         userId: userId,
         contentType: contentType,
         destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',
-        channelId,
-        method: receiverSide ? 'get' : 'put',
+        channelId: mediaItem.cId,
+        method: receiver ? 'get' : 'put',
         messageId: messageId,
       })
     );
 
     if (getSignedUrlResponse.data.presignedUrl) {
-      const isUploaded = await UploadToS3(
-        getSignedUrlResponse.data.presignedUrl,
-        file
-      );
-      return isUploaded;
+      await UploadToS3(getSignedUrlResponse.data.presignedUrl, file);
     }
   } catch (error) {
     console.log(error, 'uploadError');
     return false;
   }
-  return null;
+  return true;
 };
 export const getSignedUrl = async (
   mediaItem: Media,
@@ -86,66 +79,31 @@ export const getSignedUrl = async (
 };
 export const publishMediaItems = async (
   messageData: Message,
-  receiverSide = false
+  receiver = false
 ) => {
   let canPublish = true;
-  if (!receiverSide) {
-    if (
-      (messageData.type === MessageType.IMAGE ||
-        messageData.type === MessageType.DOCUMENT) &&
-      messageData.media
-    ) {
-      if (messageData?.sType === 'FRWD') {
-        // const mediaItems = [];
-        // for (const media of messageData.media) {
-        //   const mediaItem = getMediaItemById(media._id);
-        //   const mediaItemCopy = { ...mediaItem };
-        //   mediaItemCopy.content = '';
-        //   mediaItems.push(mediaItemCopy);
-        // }
-        return { messageData: messageData, canPublish: canPublish };
-      } else {
-        const mediaItems: Media[] = [];
-        for (const media of messageData.media) {
-          if (media) {
-            if (media.sSts === 'F' || media.sSts === 'UF') {
-              mediaItems.push({
-                ...media,
-                sSts: 'P',
-              });
-            }
-            const isUploaded = await uploadMedia(
-              media,
-              messageData.cId,
-              messageData._id,
-              receiverSide
-            );
-            if (isUploaded) {
-              mediaItems.push({
-                ...media,
-                sSts: 'U',
-              });
-            } else {
-              canPublish = false;
-              mediaItems.push({
-                ...media,
-                sSts: 'UF',
-              });
-              mediaItems.push(media);
-            }
-          }
-        }
-        messageData.media = mediaItems;
-        dispatch(
-          updateMessages({
-            messages: [messageData],
-            channelID: messageData.cId,
-          })
-        );
-        return { messageData: messageData, canPublish: canPublish };
-      }
+
+  if (!receiver && messageData.media && messageData?.sType !== 'FRWD') {
+    const mediaItems: Media[] = [];
+    for (const media of messageData.media) {
+      const isUploaded = await uploadMedia(media, messageData._id, receiver);
+      mediaItems.push({
+        ...media,
+        sSts: isUploaded ? 'U' : 'UF',
+      });
+      canPublish = isUploaded;
     }
-    return { messageData: messageData, canPublish: canPublish };
+    messageData.media = mediaItems;
+    dispatch(
+      updateMessages({
+        messages: [messageData],
+        channelID: messageData.cId,
+      })
+    );
+    return {
+      messageData: messageData,
+      canPublish: canPublish,
+    };
   }
   return { messageData: messageData, canPublish: canPublish };
 };

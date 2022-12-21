@@ -80,7 +80,7 @@ const Home = (props) => {
         })
       );
     }
-  }, []);
+  }, [workspace?.id]);
   const [height, setHeight] = useState(0);
   const pendingTeamInvites = teamInvites?.filter((invite) => {
     return invite.inviteStatus === 'P';
@@ -138,17 +138,13 @@ const Home = (props) => {
       style={styles.linearGradientStyle}
     >
       <View style={styles.container}>
-        {!_.isEmpty(linkedWorkSpaces) ||
-        workspace?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
-          <DropdownHeader
-            linkedWorkSpaces={linkedWorkSpaces}
-            selectedLinkedWorkSpace={selectedLinkedWorkSpace}
-            disableDropDown={
-              workspace?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-            }
-            customerName={workspace?.spaceName}
-          />
-        ) : null}
+        <DropdownHeader
+          linkedWorkSpaces={linkedWorkSpaces}
+          selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+          disableDropDown={_.isEmpty(linkedWorkSpaces)}
+          customerName={workspace?.spaceName}
+        />
+
         <div
           style={{
             display: 'flex',
@@ -177,37 +173,39 @@ const Home = (props) => {
                     );
                   })}
               </View>
-              {selectedLinkedWorkSpace?.principalWorkspaceId && (
-                <>
-                  <View style={styles.textView}>
-                    <Text style={styles.text}>Principal Ledger</Text>
-                  </View>
-                  <View style={styles.ledger}>
-                    <LedgerSummaryCard
-                      linkedWorkspaceID={selectedLinkedWorkSpace?.id}
-                      ledgerBalance={ledgerBalance}
-                      workSpaceId={workspace?.id}
-                    />
-                  </View>
-                  <View style={styles.OrdersClaims}>
-                    <Orders
-                      sellerWorkspaceId={
-                        selectedLinkedWorkSpace?.principalWorkspaceId ?? ''
-                      }
-                      customerId={selectedLinkedWorkSpace?.inviteId}
-                      getOrders={getOrders}
-                      workspaceId={workspace?.id}
-                    />
-                    <Claims
-                      principalWorkspaceID={
-                        selectedLinkedWorkSpace?.principalWorkspaceId
-                      }
-                      inviteId={selectedLinkedWorkSpace?.inviteId ?? ''}
-                      claimsData={claimsData}
-                    />
-                  </View>
-                </>
-              )}
+              {selectedLinkedWorkSpace?.principalWorkspaceId &&
+                !_.isEmpty(linkedWorkSpaces) && (
+                  <>
+                    <View style={styles.textView}>
+                      <Text style={styles.text}>Principal Ledger</Text>
+                    </View>
+                    <View style={styles.ledger}>
+                      <LedgerSummaryCard
+                        linkedWorkspaceID={selectedLinkedWorkSpace?.id}
+                        ledgerBalance={ledgerBalance}
+                        workSpaceId={workspace?.id}
+                      />
+                    </View>
+                    <View style={styles.OrdersClaims}>
+                      <Orders
+                        sellerWorkspaceId={
+                          selectedLinkedWorkSpace?.principalWorkspaceId ?? ''
+                        }
+                        customerId={selectedLinkedWorkSpace?.inviteId}
+                        getOrders={getOrders}
+                        workspaceId={workspace?.id}
+                      />
+                      <Claims
+                        principalWorkspaceID={
+                          selectedLinkedWorkSpace?.principalWorkspaceId
+                        }
+                        inviteId={selectedLinkedWorkSpace?.inviteId ?? ''}
+                        claimsData={claimsData}
+                        workspaceId={workspace?.id}
+                      />
+                    </View>
+                  </>
+                )}
               {!workspace?.isInZonoMoney && (
                 <View style={styles.download}>
                   <ZonoMoneyDownLoad />

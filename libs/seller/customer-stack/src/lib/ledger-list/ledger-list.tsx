@@ -92,14 +92,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
 
   return (
     <View style={styles.container}>
-      <CustomerLedgerSummaryCard
-        dateFilterDates={{
-          startDate: selectedDates.startDate,
-          endDate: selectedDates.endDate,
-        }}
-      />
-      <MonthlyLedgerSummary />
-      <Divider style={styles.divider} />
       {response.isLoading && pageNo === 1 ? (
         <View style={styles.emptyContainer}>
           <LoadingSpinner size={'large'} />
@@ -108,8 +100,10 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
         <FlatList
           data={list}
           keyExtractor={(item) => item.id}
+          nestedScrollEnabled={true}
+          scrollEnabled={true}
           ListEmptyComponent={onEmptyList}
-          ListFooterComponent={() => <View style={{ height: hp(40) }} />}
+          ListFooterComponent={() => <View style={styles.footerHeight} />}
           onEndReached={onListEnd}
           renderItem={({ item }) => (
             <LedgerItem
@@ -118,9 +112,22 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
               docNo={item.docNumber}
               credit={item.creditAmount}
               debit={item.debitAmount}
-              isLoading={response.isLoading}
+              // isLoading={response.isLoading}
+              isLoading={false}
             />
           )}
+          ListHeaderComponent={
+            <>
+              <CustomerLedgerSummaryCard
+                dateFilterDates={{
+                  startDate: selectedDates.startDate,
+                  endDate: selectedDates.endDate,
+                }}
+              />
+              <MonthlyLedgerSummary />
+              <Divider style={styles.divider} />
+            </>
+          }
         />
       )}
     </View>
@@ -140,6 +147,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.manatee.opacity20,
     height: 2,
     marginVertical: hp(1),
+  },
+  footerHeight: {
+    height: hp(4),
   },
 });
 

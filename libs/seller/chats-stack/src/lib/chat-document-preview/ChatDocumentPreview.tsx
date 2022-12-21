@@ -6,12 +6,14 @@ import {
   Dimensions,
   Keyboard,
   Modal,
+  StyleSheet,
 } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-
+import { BlurView } from '@react-native-community/blur';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
 const height = Dimensions.get('window').height;
@@ -72,69 +74,77 @@ export const DocumentPreview = (props) => {
       onBackdropPress={onCloseModal}
       onRequestClose={onCloseModal}
     >
-      <View style={styles.blur} />
-      <View style={styles.modal}>
-        <View
-          style={{
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Text
-            style={[
-              fonts.regular,
-              { color: colors.white, fontSize: 18, textAlign: 'center' },
-            ]}
+      <BlurView
+        style={StyleSheet.absoluteFill}
+        blurType="dark"
+        blurAmount={10}
+        reducedTransparencyFallbackColor="white"
+      />
+
+      <View style={styles.container}>
+        <View style={styles.modal}>
+          <View
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
-            Send{' '}
-            <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
-              “{selectedImage?.contentUrl ?? ''}“
-            </Text>{' '}
-            to channel {title}?
-          </Text>
-        </View>
-        <View
-          style={{
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <LinearGradient
-            colors={['#50c9ff', '#007ab2']}
-            start={{ y: 0.0, x: 0.0 }}
-            end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}
-          >
-            <Button
-              uppercase={false}
-              style={[styles.loginButton]}
-              onPress={onSuccessModal}
+            <Text
+              style={[
+                fonts.regular,
+                { color: colors.white, fontSize: 18, textAlign: 'center' },
+              ]}
             >
+              Send{' '}
+              <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
+                “{selectedImage?.contentUrl ?? ''}“
+              </Text>{' '}
+              to channel {title}?
+            </Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <LinearGradient
+              colors={['#50c9ff', '#007ab2']}
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={styles.linearGradient}
+            >
+              <Button
+                uppercase={false}
+                style={[styles.loginButton]}
+                onPress={onSuccessModal}
+              >
+                <Text
+                  style={[
+                    fonts.semiBold,
+                    fontSize.p2,
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
+                  Send
+                </Text>
+              </Button>
+            </LinearGradient>
+            <TouchableOpacity onPress={onCloseModal}>
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
+
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                Send
+                Cancel
               </Text>
-            </Button>
-          </LinearGradient>
-          <TouchableOpacity onPress={onCloseModal}>
-            <Text
-              style={[
-                fonts.semiBold,
-                fontSize.p2,
-
-                { color: colors.white, letterSpacing: 0 },
-              ]}
-            >
-              Cancel
-            </Text>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </Modal>
@@ -219,5 +229,10 @@ const styles = EStyleSheet.create({
     right: 0,
     backdropFilter: 'saturate(180%) blur(12px)',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  container: {
+    justifyContent: 'center',
+    height: hp(100),
+    alignItems: 'center',
   },
 });

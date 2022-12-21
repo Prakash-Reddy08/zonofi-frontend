@@ -20,12 +20,9 @@ export interface CustomerData {
 export interface ProvideContactModalProps {
   showModal: boolean;
   setShowModal: (state: boolean) => void;
-  handleShareClick: (subject: string, body: string, phone: string, canSend: boolean) => void;
+  handleShareClick: (canSend: boolean) => void;
   customerData: CustomerData;
-  setCustomerData: (state: CustomerData) => void;
   updatePhone: any;
-  editedSubject: string;
-  editedBody: string;
 }
 
 const MOBILE_DIGITS = 10;
@@ -35,9 +32,6 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   setShowModal,
   handleShareClick,
   customerData,
-  setCustomerData,
-  editedBody,
-  editedSubject,
   updatePhone,
 }) => {
   const [phone, setPhone] = useState('');
@@ -52,15 +46,14 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   };
 
   const handleUpdateAndShareClick = async (phoneNumber: string) => {
-   const response = await updatePhone({
+    const response = await updatePhone({
       inviteId: customerData.inviteId,
       senderWorkspaceId: customerData.workspaceId,
       phone: phoneNumber,
     });
 
-    handleShareClick(editedSubject, editedBody, phoneNumber, response?.status === 200);
+    handleShareClick(response?.status === 200);
 
-   
     setShowModal(false);
   };
 
