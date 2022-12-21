@@ -69,7 +69,7 @@ const Customers = (props) => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const lastPage = Math.ceil(totalCount / 10);
+  const lastPage = Math.ceil(totalCount / 20);
   const customerState = useAppSelector(getCustomerState);
   const isAllCustomersTab = customerState?.isAllCustomersTab;
   const data = Object.values(customerState?.data);
@@ -77,7 +77,7 @@ const Customers = (props) => {
   const reminderPayload = customerState?.reminderPayload;
   const customerList = data.slice(
     startRecord - 1,
-    Math.ceil(endRecord / 10) * 10
+    Math.ceil(endRecord / 20) * 20
   );
   const searchList =
     customerState.searchedCustomer &&
@@ -128,7 +128,7 @@ const Customers = (props) => {
     } else {
       setPageNo(1);
       setEndRecord(
-        customerState?.totalCount > 9 ? 10 : customerState?.totalCount ?? 0
+        customerState?.totalCount > 19 ? 20 : customerState?.totalCount ?? 0
       );
       setTotalCount(customerState?.totalCount ?? 0);
     }
@@ -139,7 +139,7 @@ const Customers = (props) => {
     const payloadObj = {
       workspaceId: workspaceId,
       pageNo: pageNo,
-      pageSize: 10,
+      pageSize: 20,
     };
     const response = await getCustomerList(payloadObj);
     if (response) {
@@ -155,7 +155,7 @@ const Customers = (props) => {
     let payloadObj: any = {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
-      pageSize: 10,
+      pageSize: 20,
       includeOverDue: true,
       includeLastPayment: true,
       includeDueInvoice: true,
