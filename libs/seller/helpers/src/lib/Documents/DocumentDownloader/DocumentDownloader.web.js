@@ -62,11 +62,10 @@ export default {
     //   responseType: 'blob',
     // });
 
-    const response = await fetch(linkSource, {
-      method: 'GET',
-    });
+    const response = await axios.get(linkSource, { responseType: 'blob' });
+
     const url = window.URL.createObjectURL(
-      new Blob([response.blob()], { type: 'application/octet-stream' })
+      new Blob([response.data], { type: 'application/octet-stream' })
     );
     const link = document.createElement('a');
     link.href = url;

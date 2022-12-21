@@ -79,7 +79,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
       navigationState={{ index, routes }}
       renderScene={renderScene}
       onIndexChange={setIndex}
-      lazy
+      // lazy
       renderTabBar={({ jumpTo, layout, navigationState, position }) => (
         <TabBar
           jumpTo={jumpTo}
@@ -87,6 +87,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
           navigationState={navigationState}
           position={position}
           indicatorStyle={styles.indicatorStyle}
+          bounces={false}
           renderIndicator={(props) => {
             const width = props.getTabWidth(navigationState.index) - 10;
             const widthSingle = props.getTabWidth(navigationState.index) - 50;

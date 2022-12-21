@@ -1,112 +1,47 @@
-import React from 'react';
-import {
-  TouchableOpacity,
-  View,
-  StatusBar,
-  StyleSheet,
-} from 'react-native';
-import { Appbar, useTheme } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
-import { Avatar, fontConfig, imageTitle } from '@zonofi/shared';
+import { View, StyleSheet, Text } from 'react-native';
+import { Avatar, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import { colors } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getWorkspace } from '@zonofi/seller-rtk-store';
+import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+
 export const ChannelHeader = (props: any) => {
-  const navigation = useNavigation();
   const { user } = props;
   const userName = user ?? 'Unknown';
-  const theme = useTheme();
   // const { colors } = theme;
-  let title = imageTitle(userName);
   const workspace = useAppSelector(getWorkspace);
 
   return (
-    <View style={{ marginTop: 10 }}>
-      <StatusBar
-        backgroundColor="#020203"
-        //@ts-ignore
-        barStyle="#020203"
-      />
-      <Appbar.Header style={{ backgroundColor: '#020203' }}>
-        <TouchableOpacity
-          onPress={() => {
-            // navigation.navigate('Drawer', {screen: ''});
-            //@ts-ignore
-            // navigation.openDrawer();
-          }}
-        >
-          <Avatar
-            title={workspace?.spaceName ? workspace?.spaceName : ''}
-            profileUrl={workspace.profilePic}
-          />
-        </TouchableOpacity>
-        <Appbar.Content
-          title={_.startCase(_.camelCase(userName))}
-          titleStyle={[
-            {
-              color: colors.platinum.color,
-              fontSize: 24,
-              letterSpacing: 1.4,
-              ...fontConfig.default.condensedRegular,
-            },
-          ]}
+    <View style={styles.container}>
+      <View style={styles.marginLeftStyles}>
+        <Avatar
+          title={workspace?.spaceName ? workspace?.spaceName : ''}
+          profileUrl={workspace.profilePic}
         />
-        {/* <View style={[styles.chatBox, {backgroundColor: colors.bgColor1}]}>
-          <Icon name="chat-bubble" color={colors.textColor1} />
-          <Text
-            style={[
-              theme.fonts.medium,
-              {
-                fontSize: 10,
-                letterSpacing: 1.5,
-                color: colors.textColor1,
-              },
-            ]}>
-            {' '}
-            NEW CHAT
-          </Text>
-        </View> */}
-        {/* <View style={[styles.searchIconView]}>
-          <Icon
-            name="search"
-            color={colors.textColor1}
-            size={24}
-            iconStyle={{alignItems: 'center', justifyContent: 'center'}}
-          />
-        </View> */}
-      </Appbar.Header>
+      </View>
+      <Text style={styles.text}>{_.startCase(_.camelCase(userName))}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  chatBox: {
-    width: 106,
-    height: 32,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
+  marginLeftStyles: {
+    marginRight: 12,
   },
-  imageStyle: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    marginLeft: 15,
-    marginRight: -5,
-  },
-  searchIconView: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
+  container: {
+    backgroundColor: '#020203',
     flexDirection: 'row',
-    marginLeft: 7,
+    alignItems: 'center',
+    height: hvp(80),
+    paddingTop: hvp(20),
+  },
+  text: {
+    color: colors.platinum.color,
+    fontSize: 24,
+    letterSpacing: 1.4,
+    ...fontConfig.default.condensedRegular,
   },
 });
 
-export default ChannelHeader
+export default ChannelHeader;
