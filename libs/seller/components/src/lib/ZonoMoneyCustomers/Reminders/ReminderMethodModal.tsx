@@ -231,11 +231,11 @@ const ReminderMethodModal = (props) => {
                   display: 'flex',
                   flexDirection: 'row',
                   width: '100%',
-                  justifyContent: 'space-between',
+                  //justifyContent: 'space-between',
                   paddingTop: 19,
                 }}
               >
-                {reminderMethod(SVGS.Whatsapp, 'Whatsapp', method?.isWhatsapp)}
+                {/* {reminderMethod(SVGS.Whatsapp, 'Whatsapp', method?.isWhatsapp)} */}
                 {reminderMethod(SVGS.MailIcon, 'Mail', method?.isEmail)}
                 {reminderMethod(SVGS.SMS, 'SMS', method?.isSMS)}
               </View>
@@ -373,6 +373,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginRight: 10,
   },
 });
 
