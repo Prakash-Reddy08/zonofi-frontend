@@ -91,6 +91,8 @@ const PrincipalHeader = ({
         styles.mainView,
         {
           height: '100%',
+          alignSelf: 'flex-start',
+          width: '100%',
         },
       ]}
     >
@@ -130,7 +132,7 @@ const PrincipalHeader = ({
             </View>
           )}
           {disable ? (
-            <View style={styles.tabView}>
+            <View style={[styles.tabView]}>
               <View
                 style={{
                   marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
