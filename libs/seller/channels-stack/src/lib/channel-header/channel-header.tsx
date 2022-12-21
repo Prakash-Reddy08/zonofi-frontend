@@ -1,20 +1,19 @@
-import { View, StatusBar } from 'react-native';
+import { StatusBar, View } from 'react-native';
 import { Appbar } from 'react-native-paper';
 import { Avatar, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import { colors } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getMicroAppVisited, getWorkspace } from '@zonofi/seller-rtk-store';
+import { getWorkspace } from '@zonofi/seller-rtk-store';
 export const ChannelHeader = (props: any) => {
   const { user } = props;
   const userName = user ?? 'Unknown';
   // const { colors } = theme;
   const workspace = useAppSelector(getWorkspace);
-  const visited = useAppSelector(getMicroAppVisited);
 
   return (
     <View>
-      {!visited && <StatusBar backgroundColor="#020203" />}
+      <StatusBar backgroundColor="#020203" />
       <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <View>
           <Avatar
