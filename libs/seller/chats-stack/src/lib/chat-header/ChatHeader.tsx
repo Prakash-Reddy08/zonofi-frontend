@@ -141,7 +141,7 @@ export default (props) => {
             marginLeft: '28%',
           }}
           onPress={() => {
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
               screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
               params: {
                 channelId: channelID,
@@ -158,7 +158,7 @@ export default (props) => {
             marginLeft: '28%',
           }}
           onPress={() => {
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
               screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
               params: {
                 channelId: channelID,

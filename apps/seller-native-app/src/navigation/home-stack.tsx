@@ -53,18 +53,8 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
         }}
       />
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN}
-        component={OrdersScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHEQUEBOOK_SCREEN}
         component={ChequeBookScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN}
-        component={ClaimsScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

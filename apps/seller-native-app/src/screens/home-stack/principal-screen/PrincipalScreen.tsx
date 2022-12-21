@@ -52,7 +52,7 @@ export const PrincipalScreen: React.FC<
 
   const navigateToOrderScreen = (orderId?: string) => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
       params: {
         orderId: orderId,
@@ -73,7 +73,7 @@ export const PrincipalScreen: React.FC<
 
   const navigateToClaimScreen = (claimId?: string) => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
       params: {
         claimId: claimId,

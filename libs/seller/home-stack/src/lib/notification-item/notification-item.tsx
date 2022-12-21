@@ -93,7 +93,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   const getOrderFeed = () => {
     const addInfo = info as OrderAddInfo;
     navigate(
-      SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+      SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK,
       SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
       { id: addInfo?.channelId, orderId: addInfo?.orderId }
     );
@@ -120,7 +120,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   const getClaimFeed = () => {
     const addInfo = info as ClaimAddInfo;
     navigate(
-      SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+      SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK,
       SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
       {
         claimId: addInfo?.claimId,

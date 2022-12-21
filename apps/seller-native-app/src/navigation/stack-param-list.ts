@@ -53,6 +53,21 @@ export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   route: RouteProp<HomeStackParamList, T>;
 };
 
+export type MicroAppStackParamList = {
+  OrdersScreen: {
+    orderId: string | undefined;
+    channelId?: string;
+  };
+  ClaimsScreen: {
+    claimId: string | undefined;
+    channelId?: string;
+  };
+};
+export type MicroAppStackNavProps<T extends keyof MicroAppStackParamList> = {
+  navigation: NativeStackNavigationProp<MicroAppStackParamList, T>;
+  route: RouteProp<MicroAppStackParamList, T>;
+};
+
 export type ChannelsStackParamList = {
   MyChannelScreen: undefined;
   PrincipalChannelScreen: undefined;

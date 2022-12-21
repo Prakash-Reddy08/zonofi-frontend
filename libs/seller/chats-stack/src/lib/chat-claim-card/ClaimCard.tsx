@@ -54,7 +54,7 @@ export const ClaimCard = (props) => {
 
   const { fonts, colors, fontSize } = theme;
   const navigateToClaimDetailsScreen = () => {
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
       params: {
         claimId: currentMessage?.data?.claimId,

@@ -15,7 +15,7 @@ export const OrderCard = (props) => {
   const navigation = useNavigation();
 
   const navigateToOrderDetailsScreen = () => {
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
       params: {
         orderId: currentMessage?.data?.orderId,

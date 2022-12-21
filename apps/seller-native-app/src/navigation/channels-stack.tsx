@@ -69,16 +69,6 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
         component={AddMemberScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN}
-        component={OrdersScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN}
-        component={ClaimsScreen}
-        options={{ headerShown: false }}
-      />
     </Stack.Navigator>
   );
 };
