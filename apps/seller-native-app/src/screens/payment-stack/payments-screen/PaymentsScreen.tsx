@@ -77,7 +77,6 @@ export const PaymentsScreen: React.FC<
         scrollEnabled={true}
         bounces={false}
         contentContainerStyle={[styles.scrollContainer]}
-        scrollEventThrottle={1}
       >
         <PaymentSummaryCard dateFilterDates={dateFilterDates} />
         <View style={styles.textView}>

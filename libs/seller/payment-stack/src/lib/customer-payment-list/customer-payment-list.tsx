@@ -137,7 +137,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       removeClippedSubviews={true}
       nestedScrollEnabled={true}
       scrollEnabled={true}
-      initialNumToRender={30}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}
