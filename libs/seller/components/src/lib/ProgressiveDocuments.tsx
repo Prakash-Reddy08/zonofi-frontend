@@ -18,7 +18,7 @@ const ProgressiveDocuments = (props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const data = currentMessage?.data;
-  let media = data?.items[0];
+  let media = data?.items && data?.items[0];
   const orderTitle = media?.contentUrl?.substring(
     media.contentUrl.lastIndexOf('/') + 1,
     media.contentUrl.lastIndexOf('.')
