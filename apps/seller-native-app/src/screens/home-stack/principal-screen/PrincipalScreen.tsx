@@ -62,7 +62,7 @@ export const PrincipalScreen: React.FC<
 
   const navigateToLedgerScreen = (id: string, name: string) => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PRINCIPAL_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN,
       params: {
         partyWorkspaceId: id,
@@ -83,7 +83,7 @@ export const PrincipalScreen: React.FC<
 
   const navigateToChequeBookScreen = (claimId?: string) => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PRINCIPAL_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.CHEQUEBOOK_SCREEN,
       params: {
         claimId: claimId,
