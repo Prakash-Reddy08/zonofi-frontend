@@ -41,6 +41,8 @@ export interface CustomersState {
   remindersData: ReminderRecord[];
   isSelectAllReminders: boolean;
   selectedCustomerIds: InviteIds[];
+  filterCustomerData: Customers;
+  filterSearchedCustomer: { [id: string]: Customer };
 }
 
 export enum CustomerState {
@@ -88,6 +90,8 @@ const initialState: CustomersState = {
   remindersData: null,
   isSelectAllReminders: false,
   selectedCustomerIds: [],
+  filterCustomerData: {},
+  filterSearchedCustomer: {},
 };
 
 const customersSlice = createSlice({
@@ -100,6 +104,12 @@ const customersSlice = createSlice({
         state.data[constomer.id] = constomer;
       });
       state.totalCount = action.payload.totalCount;
+    },
+    addFilterCustomerList(state, action: PayloadAction<CustomerListResponse>) {
+      const customers = action.payload.records;
+      customers?.forEach((constomer) => {
+        state.filterCustomerData[constomer.id] = constomer;
+      });
     },
     addOutstandingCustomerList(
       state,
@@ -274,6 +284,13 @@ const customersSlice = createSlice({
       });
       state.customerFilterInfo = action.payload;
     },
+    filterSearchedList(state, action: PayloadAction<CustomerListResponse>) {
+      state.filterSearchedCustomer = {};
+      const customers = action.payload.records;
+      customers?.forEach((customer) => {
+        state.filterSearchedCustomer[customer.id] = customer;
+      });
+    },
     ledgerInformation(state, action: PayloadAction<ledgerSearchFilterInputs>) {
       state.ledgerSearchFilterInputs = action.payload;
     },
@@ -317,6 +334,8 @@ const customersSlice = createSlice({
       state.ledgerSearchFilterInputs = initialState.ledgerSearchFilterInputs;
       state.invoiceFilterInputs = initialState.invoiceFilterInputs;
       state.inviteId = initialState.inviteId;
+      state.filterCustomerData = initialState.filterCustomerData;
+      state.filterSearchedCustomer = initialState.filterSearchedCustomer;
     },
   },
   extraReducers: {
@@ -379,6 +398,8 @@ export const {
   selectSingleReminder,
   clearSelectedCustomers,
   clearReminderPayload,
+  addFilterCustomerList,
+  filterSearchedList,
 } = customersSlice.actions;
 
 export default customersSlice.reducer;
