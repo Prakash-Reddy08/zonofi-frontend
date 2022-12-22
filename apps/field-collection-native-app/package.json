@@ -50,6 +50,10 @@
     "redux-flipper": "*",
     "react-native-fast-image": "*",
     "@react-navigation/elements": "*",
-    "react-image-file-resizer": "*"
+    "react-image-file-resizer": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-countdown-component": "*",
+    "react-native-confirmation-code-field": "*",
+    "react-native-screens": "*"
   }
 }
