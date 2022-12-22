@@ -19,7 +19,6 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
 
-// const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Stack = createDrawerNavigator<HomeStackParamList>();
 
 type HomeStackProps = {};
@@ -46,45 +45,6 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
                 }}
                 navigate={() =>
                   navigation.navigate(SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN)
-                }
-              />
-            );
-          },
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CHEQUEBOOK_SCREEN}
-        component={ChequeBookScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN}
-        component={LedgerScreen}
-        options={{
-          header: ({ route, navigation }) => {
-            return (
-              <LedgerHeader
-                //@ts-ignore
-                name={route.params?.partyName}
-                //@ts-ignore
-                id={route.params?.partyWorkspaceId}
-                goBack={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
-                }
-              />
-            );
-          },
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
-        component={FeedsScreen}
-        options={{
-          header: ({ navigation }) => {
-            return (
-              <NotificationHeader
-                goBack={() =>
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
                 }
               />
             );
