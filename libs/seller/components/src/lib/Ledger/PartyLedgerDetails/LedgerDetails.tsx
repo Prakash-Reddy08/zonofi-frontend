@@ -30,7 +30,11 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
-import { envConfig } from '@zonofi/seller-helpers';
+import {
+  DocumentDownloader as DocumentDownloaderWeb,
+  envConfig,
+} from '@zonofi/seller-helpers';
+
 // import {voucherType} from '../voucherType';
 
 // const voucherType = [
@@ -57,6 +61,8 @@ const LedgerDetails = (props) => {
     pendingLedgerDownloadTasks,
     downloadedFiles,
     customerName,
+    downloadSignedUrlLedger,
+
     // voucherTypes
   } = props;
   const pageSize = 20;
@@ -232,17 +238,29 @@ const LedgerDetails = (props) => {
       // pageNo,
       // pageSize: 5,
     });
-    setDownloadFileId(response.id);
+    const signUrlResponse = await downloadSignedUrlLedger({
+      destination: 'workspaces',
+      contentType: type,
+      method: 'get',
+      workspaceId: workspaceData.id,
+      fileName: `/${response?.id}.${type}`,
+    });
+    setTimeout(() => {
+      DocumentDownloaderWeb.downloadFile(
+        signUrlResponse.presignedUrl,
+        response?.id,
+        type
+      );
+    }, 2000);
+    setIsDownload(false);
   };
 
   const handlePDF = async () => {
-    setDownloadFileId('');
     // setIsShare(true);
     await handleDownload('pdf');
   };
 
   const handleCSV = async () => {
-    setDownloadFileId('');
     await handleDownload('csv');
   };
 
@@ -549,6 +567,7 @@ const mapDispatchToProps = {
   getLedgerBalance: ledgerOperations.getLedgerBalance,
   getLedgerTransactionSearch: ledgerOperations.getLedgerTransactionSearch,
   downloadLedger: ledgerOperations.downloadLedger,
+  downloadSignedUrlLedger: ledgerOperations.downloadSignedUrlLedger,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(LedgerDetails);
