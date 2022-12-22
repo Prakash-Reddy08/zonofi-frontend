@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { View, Text, TextInput, StyleProp, TextStyle } from 'react-native';
-import { colors, fontConfig } from '@zonofi/zono-money-design-system';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 import {
   InputKeyboardType,
   Strings,

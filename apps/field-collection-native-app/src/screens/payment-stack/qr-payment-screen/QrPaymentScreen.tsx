@@ -12,11 +12,7 @@ import {
   useAppSelector,
   usePaymentVerificationStatus,
 } from '@zonofi/zono-money-helpers';
-import {
-  colors,
-  GradientView,
-  Button,
-} from '@zonofi/shared';
+import { colors, GradientView, Button } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -26,9 +22,8 @@ import { getPaymentRequestId } from '@zonofi/zono-money-store';
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
-
   const paymentRequestId = useAppSelector(getPaymentRequestId);
-  console.log(paymentRequestId, 'paymentRequestId')
+  console.log(paymentRequestId, 'paymentRequestId');
   const navigate = (status: string) => {
     switch (status) {
       case PaymentRequestStatusEnum.SUCCESS:
@@ -64,9 +59,7 @@ export const QRPaymentScreen: React.FC<
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
       <ScrollView>
-        <ClearedInvoicesCard
-          containerStyle={styles.marginW3}
-        />
+        <ClearedInvoicesCard containerStyle={styles.marginW3} />
         <QrPayment />
       </ScrollView>
       <View style={styles.buttonContainer}>
@@ -94,7 +87,8 @@ const styles = StyleSheet.create({
     margin: wp(3),
   },
   buttonContainer: {
-    backgroundColor: colors.darkTintedGrey.color,
+    // backgroundColor: colors.darkTintedGrey.color,
+    backgroundColor: 'black',
     paddingVertical: hp(1),
     paddingHorizontal: wp(5),
     justifyContent: 'space-between',

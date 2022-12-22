@@ -13,8 +13,9 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/zono-money-helpers';
+
 import { GradientView } from '@zonofi/field-collection-design-system';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,

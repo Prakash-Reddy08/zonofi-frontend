@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleProp, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors as designColors } from '@zonofi/zono-money-design-system';
+import { colors as designColors } from '../colors/colors';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
