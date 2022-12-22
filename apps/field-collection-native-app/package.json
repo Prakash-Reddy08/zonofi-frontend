@@ -44,11 +44,12 @@
     "@react-navigation/native-stack": "*",
     "@react-navigation/bottom-tabs": "*",
     "react-native-geolocation-service": "*",
+    "prop-types": "*",
+    "reselect": "*",
+    "redux-thunk": "*",
+    "redux-flipper": "*",
     "react-native-fast-image": "*",
     "@react-navigation/elements": "*",
-    "react-native-safe-area-context": "*",
-    "react-image-file-resizer": "*",
-    "react-native-countdown-component": "*",
-    "react-native-confirmation-code-field": "*"
+    "react-image-file-resizer": "*"
   }
 }
