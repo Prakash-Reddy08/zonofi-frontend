@@ -234,3 +234,8 @@ export enum AppName {
   FIELD_COLLECT = 'FIELD_COLLECT',
   ZONO_MONEY = 'ZONO_MONEY',
 }
+
+export enum CheckOutType {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}

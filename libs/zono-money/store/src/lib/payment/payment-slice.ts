@@ -1,10 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import {
-  FormValue,
-  ManualTabs,
-  CheckOutType,
-  RootState,
-} from '@zonofi/zono-money-helpers';
+import { FormValue, ManualTabs, CheckOutType } from '@zonofi/shared';
+import { RootState } from '../root/ReduxStore.store';
 import {
   FieldCollectionPayments,
   OfflinePaymentDetails,

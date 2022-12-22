@@ -1,4 +1,4 @@
-import { AppType } from '@zonofi/zono-money-helpers';
+import { AppType } from '@zonofi/shared';
 
 export interface SendOTPResponse {
   status: string;

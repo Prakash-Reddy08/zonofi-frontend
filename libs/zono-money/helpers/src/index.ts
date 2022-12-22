@@ -6,7 +6,6 @@ export * from './assits/plaform-check';
 export { default as Strings } from './constants/strings';
 export * from './hooks/useInputCheck';
 export * from './constants/routes';
-export * from './utils/local-storage';
 export * from './assits/date-formatter';
 export * from './constants/searchParams';
 export * from './utils/get-config';

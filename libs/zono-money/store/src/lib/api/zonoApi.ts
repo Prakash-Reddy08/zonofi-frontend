@@ -23,8 +23,7 @@ import {
   getCustomerInvite,
   OnGuestUserAuthenticated,
 } from '@zonofi/zono-money-store';
-
-import { AppType, getConfigValue } from '@zonofi/zono-money-helpers';
+import { AppType, getConfigValue } from '@zonofi/shared';
 
 import _ from 'lodash';
 const REDUCER_PATH_ZONO_API = 'zonoAPI';

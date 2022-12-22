@@ -1,22 +1,12 @@
-import { localAppStorage } from '@zonofi/zono-money-helpers';
-import React from 'react';
 import appReducer from './AppReducer';
-import {
-  FLUSH,
-  PAUSE,
-  PERSIST,
-  persistReducer,
-  persistStore,
-  PURGE,
-  REGISTER,
-  REHYDRATE,
-} from 'redux-persist';
+import { persistReducer, persistStore } from 'redux-persist';
 import { configureStore } from '@reduxjs/toolkit';
 import { zonoApi } from '../api';
 import { userAuthSlice } from '../user-auth';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
 import { invoiceSlice } from '../invoice/invoice-slice';
 import { fieldCollectionUserAuthSlice } from '../field-collection-user-auth/user-slice';
+import { localAppStorage } from './local-storage';
 
 const persistConfig = {
   key: 'root',
@@ -45,5 +35,6 @@ const reduxStore = configureStore({
     }).concat(zonoApi.middleware),
 });
 
+export type RootState = ReturnType<typeof store.getState>;
 export const persistor = persistStore(reduxStore);
 export const store = reduxStore;

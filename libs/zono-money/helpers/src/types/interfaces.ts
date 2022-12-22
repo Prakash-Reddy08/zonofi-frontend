@@ -45,8 +45,6 @@ export interface Inputs {
   cursorHidden?: boolean;
 }
 
-export type RootState = ReturnType<typeof store.getState>;
-
 export interface ShimmerTextRefObject {
   show: () => void;
   hide: () => void;
