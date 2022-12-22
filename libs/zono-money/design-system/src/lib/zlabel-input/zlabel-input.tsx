@@ -10,7 +10,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import { TextInput as PaperTextInput } from 'react-native-paper';
-import { colors, ZInput } from '@zonofi/zono-money-design-system';
+import { colors } from '../colors/colors';
+import { ZInput } from '../zinput/zinput';
 import {
   InputKeyboardType,
   onlyDigits,
