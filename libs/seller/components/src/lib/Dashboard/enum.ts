@@ -28,6 +28,7 @@ export enum DashboardPaymentModeCode {
   NetBanking = 'NET_BANKING',
   Card = 'CARD',
   creditCard = 'CREDIT_CARD',
+  CreditNote = 'CN',
 }
 
 export enum DashboardPaymentMode {
@@ -41,6 +42,7 @@ export enum DashboardPaymentMode {
   NetBanking = 'Net Banking',
   Card = 'Card',
   creditCard = 'Credit Card',
+  CreditNote= 'Credit Note'
 }
 
 export enum DashboardInvoiceAgingCode {

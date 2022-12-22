@@ -313,7 +313,7 @@ const linking = {
               },
             },
           },
-          sales:{
+          sales: {
             path: 'sales',
             screens: {
               orders: {
@@ -321,7 +321,7 @@ const linking = {
               },
               products: {
                 path: 'products',
-              }, 
+              },
             },
           },
           app: {
@@ -1013,10 +1013,13 @@ const renderAppSidebar = (
     const params = queryString.parse(location.search);
     return { path, params };
   };
+  const user = userOperations.getUser();
   let { path, params } = getPathAndParamsFromLocation(window.location);
 
   let tabName = path.split('/')[1];
 
+  const salesWorkspaceIds = envConfig.getConfigValue('SALES_WORKSPACE_IDs');
+  const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
@@ -1132,7 +1135,7 @@ const renderAppSidebar = (
               )}
             </View>
           )}
-          {prop.path === 'sales' && (
+          {salesWorkspaceIds === workspaceId && prop.path === 'sales' && (
             <View
               style={{
                 alignItems: 'center',

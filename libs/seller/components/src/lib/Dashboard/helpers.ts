@@ -59,6 +59,8 @@ export const getMapOfPaymentsModeCode = (code: string) => {
       return DashboardPaymentMode.Card;
     case DashboardPaymentModeCode.creditCard:
       return DashboardPaymentMode.creditCard;
+      case DashboardPaymentModeCode.CreditNote:
+        return DashboardPaymentMode.CreditNote;
     default:
       return null;
   }

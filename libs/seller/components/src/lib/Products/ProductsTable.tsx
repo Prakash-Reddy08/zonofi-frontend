@@ -1,6 +1,5 @@
-import moment from 'moment-timezone';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import ReactTable from '../ReactTable';
@@ -9,13 +8,13 @@ import {
   Product,
   useAppSelector,
 } from '@zonofi/seller-store';
-import Icon from 'react-native-easy-icon';
 
 const ProductsTable = (props) => {
   const state = useAppSelector(getProductsState);
   const [data, setData] = useState<Product[]>([]);
   useEffect(() => {
-    const data = state?.product?.map((object) => {
+    const stateList = _.isArray(state?.product) ? state.product : [];
+    const data = stateList?.map((object) => {
       return { ...object, id: object.id };
     });
     setData(data);
