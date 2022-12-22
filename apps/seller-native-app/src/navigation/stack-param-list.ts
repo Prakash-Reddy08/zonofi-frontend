@@ -34,23 +34,22 @@ export type HomeSideBarStackNavProps<
 
 export type HomeStackParamList = {
   HomeScreen: undefined;
+};
+export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
+  navigation: NativeStackNavigationProp<HomeStackParamList, T>;
+  route: RouteProp<HomeStackParamList, T>;
+};
+
+export type PrincipalStackParamList = {
   ChequeBookScreen: undefined;
-  OrdersScreen: {
-    orderId: string | undefined;
-    channelId?: string;
-  };
-  ClaimsScreen: {
-    claimId: string | undefined;
-    channelId?: string;
-  };
   LedgerScreen: {
     partyWorkspaceId: string;
     partyName: string;
   };
 };
-export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
-  navigation: NativeStackNavigationProp<HomeStackParamList, T>;
-  route: RouteProp<HomeStackParamList, T>;
+export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
+  navigation: NativeStackNavigationProp<PrincipalStackParamList, T>;
+  route: RouteProp<PrincipalStackParamList, T>;
 };
 
 export type MicroAppStackParamList = {

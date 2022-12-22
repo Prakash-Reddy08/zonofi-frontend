@@ -35,6 +35,9 @@ import { KycStack } from './kyc-stack';
 import { KYCStatus, KYCStepStatus } from '@zonofi/shared';
 import { TeamMemberStack } from './team-member-stack';
 import { MicroAppStack } from './microapp-stack';
+import { PrincipalStack } from './principal-stack';
+import { FeedsScreen } from '../screens';
+import { NotificationHeader } from '@zonofi/seller-home-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -142,6 +145,26 @@ export const RootNavigator = () => {
           name={SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK}
           component={MicroAppStack}
           options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_STACK}
+          component={PrincipalStack}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
+          component={FeedsScreen}
+          options={{
+            header: ({ navigation }) => {
+              return (
+                <NotificationHeader
+                  goBack={() =>
+                    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
+                  }
+                />
+              );
+            },
+          }}
         />
       </>
     );

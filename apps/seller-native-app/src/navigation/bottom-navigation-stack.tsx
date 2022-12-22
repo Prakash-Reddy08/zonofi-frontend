@@ -29,19 +29,6 @@ export const BottomNavigationStack: React.FC<
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
         component={HomeStack}
-        listeners={({ navigation, route }) => ({
-          tabPress: () => {
-            if (
-              //@ts-ignore
-              route?.params?.screen !==
-              SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN
-            ) {
-              navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-                screen: SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN,
-              });
-            }
-          },
-        })}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.HOME,
