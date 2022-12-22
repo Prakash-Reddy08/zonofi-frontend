@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { envConfig } from '@zonofi/seller-helpers';
 import { localStorage } from '@zonofi/seller-helpers';
 import { mediaTransform } from '../ReduxPersistTransforms';
+import { Api } from '@zonofi/seller-rtk-store';
 
 let dispatch;
 let getState;
@@ -51,7 +52,7 @@ export function configureStore(initialState) {
 
   store = configure({
     reducer: pReducer,
-    middleware: [thunk],
+    middleware: [thunk, Api.middleware],
     devTools: envConfig.getConfigValue('ENV') !== 'production',
     preloadedState: initialState,
   });

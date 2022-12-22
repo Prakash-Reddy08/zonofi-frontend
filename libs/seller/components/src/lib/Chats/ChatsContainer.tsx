@@ -49,6 +49,7 @@ import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
+import { store as rtkStore } from '@zonofi/seller-rtk-store';
 
 const ChatsContainer = (props) => {
   const route = useRoute();
@@ -56,7 +57,7 @@ const ChatsContainer = (props) => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const channelID = route?.params?.channelID ?? '';
-  const channel = getChannelById(channelID);
+  const channel = getChannelById(channelID, rtkStore.getState());
   const user = useAppSelector(getUserData);
   // const messages = useAppSelector((state) => {
   //   getMessagesByChannelID(channelID).map((message: MessageModel) => {

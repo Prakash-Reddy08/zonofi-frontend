@@ -1,11 +1,12 @@
-import { 
+import {
   updateChannels,
-  dispatch, 
+  dispatch,
   RootState,
   store,
   getCustomerChannelItemById,
-  updateChannelGroup } from '../../lib';
-  import {  channelsAdapter} from './slice'
+  updateChannelGroup,
+} from '../../lib';
+import { channelsAdapter } from './slice';
 import _ from 'lodash';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
@@ -18,9 +19,13 @@ export const getAllChannels = () => {
 export const getAllChannelIds = () => {
   return channelsSelectors.selectIds(store.getState());
 };
-export const getChannelById = (id: string) => {
-  return channelsSelectors.selectById(store.getState(), id);
+export const getChannelById = (id: string, storeState?: any) => {
+  // const channelD = channelsSelectors.selectById(storeState, id);
+  // return channelD;
+  const channelD = storeState.channelsData.channels.entities[id];
+  return channelD;
 };
+
 export const getChannelsCount = () => {
   return channelsSelectors.selectTotal(store.getState());
 };
@@ -238,19 +243,19 @@ async function traversedata(
         );
 
         //TO-DO
-         //@ts-ignore
+        //@ts-ignore
         if (ChannelResults?.status) {
           if (currentgroup.unreadMessageCount) {
             //TO-DO
-         //@ts-ignore
+            //@ts-ignore
             currentgroup.unreadMessageCount += ChannelResults.channelRealCount;
           } else {
             //TO-DO
-         //@ts-ignore
+            //@ts-ignore
             currentgroup.unreadMessageCount = ChannelResults.channelRealCount;
           }
           //TO-DO
-         //@ts-ignore
+          //@ts-ignore
           return { status: true, count: ChannelResults.channelRealCount };
         }
       }
@@ -356,7 +361,7 @@ export async function unreadMessegeObjectDecreaseInTree(updateData: any) {
 }
 
 //TO-DO
-         //@ts-ignore
+//@ts-ignore
 async function decreaseCountRecursively(groupArray, unreadMessageCount, id) {
   const responsee = await traversedataDecrease(
     groupArray,
@@ -367,7 +372,7 @@ async function decreaseCountRecursively(groupArray, unreadMessageCount, id) {
 }
 
 //TO-DO
-         //@ts-ignore
+//@ts-ignore
 async function traversedataDecrease(
   currentdata: any,
   addmessagecount: any,
@@ -386,23 +391,23 @@ async function traversedataDecrease(
         );
 
         //TO-DO
-         //@ts-ignore
+        //@ts-ignore
         if (ChannelResults.status) {
           if (currentgroup.unreadMessageCount) {
             //TO-DO
-         //@ts-ignore
+            //@ts-ignore
             currentgroup.unreadMessageCount -= ChannelResults.channelRealCount;
           } else {
             currentgroup.unreadMessageCount = 0;
           }
           //TO-DO
-         //@ts-ignore
+          //@ts-ignore
           return { status: true, count: ChannelResults.channelRealCount };
         }
       }
       if (currentgroup.customerGroups.length > 0) {
         //TO-DO
-         //@ts-ignore
+        //@ts-ignore
         const response = await traversedataDecrease(
           currentgroup.customerGroups,
           addmessagecount,

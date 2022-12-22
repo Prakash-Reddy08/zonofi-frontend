@@ -34,6 +34,8 @@ import { ordersReducer } from './Orders';
 import { settlementsReducers } from './Settlements';
 import { receivePaymentsReducer } from './ReceivePayments';
 import { productsReducer } from './Products';
+import { Api } from '@zonofi/seller-rtk-store';
+
 const messagesPersistConfig = {
   key: 'messages',
   storage: localStorage,
@@ -41,6 +43,7 @@ const messagesPersistConfig = {
 };
 
 export default combineReducers({
+  [Api.reducerPath]: Api.reducer,
   usersData: usersReducer,
   workspacesData: workspacesReducer,
   threadsData: threadsReducer,
