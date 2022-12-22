@@ -7,7 +7,8 @@ import {
   TextStyle,
   TouchableOpacity,
 } from 'react-native';
-import { colors, fontConfig } from '@zonofi/zono-money-design-system';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {

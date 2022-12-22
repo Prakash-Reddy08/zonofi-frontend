@@ -9,7 +9,8 @@ import {
   TextStyle,
 } from 'react-native';
 // eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { colors, fontConfig } from '@zonofi/zono-money-design-system';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 

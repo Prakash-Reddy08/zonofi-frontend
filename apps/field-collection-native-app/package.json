@@ -46,15 +46,14 @@
     "react-native-geolocation-service": "*",
     "prop-types": "*",
     "react-native-blob-util": "*",
-    "react-native-share": "*",
-    "@react-native-community/netinfo": "*",
-    "react-native-restart": "*",
     "metro-config": "*",
     "reselect": "*",
     "redux-thunk": "*",
     "redux-flipper": "*",
-    "moment-timezone": "*",
-    "@react-native-picker/picker": "*",
-    "@react-navigation/elements": "*"
+    "react-native-fast-image": "*",
+    "@react-navigation/elements": "*",
+    "react-image-file-resizer": "*",
+    "react-native-share": "*",
+    "@react-native-community/netinfo": "*"
   }
 }
