@@ -1018,7 +1018,10 @@ const renderAppSidebar = (
 
   let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds = envConfig.getConfigValue('SALES_WORKSPACE_IDs');
+  const salesWorkspaceIds = envConfig
+    .getConfigValue('SALES_WORKSPACE_IDs')
+    .split(',');
+
   const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
@@ -1135,37 +1138,39 @@ const renderAppSidebar = (
               )}
             </View>
           )}
-          {salesWorkspaceIds === workspaceId && prop.path === 'sales' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+          {!_isEmpty(salesWorkspaceIds) &&
+            salesWorkspaceIds.includes(workspaceId) &&
+            prop.path === 'sales' && (
               <View
                 style={{
-                  paddingBottom: 3,
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <PrincipalIcon
-                  color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
-                  width={24}
-                  height={24}
-                />
+                <View
+                  style={{
+                    paddingBottom: 3,
+                  }}
+                >
+                  <PrincipalIcon
+                    color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
+                    width={24}
+                    height={24}
+                  />
+                </View>
+                <Text
+                  style={{
+                    marginBottom: 10,
+                    color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
+                    textAlign: 'center',
+                    fontSize: 12,
+                    fontFamily: '"Fira Sans", sans-serif',
+                  }}
+                >
+                  Sales
+                </Text>
               </View>
-              <Text
-                style={{
-                  marginBottom: 10,
-                  color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
-                }}
-              >
-                Sales
-              </Text>
-            </View>
-          )}
+            )}
           {prop.path === 'principal' && (
             <View
               style={{
