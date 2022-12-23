@@ -5,7 +5,26 @@
       {
         "runtime": "automatic"
       }
-    ]
+    ],
+    ["@babel/preset-env", { "useBuiltIns": "entry" }],
+    "@babel/preset-react",
+    "@babel/preset-flow",
+    ["@babel/preset-typescript", { "useBuiltIns": "entry" }]
   ],
-  "plugins": []
+  "plugins": [
+    ["react-native-web", { "commonjs": true }],
+    [
+      "module-resolver",
+      {
+        "alias": {
+          "react-native": "react-native-web",
+          "react-native-linear-gradient": "react-native-web-linear-gradient",
+          "react-native-localization": "react-localization"
+        }
+      }
+    ],
+    "@babel/plugin-proposal-class-properties",
+    "@babel/plugin-proposal-object-rest-spread"
+  ],
+  "ignore": ["node_modules"]
 }
