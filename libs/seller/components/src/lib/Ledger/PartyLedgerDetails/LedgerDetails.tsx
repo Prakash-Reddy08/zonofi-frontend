@@ -248,10 +248,10 @@ const LedgerDetails = (props) => {
     setTimeout(() => {
       DocumentDownloaderWeb.downloadFile(
         signUrlResponse.presignedUrl,
-        response?.id,
+        `${response?.id}.${type}`,
         type
       );
-    }, 2000);
+    }, 1000);
     setIsDownload(false);
   };
 
