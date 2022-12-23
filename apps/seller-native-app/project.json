@@ -39,9 +39,7 @@
         "{projectRoot}/android/app/build/outputs/bundle",
         "{projectRoot}/android/app/build/outputs/apk"
       ],
-      "options": {
-        "apk": true
-      }
+      "options": {}
     },
     "bundle-android": {
       "executor": "@nrwl/react-native:bundle",

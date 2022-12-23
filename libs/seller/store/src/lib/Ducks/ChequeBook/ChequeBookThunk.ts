@@ -76,10 +76,15 @@ export const searchChequeBookReports = (payload) => async (dispatch) => {
 
 export const downloadChequeBookReports = (payload) => async (dispatch) => {
   const { workspaceId, ...paramObject } = payload;
+  const params = _pickBy(paramObject, _identity);
+  const queryParams = Object.keys(params)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+    )
+    .join('&');
   try {
-    const response = await Api.post(
-      `paymentinstruments/download/${workspaceId}`,
-      paramObject
+    const response = await Api.get(
+      `paymentinstruments/download/${workspaceId}?${queryParams}`
     );
     console.log('In download', payload, response);
     if (response?.status === 200 && response?.data) {
@@ -106,6 +111,8 @@ export const downloadChequeBookReports = (payload) => async (dispatch) => {
           },
         })
       );
+      console.log(response.data, 'cheque data');
+      return response.data;
     }
   } catch (err) {
     if (err && err.response && err.response.status !== 401) {
