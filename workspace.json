@@ -1,6 +1,7 @@
 {
   "version": 2,
   "projects": {
+    "commerce-order-stack": "libs/commerce/order-stack",
     "commerce-web-app": "apps/commerce-web-app",
     "commerce-web-app-e2e": "apps/commerce-web-app-e2e",
     "design-system-e2e": "apps/design-system-e2e",

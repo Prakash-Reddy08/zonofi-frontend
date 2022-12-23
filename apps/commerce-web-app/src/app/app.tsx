@@ -1,50 +1,32 @@
-import NxWelcome from './nx-welcome';
-
-import { Route, Routes, Link } from 'react-router-dom';
+import React from 'react';
+import { Provider } from 'react-redux';
+import { persistor, store } from '@zonofi/seller-rtk-store';
+import { PersistGate } from 'redux-persist/integration/react';
+import { AppNavigator } from '../navigation';
+import PubNub from 'pubnub';
+import { PubNubProvider } from 'pubnub-react';
+import { ToastComponent } from '@zonofi/zono-money-design-system';
+import { ErrorVariants, getConfigValue } from '@zonofi/zono-money-helpers';
+import { Button, SafeAreaView } from 'react-native';
 
 export function App() {
+  const pubNubClient = new PubNub({
+    publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+    subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+    uuid: PubNub.generateUUID(),
+  });
   return (
-    <>
-      <NxWelcome title="commerce-web-app" />
-      <div />
-
-      {/* START: routes */}
-      {/* These routes and navigation have been generated for you */}
-      {/* Feel free to move and update them to fit your needs */}
-      <br />
-      <hr />
-      <br />
-      <div role="navigation">
-        <ul>
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/page-2">Page 2</Link>
-          </li>
-        </ul>
-      </div>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <div>
-              This is the generated root route.{' '}
-              <Link to="/page-2">Click here for page 2.</Link>
-            </div>
-          }
-        />
-        <Route
-          path="/page-2"
-          element={
-            <div>
-              <Link to="/">Click here to go back to root page.</Link>
-            </div>
-          }
-        />
-      </Routes>
-      {/* END: routes */}
-    </>
+    <SafeAreaView>
+      <style type="text/css">{fonts}</style>
+      <Provider store={store}>
+        <PubNubProvider client={pubNubClient}>
+          <PersistGate loading={null} persistor={persistor}>
+            <AppNavigator />
+          </PersistGate>
+        </PubNubProvider>
+        <ToastComponent />
+      </Provider>
+    </SafeAreaView>
   );
 }
 
