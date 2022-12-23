@@ -53,7 +53,7 @@ function getCustomWebpackConfig(webpackConfig) {
           );
         },
         use: {
-          loader: require.resolve('babel-loader.js'),
+          loader: require.resolve('babel-loader'),
           options: {
             presets: [
               [
