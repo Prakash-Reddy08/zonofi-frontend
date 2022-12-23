@@ -105,6 +105,9 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           ) {
             payload = { status: appliedFilter.status, ...payload };
           }
+          if (appliedFilter?.status?.length === 0) {
+            payload = { status: ['P', 'F', 'N'], ...payload };
+          }
           getPaymentDetailsRequest(payload);
         }
       } else {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import {
@@ -153,6 +153,7 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = ({
     }
     return routeList;
   };
+
   const accordionList = [
     {
       title: 'Payment Status',
@@ -468,9 +469,9 @@ export const PaymentFilter: React.FC<PaymentFilterProps> = ({
           <Text style={styles.text18}>{Strings.INCLUDE_PENDING_PAYMENTS}</Text>
           <Switch
             value={filter.includePendingPayments}
-            onValueChange={(changedValue) =>
-              setFilter({ ...filter, includePendingPayments: changedValue })
-            }
+            onValueChange={(changedValue) => {
+              setFilter({ ...filter, includePendingPayments: changedValue });
+            }}
           />
         </View>
       )}
