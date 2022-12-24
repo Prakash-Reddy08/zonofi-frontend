@@ -314,7 +314,7 @@ export interface RecordPaymentRequest {
   amountPaid: number;
   currencyCode: string;
   automatedInvoiceClearance: boolean;
-  invoice: Invoices[];
+  // invoice: Invoices[];
   paymentMode: string;
   paymentRefCode?: string;
   paymentDate: string;
@@ -360,7 +360,7 @@ export interface RecordPaymentResponse {
   narration: string;
   source: string;
   teamMemberId: string;
-  invoices: Invoices[];
+  //invoices: Invoices[];
   statusCode: number;
   responseStatus: string;
 }

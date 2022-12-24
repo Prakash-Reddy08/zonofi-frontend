@@ -2,28 +2,28 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
-import { AppNavigator } from '../navigation';
+import { AppNavigator } from './navigation';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 
 import { Button, SafeAreaView } from 'react-native';
-import { getConfigValue } from '@zonofi/shared';
+// import { getConfigValue } from '@zonofi/shared';
 
 export function App() {
-  const pubNubClient = new PubNub({
-    publishKey: getConfigValue('PUBNUB_PUBLISH_KEY') ?? '',
-    subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY') ?? '',
-    uuid: PubNub.generateUUID(),
-  });
+  //   const pubNubClient = new PubNub({
+  //     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY') ?? '',
+  //     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY') ?? '',
+  //     uuid: PubNub.generateUUID(),
+  //   });
   return (
     <SafeAreaView>
       <Provider store={store}>
-        <PubNubProvider client={pubNubClient}>
-          <PersistGate loading={null} persistor={persistor}>
-            <AppNavigator />
-          </PersistGate>
-        </PubNubProvider>
-        <ToastComponent />
+        {/* <PubNubProvider client={pubNubClient}> */}
+        <PersistGate loading={null} persistor={persistor}>
+          <AppNavigator />
+        </PersistGate>
+        {/* </PubNubProvider> */}
+        {/* <ToastComponent /> */}
       </Provider>
     </SafeAreaView>
   );

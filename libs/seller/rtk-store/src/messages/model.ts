@@ -84,7 +84,7 @@ export interface PnGcmData {
   messageSubType?: MessageType;
   inviteId?: string;
   customerName?: string;
-  workspace?: Workspace;
+  workspace?: MessageWorkspace;
   addInfo:
     | PaymentAdditionalInfo
     | OrderAdditionalInfo
@@ -105,7 +105,7 @@ export interface WorkspaceMemberUpdateAdditionalInfo {
   channelId: string;
 }
 
-export interface Workspace {
+export interface MessageWorkspace {
   id: string;
   name: string;
 }

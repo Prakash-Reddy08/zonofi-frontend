@@ -1,3 +1,4 @@
+//@ts-nocheck
 import axios from 'axios';
 // import * as FileSaver from 'file-saver';
 

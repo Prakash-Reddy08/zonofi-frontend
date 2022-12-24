@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
 import { StyleSheet, Text } from 'react-native';
 import {
   BottomSheetModal,
@@ -8,8 +8,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { BlurView } from '@react-native-community/blur';
-import { GlobalFilter } from '../global-filter/global-filter';
+// import { BlurView } fryom '@react-native-community/blur';
 
 interface FiltersBottomModalSheetProps {
   navigate: () => void;
@@ -29,12 +28,13 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
 
     const blurBackground = () => {
       return (
-        <BlurView
-          style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
+        // <BlurView
+        //   style={styles.absolute}
+        //   blurType="dark"
+        //   blurAmount={10}
+        //   reducedTransparencyFallbackColor="white"
+        // />
+        null
       );
     };
     return (

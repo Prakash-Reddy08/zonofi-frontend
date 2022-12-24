@@ -4,7 +4,7 @@ import {
   ChequeBookResponse,
   DownloadChequeBookRequest,
   DownloadChequeBookResponse,
-  QueryParams,
+  ChequeQueryParams,
   SearchChequeBookRequest,
   signedUrlChequeRequest,
   signedUrlChequeResponse,
@@ -38,7 +38,7 @@ export const chequebookApi = Api.injectEndpoints({
     }),
     downloadChequeBookReports: builder.mutation<
       DownloadChequeBookResponse,
-      { workspaceId: string; params: QueryParams }
+      { workspaceId: string; params: ChequeQueryParams }
     >({
       query: (arg) => {
         return {

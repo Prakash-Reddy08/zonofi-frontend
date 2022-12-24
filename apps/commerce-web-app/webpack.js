@@ -29,7 +29,7 @@ function getCustomWebpackConfig(webpackConfig) {
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
       {
-        test: /\.(js|jsx|ts)$/,
+        test: /\.(js|jsx|ts||tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
@@ -49,7 +49,8 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-gifted-chat\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content)
+            !/\/react-native-easy-icon\//.test(content) &&
+            !/\/react-native-community\//.test(content)
           );
         },
         use: {

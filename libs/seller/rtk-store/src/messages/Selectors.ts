@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { messagesNativeSelectors } from './Adapter';
 import { RootState, store } from '../root';
 import { createSelector } from '@reduxjs/toolkit';

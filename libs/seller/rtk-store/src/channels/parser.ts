@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { ChannelAccessType } from '@zonofi/shared';
 import _ from 'lodash';
 import {

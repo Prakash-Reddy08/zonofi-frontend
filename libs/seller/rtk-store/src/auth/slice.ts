@@ -24,6 +24,7 @@ export const initialUserAuthState: UserAuthState = {
   otp: '',
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
+  fcmToken: '',
 };
 
 export const userSlice = createSlice({

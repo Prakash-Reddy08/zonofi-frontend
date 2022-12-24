@@ -134,7 +134,7 @@ export interface SearchChequeBookRequest {
 }
 export interface DownloadChequeBookResponse {
   id: string;
-  queryParams: QueryParams;
+  queryParams: ChequeQueryParams;
   numberofRowsDownloaded: number;
   taskType: string;
   status: string;
@@ -144,7 +144,7 @@ export interface DownloadChequeBookResponse {
   workspaceId: string;
 }
 
-export interface QueryParams {
+export interface ChequeQueryParams {
   downloadContentType?: string;
   partyWorkspaceId?: string;
   partyType?: string;
