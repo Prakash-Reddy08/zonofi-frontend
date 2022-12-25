@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { linkedWorkspacesAdapter } from './LinkedWorkspacesSlice';
 import { store } from '../root';
 

@@ -1,3 +1,4 @@
+//@ts-nocheck
 // import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
 
 import { channelsAdapter, updateChannels } from './slice';

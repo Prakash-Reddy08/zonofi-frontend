@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 // import * as channelsOperations from '../channels';
 import { Channel, getChannelById, updateChannel } from '../channels';
 import _difference from 'lodash/difference';

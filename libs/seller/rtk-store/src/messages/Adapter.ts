@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { EntityId } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import _isEmpty from 'lodash/isEmpty';

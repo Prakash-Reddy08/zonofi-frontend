@@ -1,6 +1,5 @@
-import { customerGroupAdapter  } from './slice';
+import { customerGroupAdapter } from './slice';
 import { RootState, store } from '../root';
-
 
 export const customerGroupSelectors = customerGroupAdapter.getSelectors(
   (state: RootState) => state.CustomerGroup
@@ -8,20 +7,18 @@ export const customerGroupSelectors = customerGroupAdapter.getSelectors(
 
 // export const eventsNativeSelectors = customerGroupAdapter.getSelectors();
 
-export const getCustomerGroupStore = () =>
-  store.getState().CustomerGroup;
+export const getCustomerGroupStore = () => store.getState().CustomerGroup;
 
 export const getCustomerGroupItems = (
   customerGroup = getCustomerGroupStore()
 ) => customerGroupSelectors.selectAll(store?.getState());
-
 
 export const getCustomerGroupItemIds = (
   customerGroup = getCustomerGroupStore()
 ) => customerGroupSelectors.selectIds(store?.getState());
 
 export const getCustomerGroupItemById = (
-  id:string,
+  id: string,
   customerGroup = getCustomerGroupStore()
 ) => customerGroupSelectors.selectById(store?.getState(), id);
 
@@ -29,12 +26,13 @@ export const getCustomerGroupItemsCount = (
   customerGroup = getCustomerGroupStore()
 ) => customerGroupSelectors.selectTotal(store?.getState());
 
- export const getCustomerGroupsByParentId = (parentGroupId:string) => {
+export const getCustomerGroupsByParentId = (parentGroupId: string) => {
   const groups = getCustomerGroupItems();
-   const filterByParentId = groups.filter((group) => {
-     if (group?.parentGroupId === parentGroupId) {
-       return group;
-     }
-   });
-   return filterByParentId;
- };
+  const filterByParentId = groups.filter((group) => {
+    if (group?.parentGroupId === parentGroupId) {
+      return group;
+    }
+    return null;
+  });
+  return filterByParentId;
+};

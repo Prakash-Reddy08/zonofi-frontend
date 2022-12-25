@@ -30,7 +30,7 @@ export const initialState: InitialState = {
     openingBalance: null,
     closingBalance: 0,
     lastPaidInvoice: undefined,
-    invoiceAmount: 0,
+    // invoiceAmount: 0,
     totalInvoices: 0,
     customerCode: '',
   },

@@ -8,7 +8,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-// import { BlurView } from '@react-native-community/blur';
+// import { BlurView } fryom '@react-native-community/blur';
 
 interface FiltersBottomModalSheetProps {
   navigate: () => void;

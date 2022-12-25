@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { ShimmerText } from '../shimmer-text/shimmer-text';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
