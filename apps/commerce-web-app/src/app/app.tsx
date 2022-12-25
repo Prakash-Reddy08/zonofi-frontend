@@ -2,7 +2,7 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
-import { AppNavigator } from '../navigation';
+import { AppNavigator } from './navigation';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 
@@ -23,7 +23,6 @@ export function App() {
             <AppNavigator />
           </PersistGate>
         </PubNubProvider>
-        <ToastComponent />
       </Provider>
     </SafeAreaView>
   );

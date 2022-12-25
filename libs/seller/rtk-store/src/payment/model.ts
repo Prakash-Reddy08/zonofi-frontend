@@ -1,3 +1,5 @@
+import { Invoice } from '../invoice';
+
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;
@@ -360,7 +362,7 @@ export interface RecordPaymentResponse {
   narration: string;
   source: string;
   teamMemberId: string;
-  invoices: Invoices[];
+  invoices: Invoice[];
   statusCode: number;
   responseStatus: string;
 }

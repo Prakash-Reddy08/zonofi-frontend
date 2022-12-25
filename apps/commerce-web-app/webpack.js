@@ -29,7 +29,7 @@ function getCustomWebpackConfig(webpackConfig) {
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
       {
-        test: /\.(js|jsx|ts)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
