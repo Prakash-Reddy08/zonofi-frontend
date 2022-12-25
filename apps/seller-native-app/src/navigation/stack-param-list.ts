@@ -117,6 +117,7 @@ export type CustomerSideBarStackNavProps<
 
 export type SettingsStackParamList = {
   LogoutScreen: undefined;
+  LoginOnBehalfScreen: undefined;
 };
 export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
   navigation: NativeStackNavigationProp<SettingsStackParamList, T>;
