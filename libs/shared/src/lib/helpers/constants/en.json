@@ -578,5 +578,6 @@
   "EDIT_ASSIGNED_GROUPS": "Edit Assigned Groups",
   "NO_DATA": "At this moment, there is no data.",
   "INV_NO": "INV No. X",
-  "TAX_INCLUDED": "(IncludingTax)"
+  "TAX_INCLUDED": "(IncludingTax)",
+  "LOGIN_ONBEHALF": "Login On Behalf"
 }

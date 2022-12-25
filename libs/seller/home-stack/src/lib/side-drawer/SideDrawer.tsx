@@ -63,6 +63,15 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
           }
           inactiveTintColor="white"
         />
+        <DrawerItem
+          label={Strings.LOGIN_ONBEHALF}
+          onPress={() =>
+            props.navigation.navigate(SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.LOGIN_ONBEHALF_SCREEN,
+            })
+          }
+          inactiveTintColor="white"
+        />
       </DrawerContentScrollView>
     </GradientView>
   );
