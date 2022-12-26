@@ -18,12 +18,12 @@ import {
   usePubNubService,
 } from '@zonofi/seller-utilities';
 import {
-  getWorkspace,
   getIsAuthenticated,
   getKycStatus,
   getPrincipalInvite,
   getUserData,
   getNotificationData,
+  getWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { OnboardingStack } from './onboarding-stack';
@@ -43,13 +43,15 @@ const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const workspaceDetails = useAppSelector(getWorkspace);
+  const allWorkspaces = useAppSelector(getWorkspaces);
+  const principalPresent =
+    allWorkspaces.filter((x) => x.principal.length > 0).length > 0;
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
   const userDetails = useAppSelector(getUserData);
   const notificationData = useAppSelector(getNotificationData);
   const conditionForKyc =
-    _.isEmpty(workspaceDetails.principal) &&
+    !principalPresent &&
     !hasPrincipalInvite &&
     kycStatus !== KYCStepStatus.APPROVED;
   const { connectPubNubToFCM } = usePubNubService();
@@ -65,7 +67,7 @@ export const RootNavigator = () => {
   };
 
   const principalNavigator = () => {
-    return _.isEmpty(workspaceDetails?.id) ? (
+    return _.isEmpty(allWorkspaces[0]?.id) ? (
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ONBOARDINGSTACK}
         component={OnboardingStack}
