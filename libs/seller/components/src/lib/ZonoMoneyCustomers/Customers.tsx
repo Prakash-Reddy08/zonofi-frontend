@@ -97,26 +97,21 @@ const Customers = (props) => {
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
 
   useEffect(() => {
-    !showSearchedCustomers &&
-      (isAllCustomersTab ? buildData() : buildOutstandingCustomerData());
-  }, [pageNo, isAllCustomersTab, workspaceId]);
-
-  useEffect(() => {
-    setShowSearchedCustomers(
-      customerGroupId?.length > 0 ||
-        customerIds?.length > 0 ||
-        mobileNumber?.length > 0 ||
-        customerCode?.length > 0
-    );
-    isAllCustomersTab ? buildSearchData() : buildOutstandingCustomerData();
+    isAllCustomersTab
+      ? showSearchedCustomers
+        ? buildSearchData()
+        : buildData()
+      : buildOutstandingCustomerData();
   }, [
+    pageNo,
+    isAllCustomersTab,
+    workspaceId,
     customerGroupId,
     customerIds,
     mobileNumber,
     customerCode,
     outstandingAmountOperator,
     outstandingAmount,
-    isAllCustomersTab,
   ]);
 
   useEffect(() => {
@@ -332,6 +327,12 @@ const Customers = (props) => {
       setMobileNumber(mobileNumber);
       setOutstandingAmount(outstandingAmount);
       setOutstandingAmountOperator(outstandingAmountOperator);
+      setShowSearchedCustomers(
+        customerGroupId?.length > 0 ||
+          customerIds?.length > 0 ||
+          mobileNumber?.length > 0 ||
+          customerCode?.length > 0
+      );
     }
   }, [appliedFilters]);
 

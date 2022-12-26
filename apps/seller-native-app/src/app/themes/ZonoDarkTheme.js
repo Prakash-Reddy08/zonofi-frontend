@@ -5,6 +5,8 @@ import { colors } from '@zonofi/shared';
 
 const ZonoDarkTheme = {
   ...DefaultTheme,
+  fonts: configureFonts(),
+  fontSize: configureFontSize,
   colors: {
     ...DefaultTheme.colors,
     background: colors.black.color,
@@ -39,8 +41,6 @@ const ZonoDarkTheme = {
     listItemColor9: '#f1e70d',
     listItemColor10: '#a72ea4',
     listItemColor11: '#5b6997',
-    primary: '#49ce8b',
-    surface: '#21222b',
     borderColor1: '#34353e',
     borderColor2: '#127BB0',
     borderColor3: '#87E2BD',
@@ -72,10 +72,6 @@ const ZonoDarkTheme = {
       '#131e1a',
     ],
   },
-
-  fonts: configureFonts(),
-  fontSize: configureFontSize,
-  
 };
 
 export default ZonoDarkTheme;

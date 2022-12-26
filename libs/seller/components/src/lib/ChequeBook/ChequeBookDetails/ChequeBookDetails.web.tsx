@@ -13,7 +13,10 @@ import {
   downloadsOperations,
 } from '@zonofi/seller-store';
 import ChequeBookDetailsListView from './ChequeBookDetailsListView.web';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import {
+  AnalyticsService,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
 import HeaderWeb from './header.web';
 import { PrincipalHeader } from '../../PrincipalHeader';
 
@@ -48,6 +51,7 @@ const ChequeBookDetails = (props) => {
     getChequeBookReports,
     searchChequeBookReports,
     downloadChequeBookReports,
+    downloadPresignedUrl,
   } = props;
 
   console.log(chequeGroupItems, 'Cheque data1');
@@ -139,8 +143,8 @@ const ChequeBookDetails = (props) => {
     handleChequeTransactions();
   };
 
-  const handleDownload = (type) => {
-    downloadChequeBookReports({
+  const handleDownload = async (type) => {
+    const response = await downloadChequeBookReports({
       workspaceId: workspaceData.id,
       downloadContentType: type,
       partyWorkspaceId,
@@ -148,6 +152,21 @@ const ChequeBookDetails = (props) => {
       fromDate: moment(startDate).format('DD/MM/YYYY'),
       toDate: moment(endDate).format('DD/MM/YYYY'),
     });
+    const signedUrlResponse = await downloadPresignedUrl({
+      destination: 'workspaces',
+      contentType: 'csv',
+      method: 'get',
+      workspaceId: workspaceData.id,
+      fileName: `/${response?.id}.csv`,
+    });
+    setTimeout(() => {
+      DocumentDownloaderWeb.downloadFile(
+        signedUrlResponse.presignedUrl,
+        response?.id,
+        'csv'
+      );
+    }, 2000);
+    setIsDownload(false);
   };
 
   const handleCSV = async () => {
@@ -369,6 +388,7 @@ const mapDispatchToProps = {
   getChequeBookReports: chequeBookOperations.getChequeBookReports,
   searchChequeBookReports: chequeBookOperations.searchChequeBookReports,
   downloadChequeBookReports: chequeBookOperations.downloadChequeBookReports,
+  downloadPresignedUrl: ledgerOperations.downloadSignedUrlLedger,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ChequeBookDetails);
