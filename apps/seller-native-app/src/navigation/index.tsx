@@ -45,7 +45,7 @@ export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const allWorkspaces = useAppSelector(getWorkspaces);
   const principalPresent =
-    allWorkspaces.filter((x) => x.principal.length > 0).length > 0;
+    allWorkspaces.filter((x) => x?.principal?.length > 0).length > 0;
   const kycStatus = useAppSelector(getKycStatus);
   const hasPrincipalInvite = !_.isEmpty(useAppSelector(getPrincipalInvite));
   const userDetails = useAppSelector(getUserData);
