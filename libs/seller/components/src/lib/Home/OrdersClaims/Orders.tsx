@@ -20,14 +20,14 @@ import {
   OrderVariants,
 } from '../types/enum';
 interface OrdersProps {
-  sellerWorkspaceId: string;
+  selectedPrincipal: any;
   customerId?: string;
   getOrders: any;
   workspaceId: string;
 }
 
 export const Orders: React.FC<OrdersProps> = ({
-  sellerWorkspaceId,
+  selectedPrincipal,
   customerId,
   getOrders,
   workspaceId,
@@ -41,7 +41,7 @@ export const Orders: React.FC<OrdersProps> = ({
     )?.id;
   const loadOrders = async () => {
     const payload = {
-      sellerWorkspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       customerId: customerId,
       requestedTotalItems: 1,
     };
@@ -49,10 +49,13 @@ export const Orders: React.FC<OrdersProps> = ({
   };
 
   useEffect(() => {
-    if (sellerWorkspaceId) {
+    if (
+      selectedPrincipal?.principalWorkspaceId &&
+      selectedPrincipal?.workspaceId === workspaceId
+    ) {
       loadOrders();
     }
-  }, [sellerWorkspaceId, workspaceId]);
+  }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
 
   const orderState: OrdersState = useAppSelector(getOrdersState);
   const order = orderState?.data[0];
@@ -325,7 +328,7 @@ export const Orders: React.FC<OrdersProps> = ({
   };
 
   const getEmptyState = () => {
-    if (_.isEmpty(sellerWorkspaceId)) {
+    if (_.isEmpty(selectedPrincipal?.principalWorkspaceId)) {
       return true;
     } else if (orderState?.isLoading) {
       return false;
