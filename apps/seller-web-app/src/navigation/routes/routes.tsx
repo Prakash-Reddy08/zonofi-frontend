@@ -1022,9 +1022,8 @@ const renderAppSidebar = (
 
   let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds = envConfig
-    .getConfigValue('SALES_WORKSPACE_IDs')
-    .split(',');
+  const salesWorkspaceIds =
+    envConfig.getConfigValue('SALES_WORKSPACE_IDs')?.split(',') ?? [];
 
   const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];

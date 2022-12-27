@@ -17,8 +17,8 @@ import { GradiantButton } from './GradiantButton';
 import { SearchBar } from './SearchBar';
 import {
   Customer,
-  getCustomerList,
-  getCustomerSearchList,
+  getFilterCustomerList,
+  getFilterCustomerSearchList,
   useAppSelector,
   routesList,
   getRoutes,
@@ -188,7 +188,9 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
 
   useEffect(() => {
     if (customerData && searchCriteria.searchTerm.length === 0) {
-      let customers: Customer[] = Object.values(customerData?.data);
+      let customers: Customer[] = Object.values(
+        customerData?.filterCustomerData
+      );
       customers = customers.slice(0, 10);
       updateCustomerInputs(customers);
       setDefaultValues((prevState) => ({
@@ -200,10 +202,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         })),
       }));
     } else {
-      customerData?.searchedCustomer &&
+      customerData?.filterSearchedCustomer &&
         setSearchCriteria((prevState) => ({
           ...prevState,
-          customers: Object.values(customerData?.searchedCustomer)?.map(
+          customers: Object.values(customerData?.filterSearchedCustomer)?.map(
             (x) => ({
               id: x.id,
               selected: filterInputs?.customers.find(
@@ -216,7 +218,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           ),
         }));
     }
-  }, [customerData]);
+  }, [customerData?.filterCustomerData, customerData?.filterSearchedCustomer]);
 
   useEffect(() => {
     if (routesState?.state === RouteState.SUCCESS) {
@@ -445,7 +447,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       pageNo: 1,
       pageSize: 10,
     };
-    dispatch(getCustomerList(payloadObj));
+    dispatch(getFilterCustomerList(payloadObj));
   };
   const loadDefaultRoutes = async () => {
     const payloadObj = {
@@ -470,7 +472,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       pageSize: 10,
       searchKey: searchCustomerText,
     };
-    dispatch(getCustomerSearchList(payloadObj));
+    dispatch(getFilterCustomerSearchList(payloadObj));
   };
 
   const toggleChange = (changedValue) => {

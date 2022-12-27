@@ -25,13 +25,17 @@ export const Collection: React.FC<CollectionProps> = ({
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+    userPreferencesData?.selectedDateFilters[
+      SelectedDateFilterType.TEAM_MEMBER_COLLECTION
+    ];
 
   useEffect(() => {
     async function getData() {
       await CollectionByTeamMemberData({
         workspaceId: workSpaceId,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )}`,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
@@ -58,9 +62,7 @@ export const Collection: React.FC<CollectionProps> = ({
   const updateDaybookFilterInfo = () => {
     updateDateFilters(
       SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      date.startDate,
       date.endDate,
       date.type
     );
