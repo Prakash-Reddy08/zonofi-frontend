@@ -35,6 +35,10 @@ const Calendar = (props) => {
   const jnjPrincipalWorkspaceIds: string[] = envConfig
     .getConfigValue('JNJ_PRINCIPAL_IDs')
     ?.split(',');
+  const jnjJanCutOffEnabled: boolean = envConfig.getConfigValue(
+    'JNJ_CUTOFF_JAN_ENABLED'
+  );
+
   const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
 
   const [selectionRange, setSelectionRange] = useState({
@@ -80,26 +84,61 @@ const Calendar = (props) => {
         }
         setFiscalYearEnd(moment().month(9).endOf('month').toDate());
       } else {
-        if (moment(date?.selection?.startDate).month() < 3) {
-          setFiscalYearEnd(
-            moment(date?.selection?.startDate)
-              .month(3)
-              .startOf('month')
-              .subtract(1, 'days')
-              .toDate()
-          );
-        } else {
-          setFiscalYearEnd(
-            moment(date?.selection?.startDate)
-              .month(3)
-              .startOf('month')
-              .add(1, 'year')
-              .subtract(1, 'days')
-              .toDate()
-          );
+        if (!jnjJanCutOffEnabled) {
+          if (moment(date?.selection?.startDate).month() < 3) {
+            setFiscalYearEnd(
+              moment(date?.selection?.startDate)
+                .month(3)
+                .startOf('month')
+                .subtract(1, 'days')
+                .toDate()
+            );
+          } else {
+            setFiscalYearEnd(
+              moment(date?.selection?.startDate)
+                .month(3)
+                .startOf('month')
+                .add(1, 'year')
+                .subtract(1, 'days')
+                .toDate()
+            );
+          }
         }
       }
     }
+
+    if (
+      jnjPrincipalWorkspaceIds?.includes(
+        selectedPrincipal?.principalWorkspaceId
+      ) &&
+      jnjJanCutOffEnabled
+    ) {
+      const selectedMonth = moment(date?.selection?.startDate).month();
+      const selectedDay = moment(date?.selection?.startDate).date();
+      let nextFiscalJanDate = moment(date?.selection?.startDate)
+        .month(0)
+        .startOf('month')
+        .add(1, 'year')
+        .toDate();
+      setFiscalYearEnd(nextFiscalJanDate);
+      if (selectedMonth === 0 && selectedDay === 1) {
+        nextFiscalJanDate = moment(nextFiscalJanDate).add(-1, 'year').toDate();
+      }
+      if (
+        moment(date?.selection?.endDate).diff(
+          moment(date?.selection?.startDate)
+        ) > 0 &&
+        moment(date?.selection?.endDate).diff(nextFiscalJanDate) >= 0
+      ) {
+        obj = {
+          startDate: date?.selection?.startDate,
+          endDate: nextFiscalJanDate,
+          key: 'selection',
+        };
+        setFiscalYearEnd(nextFiscalJanDate);
+      }
+    }
+
     setSelectionRange(obj);
     AnalyticsService.logEvent({
       category: 'Ledger',
@@ -109,14 +148,17 @@ const Calendar = (props) => {
 
   const onPressCalender = () => {
     setOpenModal(true);
-    setFiscalYearEnd(
-      moment()
-        .month(3)
-        .startOf('month')
-        .add(1, 'year')
-        .subtract(1, 'days')
-        .toDate()
-    );
+    if (!jnjJanCutOffEnabled) {
+      setFiscalYearEnd(
+        moment()
+          .month(3)
+          .startOf('month')
+          .add(1, 'year')
+          .subtract(1, 'days')
+          .toDate()
+      );
+    }
+
     AnalyticsService.logEvent({
       category: 'Ledger',
       action: 'ledger_calender_opened',
