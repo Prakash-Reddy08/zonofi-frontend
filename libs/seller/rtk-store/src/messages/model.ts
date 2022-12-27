@@ -27,7 +27,7 @@ export interface Message {
   rFor?: string;
   _id: string;
   media?: Media[];
-  data?: OrderMessage | ClaimMessage;
+  data?: OrderMessage | ClaimMessage | DownloadMessage;
   /**
    *  Created At.
    */
@@ -74,6 +74,13 @@ export enum MessageContentType {
 export interface PnGcm {
   data: PnGcmData;
   android?: Android;
+}
+
+export interface DownloadMessage {
+  downloadContentType: string;
+  fileName: string;
+  id: string;
+  workspaceId: string;
 }
 export interface PnGcmData {
   notification: Notification | string;

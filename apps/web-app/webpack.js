@@ -53,7 +53,9 @@ function getCustomWebpackConfig(webpackConfig) {
           );
         },
         use: {
-          loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
+          loader: require.resolve(
+            '@nrwl/webpack/src/utils/web-babel-loader.js'
+          ),
           options: {
             presets: [
               [
@@ -66,7 +68,14 @@ function getCustomWebpackConfig(webpackConfig) {
               ],
               [
                 '@babel/preset-env',
-                { useBuiltIns: 'entry', loose: true, shippedProposals: true },
+                {
+                  useBuiltIns: 'entry',
+                  loose: true,
+                  shippedProposals: true,
+                  targets: {
+                    node: 'current',
+                  },
+                },
               ],
               '@babel/preset-react',
               '@babel/preset-flow',
