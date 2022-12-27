@@ -222,12 +222,10 @@ const LedgerDetails = (props) => {
   const handleDownload = async (type) => {
     setIsDownload(true);
 
-    let partyWorkspaceId = selectedPrincipal?.id;
-    let fromDate;
-    let toDate;
+    const partyWorkspaceId = selectedPrincipal?.id;
 
-    fromDate = moment(startDate).format('DD/MM/YYYY');
-    toDate = moment(endDate).format('DD/MM/YYYY');
+    const fromDate = moment(startDate).format('DD/MM/YYYY');
+    const toDate = moment(endDate).format('DD/MM/YYYY');
 
     const response = await downloadLedger({
       workspaceId: workspaceData.id,
@@ -238,20 +236,20 @@ const LedgerDetails = (props) => {
       // pageNo,
       // pageSize: 5,
     });
-    const signUrlResponse = await downloadSignedUrlLedger({
-      destination: 'workspaces',
-      contentType: type,
-      method: 'get',
-      workspaceId: workspaceData.id,
-      fileName: `/${response?.id}.${type}`,
-    });
-    setTimeout(() => {
-      DocumentDownloaderWeb.downloadFile(
-        signUrlResponse.presignedUrl,
-        `${response?.id}.${type}`,
-        type
-      );
-    }, 1000);
+    // const signUrlResponse = await downloadSignedUrlLedger({
+    //   destination: 'workspaces',
+    //   contentType: type,
+    //   method: 'get',
+    //   workspaceId: workspaceData.id,
+    //   fileName: `/${response?.id}.${type}`,
+    // });
+    // setTimeout(() => {
+    //   DocumentDownloaderWeb.downloadFile(
+    //     signUrlResponse.presignedUrl,
+    //     `${response?.id}.${type}`,
+    //     type
+    //   );
+    // }, 1000);
     setIsDownload(false);
   };
 
