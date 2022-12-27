@@ -740,7 +740,8 @@ const getMessageForV1 = (msg, messageObj) => {
       _id: msg._id,
       text: msg.text,
       location: [],
-      messageType: msg.type || messageObj?.pn_gcm?.data?.messageType,
+      messageType:
+        msg.type || messageObj?.pn_gcm?.data?.messageType || msg.sType,
       channelID: msg.cId,
       createdAt: msg.cAt,
       senderID: msg.sId,
@@ -762,6 +763,16 @@ const getMessageForV1 = (msg, messageObj) => {
       },
       storageStatus: msg.sSts,
     };
+    if (msg.sType === 'DWLD') {
+      (messageEntity.data.queryParams = {
+        workspaceId: msg?.data?.workspaceId || '',
+      }),
+        (messageEntity.data.fileName = msg?.data?.fileName),
+        (messageEntity.data.downloadContentType =
+          msg?.data?.downloadContentType || ''),
+        (messageEntity.data.id = msg?.data?.id || '');
+      messageEntity.data.status = 'S';
+    }
     const mediaItems = [];
     if (msg.media && msg.media?.length > 0) {
       msg.media.map((x) => {
