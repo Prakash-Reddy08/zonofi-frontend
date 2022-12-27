@@ -13,6 +13,7 @@ import {
   clearSession,
   dispatch,
   eventsOperations,
+  updateSelectedPrincipal,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
@@ -69,6 +70,13 @@ const LoginOnBehalf = (props) => {
     const response = await onLoginOnBehalf(mobile);
     if (response.status === 200 && channelId && isWebPlatform) {
       dispatch(clearSession);
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: '',
+          id: '',
+          workspaceId: '',
+        })
+      );
       dispatch(eventsOperations?.removeEvents());
       linkTo(`/admin/channels/chat?channelID=${channelId}`);
     } else if (!isWebPlatform) {

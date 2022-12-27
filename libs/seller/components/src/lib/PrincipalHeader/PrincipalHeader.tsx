@@ -65,6 +65,7 @@ const PrincipalHeader = ({
           inviteId: linkedWorkSpaces[0].inviteId,
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
+          workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
         })
       );
     }
@@ -76,6 +77,7 @@ const PrincipalHeader = ({
         updateSelectedPrincipal({
           id: '',
           customerName: 'All',
+          workspaceId: '',
         })
       );
     }

@@ -116,6 +116,7 @@ const PrincipalDropDown = (props) => {
                             inviteId: el.inviteId,
                             principalWorkspaceId: el.principalWorkspaceId,
                             spaceName: el.spaceName,
+                            workspaceId: el?.clientWorkspaceId,
                           })
                         );
                         setShow(!show);

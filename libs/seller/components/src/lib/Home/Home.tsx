@@ -77,6 +77,7 @@ const Home = (props) => {
           inviteId: linkedWorkSpaces[0].inviteId,
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
+          workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
         })
       );
     }
@@ -188,18 +189,20 @@ const Home = (props) => {
                     </View>
                     <View style={styles.OrdersClaims}>
                       <Orders
-                        sellerWorkspaceId={
-                          selectedLinkedWorkSpace?.principalWorkspaceId ?? ''
-                        }
+                        selectedPrincipal={selectedLinkedWorkSpace}
+                        // sellerWorkspaceId={
+                        //   selectedLinkedWorkSpace?.principalWorkspaceId ?? ''
+                        // }
                         customerId={selectedLinkedWorkSpace?.inviteId}
                         getOrders={getOrders}
                         workspaceId={workspace?.id}
                       />
                       <Claims
-                        principalWorkspaceID={
-                          selectedLinkedWorkSpace?.principalWorkspaceId
-                        }
-                        inviteId={selectedLinkedWorkSpace?.inviteId ?? ''}
+                        // principalWorkspaceID={
+                        //   selectedLinkedWorkSpace?.principalWorkspaceId
+                        // }
+                        // inviteId={selectedLinkedWorkSpace?.inviteId ?? ''}
+                        selectedPrincipal={selectedLinkedWorkSpace}
                         claimsData={claimsData}
                         workspaceId={workspace?.id}
                       />

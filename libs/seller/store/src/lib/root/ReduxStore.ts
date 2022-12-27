@@ -33,7 +33,7 @@ export function configureStore(initialState) {
       'threadsData',
       'hierarchyData',
       'customersData',
-      'UserPreferences',
+      'userPreferencesData',
     ],
     // whitelist: ['usersData', 'groupsData', 'contactsData'],
     blacklist: ['messagesData'],

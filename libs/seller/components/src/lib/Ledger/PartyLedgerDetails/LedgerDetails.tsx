@@ -117,6 +117,9 @@ const LedgerDetails = (props) => {
   // } else {
   //   isShowHeader = true;
   // }
+  const jnjJanCutOffEnabled: boolean = envConfig.getConfigValue(
+    'JNJ_CUTOFF_JAN_ENABLED'
+  );
 
   const getInitialDates = () => {
     if (
@@ -132,6 +135,18 @@ const LedgerDetails = (props) => {
       setEndDate(moment().toDate());
     } else {
       setStartDate(getInitialStartDate);
+      setEndDate(getInitialEndDate);
+    }
+
+    if (
+      selectedPrincipal?.principalWorkspaceId &&
+      jnjPrincipalWorkspaceIds?.includes(
+        selectedPrincipal?.principalWorkspaceId
+      ) &&
+      jnjJanCutOffEnabled &&
+      moment(getInitialStartDate).month() === 0
+    ) {
+      setStartDate(moment(getInitialStartDate).add(1, 'days').toDate());
       setEndDate(getInitialEndDate);
     }
   };
