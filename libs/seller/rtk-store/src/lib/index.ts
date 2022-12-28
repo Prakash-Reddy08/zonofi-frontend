@@ -25,3 +25,4 @@ export * from './kyc';
 export * from './routes';
 export * from './miscellaneous';
 export * from './channels';
+export * from './orders';
