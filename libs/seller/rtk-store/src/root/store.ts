@@ -5,7 +5,6 @@ import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
-import thunk from 'redux-thunk';
 import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
@@ -15,14 +14,13 @@ const persistConfig = {
   key: 'root',
   storage: localAppStorage,
   whitelist: [
-    'Api',
     userSlice.name,
     workspaceSlice.name,
     channelsSlice.name,
     kycSlice.name,
     inviteSlice.name,
   ],
-  blacklist: ['messagesData', miscellaneousSlice.name],
+  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
 };
 
 const rootReducer = (state: any, action: any) => {
@@ -33,16 +31,14 @@ const rootReducer = (state: any, action: any) => {
 };
 
 const pReducer = persistReducer(persistConfig, rootReducer);
-//@ts-ignore
-const createDebugger = require('redux-flipper').default;
 
 const reduxStore = configureStore({
   reducer: pReducer,
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
+  middleware: (gDM) =>
+    gDM({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat([Api.middleware, thunk, createDebugger()]),
+    }).concat(Api.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

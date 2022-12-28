@@ -7,8 +7,8 @@ import {
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 import { store } from '../root/store';
-import { getRefreshToken, getToken, logOut, onRefreshToken } from '../auth';
-import { getConfigValue } from '@zonofi/shared';
+// import { getRefreshToken, getToken, logOut, onRefreshToken } from '../auth';
+// import { getConfigValue } from '@zonofi/shared';
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -18,9 +18,10 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('API_ENDPOINT'),
+  baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    const accessToken = getToken(store.getState());
+    // const accessToken = getToken(store.getState());
+    const accessToken = store.getState().userAuth.token;
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
@@ -36,8 +37,10 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  const refreshToken = getRefreshToken(store.getState());
-  const accessToken = getToken(store.getState());
+  // const refreshToken = getRefreshToken(store.getState());
+  // const accessToken = getToken(store.getState());
+  const refreshToken = store.getState().userAuth.refreshToken;
+  const accessToken = store.getState().userAuth.token;
 
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
@@ -55,10 +58,10 @@ export const baseQueryWithReauth: BaseQueryFn<
     if (refreshResult.data) {
       //@ts-ignore
       const tokens: RefreshTokenResponse = refreshResult.data;
-      api.dispatch(onRefreshToken(tokens));
+      // api.dispatch(onRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
     } else {
-      api.dispatch(logOut());
+      // api.dispatch(logOut());
     }
   }
   return result;

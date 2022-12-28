@@ -23,7 +23,6 @@ export const initialUserAuthState: UserAuthState = {
   otp: '',
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
-  fcmToken: '',
 };
 
 export const userSlice = createSlice({
@@ -92,4 +91,14 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 export const getToken = createSelector(
   getUserAuthState,
   (state) => state.token
+);
+
+export const getRefreshToken = createSelector(
+  getUserAuthState,
+  (state) => state.refreshToken
+);
+
+export const getUserData = createSelector(
+  getUserAuthState,
+  (state) => state.userData
 );
