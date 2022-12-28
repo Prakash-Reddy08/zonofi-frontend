@@ -65,7 +65,7 @@ const SettlementTable = (props) => {
       case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT_FAILED:
         return <img src={SVGS.CancelledIcon} />;
       case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_INITIATED:
-        return <img src={SVGS.Unpaid} />;
+        return <img src={SVGS.OverDue} />;
       default:
         return null;
     }
@@ -362,7 +362,11 @@ const SettlementTable = (props) => {
           let statusAsset = getPaymentsStatusAsset(data?.settlementStatus);
           console.log(statusVal, typeof statusVal, 'data?.settlementStatus');
           let status = statusVal ? statusVal : '-';
-          if (status === 'Settled To Seller') status = 'Settled';
+          if (status === 'Settled To Seller') {
+            status = 'Settled';
+          } else if (status === 'Settled To Seller Initiated') {
+            status = 'Initiated';
+          }
           return (
             <div
               style={{
