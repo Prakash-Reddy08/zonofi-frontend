@@ -236,6 +236,7 @@ const styles = EStyleSheet.create({
     letterSpacing: 1.2,
     paddingRight: 10,
   },
+  
   inputView: {
     width: '30vw',
     borderColor: '#292933', // #34353e

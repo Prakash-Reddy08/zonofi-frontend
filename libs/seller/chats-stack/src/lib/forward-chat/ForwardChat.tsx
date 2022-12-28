@@ -118,7 +118,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
         ) : (
           <View style={{ alignSelf: 'center', marginTop: 25 }}>
             <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
-              Forward to...
+              Forward to... 87
             </Text>
           </View>
         )}

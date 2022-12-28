@@ -8,7 +8,7 @@ import { isWeb } from '@zonofi/seller-helpers';
 const isWebPlatform = isWeb();
 
 export default (props) => {
-  const { headerTitle = 'Forward to...', goBack = () => {} } = props;
+  const { headerTitle = 'Forward to... 90', goBack = () => {} } = props;
   const theme = useTheme() as any;
 
   return (

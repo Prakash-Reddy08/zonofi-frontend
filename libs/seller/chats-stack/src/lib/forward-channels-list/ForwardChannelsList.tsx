@@ -203,7 +203,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
           <Text
             style={[theme.fonts.light, theme.fonts.medium, { color: 'white' }]}
           >
-            Forward to...
+            Forward to... 45
           </Text>
         </View>
         {renderChannels(ChannelType.MyChannels)}

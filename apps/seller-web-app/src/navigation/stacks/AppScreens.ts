@@ -26,6 +26,7 @@ import {
 } from './InvitesScreenNavigator';
 import PrincipalNavigator from './PrincipalNavigator';
 import SalesNavigator from './SalesNavigator';
+import CommereceNavigator from './CommereceNavigator';
 
 export const screens = [
   {
@@ -63,6 +64,13 @@ export const screens = [
     name: 'Sales',
     icon: 'stream',
     component: SalesNavigator,
+    layout: '/admin',
+  },
+  {
+    path: 'commerce',
+    name: 'Commerce',
+    icon: 'stream',
+    component: CommereceNavigator,
     layout: '/admin',
   },
   // {

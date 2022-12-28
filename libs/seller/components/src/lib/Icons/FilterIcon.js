@@ -5,8 +5,8 @@ const FilterIcon = () => {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
-      width="17.143"
-      height="15.108"
+      width="22.143"
+      height="22.108"
       viewBox="0 0 20.143 15.108"
     >
       <G id="Filter_" data-name="Filter " transform="translate(-1061 -30)">

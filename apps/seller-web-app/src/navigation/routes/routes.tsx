@@ -328,6 +328,14 @@ const linking = {
               },
             },
           },
+          commerce: {
+            path: 'commerce',
+            screens: {
+              orders: {
+                path: 'orders',
+              },
+            },
+          },
           app: {
             path: 'channels/chat/app',
           },
@@ -1164,6 +1172,42 @@ const renderAppSidebar = (
                 }}
               >
                 Sales
+              </Text>
+            </View>
+          )}
+
+          {prop.path === 'commerce' && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <View
+                style={{
+                  paddingBottom: 3,
+                }}
+              >
+                <PrincipalIcon
+                  color={
+                    path.includes('admin/commerce') ? '#64e6ba' : '#a1a3b4'
+                  }
+                  width={24}
+                  height={24}
+                />
+              </View>
+              <Text
+                style={{
+                  marginBottom: 10,
+                  color: path.includes('admin/commerce')
+                    ? '#64e6ba'
+                    : '#a1a3b4',
+                  textAlign: 'center',
+                  fontSize: 12,
+                  fontFamily: '"Fira Sans", sans-serif',
+                }}
+              >
+                commerce
               </Text>
             </View>
           )}

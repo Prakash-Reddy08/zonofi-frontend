@@ -279,9 +279,9 @@ const ForwardContainer = (props: ForwardProps) => {
           <Header goBack={() => props.navigation.goBack()} />
         ) : (
           <View style={{ alignSelf: 'center', marginTop: 25 }}>
-            <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
-              Forward to...
-            </Text>
+            {/* <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
+              Forward to... 56
+            </Text> */}
           </View>
         )}
 
@@ -309,12 +309,12 @@ const ForwardContainer = (props: ForwardProps) => {
                 top: 20,
               }}
             >
-              <ChannelsList
+              {/* <ChannelsList
                 channels={channels}
                 onForwardClick={onForwardClick}
                 selectedChannels={selectedChannels}
                 onChannelClicked={onChannelClicked}
-              />
+              /> */}
             </View>
           </ScrollView>
         )}
