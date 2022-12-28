@@ -1,6 +1,7 @@
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
+    opacity30: '#64E6BA4D',
   },
   redVioletLinearGradient: {
     firstColor: '#CA3438',
@@ -202,4 +203,5 @@ export const colors = {
     firstColor: '#1C1D25',
     secondColor: '#1C1D2500',
   },
+  independence: { color: '#565767' },
 };
