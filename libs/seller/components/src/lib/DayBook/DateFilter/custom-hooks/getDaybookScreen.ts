@@ -59,7 +59,8 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
       endDate: string,
       selectedId: string
     ) => void,
-    openDateRangePickerModal: boolean
+    openDateRangePickerModal: boolean,
+    isTeamCollection?: boolean
   ) => {
     switch (selectedDateId) {
       case DayFilterOption.Select_Date:
@@ -67,18 +68,22 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
         break;
       case DaybookDateFilterOption.Yesterday:
         updateDaybookFilterInfo(
-          moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-            'DD/MM/YYYY'
-          ),
+          isTeamCollection
+            ? moment().subtract(1, 'days').format('DD/MM/YYYY')
+            : moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
+                'DD/MM/YYYY'
+              ),
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           selectedDateId
         );
         break;
       case DaybookDateFilterOption.Today:
         updateDaybookFilterInfo(
-          moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-            'DD/MM/YYYY'
-          ),
+          isTeamCollection
+            ? moment().format('DD/MM/YYYY')
+            : moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
+                'DD/MM/YYYY'
+              ),
           moment().format('DD/MM/YYYY'),
           selectedDateId
         );

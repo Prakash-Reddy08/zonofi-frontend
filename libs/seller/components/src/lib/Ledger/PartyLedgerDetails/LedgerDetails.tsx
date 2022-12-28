@@ -30,7 +30,11 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
-import { envConfig } from '@zonofi/seller-helpers';
+import {
+  DocumentDownloader as DocumentDownloaderWeb,
+  envConfig,
+} from '@zonofi/seller-helpers';
+
 // import {voucherType} from '../voucherType';
 
 // const voucherType = [
@@ -57,6 +61,8 @@ const LedgerDetails = (props) => {
     pendingLedgerDownloadTasks,
     downloadedFiles,
     customerName,
+    downloadSignedUrlLedger,
+
     // voucherTypes
   } = props;
   const pageSize = 20;
@@ -111,6 +117,9 @@ const LedgerDetails = (props) => {
   // } else {
   //   isShowHeader = true;
   // }
+  const jnjJanCutOffEnabled: boolean = envConfig.getConfigValue(
+    'JNJ_CUTOFF_JAN_ENABLED'
+  );
 
   const getInitialDates = () => {
     if (
@@ -126,6 +135,18 @@ const LedgerDetails = (props) => {
       setEndDate(moment().toDate());
     } else {
       setStartDate(getInitialStartDate);
+      setEndDate(getInitialEndDate);
+    }
+
+    if (
+      selectedPrincipal?.principalWorkspaceId &&
+      jnjPrincipalWorkspaceIds?.includes(
+        selectedPrincipal?.principalWorkspaceId
+      ) &&
+      jnjJanCutOffEnabled &&
+      moment(getInitialStartDate).month() === 0
+    ) {
+      setStartDate(moment(getInitialStartDate).add(1, 'days').toDate());
       setEndDate(getInitialEndDate);
     }
   };
@@ -216,12 +237,10 @@ const LedgerDetails = (props) => {
   const handleDownload = async (type) => {
     setIsDownload(true);
 
-    let partyWorkspaceId = selectedPrincipal?.id;
-    let fromDate;
-    let toDate;
+    const partyWorkspaceId = selectedPrincipal?.id;
 
-    fromDate = moment(startDate).format('DD/MM/YYYY');
-    toDate = moment(endDate).format('DD/MM/YYYY');
+    const fromDate = moment(startDate).format('DD/MM/YYYY');
+    const toDate = moment(endDate).format('DD/MM/YYYY');
 
     const response = await downloadLedger({
       workspaceId: workspaceData.id,
@@ -232,17 +251,29 @@ const LedgerDetails = (props) => {
       // pageNo,
       // pageSize: 5,
     });
-    setDownloadFileId(response.id);
+    // const signUrlResponse = await downloadSignedUrlLedger({
+    //   destination: 'workspaces',
+    //   contentType: type,
+    //   method: 'get',
+    //   workspaceId: workspaceData.id,
+    //   fileName: `/${response?.id}.${type}`,
+    // });
+    // setTimeout(() => {
+    //   DocumentDownloaderWeb.downloadFile(
+    //     signUrlResponse.presignedUrl,
+    //     `${response?.id}.${type}`,
+    //     type
+    //   );
+    // }, 1000);
+    setIsDownload(false);
   };
 
   const handlePDF = async () => {
-    setDownloadFileId('');
     // setIsShare(true);
     await handleDownload('pdf');
   };
 
   const handleCSV = async () => {
-    setDownloadFileId('');
     await handleDownload('csv');
   };
 
@@ -549,6 +580,7 @@ const mapDispatchToProps = {
   getLedgerBalance: ledgerOperations.getLedgerBalance,
   getLedgerTransactionSearch: ledgerOperations.getLedgerTransactionSearch,
   downloadLedger: ledgerOperations.downloadLedger,
+  downloadSignedUrlLedger: ledgerOperations.downloadSignedUrlLedger,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(LedgerDetails);

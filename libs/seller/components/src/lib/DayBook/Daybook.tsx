@@ -66,7 +66,7 @@ const Daybook = (props) => {
     );
     updateDateFilters(
       SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
-      startDate,
+      endDate,
       endDate,
       selectedId
     );
