@@ -7,6 +7,7 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path={'*'} element={<OrderScreen />} />
         <Route path={ROUTES.ORDER_SCREEN} element={<OrderScreen />} />
       </Routes>
     </BrowserRouter>
