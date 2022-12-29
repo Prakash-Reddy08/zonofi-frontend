@@ -1,16 +1,23 @@
-import { GradientView } from '@zonofi/shared';
 import React from 'react';
-import { OrderDetailsSummary } from '@zonofi/commerce/order-stack';
 import AddOrder from 'libs/commerce/order-stack/src/lib/add-order/add-order';
+import LinearGradient from 'react-native-linear-gradient';
+import { EmptyOrderHeader } from '@zonofi/commerce/order-stack';
 
-interface OrderDetailsScreenProps {}
+interface EmptyOrderScreenProps {}
 
-export const EmptyOrderScreen: React.FC<OrderDetailsScreenProps> = () => {
-  const orderStatus = 'draft';
+export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   return (
-    <GradientView>
-      <OrderDetailsSummary orderStatus={orderStatus} />
+    <LinearGradient
+      colors={['#21222b', '#000000']}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        padding: 5,
+      }}
+    >
+      <EmptyOrderHeader />
       <AddOrder />
-    </GradientView>
+    </LinearGradient>
   );
 };
