@@ -1,6 +1,6 @@
 import React from 'react';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
 
 import {
   View,

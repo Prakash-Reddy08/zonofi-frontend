@@ -105,7 +105,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
         <PreferenceSelectionCard
-          iconName={SVGS.Bank}
+          iconName={SVGS.BankIcon}
           paymentType={PaymentMode.Net_Banking}
           isSelected={settings?.netBanking}
           onChange={setPaymentPreferences}
@@ -141,21 +141,25 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
       </View>
-      {!_.isEmpty(userData?.customerBankDetails) && <View style={styles.textView}>
-        <View>
-          <View style={styles.flexRow}>
-            <img src={SVGS.BankIcon} height={30} width={33} />
-            <Text style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}>
-              Manage Bank Accounts
+      {!_.isEmpty(userData?.customerBankDetails) && (
+        <View style={styles.textView}>
+          <View>
+            <View style={styles.flexRow}>
+              <img src={SVGS.BankIcon} height={30} width={33} />
+              <Text
+                style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}
+              >
+                Manage Bank Accounts
+              </Text>
+            </View>
+            <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
+              All Payments Received Through zono.money Collection Infra Will Be
+              Settled In Your Default Bank Account
             </Text>
           </View>
-          <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
-            All Payments Received Through zono.money Collection Infra Will Be
-            Settled In Your Default Bank Account
-          </Text>
+          <AddBankButton />
         </View>
-        <AddBankButton />
-      </View>}
+      )}
       <View style={styles.detailsView}>
         {userData?.customerBankDetails.map((item) => {
           return (

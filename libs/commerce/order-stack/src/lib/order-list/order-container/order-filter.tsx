@@ -1,8 +1,7 @@
 import React from 'react';
-import { CheckCircleIcon } from '@zonofi/seller-components';
 import { OrderStatusTypes } from '@zonofi/shared';
 import { Pressable, Text, View } from 'react-native';
-
+import { SVGS } from '../../../../../Assets';
 const Filters = (props: any) => {
   const {
     toggleFilter,
@@ -12,7 +11,7 @@ const Filters = (props: any) => {
     selectedCustomer,
   } = props;
 
-  let filterType = Array.from(filters?.keys());
+  const filterType = Array.from(filters?.keys());
 
   const renderSingleFilter = ({ name, type }: any, index: number) => (
     <Pressable
@@ -48,7 +47,7 @@ const Filters = (props: any) => {
             flexDirection: 'column',
           }}
         >
-          <CheckCircleIcon
+          <SVGS.CheckCircleIcon
             fontSize={'small'}
             htmlColor="#fff"
             style={{
@@ -101,7 +100,7 @@ const Filters = (props: any) => {
             flexDirection: 'column',
           }}
         >
-          <CheckCircleIcon
+          <SVGS.CheckCircleIcon
             fontSize={'small'}
             htmlColor="#fff"
             style={{

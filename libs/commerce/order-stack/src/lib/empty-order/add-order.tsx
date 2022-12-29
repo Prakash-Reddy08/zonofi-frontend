@@ -1,11 +1,9 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
+import { colors, fontConfig } from '@zonofi/shared';
 import { OSVGS } from '../order-list/common';
 
 const AddOrder = (props: any) => {
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
   return (
     <View
       style={{
@@ -44,7 +42,7 @@ const AddOrder = (props: any) => {
           flexDirection: 'row',
         }}
       >
-        <Text style={[{ color: colors.white, paddingLeft: 8 }]}>ADD</Text>
+        <Text style={[{ color: colors.white.color, paddingLeft: 8 }]}>ADD</Text>
       </TouchableOpacity>
     </View>
   );

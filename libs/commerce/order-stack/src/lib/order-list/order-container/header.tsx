@@ -1,4 +1,3 @@
-import { FilterIcon } from '@zonofi/seller-components';
 import React, { useState } from 'react';
 import {
   View,
@@ -12,6 +11,7 @@ import Icon from 'react-native-easy-icon';
 import { OSearchIcon } from '../common/icons';
 import { OSVGS } from '../common/svg';
 import RenderOrderActionItems from './render-order-action-items';
+import { SVGS } from '../../../../../Assets';
 
 const Header = (props: any) => {
   const [text, setText] = useState('');
@@ -198,7 +198,7 @@ const Header = (props: any) => {
                 setIsFilterSelected(true);
               }}
             >
-              <FilterIcon />
+              <SVGS.FilterIcon />
             </Pressable>
             <RenderOrderActionItems />
           </View>
