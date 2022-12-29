@@ -1,4 +1,4 @@
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';

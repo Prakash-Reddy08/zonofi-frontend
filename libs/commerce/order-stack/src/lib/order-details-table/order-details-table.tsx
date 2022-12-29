@@ -1,5 +1,4 @@
-import { ReactTable } from '@zonofi/seller-components';
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat, ReactTable } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
