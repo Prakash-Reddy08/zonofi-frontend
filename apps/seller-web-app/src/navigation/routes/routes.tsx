@@ -338,6 +338,14 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
+          commerceApp: {
+            path: 'commerce',
+            screens: {
+              order: {
+                path: 'order',
+              },
+            },
+          },
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',

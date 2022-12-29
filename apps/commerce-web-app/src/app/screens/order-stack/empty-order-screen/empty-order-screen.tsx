@@ -5,7 +5,6 @@ import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
   dispatch,
-  getUserData,
   useCreateOrderMutation,
   useLazyGetUserQuery,
   useAppSelector,
@@ -18,7 +17,6 @@ import { ROUTES } from '../../../navigation/routes';
 interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
-  const orderStatus = 'draft';
   const [post, response] = useCreateOrderMutation();
   const [fetchUser, userResponse] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
@@ -26,7 +24,6 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const workspaceId = searchParams.get('wid');
   const principalWorkspaceId = searchParams.get('pwid');
   const navigate = useNavigate();
-  const userData = useAppSelector(getUserData);
   const tokenValue = useAppSelector(getToken);
   const order = useAppSelector(getActiveOrder);
   console.log(order, 'order');
@@ -45,11 +42,11 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [tokenValue]);
 
   React.useEffect(() => {
-    if (userResponse?.isSuccess && userData) {
+    if (userResponse?.isSuccess) {
       post({
         body: {
           documentDate: '2021-11-11T10:11:32.622Z',
-          customerId: '71aa0f31-00c2-4606-a29c-71f06524f6f1',
+          customerId: principalWorkspaceId,
           status: 'PaymentAuthorized',
           orderMetaData: {
             refOrderNumber: 'testingEmptyOrder004',
@@ -60,10 +57,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           },
           orderLine: [],
         },
-        workspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
+        workspaceId: workspaceId,
       });
     }
-  }, [userData, userResponse]);
+  }, [userResponse]);
 
   return (
     <LinearGradientCard

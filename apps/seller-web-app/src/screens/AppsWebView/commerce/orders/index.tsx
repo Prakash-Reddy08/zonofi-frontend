@@ -1,0 +1,71 @@
+import React from 'react';
+import { PrincipalHeader } from '@zonofi/seller-components';
+import {
+  authenticationTokenOperations,
+  getSelectedPrincipal,
+  useAppSelector,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+import { View } from 'react-native';
+import IframeComm from 'react-iframe-comm';
+import { connect } from 'react-redux';
+
+interface OrderScreenProps {
+  workspaceData: any;
+  token: string;
+}
+
+const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
+  workspaceData,
+  token,
+}) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const attributes = {
+    src: `http://localhost:4200/empty-order?token=${token}&wid=${workspaceData.id}&pwid=${selectedPrincipal.id}`,
+    width: '100%',
+    height: '100%',
+    frameBorder: 0,
+  };
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', flex: 1 }}>
+        <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, flexDirection: 'row' }}>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: '#21222b',
+              }}
+            >
+              <View
+                style={{
+                  zIndex: 999,
+                  height: 73,
+                  padding: 5,
+                  backgroundColor: '#2D2F39',
+                }}
+              >
+                {<PrincipalHeader PrincipalTabSearch="" />}
+              </View>
+
+              <IframeComm attributes={attributes} />
+            </View>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const mapStateToProps = () => {
+  const user = userOperations.getUser();
+  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  const token = authenticationTokenOperations.getAllTokens().token;
+
+  return {
+    workspaceData,
+    token,
+  };
+};
+export default connect(mapStateToProps, null)(CommerceOrderAppWebView);
