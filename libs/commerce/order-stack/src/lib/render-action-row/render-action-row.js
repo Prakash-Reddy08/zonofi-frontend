@@ -1,7 +1,7 @@
 import React from 'react';
 import moment from 'moment';
 import { View, Text } from 'react-native';
-// import ReactCalendar from '../react-calender/react-calender';
+import ReactCalendar from '../react-calender/react-calender';
 
 //TOD: REVSIT
 export const RenderActionRow = (props) => {
@@ -34,14 +34,14 @@ export const RenderActionRow = (props) => {
           marginRight: '2%',
         }}
       >
-        {/* <ReactCalendar
+        <ReactCalendar
           startDate={startDate}
           endDate={endDate}
           setStartDate={setStartDate}
           setEndDate={setEndDate}
           setSortValue={setSortValue}
           setIsDateRange={setIsDateRange}
-        /> */}
+        />
       </View>
     );
   };

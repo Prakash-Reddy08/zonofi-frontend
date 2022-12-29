@@ -133,6 +133,7 @@ const PrincipalHeader = ({
               />
             </View>
           )}
+
           {disable ? (
             <View style={[styles.tabView]}>
               <View
@@ -344,6 +345,22 @@ const PrincipalHeader = ({
           )}
         </View>
       </Animated.View>
+
+      <TouchableOpacity
+        style={{
+          backgroundColor: '#5BBE84',
+          width: 141,
+          height: 34,
+          borderRadius: 4,
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'row',
+          marginRight: '1.3%',
+        }}
+        onPress={() => navigation.navigate('/commerce/empty-order')}
+      >
+        <Text style={[{ color: 'white', paddingLeft: 8 }]}>Create Order</Text>
+      </TouchableOpacity>
     </View>
   ) : (
     <View
@@ -456,6 +473,8 @@ const PrincipalHeader = ({
           </View>
         </View>
       </Animated.View>
+
+
     </View>
   );
 };
