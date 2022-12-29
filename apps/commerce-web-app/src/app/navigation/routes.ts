@@ -2,4 +2,5 @@ export const ROUTES = {
   ORDER_SCREEN: '/order',
   ORDER_DETAILS_SCREEN: '/order-details',
   EMPTY_ORDERS_SCREEN: '/empty-order',
+  PRODUCTS_LIST: '/products-list',
 };

@@ -38,7 +38,7 @@ export interface CreateOrderRequest {
 }
 
 export interface ActiveOrder {
-  id: string;
+  id: number;
 }
 
 export interface addItemsToOrderResponse {

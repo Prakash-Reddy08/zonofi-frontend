@@ -9,6 +9,7 @@ import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
 import { miscellaneousSlice } from '../miscellaneous';
+import { TypedUseSelectorHook, useSelector } from 'react-redux';
 
 const persistConfig = {
   key: 'root',
@@ -45,3 +46,4 @@ export type RootState = ReturnType<typeof store.getState>;
 export const persistor = persistStore(reduxStore);
 export const store = reduxStore;
 export const dispatch = reduxStore?.dispatch;
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

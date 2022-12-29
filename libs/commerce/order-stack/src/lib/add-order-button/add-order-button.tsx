@@ -3,7 +3,10 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '@zonofi/shared';
 import { OSVGS } from '../svg';
 
-const AddOrder = (props: any) => {
+interface AddOrderButtonProps {
+  navigate: () => void;
+}
+export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
   return (
     <View
       style={{
@@ -47,5 +50,3 @@ const AddOrder = (props: any) => {
     </View>
   );
 };
-
-export default AddOrder;
