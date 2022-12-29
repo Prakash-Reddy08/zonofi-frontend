@@ -1,6 +1,13 @@
-import { CheckCircleIcon } from './svgs/check-circle-icon';
-import FilterIcon from './svgs/filterIcon.svg';
+import DownloadCircle from './svgs/downloadCircle.svg';
+import CheckBoxGreen from './svgs/checkboxGreen.svg';
+import CheckBox from './svgs/checkbox.svg';
+import CloseIcon from './svgs/closeIcon.svg';
+import SearchIcon from './svgs/searchIcon.svg';
+
 export const SVGS = {
-  FilterIcon: FilterIcon,
-  CheckCircleIcon: CheckCircleIcon,
+  DownloadCircle: DownloadCircle,
+  CheckBoxGreen: CheckBoxGreen,
+  CheckBox: CheckBox,
+  CloseIcon: CloseIcon,
+  SearchIcon: SearchIcon,
 };

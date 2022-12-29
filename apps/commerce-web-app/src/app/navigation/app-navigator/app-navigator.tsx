@@ -4,6 +4,7 @@ import {
   EmptyOrderScreen,
   OrderDetailsScreen,
   OrderScreen,
+  ProductsListScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -20,6 +21,10 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.EMPTY_ORDERS_SCREEN}
           element={<EmptyOrderScreen />}
+        />
+        <Route
+          path={ROUTES.PRODUCTS_LIST_SCREEN}
+          element={<ProductsListScreen />}
         />
       </Routes>
     </BrowserRouter>

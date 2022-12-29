@@ -18,8 +18,11 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
-      "@zonofi/commerce/order-stack": [
+      "@zonofi/commerce-order-stack": [
         "libs/commerce/order-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-products-stack": [
+        "libs/commerce/products-stack/src/index.ts"
       ],
       "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
       "@zonofi/field-collection-auth-stack": [

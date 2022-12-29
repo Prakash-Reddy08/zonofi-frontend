@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { GradientView } from '@zonofi/shared';
-import { OrderHeader, OrderList, RenderActionRow } from '@zonofi/commerce/order-stack';
+import {
+  OrderHeader,
+  OrderList,
+  RenderActionRow,
+} from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 
 interface OrderScreenProps {
