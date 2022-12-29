@@ -31,7 +31,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const order = useAppSelector(getActiveOrder);
   console.log(order, 'order');
   const navigateToProductList = () => {
-    navigate(ROUTES.PRODUCTS_LIST);
+    navigate(ROUTES.PRODUCTS_LIST_SCREEN);
   };
 
   React.useEffect(() => {
