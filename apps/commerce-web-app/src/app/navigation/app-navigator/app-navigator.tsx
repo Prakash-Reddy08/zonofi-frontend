@@ -1,6 +1,10 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { OrderDetailsScreen, OrderScreen } from '../../screens';
+import {
+  EmptyOrderScreen,
+  OrderDetailsScreen,
+  OrderScreen,
+} from '../../screens';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
@@ -12,6 +16,10 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.ORDER_DETAILS_SCREEN}
           element={<OrderDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.EMPTY_ORDERS_SCREEN}
+          element={<EmptyOrderScreen />}
         />
       </Routes>
     </BrowserRouter>
