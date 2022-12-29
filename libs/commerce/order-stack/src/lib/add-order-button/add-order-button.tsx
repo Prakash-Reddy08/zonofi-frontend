@@ -44,6 +44,7 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
           marginTop: 25,
           flexDirection: 'row',
         }}
+        onPress={navigate}
       >
         <Text style={[{ color: colors.white.color, paddingLeft: 8 }]}>ADD</Text>
       </TouchableOpacity>
