@@ -3,7 +3,7 @@ import React from 'react';
 import {
   OrderDetailsSummary,
   OrderDetailsTable,
-} from '@zonofi/commerce/order-stack';
+} from '@zonofi/commerce-order-stack';
 
 interface OrderDetailsScreenProps {}
 

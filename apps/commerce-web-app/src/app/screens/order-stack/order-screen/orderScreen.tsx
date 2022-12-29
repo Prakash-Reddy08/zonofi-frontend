@@ -3,7 +3,7 @@ import {
   OrderHeader,
   OrderList,
   RenderActionRow,
-} from '@zonofi/commerce/order-stack';
+} from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import LinearGradient from 'react-native-linear-gradient';
 
