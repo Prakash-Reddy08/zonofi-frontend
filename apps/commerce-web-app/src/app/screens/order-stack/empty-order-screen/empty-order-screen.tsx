@@ -22,7 +22,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const workspaceId = searchParams.get('wid');
-  const principalWorkspaceId = searchParams.get('pwid');
+  const customerInviteId = searchParams.get('cid');
   const navigate = useNavigate();
   const tokenValue = useAppSelector(getToken);
   const order = useAppSelector(getActiveOrder);
@@ -46,7 +46,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
       post({
         body: {
           documentDate: '2021-11-11T10:11:32.622Z',
-          customerId: principalWorkspaceId,
+          customerId: customerInviteId,
           status: 'PaymentAuthorized',
           orderMetaData: {
             refOrderNumber: 'testingEmptyOrder004',

@@ -22,7 +22,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const attributes = {
-    src: `http://localhost:4200/empty-order?token=${token}&wid=${workspaceData.id}&pwid=${selectedPrincipal.id}`,
+    src: `http://localhost:4200/empty-order?token=${token}&wid=${workspaceData.id}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,

@@ -14,7 +14,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: CreateOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce/orders/${args.workspaceId}`,
+        url: `commerce-v2/orders/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -24,7 +24,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce/orders/additemtoorder/${args.workspaceId}`,
+        url: `commerce-v2/orders/updateOrderLine/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
