@@ -1,5 +1,5 @@
 import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
-import { GradientView, LoadingSpinner } from '@zonofi/shared';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -66,7 +66,12 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [userData, userResponse]);
 
   return (
-    <GradientView>
+    <LinearGradientCard
+      colors={[
+        colors.backgroundLinearGradient.firstColor,
+        colors.backgroundLinearGradient.secondColor,
+      ]}
+    >
       {response.isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
@@ -75,6 +80,6 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}
-    </GradientView>
+    </LinearGradientCard>
   );
 };

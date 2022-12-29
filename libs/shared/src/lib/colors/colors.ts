@@ -203,5 +203,11 @@ export const colors = {
     firstColor: '#1C1D25',
     secondColor: '#1C1D2500',
   },
+  blackLinearGradient: {
+    firstcolor: '#21222B',
+    secondcolor: '#000000',
+  },
+  zonoBlack: { color: '#000000' },
+  backButtonBorder: { color: '#535353' },
   independence: { color: '#565767' },
 };

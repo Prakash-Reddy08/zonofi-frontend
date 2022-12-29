@@ -145,8 +145,6 @@ const OrdersAppWebView = (props) => {
     };
   }
 
-
-
   const params = _pickBy(payload, _identity);
 
   const queryParams = Object.keys(params)
@@ -284,7 +282,7 @@ const OrdersAppWebView = (props) => {
   };
 
   const attributes = {
-    src: `${URL}`,
+    src: 'http://localhost:4200/empty-order?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY3MjIzMjM0OSwiZXhwIjoxNjc0NjUxNTQ5fQ.9ufnWjfcA2gM1Pdl02f8qkVrTDXhD8fiMx46ncix4Gc',
     width: '100%',
     height: '100%',
     frameBorder: 0, // show frame border just for fun...
