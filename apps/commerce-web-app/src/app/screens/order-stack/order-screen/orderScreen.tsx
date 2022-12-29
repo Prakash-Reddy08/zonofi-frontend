@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { GradientView } from '@zonofi/shared';
 import {
   OrderHeader,
   OrderList,
   RenderActionRow,
 } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface OrderScreenProps {
   prop1?: string;
@@ -19,7 +19,15 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const [sortValue, setSortValue] = useState('Show All');
 
   return (
-    <GradientView>
+    <LinearGradient
+      colors={['#21222b', '#000000']}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        padding: 5,
+      }}
+    >
       <OrderHeader />
       <RenderActionRow
         startDate={startDate}
@@ -30,6 +38,6 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         sortValue={sortValue}
       />
       <OrderList />
-    </GradientView>
+    </LinearGradient>
   );
 };

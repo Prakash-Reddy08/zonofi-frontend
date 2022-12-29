@@ -1,6 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ActiveOrder } from './model';
+import { ordersApi } from './api';
+import { ActiveOrder, CreateOrderResponse } from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
@@ -10,7 +11,7 @@ interface OrderData {
 
 export const initialOrderState: OrderData = {
   order: {
-    id: '',
+    id: 0,
   },
 };
 
@@ -18,9 +19,19 @@ export const ordersSlice = createSlice({
   name: SLICE_FEATURE_KEY,
   initialState: initialOrderState,
   reducers: {
-    addOrder(state, action: PayloadAction<ActiveOrder>) {
-      state.order = action.payload;
+    addOrder(state, action: PayloadAction<CreateOrderResponse>) {
+      state.order = {
+        id: action.payload.id,
+      };
     },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      ordersApi.endpoints.createOrder.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.addOrder(state, action);
+      }
+    );
   },
 });
 

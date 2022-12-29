@@ -4,6 +4,7 @@ export * from './lib/commerce-order-stack';
 export * from './lib/order-header/order-header';
 export * from './lib/svg/index';
 export * from './lib/render-action-row/render-action-row';
-export * from "./lib/order-list/order-list"
-export * from "./lib/icons/index"
-export * from "./lib/add-order/add-order"
+export * from './lib/order-list/order-list';
+export * from './lib/icons/index';
+export * from './lib/add-order-button/add-order-button';
+export * from './lib/empty-order-header/empty-order-header';
