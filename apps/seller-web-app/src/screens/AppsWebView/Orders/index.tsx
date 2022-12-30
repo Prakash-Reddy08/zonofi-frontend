@@ -282,7 +282,7 @@ const OrdersAppWebView = (props) => {
   };
 
   const attributes = {
-    src: `http://localhost:4200?swid=${payload.sellerWorkspaceId}&cwid=${payload.customerWorksapceId}`,
+    src: `${URL}`,
     width: '100%',
     height: '100%',
     frameBorder: 0, // show frame border just for fun...

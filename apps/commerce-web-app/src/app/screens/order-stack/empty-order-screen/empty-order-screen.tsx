@@ -19,8 +19,9 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
+import { View } from 'react-native';
 
-interface EmptyOrderScreenProps { }
+interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
@@ -34,7 +35,6 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const navigateToProductList = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN);
   };
-
 
   React.useEffect(() => {
     if (tokenValue) {
@@ -65,7 +65,9 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
       ]}
     >
       {response.isLoading ? (
-        <LoadingSpinner size={'large'} />
+        <View style={{ height: '100vh' }}>
+          <LoadingSpinner size={'large'} />
+        </View>
       ) : (
         <>
           <EmptyOrderHeader />

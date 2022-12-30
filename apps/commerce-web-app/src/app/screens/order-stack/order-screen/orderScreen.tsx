@@ -5,9 +5,7 @@ import {
   RenderActionRow,
 } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import LinearGradient from 'react-native-linear-gradient';
-import { Dimensions } from 'react-native';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   getActiveOrder,
   getToken,
@@ -23,14 +21,7 @@ interface OrderScreenProps {
 }
 
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
-  const { width, height } = Dimensions.get('window');
-
-  const getInitialStartDate = moment().subtract(29, 'days').toDate();
-  const getInitialEndDate = new Date();
-  const [startDate, setStartDate] = useState(getInitialStartDate);
-  const [endDate, setEndDate] = useState(getInitialEndDate);
-  const [sortValue, setSortValue] = useState('Show All');
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
+  const [fetchUser] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
@@ -55,16 +46,10 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         colors.backgroundLinearGradient.firstColor,
         colors.backgroundLinearGradient.secondColor,
       ]}
+      cardStyle={{ flex: 1 }}
     >
       <OrderHeader />
-      <RenderActionRow
-        startDate={startDate}
-        endDate={endDate}
-        setStartDate={setStartDate}
-        setEndDate={setEndDate}
-        setSortValue={setSortValue}
-        sortValue={sortValue}
-      />
+      <RenderActionRow />
       <OrderList
         sellerWorkspaceId={sellerWorkspaceId}
         customerWorkspaceId={customerWorkspaceId}
