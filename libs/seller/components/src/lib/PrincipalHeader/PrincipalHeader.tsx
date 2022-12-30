@@ -357,7 +357,7 @@ const PrincipalHeader = ({
           flexDirection: 'row',
           marginRight: '1.3%',
         }}
-        onPress={() => navigation.navigate('/commerce/empty-order')}
+        onPress={() => linkTo('/admin/commerce')}
       >
         <Text style={[{ color: 'white', paddingLeft: 8 }]}>Create Order</Text>
       </TouchableOpacity>
@@ -473,8 +473,6 @@ const PrincipalHeader = ({
           </View>
         </View>
       </Animated.View>
-
-
     </View>
   );
 };
