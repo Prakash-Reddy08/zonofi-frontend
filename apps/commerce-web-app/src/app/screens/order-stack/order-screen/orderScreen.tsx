@@ -6,12 +6,17 @@ import {
 } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import LinearGradient from 'react-native-linear-gradient';
+import {Dimensions} from 'react-native';
+
 
 interface OrderScreenProps {
   prop1?: string;
 }
 
+
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
+  const { width, height } = Dimensions.get('window');
+
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
   const getInitialEndDate = new Date();
   const [startDate, setStartDate] = useState(getInitialStartDate);
@@ -26,6 +31,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       style={{
         flex: 1,
         padding: 5,
+        height:height
       }}
     >
       <OrderHeader />

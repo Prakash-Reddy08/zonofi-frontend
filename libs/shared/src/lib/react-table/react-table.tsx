@@ -15,7 +15,7 @@ export const ReactTable = (props: any) => {
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20 }}
+      style={{ marginTop: 20,marginLeft:"0.9%" }}
       borderless
       {...getTableProps()}
     >

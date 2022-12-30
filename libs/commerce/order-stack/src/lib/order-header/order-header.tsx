@@ -8,8 +8,10 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {  OSearchIcon } from '../icons';
+import { OSearchIcon } from '../icons';
+import RenderOrderActionItems from '../render-order-action-items/render-order-action-items';
 import { OSVGS } from '../svg';
+import { SVGS } from '../../../../Assets';
 
 export const OrderHeader = (props: any) => {
   const [text, setText] = useState('');
@@ -158,9 +160,17 @@ export const OrderHeader = (props: any) => {
                 setIsFilterSelected(true);
               }}
             >
-              {/* <FilterIcon /> */}
+              <img
+                src={SVGS.DownloadCircle}
+                style={{
+                  cursor: 'pointer',
+                  zIndex: 9999,
+                  // marginRight: '30px',
+                }}
+                alt=""
+              />
             </Pressable>
-            {/* <RenderOrderActionItems /> */}
+            <RenderOrderActionItems />
           </View>
         )}
 

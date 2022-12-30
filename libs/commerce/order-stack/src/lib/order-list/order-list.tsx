@@ -8770,7 +8770,7 @@ export const OrderList = (props: any) => {
         data={data ?? []}
         isCustomer={false}
         navigation={() => {}}
-        padding={3}
+        padding={0}
       />
     </View>
   );
