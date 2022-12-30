@@ -12,7 +12,7 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
       style={{
         justifyContent: 'center',
         alignItems: 'center',
-        height: '40rem',
+        height: '100vh',        
       }}
     >
       <img

@@ -31,7 +31,6 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       style={{
         flex: 1,
         padding: 5,
-        height:height
       }}
     >
       <OrderHeader />

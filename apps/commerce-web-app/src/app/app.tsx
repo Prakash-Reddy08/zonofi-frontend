@@ -9,7 +9,7 @@ import { Button, SafeAreaView } from 'react-native';
 
 export const App = () => {
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{ height: '100vh' }}>
       <style type="text/css">{fonts}</style>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
