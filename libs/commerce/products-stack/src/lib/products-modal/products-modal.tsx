@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, Modal, StyleSheet } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  Modal,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
+import { LinearGradientCard, colors } from '@zonofi/shared';
 import { BlurView } from '../../../../../seller/components/src/lib/BlurView';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
@@ -8,7 +15,7 @@ import ProductSearch from '../product-search/product-search';
 export const ProductsModal = () => {
   return (
     <Modal animationType="fade" transparent visible={true} onDismiss={() => {}}>
-      <BlurView />
+      <View style={styles.blur} />
       <View style={styles.productsModalBackground}>
         <View style={styles.productsListModal}>
           <ProductSearch
@@ -17,24 +24,38 @@ export const ProductsModal = () => {
             onSearchPress={() => {}}
           />
           <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
-          <View style={styles.tableContainer}>
+          <ScrollView
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+            style={styles.tableContainer}
+          >
             <ProductsList />
-          </View>
+          </ScrollView>
           <View style={styles.modalButtonContainer}>
-            <LinearGradient
-              colors={true ? ['#50C9FF', '#007AB2'] : ['#34353E', '#34353E']}
+            <LinearGradientCard
+              colors={
+                true
+                  ? [
+                      colors.blueGreenLinearGradient.firstColor,
+                      colors.blueGreenLinearGradient.secondColor,
+                    ]
+                  : [colors.onyx.color, colors.onyx.color]
+              }
               start={{ x: 0, y: 1 }}
               end={{ x: 1, y: 0 }}
-              style={styles.buttonContainer}
+              cardStyle={styles.buttonContainer}
             >
               <TouchableOpacity onPress={() => {}} style={styles.modalButton}>
                 <Text
-                  style={[styles.addOrderButtonLabel, { color: '#FFFFFF' }]}
+                  style={[
+                    styles.addOrderButtonLabel,
+                    { color: colors.zonoWhite.color },
+                  ]}
                 >
                   Add To Order
                 </Text>
               </TouchableOpacity>
-            </LinearGradient>
+            </LinearGradientCard>
           </View>
         </View>
       </View>
@@ -50,7 +71,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     paddingVertical: 30,
     paddingHorizontal: 40,
-    backgroundColor: '#21222B',
+    backgroundColor: colors.darkGunmetal.color,
   },
   modalButtonContainer: {
     width: '100%',
@@ -80,7 +101,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Fira Sans',
     fontWeight: '600',
     letterSpacing: 0,
-    color: '#FFFFFF',
+    color: colors.zonoWhite.color,
     textTransform: 'capitalize',
     opacity: 1,
   },
@@ -88,7 +109,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 19,
     fontFamily: 'Fira Sans',
-    color: '#9295A5',
+    color: colors.lightGrey.color,
     opacity: 1,
     textAlign: 'left',
     fontWeight: 'bold',
@@ -98,12 +119,21 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '10%',
     minHeight: 45,
-    backgroundColor: '#000000',
+    backgroundColor: colors.black.color,
   },
   tableContainer: {
     width: '100%',
     height: '65%',
     minHeight: 300,
+  },
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'saturate(180%) blur(1px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
 });
 

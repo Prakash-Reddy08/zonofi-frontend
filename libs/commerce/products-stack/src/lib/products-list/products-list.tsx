@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { SVGS } from '../../../../Assets';
-import ProductTable from './products-table';
 import Popup from 'reactjs-popup';
 import { useLazyGetProductsListQuery } from '@zonofi/seller-rtk-store';
+import { colors, ReactTable } from '@zonofi/shared';
 
 const data = [
   {
@@ -130,29 +130,13 @@ const ProductsList = () => {
           display: 'flex',
           justifyContent: 'flex-start',
           textAlign: 'left',
-          marginLeft:
-            headerText === 'UOM Conversion'
-              ? '-4vw'
-              : headerText === 'Quantity'
-              ? '-5vw'
-              : headerText === 'Value'
-              ? '-5vw'
-              : '0px',
-          width:
-            headerText === 'Title'
-              ? '25vw'
-              : headerText === 'UOM Conversion'
-              ? '6vw'
-              : headerText === 'Quantity'
-              ? '10vw'
-              : '',
         }}
       >
         <span
           style={{
             textAlign: 'left',
             fontSize: '12px',
-            color: '#9295a5',
+            color: colors.lightGrey.color,
             fontFamily: 'Fira Sans',
             paddingLeft: headerText === 'Price' ? '6px' : '',
           }}
@@ -204,30 +188,26 @@ const ProductsList = () => {
       },
       accessor: (data: any) => {
         return (
-          <div>
-            <div
+          <div
+            style={{
+              textAlign: 'left',
+              fontSize: '14px',
+              fontFamily: 'Fira Sans',
+              flexDirection: 'row',
+              display: 'flex',
+            }}
+          >
+            <p
               style={{
-                textAlign: 'left',
-                fontSize: '14px',
-                fontFamily: 'Fira Sans',
-                width: '25vw',
-                // marginRight: "20px",
-                flexDirection: 'row',
-                display: 'flex',
+                textOverflow: 'ellipsis',
+                margin: 0,
+                overflow: 'hidden',
+                maxWidth: '250px',
+                whiteSpace: 'nowrap',
               }}
             >
-              <p
-                style={{
-                  textOverflow: 'ellipsis',
-                  margin: 0,
-                  overflow: 'hidden',
-                  maxWidth: '250px',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {data.skuName}
-              </p>
-            </div>
+              {data.skuName}
+            </p>
           </div>
         );
       },
@@ -243,7 +223,6 @@ const ProductsList = () => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              marginLeft: '5px',
               fontFamily: 'Fira Sans',
             }}
           >
@@ -268,8 +247,6 @@ const ProductsList = () => {
                 flexDirection: 'row',
                 display: 'flex',
                 alignItems: 'center',
-                width: '10vw',
-                marginLeft: '-5vw',
                 justifyContent: 'flex-start',
               }}
             >
@@ -278,16 +255,18 @@ const ProductsList = () => {
                   style={{
                     borderWidth: 1,
                     borderStyle: 'solid',
-                    borderColor: data?.isSelected ? '#64E6BA' : '#9295A580',
+                    borderColor: data?.isSelected
+                      ? colors.mediumAquamarine.color
+                      : colors.borderGray.secondary,
                     borderRadius: 4,
                     width: 47,
                     height: 35,
                     fontSize: 14,
                     padding: 3,
-                    color: '#ffffff',
+                    color: colors.zonoWhite.color,
                     marginRight: 4,
                     textAlign: 'center',
-                    backgroundColor: '#1A1A21',
+                    backgroundColor: colors.borderGray.firstColor,
                     alignSelf: 'center',
                     fontFamily: 'Fira Sans',
                     outline: 'none',
@@ -302,7 +281,7 @@ const ProductsList = () => {
                 style={{
                   textAlign: 'center',
                   fontSize: '14px',
-                  color: '#9295a5',
+                  color: colors.lightGrey.color,
                   fontFamily: 'Fira Sans',
                 }}
               >
@@ -325,8 +304,6 @@ const ProductsList = () => {
               textAlign: 'left',
               fontSize: '14px',
               fontFamily: 'Fira Sans',
-              width: '6vw',
-              marginLeft: '-3vw',
             }}
           >
             {data?.uomConversion}
@@ -346,7 +323,6 @@ const ProductsList = () => {
               flexDirection: 'row',
               display: 'flex',
               justifyContent: 'space-between',
-              marginLeft: '-5vw',
             }}
           >
             <div
@@ -379,7 +355,7 @@ const ProductsList = () => {
             >
               <div
                 style={{
-                  backgroundColor: '#21222B',
+                  backgroundColor: colors.blackLinearGradient.firstcolor,
                   borderRadius: 5,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -393,7 +369,7 @@ const ProductsList = () => {
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    backgroundColor: '#2D2F39',
+                    backgroundColor: colors.gunMetal.teritiary,
                     borderRadius: 5,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -409,7 +385,7 @@ const ProductsList = () => {
                       lineHeight: '18px',
                       fontFamily: 'Fira Sans',
                       fontWeight: 'bold',
-                      color: '#A39B36',
+                      color: colors.yellow.color,
                     }}
                   >
                     Get 4 quantity free with 50
@@ -440,7 +416,7 @@ const ProductsList = () => {
                           fontSize: '12px',
                           lineHeight: '18px',
                           fontFamily: 'Fira Sans',
-                          color: '#A1A3B4',
+                          color: colors.metallicSilver.color,
                         }}
                       >
                         Average Sales
@@ -451,7 +427,7 @@ const ProductsList = () => {
                           fontSize: '12px',
                           lineHeight: '18px',
                           fontFamily: 'Fira Sans',
-                          color: '#FFFFFF',
+                          color: colors.zonoWhite.color,
                         }}
                       >
                         10
@@ -473,7 +449,7 @@ const ProductsList = () => {
                           fontSize: '12px',
                           lineHeight: '18px',
                           fontFamily: 'Fira Sans',
-                          color: '#A1A3B4',
+                          color: colors.metallicSilver.color,
                         }}
                       >
                         Closing Stock
@@ -484,7 +460,7 @@ const ProductsList = () => {
                           fontSize: '12px',
                           lineHeight: '18px',
                           fontFamily: 'Fira Sans',
-                          color: '#FFFFFF',
+                          color: colors.zonoWhite.color,
                         }}
                       >
                         50
@@ -499,7 +475,15 @@ const ProductsList = () => {
       },
     },
   ];
-  return <ProductTable data={productList} columns={columns} padding={16} />;
+  return (
+    <ReactTable
+      data={productList}
+      columns={columns}
+      padding={16}
+      isCustomer={false}
+      navigation={() => {}}
+    />
+  );
 };
 
 export default ProductsList;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SVGS } from '../../../../Assets';
 import { TouchableOpacity, View, TextInput, StyleSheet } from 'react-native';
+import { colors } from '@zonofi/shared';
 
 export interface ColumnProps {
   filterValue: any;
@@ -49,7 +50,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
       <View style={styles.inputContainer}>
         <TextInput
           placeholder={placeholder}
-          placeholderTextColor={'#9295A5'}
+          placeholderTextColor={colors.lightGrey.color}
           value={inputTextValue}
           onChangeText={(text) => {
             setInputTextValue(text);
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     backgroundColor: 'transparent',
-    borderColor: '#2D2E38',
+    borderColor: colors.borderGray.color,
     borderWidth: 1,
     borderStyle: 'solid',
     borderRadius: 6,
@@ -100,11 +101,12 @@ const styles = StyleSheet.create({
     width: '80%',
   },
   inputText: {
-    color: '#FFFFFF',
+    color: colors.zonoWhite.color,
     fontFamily: 'Fira Sans',
     fontSize: 16,
     lineHeight: 19,
     height: '100%',
+    outlineStyle: 'none',
   },
   searchButton: {
     height: 18,
