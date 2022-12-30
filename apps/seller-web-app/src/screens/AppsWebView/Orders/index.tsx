@@ -282,7 +282,7 @@ const OrdersAppWebView = (props) => {
   };
 
   const attributes = {
-    src: 'http://localhost:4200/',
+    src: `http://localhost:4200?swid=${payload.sellerWorkspaceId}&cwid=${payload.customerWorksapceId}`,
     width: '100%',
     height: '100%',
     frameBorder: 0, // show frame border just for fun...
@@ -370,7 +370,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   let id = props.route?.params?.id ?? '';
   let getPendingOrderDownloadTasks =
     downloadsOperations.getPendingOrderDownloadTasks(id);

@@ -5,6 +5,8 @@ import {
   CreateOrderResponse,
   addItemsToOrderResponse,
   addItemsToOrderRequest,
+  ListOrderResponse,
+  ListOrderRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -24,7 +26,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/updateOrderLine/${args.workspaceId}`,
+        url: `commerce-v2/orders/additemtoorder/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -38,6 +40,13 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
+      query: (args) => ({
+        url: 'commerce/orders',
+        method: 'GET',
+        params: args,
+      }),
+    }),
   }),
 });
 
@@ -45,4 +54,6 @@ export const {
   useCreateOrderMutation,
   useAddItemsToOrderMutation,
   useGetFulfillmentLocationsQuery,
+  useLazyGetFulfillmentLocationsQuery,
+  useLazyListOrdersQuery,
 } = ordersApi;

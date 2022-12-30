@@ -4,16 +4,49 @@ import _ from 'lodash';
 import { View } from 'react-native';
 import { ReactTable } from '@zonofi/shared';
 import { OSVGS } from '../svg';
+import { useLazyListOrdersQuery } from '@zonofi/seller-rtk-store'
 
-export const OrderList = (props: any) => {
-  const {
-    handleSortBy,
-    sortByOrderValue,
-    setSortByOrderValue,
-    setSortByOrderDate,
-    sortByOrderDate,
-    transactionType,
-  } = props;
+interface OrderListProps {
+  sellerWorkspaceId: string;
+  customerWorkspaceId: string;
+  handleSortBy? : (value: string, type: string) =>  void;
+  sortByOrderValue? : (value: boolean) =>  void;
+  setSortByOrderValue? : (value: boolean) =>  void;
+  setSortByOrderDate? : (value: boolean) =>  void;
+  sortByOrderDate? : (date: boolean) =>  void;
+  transactionType? : string;
+}
+
+export const OrderList: React.FC<OrderListProps> = ({
+  sellerWorkspaceId,
+  customerWorkspaceId,
+  handleSortBy,
+  sortByOrderValue,
+  setSortByOrderValue,
+  setSortByOrderDate,
+  sortByOrderDate,
+  transactionType
+}) => {
+ 
+
+  const [fetch, response] = useLazyListOrdersQuery();
+
+  React.useEffect(() => {
+    if (sellerWorkspaceId && customerWorkspaceId) {
+      fetch({
+        customerWorksapceId : customerWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
+        transactionType: 'P',
+        pageSize: 20,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        startDate: '2022-12-01',
+        endDate: '2022-12-30'
+      });
+    } 
+  }, [customerWorkspaceId, sellerWorkspaceId]);
+
+
 
   const data = [
     {
@@ -8682,8 +8715,8 @@ export const OrderList = (props: any) => {
                   data?.status === 'Active'
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
-                    ? '#36282e'
-                    : '#2d2e38',
+                      ? '#36282e'
+                      : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -8695,8 +8728,8 @@ export const OrderList = (props: any) => {
                     data?.status === 'Active'
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
-                      ? '#e85b49'
-                      : '#9295a5',
+                        ? '#e85b49'
+                        : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -8709,8 +8742,8 @@ export const OrderList = (props: any) => {
                 {data?.status === 'Active'
                   ? 'active'
                   : data?.status === 'WaitingForCNF'
-                  ? 'waiting for Confirmation'
-                  : data?.status}
+                    ? 'waiting for Confirmation'
+                    : data?.status}
               </p>
             </div>
           </div>
@@ -8769,7 +8802,7 @@ export const OrderList = (props: any) => {
         columns={columns}
         data={data ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={0}
       />
     </View>

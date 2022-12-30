@@ -1,5 +1,10 @@
 import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
-import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  colors,
+  LinearGradientCard,
+  LoadingSpinner,
+  OrderStatus,
+} from '@zonofi/shared';
 import React from 'react';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -13,46 +18,36 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
+import moment from 'moment';
 
-interface EmptyOrderScreenProps {}
+interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
   const [fetchUser, userResponse] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
   const navigate = useNavigate();
   const tokenValue = useAppSelector(getToken);
-  const order = useAppSelector(getActiveOrder);
-  console.log(order, 'order');
+
   const navigateToProductList = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN);
   };
 
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
 
   React.useEffect(() => {
-    if (tokenValue) fetchUser();
-  }, [tokenValue]);
-
-  React.useEffect(() => {
-    if (userResponse?.isSuccess) {
+    if (tokenValue) {
       post({
         body: {
-          documentDate: '2021-11-11T10:11:32.622Z',
+          documentDate: moment().format('YYYY-MM-DD'),
           customerId: customerInviteId,
-          status: 'PaymentAuthorized',
+          status: OrderStatus.PAYMENT_AUTHORIZED,
           orderMetaData: {
-            refOrderNumber: 'testingEmptyOrder004',
+            refOrderNumber: 'testingEmptyOrder' + Math.floor(Math.random() * 4),
             suggestedOrderNumber: 'testingBilledSug001',
             erpOrderNumber: 'string',
-            erpOrderDate: '2021-11-11',
+            erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
           orderLine: [],
@@ -60,7 +55,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         workspaceId: workspaceId,
       });
     }
-  }, [userResponse]);
+  }, [tokenValue]);
 
   return (
     <LinearGradientCard
