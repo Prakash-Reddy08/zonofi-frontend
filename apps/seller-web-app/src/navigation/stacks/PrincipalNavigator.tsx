@@ -8,6 +8,7 @@ import {
   ClaimsAppWebView,
   OrdersAppWebView,
   PartyLedgerDetails,
+  PrincipalSelectionLayout,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -29,7 +30,7 @@ const PrincipalsNavigator = (props) => {
 
   return (
     <Principal.Navigator
-      initialRouteName={'ledgerDetails'}
+      initialRouteName={'selectPrincipal'}
       screenOptions={{
         headerShown: false,
         title: 'Principal',
@@ -38,6 +39,10 @@ const PrincipalsNavigator = (props) => {
       {!_.isEmpty(linkedWorkSpaces) ||
       workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
+          <Principal.Screen
+            name="selectPrincipal"
+            component={PrincipalSelectionLayout}
+          />
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}

@@ -303,6 +303,9 @@ const linking = {
           principal: {
             path: 'principal',
             screens: {
+              selectPrincipal: {
+                path: 'selectPrincipal',
+              },
               order: {
                 path: 'order',
               },
