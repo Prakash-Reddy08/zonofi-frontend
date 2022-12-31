@@ -13,8 +13,10 @@ import {
   useLazyGetUserQuery,
   dispatch,
   addToken,
+  useLazyListOrdersQuery,
 } from '@zonofi/seller-rtk-store';
-import { colors, LinearGradientCard } from '@zonofi/shared';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { View } from 'react-native';
 
 interface OrderScreenProps {
   prop1?: string;
@@ -29,6 +31,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const tokenValue = useAppSelector(getToken);
   const order = useAppSelector(getActiveOrder);
   console.log(order, 'order');
+  const [fetch, response] = useLazyListOrdersQuery();
 
   React.useEffect(() => {
     if (token) {
@@ -40,6 +43,21 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
     if (tokenValue) fetchUser();
   }, [tokenValue]);
 
+  React.useEffect(() => {
+    if (sellerWorkspaceId && customerWorkspaceId) {
+      fetch({
+        customerWorksapceId: customerWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
+        transactionType: 'P',
+        pageSize: 20,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        startDate: moment().subtract(29, 'days').toString(),
+        endDate: new Date().toString(),
+      });
+    }
+  }, [customerWorkspaceId, sellerWorkspaceId]);
+
   return (
     <LinearGradientCard
       colors={[
@@ -48,12 +66,21 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       ]}
       cardStyle={{ flex: 1 }}
     >
-      <OrderHeader />
-      <RenderActionRow />
-      <OrderList
-        sellerWorkspaceId={sellerWorkspaceId}
-        customerWorkspaceId={customerWorkspaceId}
-      />
+      {response?.isLoading ? (
+        <View style={{ height: '100vh' }}>
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : (
+        <>
+          <OrderHeader />
+          <RenderActionRow />
+          <OrderList
+            sellerWorkspaceId={sellerWorkspaceId}
+            customerWorkspaceId={customerWorkspaceId}
+            orderList={response?.data?.order}
+          />
+        </>
+      )}
     </LinearGradientCard>
   );
 };

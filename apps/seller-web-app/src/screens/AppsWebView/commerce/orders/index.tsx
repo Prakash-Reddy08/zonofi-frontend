@@ -31,7 +31,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 
   const attributes = {
     src: createOrder
-      ? `http://localhost:4200?swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}`
+      ? `http://localhost:4200?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}`
       : `http://localhost:4200/empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',
