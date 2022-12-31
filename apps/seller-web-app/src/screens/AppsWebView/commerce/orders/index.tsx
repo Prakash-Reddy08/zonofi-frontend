@@ -3,6 +3,7 @@ import { PrincipalHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
   getSelectedPrincipal,
+  linkedWorkspacesOperations,
   useAppSelector,
   userOperations,
   workspacesOperations,
@@ -24,10 +25,13 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const createOrder = route.params.createOrder ? false : true;
+  const linkedWorkspace =
+    //@ts-ignore
+    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
   const attributes = {
     src: createOrder
-      ? `http://localhost:4200?token=${token}&wid=${workspaceData?.id}&cid=${selectedPrincipal?.inviteId}`
+      ? `http://localhost:4200?swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}`
       : `http://localhost:4200/empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',

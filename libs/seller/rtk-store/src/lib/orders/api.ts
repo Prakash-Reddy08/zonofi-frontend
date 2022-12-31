@@ -42,7 +42,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
-        url: 'commerce/orders',
+        url: 'commerce-v2/orders',
         method: 'GET',
         params: args,
       }),
