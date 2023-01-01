@@ -5,45 +5,82 @@ import {
   RenderActionRow,
 } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import LinearGradient from 'react-native-linear-gradient';
-import {Dimensions} from 'react-native';
-
+import { useSearchParams } from 'react-router-dom';
+import {
+  getActiveOrder,
+  getToken,
+  useAppSelector,
+  useLazyGetUserQuery,
+  dispatch,
+  addToken,
+  useLazyListOrdersQuery,
+} from '@zonofi/seller-rtk-store';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { View } from 'react-native';
 
 interface OrderScreenProps {
   prop1?: string;
 }
 
-
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
-  const { width, height } = Dimensions.get('window');
+  const [fetchUser] = useLazyGetUserQuery();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
+  const customerWorkspaceId = searchParams.get('cwid');
+  const sellerWorkspaceId = searchParams.get('swid');
+  const tokenValue = useAppSelector(getToken);
+  const order = useAppSelector(getActiveOrder);
+  console.log(order, 'order');
+  const [fetch, response] = useLazyListOrdersQuery();
 
-  const getInitialStartDate = moment().subtract(29, 'days').toDate();
-  const getInitialEndDate = new Date();
-  const [startDate, setStartDate] = useState(getInitialStartDate);
-  const [endDate, setEndDate] = useState(getInitialEndDate);
-  const [sortValue, setSortValue] = useState('Show All');
+  React.useEffect(() => {
+    if (token) {
+      dispatch(addToken(token));
+    }
+  }, [token]);
+
+  React.useEffect(() => {
+    if (tokenValue) fetchUser();
+  }, [tokenValue]);
+
+  React.useEffect(() => {
+    if (sellerWorkspaceId && customerWorkspaceId) {
+      fetch({
+        customerWorksapceId: customerWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
+        transactionType: 'P',
+        pageSize: 20,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        startDate: moment().subtract(29, 'days').toString(),
+        endDate: new Date().toString(),
+      });
+    }
+  }, [customerWorkspaceId, sellerWorkspaceId]);
 
   return (
-    <LinearGradient
-      colors={['#21222b', '#000000']}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        flex: 1,
-        padding: 5,
-        height:height
-      }}
+    <LinearGradientCard
+      colors={[
+        colors.backgroundLinearGradient.firstColor,
+        colors.backgroundLinearGradient.secondColor,
+      ]}
+      cardStyle={{ flex: 1 }}
     >
-      <OrderHeader />
-      <RenderActionRow
-        startDate={startDate}
-        endDate={endDate}
-        setStartDate={setStartDate}
-        setEndDate={setEndDate}
-        setSortValue={setSortValue}
-        sortValue={sortValue}
-      />
-      <OrderList />
-    </LinearGradient>
+      {response?.isLoading ? (
+        <View style={{ height: '100vh' }}>
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : (
+        <>
+          <OrderHeader />
+          <RenderActionRow />
+          <OrderList
+            sellerWorkspaceId={sellerWorkspaceId}
+            customerWorkspaceId={customerWorkspaceId}
+            orderList={response?.data?.order}
+          />
+        </>
+      )}
+    </LinearGradientCard>
   );
 };

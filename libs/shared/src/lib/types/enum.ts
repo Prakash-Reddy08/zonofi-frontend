@@ -239,3 +239,17 @@ export enum CheckOutType {
   ONLINE = 'ONLINE',
   OFFLINE = 'OFFLINE',
 }
+
+export enum OrderStatus {
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+
+  MODIFYING = 'Modifying',
+
+  CANCELLED = 'Cancelled',
+
+  CONFIRMED = 'Confirmed',
+
+  BILLED = 'Billed',
+
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}

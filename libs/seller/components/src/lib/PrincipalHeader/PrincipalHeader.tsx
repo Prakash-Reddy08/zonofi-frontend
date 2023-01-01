@@ -28,6 +28,7 @@ import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
 
 import CustomersDropDown from './CustomersDropDown';
+import { envConfig } from '@zonofi/seller-helpers';
 
 interface ZonoMoneyHeaderProps {}
 
@@ -44,10 +45,18 @@ const PrincipalHeader = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'order' || route.name === 'orderApp';
+  const orderStack = ['order', 'commerceApp', 'orderApp'];
+  const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  const jnjPrincipalWorkspaceIds: string[] = envConfig
+    .getConfigValue('JNJ_PRINCIPAL_IDs')
+    ?.split(',');
+  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
+    selectedPrincipal?.id
+  );
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -294,7 +303,9 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('order');
+                  isJhonsonAndJhonson
+                    ? navigateTo('order')
+                    : navigateTo('commerceApp');
                 }}
               >
                 <Text
@@ -346,21 +357,25 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      <TouchableOpacity
-        style={{
-          backgroundColor: '#5BBE84',
-          width: 141,
-          height: 34,
-          borderRadius: 4,
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'row',
-          marginRight: '1.3%',
-        }}
-        onPress={() => navigation.navigate('/commerce/empty-order')}
-      >
-        <Text style={[{ color: 'white', paddingLeft: 8 }]}>Create Order</Text>
-      </TouchableOpacity>
+      {!route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            marginRight: '1.3%',
+          }}
+          onPress={() =>
+            linkTo(`/admin/principal/commerceApp?createOrder=${true}`)
+          }
+        >
+          <Text style={[{ color: 'white', paddingLeft: 8 }]}>Create Order</Text>
+        </TouchableOpacity>
+      )}
     </View>
   ) : (
     <View
@@ -448,7 +463,7 @@ const PrincipalHeader = ({
             <TouchableOpacity
               style={{ marginLeft: '50%' }}
               onPress={() => {
-                navigateTo('order');
+                navigateTo('commerceApp');
               }}
             >
               <Text
@@ -473,8 +488,6 @@ const PrincipalHeader = ({
           </View>
         </View>
       </Animated.View>
-
-
     </View>
   );
 };

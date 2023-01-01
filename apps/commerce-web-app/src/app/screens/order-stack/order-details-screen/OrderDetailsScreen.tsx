@@ -1,4 +1,4 @@
-import { GradientView } from '@zonofi/shared';
+import { colors, LinearGradientCard } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -10,9 +10,15 @@ interface OrderDetailsScreenProps {}
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
   return (
-    <GradientView>
+    <LinearGradientCard
+      colors={[
+        colors.backgroundLinearGradient.firstColor,
+        colors.backgroundLinearGradient.secondColor,
+      ]}
+      cardStyle={{ flex: 1 }}
+    >
       <OrderDetailsSummary orderStatus={orderStatus} />
       <OrderDetailsTable orderStatus={orderStatus} />
-    </GradientView>
+    </LinearGradientCard>
   );
 };

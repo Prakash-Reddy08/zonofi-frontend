@@ -39,6 +39,13 @@ export const ReactCalendar = (props) => {
     );
   };
 
+  const handleSelect = (date) => {};
+
+  const onConfirm = () => {
+    setOpenModal(false);
+    // setIsDateRange(true);
+  };
+
   return (
     <div
       style={{
@@ -136,7 +143,7 @@ export const ReactCalendar = (props) => {
                 style={[styles.loginButton]}
                 onPress={onConfirm}
               >
-                <Text style={[{ color: colors.white, letterSpacing: 0 }]}>
+                <Text style={[{ color: 'white', letterSpacing: 0 }]}>
                   Confirm
                 </Text>
               </Button>

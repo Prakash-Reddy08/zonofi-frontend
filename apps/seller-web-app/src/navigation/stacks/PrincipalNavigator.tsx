@@ -6,6 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
+  CommerceOrderAppWebView,
   OrdersAppWebView,
   PartyLedgerDetails,
   PrincipalSelectionLayout,
@@ -18,14 +19,26 @@ import {
 } from '@zonofi/seller-components';
 import {
   channelsOperations,
+  getSelectedPrincipal,
   ledgerOperations,
   linkedWorkspacesOperations,
+  useAppSelector,
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import { envConfig } from '@zonofi/seller-helpers';
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  const jnjPrincipalWorkspaceIds: string[] = envConfig
+    .getConfigValue('JNJ_PRINCIPAL_IDs')
+    ?.split(',');
+  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
+    selectedPrincipal?.id
+  );
+
   const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
 
   return (
@@ -54,14 +67,25 @@ const PrincipalsNavigator = (props) => {
               principal: true,
             }}
           />
-          <Principal.Screen
-            name="order"
-            component={OrdersAppWebView}
-            initialParams={{
-              appId: 'ORDAPP01',
-              id: orderId[0]?.id,
-            }}
-          />
+          {isJhonsonAndJhonson ? (
+            <Principal.Screen
+              name="order"
+              component={OrdersAppWebView}
+              initialParams={{
+                appId: 'ORDAPP01',
+                id: orderId[0]?.id,
+              }}
+            />
+          ) : (
+            <Principal.Screen
+              name="commerceApp"
+              component={CommerceOrderAppWebView}
+              initialParams={{
+                appId: 'ORDAPP01',
+                id: orderId[0]?.id,
+              }}
+            />
+          )}
           <Principal.Screen
             name="claims"
             component={ClaimsAppWebView}

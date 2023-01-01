@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '@zonofi/shared';
 import { OSVGS } from '../svg';
 
@@ -12,7 +12,7 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
       style={{
         justifyContent: 'center',
         alignItems: 'center',
-        height: '40rem',
+        height: '85vh',    
       }}
     >
       <img

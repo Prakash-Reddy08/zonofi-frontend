@@ -309,6 +309,9 @@ const linking = {
               order: {
                 path: 'order',
               },
+              commerceApp: {
+                path: 'commerceApp',
+              },
               claims: {
                 path: 'claims',
               },

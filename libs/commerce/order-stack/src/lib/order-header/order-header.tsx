@@ -122,6 +122,7 @@ export const OrderHeader = (props: any) => {
           color={'white'}
           size={32}
           style={styles.iconBack}
+          onPress={() => {}}
         />
         <Text style={styles.orderText}>Order View</Text>
         {!isLoading && renderTotalRecords()}

@@ -3,6 +3,7 @@ import { PrincipalHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
   getSelectedPrincipal,
+  linkedWorkspacesOperations,
   useAppSelector,
   userOperations,
   workspacesOperations,
@@ -14,15 +15,24 @@ import { connect } from 'react-redux';
 interface OrderScreenProps {
   workspaceData: any;
   token: string;
+  route: any;
 }
 
 const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   workspaceData,
   token,
+  route,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const createOrder = route.params.createOrder ? false : true;
+  const linkedWorkspace =
+    //@ts-ignore
+    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+
   const attributes = {
-    src: `http://localhost:4200/empty-order?token=${token}&wid=${workspaceData.id}&cid=${selectedPrincipal.inviteId}`,
+    src: createOrder
+      ? `http://localhost:4200?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}`
+      : `http://localhost:4200/empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
@@ -60,7 +70,9 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  const workspaceData = workspacesOperations.getWorkspaceById(
+    user?.workspaceId
+  );
   const token = authenticationTokenOperations.getAllTokens().token;
 
   return {

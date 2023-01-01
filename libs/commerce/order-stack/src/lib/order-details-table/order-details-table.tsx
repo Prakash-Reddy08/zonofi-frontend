@@ -420,7 +420,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, paddingRight: '3%' }}>
+    <View style={{ flex: 1 }}>
       <ReactTable
         columns={columns}
         data={data}
