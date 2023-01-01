@@ -6,60 +6,138 @@ import {
   Modal,
   StyleSheet,
   ScrollView,
+  Image,
 } from 'react-native';
-import { LinearGradientCard, colors } from '@zonofi/shared';
+import { LinearGradientCard, colors, LoadingSpinner } from '@zonofi/shared';
 import { BlurView } from '../../../../../seller/components/src/lib/BlurView';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
+import { useLocation } from 'react-router-dom';
+import {
+  useLazyGetProductsListQuery,
+  ProductVariantsData,
+  ProductsRequestParams,
+  useAddItemsToOrderMutation,
+  addItemsToOrderRequest,
+} from '@zonofi/seller-rtk-store';
+import { SVGS } from '../../../../Assets';
 
 export const ProductsModal = () => {
+  const [fetch, response] = useLazyGetProductsListQuery();
+  const [post, postResponse] = useAddItemsToOrderMutation();
+  const [searchKey, setSearchKey] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+  const workspaceId = location.state.workspaceId;
+  const [addItems, setAddItems] = useState<addItemsToOrderRequest[]>([]);
+
+  const [modalVisible, setModalVisiable] = useState(true);
+  const onClose = () => {
+    setModalVisiable(false);
+  };
+  const navigateToEmptyOrder = () => {
+    window.history.back();
+  };
+
+  useEffect(() => {
+    let payloadObj = {
+      searchKey: searchKey,
+    };
+    fetch({ workspaceId: workspaceId, params: payloadObj });
+  }, [searchKey]);
+
+  const addProductsToOrder = () => {
+    post({
+      body: { orderId: '0', productVariantId: '0', quantity: 1 },
+      workspaceId: workspaceId,
+    });
+  };
+
   return (
-    <Modal animationType="fade" transparent visible={true} onDismiss={() => {}}>
-      <View style={styles.blur} />
-      <View style={styles.productsModalBackground}>
-        <View style={styles.productsListModal}>
-          <ProductSearch
-            placeholder="Search By SKU, Product Name..."
-            filterInput=""
-            onSearchPress={() => {}}
-          />
-          <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
-          <ScrollView
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="always"
-            style={styles.tableContainer}
-          >
-            <ProductsList />
-          </ScrollView>
-          <View style={styles.modalButtonContainer}>
-            <LinearGradientCard
-              colors={
-                true
-                  ? [
-                      colors.blueGreenLinearGradient.firstColor,
-                      colors.blueGreenLinearGradient.secondColor,
-                    ]
-                  : [colors.onyx.color, colors.onyx.color]
-              }
-              start={{ x: 0, y: 1 }}
-              end={{ x: 1, y: 0 }}
-              cardStyle={styles.buttonContainer}
+    <View style={{ height: '100vh' }}>
+      <Modal
+        animationType="fade"
+        transparent
+        visible={modalVisible}
+        onDismiss={() => onClose}
+      >
+        <View style={styles.blur} />
+        <View style={styles.productsModalBackground}>
+          <View style={styles.productsListModal}>
+            <TouchableOpacity
+              style={styles.iconView}
+              onPress={() => {
+                navigateToEmptyOrder();
+                onClose();
+              }}
             >
-              <TouchableOpacity onPress={() => {}} style={styles.modalButton}>
-                <Text
-                  style={[
-                    styles.addOrderButtonLabel,
-                    { color: colors.zonoWhite.color },
-                  ]}
+              <Image
+                style={{
+                  alignSelf: 'center',
+                  height: 20,
+                  width: 20,
+                }}
+                source={{
+                  uri: SVGS.CloseIcon,
+                }}
+              />
+            </TouchableOpacity>
+            <ProductSearch
+              placeholder="Search By SKU, Product Name..."
+              searchKey={searchKey}
+              setSearchKey={setSearchKey}
+            />
+            <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
+            <ScrollView
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="always"
+              style={styles.tableContainer}
+            >
+              <ProductsList
+                response={response}
+                setAddItems={setAddItems}
+                addItems={addItems}
+              />
+            </ScrollView>
+            <View style={styles.modalButtonContainer}>
+              <LinearGradientCard
+                colors={
+                  true
+                    ? [
+                        colors.blueGreenLinearGradient.firstColor,
+                        colors.blueGreenLinearGradient.secondColor,
+                      ]
+                    : [colors.onyx.color, colors.onyx.color]
+                }
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                cardStyle={styles.buttonContainer}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    addProductsToOrder();
+                  }}
+                  style={styles.modalButton}
                 >
-                  Add To Order
-                </Text>
-              </TouchableOpacity>
-            </LinearGradientCard>
+                  {postResponse?.isLoading ? (
+                    <LoadingSpinner size={'small'} />
+                  ) : (
+                    <Text
+                      style={[
+                        styles.addOrderButtonLabel,
+                        { color: colors.zonoWhite.color },
+                      ]}
+                    >
+                      Add To Order
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradientCard>
+            </View>
           </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
+    </View>
   );
 };
 
@@ -134,6 +212,15 @@ const styles = StyleSheet.create({
     right: 0,
     backdropFilter: 'saturate(180%) blur(1px)',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  iconView: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+    marginBottom: 15,
   },
 });
 

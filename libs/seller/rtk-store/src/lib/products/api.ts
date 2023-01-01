@@ -1,13 +1,17 @@
 import { Api } from '..';
 import _ from 'lodash';
-import { Products } from './model';
+import { Products, ProductsRequestParams } from './model';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getProductsList: builder.query<Products, { workspaceId: string }>({
+    getProductsList: builder.query<
+      Products,
+      { workspaceId: string; params: ProductsRequestParams }
+    >({
       query: (args) => ({
-        url: `commerce/products/${args.workspaceId}`,
+        url: `commerce-v2/products/search/${args.workspaceId}`,
         method: 'GET',
+        params: args.params,
       }),
     }),
   }),

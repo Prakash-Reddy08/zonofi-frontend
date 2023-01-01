@@ -3,46 +3,22 @@ import { SVGS } from '../../../../Assets';
 import { TouchableOpacity, View, TextInput, StyleSheet } from 'react-native';
 import { colors } from '@zonofi/shared';
 
-export interface ColumnProps {
-  filterValue: any;
-  preFilteredRows: any;
-  setFilter: any;
-}
-
 export interface ProductSearchProps {
   placeholder: string;
-  onSearchPress: (inputText: string) => void;
-  filterInput: string;
+  setSearchKey: (inputText: string) => void;
+  searchKey: string;
 }
 
 const ProductSearch: React.FC<ProductSearchProps> = ({
   placeholder,
-  onSearchPress,
-  filterInput,
+  setSearchKey,
+  searchKey,
 }) => {
-  const [inputTextValue, setInputTextValue] = useState(filterInput);
   const [showCloseIcon, setShowCloseIcon] = useState(false);
 
   const searchClose = () => {
-    setInputTextValue('');
-    onSearchPress('');
+    setSearchKey('');
     setShowCloseIcon(false);
-  };
-
-  const handleSearch = () => {
-    onSearchPress(inputTextValue);
-    inputTextValue?.length > 0
-      ? setShowCloseIcon(true)
-      : setShowCloseIcon(false);
-  };
-
-  const handleKeySearch = ({ nativeEvent: { key: keyValue } }: any) => {
-    if (keyValue === 'Enter') {
-      onSearchPress(inputTextValue);
-      inputTextValue?.length > 0
-        ? setShowCloseIcon(true)
-        : setShowCloseIcon(false);
-    }
   };
 
   const getComp = () => {
@@ -51,12 +27,11 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
         <TextInput
           placeholder={placeholder}
           placeholderTextColor={colors.lightGrey.color}
-          value={inputTextValue}
+          value={searchKey}
           onChangeText={(text) => {
-            setInputTextValue(text);
+            setSearchKey(text);
           }}
           style={styles.inputText}
-          onKeyPress={handleKeySearch}
         />
       </View>
     );
@@ -66,7 +41,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
     <View style={styles.filterContainer}>
       {getComp()}
       {!showCloseIcon ? (
-        <TouchableOpacity onPress={handleSearch} style={styles.searchButton}>
+        <TouchableOpacity onPress={() => {}} style={styles.searchButton}>
           <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (

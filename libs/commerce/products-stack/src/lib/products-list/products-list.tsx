@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { SVGS } from '../../../../Assets';
 import Popup from 'reactjs-popup';
-import { useLazyGetProductsListQuery } from '@zonofi/seller-rtk-store';
+import {
+  ProductVariantsData,
+  useAppSelector,
+  getActiveOrder,
+} from '@zonofi/seller-rtk-store';
 import { colors, ReactTable } from '@zonofi/shared';
 
 const data = [
@@ -106,21 +110,61 @@ const data = [
   },
 ];
 
-const ProductsList = () => {
-  const [fetch, response, isSuccess] = useLazyGetProductsListQuery();
+interface ProductQnty {
+  id: number;
+  quantity: number;
+}
+
+const ProductsList = (props) => {
+  const { response, setAddItems, addItems } = props;
+  const [productIds, setProductIds] = useState<number[]>([]);
+  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
+  const order = useAppSelector(getActiveOrder);
+
   useEffect(() => {
-    fetch({ workspaceId: '' });
-  }, []);
+    setProductQnty(
+      response?.data?.productVariantsData?.map((product) => {
+        return {
+          id: product.productId,
+          quantity: 0,
+        };
+      })
+    );
+  }, [response]);
 
-  const [productList, setProductList] = useState(data);
+  const updateQuantity = (productId, value) => {
+    setProductQnty(
+      productQnty.map((x) => {
+        return x.id === productId
+          ? { ...x, quantity: parseInt(value.length === 0 ? 0 : value) }
+          : x;
+      })
+    );
+  };
 
-  const updateSelection = (id: string) => {
-    setProductList(
-      productList.map((product) =>
-        product.id === id
-          ? { ...product, isSelected: !product.isSelected }
-          : product
-      )
+  useEffect(() => {
+    setAddItems(
+      productIds?.length > 0
+        ? productQnty
+            ?.filter((x) => {
+              return productIds?.includes(x.id);
+            })
+            .map((selected) => {
+              return {
+                orderId: order?.id,
+                productVariantId: selected?.id,
+                quantity: selected?.quantity,
+              };
+            })
+        : []
+    );
+  }, [productIds]);
+
+  const updateSelection = (id: number) => {
+    setProductIds(
+      productIds.includes(id)
+        ? productIds.filter((productId) => productId !== id)
+        : [...productIds, id]
     );
   };
   const tableHeader = (headerText: string) => {
@@ -130,6 +174,7 @@ const ProductsList = () => {
           display: 'flex',
           justifyContent: 'flex-start',
           textAlign: 'left',
+          width: headerText === 'Title' ? '20vw' : '',
         }}
       >
         <span
@@ -153,7 +198,7 @@ const ProductsList = () => {
       Header: () => {
         return tableHeader('SKU');
       },
-      accessor: (data: any) => {
+      accessor: (data: ProductVariantsData) => {
         return (
           <div
             style={{
@@ -163,9 +208,13 @@ const ProductsList = () => {
           >
             <img
               onClick={() => {
-                updateSelection(data?.id);
+                updateSelection(data?.productId);
               }}
-              src={data?.isSelected ? SVGS.CheckBoxGreen : SVGS.CheckBox}
+              src={
+                productIds.includes(data?.productId)
+                  ? SVGS.CheckBoxGreen
+                  : SVGS.CheckBox
+              }
             />
             <div
               style={{
@@ -175,7 +224,7 @@ const ProductsList = () => {
                 marginLeft: '20px',
               }}
             >
-              {data.sku}
+              {data.sku ?? '-'}
             </div>
           </div>
         );
@@ -186,7 +235,8 @@ const ProductsList = () => {
       Header: () => {
         return tableHeader('Title');
       },
-      accessor: (data: any) => {
+      accessor: (data: ProductVariantsData) => {
+        const skuName = data?.translations[0].name ?? '-';
         return (
           <div
             style={{
@@ -195,6 +245,8 @@ const ProductsList = () => {
               fontFamily: 'Fira Sans',
               flexDirection: 'row',
               display: 'flex',
+              width: '20vw',
+              marginLeft: '2%',
             }}
           >
             <p
@@ -206,7 +258,7 @@ const ProductsList = () => {
                 whiteSpace: 'nowrap',
               }}
             >
-              {data.skuName}
+              {skuName}
             </p>
           </div>
         );
@@ -217,17 +269,19 @@ const ProductsList = () => {
       Header: () => {
         return tableHeader('Price');
       },
-      accessor: (data: any) => {
+      accessor: (data: ProductVariantsData) => {
+        const price = data?.productVariantPrices[0]?.price ?? 0;
         return (
           <div
             style={{
               textAlign: 'left',
               fontSize: '14px',
               fontFamily: 'Fira Sans',
+              marginLeft: '4%',
             }}
           >
             <sup>₹</sup>
-            {data?.unitPrice
+            {price
               ?.toString()
               .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
           </div>
@@ -239,7 +293,9 @@ const ProductsList = () => {
       Header: () => {
         return tableHeader('Quantity');
       },
-      accessor: (data: any) => {
+      accessor: (data: ProductVariantsData) => {
+        let qnty =
+          productQnty?.find((x) => x.id === data?.productId).quantity ?? 0;
         return (
           <div>
             <div
@@ -248,6 +304,7 @@ const ProductsList = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
+                marginLeft: '6%',
               }}
             >
               <div className="editInputBox">
@@ -255,7 +312,7 @@ const ProductsList = () => {
                   style={{
                     borderWidth: 1,
                     borderStyle: 'solid',
-                    borderColor: data?.isSelected
+                    borderColor: productIds.includes(data?.productId)
                       ? colors.mediumAquamarine.color
                       : colors.borderGray.secondary,
                     borderRadius: 4,
@@ -271,10 +328,10 @@ const ProductsList = () => {
                     fontFamily: 'Fira Sans',
                     outline: 'none',
                   }}
-                  value={data?.quantity}
-                  onChange={(e) => {}}
-                  onClick={() => {}}
-                  onFocus={() => {}}
+                  value={qnty}
+                  onChange={(e) =>
+                    updateQuantity(data?.productId, e.target.value)
+                  }
                 />
               </div>
               <div
@@ -285,7 +342,7 @@ const ProductsList = () => {
                   fontFamily: 'Fira Sans',
                 }}
               >
-                {data?.orderLineMetaData?.uom}
+                {data?.productVariantAttribute?.baseUom ?? 'PCS'}
               </div>
             </div>
           </div>
@@ -297,16 +354,17 @@ const ProductsList = () => {
       Header: () => {
         return tableHeader('UOM Conversion');
       },
-      accessor: (data: any) => {
+      accessor: (data: ProductVariantsData) => {
         return (
           <div
             style={{
               textAlign: 'left',
               fontSize: '14px',
               fontFamily: 'Fira Sans',
+              marginLeft: '8%',
             }}
           >
-            {data?.uomConversion}
+            {data?.productVariantAttribute?.packSize ?? '-'}
           </div>
         );
       },
@@ -316,13 +374,17 @@ const ProductsList = () => {
       Header: () => {
         return tableHeader('Value');
       },
-      accessor: (data: any) => {
+      accessor: (data: ProductVariantsData) => {
+        let value =
+          (productQnty?.find((x) => x.id === data?.productId).quantity ?? 0) *
+          (data?.productVariantPrices[0]?.price ?? 0);
         return (
           <div
             style={{
               flexDirection: 'row',
               display: 'flex',
               justifyContent: 'space-between',
+              marginLeft: '10%',
             }}
           >
             <div
@@ -333,7 +395,7 @@ const ProductsList = () => {
               }}
             >
               <sup>₹</sup>
-              {data?.discountedLinePriceWithTax
+              {value
                 ?.toString()
                 .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
             </div>
@@ -477,7 +539,7 @@ const ProductsList = () => {
   ];
   return (
     <ReactTable
-      data={productList}
+      data={response?.data?.productVariantsData ?? []}
       columns={columns}
       padding={16}
       isCustomer={false}
