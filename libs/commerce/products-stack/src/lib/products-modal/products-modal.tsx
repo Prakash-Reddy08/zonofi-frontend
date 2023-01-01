@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   modalButtonContainer: {
     width: '100%',
     alignItems: 'center',
-    marginTop: 50,
+    marginTop: 30,
   },
   buttonContainer: {
     borderRadius: 6,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   },
   iconView: {
     width: 32,
-    height: 32,
+    height: 16,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',

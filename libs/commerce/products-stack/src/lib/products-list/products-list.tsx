@@ -295,7 +295,7 @@ const ProductsList = (props) => {
       },
       accessor: (data: ProductVariantsData) => {
         let qnty =
-          productQnty?.find((x) => x.id === data?.productId).quantity ?? 0;
+          productQnty?.find((x) => x.id === data?.productId)?.quantity ?? 0;
         return (
           <div>
             <div
@@ -376,7 +376,7 @@ const ProductsList = (props) => {
       },
       accessor: (data: ProductVariantsData) => {
         let value =
-          (productQnty?.find((x) => x.id === data?.productId).quantity ?? 0) *
+          (productQnty?.find((x) => x.id === data?.productId)?.quantity ?? 0) *
           (data?.productVariantPrices[0]?.price ?? 0);
         return (
           <div
