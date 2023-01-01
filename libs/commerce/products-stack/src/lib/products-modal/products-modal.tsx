@@ -24,7 +24,7 @@ import { SVGS } from '../../../../Assets';
 
 export const ProductsModal = () => {
   const [fetch, response] = useLazyGetProductsListQuery();
-  const [post, postResponse] = useAddItemsToOrderMutation();
+  const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
@@ -46,11 +46,14 @@ export const ProductsModal = () => {
     fetch({ workspaceId: workspaceId, params: payloadObj });
   }, [searchKey]);
 
-  const addProductsToOrder = () => {
-    post({
-      body: { orderId: '0', productVariantId: '0', quantity: 1 },
-      workspaceId: workspaceId,
+  const addProductsToOrder = async () => {
+    const requests = addItems?.map((item) => {
+      addToOrder({
+        body: item,
+        workspaceId: workspaceId,
+      });
     });
+    await Promise.all(requests);
   };
 
   return (
@@ -82,23 +85,29 @@ export const ProductsModal = () => {
                 }}
               />
             </TouchableOpacity>
-            <ProductSearch
-              placeholder="Search By SKU, Product Name..."
-              searchKey={searchKey}
-              setSearchKey={setSearchKey}
-            />
-            <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
-            <ScrollView
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="always"
-              style={styles.tableContainer}
-            >
-              <ProductsList
-                response={response}
-                setAddItems={setAddItems}
-                addItems={addItems}
-              />
-            </ScrollView>
+            {response?.isLoading ? (
+              <LoadingSpinner size={'small'} />
+            ) : (
+              <>
+                <ProductSearch
+                  placeholder="Search By SKU, Product Name..."
+                  searchKey={searchKey}
+                  setSearchKey={setSearchKey}
+                />
+                <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
+                <ScrollView
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="always"
+                  style={styles.tableContainer}
+                >
+                  <ProductsList
+                    response={response}
+                    setAddItems={setAddItems}
+                    addItems={addItems}
+                  />
+                </ScrollView>
+              </>
+            )}
             <View style={styles.modalButtonContainer}>
               <LinearGradientCard
                 colors={
@@ -118,8 +127,9 @@ export const ProductsModal = () => {
                     addProductsToOrder();
                   }}
                   style={styles.modalButton}
+                  disabled={addToOrderResponse?.isLoading}
                 >
-                  {postResponse?.isLoading ? (
+                  {addToOrderResponse?.isLoading ? (
                     <LoadingSpinner size={'small'} />
                   ) : (
                     <Text

@@ -125,7 +125,7 @@ const ProductsList = (props) => {
     setProductQnty(
       response?.data?.productVariantsData?.map((product) => {
         return {
-          id: product.productId,
+          id: product?.id,
           quantity: 0,
         };
       })
@@ -151,14 +151,14 @@ const ProductsList = (props) => {
             })
             .map((selected) => {
               return {
-                orderId: order?.id,
-                productVariantId: selected?.id,
+                orderId: String(order?.id),
+                productVariantId: String(selected?.id),
                 quantity: selected?.quantity,
               };
             })
         : []
     );
-  }, [productIds]);
+  }, [productIds, productQnty]);
 
   const updateSelection = (id: number) => {
     setProductIds(
@@ -208,10 +208,10 @@ const ProductsList = (props) => {
           >
             <img
               onClick={() => {
-                updateSelection(data?.productId);
+                updateSelection(data?.id);
               }}
               src={
-                productIds.includes(data?.productId)
+                productIds.includes(data?.id)
                   ? SVGS.CheckBoxGreen
                   : SVGS.CheckBox
               }
@@ -294,8 +294,7 @@ const ProductsList = (props) => {
         return tableHeader('Quantity');
       },
       accessor: (data: ProductVariantsData) => {
-        let qnty =
-          productQnty?.find((x) => x.id === data?.productId)?.quantity ?? 0;
+        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0;
         return (
           <div>
             <div
@@ -312,7 +311,7 @@ const ProductsList = (props) => {
                   style={{
                     borderWidth: 1,
                     borderStyle: 'solid',
-                    borderColor: productIds.includes(data?.productId)
+                    borderColor: productIds?.includes(data?.id)
                       ? colors.mediumAquamarine.color
                       : colors.borderGray.secondary,
                     borderRadius: 4,
@@ -329,9 +328,7 @@ const ProductsList = (props) => {
                     outline: 'none',
                   }}
                   value={qnty}
-                  onChange={(e) =>
-                    updateQuantity(data?.productId, e.target.value)
-                  }
+                  onChange={(e) => updateQuantity(data?.id, e.target.value)}
                 />
               </div>
               <div
@@ -376,7 +373,7 @@ const ProductsList = (props) => {
       },
       accessor: (data: ProductVariantsData) => {
         let value =
-          (productQnty?.find((x) => x.id === data?.productId)?.quantity ?? 0) *
+          (productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0) *
           (data?.productVariantPrices[0]?.price ?? 0);
         return (
           <div
