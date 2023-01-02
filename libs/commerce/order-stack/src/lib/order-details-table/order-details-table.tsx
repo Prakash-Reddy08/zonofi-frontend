@@ -4,10 +4,11 @@ import {
   useAddItemsToOrderMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { currencyFormat, ReactTable } from '@zonofi/shared';
+import { colors, currencyFormat, ReactTable } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface OrderDetailsTableProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
@@ -17,6 +18,7 @@ interface OrderDetailsTableProps {
 interface ProductQnty {
   id: number;
   quantity: number;
+  update: boolean;
 }
 
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
@@ -26,6 +28,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
+  const [updateQuantityLoading, setUpdateQuantityLoading] = useState(false);
 
   useEffect(() => {
     setProductQnty(
@@ -33,6 +36,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         return {
           id: parseInt(product?.productVariantId),
           quantity: product?.quantity,
+          update: false,
         };
       })
     );
@@ -42,7 +46,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     setProductQnty(
       productQnty.map((x) => {
         return x.id === parseInt(productId)
-          ? { ...x, quantity: parseInt(value.length === 0 ? 0 : value) }
+          ? {
+              ...x,
+              quantity: parseInt(value.length === 0 ? 0 : value),
+              update: x.quantity !== value,
+            }
           : x;
       })
     );
@@ -58,6 +66,12 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       });
     }
   };
+
+  useEffect(() => {
+    if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
+      setUpdateQuantityLoading(false);
+    }
+  }, [addToOrderResponse]);
 
   const columns = [
     {
@@ -255,6 +269,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         let qnty =
           productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
             ?.quantity ?? 0;
+        let changeQuantity =
+          productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
+            ?.update ?? false;
+
         return orderStatus === 'draft' || orderStatus === 'submitted' ? (
           <div
             style={{
@@ -265,9 +283,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             }}
           >
             <input
-              onChange={(e) =>
-                updateQuantity(data?.productVariantId, e.target.value)
-              }
+              onChange={(e) => {
+                setUpdateQuantityLoading(true);
+                updateQuantity(data?.productVariantId, e.target.value);
+              }}
               value={qnty}
               style={{
                 width: '15%',
@@ -275,7 +294,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 backgroundColor: 'transparent',
                 padding: 10,
                 paddingRight: 0,
-                borderColor: '#9295A580',
+                borderColor: changeQuantity
+                  ? colors.munsellGreen.color
+                  : '#9295A580',
                 borderWidth: 1,
                 borderRadius: 6,
                 color: '#FFFFFF',
@@ -283,6 +304,17 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 marginLeft: '45%',
               }}
             />
+            {changeQuantity &&
+              (updateQuantityLoading ? (
+                <ActivityIndicator color={colors.white.color} size={15} />
+              ) : (
+                <Icon
+                  type="material"
+                  name="check-circle"
+                  color={colors.munsellGreen.color}
+                  size={15}
+                />
+              ))}
             <div
               style={{
                 fontFamily: 'Fira Sans',
