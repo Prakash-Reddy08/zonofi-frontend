@@ -33,7 +33,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
   const navigate = useNavigate();
-  const tokenValue = useAppSelector(getToken);
+  const tokenValue = searchParams.get('token');
+  const storeToken = useAppSelector(getToken);
+
+  console.log(tokenValue, 'tokenValue')
 
   const navigateToProductList = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
@@ -50,7 +53,14 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [response]);
 
   React.useEffect(() => {
-    if (tokenValue) {
+    if (!storeToken && tokenValue) {
+      dispatch(addToken(tokenValue))
+    }
+  }, [storeToken, tokenValue])
+
+
+  React.useEffect(() => {
+    if (storeToken) {
       post({
         body: {
           documentDate: moment().format('YYYY-MM-DD'),
@@ -60,7 +70,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
             suggestedOrderNumber: 'testingBilledSug001',
-            erpOrderNumber: `${moment().format('MMM')}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
+            erpOrderNumber: `${moment().format('MMM').toUpperCase()}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
@@ -70,7 +80,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         workspaceId: workspaceId,
       });
     }
-  }, [tokenValue]);
+  }, [storeToken]);
 
   return (
     <LinearGradientCard
