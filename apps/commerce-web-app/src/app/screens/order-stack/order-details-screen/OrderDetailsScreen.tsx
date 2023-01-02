@@ -9,9 +9,10 @@ import {
   useAppSelector,
   useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ROUTES } from '../../../navigation/routes';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -21,6 +22,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   console.log(searchParams, 'kokate');
   const workspaceId = orderDetails?.sellerWorkspaceId;
   const orderId = orderDetails?.id;
+  const navigate = useNavigate();
+
 
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
@@ -58,6 +61,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       <OrderDetailsSummary
         orderStatus={orderStatus}
         orderDetails={response?.data}
+        navigate={() => navigate(`${ROUTES.ORDER_LIST}?swid=${orderDetails?.sellerWorkspaceId}&cwid=${orderDetails.customerWorkspaceId}`)}
       />
       <OrderDetailsTable
         orderStatus={orderStatus}

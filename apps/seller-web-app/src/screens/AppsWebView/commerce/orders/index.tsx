@@ -11,6 +11,7 @@ import {
 import { View } from 'react-native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
+import { envConfig } from '@zonofi/seller-helpers';
 
 interface OrderScreenProps {
   workspaceData: any;
@@ -25,7 +26,9 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const createOrder = route.params.createOrder ? false : true;
-  const [detailsData,setDetailsData] = useState()
+  const [detailsData, setDetailsData] = useState();
+  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
@@ -40,8 +43,8 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   };
   const attributes = {
     src: createOrder
-      ? `http://localhost:4200?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${selectedPrincipal.referenceNumber}`
-      : `http://localhost:4200/empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
+      ? `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${selectedPrincipal.referenceNumber}`
+      : `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
@@ -69,7 +72,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 {
                   <PrincipalHeader
                     PrincipalTabSearch=""
-                    detailsData={detailsData}setDetailsData={setDetailsData}
+                    detailsData={detailsData} setDetailsData={setDetailsData}
                   />
                 }
               </View>

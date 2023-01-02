@@ -34,11 +34,16 @@ export const ordersSlice = createSlice({
     },
     updateOrderDetails(
       state,
-      action: PayloadAction<{ id: number; sellerWorkspaceId: string }>
+      action: PayloadAction<{
+        id: number;
+        sellerWorkspaceId: string;
+        customerWorkspaceId?: string;
+      }>
     ) {
       state.order = {
         id: action.payload.id,
-        sellerWorkspaceId: action.payload.sellerWorkspaceId
+        sellerWorkspaceId: action.payload.sellerWorkspaceId,
+        customerWorkspaceId: action?.payload?.customerWorkspaceId ?? '',
       };
     },
   },
@@ -54,7 +59,8 @@ export const ordersSlice = createSlice({
 
 export const ordersReducer = ordersSlice.reducer;
 
-export const { addOrder, updateOrder,updateOrderDetails,  } = ordersSlice.actions;
+export const { addOrder, updateOrder, updateOrderDetails } =
+  ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
   rootState[SLICE_FEATURE_KEY];

@@ -5,14 +5,16 @@ import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { Navigate } from 'react-router-dom';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
-  orderDetails:CreateOrderResponse
+  orderDetails: CreateOrderResponse,
+  navigate: () => void
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
-  orderStatus,orderDetails
+  orderStatus, orderDetails, navigate
 }) => {
   const getTag = () => {
     return (
@@ -53,6 +55,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           type="material"
           color={colors.white.color}
           size={30}
+          onPress={navigate}
         />
         {orderStatus === 'draft' || orderStatus === 'billed' ? (
           <View style={styles.statusContainer}>
@@ -73,7 +76,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       <View style={styles.vDivider} />
       {displayInfo('Order Value', currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)))}
       <View style={styles.vDivider} />
-      {displayInfo('Discount', currencyFormat.format(orderDetails?.discount ??  5409), '#9295A5')}
+      {displayInfo('Discount', currencyFormat.format(orderDetails?.discount ?? 5409), '#9295A5')}
       <View style={styles.vDivider} />
       {displayInfo('Total Order Value', currencyFormat.format(parseInt(orderDetails?.subTotal)))}
       <View style={styles.vDivider} />

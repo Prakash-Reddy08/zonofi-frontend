@@ -340,8 +340,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
-                    ? '#36282e'
-                    : '#2d2e38',
+                      ? '#36282e'
+                      : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -353,8 +353,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
-                      ? '#e85b49'
-                      : '#9295a5',
+                        ? '#e85b49'
+                        : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -367,8 +367,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                 {data?.status === 'Active'
                   ? 'active'
                   : data?.status === 'WaitingForCNF'
-                  ? 'waiting for Confirmation'
-                  : data?.status}
+                    ? 'waiting for Confirmation'
+                    : data?.status}
               </p>
             </div>
           </div>
@@ -423,7 +423,7 @@ export const OrderList: React.FC<OrderListProps> = ({
 
   const handleNavigate = (id: number) => {
     dispatch(
-      updateOrderDetails({ id: id, sellerWorkspaceId: sellerWorkspaceId })
+      updateOrderDetails({ id: id, sellerWorkspaceId: sellerWorkspaceId, customerWorkspaceId: customerWorkspaceId })
     );
     navigate(`/order-details?wid=${sellerWorkspaceId}&orderId=${id}`);
   };

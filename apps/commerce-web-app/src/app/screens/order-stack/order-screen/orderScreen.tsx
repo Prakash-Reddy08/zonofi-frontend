@@ -61,6 +61,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       updateOrderDetails({
         id: 0,
         sellerWorkspaceId: sellerWorkspaceId,
+        customerWorkspaceId: customerWorkspaceId
       })
     );
   }, [customerWorkspaceId, sellerWorkspaceId]);

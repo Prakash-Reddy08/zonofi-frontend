@@ -18,6 +18,8 @@ import {
   addItemsToOrderRequest,
   dispatch,
   updateOrderDetails,
+  useAppSelector,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../../Assets';
 
@@ -32,7 +34,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const location = useLocation();
   const workspaceId = location.state.workspaceId;
   const [addItems, setAddItems] = useState<addItemsToOrderRequest[]>([]);
-
+  const orderDetails = useAppSelector(getActiveOrder);
   const [modalVisible, setModalVisiable] = useState(true);
   const onClose = () => {
     setModalVisiable(false);
@@ -61,6 +63,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
       updateOrderDetails({
         id: parseInt(addItems[0].orderId),
         sellerWorkspaceId: workspaceId,
+        customerWorkspaceId: orderDetails?.customerWorkspaceId
       })
     );
     setTimeout(() => {
@@ -125,9 +128,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 colors={
                   true
                     ? [
-                        colors.blueGreenLinearGradient.firstColor,
-                        colors.blueGreenLinearGradient.secondColor,
-                      ]
+                      colors.blueGreenLinearGradient.firstColor,
+                      colors.blueGreenLinearGradient.secondColor,
+                    ]
                     : [colors.onyx.color, colors.onyx.color]
                 }
                 start={{ x: 0, y: 1 }}
