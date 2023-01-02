@@ -3,6 +3,7 @@ import React from 'react';
 import {
   OrderDetailsSummary,
   OrderDetailsTable,
+  OrdersFloatingNav,
 } from '@zonofi/commerce-order-stack';
 import {
   getActiveOrder,
@@ -12,18 +13,18 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
   const [searchParams] = useSearchParams();
 
   const orderDetails = useAppSelector(getActiveOrder);
+  console.log('fffffffff', orderDetails);
   console.log(searchParams, 'kokate');
   const workspaceId = orderDetails?.sellerWorkspaceId;
   const orderId = orderDetails?.id;
   const navigate = useNavigate();
-
 
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
@@ -50,6 +51,14 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     }
   }, [workspaceId]);
 
+  const navigateToProducts = () => {
+    navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
+      state: {
+        workspaceId: workspaceId,
+      },
+    });
+  };
+
   return (
     <LinearGradientCard
       colors={[
@@ -61,12 +70,18 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       <OrderDetailsSummary
         orderStatus={orderStatus}
         orderDetails={response?.data}
-        navigate={() => navigate(`${ROUTES.ORDER_LIST}?swid=${orderDetails?.sellerWorkspaceId}&cwid=${orderDetails.customerWorkspaceId}`)}
+        navigate={() =>
+          navigate(
+            `${ROUTES.ORDER_LIST}?swid=${orderDetails?.sellerWorkspaceId}&cwid=${orderDetails.customerWorkspaceId}`
+          )
+        }
       />
       <OrderDetailsTable
         orderStatus={orderStatus}
         orderlineData={response?.data?.orderLine}
       />
+
+      <OrdersFloatingNav navigateToProducts={navigateToProducts} />
     </LinearGradientCard>
   );
 };

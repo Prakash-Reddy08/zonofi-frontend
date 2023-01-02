@@ -120,16 +120,19 @@ const PrincipalCard = ({ principal, navigateTo }) => {
             <View style={styles.detailsColumn}>
               {renderInfo(
                 'TOTAL OREDRS - 30 DAYS',
-                principal?.totalOrders ?? 0
+                principal?.totalOrders ?? 25
               )}
               {renderInfo(
                 'OREDRS TO BE DELIVERED',
-                principal?.ordersToDeliver ?? 0
+                principal?.ordersToDeliver ?? 10
               )}
             </View>
             <View style={styles.detailsColumn}>
-              {renderInfo('CURRENT OUTSTANDING', principal?.outstanding ?? 0)}
-              {renderInfo('TOTAL NO.OF CLAIMS', principal?.totalClaims ?? 0)}
+              {renderInfo(
+                'CURRENT OUTSTANDING',
+                `₹ ${principal?.outstanding ?? 50}`
+              )}
+              {renderInfo('TOTAL NO.OF CLAIMS', principal?.totalClaims ?? 30)}
             </View>
           </View>
         ) : (
