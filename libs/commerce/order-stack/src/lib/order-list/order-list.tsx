@@ -99,6 +99,40 @@ export const OrderList: React.FC<OrderListProps> = ({
 
   const columnData = [
     {
+      id: 'OrderId.',
+      Header: () => {
+        return (
+          <div
+            style={{
+              textAlign: 'left',
+              fontSize: '12px',
+              color: '#9295a5',
+              display: 'flex',
+              fontFamily: 'Fira Sans',
+              fontWeight: 500,
+            }}
+          >
+            Order Id.
+          </div>
+        );
+      },
+      accessor: (data: { id: any }) => {
+        return (
+          <div>
+            <text
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+              }}
+            >
+              {data.id}
+            </text>
+          </div>
+        );
+      },
+    },
+    {
       id: 'Po No.',
       Header: () => {
         return (
@@ -133,44 +167,44 @@ export const OrderList: React.FC<OrderListProps> = ({
         );
       },
     },
-    {
-      id: 'CustomerName&Code',
-      Header: () => {
-        return tableHeader('Customer name\n& code');
-      },
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '14px',
-              color: 'white',
-              flexDirection: 'column',
-              // paddingTop: "12px",
-            }}
-          >
-            <div>
-              {' '}
-              <text>{data.workspaceName}</text>
-            </div>
-            <div>
-              {' '}
-              <text
-                style={{
-                  fontSize: '12px',
-                  lineHeight: '20px',
-                  color: '#a1a3b4',
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                }}
-              >
-                {data.customerCode}
-              </text>
-            </div>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'CustomerName&Code',
+    //   Header: () => {
+    //     return tableHeader('Customer name\n& code');
+    //   },
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           textAlign: 'left',
+    //           fontSize: '14px',
+    //           color: 'white',
+    //           flexDirection: 'column',
+    //           // paddingTop: "12px",
+    //         }}
+    //       >
+    //         <div>
+    //           {' '}
+    //           <text>{data.workspaceName}</text>
+    //         </div>
+    //         <div>
+    //           {' '}
+    //           <text
+    //             style={{
+    //               fontSize: '12px',
+    //               lineHeight: '20px',
+    //               color: '#a1a3b4',
+    //               fontFamily: 'Fira Sans',
+    //               fontWeight: 500,
+    //             }}
+    //           >
+    //             {data.customerCode ?? '-'}
+    //           </text>
+    //         </div>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'Order date',
       Header: () => {
