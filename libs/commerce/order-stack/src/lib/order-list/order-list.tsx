@@ -5,10 +5,7 @@ import { View } from 'react-native';
 import { LoadingSpinner, ReactTable } from '@zonofi/shared';
 import { OSVGS } from '../svg';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  dispatch,
-  updateOrderDetails,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateOrderDetails } from '@zonofi/seller-rtk-store';
 interface OrderListProps {
   sellerWorkspaceId: string;
   customerWorkspaceId: string;
@@ -97,7 +94,58 @@ export const OrderList: React.FC<OrderListProps> = ({
     );
   };
 
+  const getStatus = (val: string) => {
+    switch (val) {
+      case 'WaitingForCNF':
+        return 'Submitted';
+        break;
+      case 'Active':
+        return 'active';
+        break;
+      case 'PaymentAuthorized':
+        return 'draft';
+        break;
+      default:
+        return val;
+        break;
+    }
+  };
+
   const columnData = [
+    {
+      id: 'OrderId.',
+      Header: () => {
+        return (
+          <div
+            style={{
+              textAlign: 'left',
+              fontSize: '12px',
+              color: '#9295a5',
+              display: 'flex',
+              fontFamily: 'Fira Sans',
+              fontWeight: 500,
+            }}
+          >
+            Order Id.
+          </div>
+        );
+      },
+      accessor: (data: { id: any }) => {
+        return (
+          <div>
+            <text
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+              }}
+            >
+              {data.id}
+            </text>
+          </div>
+        );
+      },
+    },
     {
       id: 'Po No.',
       Header: () => {
@@ -133,44 +181,44 @@ export const OrderList: React.FC<OrderListProps> = ({
         );
       },
     },
-    {
-      id: 'CustomerName&Code',
-      Header: () => {
-        return tableHeader('Customer name\n& code');
-      },
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '14px',
-              color: 'white',
-              flexDirection: 'column',
-              // paddingTop: "12px",
-            }}
-          >
-            <div>
-              {' '}
-              <text>{data.workspaceName}</text>
-            </div>
-            <div>
-              {' '}
-              <text
-                style={{
-                  fontSize: '12px',
-                  lineHeight: '20px',
-                  color: '#a1a3b4',
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                }}
-              >
-                {data.customerCode}
-              </text>
-            </div>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'CustomerName&Code',
+    //   Header: () => {
+    //     return tableHeader('Customer name\n& code');
+    //   },
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           textAlign: 'left',
+    //           fontSize: '14px',
+    //           color: 'white',
+    //           flexDirection: 'column',
+    //           // paddingTop: "12px",
+    //         }}
+    //       >
+    //         <div>
+    //           {' '}
+    //           <text>{data.workspaceName}</text>
+    //         </div>
+    //         <div>
+    //           {' '}
+    //           <text
+    //             style={{
+    //               fontSize: '12px',
+    //               lineHeight: '20px',
+    //               color: '#a1a3b4',
+    //               fontFamily: 'Fira Sans',
+    //               fontWeight: 500,
+    //             }}
+    //           >
+    //             {data.customerCode ?? '-'}
+    //           </text>
+    //         </div>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'Order date',
       Header: () => {
@@ -232,36 +280,38 @@ export const OrderList: React.FC<OrderListProps> = ({
         );
       },
     },
-    {
-      id: 'Original Value',
-      Header: () => {
-        return tableHeader('Original Value');
-      },
-      accessor: (data: { suggestedOrderValue: any }) => {
-        return (
-          <div
-            style={{
-              textAlign: 'center',
-              fontSize: '14px',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
-            }}
-          >
-            {data?.suggestedOrderValue ? (
-              <span>
-                <sup>₹</sup>
-                {data.suggestedOrderValue.replace(
-                  /(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g,
-                  '$1,'
-                )}
-              </span>
-            ) : (
-              '-'
-            )}
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'Original Value',
+    //   Header: () => {
+    //     return tableHeader('Original Value');
+    //   },
+    //   accessor: (data: { subTotalWithTax: string }) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           textAlign: 'center',
+    //           fontSize: '14px',
+    //           fontFamily: 'Fira Sans',
+    //           fontWeight: 500,
+    //         }}
+    //       >
+
+
+    //         {data?.subTotalWithTax ? (
+    //           <span>
+    //             <sup>₹</sup>
+    //             {data.subTotalWithTax.replace(
+    //               /(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g,
+    //               '$1,'
+    //             )}
+    //           </span>
+    //         ) : (
+    //           '-'
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'Order value',
       Header: () => {
@@ -340,8 +390,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
-                      ? '#36282e'
-                      : '#2d2e38',
+                    ? '#36282e'
+                    : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -353,8 +403,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
-                        ? '#e85b49'
-                        : '#9295a5',
+                      ? '#e85b49'
+                      : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -364,11 +414,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                   fontFamily: 'Fira Sans',
                 }}
               >
-                {data?.status === 'Active'
-                  ? 'active'
-                  : data?.status === 'WaitingForCNF'
-                    ? 'waiting for Confirmation'
-                    : data?.status}
+                {getStatus(data?.status)}
               </p>
             </div>
           </div>
@@ -423,7 +469,11 @@ export const OrderList: React.FC<OrderListProps> = ({
 
   const handleNavigate = (id: number) => {
     dispatch(
-      updateOrderDetails({ id: id, sellerWorkspaceId: sellerWorkspaceId, customerWorkspaceId: customerWorkspaceId })
+      updateOrderDetails({
+        id: id,
+        sellerWorkspaceId: sellerWorkspaceId,
+        customerWorkspaceId: customerWorkspaceId,
+      })
     );
     navigate(`/order-details?wid=${sellerWorkspaceId}&orderId=${id}`);
   };

@@ -26,6 +26,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const createOrder = route.params.createOrder ? false : true;
+  const [showCreateOrder, setCreateOrder] = useState(true);
   const [detailsData, setDetailsData] = useState();
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
 
@@ -34,11 +35,14 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
   const onReceiveMessage = (event) => {
-    console.log('onReceiveMessageevent', event);
     const data = event?.data;
-
     if (data?.commereceWeb) {
-      setDetailsData(data?.commereceWeb)
+      setCreateOrder(false);
+      setDetailsData(data?.commereceWeb);
+    } else if (data?.orderListScreen) {
+      setCreateOrder(true);
+    } else {
+      setCreateOrder(false);
     }
   };
   const attributes = {
@@ -72,7 +76,9 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 {
                   <PrincipalHeader
                     PrincipalTabSearch=""
-                    detailsData={detailsData} setDetailsData={setDetailsData}
+                    detailsData={detailsData}
+                    setDetailsData={setDetailsData}
+                    showCreateOrder={showCreateOrder}
                   />
                 }
               </View>
