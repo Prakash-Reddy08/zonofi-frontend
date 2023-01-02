@@ -367,7 +367,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 paddingLeft: '5%',
               }}
             >
-              ₹{qnty * parseInt(data?.unitPrice)}
+              ₹{(qnty * Number(data?.unitPrice)).toFixed(2)}
             </div>
             <Icon
               name="arrow-right-circle-outline"
