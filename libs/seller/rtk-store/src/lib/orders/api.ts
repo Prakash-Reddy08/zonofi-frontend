@@ -47,6 +47,15 @@ export const ordersApi = Api.injectEndpoints({
         params: args,
       }),
     }),
+    getOrderDetail: builder.query<
+      CreateOrderResponse,
+      { workspaceId: string; orderId: number }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -56,4 +65,5 @@ export const {
   useGetFulfillmentLocationsQuery,
   useLazyGetFulfillmentLocationsQuery,
   useLazyListOrdersQuery,
+  useLazyGetOrderDetailQuery,
 } = ordersApi;

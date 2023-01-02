@@ -373,7 +373,9 @@ const PrincipalHeader = ({
             linkTo(`/admin/principal/commerceApp?createOrder=${true}`)
           }
         >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>Create Order</Text>
+          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+            Create Order
+            </Text>
         </TouchableOpacity>
       )}
     </View>

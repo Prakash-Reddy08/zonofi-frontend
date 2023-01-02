@@ -11,7 +11,7 @@ export interface CreateOrderResponse {
   updatedAt: string;
   orderMetaData: OrderMetaData;
   orderHistory: any[];
-  orderLine: any[];
+  orderLine: OrderLine[];
   totalQuantity: number;
   facets: any[];
 }
@@ -22,10 +22,13 @@ export interface CreateOrderRequest {
   status: string;
   orderMetaData: OrderMetaData;
   orderLine?: any[];
+  sellerWorkspaceId?: string;
 }
 
 export interface ActiveOrder {
   id: number;
+  orderRequest?: CreateOrderRequest;
+  sellerWorkspaceId?: string;
 }
 
 export interface addItemsToOrderResponse {
@@ -58,6 +61,7 @@ export interface addItemsToOrderResponse {
   proratedLinePrice: number;
   proratedLinePriceWithTax: number;
   proratedLineTax: number;
+  orderLine?:OrderLine
 }
 
 export interface ProductVariant {
@@ -121,6 +125,11 @@ export interface addItemsToOrderRequest {
   orderId: string;
   productVariantId: string;
   quantity: number;
+}
+
+export interface getOrderDetailsRequest {
+  orderId: string;
+  workspaceId: string;
 }
 
 export interface ListOrderResponse {
@@ -189,6 +198,7 @@ export interface OrderLine {
   orderLineMetaData: OrderLineMetaData;
   orderLineHistory: any[];
   productVariantAttribute: any;
+  productVariantId:string;
 }
 
 export interface OrderLineMetaData {

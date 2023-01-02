@@ -14,6 +14,7 @@ import {
   dispatch,
   addToken,
   useLazyListOrdersQuery,
+  updateOrderDetails,
 } from '@zonofi/seller-rtk-store';
 import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
@@ -52,10 +53,16 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         pageSize: 20,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
-        startDate: moment().subtract(29, 'days').toString(),
+        startDate: moment().subtract(1, 'days').toString(),
         endDate: new Date().toString(),
       });
     }
+    dispatch(
+      updateOrderDetails({
+        id: 0,
+        sellerWorkspaceId: sellerWorkspaceId,
+      })
+    );
   }, [customerWorkspaceId, sellerWorkspaceId]);
 
   return (

@@ -1,3 +1,9 @@
+import {
+  getActiveOrder,
+  OrderLine,
+  useAddItemsToOrderMutation,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { currencyFormat, ReactTable } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -5,99 +11,43 @@ import Icon from 'react-native-easy-icon';
 
 interface OrderDetailsTableProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderlineData: OrderLine[];
 }
 
-interface orderData {
-  sku: string;
-  title: string;
-  price: number;
-  offerPrice?: number;
+interface ProductQnty {
+  id: number;
   quantity: number;
-  unit: string;
-  value: number;
 }
-
-const MOCK_DATA = [
-  {
-    sku: '834AE36442',
-    title: 'Goodknight Active +Coil (Low Smoke )',
-    price: 200,
-    offerPrice: 175,
-    quantity: 46,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36443',
-    title: 'Goodknight Cool Gel',
-    price: 175,
-    quantity: 34,
-    unit: 'CSE',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36444',
-    title: 'Goodknight Fabric Roll -on',
-    price: 175,
-    quantity: 67,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36445',
-    title: 'Goodknight Fast Card',
-    price: 200,
-    offerPrice: 175,
-    quantity: 12,
-    unit: 'CSE',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36446',
-    title: 'Goodknight Gold Flash',
-    price: 175,
-    quantity: 34,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36447',
-    title: 'Goodknight Green Shakti Coil',
-    price: 175,
-    quantity: 57,
-    unit: 'CSE',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36448',
-    title: 'Goodknight Jumbo /Mini -Jumbo Coil',
-    price: 175,
-    quantity: 89,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36449',
-    title: 'Goodknight Mosquito Repellant Cream',
-    price: 200,
-    offerPrice: 175,
-    quantity: 89,
-    unit: 'CSE',
-    value: 1137740,
-  },
-];
 
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderStatus,
+  orderlineData,
 }) => {
-  const [data, setData] = useState(MOCK_DATA);
+  const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
+  console.log(orderlineData, 'kokokokp');
+  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
+  const getOrderDetails = useAppSelector(getActiveOrder);
 
-  useEffect(() => {
-    const data = MOCK_DATA.map((object) => {
-      return { ...object, id: object.sku };
-    });
-    setData(data);
-  }, [MOCK_DATA]);
+  const updateQuantity = (productId, value) => {
+    setProductQnty(
+      productQnty.map((x) => {
+        return x.id === productId
+          ? { ...x, quantity: parseInt(value.length === 0 ? 0 : value) }
+          : x;
+      })
+    );
+
+    if (getOrderDetails.sellerWorkspaceId && getOrderDetails.id) {
+      addToOrder({
+        body: {
+          orderId: getOrderDetails.id.toString(),
+          productVariantId: productId,
+          quantity: parseInt(value),
+        },
+        workspaceId: getOrderDetails?.sellerWorkspaceId,
+      });
+    }
+  };
 
   const columns = useMemo(
     () => [
@@ -124,7 +74,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             </div>
           );
         },
-        accessor: (data: orderData) => {
+        accessor: (data: OrderLine) => {
           return (
             <div
               style={{
@@ -137,7 +87,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 alignItems: 'center',
               }}
             >
-              {data.sku}
+              {data?.sku ?? '-'}
             </div>
           );
         },
@@ -163,7 +113,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             </div>
           );
         },
-        accessor: (data: orderData) => {
+        accessor: (data) => {
           return (
             <div
               style={{
@@ -183,16 +133,16 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   alignItems: 'center',
                 }}
               >
-                {data.title}
+                {data?.skuName ?? '-'}
               </div>
-              {data.offerPrice && (
+              {/* {data.offerPrice && (
                 <Icon
                   name="brightness-percent"
                   type="material-community"
                   color="#A39B36"
                   size={20}
                 />
-              )}
+              )} */}
             </div>
           );
         },
@@ -219,7 +169,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             </div>
           );
         },
-        accessor: (data: orderData) => {
+        accessor: (data: OrderLine) => {
           return (
             <div
               style={{
@@ -228,7 +178,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 alignItems: 'center',
               }}
             >
-              {data.offerPrice ? (
+              {true ? (
                 <div
                   style={{
                     flexDirection: 'row',
@@ -244,7 +194,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                       marginRight: 20,
                     }}
                   >
-                    {currencyFormat.format(data.price)}
+                    ₹{data?.unitPrice}
                   </div>
                   <div
                     style={{
@@ -253,7 +203,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                       color: '#FFFFFF',
                     }}
                   >
-                    {currencyFormat.format(data.offerPrice)}
+                    {0}
                   </div>
                 </div>
               ) : (
@@ -264,7 +214,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                     color: '#FFFFFF',
                   }}
                 >
-                  {currencyFormat.format(data.price)}
+                  ₹{data?.unitPrice}
                 </div>
               )}
             </div>
@@ -292,7 +242,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             </div>
           );
         },
-        accessor: (data: orderData) => {
+        accessor: (data) => {
           return orderStatus === 'draft' || orderStatus === 'submitted' ? (
             <div
               style={{
@@ -303,6 +253,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               }}
             >
               <input
+                onChange={(e) =>
+                  updateQuantity(data?.productVariantId, e.target.value)
+                }
                 type={'number'}
                 name="quantity"
                 value={data.quantity}
@@ -328,7 +281,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   color: '#9295A5',
                 }}
               >
-                {data.unit}
+                {addToOrderResponse?.isSuccess
+                  ? addToOrderResponse?.data?.orderLine?.quantity
+                  : data?.quantity}{' '}
               </div>
             </div>
           ) : (
@@ -349,7 +304,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   marginLeft: '10%',
                 }}
               >
-                {data.quantity}
+                {addToOrderResponse?.isSuccess
+                  ? addToOrderResponse?.data?.orderLine?.quantity
+                  : data?.quantity}
               </div>
               <div
                 style={{
@@ -358,7 +315,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   color: '#9295A5',
                 }}
               >
-                {data.unit}
+                {data?.unitPrice}
               </div>
             </div>
           );
@@ -385,7 +342,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             </div>
           );
         },
-        accessor: (data: orderData) => {
+        accessor: (data: OrderLine) => {
           return (
             <div
               style={{
@@ -402,7 +359,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   paddingLeft: '5%',
                 }}
               >
-                {currencyFormat.format(data.value)}
+                ₹{data?.linePriceWithTax}
               </div>
               <Icon
                 name="arrow-right-circle-outline"
@@ -423,7 +380,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     <View style={{ flex: 1 }}>
       <ReactTable
         columns={columns}
-        data={data}
+        data={orderlineData ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={15}

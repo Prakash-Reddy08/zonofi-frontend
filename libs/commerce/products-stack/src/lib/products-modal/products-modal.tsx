@@ -9,20 +9,22 @@ import {
   Image,
 } from 'react-native';
 import { LinearGradientCard, colors, LoadingSpinner } from '@zonofi/shared';
-import { BlurView } from '../../../../../seller/components/src/lib/BlurView';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
 import { useLocation } from 'react-router-dom';
 import {
   useLazyGetProductsListQuery,
-  ProductVariantsData,
-  ProductsRequestParams,
   useAddItemsToOrderMutation,
   addItemsToOrderRequest,
+  dispatch,
+  updateOrderDetails,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../../Assets';
 
-export const ProductsModal = () => {
+interface ProductsModalProps {
+  navigate: () => void;
+}
+export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [fetch, response] = useLazyGetProductsListQuery();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
@@ -35,6 +37,7 @@ export const ProductsModal = () => {
   const onClose = () => {
     setModalVisiable(false);
   };
+
   const navigateToEmptyOrder = () => {
     window.history.back();
   };
@@ -54,6 +57,15 @@ export const ProductsModal = () => {
       });
     });
     await Promise.all(requests);
+    dispatch(
+      updateOrderDetails({
+        id: parseInt(addItems[0].orderId),
+        sellerWorkspaceId: workspaceId,
+      })
+    );
+    setTimeout(() => {
+      navigate();
+    }, 2000);
   };
 
   return (
@@ -123,8 +135,8 @@ export const ProductsModal = () => {
                 cardStyle={styles.buttonContainer}
               >
                 <TouchableOpacity
-                  onPress={() => {
-                    addProductsToOrder();
+                  onPress={async () => {
+                    await addProductsToOrder();
                   }}
                   style={styles.modalButton}
                   disabled={addToOrderResponse?.isLoading}

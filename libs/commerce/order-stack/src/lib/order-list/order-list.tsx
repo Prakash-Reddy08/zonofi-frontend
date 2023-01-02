@@ -4,7 +4,11 @@ import _ from 'lodash';
 import { View } from 'react-native';
 import { LoadingSpinner, ReactTable } from '@zonofi/shared';
 import { OSVGS } from '../svg';
-
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  dispatch,
+  updateOrderDetails,
+} from '@zonofi/seller-rtk-store';
 interface OrderListProps {
   sellerWorkspaceId: string;
   customerWorkspaceId: string;
@@ -28,6 +32,10 @@ export const OrderList: React.FC<OrderListProps> = ({
   transactionType,
   orderList,
 }) => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const workspaceId = searchParams.get('wid');
+
   const tableHeader = (headerText: string) => {
     return (
       <div
@@ -413,6 +421,13 @@ export const OrderList: React.FC<OrderListProps> = ({
 
   const columns = useMemo(() => columnData, []);
 
+  const handleNavigate = (id: number) => {
+    dispatch(
+      updateOrderDetails({ id: id, sellerWorkspaceId: sellerWorkspaceId })
+    );
+    navigate(`/order-details?wid=${sellerWorkspaceId}&orderId=${id}`);
+  };
+
   return (
     <View style={{ flex: 1 }}>
       {false ? (
@@ -424,7 +439,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           columns={columns}
           data={orderList ?? []}
           isCustomer={false}
-          navigation={() => {}}
+          navigation={handleNavigate}
           padding={0}
         />
       )}

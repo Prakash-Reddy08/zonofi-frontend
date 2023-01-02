@@ -15,17 +15,20 @@ import {
   useAppSelector,
   getToken,
   getActiveOrder,
+  updateOrder,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
+import { Console } from 'console';
 
 interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
   const [fetchUser, userResponse] = useLazyGetUserQuery();
+  const getOrder = useAppSelector(getActiveOrder);
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
@@ -41,6 +44,12 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   };
 
   React.useEffect(() => {
+    if (response.isSuccess) {
+      dispatch(updateOrder(response?.originalArgs?.body));
+    }
+  }, [response]);
+
+  React.useEffect(() => {
     if (tokenValue) {
       post({
         body: {
@@ -48,13 +57,15 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
           orderMetaData: {
-            refOrderNumber: 'testingEmptyOrder' + Math.floor(Math.random() * 4),
+            refOrderNumber:
+              'testingEmptyOrder' + Math.floor(Math.random() * 486),
             suggestedOrderNumber: 'testingBilledSug001',
             erpOrderNumber: 'string',
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
           orderLine: [],
+          sellerWorkspaceId: workspaceId,
         },
         workspaceId: workspaceId,
       });
