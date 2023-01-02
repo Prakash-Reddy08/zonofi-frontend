@@ -53,6 +53,7 @@ export const RenderActionRow = (props) => {
         paddingBottom: 12,
         paddingTop: !isFilterSelected ? '10px' : null,
         backgroundColor: '#21222b',
+        zIndex: 9999,
       }}
     >
       <View

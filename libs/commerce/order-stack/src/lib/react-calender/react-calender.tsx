@@ -22,8 +22,10 @@ export const ReactCalendar = (props) => {
   );
 
   const [selectionRange, setSelectionRange] = useState({
-    startDate: props.startDate,
-    endDate: props.endDate,
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    // startDate: props.startDate,
+    // endDate: props.endDate,
     key: 'selection',
   });
 
@@ -39,7 +41,13 @@ export const ReactCalendar = (props) => {
     );
   };
 
-  const handleSelect = (date) => {};
+  const handleSelect = (date) => {
+    setSelectionRange({
+      startDate: date.selection.startDate,
+      endDate: date.selection.endDate,
+      key: 'selection',
+    });
+  };
 
   const onConfirm = () => {
     setOpenModal(false);

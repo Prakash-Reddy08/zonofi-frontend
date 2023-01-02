@@ -130,7 +130,7 @@ export const OrderHeader = (props: any) => {
       <View style={{ display: 'flex', marginTop: 12 }}>
         {isOrderTriggered && renderOrderTriggeredMessage()}
       </View>
-      <View style={{ display: 'flex' }}>
+      {/* <View style={{ display: 'flex' }}>
         {!isFilterSelected && isSearchActive && renderSearchBar()}
         {!isFilterSelected && !isSearchActive && (
           <View
@@ -186,7 +186,7 @@ export const OrderHeader = (props: any) => {
             <Icon name="close-sharp" type="ionicon" style={styles.iconStyles} />
           </TouchableOpacity>
         )}
-      </View>
+      </View> */}
     </View>
   );
 };
