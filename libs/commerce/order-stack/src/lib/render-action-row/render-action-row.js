@@ -8,24 +8,12 @@ export const RenderActionRow = (props) => {
   const {
     isSearchActive = false,
     searchString = '',
-    startDate,
-    endDate,
-    setStartDate,
-    setEndDate,
+    setDateSelectionRange,
+    dateSelectionRange,
     setSortValue,
     isFilterSelected = false,
-    setIsDateRange = false,
+    setIsDateRange,
   } = props;
-
-  const startDateString = new Date(
-    moment(startDate, 'YYYY-MM-DD').startOf('day').toISOString()
-  );
-  const endDateString = new Date(
-    moment(endDate, 'YYYY-MM-DD').endOf('day').toISOString()
-  );
-  const difference = Math.ceil(
-    (endDateString - startDateString) / (60 * 60 * 24 * 1000)
-  );
 
   const renderCalendar = () => {
     return (
@@ -35,10 +23,9 @@ export const RenderActionRow = (props) => {
         }}
       >
         <ReactCalendar
-          startDate={startDate}
-          endDate={endDate}
-          setStartDate={setStartDate}
-          setEndDate={setEndDate}
+          startDate={dateSelectionRange.startDate}
+          endDate={dateSelectionRange.endDate}
+          setDateSelectionRange={setDateSelectionRange}
           setSortValue={setSortValue}
           setIsDateRange={setIsDateRange}
         />

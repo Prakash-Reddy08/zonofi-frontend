@@ -185,6 +185,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'right',
               display: 'flex',
               alignItems: 'center',
+              width:"94%"
             }}
           >
             {false ? (
@@ -341,6 +342,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               fontWeight: 500,
               fontSize: 12,
               color: '#9295a5',
+              width:"34%"
             }}
           >
             Value (₹)
@@ -357,6 +359,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'space-between',
               display: 'flex',
               alignItems: 'center',
+              marginLeft:"7%",
+              width:"80%"
             }}
           >
             <div

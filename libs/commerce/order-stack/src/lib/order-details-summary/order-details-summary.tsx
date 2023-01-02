@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 20,
     color: colors.white.color,
+    fontFamily: 'Fira Sans',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regularText14Grey: {
@@ -120,14 +121,15 @@ const styles = StyleSheet.create({
   },
   regularText16: {
     ...fontConfig.default.regular,
+    marginTop:4,
     fontSize: 16,
     lineHeight: 19,
   },
   regularText12Grey: {
     ...fontConfig.default.regular,
     color: colors.metallicSilver.color,
+    fontFamily: 'Fira Sans',
     fontSize: 12,
-    lineHeight: 14,
   },
   tagText: {
     color: colors.mediumAquamarine.color,
