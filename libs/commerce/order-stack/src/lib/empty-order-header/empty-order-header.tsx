@@ -1,3 +1,4 @@
+import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -18,6 +19,7 @@ const Colors = {
   zonoSuccessGreen: '#1EC17F',
 };
 export const EmptyOrderHeader = (props: any) => {
+  const orderDetails = useAppSelector(getActiveOrder)
   const SummaryCard = (label, value, isAmount = true) => {
     return (
       <View style={styles.summaryCardView}>
@@ -63,7 +65,7 @@ export const EmptyOrderHeader = (props: any) => {
                 width: '64%',
               }}
             >
-              20180-248U23
+              {orderDetails?.id}
             </Text>
             <View
               style={[
@@ -90,7 +92,7 @@ export const EmptyOrderHeader = (props: any) => {
                   },
                 ]}
               >
-                Billed
+                Draft
               </Text>
             </View>
           </View>
