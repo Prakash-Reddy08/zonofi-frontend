@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard } from '@zonofi/shared';
+import { colors, LinearGradientCard, OrderStatus } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -13,7 +13,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -81,7 +81,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         orderlineData={response?.data?.orderLine}
       />
 
-      <OrdersFloatingNav navigateToProducts={navigateToProducts} />
+      {!['Billed', 'Confirmed'].includes(response?.data?.status) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
     </LinearGradientCard>
   );
 };
