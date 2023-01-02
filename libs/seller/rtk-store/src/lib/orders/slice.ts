@@ -24,12 +24,14 @@ export const ordersSlice = createSlice({
     addOrder(state, action: PayloadAction<CreateOrderResponse>) {
       state.order = {
         id: action.payload.id,
+        customerWorkspaceId: state?.order?.customerWorkspaceId,
       };
     },
     updateOrder(state, action: PayloadAction<CreateOrderRequest>) {
       state.order = {
         id: state.order.id,
         orderRequest: action.payload,
+        customerWorkspaceId: state?.order?.customerWorkspaceId,
       };
     },
     updateOrderDetails(

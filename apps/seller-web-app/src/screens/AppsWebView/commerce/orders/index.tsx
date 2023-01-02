@@ -25,7 +25,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   route,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const createOrder = route.params.createOrder ? false : true;
+  const createOrder = route?.params?.createOrder ? false : true;
   const [showCreateOrder, setCreateOrder] = useState(true);
   const [detailsData, setDetailsData] = useState();
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
