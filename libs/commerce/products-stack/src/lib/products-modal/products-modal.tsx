@@ -139,7 +139,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     await addProductsToOrder();
                   }}
                   style={styles.modalButton}
-                  disabled={addToOrderResponse?.isLoading}
+                  disabled={
+                    addToOrderResponse?.isLoading || addItems?.length === 0
+                  }
                 >
                   {addToOrderResponse?.isLoading ? (
                     <LoadingSpinner size={'small'} />
