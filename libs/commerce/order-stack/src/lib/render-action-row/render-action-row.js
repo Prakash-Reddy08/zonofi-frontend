@@ -90,7 +90,7 @@ export const RenderActionRow = (props) => {
               }}
             >
               {true
-                ? `Last ${difference} Days`
+                ? `Last 30 Days`
                 : `${moment(props.startDate).format('Do MMMM')} - ${moment(
                     props.endDate
                   ).format('Do MMMM')}`}

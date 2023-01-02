@@ -79,7 +79,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <OrderHeader />
+          <OrderHeader totalRecords={response?.data?.totalRecords ?? 0} />
           <RenderActionRow />
           <OrderList
             sellerWorkspaceId={sellerWorkspaceId}
