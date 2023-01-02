@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PrincipalHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
@@ -25,18 +25,28 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const createOrder = route.params.createOrder ? false : true;
+  const [detailsData,setDetailsData] = useState()
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
+  const onReceiveMessage = (event) => {
+    console.log('onReceiveMessageevent', event);
+    const data = event?.data;
+
+    if (data?.commereceWeb) {
+      setDetailsData(data?.commereceWeb)
+    }
+  };
   const attributes = {
     src: createOrder
-      ? `http://localhost:4200?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}`
+      ? `http://localhost:4200?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${selectedPrincipal.referenceNumber}`
       : `http://localhost:4200/empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
   };
+
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', flex: 1 }}>
@@ -56,10 +66,18 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                   backgroundColor: '#2D2F39',
                 }}
               >
-                {<PrincipalHeader PrincipalTabSearch="" />}
+                {
+                  <PrincipalHeader
+                    PrincipalTabSearch=""
+                    detailsData={detailsData}setDetailsData={setDetailsData}
+                  />
+                }
               </View>
 
-              <IframeComm attributes={attributes} />
+              <IframeComm
+                attributes={attributes}
+                handleReceiveMessage={onReceiveMessage}
+              />
             </View>
           </View>
         </View>
