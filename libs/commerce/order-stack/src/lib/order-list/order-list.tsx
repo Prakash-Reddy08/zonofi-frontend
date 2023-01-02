@@ -234,11 +234,10 @@ export const OrderList: React.FC<OrderListProps> = ({
               fontWeight: 500,
             }}
             onClick={() => {
-              alert(!sortByOrderDate);
-              setSortByOrderDate(!sortByOrderDate);
+              // setSortByOrderDate(!sortByOrderDate);
               let type = sortByOrderDate ? 'ASC' : 'DESC';
               console.log('sortByOrderDate', sortByOrderDate, type);
-              handleSortBy('orderPlacedAt', type);
+              // handleSortBy('orderPlacedAt', type);
             }}
           >
             <span
@@ -296,7 +295,6 @@ export const OrderList: React.FC<OrderListProps> = ({
     //         }}
     //       >
 
-
     //         {data?.subTotalWithTax ? (
     //           <span>
     //             <sup>₹</sup>
@@ -325,10 +323,10 @@ export const OrderList: React.FC<OrderListProps> = ({
               cursor: 'pointer',
             }}
             onClick={() => {
-              setSortByOrderValue(!sortByOrderValue);
+              // setSortByOrderValue(!sortByOrderValue);
               let type = sortByOrderValue ? 'DESC' : 'ASC';
               console.log('sortByOrderValue', sortByOrderValue, type);
-              handleSortBy('subTotalWithTax', type);
+              // handleSortBy('subTotalWithTax', type);
             }}
           >
             <span
@@ -351,10 +349,11 @@ export const OrderList: React.FC<OrderListProps> = ({
         return (
           <div
             style={{
-              textAlign: 'center',
               fontSize: '14px',
               fontFamily: 'Fira Sans',
               fontWeight: 500,
+              textAlign: "right",
+              width: "80%",
             }}
           >
             <sup>₹</sup>
@@ -381,7 +380,8 @@ export const OrderList: React.FC<OrderListProps> = ({
               alignItems: 'center',
               alignContent: 'center',
               alignSelf: 'center',
-              marginLeft: '15px',
+              marginLeft: '12%',
+              width:"99%",
             }}
           >
             <div
@@ -391,6 +391,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
                     ? '#36282e'
+                    : data?.status === 'PaymentAuthorized'
+                    ? 'rgb(0, 166, 109)'
                     : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
@@ -404,6 +406,8 @@ export const OrderList: React.FC<OrderListProps> = ({
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
                       ? '#e85b49'
+                      : data.status === 'PaymentAuthorized'
+                      ? 'white'
                       : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',

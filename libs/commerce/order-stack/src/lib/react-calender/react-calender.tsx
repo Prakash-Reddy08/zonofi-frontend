@@ -22,10 +22,8 @@ export const ReactCalendar = (props) => {
   );
 
   const [selectionRange, setSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
-    // startDate: props.startDate,
-    // endDate: props.endDate,
+    startDate: props.startDate,
+    endDate: props.endDate,
     key: 'selection',
   });
 
@@ -51,6 +49,10 @@ export const ReactCalendar = (props) => {
 
   const onConfirm = () => {
     setOpenModal(false);
+    props?.setDateSelectionRange({
+      startDate: selectionRange.startDate,
+      endDate: selectionRange.endDate,
+    });
     // setIsDateRange(true);
   };
 

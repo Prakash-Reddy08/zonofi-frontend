@@ -116,14 +116,6 @@ export const OrderHeader = (props: any) => {
   return (
     <View style={styles.mainContainer}>
       <View style={{ display: 'flex', flexDirection: 'row' }}>
-        <Icon
-          type="ionicon"
-          name="chevron-back"
-          color={'white'}
-          size={32}
-          style={styles.iconBack}
-          onPress={() => {}}
-        />
         <Text style={styles.orderText}>Order View</Text>
         {!isLoading && renderTotalRecords()}
       </View>
@@ -198,7 +190,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginTop: 12,
   },
-  orderText: { marginTop: 15, fontSize: 22, color: 'white' },
+  orderText: { marginTop: 15, fontSize: 22, color: 'white', marginLeft: 13 },
   mainContainer: {
     display: 'flex',
     flexDirection: 'row',

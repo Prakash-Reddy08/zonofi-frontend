@@ -26,6 +26,11 @@ interface OrderScreenProps {
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const [fetchUser] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+  });
+
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
   const sellerWorkspaceId = searchParams.get('swid');
@@ -62,11 +67,11 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         customerWorksapceId: customerWorkspaceId,
         sellerWorkspaceId: sellerWorkspaceId,
         transactionType: 'P',
-        pageSize: 20,
+        pageSize: 75,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
-        startDate: moment().subtract(1, 'days').toString(),
-        endDate: new Date().toString(),
+        startDate: dateSelectionRange?.startDate.toString(),
+        endDate: dateSelectionRange?.endDate.toString(),
       });
     }
     dispatch(
@@ -76,7 +81,12 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         customerWorkspaceId: customerWorkspaceId,
       })
     );
-  }, [customerWorkspaceId, sellerWorkspaceId]);
+  }, [
+    customerWorkspaceId,
+    sellerWorkspaceId,
+    dateSelectionRange?.startDate,
+    dateSelectionRange?.endDate,
+  ]);
 
   return (
     <LinearGradientCard
@@ -93,7 +103,11 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       ) : (
         <>
           <OrderHeader totalRecords={response?.data?.totalRecords ?? 0} />
-          <RenderActionRow />
+          <RenderActionRow
+            dateSelectionRange={dateSelectionRange}
+            setDateSelectionRange={setDateSelectionRange}
+            setIsDateRange={RenderActionRow}
+          />
           <OrderList
             sellerWorkspaceId={sellerWorkspaceId}
             customerWorkspaceId={customerWorkspaceId}
