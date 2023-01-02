@@ -34,6 +34,18 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   console.log(order, 'order');
   const [fetch, response] = useLazyListOrdersQuery();
 
+  const sendMessageToMainApp = (data: string | object) => {
+    window.parent.postMessage(data, '*');
+  };
+
+  React.useEffect(() => {
+    if (response) {
+      sendMessageToMainApp({
+        orderListScreen: true,
+      });
+    }
+  }, [response]);
+
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
@@ -61,7 +73,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       updateOrderDetails({
         id: 0,
         sellerWorkspaceId: sellerWorkspaceId,
-        customerWorkspaceId: customerWorkspaceId
+        customerWorkspaceId: customerWorkspaceId,
       })
     );
   }, [customerWorkspaceId, sellerWorkspaceId]);

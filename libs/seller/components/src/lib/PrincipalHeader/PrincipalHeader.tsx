@@ -39,7 +39,9 @@ const PrincipalHeader = ({
   disable,
   workspaceData,
   getLedgerPartyList,
-  detailsData,setDetailsData
+  detailsData,
+  setDetailsData,
+  showCreateOrder,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -52,17 +54,10 @@ const PrincipalHeader = ({
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [showSubmit,setShowSubmit] = useState(false)
-  useEffect(()=>{
-
-   setShowSubmit(!isUndefined(detailsData?.data?.status)
-    ? detailsData?.data?.status !== 'WaitingForCNF'
-      ? true
-      : false
-    : false)
-  },[detailsData])
-  
- 
+  const [showSubmit, setShowSubmit] = useState(false);
+  useEffect(() => {
+    setShowSubmit(showCreateOrder ? true : false);
+  }, [showCreateOrder]);
 
   console.log(showSubmit, detailsData?.data, 'radha 78');
 
@@ -77,30 +72,33 @@ const PrincipalHeader = ({
       workspaceId: detailsData?.originalArgs?.workspaceId,
       body: {
         documentDate: detailsData?.data?.documentDate,
-        status: "WaitingForCNF",
-        orderMetaData: {...detailsData?.data?.orderMetaData},
-        orderLine: []
+        status: 'WaitingForCNF',
+        orderMetaData: { ...detailsData?.data?.orderMetaData },
+        orderLine: [],
       },
     };
-   const res = await dispatch(changeOrderDetailsStatus(payload));
-    if(res){
-      linkTo(`/admin/principal/commerceApp`)
-      setDetailsData(undefined)
-      dispatch(updateSelectedPrincipal({
-        customerName: selectedPrincipal.spaceName,
-        id: selectedPrincipal.id,
-        inviteId: selectedPrincipal.inviteId,
-        principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-        spaceName: selectedPrincipal.spaceName,
-        workspaceId: selectedPrincipal.clientWorkspaceId,
-        referenceNumber:Math.floor(Math.random() * 486)
-      }))
-
+    const res = await dispatch(changeOrderDetailsStatus(payload));
+    if (res) {
+      linkTo(`/admin/principal/commerceApp`);
+      setDetailsData(undefined);
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: selectedPrincipal.spaceName,
+          id: selectedPrincipal.id,
+          inviteId: selectedPrincipal.inviteId,
+          principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+          spaceName: selectedPrincipal.spaceName,
+          workspaceId: selectedPrincipal.clientWorkspaceId,
+          referenceNumber: Math.floor(Math.random() * 486),
+        })
+      );
     }
 
-    AlertMessage('Success', `Order ${detailsData?.originalArgs?.orderId} updated sucessfully`, true);
-
-   
+    AlertMessage(
+      'Success',
+      `Order ${detailsData?.originalArgs?.orderId} updated sucessfully`,
+      true
+    );
   };
   const jnjPrincipalWorkspaceIds: string[] = envConfig
     .getConfigValue('JNJ_PRINCIPAL_IDs')
@@ -420,13 +418,13 @@ const PrincipalHeader = ({
             flexDirection: 'row',
             marginRight: '1.3%',
           }}
-          onPress= {async () => {
-            showSubmit
+          onPress={async () => {
+            !showSubmit
               ? await handleSubmitOrder()
               : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
           }}
         >
-          {showSubmit ? (
+          {!showSubmit ? (
             <Text style={[{ color: 'white', paddingLeft: 8 }]}>
               Sumbit Order
             </Text>
