@@ -356,7 +356,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
+          `/admin/principal/commerceApp?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
         )
       }
     />

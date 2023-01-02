@@ -140,6 +140,13 @@ const ProductsList = (props) => {
           : x;
       })
     );
+    if (value.length !== 0) {
+      setProductIds(
+        productIds.includes(productId) ? productIds : [...productIds, productId]
+      );
+    } else {
+      setProductIds(productIds.filter((id) => id !== productId));
+    }
   };
 
   useEffect(() => {

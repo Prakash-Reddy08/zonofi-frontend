@@ -31,17 +31,6 @@ export const OrdersFloatingNav = (props) => {
     },
   ];
 
-  const onPressItem = (type) => {
-    setFloatingIcon(!floatingIcon);
-    switch (type) {
-      case 'addProducts':
-        navigateToProducts();
-        break;
-      default:
-        console.log('default item press');
-    }
-  };
-
   return (
     <FloatingAction
       color={floatingIcon ? '#4a4c58' : '#e85b49'}
@@ -49,11 +38,11 @@ export const OrdersFloatingNav = (props) => {
       overlayColor="rgba(37,38,48, 1)"
       onPressBackdrop={() => setFloatingIcon(false)}
       onPressMain={() => {
-        setFloatingIcon(!floatingIcon);
+        navigateToProducts();
       }}
       iconHeight={floatingIcon ? 22 : 20}
       position="right"
-      onPressItem={onPressItem}
+      onPressItem={() => {}}
       actions={actions}
     />
   );
