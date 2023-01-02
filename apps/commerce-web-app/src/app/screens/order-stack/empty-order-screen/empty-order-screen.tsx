@@ -70,7 +70,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
             suggestedOrderNumber: 'testingBilledSug001',
-            erpOrderNumber: `${moment().format('MMM')}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
+            erpOrderNumber: `${moment().format('MMM').toUpperCase()}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
