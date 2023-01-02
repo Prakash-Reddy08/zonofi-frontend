@@ -23,7 +23,7 @@ import moment from 'moment';
 import { View } from 'react-native';
 import { Console } from 'console';
 
-interface EmptyOrderScreenProps {}
+interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
@@ -60,7 +60,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
             suggestedOrderNumber: 'testingBilledSug001',
-            erpOrderNumber: 'string',
+            erpOrderNumber: `${moment().format('MMM')}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },

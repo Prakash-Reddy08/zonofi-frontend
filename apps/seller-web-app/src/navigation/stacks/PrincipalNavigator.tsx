@@ -39,6 +39,9 @@ const PrincipalsNavigator = (props) => {
     selectedPrincipal?.id
   );
 
+  const isGodrejPrincipal =
+    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
+
   const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
 
   return (
@@ -67,7 +70,7 @@ const PrincipalsNavigator = (props) => {
               principal: true,
             }}
           />
-          {isJhonsonAndJhonson ? (
+          {!isGodrejPrincipal ? (
             <Principal.Screen
               name="order"
               component={OrdersAppWebView}
