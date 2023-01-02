@@ -14,6 +14,8 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   totalQuantity: number;
   facets: any[];
+  discount?:number;
+  tax?:number
 }
 
 export interface CreateOrderRequest {

@@ -4,13 +4,15 @@ import React from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderDetails:CreateOrderResponse
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
-  orderStatus,
+  orderStatus,orderDetails
 }) => {
   const getTag = () => {
     return (
@@ -54,7 +56,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         />
         {orderStatus === 'draft' || orderStatus === 'billed' ? (
           <View style={styles.statusContainer}>
-            <Text style={styles.regularText}>20180-248U23</Text>
+            <Text style={styles.regularText}>{orderDetails?.id}</Text>
             {getTag()}
           </View>
         ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
@@ -67,19 +69,19 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           </View>
         ) : null}
       </View>
-      {displayInfo('Total SKU Count', 680, '#FFFFFF', 'flex-start')}
+      {displayInfo('Total SKU Count', orderDetails?.totalQuantity, '#FFFFFF', 'flex-start')}
       <View style={styles.vDivider} />
-      {displayInfo('Order Value', currencyFormat.format(695409))}
+      {displayInfo('Order Value', currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)))}
       <View style={styles.vDivider} />
-      {displayInfo('Discount', currencyFormat.format(5409), '#9295A5')}
+      {displayInfo('Discount', currencyFormat.format(orderDetails?.discount ??  5409), '#9295A5')}
       <View style={styles.vDivider} />
-      {displayInfo('Total Order Value', currencyFormat.format(690000))}
+      {displayInfo('Total Order Value', currencyFormat.format(parseInt(orderDetails?.subTotal)))}
       <View style={styles.vDivider} />
-      {displayInfo('TAX', currencyFormat.format(3200))}
+      {displayInfo('TAX', currencyFormat.format(orderDetails?.tax ?? 3200))}
       <View style={styles.vDivider} />
       {displayInfo(
         'Net Order Value',
-        currencyFormat.format(693200),
+        currencyFormat.format(parseInt(orderDetails?.total)),
         colors.mediumAquamarine.color
       )}
     </View>

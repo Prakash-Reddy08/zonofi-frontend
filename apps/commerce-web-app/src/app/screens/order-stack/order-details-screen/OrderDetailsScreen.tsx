@@ -22,9 +22,22 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const workspaceId = orderDetails?.sellerWorkspaceId;
   const orderId = orderDetails?.id;
 
-
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
+  const sendMessageToMainApp = (data: string | object) => {
+    window.parent.postMessage(data, '*');
+  };
+
+  React.useEffect(() => {
+    if (response) {
+      sendMessageToMainApp({
+        commereceWeb: {
+          ...response,
+          customerId: orderDetails?.orderRequest?.customerId,
+        },
+      });
+    }
+  }, [response]);
   React.useEffect(() => {
     if (workspaceId && orderId) {
       fetch({
@@ -42,7 +55,10 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       ]}
       cardStyle={{ flex: 1 }}
     >
-      <OrderDetailsSummary orderStatus={orderStatus} />
+      <OrderDetailsSummary
+        orderStatus={orderStatus}
+        orderDetails={response?.data}
+      />
       <OrderDetailsTable
         orderStatus={orderStatus}
         orderlineData={response?.data?.orderLine}
