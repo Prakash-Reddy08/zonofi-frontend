@@ -22,16 +22,12 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     switch (val) {
       case 'WaitingForCNF':
         return 'Submitted';
-        break;
       case 'Active':
-        return 'active';
-        break;
+        return 'Active';
       case 'PaymentAuthorized':
-        return 'draft';
-        break;
+        return 'Draft';
       default:
         return val;
-        break;
     }
   };
 
@@ -206,7 +202,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 3,
   },
 });
 
