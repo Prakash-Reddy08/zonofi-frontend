@@ -30,7 +30,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
-  // const [updateQuantityLoading, setUpdateQuantityLoading] = useState(false);
 
   useEffect(() => {
     setProductQnty(
