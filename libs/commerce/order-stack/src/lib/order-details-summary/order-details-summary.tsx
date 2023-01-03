@@ -154,7 +154,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkGunmetal.color,
-    paddingVertical: '2%',
+    paddingVertical: '1%',
     paddingLeft: '2%',
     paddingRight: '4%',
     flexDirection: 'row',
