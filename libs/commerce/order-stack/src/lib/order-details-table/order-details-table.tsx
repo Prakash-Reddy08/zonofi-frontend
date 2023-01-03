@@ -4,7 +4,8 @@ import {
   useAddItemsToOrderMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors, currencyFormat, ReactTable } from '@zonofi/shared';
+import { colors, ReactTable } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -19,6 +20,7 @@ interface ProductQnty {
   id: number;
   quantity: number;
   update: boolean;
+  addLoading?: boolean;
 }
 
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
@@ -28,7 +30,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
-  const [updateQuantityLoading, setUpdateQuantityLoading] = useState(false);
+  // const [updateQuantityLoading, setUpdateQuantityLoading] = useState(false);
 
   useEffect(() => {
     setProductQnty(
@@ -47,20 +49,45 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-            ...x,
-            quantity: parseInt(value.length === 0 ? 0 : value),
-            update: x.quantity !== value,
-          }
+              ...x,
+              quantity: parseInt(value.length === 0 ? 0 : value),
+              update: x.quantity !== value,
+            }
           : x;
       })
     );
+  };
 
+  const setUpdateQuantityLoading = (id?: string) => {
+    if (id) {
+      setProductQnty(
+        productQnty.map((x) => {
+          return x.id === parseInt(id)
+            ? {
+                ...x,
+                addLoading: true,
+              }
+            : x;
+        })
+      );
+    } else {
+      setProductQnty(
+        productQnty.map((x) => {
+          return x.addLoading ? { ...x, addLoading: false } : x;
+        })
+      );
+    }
+  };
+
+  const addOrder = (pId: string) => {
+    setUpdateQuantityLoading(pId);
     if (getOrderDetails.sellerWorkspaceId && getOrderDetails.id) {
       addToOrder({
         body: {
           orderId: getOrderDetails.id.toString(),
-          productVariantId: productId,
-          quantity: parseInt(value),
+          productVariantId: pId,
+          quantity:
+            productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
         },
         workspaceId: getOrderDetails?.sellerWorkspaceId,
       });
@@ -69,7 +96,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   useEffect(() => {
     if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
-      setUpdateQuantityLoading(false);
+      setUpdateQuantityLoading();
     }
   }, [addToOrderResponse]);
 
@@ -136,7 +163,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           </div>
         );
       },
-      accessor: (data) => {
+      accessor: (data: OrderLine) => {
         return (
           <div
             style={{
@@ -199,7 +226,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'right',
               display: 'flex',
               alignItems: 'center',
-              width: "94%"
+              width: '94%',
             }}
           >
             {false ? (
@@ -266,13 +293,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           </div>
         );
       },
-      accessor: (data) => {
-        let qnty =
-          productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
-            ?.quantity ?? 0;
-        let changeQuantity =
-          productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
-            ?.update ?? false;
+      accessor: (data: OrderLine) => {
+        let selectedOrder = productQnty?.find(
+          (x) => x.id === parseInt(data?.productVariantId)
+        );
+        let qnty = selectedOrder?.quantity ?? 0;
+        let changeQuantity = selectedOrder?.update ?? false;
+        let updateQuantityLoading = selectedOrder?.addLoading;
 
         return orderStatus === 'draft' || orderStatus === 'submitted' ? (
           <div
@@ -285,7 +312,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           >
             <input
               onChange={(e) => {
-                setUpdateQuantityLoading(true);
                 updateQuantity(data?.productVariantId, e.target.value);
               }}
               value={qnty}
@@ -305,18 +331,21 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 marginLeft: '45%',
                 backgroundColor: colors.borderGray.firstColor,
               }}
+              onBlur={() => addOrder(data?.productVariantId)}
             />
             {changeQuantity &&
-              (updateQuantityLoading ? (
-                <ActivityIndicator color={colors.white.color} size={15} />
-              ) : (
-                <Icon
-                  type="material"
-                  name="check-circle"
-                  color={colors.munsellGreen.color}
-                  size={15}
-                />
-              ))}
+              (!_.isUndefined(updateQuantityLoading) ? (
+                updateQuantityLoading ? (
+                  <ActivityIndicator color={colors.white.color} size={15} />
+                ) : (
+                  <Icon
+                    type="material"
+                    name="check-circle"
+                    color={colors.munsellGreen.color}
+                    size={15}
+                  />
+                )
+              ) : null)}
             <div
               style={{
                 fontFamily: 'Fira Sans',
@@ -375,7 +404,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               fontWeight: 500,
               fontSize: 12,
               color: '#9295a5',
-              width: "34%"
+              width: '34%',
             }}
           >
             Value (₹)
@@ -392,8 +421,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'space-between',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: "7%",
-              width: "80%"
+              marginLeft: '7%',
+              width: '80%',
             }}
           >
             <div
@@ -425,7 +454,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderlineData ?? []}
         isCustomer={false}
-        navigation={() => { }}
+        navigation={() => {}}
         padding={15}
       />
     </View>
