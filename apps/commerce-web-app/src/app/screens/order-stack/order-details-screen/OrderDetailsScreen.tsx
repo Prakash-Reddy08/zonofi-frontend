@@ -6,7 +6,10 @@ import {
   OrdersFloatingNav,
 } from '@zonofi/commerce-order-stack';
 import {
+  addToken,
+  dispatch,
   getActiveOrder,
+  getToken,
   useAppSelector,
   useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
@@ -23,6 +26,15 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const workspaceId = searchParams?.get('swid') || orderDetails?.sellerWorkspaceId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
   const navigate = useNavigate();
+  const token = searchParams.get('token');
+  const tokenValue = useAppSelector(getToken);
+
+  React.useEffect(() => {
+    if (token) {
+      dispatch(addToken(token));
+    }
+  }, [token]);
+
 
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
@@ -41,13 +53,13 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     }
   }, [response]);
   React.useEffect(() => {
-    if (workspaceId && orderId) {
+    if (workspaceId && orderId && tokenValue) {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
       });
     }
-  }, [workspaceId]);
+  }, [workspaceId, tokenValue]);
 
   const navigateToProducts = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
