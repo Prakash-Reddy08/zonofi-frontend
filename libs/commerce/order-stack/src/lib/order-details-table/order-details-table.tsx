@@ -292,17 +292,18 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               style={{
                 width: '15%',
                 display: 'inline-block',
-                backgroundColor: 'transparent',
                 padding: 10,
                 paddingRight: 0,
                 borderColor: changeQuantity
                   ? colors.munsellGreen.color
-                  : '#9295A580',
+                  : colors.borderGray.secondary,
                 borderWidth: 1,
                 borderRadius: 6,
                 color: '#FFFFFF',
                 marginRight: '1%',
+                outline: 'none',
                 marginLeft: '45%',
+                backgroundColor: colors.borderGray.firstColor,
               }}
             />
             {changeQuantity &&
