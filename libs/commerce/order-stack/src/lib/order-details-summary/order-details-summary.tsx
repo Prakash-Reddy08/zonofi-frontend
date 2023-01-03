@@ -5,7 +5,6 @@ import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import { Navigate } from 'react-router-dom';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
@@ -16,10 +15,28 @@ interface OrderDetailsSummaryProps {
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderStatus, orderDetails, navigate
 }) => {
+
+  const getStatus = (val: string) => {
+    switch (val) {
+      case 'WaitingForCNF':
+        return 'Submitted';
+        break;
+      case 'Active':
+        return 'active';
+        break;
+      case 'PaymentAuthorized':
+        return 'draft';
+        break;
+      default:
+        return val;
+        break;
+    }
+  };
+  
   const getTag = () => {
     return (
       <View style={styles.tagContainer}>
-        <Text style={styles.tagText}>{_.startCase(orderStatus)}</Text>
+        <Text style={styles.tagText}>{getStatus(orderDetails?.status ?? orderStatus)}</Text>
       </View>
     );
   };
