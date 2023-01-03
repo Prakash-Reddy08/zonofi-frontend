@@ -191,7 +191,7 @@ const getMessageForV1 = (msg) => {
       messageEntity.data = getClaimItemsFromV1(msg?.data);
     }
     const mediaItems = [];
-    if (msg.media !== undefined) {
+    if (msg.media && msg.media?.length > 0 ) {
       msg.media.map((x) => {
         mediaItems.push({
           channelID: msg.cId,
@@ -207,8 +207,8 @@ const getMessageForV1 = (msg) => {
         });
       });
       messageEntity.data = {...messageEntity.data, items: mediaItems };
-      messageEntity.data = { ...messageEntity.data, channelType: msg.chnType};
-      messageEntity.data = { ...messageEntity.data, channelId:  msg.cId};
+      messageEntity.data = {...messageEntity.data, channelType: msg.chnType};
+      messageEntity.data = {...messageEntity.data, channelId:  msg.cId};
     }
     return messageEntity;
   }
