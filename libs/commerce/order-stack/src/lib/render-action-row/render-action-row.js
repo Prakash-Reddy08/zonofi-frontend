@@ -13,7 +13,18 @@ export const RenderActionRow = (props) => {
     setSortValue,
     isFilterSelected = false,
     setIsDateRange,
+    isDateRange,
   } = props;
+
+  const startDateString = new Date(
+    moment(dateSelectionRange.startDate, 'YYYY-MM-DD').startOf('day').toISOString()
+  );
+  const endDateString = new Date(
+    moment(dateSelectionRange.endDate, 'YYYY-MM-DD').endOf('day').toISOString()
+  );
+  const difference = Math.ceil(
+    (endDateString - startDateString) / (60 * 60 * 24 * 1000)
+  );
 
   const renderCalendar = () => {
     return (
@@ -68,7 +79,7 @@ export const RenderActionRow = (props) => {
                 textAlign: 'left',
               }}
             >
-              {true ? moment().format('MMMM') : 'Selected dates'}
+              {!isDateRange ? moment().format('MMMM') : 'Selected dates'}
             </Text>
             <Text
               style={{
@@ -77,8 +88,8 @@ export const RenderActionRow = (props) => {
                 textAlign: 'right',
               }}
             >
-              {true
-                ? `Last 30 Days`
+              {!isDateRange
+                ? `Last ${difference} Days`
                 : `${moment(props.startDate).format('Do MMMM')} - ${moment(
                     props.endDate
                   ).format('Do MMMM')}`}

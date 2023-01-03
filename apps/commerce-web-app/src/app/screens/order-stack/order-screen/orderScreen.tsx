@@ -36,6 +36,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const sellerWorkspaceId = searchParams.get('swid');
   const tokenValue = useAppSelector(getToken);
   const order = useAppSelector(getActiveOrder);
+  const [isDateRange, setIsDateRange] = useState(false);
+
   console.log(order, 'order');
   const [fetch, response] = useLazyListOrdersQuery();
 
@@ -106,7 +108,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
           <RenderActionRow
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
-            setIsDateRange={RenderActionRow}
+            setIsDateRange={setIsDateRange}
+            isDateRange={isDateRange}
           />
           <OrderList
             sellerWorkspaceId={sellerWorkspaceId}

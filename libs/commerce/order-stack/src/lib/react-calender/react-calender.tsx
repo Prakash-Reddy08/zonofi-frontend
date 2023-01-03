@@ -53,7 +53,7 @@ export const ReactCalendar = (props) => {
       startDate: selectionRange.startDate,
       endDate: selectionRange.endDate,
     });
-    // setIsDateRange(true);
+    props.setIsDateRange(true);
   };
 
   return (
