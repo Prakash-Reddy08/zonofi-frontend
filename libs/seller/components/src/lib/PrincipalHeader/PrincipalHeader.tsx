@@ -41,7 +41,9 @@ const PrincipalHeader = ({
   getLedgerPartyList,
   detailsData,
   setDetailsData,
-  showCreateOrder,
+  buttonVariant,
+  setButtonVariant,
+  hideButton
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -54,15 +56,10 @@ const PrincipalHeader = ({
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [showSubmit, setShowSubmit] = useState(false);
-  useEffect(() => {
-    setShowSubmit(showCreateOrder ? true : false);
-  }, [showCreateOrder]);
 
-  console.log(showSubmit, detailsData?.data, 'radha 78');
+
 
   const handleSubmitOrder = async () => {
-    console.log(detailsData, 'detailsDatadetailsData');
     // navigation.reset({
     //   routes: [{ name: 'Principal' }],
     // });
@@ -80,6 +77,7 @@ const PrincipalHeader = ({
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
       linkTo(`/admin/principal/commerceApp`);
+      setButtonVariant('OrderUpdated');
       setDetailsData(undefined);
       dispatch(
         updateSelectedPrincipal({
@@ -409,7 +407,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {isGodrejPrincipal && !route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
+      {!hideButton && isGodrejPrincipal && ordersApp && buttonVariant !== '' && (
         <TouchableOpacity
           style={{
             backgroundColor: '#5BBE84',
@@ -422,12 +420,12 @@ const PrincipalHeader = ({
             marginRight: '1.3%',
           }}
           onPress={async () => {
-            !showSubmit
+            buttonVariant === 'SubmitOrder'
               ? await handleSubmitOrder()
               : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
           }}
         >
-          {!showSubmit ? (
+          {buttonVariant === 'SubmitOrder' ? (
             <Text style={[{ color: 'white', paddingLeft: 8 }]}>
               Sumbit Order
             </Text>
