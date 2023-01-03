@@ -63,7 +63,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
       updateOrderDetails({
         id: parseInt(addItems[0].orderId),
         sellerWorkspaceId: workspaceId,
-        customerWorkspaceId: orderDetails?.customerWorkspaceId
+        customerWorkspaceId: orderDetails?.customerWorkspaceId,
       })
     );
     setTimeout(() => {
@@ -100,27 +100,45 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 }}
               />
             </TouchableOpacity>
-            {response?.isLoading ? (
+
+            <ProductSearch
+              placeholder="Search By SKU, Product Name..."
+              searchKey={searchKey}
+              setSearchKey={setSearchKey}
+            />
+            <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
+            {response?.isFetching ? (
               <LoadingSpinner size={'small'} />
             ) : (
               <>
-                <ProductSearch
-                  placeholder="Search By SKU, Product Name..."
-                  searchKey={searchKey}
-                  setSearchKey={setSearchKey}
-                />
-                <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
-                <ScrollView
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="always"
-                  style={styles.tableContainer}
-                >
-                  <ProductsList
-                    response={response}
-                    setAddItems={setAddItems}
-                    addItems={addItems}
-                  />
-                </ScrollView>
+                {response?.isError ? (
+                  <View
+                    style={[
+                      styles.tableContainer,
+                      {
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      },
+                    ]}
+                  >
+                    <Text style={styles.noDataStyle}>
+                      Products Data Not Available
+                    </Text>
+                  </View>
+                ) : (
+                  <ScrollView
+                    showsHorizontalScrollIndicator={false}
+                    keyboardShouldPersistTaps="always"
+                    style={styles.tableContainer}
+                  >
+                    <ProductsList
+                      response={response}
+                      setAddItems={setAddItems}
+                      addItems={addItems}
+                    />
+                  </ScrollView>
+                )}
               </>
             )}
             <View style={styles.modalButtonContainer}>
@@ -128,9 +146,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 colors={
                   true
                     ? [
-                      colors.blueGreenLinearGradient.firstColor,
-                      colors.blueGreenLinearGradient.secondColor,
-                    ]
+                        colors.blueGreenLinearGradient.firstColor,
+                        colors.blueGreenLinearGradient.secondColor,
+                      ]
                     : [colors.onyx.color, colors.onyx.color]
                 }
                 start={{ x: 0, y: 1 }}
@@ -219,6 +237,14 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     fontWeight: 'bold',
     marginTop: 25,
+  },
+  noDataStyle: {
+    fontSize: 16,
+    lineHeight: 19,
+    fontFamily: 'Fira Sans',
+    color: colors.zonoWhite.color,
+    opacity: 1,
+    textAlign: 'center',
   },
   searchContainer: {
     width: '100%',
