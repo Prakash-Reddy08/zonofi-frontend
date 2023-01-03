@@ -18,10 +18,29 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderDetails,
   navigate,
 }) => {
+  const getStatus = (val: string) => {
+    switch (val) {
+      case 'WaitingForCNF':
+        return 'Submitted';
+        break;
+      case 'Active':
+        return 'active';
+        break;
+      case 'PaymentAuthorized':
+        return 'draft';
+        break;
+      default:
+        return val;
+        break;
+    }
+  };
+
   const getTag = () => {
     return (
       <View style={styles.tagContainer}>
-        <Text style={styles.tagText}>{_.startCase(orderStatus)}</Text>
+        <Text style={styles.tagText}>
+          {getStatus(orderDetails?.status ?? orderStatus)}
+        </Text>
       </View>
     );
   };
@@ -67,7 +86,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 {getTag()}
               </View>
             </View>
-            <Text
+            {/* <Text
               style={{
                 color: '#A1A3B4',
                 fontSize: 12,
@@ -76,7 +95,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               }}
             >
               CFA Selected
-            </Text>
+            </Text> */}
             <View style={styles.rowCenter}>
               <Text
                 style={{
