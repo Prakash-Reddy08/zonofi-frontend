@@ -31,7 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
-interface ZonoMoneyHeaderProps {}
+interface ZonoMoneyHeaderProps { }
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -106,6 +106,9 @@ const PrincipalHeader = ({
   const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
     selectedPrincipal?.id
   );
+
+  const isGodrejPrincipal =
+    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -352,7 +355,7 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  isJhonsonAndJhonson
+                  !isGodrejPrincipal
                     ? navigateTo('order')
                     : navigateTo('commerceApp');
                 }}
@@ -406,7 +409,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {!route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
+      {isGodrejPrincipal && !route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
         <TouchableOpacity
           style={{
             backgroundColor: '#5BBE84',
@@ -737,7 +740,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

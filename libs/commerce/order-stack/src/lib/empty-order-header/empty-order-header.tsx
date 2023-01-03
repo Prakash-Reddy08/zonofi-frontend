@@ -137,7 +137,7 @@ export const EmptyOrderHeader = (props: any) => {
         }}
       >
         <View style={styles.summarView}>
-          {SummaryCard('Total SKU Count', 0)}
+          {SummaryCard('Total Items Count', 0)}
           <View style={styles.summaryCardLine} />
           {SummaryCard('Order Value', 0, false)}
           <View style={styles.summaryCardLine} />

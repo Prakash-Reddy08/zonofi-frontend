@@ -47,10 +47,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? 0 : value),
-              update: x.quantity !== value,
-            }
+            ...x,
+            quantity: parseInt(value.length === 0 ? 0 : value),
+            update: x.quantity !== value,
+          }
           : x;
       })
     );
@@ -199,7 +199,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'right',
               display: 'flex',
               alignItems: 'center',
-              width:"94%"
+              width: "94%"
             }}
           >
             {false ? (
@@ -374,7 +374,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               fontWeight: 500,
               fontSize: 12,
               color: '#9295a5',
-              width:"34%"
+              width: "34%"
             }}
           >
             Value (₹)
@@ -391,8 +391,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'space-between',
               display: 'flex',
               alignItems: 'center',
-              marginLeft:"7%",
-              width:"80%"
+              marginLeft: "7%",
+              width: "80%"
             }}
           >
             <div
@@ -405,13 +405,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             >
               ₹{(qnty * Number(data?.unitPrice)).toFixed(2)}
             </div>
-            <Icon
+            {/* <Icon
               name="arrow-right-circle-outline"
               type="material-community"
               color="#9295A5"
               size={25}
               style={{ paddingRight: '2%' }}
-            />
+            /> */}
           </div>
         );
       },
@@ -424,7 +424,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderlineData ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={15}
       />
     </View>

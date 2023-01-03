@@ -46,19 +46,19 @@ const PrincipalsNavigator = (props) => {
 
   return (
     <Principal.Navigator
-      initialRouteName={'selectPrincipal'}
+      initialRouteName={isGodrejPrincipal ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
         headerShown: false,
         title: 'Principal',
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
-          <Principal.Screen
+          {isGodrejPrincipal && <Principal.Screen
             name="selectPrincipal"
             component={PrincipalSelectionLayout}
-          />
+          />}
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}

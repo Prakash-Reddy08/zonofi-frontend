@@ -26,10 +26,13 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const createOrder = route?.params?.createOrder ? false : true;
+  const orderDetailsPage = route?.params?.orderId ? true : false;
+
   const [showCreateOrder, setCreateOrder] = useState(true);
   const [detailsData, setDetailsData] = useState();
-  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  // const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
 
+  const commerceAppUrl = 'http://localhost:4200/'
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
@@ -45,9 +48,10 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
       setCreateOrder(false);
     }
   };
+
   const attributes = {
     src: createOrder
-      ? `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${selectedPrincipal.referenceNumber}`
+      ? orderDetailsPage ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}` : `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${selectedPrincipal.referenceNumber}`
       : `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
     width: '100%',
     height: '100%',

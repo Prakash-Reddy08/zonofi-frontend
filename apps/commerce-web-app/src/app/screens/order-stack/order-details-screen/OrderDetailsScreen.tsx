@@ -20,10 +20,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [searchParams] = useSearchParams();
 
   const orderDetails = useAppSelector(getActiveOrder);
-  console.log('fffffffff', orderDetails);
-  console.log(searchParams, 'kokate');
-  const workspaceId = orderDetails?.sellerWorkspaceId;
-  const orderId = orderDetails?.id;
+  const workspaceId = searchParams?.get('swid') || orderDetails?.sellerWorkspaceId;
+  const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
   const navigate = useNavigate();
 
   const [fetch, response] = useLazyGetOrderDetailQuery();

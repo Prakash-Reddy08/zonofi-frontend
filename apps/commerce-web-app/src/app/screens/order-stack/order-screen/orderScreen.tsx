@@ -70,8 +70,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         pageSize: 75,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
-        startDate: dateSelectionRange?.startDate.toString(),
-        endDate: dateSelectionRange?.endDate.toString(),
+        startDate: moment(dateSelectionRange?.startDate.toString()).format('YYYY-MM-DD'),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format('YYYY-MM-DD'),
       });
     }
     dispatch(
@@ -96,7 +96,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       ]}
       cardStyle={{ flex: 1 }}
     >
-      {response?.isLoading ? (
+      {response?.isFetching ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>

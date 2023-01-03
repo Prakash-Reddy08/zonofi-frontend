@@ -72,7 +72,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           </View>
         ) : null}
       </View>
-      {displayInfo('Total SKU Count', orderDetails?.totalQuantity, '#FFFFFF', 'flex-start')}
+      {displayInfo('Total Items Count', orderDetails?.totalQuantity, '#FFFFFF', 'flex-start')}
       <View style={styles.vDivider} />
       {displayInfo('Order Value', currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)))}
       <View style={styles.vDivider} />
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   regularText16: {
     ...fontConfig.default.regular,
-    marginTop:4,
+    marginTop: 4,
     fontSize: 16,
     lineHeight: 19,
   },
