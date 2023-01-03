@@ -30,9 +30,9 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 
   const [showCreateOrder, setCreateOrder] = useState(true);
   const [detailsData, setDetailsData] = useState();
-  // const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
 
-  const commerceAppUrl = 'http://localhost:4200/'
+  //const commerceAppUrl = 'http://localhost:4200/'
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
