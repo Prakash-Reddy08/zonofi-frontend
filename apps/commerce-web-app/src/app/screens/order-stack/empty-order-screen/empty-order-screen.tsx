@@ -63,7 +63,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     if (storeToken) {
       post({
         body: {
-          documentDate: moment().format('YYYY-MM-DD'),
+          documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
           orderMetaData: {
