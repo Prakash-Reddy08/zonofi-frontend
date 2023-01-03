@@ -17,7 +17,9 @@ export const RenderActionRow = (props) => {
   } = props;
 
   const startDateString = new Date(
-    moment(dateSelectionRange.startDate, 'YYYY-MM-DD').startOf('day').toISOString()
+    moment(dateSelectionRange.startDate, 'YYYY-MM-DD')
+      .startOf('day')
+      .toISOString()
   );
   const endDateString = new Date(
     moment(dateSelectionRange.endDate, 'YYYY-MM-DD').endOf('day').toISOString()
@@ -89,10 +91,10 @@ export const RenderActionRow = (props) => {
               }}
             >
               {!isDateRange
-                ? `Last ${difference} Days`
-                : `${moment(props.startDate).format('Do MMMM')} - ${moment(
-                    props.endDate
-                  ).format('Do MMMM')}`}
+                ? 'Last 30 Days'
+                : `${moment(dateSelectionRange.startDate).format(
+                    'Do MMMM'
+                  )} - ${moment(dateSelectionRange.endDate).format('Do MMMM')}`}
             </Text>
           </View>
         ) : (

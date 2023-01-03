@@ -72,8 +72,12 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         pageSize: 75,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
-        startDate: moment(dateSelectionRange?.startDate.toString()).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format('YYYY-MM-DD'),
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
       });
     }
     dispatch(
