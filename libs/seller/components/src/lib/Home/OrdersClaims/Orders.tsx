@@ -58,7 +58,9 @@ export const Orders: React.FC<OrdersProps> = ({
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
 
   const orderState: OrdersState = useAppSelector(getOrdersState);
-  const order = orderState?.data?.length > 0 ? orderState?.data[0] : null;
+
+  const order = orderState?.data ? orderState?.data[0] : undefined;
+
 
   const getOrderVariant = (type: string) => {
     switch (type) {
