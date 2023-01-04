@@ -25,34 +25,51 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   route,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const createOrder = route?.params?.createOrder ? false : true;
-  const orderDetailsPage = route?.params?.orderId ? true : false;
-
-  const [showCreateOrder, setCreateOrder] = useState(true);
   const [detailsData, setDetailsData] = useState();
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  const [buttonVariant, setButtonVariant] = useState('CreateOrder');
 
-  //const commerceAppUrl = 'http://localhost:4200/'
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
   const onReceiveMessage = (event) => {
     const data = event?.data;
-    if (data?.commereceWeb) {
-      setCreateOrder(false);
-      setDetailsData(data?.commereceWeb);
-    } else if (data?.orderListScreen) {
-      setCreateOrder(true);
-    } else {
-      setCreateOrder(false);
+    if (data?.orderListScreen) {
+      setButtonVariant('CreateOrder');
+    } else if (
+      data?.commerceWeb &&
+      !['WaitingForCNF', 'Billed'].includes(data?.commerceWeb?.data?.status)
+    ) {
+      setDetailsData(data?.commerceWeb);
+      setButtonVariant('SubmitOrder');
+    } else if (data?.emptyOrderScreen) {
+      setButtonVariant('EmptyOrder');
     }
   };
-
+  const getUrl = (variant: string) => {
+    switch (variant) {
+      case 'CreateOrder':
+        if (
+          !(route?.params?.createOrder ?? false) ||
+          buttonVariant === 'OrderUpdated'
+        ) {
+          return `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`;
+        } else {
+          return `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`;
+        }
+      case 'SubmitOrder':
+        return `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`;
+      case 'OrderUpdated':
+        return `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`;
+      case 'EmptyOrder':
+        return `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`;
+      default:
+        return '';
+    }
+  };
   const attributes = {
-    src: createOrder
-      ? orderDetailsPage ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}` : `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${selectedPrincipal.referenceNumber}`
-      : `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`,
+    src: getUrl(buttonVariant),
     width: '100%',
     height: '100%',
     frameBorder: 0,
@@ -82,7 +99,12 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                     PrincipalTabSearch=""
                     detailsData={detailsData}
                     setDetailsData={setDetailsData}
-                    showCreateOrder={showCreateOrder}
+                    buttonVariant={buttonVariant}
+                    hideButton={
+                      buttonVariant === 'CreateOrder' &&
+                      (route?.params?.createOrder ?? false)
+                    }
+                    setButtonVariant={setButtonVariant}
                   />
                 }
               </View>

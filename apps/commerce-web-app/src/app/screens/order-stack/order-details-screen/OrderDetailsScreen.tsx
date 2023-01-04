@@ -45,7 +45,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   React.useEffect(() => {
     if (response) {
       sendMessageToMainApp({
-        commereceWeb: {
+        commerceWeb: {
           ...response,
           customerId: orderDetails?.orderRequest?.customerId,
         },

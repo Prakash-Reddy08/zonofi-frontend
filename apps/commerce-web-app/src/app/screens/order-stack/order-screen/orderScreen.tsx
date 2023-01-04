@@ -46,7 +46,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   };
 
   React.useEffect(() => {
-    if (response) {
+    if (!response?.isFetching) {
       sendMessageToMainApp({
         orderListScreen: true,
       });
