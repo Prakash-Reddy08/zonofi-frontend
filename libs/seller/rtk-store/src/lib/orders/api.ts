@@ -7,6 +7,7 @@ import {
   addItemsToOrderRequest,
   ListOrderResponse,
   ListOrderRequest,
+  FulfilmentLocation,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -32,12 +33,11 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
     getFulfillmentLocations: builder.query<
-      addItemsToOrderResponse,
-      // { body: addItemsToOrderRequest; principalWorkspaceId: string }
-      { principalWorkspaceId: string }
+      FulfilmentLocation,
+      { principalWorkspaceId: string,customerInviteId:string }
     >({
       query: (args) => ({
-        url: `fulfillment-locations/${args.principalWorkspaceId}`,
+        url: `fulfillment-locations/${args.principalWorkspaceId}?inviteId=${args.customerInviteId}`,
         method: 'GET',
       }),
     }),

@@ -1,8 +1,8 @@
 import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
-import { SVGS } from 'libs/commerce/Assets';
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import SelectDropDown from '../drop-down/selectDropDown';
 
 const Colors = {
   zonoDarkGrey: '#9295A5',
@@ -19,7 +19,23 @@ const Colors = {
   zonoBlurGrey: '#585A6E',
   zonoSuccessGreen: '#1EC17F',
 };
-export const EmptyOrderHeader = (props: any) => {
+
+interface Location {
+  id: string;
+  supplierName: string;
+  fulfillmentLocationCode: string;
+  isDefault: number;
+}
+
+interface SelectedProps {
+  locations: Location[];
+}
+
+export const EmptyOrderHeader: React.FC<SelectedProps> = ({ locations }) => {
+  const [showState, setShowState] = useState(false);
+  console.log(locations,"raja")
+  const [state, setState] = useState( locations && locations[0]?.fulfillmentLocationCode);
+
   const orderDetails = useAppSelector(getActiveOrder);
   const SummaryCard = (label, value, isAmount = true) => {
     return (
@@ -28,6 +44,12 @@ export const EmptyOrderHeader = (props: any) => {
         <Text style={styles.amountStyles}>{value}</Text>
       </View>
     );
+  };
+
+  const onChangeText = (v) => {
+    console.log(v, '#####');
+    setState(v);
+    setShowState(false);
   };
   return (
     <View style={styles.mainContainer}>
@@ -115,24 +137,14 @@ export const EmptyOrderHeader = (props: any) => {
             </Text>
           </View>
 
-          <View
-            style={{
-              marginTop: 3,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <Text
-              style={{
-                color: '#A1A3B4',
-                fontSize: 16,
-                paddingRight: 6,
-              }}
-            >
-              Godrej Pvt Limited, Trichy
-            </Text>
-            <img src={SVGS.DropDown} />
-          </View>
+          <SelectDropDown
+            data={locations}
+            title={state}
+            showDropdown={showState}
+            setShowDropdown={setShowState}
+            selectedValue={''}
+            changeSelected={(v) => onChangeText(v)}
+          />
         </View>
       </View>
       <View

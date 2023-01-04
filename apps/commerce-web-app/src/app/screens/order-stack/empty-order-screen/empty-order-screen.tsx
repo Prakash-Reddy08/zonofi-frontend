@@ -5,7 +5,7 @@ import {
   LoadingSpinner,
   OrderStatus,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useState } from 'react';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
@@ -29,6 +29,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
+  const [locations, setLocations] = useState([]);
+  const [locationChnage, setLocationChange] = useState();
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
   const navigate = useNavigate();
@@ -54,8 +56,19 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, []);
 
   React.useEffect(() => {
-    fetchLocation({ principalWorkspaceId: workspaceId });
+    fetchLocation({
+      principalWorkspaceId: workspaceId,
+      customerInviteId: '4d961387-b1b1-4e1f-b0a1-c702f66ce83b',
+    });
   }, []);
+
+  React.useEffect(() => {}, [locationChnage]);
+
+  React.useEffect(() => {
+    setLocations(fetchLocationResponse?.data?.locations);
+    console.log(fetchLocationResponse, 'fetchLocationResponse');
+  }, [fetchLocationResponse]);
+
   React.useEffect(() => {
     if (response.isSuccess) {
       dispatch(updateOrder(response?.originalArgs?.body));
@@ -69,7 +82,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [storeToken, tokenValue]);
 
   React.useEffect(() => {
-    if (storeToken) {
+    if (storeToken ) {
       post({
         body: {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
@@ -102,13 +115,13 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         colors.backgroundLinearGradient.secondColor,
       ]}
     >
-      {response.isLoading ? (
+      {response.isLoading && fetchLocationResponse.isSuccess? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <>
-          <EmptyOrderHeader />
+          <EmptyOrderHeader locations={locations}  />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}
