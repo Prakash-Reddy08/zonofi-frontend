@@ -13,7 +13,7 @@ import {
   channelsOperations,
 } from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat, envConfig } from '@zonofi/seller-helpers';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
@@ -58,7 +58,9 @@ export const Orders: React.FC<OrdersProps> = ({
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
 
   const orderState: OrdersState = useAppSelector(getOrdersState);
-  const order = orderState?.data?.length > 0 ? orderState?.data[0] : null;
+
+  const order = orderState?.data ? orderState?.data[0] : undefined;
+
 
   const getOrderVariant = (type: string) => {
     switch (type) {
@@ -339,8 +341,9 @@ export const Orders: React.FC<OrdersProps> = ({
       return _.isUndefined(orderState.data) || _.isEmpty(orderState.data);
     }
   };
-  const isGodrejPrincipal =
-    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
+    ?.split(',');
 
   return (
     <Card
@@ -357,7 +360,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          !isGodrejPrincipal ? `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new` :
+          !NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) ? `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new` :
             `/admin/principal/commerceApp?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
 
         )

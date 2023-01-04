@@ -1,4 +1,5 @@
 import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SVGS } from 'libs/commerce/Assets';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -19,7 +20,7 @@ const Colors = {
   zonoSuccessGreen: '#1EC17F',
 };
 export const EmptyOrderHeader = (props: any) => {
-  const orderDetails = useAppSelector(getActiveOrder)
+  const orderDetails = useAppSelector(getActiveOrder);
   const SummaryCard = (label, value, isAmount = true) => {
     return (
       <View style={styles.summaryCardView}>
@@ -62,7 +63,6 @@ export const EmptyOrderHeader = (props: any) => {
                 fontSize: 20,
                 color: '#FFFFFF',
                 opacity: 1,
-                width: '64%',
               }}
             >
               {orderDetails?.id}
@@ -77,6 +77,7 @@ export const EmptyOrderHeader = (props: any) => {
                   height: 21,
                   marginTop: 2,
                   backgroundColor: '#2F4445',
+                  marginHorizontal: 6,
                 },
               ]}
             >
@@ -117,16 +118,20 @@ export const EmptyOrderHeader = (props: any) => {
           <View
             style={{
               marginTop: 3,
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
             <Text
               style={{
                 color: '#A1A3B4',
                 fontSize: 16,
+                paddingRight: 6,
               }}
             >
-              Secunderabad
+              Godrej Pvt Limited, Trichy
             </Text>
+            <img src={SVGS.DropDown} />
           </View>
         </View>
       </View>
