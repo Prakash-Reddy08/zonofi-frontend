@@ -15,6 +15,7 @@ import {
   getToken,
   useLazyGetFulfillmentLocationsQuery,
   addOrderRequest,
+  updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
@@ -57,6 +58,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   React.useEffect(() => {
     if (response.isSuccess) {
       dispatch(addOrderRequest(response?.originalArgs?.body));
+      dispatch(updatePrincipalWorkspaceDetails({
+        sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
+        customerId: response.originalArgs?.body?.customerId
+      }))
     }
   }, [response]);
 

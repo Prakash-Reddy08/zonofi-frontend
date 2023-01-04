@@ -27,7 +27,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
-  //const commerceAppUrl = 'http://localhost:4200/'
+  //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
 
   const linkedWorkspace =
@@ -38,39 +38,28 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     const data = event?.data;
     if (data?.orderListScreen) {
       setButtonVariant('CreateOrder');
-    } else if (
-      data?.commerceWeb &&
-      !['WaitingForCNF', 'Billed'].includes(data?.commerceWeb?.data?.status)
-    ) {
+    } else if (data?.commerceWeb) {
+      setButtonVariant(
+        ['WaitingForCNF', 'Billed', 'Confirmed'].includes(
+          data?.commerceWeb?.data?.status
+        ) || data?.commerceWeb?.data?.orderLine?.length === 0
+          ? ''
+          : 'SubmitOrder'
+      );
+
       setDetailsData(data?.commerceWeb);
-      setButtonVariant('SubmitOrder');
     } else if (data?.emptyOrderScreen) {
       setButtonVariant('EmptyOrder');
     }
   };
-  const getUrl = (variant: string) => {
-    switch (variant) {
-      case 'CreateOrder':
-        if (
-          !(route?.params?.createOrder ?? false) ||
-          buttonVariant === 'OrderUpdated'
-        ) {
-          return `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`;
-        } else {
-          return `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`;
-        }
-      case 'SubmitOrder':
-        return `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`;
-      case 'OrderUpdated':
-        return `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`;
-      case 'EmptyOrder':
-        return `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`;
-      default:
-        return '';
-    }
-  };
+
   const attributes = {
-    src: getUrl(buttonVariant),
+    src:
+      buttonVariant === 'EmptyOrder' || route?.params?.createOrder
+        ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`
+        : route?.params?.orderId
+          ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`
+          : `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,

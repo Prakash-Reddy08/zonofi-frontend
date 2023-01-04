@@ -11,7 +11,7 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = () => {
 
   const navigateToDetails = () => {
 
-    navigate(`${ROUTES.ORDER_DETAILS_SCREEN}?order-details=${true}`);
+    navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
   };
 
   return (

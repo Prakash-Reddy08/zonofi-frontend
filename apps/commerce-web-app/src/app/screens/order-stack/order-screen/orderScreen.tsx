@@ -64,12 +64,13 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   }, [tokenValue]);
 
   React.useEffect(() => {
-    dispatch(
-      updatePrincipalWorkspaceDetails({
-        sellerId: sellerWorkspaceId,
-        customerId: customerWorkspaceId,
-      })
-    );
+    if (sellerWorkspaceId && customerWorkspaceId)
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: sellerWorkspaceId,
+          customerId: customerWorkspaceId,
+        })
+      );
   }, [sellerWorkspaceId, customerWorkspaceId])
 
 
