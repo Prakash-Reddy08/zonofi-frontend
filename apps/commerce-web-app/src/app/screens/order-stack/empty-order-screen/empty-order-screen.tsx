@@ -85,7 +85,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
-          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find((x) => x.isDefault)?.fulfillmentLocationCode,
+          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find((x) => x.isDefault)?.id,
           orderMetaData: {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
