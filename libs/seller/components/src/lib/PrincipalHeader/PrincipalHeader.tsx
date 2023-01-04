@@ -41,7 +41,9 @@ const PrincipalHeader = ({
   getLedgerPartyList,
   detailsData,
   setDetailsData,
-  showCreateOrder,
+  buttonVariant,
+  setButtonVariant,
+  hideButton
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -54,15 +56,10 @@ const PrincipalHeader = ({
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [showSubmit, setShowSubmit] = useState(false);
-  useEffect(() => {
-    setShowSubmit(showCreateOrder ? true : false);
-  }, [showCreateOrder]);
 
-  console.log(showSubmit, detailsData?.data, 'radha 78');
+
 
   const handleSubmitOrder = async () => {
-    console.log(detailsData, 'detailsDatadetailsData');
     // navigation.reset({
     //   routes: [{ name: 'Principal' }],
     // });
@@ -80,6 +77,7 @@ const PrincipalHeader = ({
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
       linkTo(`/admin/principal/commerceApp`);
+      setButtonVariant('OrderUpdated');
       setDetailsData(undefined);
       dispatch(
         updateSelectedPrincipal({
@@ -100,15 +98,11 @@ const PrincipalHeader = ({
       true
     );
   };
-  const jnjPrincipalWorkspaceIds: string[] = envConfig
-    .getConfigValue('JNJ_PRINCIPAL_IDs')
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
     ?.split(',');
-  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
-    selectedPrincipal?.id
-  );
 
-  const isGodrejPrincipal =
-    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
+
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -355,9 +349,9 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  !isGodrejPrincipal
-                    ? navigateTo('order')
-                    : navigateTo('commerceApp');
+                  NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId)
+                    ? navigateTo('commerceApp')
+                    : navigateTo('order');
                 }}
               >
                 <Text
@@ -409,7 +403,8 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {isGodrejPrincipal && !route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
+      {!hideButton && ordersApp && NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) && buttonVariant !== '' && buttonVariant !== 'EmptyOrder' && (
+
         <TouchableOpacity
           style={{
             backgroundColor: '#5BBE84',
@@ -422,12 +417,12 @@ const PrincipalHeader = ({
             marginRight: '1.3%',
           }}
           onPress={async () => {
-            !showSubmit
+            buttonVariant === 'SubmitOrder'
               ? await handleSubmitOrder()
               : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
           }}
         >
-          {!showSubmit ? (
+          {buttonVariant === 'SubmitOrder' ? (
             <Text style={[{ color: 'white', paddingLeft: 8 }]}>
               Sumbit Order
             </Text>

@@ -1,20 +1,26 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ordersApi } from './api';
-import { ActiveOrder, CreateOrderRequest, CreateOrderResponse } from './model';
+import { CreateOrderRequest, CreateOrderResponse } from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
 interface OrderData {
-  order: ActiveOrder;
-  sellerWorkspaceId?: string;
+  order: CreateOrderResponse | null;
+  request: CreateOrderRequest | null;
+  principalWorkspaceDetails: {
+    sellerId: string;
+    customerId: string;
+  };
 }
 
 export const initialOrderState: OrderData = {
-  order: {
-    id: 0,
+  order: null,
+  request: null,
+  principalWorkspaceDetails: {
+    sellerId: '',
+    customerId: '',
   },
-  sellerWorkspaceId: '',
 };
 
 export const ordersSlice = createSlice({
@@ -22,31 +28,16 @@ export const ordersSlice = createSlice({
   initialState: initialOrderState,
   reducers: {
     addOrder(state, action: PayloadAction<CreateOrderResponse>) {
-      state.order = {
-        id: action.payload.id,
-        customerWorkspaceId: state?.order?.customerWorkspaceId,
-      };
+      state.order = action.payload;
     },
-    updateOrder(state, action: PayloadAction<CreateOrderRequest>) {
-      state.order = {
-        id: state.order.id,
-        orderRequest: action.payload,
-        customerWorkspaceId: state?.order?.customerWorkspaceId,
-      };
+    addOrderRequest(state, action: PayloadAction<CreateOrderRequest>) {
+      state.request = action.payload;
     },
-    updateOrderDetails(
+    updatePrincipalWorkspaceDetails(
       state,
-      action: PayloadAction<{
-        id: number;
-        sellerWorkspaceId: string;
-        customerWorkspaceId?: string;
-      }>
+      action: PayloadAction<{ sellerId: string; customerId: string }>
     ) {
-      state.order = {
-        id: action.payload.id,
-        sellerWorkspaceId: action.payload.sellerWorkspaceId,
-        customerWorkspaceId: action?.payload?.customerWorkspaceId ?? '',
-      };
+      state.principalWorkspaceDetails = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -56,12 +47,18 @@ export const ordersSlice = createSlice({
         ordersSlice.caseReducers.addOrder(state, action);
       }
     );
+    builder.addMatcher(
+      ordersApi.endpoints.getOrderDetail.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.addOrder(state, action);
+      }
+    );
   },
 });
 
 export const ordersReducer = ordersSlice.reducer;
 
-export const { addOrder, updateOrder, updateOrderDetails } =
+export const { addOrder, updatePrincipalWorkspaceDetails, addOrderRequest } =
   ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -70,4 +67,12 @@ export const getOrdersSliceState = (rootState: RootState): OrderData =>
 export const getActiveOrder = createSelector(
   getOrdersSliceState,
   (state) => state.order
+);
+export const getPrincipalWorkspaceDetails = createSelector(
+  getOrdersSliceState,
+  (state) => state.principalWorkspaceDetails
+);
+export const getOrderRequest = createSelector(
+  getOrdersSliceState,
+  (state) => state.request
 );

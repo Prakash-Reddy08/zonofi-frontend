@@ -33,7 +33,8 @@ export const ordersApi = Api.injectEndpoints({
     }),
     getFulfillmentLocations: builder.query<
       addItemsToOrderResponse,
-      { body: addItemsToOrderRequest; principalWorkspaceId: string }
+      // { body: addItemsToOrderRequest; principalWorkspaceId: string }
+      { principalWorkspaceId: string }
     >({
       query: (args) => ({
         url: `fulfillment-locations/${args.principalWorkspaceId}`,

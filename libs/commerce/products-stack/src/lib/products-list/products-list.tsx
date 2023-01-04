@@ -13,8 +13,8 @@ interface ProductQnty {
   quantity: number;
 }
 
-const ProductsList = (props: any) => {
-  const { response, setAddItems, addItems } = props;
+const ProductsList = (props) => {
+  const { response, setAddItems } = props;
   const [productIds, setProductIds] = useState<number[]>([]);
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);

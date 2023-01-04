@@ -16,8 +16,6 @@ import {
   useLazyGetProductsListQuery,
   useAddItemsToOrderMutation,
   addItemsToOrderRequest,
-  dispatch,
-  updateOrderDetails,
   useAppSelector,
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
@@ -30,14 +28,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [fetch, response] = useLazyGetProductsListQuery();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
   const workspaceId = location.state.workspaceId;
   const [addItems, setAddItems] = useState<addItemsToOrderRequest[]>([]);
-  const orderDetails = useAppSelector(getActiveOrder);
-  const [modalVisible, setModalVisiable] = useState(true);
+  const [modalVisible, setModalVisible] = useState(true);
   const onClose = () => {
-    setModalVisiable(false);
+    setModalVisible(false);
   };
 
   const navigateToEmptyOrder = () => {
@@ -45,30 +41,21 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   };
 
   useEffect(() => {
-    let payloadObj = {
+    const payloadObj = {
       searchKey: searchKey,
     };
     fetch({ workspaceId: workspaceId, params: payloadObj });
   }, [searchKey]);
 
   const addProductsToOrder = async () => {
-    const requests = addItems?.map((item) => {
+    const requests = addItems.map((item) =>
       addToOrder({
         body: item,
         workspaceId: workspaceId,
-      });
-    });
-    await Promise.all(requests);
-    dispatch(
-      updateOrderDetails({
-        id: parseInt(addItems[0].orderId),
-        sellerWorkspaceId: workspaceId,
-        customerWorkspaceId: orderDetails?.customerWorkspaceId,
-      })
+      }).unwrap()
     );
-    setTimeout(() => {
-      navigate();
-    }, 2000);
+    await Promise.all(requests);
+    navigate();
   };
 
   return (
