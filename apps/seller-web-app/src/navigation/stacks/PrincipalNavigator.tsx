@@ -6,8 +6,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
+  CommerceOrderAppWebView,
   OrdersAppWebView,
   PartyLedgerDetails,
+  PrincipalSelectionLayout,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -17,27 +19,46 @@ import {
 } from '@zonofi/seller-components';
 import {
   channelsOperations,
+  getSelectedPrincipal,
   ledgerOperations,
   linkedWorkspacesOperations,
+  useAppSelector,
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import { envConfig } from '@zonofi/seller-helpers';
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  const jnjPrincipalWorkspaceIds: string[] = envConfig
+    .getConfigValue('JNJ_PRINCIPAL_IDs')
+    ?.split(',');
+  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
+    selectedPrincipal?.id
+  );
+
+  const isGodrejPrincipal =
+    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
+
   const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
 
   return (
     <Principal.Navigator
-      initialRouteName={'ledgerDetails'}
+      initialRouteName={isGodrejPrincipal ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
         headerShown: false,
         title: 'Principal',
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
+          {isGodrejPrincipal && <Principal.Screen
+            name="selectPrincipal"
+            component={PrincipalSelectionLayout}
+          />}
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}
@@ -49,14 +70,25 @@ const PrincipalsNavigator = (props) => {
               principal: true,
             }}
           />
-          <Principal.Screen
-            name="order"
-            component={OrdersAppWebView}
-            initialParams={{
-              appId: 'ORDAPP01',
-              id: orderId[0]?.id,
-            }}
-          />
+          {!isGodrejPrincipal ? (
+            <Principal.Screen
+              name="order"
+              component={OrdersAppWebView}
+              initialParams={{
+                appId: 'ORDAPP01',
+                id: orderId[0]?.id,
+              }}
+            />
+          ) : (
+            <Principal.Screen
+              name="commerceApp"
+              component={CommerceOrderAppWebView}
+              initialParams={{
+                appId: 'ORDAPP01',
+                id: orderId[0]?.id,
+              }}
+            />
+          )}
           <Principal.Screen
             name="claims"
             component={ClaimsAppWebView}

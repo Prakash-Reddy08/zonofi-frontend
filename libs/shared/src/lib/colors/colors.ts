@@ -1,6 +1,7 @@
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
+    opacity30: '#64E6BA4D',
   },
   redVioletLinearGradient: {
     firstColor: '#CA3438',
@@ -111,6 +112,7 @@ export const colors = {
     color: '#2D2F39B3',
     opacity50: '#2D2F3980',
     secondary: '#252d38',
+    teritiary: '#2D2F39',
   },
   maximumBlue: {
     color: '#4CA6D0',
@@ -201,5 +203,20 @@ export const colors = {
   headerGradient: {
     firstColor: '#1C1D25',
     secondColor: '#1C1D2500',
+  },
+  blackLinearGradient: {
+    firstcolor: '#21222B',
+    secondcolor: '#000000',
+  },
+  zonoBlack: { color: '#000000' },
+  backButtonBorder: { color: '#535353' },
+  independence: { color: '#565767' },
+  borderGray: {
+    color: '#2D2E38',
+    firstColor: '#1A1A21',
+    secondary: '#9295A580',
+  },
+  yellow: {
+    color: '#A39B36',
   },
 };

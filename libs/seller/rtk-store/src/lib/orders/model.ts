@@ -1,0 +1,256 @@
+export interface CreateOrderResponse {
+  id: number;
+  documentDate: string;
+  status: string;
+  orderConfirmationETA: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  total: string;
+  totalWithTax: string;
+  createdAt: string;
+  updatedAt: string;
+  orderMetaData: OrderMetaData;
+  orderHistory: any[];
+  orderLine: OrderLine[];
+  totalQuantity: number;
+  facets: any[];
+  discount?: number;
+  tax?: number;
+}
+
+export interface CreateOrderRequest {
+  documentDate: string;
+  customerId: string;
+  status: string;
+  orderMetaData: OrderMetaData;
+  orderLine?: any[];
+  sellerWorkspaceId?: string;
+}
+
+export interface ActiveOrder {
+  id: number;
+  orderRequest?: CreateOrderRequest;
+  sellerWorkspaceId?: string;
+  customerWorkspaceId?: string;
+}
+
+export interface addItemsToOrderResponse {
+  createdAt: string;
+  updatedAt: string;
+  initialListPrice: any;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  adjustments: any[];
+  taxLines: any[];
+  quantity: number;
+  cancelledQuantity: number;
+  id: number;
+  productVariant: ProductVariant;
+  unitPrice: number;
+  unitPriceWithTax: number;
+  unitPriceChangeSinceAdded: number;
+  unitPriceWithTaxChangeSinceAdded: number;
+  discountedUnitPrice: number;
+  discountedUnitPriceWithTax: number;
+  proratedUnitPrice: number;
+  proratedUnitPriceWithTax: number;
+  taxRate: number;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  discounts: any[];
+  lineTax: number;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  proratedLineTax: number;
+  orderLine?: OrderLine;
+}
+
+export interface ProductVariant {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  enabled: boolean;
+  sku: string;
+  stockOnHand: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  productId: number;
+  productVariantPrices: ProductVariantPrice[];
+  taxCategory: TaxCategory;
+  translations: Translation[];
+  price: number;
+  priceWithTax: number;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  taxRateApplied: TaxRateApplied;
+  currencyCode: string;
+  languageCode: string;
+  name: string;
+}
+
+export interface ProductVariantPrice {
+  createdAt: string;
+  updatedAt: string;
+  price: number;
+  id: number;
+  channelId: number;
+}
+
+export interface TaxCategory {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface Translation {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  id: number;
+}
+
+export interface TaxRateApplied {
+  value: number;
+  enabled: boolean;
+  name: string;
+  id: string;
+}
+
+export interface addItemsToOrderRequest {
+  orderId: string;
+  productVariantId: string;
+  quantity: number;
+}
+
+export interface getOrderDetailsRequest {
+  orderId: string;
+  workspaceId: string;
+}
+
+export interface ListOrderResponse {
+  order: OrderData[];
+  status: Status;
+  facets: Facet[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface OrderData {
+  id: number;
+  documentDate: string;
+  customerId: string;
+  status: string;
+  orderConfirmationETA: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  total: string;
+  totalWithTax: string;
+  orderMetaData: OrderMetaData;
+  // orderHistory: OrderHistory[];
+  orderLine: OrderLine[];
+  totalQuantity: number;
+}
+
+export interface OrderMetaData {
+  id?: string;
+  orderId?: string;
+  suggestedOrderNumber: string;
+  refOrderNumber: string;
+  erpOrderNumber: string;
+  erpOrderDate: string;
+  generationType: string;
+  isEditEventTriggered?: boolean;
+  editedByUserId?: string;
+  createdDate?: string;
+  updatedDate?: string;
+  eventTimestamp?: string;
+}
+
+// export interface OrderHistory {
+//   id: string;
+//   orderId: number;
+//   status: string;
+//   createdDate: string;
+//   subTotal: string;
+//   subTotalWithTax: string;
+//   total: string;
+//   totalWithTax: string;
+// }
+
+export interface OrderLine {
+  id: number;
+  sku: string;
+  skuName: string;
+  facets: any[];
+  quantity: number;
+  unitPrice: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  uom: string;
+  orderLineMetaData: OrderLineMetaData;
+  orderLineHistory: any[];
+  productVariantAttribute: any;
+  productVariantId: string;
+}
+
+export interface OrderLineMetaData {
+  id: string;
+  orderLinesId: number;
+  uom?: string;
+  uomConversion: number;
+  suggestedUomConversion: number;
+  skuType: string;
+  billingRefNumber: string;
+  billingDate: string;
+  allocationType: string;
+  offerQtyMultiplier?: number;
+  schemeBaseQty?: number;
+  schemeMultiplierQty?: number;
+  schemeStartDate: any;
+  schemeEndDate: any;
+  createdDate: string;
+  updatedDate: string;
+}
+
+export interface Status {
+  MODIFYING: string;
+  CANCELLED: string;
+  CONFIRMED: string;
+  BILLED: string;
+  PAYMENT_AUTHORIZED: string;
+  WAITING_FOR_CONFIRMATION: string;
+}
+
+export interface Facet {
+  facetName: string;
+  facetValues: FacetValue[];
+}
+
+export interface FacetValue {
+  facetValueCode: string;
+  facetValue: string;
+  facetName: string;
+  products: number;
+}
+
+export interface ListOrderRequest {
+  sellerWorkspaceId: string;
+  customerWorksapceId: string;
+  transactionType: string;
+  pageSize: number;
+  sortBy: string;
+  sortDirection: string;
+  startDate: string;
+  endDate: string;
+}

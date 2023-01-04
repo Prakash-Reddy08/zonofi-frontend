@@ -1,5 +1,5 @@
 import { PermissionsAndroid, Platform } from 'react-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+// import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
 import { getConfigValue } from './get-config';
 
@@ -21,35 +21,34 @@ export const shareFile = (
   accessToken: string,
   download = false
 ) => {
-  const dirs = ReactNativeBlobUtil.fs.dirs;
-  const baseUrl = getConfigValue('REQUEST_BASE_URL');
-  const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
-  requestPermission();
-  ReactNativeBlobUtil.config({
-    fileCache: true,
-    appendExt: 'pdf',
-    path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
-
-    addAndroidDownloads: {
-      useDownloadManager: true,
-      notification: true,
-      mime: 'application/pdf',
-      path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
-    },
-  })
-    .fetch('GET', url, {
-      Accept: 'application/pdf',
-      'Content-Type': 'application/pdf',
-      Authorization: `Bearer ${accessToken}`,
-    })
-    .then(async (res) => {
-      if (!download) {
-        const base64 = await res.base64();
-        const base64Data = `data:application/pdf;base64,` + base64;
-        Share.open({ url: base64Data });
-      }
-      setLoading(false);
-    });
+  // const dirs = ReactNativeBlobUtil.fs.dirs;
+  // const baseUrl = getConfigValue('REQUEST_BASE_URL');
+  // const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
+  // requestPermission();
+  // ReactNativeBlobUtil.config({
+  //   fileCache: true,
+  //   appendExt: 'pdf',
+  //   path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
+  //   addAndroidDownloads: {
+  //     useDownloadManager: true,
+  //     notification: true,
+  //     mime: 'application/pdf',
+  //     path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
+  //   },
+  // })
+  //   .fetch('GET', url, {
+  //     Accept: 'application/pdf',
+  //     'Content-Type': 'application/pdf',
+  //     Authorization: `Bearer ${accessToken}`,
+  //   })
+  //   .then(async (res) => {
+  //     if (!download) {
+  //       const base64 = await res.base64();
+  //       const base64Data = `data:application/pdf;base64,` + base64;
+  //       Share.open({ url: base64Data });
+  //     }
+  //     setLoading(false);
+  //   });
 };
 
 export const shareCsvFile = (
@@ -58,33 +57,31 @@ export const shareCsvFile = (
   setLoading: (state: boolean) => void,
   accessToken: string
 ) => {
-  const dirs = ReactNativeBlobUtil.fs.dirs;
-  const baseUrl = getConfigValue('REQUEST_BASE_URL');
-  const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
-  const path = `${dirs.DownloadDir}/Download/zono/${fileName}`;
-  requestPermission();
-
-  ReactNativeBlobUtil.config({
-    fileCache: true,
-    appendExt: 'csv',
-    path: path,
-
-    addAndroidDownloads: {
-      useDownloadManager: true,
-      notification: true,
-      mime: 'text/csv',
-      path: path,
-    },
-  })
-    .fetch('GET', url, {
-      Accept: 'text/csv',
-      'Content-Type': 'text/csv',
-      Authorization: `Bearer ${accessToken}`,
-    })
-    .then(async (res) => {
-      const base64 = await res.base64();
-      const base64Data = `data:text/csv;base64,` + base64;
-      setLoading(false);
-      await Share.open({ url: base64Data, type: 'text/csv' });
-    });
+  // const dirs = ReactNativeBlobUtil.fs.dirs;
+  // const baseUrl = getConfigValue('REQUEST_BASE_URL');
+  // const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
+  // const path = `${dirs.DownloadDir}/Download/zono/${fileName}`;
+  // requestPermission();
+  // ReactNativeBlobUtil.config({
+  //   fileCache: true,
+  //   appendExt: 'csv',
+  //   path: path,
+  //   addAndroidDownloads: {
+  //     useDownloadManager: true,
+  //     notification: true,
+  //     mime: 'text/csv',
+  //     path: path,
+  //   },
+  // })
+  //   .fetch('GET', url, {
+  //     Accept: 'text/csv',
+  //     'Content-Type': 'text/csv',
+  //     Authorization: `Bearer ${accessToken}`,
+  //   })
+  //   .then(async (res) => {
+  //     const base64 = await res.base64();
+  //     const base64Data = `data:text/csv;base64,` + base64;
+  //     setLoading(false);
+  //     await Share.open({ url: base64Data, type: 'text/csv' });
+  //   });
 };

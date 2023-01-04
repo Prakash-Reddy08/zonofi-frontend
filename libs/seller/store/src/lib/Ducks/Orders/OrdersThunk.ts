@@ -22,3 +22,20 @@ const getQueryParams = (payload: any) => {
     )
     .join('&');
 };
+
+export const changeOrderDetailsStatus = (payload) => async () => {
+  const { workspaceId, body } = payload;
+  try {
+    const response = await Api.post(`commerce-v2/orders/${workspaceId}`, body);
+    console.log('response8787', response);
+    if (response) {
+      return response;
+    }
+    return ""
+  } catch (error) {
+    return ""
+    // AlertMessage('ERROR', 'Something went wrong, Please try after some time.');
+
+    console.log(error);
+  }
+};

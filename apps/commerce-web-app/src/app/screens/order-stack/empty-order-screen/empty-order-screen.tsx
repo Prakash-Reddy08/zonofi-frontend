@@ -1,0 +1,104 @@
+import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
+import {
+  colors,
+  LinearGradientCard,
+  LoadingSpinner,
+  OrderStatus,
+} from '@zonofi/shared';
+import React from 'react';
+import { AddOrderButton } from '@zonofi/commerce-order-stack';
+import {
+  addToken,
+  dispatch,
+  useCreateOrderMutation,
+  useLazyGetUserQuery,
+  useAppSelector,
+  getToken,
+  getActiveOrder,
+  updateOrder,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ROUTES } from '../../../navigation/routes';
+import moment from 'moment';
+import { View } from 'react-native';
+import { Console } from 'console';
+
+interface EmptyOrderScreenProps { }
+
+export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
+  const [post, response] = useCreateOrderMutation();
+  const [fetchUser, userResponse] = useLazyGetUserQuery();
+  const getOrder = useAppSelector(getActiveOrder);
+  const [searchParams] = useSearchParams();
+  const workspaceId = searchParams.get('wid');
+  const customerInviteId = searchParams.get('cid');
+  const navigate = useNavigate();
+  const tokenValue = searchParams.get('token');
+  const storeToken = useAppSelector(getToken);
+
+  console.log(tokenValue, 'tokenValue')
+
+  const navigateToProductList = () => {
+    navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
+      state: {
+        workspaceId: workspaceId,
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    if (response.isSuccess) {
+      dispatch(updateOrder(response?.originalArgs?.body));
+    }
+  }, [response]);
+
+  React.useEffect(() => {
+    if (!storeToken && tokenValue) {
+      dispatch(addToken(tokenValue))
+    }
+  }, [storeToken, tokenValue])
+
+
+  React.useEffect(() => {
+    if (storeToken) {
+      post({
+        body: {
+          documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
+          customerId: customerInviteId,
+          status: OrderStatus.PAYMENT_AUTHORIZED,
+          orderMetaData: {
+            refOrderNumber:
+              'testingEmptyOrder' + Math.floor(Math.random() * 486),
+            suggestedOrderNumber: 'testingBilledSug001',
+            erpOrderNumber: `${moment().format('MMM').toUpperCase()}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
+            erpOrderDate: moment().format('YYYY-MM-DD'),
+            generationType: 'S',
+          },
+          orderLine: [],
+          sellerWorkspaceId: workspaceId,
+        },
+        workspaceId: workspaceId,
+      });
+    }
+  }, [storeToken]);
+
+  return (
+    <LinearGradientCard
+      colors={[
+        colors.backgroundLinearGradient.firstColor,
+        colors.backgroundLinearGradient.secondColor,
+      ]}
+    >
+      {response.isLoading ? (
+        <View style={{ height: '100vh' }}>
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : (
+        <>
+          <EmptyOrderHeader />
+          <AddOrderButton navigate={navigateToProductList} />
+        </>
+      )}
+    </LinearGradientCard>
+  );
+};

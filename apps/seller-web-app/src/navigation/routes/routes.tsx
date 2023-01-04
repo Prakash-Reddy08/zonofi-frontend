@@ -303,8 +303,14 @@ const linking = {
           principal: {
             path: 'principal',
             screens: {
+              selectPrincipal: {
+                path: 'selectPrincipal',
+              },
               order: {
                 path: 'order',
+              },
+              commerceApp: {
+                path: 'commerceApp',
               },
               claims: {
                 path: 'claims',
@@ -338,6 +344,14 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
+          commerceApp: {
+            path: 'commerce',
+            screens: {
+              order: {
+                path: 'order',
+              },
+            },
+          },
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',

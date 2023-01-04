@@ -1,6 +1,10 @@
 {
   "version": 2,
   "projects": {
+    "commerce-order-stack": "libs/commerce/order-stack",
+    "commerce-products-stack": "libs/commerce/products-stack",
+    "commerce-web-app": "apps/commerce-web-app",
+    "commerce-web-app-e2e": "apps/commerce-web-app-e2e",
     "design-system-e2e": "apps/design-system-e2e",
     "field-collection": "libs/field-collection",
     "field-collection-auth-stack": "libs/field-collection/auth-stack",

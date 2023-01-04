@@ -16,6 +16,7 @@ import {
   LedgerPartyListLayout,
   GSTNReportsLayout,
   ChatsLayout,
+  CommerceOrderAppWebView,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -132,6 +133,14 @@ export const screens = [
     name: 'OrdersAppWebView',
     icon: 'stream',
     component: OrdersAppWebView,
+    layout: '/admin',
+    hide: true,
+  },
+  {
+    path: 'commerceApp',
+    name: 'commerce',
+    icon: 'stream',
+    component: CommerceOrderAppWebView,
     layout: '/admin',
     hide: true,
   },
