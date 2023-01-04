@@ -26,7 +26,7 @@ interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
-  const [fetchLocation] =
+  const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('wid');
@@ -51,7 +51,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     sendMessageToMainApp({
       emptyOrderScreen: true,
     });
-    fetchLocation({ principalWorkspaceId: workspaceId });
+
   }, []);
 
 
@@ -66,18 +66,26 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [response]);
 
   React.useEffect(() => {
-    if (!storeToken && tokenValue) {
+    if (tokenValue) {
       dispatch(addToken(tokenValue));
     }
   }, [storeToken, tokenValue]);
 
   React.useEffect(() => {
     if (storeToken) {
+      fetchLocation({ principalWorkspaceId: workspaceId, inviteId: customerInviteId });
+
+    }
+  }, [storeToken]);
+
+  React.useEffect(() => {
+    if (fetchLocationResponse?.isSuccess)
       post({
         body: {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
+          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find((x) => x.isDefault)?.fulfillmentLocationCode,
           orderMetaData: {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
@@ -94,9 +102,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           sellerWorkspaceId: workspaceId,
         },
         workspaceId: workspaceId,
+
       });
-    }
-  }, [storeToken]);
+  }, [fetchLocationResponse])
+
 
   return (
     <LinearGradientCard

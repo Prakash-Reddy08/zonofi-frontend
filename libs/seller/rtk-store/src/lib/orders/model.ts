@@ -25,6 +25,7 @@ export interface CreateOrderRequest {
   orderMetaData: OrderMetaData;
   orderLine?: any[];
   sellerWorkspaceId?: string;
+  fullFillmentLocationId: string;
 }
 
 export interface ActiveOrder {
@@ -65,6 +66,20 @@ export interface addItemsToOrderResponse {
   proratedLinePriceWithTax: number;
   proratedLineTax: number;
   orderLine?: OrderLine;
+}
+
+export interface FulfillmentLocationResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  locations: FulfillmentLocation[];
+}
+
+export interface FulfillmentLocation {
+  id: string;
+  supplierName?: string;
+  fulfillmentLocationCode?: string;
+  isDefault: boolean;
 }
 
 export interface ProductVariant {
