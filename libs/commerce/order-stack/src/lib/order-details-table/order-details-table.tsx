@@ -1,5 +1,6 @@
 import {
   getActiveOrder,
+  getPrincipalWorkspaceDetails,
   OrderLine,
   useAddItemsToOrderMutation,
   useAppSelector,
@@ -30,6 +31,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
+  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails)
 
   useEffect(() => {
     setProductQnty(
@@ -48,10 +50,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? 0 : value),
-              update: x.quantity !== value,
-            }
+            ...x,
+            quantity: parseInt(value.length === 0 ? 0 : value),
+            update: x.quantity !== value,
+          }
           : x;
       })
     );
@@ -63,9 +65,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         productQnty.map((x) => {
           return x.id === parseInt(id)
             ? {
-                ...x,
-                addLoading: true,
-              }
+              ...x,
+              addLoading: true,
+            }
             : x;
         })
       );
@@ -80,7 +82,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   const addOrder = (pId: string) => {
     setUpdateQuantityLoading(pId);
-    if (getOrderDetails.sellerWorkspaceId && getOrderDetails.id) {
+    if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
         body: {
           orderId: getOrderDetails.id.toString(),
@@ -88,7 +90,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           quantity:
             productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
         },
-        workspaceId: getOrderDetails?.sellerWorkspaceId,
+        workspaceId: principalWorkspaceDetails?.sellerId,
       });
     }
   };
@@ -293,12 +295,12 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         );
       },
       accessor: (data: OrderLine) => {
-        let selectedOrder = productQnty?.find(
+        const selectedOrder = productQnty?.find(
           (x) => x.id === parseInt(data?.productVariantId)
         );
-        let qnty = selectedOrder?.quantity ?? 0;
-        let changeQuantity = selectedOrder?.update ?? false;
-        let updateQuantityLoading = selectedOrder?.addLoading;
+        const qnty = selectedOrder?.quantity ?? 0;
+        const changeQuantity = selectedOrder?.update ?? false;
+        const updateQuantityLoading = selectedOrder?.addLoading;
 
         return orderStatus === 'draft' || orderStatus === 'submitted' ? (
           <div
@@ -411,7 +413,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         );
       },
       accessor: (data: OrderLine) => {
-        let qnty =
+        const qnty =
           productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
             ?.quantity ?? 0;
         return (
@@ -453,7 +455,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderlineData ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={15}
       />
     </View>

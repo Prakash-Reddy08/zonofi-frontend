@@ -10,6 +10,7 @@ import {
   dispatch,
   getActiveOrder,
   getToken,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
@@ -23,7 +24,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [searchParams] = useSearchParams();
 
   const orderDetails = useAppSelector(getActiveOrder);
-  const workspaceId = searchParams?.get('swid') || orderDetails?.sellerWorkspaceId;
+  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails)
+  const workspaceId = searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
   const navigate = useNavigate();
   const token = searchParams.get('token');
@@ -47,7 +49,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       sendMessageToMainApp({
         commerceWeb: {
           ...response,
-          customerId: orderDetails?.orderRequest?.customerId,
+          customerId: principalWorkspaceDetails?.customerId,
         },
       });
     }
@@ -82,7 +84,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         orderDetails={response?.data}
         navigate={() =>
           navigate(
-            `${ROUTES.ORDER_LIST}?swid=${orderDetails?.sellerWorkspaceId}&cwid=${orderDetails.customerWorkspaceId}`
+            `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}`
           )
         }
       />

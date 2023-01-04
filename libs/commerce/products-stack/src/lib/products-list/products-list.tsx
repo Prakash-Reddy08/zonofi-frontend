@@ -8,107 +8,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, ReactTable } from '@zonofi/shared';
 
-const data = [
-  {
-    id: '834AE36441',
-    sku: '834AE36441',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'DZ' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36442',
-    sku: '834AE36442',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36443',
-    sku: '834AE36443',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'DZ' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36444',
-    sku: '834AE36444',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36445',
-    sku: '834AE36445',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36446',
-    sku: '834AE36446',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36447',
-    sku: '834AE36447',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36448',
-    sku: '834AE36448',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36449',
-    sku: '834AE364429',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-];
 
 interface ProductQnty {
   id: number;
@@ -116,7 +15,7 @@ interface ProductQnty {
 }
 
 const ProductsList = (props) => {
-  const { response, setAddItems, addItems } = props;
+  const { response, setAddItems } = props;
   const [productIds, setProductIds] = useState<number[]>([]);
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
@@ -153,16 +52,16 @@ const ProductsList = (props) => {
     setAddItems(
       productIds?.length > 0
         ? productQnty
-            ?.filter((x) => {
-              return productIds?.includes(x.id);
-            })
-            .map((selected) => {
-              return {
-                orderId: String(order?.id),
-                productVariantId: String(selected?.id),
-                quantity: selected?.quantity,
-              };
-            })
+          ?.filter((x) => {
+            return productIds?.includes(x.id);
+          })
+          .map((selected) => {
+            return {
+              orderId: String(order?.id),
+              productVariantId: String(selected?.id),
+              quantity: selected?.quantity,
+            };
+          })
         : []
     );
   }, [productIds, productQnty]);
@@ -547,7 +446,7 @@ const ProductsList = (props) => {
       columns={columns}
       padding={16}
       isCustomer={false}
-      navigation={() => {}}
+      navigation={() => { }}
     />
   );
 };

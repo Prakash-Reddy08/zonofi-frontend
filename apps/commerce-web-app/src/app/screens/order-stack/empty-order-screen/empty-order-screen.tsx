@@ -13,14 +13,13 @@ import {
   useCreateOrderMutation,
   useAppSelector,
   getToken,
-  updateOrder,
   useLazyGetFulfillmentLocationsQuery,
+  addOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
-import { Console } from 'console';
 
 interface EmptyOrderScreenProps {}
 
@@ -66,12 +65,11 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     setLocations(fetchLocationResponse?.data?.locations);
-    console.log(fetchLocationResponse, 'fetchLocationResponse');
   }, [fetchLocationResponse]);
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      dispatch(updateOrder(response?.originalArgs?.body));
+      dispatch(addOrderRequest(response?.originalArgs?.body));
     }
   }, [response]);
 
@@ -82,7 +80,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [storeToken, tokenValue]);
 
   React.useEffect(() => {
-    if (storeToken ) {
+    if (storeToken) {
       post({
         body: {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
@@ -115,13 +113,13 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         colors.backgroundLinearGradient.secondColor,
       ]}
     >
-      {response.isLoading && fetchLocationResponse.isSuccess? (
+      {response.isLoading && fetchLocationResponse.isSuccess ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <>
-          <EmptyOrderHeader locations={locations}  />
+          <EmptyOrderHeader locations={locations} />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}

@@ -16,8 +16,6 @@ import {
   useLazyGetProductsListQuery,
   useAddItemsToOrderMutation,
   addItemsToOrderRequest,
-  dispatch,
-  updateOrderDetails,
   useAppSelector,
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
@@ -30,14 +28,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [fetch, response] = useLazyGetProductsListQuery();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
   const workspaceId = location.state.workspaceId;
   const [addItems, setAddItems] = useState<addItemsToOrderRequest[]>([]);
-  const orderDetails = useAppSelector(getActiveOrder);
-  const [modalVisible, setModalVisiable] = useState(true);
+  const [modalVisible, setModalVisible] = useState(true);
   const onClose = () => {
-    setModalVisiable(false);
+    setModalVisible(false);
   };
 
   const navigateToEmptyOrder = () => {
@@ -45,30 +41,19 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   };
 
   useEffect(() => {
-    let payloadObj = {
+    const payloadObj = {
       searchKey: searchKey,
     };
     fetch({ workspaceId: workspaceId, params: payloadObj });
   }, [searchKey]);
 
   const addProductsToOrder = async () => {
-    const requests = addItems?.map((item) => {
-      addToOrder({
-        body: item,
-        workspaceId: workspaceId,
-      });
-    });
+    const requests = addItems.map(item => addToOrder({
+      body: item,
+      workspaceId: workspaceId,
+    }).unwrap())
     await Promise.all(requests);
-    dispatch(
-      updateOrderDetails({
-        id: parseInt(addItems[0].orderId),
-        sellerWorkspaceId: workspaceId,
-        customerWorkspaceId: orderDetails?.customerWorkspaceId,
-      })
-    );
-    setTimeout(() => {
-      navigate();
-    }, 2000);
+    navigate();
   };
 
   return (
@@ -110,46 +95,44 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
             {response?.isFetching ? (
               <LoadingSpinner size={'small'} />
             ) : (
-              <>
-                {response?.isError ? (
-                  <View
-                    style={[
-                      styles.tableContainer,
-                      {
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      },
-                    ]}
-                  >
-                    <Text style={styles.noDataStyle}>
-                      Products Data Not Available
-                    </Text>
-                  </View>
-                ) : (
-                  <ScrollView
-                    showsHorizontalScrollIndicator={false}
-                    keyboardShouldPersistTaps="always"
-                    style={styles.tableContainer}
-                  >
-                    <ProductsList
-                      response={response}
-                      setAddItems={setAddItems}
-                      addItems={addItems}
-                    />
-                  </ScrollView>
-                )}
-              </>
+
+              response?.isError ? (
+                <View
+                  style={[
+                    styles.tableContainer,
+                    {
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    },
+                  ]}
+                >
+                  <Text style={styles.noDataStyle}>
+                    Products Data Not Available
+                  </Text>
+                </View>
+              ) : (
+                <ScrollView
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="always"
+                  style={styles.tableContainer}
+                >
+                  <ProductsList
+                    response={response}
+                    setAddItems={setAddItems}
+                    addItems={addItems}
+                  />
+                </ScrollView>
+              )
             )}
             <View style={styles.modalButtonContainer}>
               <LinearGradientCard
                 colors={
-                  true
-                    ? [
-                        colors.blueGreenLinearGradient.firstColor,
-                        colors.blueGreenLinearGradient.secondColor,
-                      ]
-                    : [colors.onyx.color, colors.onyx.color]
+                  [
+                    colors.blueGreenLinearGradient.firstColor,
+                    colors.blueGreenLinearGradient.secondColor,
+                  ]
+
                 }
                 start={{ x: 0, y: 1 }}
                 end={{ x: 1, y: 0 }}

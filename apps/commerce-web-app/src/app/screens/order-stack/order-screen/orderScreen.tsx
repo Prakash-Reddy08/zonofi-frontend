@@ -14,7 +14,7 @@ import {
   dispatch,
   addToken,
   useLazyListOrdersQuery,
-  updateOrderDetails,
+  updatePrincipalWorkspaceDetails
 } from '@zonofi/seller-rtk-store';
 import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
@@ -64,6 +64,16 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   }, [tokenValue]);
 
   React.useEffect(() => {
+    dispatch(
+      updatePrincipalWorkspaceDetails({
+        sellerId: sellerWorkspaceId,
+        customerId: customerWorkspaceId,
+      })
+    );
+  }, [sellerWorkspaceId, customerWorkspaceId])
+
+
+  React.useEffect(() => {
     if (sellerWorkspaceId && customerWorkspaceId) {
       fetch({
         customerWorksapceId: customerWorkspaceId,
@@ -80,13 +90,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         ),
       });
     }
-    dispatch(
-      updateOrderDetails({
-        id: 0,
-        sellerWorkspaceId: sellerWorkspaceId,
-        customerWorkspaceId: customerWorkspaceId,
-      })
-    );
+
   }, [
     customerWorkspaceId,
     sellerWorkspaceId,
