@@ -1,5 +1,10 @@
+import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { unreadMessegeObjectDecreaseInTree } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  selectChatChannelId,
+  unreadMessegeObjectDecreaseInTree,
+} from '@zonofi/seller-rtk-store';
 import { hash } from '@zonofi/seller-utilities';
 import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
@@ -10,8 +15,8 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const ChannelList = (props: any) => {
   const theme = useTheme();
-  const navigation = useNavigation();
-  const { channel } = props;
+  // const navigation = useNavigation();
+  const { channel, key } = props;
 
   const channelName = channel?.channelName;
   const unreadMessageCountFontColor = channel?.unreadMessageCount
@@ -32,15 +37,25 @@ export const ChannelList = (props: any) => {
     colors.uclaBlue.color,
   ];
   const bgColor = backGrounds[hash(channelName, backGrounds.length)];
+
+  React.useEffect(() => {
+    if (key === 0) {
+      dispatch(selectChatChannelId(channel?.id));
+    }
+  }, []);
+
   return (
     <View>
       <TouchableOpacity
         style={styles.itemStyle}
         onPress={() => {
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-            params: { channelId: channel?.id },
-          });
+          //TO-DO
+          //@ts-ignore
+          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+          //   screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+          //   params: { channelId: channel?.id },
+          // });
+          dispatch(selectChatChannelId(channel?.id));
           if (channel.channelType === 'C') {
             const payload = {
               id: channel.id,
@@ -73,7 +88,7 @@ export const ChannelList = (props: any) => {
                 color: unreadMessageCountFontColor,
                 alignItems: 'center',
                 textTransform: 'capitalize',
-                ...fontConfig.default.regular,
+                ...fontConfig.default.medium,
               },
             ]}
           >
@@ -166,4 +181,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ChannelList
+export default ChannelList;

@@ -13,6 +13,8 @@
     "build-web:qa": "npx env-cmd -f .env.development nx build web-app",
     "start-commerce-web-app:dev": "npx env-cmd -f .env.seller.qa nx serve commerce-web-app",
     "start-commerce-web-app:prod": "nx serve commerce-web-app",
+    "start-communication-web-app:dev": "npx env-cmd -f .env.seller.qa nx serve communication-web-app",
+    "start-communication-web-app:prod": "npx env-cmd -f .env.seller.prod nx serve communication-web-app",
     "publish-web:qa": "aws s3 cp dist/apps/web-app/ s3://stage.app.zono.money --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2HRK4Y67G3L1O --paths /index.html",
     "publish-web:prod": "aws s3 cp dist/apps/web-app/ s3://app.zono.money --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E13R5WA1R0NV16 --paths /index.html",
     "start-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx serve seller-web-app",

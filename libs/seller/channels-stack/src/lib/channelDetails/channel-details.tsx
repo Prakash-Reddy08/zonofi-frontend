@@ -131,6 +131,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
   ];
 
   const headerCount =
+    //TO-DO
+    //@ts-ignore
     channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
 
   const membersCountChannel =
@@ -207,6 +209,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
                 <TouchableOpacity
                   onPress={() => {
                     navigation.navigate(
+                      //TO-DO
+                      //@ts-ignore
                       SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
                       {
                         screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
@@ -252,6 +256,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
               <TouchableOpacity
                 style={styles.addmemberView}
                 onPress={() => {
+                  //TO-DO
+                  //@ts-ignore
                   navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
                     screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
                     params: {

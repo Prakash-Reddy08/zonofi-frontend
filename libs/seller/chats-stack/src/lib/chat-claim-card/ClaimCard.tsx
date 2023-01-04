@@ -54,6 +54,8 @@ export const ClaimCard = (props) => {
 
   const { fonts, colors, fontSize } = theme;
   const navigateToClaimDetailsScreen = () => {
+    //TO-DO
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
       params: {

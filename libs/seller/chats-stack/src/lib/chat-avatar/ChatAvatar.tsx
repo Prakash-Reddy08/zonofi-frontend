@@ -101,7 +101,7 @@ export const CustomAvatar = (props) => {
               style={[
                 theme.fonts.medium,
                 //@ts-ignore
-                theme.fontSize.h3,
+                // theme.fontSize.h3,
                 titleStyle,
                 {
                   //@ts-ignore

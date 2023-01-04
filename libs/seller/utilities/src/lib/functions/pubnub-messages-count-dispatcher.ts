@@ -190,7 +190,7 @@ const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
         const obj = {
           [keyId]: value,
         };
-        dispatch(channelsOperations.updateUnreadMessageCounts(obj));
+        // dispatch(channelsOperations.updateUnreadMessageCounts(obj));
         if (channelStore.channelType === 'C') {
           // dispatch(
           //   threadOperations.getThreadById({

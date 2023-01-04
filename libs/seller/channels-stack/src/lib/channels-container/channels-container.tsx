@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ScrollView, View, StyleSheet, Text } from 'react-native';
-import { Avatar, useTheme } from 'react-native-paper';
+import { ScrollView, View, StyleSheet, Text, Platform } from 'react-native';
+import { Avatar, List, useTheme } from 'react-native-paper';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   getAllChannels,
@@ -39,7 +39,7 @@ enum ChannelType {
 }
 
 export const ChannelsContainer = () => {
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const theme = useTheme();
   const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
@@ -56,6 +56,14 @@ export const ChannelsContainer = () => {
       updateUnreadMessageCounts();
     }
   }, [customerGroupResponse]);
+
+  const toggleAccordionGroupIcon = (isExpanded: boolean) => {
+    return isExpanded ? (
+      <Icon type="font-awesome5" name="minus" color="#9295a5" size={22} />
+    ) : (
+      <Icon type="font-awesome5" name="plus" color="#9295a5" size={22} />
+    );
+  };
 
   const actions = [
     // {
@@ -87,6 +95,8 @@ export const ChannelsContainer = () => {
       name: 'channel',
       position: 2,
       text: 'New Channel',
+      //TO-DO
+      //@ts-ignore
       textStyle: [{ color: colors.white.color }, fonts.semiBold],
       textBackground: '#24252e',
       color: '#137fb7',
@@ -251,9 +261,11 @@ export const ChannelsContainer = () => {
         position="right"
         onPressItem={(name) => {
           setFloatingIcon(!floatingIcon);
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
-          });
+          //TO-DO
+          //@ts-ignore
+          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          //   screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
+          // });
         }}
       />
     );
@@ -298,7 +310,7 @@ export const ChannelsContainer = () => {
       {!customerGroupResponse.isFetching ? (
         <View style={{ flex: 1 }}>
           <ChannelHeader user={workspaceData?.spaceName} />
-          <TabView
+          {/* <TabView
             navigationState={{ index, routes }}
             renderScene={renderScene}
             onIndexChange={setIndex}
@@ -361,12 +373,124 @@ export const ChannelsContainer = () => {
                 tabStyle={styles.tabStyle}
               />
             )}
-          />
+          /> */}
+          <ScrollView style={{ maxHeight: '100vh' }}>
+            <List.AccordionGroup>
+              <List.Accordion
+                right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
+                left={({ color }) => (
+                  <View>
+                    <Text style={styles.accordionTitle}>My Channels</Text>
+                  </View>
+                )}
+                title=""
+                id="my_channels"
+                style={{ backgroundColor: '#21222b' }}
+              >
+                <>
+                  <View
+                    style={{
+                      marginTop: 10,
+                      marginBottom: 10,
+                      marginHorizontal: 15,
+                    }}
+                  >
+                    {getChannels(ChannelType.MyChannels).map(
+                      (channel, index) => {
+                        return (
+                          <View>
+                            {<ChannelList key={index} channel={channel} />}
+                          </View>
+                        );
+                      }
+                    )}
+                  </View>
+                </>
+              </List.Accordion>
+              <List.Accordion
+                right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
+                left={({ color }) => (
+                  <View>
+                    <Text style={styles.accordionTitle}>
+                      Principal Channels
+                    </Text>
+                  </View>
+                )}
+                title=""
+                id="principal_channels"
+                style={{ backgroundColor: '#21222b' }}
+              >
+                <>
+                  <View
+                    style={{
+                      marginTop: 20,
+                      marginBottom: 10,
+                      marginHorizontal: 15,
+                    }}
+                  >
+                    {!_.isEmpty(principalGroupChannels) ? (
+                      principalGroupChannels.map((principal, index) => {
+                        return (
+                          <LinkedWorkspaceChannelList
+                            key={index}
+                            index={index}
+                            item={principal}
+                            forward={false}
+                          />
+                        );
+                      })
+                    ) : (
+                      <View style={styles.notFoundContainer}>
+                        <Text style={styles.notFoundTextStyle}>
+                          {Strings.NO_PRINCIPAL_FOUND}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </>
+              </List.Accordion>
+              <List.Accordion
+                right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
+                left={({ color }) => (
+                  <View>
+                    <Text style={styles.accordionTitle}>Customer Channels</Text>
+                  </View>
+                )}
+                title=""
+                id="customer_channels"
+                style={{ backgroundColor: '#21222b' }}
+              >
+                <>
+                  <View style={{ marginTop: 20, marginHorizontal: 15 }}>
+                    {!_.isEmpty(customerGroupChannels) ? (
+                      customerGroupChannels?.map((group, index) => {
+                        if (!_.isEmpty(group?.channels))
+                          return (
+                            <CustomerChannels
+                              key={index}
+                              index={index}
+                              item={group}
+                              forward={true}
+                            />
+                          );
+                      })
+                    ) : (
+                      <View style={styles.notFoundContainer}>
+                        <Text style={styles.notFoundTextStyle}>
+                          {Strings.NO_CUSTOMER_FOUND}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </>
+              </List.Accordion>
+            </List.AccordionGroup>
+          </ScrollView>
         </View>
       ) : (
         <LoadingSpinner size={'large'} />
       )}
-      {renderAddChannelForMobile()}
+      {Platform.OS !== 'web' && renderAddChannelForMobile()}
     </>
   );
 };
@@ -476,4 +600,10 @@ const styles = StyleSheet.create({
     marginTop: 120,
   },
   notFoundTextStyle: { color: 'gray', textAlign: 'center' },
+  accordionTitle: {
+    ...fontConfig.default.medium,
+    fontSize: 13,
+    color: 'white',
+    // paddingLeft: 15,
+  },
 });

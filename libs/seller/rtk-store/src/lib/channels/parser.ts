@@ -8,7 +8,7 @@ import {
   CreateCustomerChannel,
   EditChannel,
 } from './model';
-// import { getChannelById } from './Selectors';
+import { getChannelById } from '../../lib';
 
 export const channelParser = (channel: Channel, existingChannel?: Channel) => {
   return initializeChannel(channel, existingChannel);

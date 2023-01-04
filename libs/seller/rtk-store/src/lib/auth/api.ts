@@ -29,6 +29,14 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    getUser: build.query<User, void>({
+      query: () => {
+        return {
+          url: 'users/me',
+          method: 'GET',
+        };
+      },
+    }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
         return {
@@ -46,4 +54,6 @@ export const {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useUpdateFCMTokenMutation,
+  useLazyGetUserQuery,
+  useGetUserQuery,
 } = userApi;

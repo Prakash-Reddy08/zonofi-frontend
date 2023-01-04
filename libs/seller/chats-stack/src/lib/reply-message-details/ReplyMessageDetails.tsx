@@ -1,15 +1,11 @@
 import React from 'react';
-import {
-  getMessageById,
-  MessageModel,
-  VerifyOTPResponse as User,
-} from '@zonofi/seller-rtk-store';
+import { getMessageById, Message, User } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 /* eslint-disable-next-line */
 export interface ReplyMessageDetailsProps {
-  currentMessage: MessageModel;
+  currentMessage: Message;
   user: User;
 }
 
@@ -17,11 +13,9 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
   currentMessage,
   user,
 }) => {
-  if (currentMessage.repliedFor || currentMessage.rFor) {
-    const tempMsg = getMessageById(
-      currentMessage.repliedFor || currentMessage.rFor
-    );
-    const contentType = tempMsg?.contentType ?? tempMsg?.type;
+  if (currentMessage.rFor || currentMessage.rFor) {
+    const tempMsg = getMessageById(currentMessage.rFor || currentMessage.rFor);
+    const contentType = tempMsg?.type ?? tempMsg?.type;
     if (!_.isEmpty(tempMsg)) {
       return (
         <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
@@ -48,7 +42,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   numberOfLines={1}
                 >
                   {' '}
-                  {tempMsg?.user?.firstName || tempMsg?.user?.fName}
+                  {tempMsg?.user?.fName || tempMsg?.user?.fName}
                 </Text>
 
                 {contentType === 'image' ? (
@@ -130,6 +124,8 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                 <View style={{ position: 'absolute', right: 0 }}>
                   <Image
                     style={styles.replyImage}
+                    //TO-DO contenturl
+                    //@ts-ignore
                     source={{ uri: tempMsg.cUrl || tempMsg.contentUrl }}
                   />
                 </View>
