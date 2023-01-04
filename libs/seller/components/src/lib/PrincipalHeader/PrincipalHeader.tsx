@@ -100,15 +100,11 @@ const PrincipalHeader = ({
       true
     );
   };
-  const jnjPrincipalWorkspaceIds: string[] = envConfig
-    .getConfigValue('JNJ_PRINCIPAL_IDs')
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
     ?.split(',');
-  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
-    selectedPrincipal?.id
-  );
 
-  const isGodrejPrincipal =
-    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
+
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -355,9 +351,9 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  !isGodrejPrincipal
-                    ? navigateTo('order')
-                    : navigateTo('commerceApp');
+                  NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId)
+                    ? navigateTo('commerceApp')
+                    : navigateTo('order');
                 }}
               >
                 <Text
@@ -409,7 +405,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {isGodrejPrincipal && !route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
+      {NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) && !route?.params?.createOrder && ordersApp && (
         <TouchableOpacity
           style={{
             backgroundColor: '#5BBE84',
