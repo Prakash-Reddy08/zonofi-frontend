@@ -127,24 +127,20 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     </Text>
                   </View>
                 ) : (
-                  <ScrollView
-                    showsHorizontalScrollIndicator={false}
-                    keyboardShouldPersistTaps="always"
-                    style={styles.tableContainer}
-                  >
+                  <View style={styles.tableContainer}>
                     <ProductsList
                       response={response}
                       setAddItems={setAddItems}
                       addItems={addItems}
                     />
-                  </ScrollView>
+                  </View>
                 )}
               </>
             )}
             <View style={styles.modalButtonContainer}>
               <LinearGradientCard
                 colors={
-                  true
+                  addItems?.length > 0
                     ? [
                         colors.blueGreenLinearGradient.firstColor,
                         colors.blueGreenLinearGradient.secondColor,
@@ -170,7 +166,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     <Text
                       style={[
                         styles.addOrderButtonLabel,
-                        { color: colors.zonoWhite.color },
+                        {
+                          color:
+                            addItems?.length > 0
+                              ? colors.zonoWhite.color
+                              : colors.manatee.color,
+                        },
                       ]}
                     >
                       Add To Order
