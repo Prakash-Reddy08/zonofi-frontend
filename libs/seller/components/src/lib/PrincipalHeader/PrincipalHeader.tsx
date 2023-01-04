@@ -403,7 +403,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {!hideButton && ordersApp && NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) && buttonVariant !== '' && buttonVariant !== 'EmptyOrder'  && (
+      {!hideButton && ordersApp && NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) && buttonVariant !== '' && buttonVariant !== 'EmptyOrder' && (
 
         <TouchableOpacity
           style={{

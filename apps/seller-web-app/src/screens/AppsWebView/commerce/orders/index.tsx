@@ -26,7 +26,8 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
-  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  // const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  const commerceAppUrl = 'http://localhost:4200/'
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
 
   const linkedWorkspace =

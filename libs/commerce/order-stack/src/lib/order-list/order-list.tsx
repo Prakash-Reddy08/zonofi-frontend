@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { LoadingSpinner, ReactTable } from '@zonofi/shared';
 import { OSVGS } from '../svg';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { dispatch, updateOrderDetails } from '@zonofi/seller-rtk-store';
+import { dispatch } from '@zonofi/seller-rtk-store';
 interface OrderListProps {
   sellerWorkspaceId: string;
   customerWorkspaceId: string;
@@ -30,8 +30,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   orderList,
 }) => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const workspaceId = searchParams.get('wid');
+
 
   const tableHeader = (headerText: string) => {
     return (
@@ -235,7 +234,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             }}
             onClick={() => {
               // setSortByOrderDate(!sortByOrderDate);
-              let type = sortByOrderDate ? 'ASC' : 'DESC';
+              const type = sortByOrderDate ? 'ASC' : 'DESC';
               console.log('sortByOrderDate', sortByOrderDate, type);
               // handleSortBy('orderPlacedAt', type);
             }}
@@ -324,7 +323,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             }}
             onClick={() => {
               // setSortByOrderValue(!sortByOrderValue);
-              let type = sortByOrderValue ? 'DESC' : 'ASC';
+              const type = sortByOrderValue ? 'DESC' : 'ASC';
               console.log('sortByOrderValue', sortByOrderValue, type);
               // handleSortBy('subTotalWithTax', type);
             }}
@@ -381,7 +380,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               alignContent: 'center',
               alignSelf: 'center',
               marginLeft: '12%',
-              width:"99%",
+              width: "99%",
             }}
           >
             <div
@@ -390,10 +389,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
-                    ? '#36282e'
-                    : data?.status === 'PaymentAuthorized'
-                    ? 'rgb(0, 166, 109)'
-                    : '#2d2e38',
+                      ? '#36282e'
+                      : data?.status === 'PaymentAuthorized'
+                        ? 'rgb(0, 166, 109)'
+                        : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -405,10 +404,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
-                      ? '#e85b49'
-                      : data.status === 'PaymentAuthorized'
-                      ? 'white'
-                      : '#9295a5',
+                        ? '#e85b49'
+                        : data.status === 'PaymentAuthorized'
+                          ? 'white'
+                          : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -472,31 +471,18 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    dispatch(
-      updateOrderDetails({
-        id: id,
-        sellerWorkspaceId: sellerWorkspaceId,
-        customerWorkspaceId: customerWorkspaceId,
-      })
-    );
-    navigate(`/order-details?wid=${sellerWorkspaceId}&orderId=${id}`);
+    navigate(`/order-details?swid=${sellerWorkspaceId}&oid=${id}`);
   };
 
   return (
     <View style={{ flex: 1 }}>
-      {false ? (
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <ReactTable
-          columns={columns}
-          data={orderList ?? []}
-          isCustomer={false}
-          navigation={handleNavigate}
-          padding={0}
-        />
-      )}
+      <ReactTable
+        columns={columns}
+        data={orderList ?? []}
+        isCustomer={false}
+        navigation={handleNavigate}
+        padding={0}
+      />
     </View>
   );
 };

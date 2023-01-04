@@ -13,20 +13,19 @@ import {
   useCreateOrderMutation,
   useAppSelector,
   getToken,
-  updateOrder,
   useLazyGetFulfillmentLocationsQuery,
+  addOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
-import { Console } from 'console';
 
-interface EmptyOrderScreenProps {}
+interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
-  const [fetchLocation, fetchLocationResponse] =
+  const [fetchLocation] =
     useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('wid');
@@ -51,14 +50,13 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     sendMessageToMainApp({
       emptyOrderScreen: true,
     });
-  }, []);
-
-  React.useEffect(() => {
     fetchLocation({ principalWorkspaceId: workspaceId });
   }, []);
+
+
   React.useEffect(() => {
     if (response.isSuccess) {
-      dispatch(updateOrder(response?.originalArgs?.body));
+      dispatch(addOrderRequest(response?.originalArgs?.body));
     }
   }, [response]);
 
@@ -82,8 +80,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-              Math.random() * 486
-            )}`,
+                Math.random() * 486
+              )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
