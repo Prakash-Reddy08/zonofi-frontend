@@ -34,6 +34,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
   const sellerWorkspaceId = searchParams.get('swid');
+  const transactionType = searchParams.get('type');
   const tokenValue = useAppSelector(getToken);
   const order = useAppSelector(getActiveOrder);
   const [isDateRange, setIsDateRange] = useState(false);
@@ -79,7 +80,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       fetch({
         customerWorksapceId: customerWorkspaceId,
         sellerWorkspaceId: sellerWorkspaceId,
-        transactionType: 'P',
+        transactionType: transactionType,
         pageSize: 75,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',

@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { OrdersAppWebView } from '../../screens';
+import { CommerceOrderAppWebView } from '../../screens';
 import { connect } from 'react-redux';
 import { SalesHeader, SVGS } from '@zonofi/seller-components';
 import {
@@ -22,23 +22,24 @@ const SalesNavigator = (props) => {
 
   return (
     <Sales.Navigator
-      initialRouteName={'orders'}
+      initialRouteName={'commerceApp'}
       screenOptions={{
         headerShown: false,
         title: 'Sales',
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           <Sales.Screen
-            name="orders"
-            component={OrdersAppWebView}
+            name="commerceApp"
+            component={CommerceOrderAppWebView}
             initialParams={{
               appId: 'ORDAPP01',
               id: orderId[0]?.id,
-              salesPage:true
+              salesPage: true
             }}
+
           />
 
           <Sales.Screen
