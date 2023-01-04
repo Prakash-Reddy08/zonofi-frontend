@@ -11,11 +11,10 @@ import {
   addToken,
   dispatch,
   useCreateOrderMutation,
-  useLazyGetUserQuery,
   useAppSelector,
   getToken,
-  getActiveOrder,
   updateOrder,
+  useLazyGetFulfillmentLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
@@ -23,20 +22,18 @@ import moment from 'moment';
 import { View } from 'react-native';
 import { Console } from 'console';
 
-interface EmptyOrderScreenProps { }
+interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrderMutation();
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
-  const getOrder = useAppSelector(getActiveOrder);
+  const [fetchLocation, fetchLocationResponse] =
+    useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
   const navigate = useNavigate();
   const tokenValue = searchParams.get('token');
   const storeToken = useAppSelector(getToken);
-
-  console.log(tokenValue, 'tokenValue')
 
   const navigateToProductList = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
@@ -46,6 +43,19 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     });
   };
 
+  const sendMessageToMainApp = (data: string | object) => {
+    window.parent.postMessage(data, '*');
+  };
+
+  React.useEffect(() => {
+    sendMessageToMainApp({
+      emptyOrderScreen: true,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    fetchLocation({ principalWorkspaceId: workspaceId });
+  }, []);
   React.useEffect(() => {
     if (response.isSuccess) {
       dispatch(updateOrder(response?.originalArgs?.body));
@@ -54,10 +64,9 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (!storeToken && tokenValue) {
-      dispatch(addToken(tokenValue))
+      dispatch(addToken(tokenValue));
     }
-  }, [storeToken, tokenValue])
-
+  }, [storeToken, tokenValue]);
 
   React.useEffect(() => {
     if (storeToken) {
@@ -70,7 +79,11 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
             suggestedOrderNumber: 'testingBilledSug001',
-            erpOrderNumber: `${moment().format('MMM').toUpperCase()}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
+            erpOrderNumber: `${moment()
+              .format('MMM')
+              .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
+              Math.random() * 486
+            )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },

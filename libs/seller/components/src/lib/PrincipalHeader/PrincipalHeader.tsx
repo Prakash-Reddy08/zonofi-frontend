@@ -407,7 +407,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {!hideButton && isGodrejPrincipal && ordersApp && buttonVariant !== '' && (
+      {!hideButton && ordersApp && isGodrejPrincipal && buttonVariant !== '' && buttonVariant !== 'EmptyOrder'  && (
         <TouchableOpacity
           style={{
             backgroundColor: '#5BBE84',
