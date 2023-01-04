@@ -45,7 +45,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   };
 
   React.useEffect(() => {
-    if (response) {
+    if (response?.isSuccess) {
       sendMessageToMainApp({
         commerceWeb: {
           ...response,
@@ -93,7 +93,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         orderlineData={response?.data?.orderLine}
       />
 
-      {!['Billed', 'Confirmed'].includes(response?.data?.status) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
+      {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(response?.data?.status) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
     </LinearGradientCard>
   );
 };
