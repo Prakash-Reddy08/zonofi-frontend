@@ -31,7 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
-interface ZonoMoneyHeaderProps { }
+interface ZonoMoneyHeaderProps {}
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -43,7 +43,7 @@ const PrincipalHeader = ({
   setDetailsData,
   buttonVariant,
   setButtonVariant,
-  hideButton
+  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -56,8 +56,6 @@ const PrincipalHeader = ({
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-
 
   const handleSubmitOrder = async () => {
     // navigation.reset({
@@ -101,8 +99,6 @@ const PrincipalHeader = ({
   const NewAppPrincipalIds: string[] = envConfig
     .getConfigValue('NEW_COMMERCE_APP_PIDs')
     ?.split(',');
-
-
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -349,7 +345,9 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId)
+                  NewAppPrincipalIds?.includes(
+                    selectedPrincipal?.principalWorkspaceId
+                  )
                     ? navigateTo('commerceApp')
                     : navigateTo('order');
                 }}
@@ -403,36 +401,39 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {!hideButton && ordersApp && NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) && buttonVariant !== '' && buttonVariant !== 'EmptyOrder' && (
-
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '1.3%',
-          }}
-          onPress={async () => {
-            buttonVariant === 'SubmitOrder'
-              ? await handleSubmitOrder()
-              : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
-          }}
-        >
-          {buttonVariant === 'SubmitOrder' ? (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-              Sumbit Order
-            </Text>
-          ) : (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-              Create Order
-            </Text>
-          )}
-        </TouchableOpacity>
-      )}
+      {!hideButton &&
+        ordersApp &&
+        NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
+        buttonVariant !== '' &&
+        buttonVariant !== 'EmptyOrder' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginRight: '1.3%',
+            }}
+            onPress={async () => {
+              buttonVariant === 'SubmitOrder'
+                ? await handleSubmitOrder()
+                : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
+            }}
+          >
+            {buttonVariant === 'SubmitOrder' ? (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                Sumbit Order
+              </Text>
+            ) : (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                Create Order
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
     </View>
   ) : (
     <View
@@ -735,7 +736,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

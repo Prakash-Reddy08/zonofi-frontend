@@ -48,10 +48,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   }, [searchKey]);
 
   const addProductsToOrder = async () => {
-    const requests = addItems.map(item => addToOrder({
-      body: item,
-      workspaceId: workspaceId,
-    }).unwrap())
+    const requests = addItems.map((item) =>
+      addToOrder({
+        body: item,
+        workspaceId: workspaceId,
+      }).unwrap()
+    );
     await Promise.all(requests);
     navigate();
   };
@@ -95,44 +97,41 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
             {response?.isFetching ? (
               <LoadingSpinner size={'small'} />
             ) : (
-
-              response?.isError ? (
-                <View
-                  style={[
-                    styles.tableContainer,
-                    {
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    },
-                  ]}
-                >
-                  <Text style={styles.noDataStyle}>
-                    Products Data Not Available
-                  </Text>
-                </View>
-              ) : (
-                <ScrollView
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="always"
-                  style={styles.tableContainer}
-                >
-                  <ProductsList
-                    response={response}
-                    setAddItems={setAddItems}
-                    addItems={addItems}
-                  />
-                </ScrollView>
-              )
+              <>
+                {response?.isError ? (
+                  <View
+                    style={[
+                      styles.tableContainer,
+                      {
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      },
+                    ]}
+                  >
+                    <Text style={styles.noDataStyle}>
+                      Products Data Not Available
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.tableContainer}>
+                    <ProductsList
+                      response={response}
+                      setAddItems={setAddItems}
+                    />
+                  </View>
+                )}
+              </>
             )}
             <View style={styles.modalButtonContainer}>
               <LinearGradientCard
                 colors={
-                  [
-                    colors.blueGreenLinearGradient.firstColor,
-                    colors.blueGreenLinearGradient.secondColor,
-                  ]
-
+                  addItems?.length > 0
+                    ? [
+                        colors.blueGreenLinearGradient.firstColor,
+                        colors.blueGreenLinearGradient.secondColor,
+                      ]
+                    : [colors.onyx.color, colors.onyx.color]
                 }
                 start={{ x: 0, y: 1 }}
                 end={{ x: 1, y: 0 }}
@@ -153,7 +152,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     <Text
                       style={[
                         styles.addOrderButtonLabel,
-                        { color: colors.zonoWhite.color },
+                        {
+                          color:
+                            addItems?.length > 0
+                              ? colors.zonoWhite.color
+                              : colors.manatee.color,
+                        },
                       ]}
                     >
                       Add To Order
