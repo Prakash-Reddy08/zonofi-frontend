@@ -1,7 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ordersApi } from './api';
-import { CreateOrderRequest, CreateOrderResponse } from './model';
+import {
+  CreateOrderRequest,
+  CreateOrderResponse,
+  FulfillmentLocation,
+  FulfillmentLocationResponse,
+} from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
@@ -12,6 +17,7 @@ interface OrderData {
     sellerId: string;
     customerId: string;
   };
+  fulfillmentLocations: FulfillmentLocation[] | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -21,6 +27,7 @@ export const initialOrderState: OrderData = {
     sellerId: '',
     customerId: '',
   },
+  fulfillmentLocations: null,
 };
 
 export const ordersSlice = createSlice({
@@ -29,6 +36,9 @@ export const ordersSlice = createSlice({
   reducers: {
     addOrder(state, action: PayloadAction<CreateOrderResponse>) {
       state.order = action.payload;
+    },
+    addFulfillments(state, action: PayloadAction<FulfillmentLocationResponse>) {
+      state.fulfillmentLocations = action.payload.locations;
     },
     addOrderRequest(state, action: PayloadAction<CreateOrderRequest>) {
       state.request = action.payload;
@@ -53,6 +63,12 @@ export const ordersSlice = createSlice({
         ordersSlice.caseReducers.addOrder(state, action);
       }
     );
+    builder.addMatcher(
+      ordersApi.endpoints.getFulfillmentLocations.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.addFulfillments(state, action);
+      }
+    );
   },
 });
 
@@ -75,4 +91,8 @@ export const getPrincipalWorkspaceDetails = createSelector(
 export const getOrderRequest = createSelector(
   getOrdersSliceState,
   (state) => state.request
+);
+export const getFulfillmentLocations = createSelector(
+  getOrdersSliceState,
+  (state) => state.fulfillmentLocations
 );
