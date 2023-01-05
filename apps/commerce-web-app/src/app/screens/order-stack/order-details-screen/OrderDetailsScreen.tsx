@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard, OrderStatus } from '@zonofi/shared';
+import { colors, LinearGradientCard } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -17,15 +17,18 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
   const [searchParams] = useSearchParams();
 
   const orderDetails = useAppSelector(getActiveOrder);
-  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails)
-  const workspaceId = searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const workspaceId =
+    searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
   const navigate = useNavigate();
   const token = searchParams.get('token');
@@ -36,7 +39,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       dispatch(addToken(token));
     }
   }, [token]);
-
 
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
@@ -93,7 +95,9 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         orderlineData={response?.data?.orderLine}
       />
 
-      {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(response?.data?.status) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
+      {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
+        response?.data?.status
+      ) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
     </LinearGradientCard>
   );
 };
