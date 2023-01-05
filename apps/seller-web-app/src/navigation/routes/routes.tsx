@@ -39,6 +39,7 @@ import {
   ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
+  SalesIcon,
 } from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
@@ -332,6 +333,9 @@ const linking = {
               },
               products: {
                 path: 'products',
+              },
+              commerceApp: {
+                path: 'commerceApp',
               },
             },
           },
@@ -925,7 +929,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1037,8 +1041,11 @@ const renderAppSidebar = (
 
   let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds =
-    !_.isEmpty(envConfig.getConfigValue('SALES_WORKSPACE_IDs')) ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',') : [];
+  const salesWorkspaceIds = !_.isEmpty(
+    envConfig.getConfigValue('SALES_WORKSPACE_IDs')
+  )
+    ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',')
+    : [];
 
   const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
@@ -1118,7 +1125,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                  path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1129,7 +1136,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                      path.includes('admin/channels')
+                    path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1170,7 +1177,7 @@ const renderAppSidebar = (
                     paddingBottom: 3,
                   }}
                 >
-                  <PrincipalIcon
+                  <SalesIcon
                     color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
                     width={24}
                     height={24}
