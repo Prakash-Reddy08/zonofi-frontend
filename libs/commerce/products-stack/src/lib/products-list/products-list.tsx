@@ -5,6 +5,7 @@ import {
   ProductVariantsData,
   useAppSelector,
   getActiveOrder,
+  addItemsToOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { colors, ReactTable } from '@zonofi/shared';
 
@@ -13,31 +14,42 @@ interface ProductQnty {
   quantity: number;
 }
 
-const ProductsList = (props) => {
+interface ProductsListProps {
+  response: any;
+  setAddItems: (item: addItemsToOrderRequest[]) => void;
+}
+
+const ProductsList = (props: ProductsListProps) => {
   const { response, setAddItems } = props;
   const [productIds, setProductIds] = useState<number[]>([]);
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
-
-  console.log('fffffffggg', order);
+  const orderLine = order?.orderLine ?? [];
   useEffect(() => {
     setProductQnty(
       response?.data?.productVariantsData?.map(
         (product: ProductVariantsData) => {
           return {
             id: product?.id,
-            quantity: product?.productVariantAttribute?.minOrderQty ?? 0,
+            quantity:
+              orderLine?.length > 0
+                ? orderLine?.find(
+                    (x) => parseInt(x.productVariantId) === product?.id
+                  )?.quantity
+                : product?.productVariantAttribute?.minOrderQty ?? 0,
           };
         }
       )
     );
-  }, [response]);
+    orderLine?.length > 0 &&
+      setProductIds(orderLine?.map((x) => parseInt(x.productVariantId)));
+  }, [response, orderLine]);
 
-  const updateQuantity = (productId, value, minQty: number) => {
+  const updateQuantity = (productId: number, value: string, minQty: number) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === productId
-          ? { ...x, quantity: parseInt(value.length === 0 ? minQty : value) }
+          ? { ...x, quantity: value.length === 0 ? minQty : parseInt(value) }
           : x;
       })
     );

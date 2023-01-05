@@ -118,7 +118,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     <ProductsList
                       response={response}
                       setAddItems={setAddItems}
-                      addItems={addItems}
                     />
                   </View>
                 )}
