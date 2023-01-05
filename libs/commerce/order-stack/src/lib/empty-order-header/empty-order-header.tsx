@@ -34,13 +34,7 @@ export const EmptyOrderHeader = () => {
 
   return (
     <View style={styles.mainContainer}>
-      <View
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          width: '20%',
-        }}
-      >
+      <View style={styles.subViewContainer}>
         <Icon
           type="ionicon"
           name="chevron-back"
@@ -49,87 +43,23 @@ export const EmptyOrderHeader = () => {
           style={styles.iconBack}
         />
 
-        <View
-          style={{
-            display: 'flex',
-            width: '92%',
-          }}
-        >
-          <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 20,
-                color: '#FFFFFF',
-                opacity: 1,
-              }}
-            >
-              {orderDetails?.id}
-            </Text>
-            <View
-              style={[
-                {
-                  borderRadius: 4,
-                  flexWrap: 'wrap',
-                  paddingHorizontal: 6,
-                  width: 64,
-                  height: 21,
-                  marginTop: 2,
-                  backgroundColor: '#2F4445',
-                  marginHorizontal: 6,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    color: '#64E6BA',
-                    letterSpacing: 1,
-                    textTransform: 'uppercase',
-                    textAlign: 'center',
-                    fontSize: 12,
-                    margin: 'auto',
-                  },
-                ]}
-              >
-                Draft
-              </Text>
+        <View style={styles.statusContainer}>
+          <View style={styles.statusSubView}>
+            <Text style={styles.orderidText}>{orderDetails?.id}</Text>
+            <View style={styles.draftView}>
+              <Text style={styles.draftText}>Draft</Text>
             </View>
           </View>
-
-          <View
-            style={{
-              marginTop: 11,
-            }}
-          >
-            <Text
-              style={{
-                color: '#A1A3B4',
-                fontSize: 12,
-                textTransform: 'capitalize',
-                opacity: 0.46,
-              }}
-            >
-              CFA Selected
-            </Text>
+          <View style={styles.cfaSelectedView}>
+            <Text style={styles.cfaText}>CFA Selected</Text>
           </View>
-
           <FulfilmentSelectInput
             showDropdown={showState}
             setShowDropdown={setShowState}
           />
         </View>
       </View>
-      <View
-        style={{
-          width: '65%',
-          marginRight: '3%',
-        }}
-      >
+      <View style={styles.summaryContainer}>
         <View style={styles.summarView}>
           {SummaryCard('Total Items Count', 0)}
           <View style={styles.summaryCardLine} />
@@ -149,6 +79,50 @@ export const EmptyOrderHeader = () => {
 };
 
 const styles = StyleSheet.create({
+  cfaSelectedView: {
+    marginTop: 11,
+  },
+  statusSubView: {
+    display: 'flex',
+    flexDirection: 'row',
+  },
+  statusContainer: {
+    display: 'flex',
+    width: '92%',
+  },
+  summaryContainer: {
+    width: '65%',
+    marginRight: '3%',
+  },
+  orderidText: {
+    fontSize: 20,
+    color: '#FFFFFF',
+    opacity: 1,
+  },
+  cfaText: {
+    color: '#A1A3B4',
+    fontSize: 12,
+    textTransform: 'capitalize',
+    opacity: 0.46,
+  },
+  draftText: {
+    color: '#64E6BA',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+    fontSize: 12,
+    margin: 'auto',
+  },
+  draftView: {
+    borderRadius: 4,
+    flexWrap: 'wrap',
+    paddingHorizontal: 6,
+    width: 64,
+    height: 21,
+    marginTop: 2,
+    backgroundColor: '#2F4445',
+    marginHorizontal: 6,
+  },
   mainContainer: {
     display: 'flex',
     flexDirection: 'row',
@@ -156,6 +130,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#21222b',
     padding: 10,
     height: 107,
+  },
+  subViewContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    width: '20%',
   },
   iconBack: {
     alignItems: 'center',

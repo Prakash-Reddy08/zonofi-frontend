@@ -44,7 +44,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   }, [token]);
 
   React.useEffect(() => {
-    console.log(workspaceId, customerInviteId, 'workspaceIdworkspaceId');
     fetchLocation({
       principalWorkspaceId: workspaceId,
       inviteId: customerInviteId,

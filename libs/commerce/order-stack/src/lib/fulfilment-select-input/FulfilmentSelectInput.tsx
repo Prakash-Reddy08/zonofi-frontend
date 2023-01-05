@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import _ from "lodash"
 import {
   getFulfillmentLocations,
   getOrderRequest,
@@ -43,9 +44,9 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const [post] = useCreateOrUpdateOrderMutation();
 
-  const onChangeText = (v) => {
-    setState(v.fulfillmentLocationCode);
-    setId(v.id);
+  const onChangeText = (fulfillmentLocationCode: string, id: string) => {
+    setState(fulfillmentLocationCode);
+    setId(id);
     setShowDropdown(false);
   };
 
@@ -76,7 +77,7 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
 
   return (
     <View style={styles.container}>
-      {data && data.length > 0 && (
+      {!_.isEmpty(data) && (
         <>
           <Pressable
             style={[styles.dropDownContainer]}
@@ -102,7 +103,7 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
                   <Pressable key={index} style={[styles.dropDownListStyle]}>
                     <Text
                       onPress={() => {
-                        onChangeText(label);
+                        onChangeText(label?.fulfillmentLocationCode, label.id);
                       }}
                       style={[styles.textStyleMain]}
                     >
@@ -111,9 +112,6 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
                   </Pressable>
                 );
               })}
-              <View>
-                <Text></Text>
-              </View>
             </ScrollView>
           )}
         </>
