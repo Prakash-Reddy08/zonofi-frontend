@@ -1,11 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { LoadingSpinner, ReactTable } from '@zonofi/shared';
+import { ReactTable } from '@zonofi/shared';
 import { OSVGS } from '../svg';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { dispatch } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 import { SVGS } from 'libs/commerce/Assets';
 interface OrderListProps {
   sellerWorkspaceId: string;
