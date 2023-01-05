@@ -17,11 +17,13 @@ export interface CreateOrderResponse {
   fullFillmentLocationId?:string;
   discount?: number;
   tax?: number;
+  subTotalWithTaxAmount: number,
+  taxAmount: number,
 }
 
 export interface CreateOrderRequest {
   documentDate: string;
-  customerId: string;
+  customerId?: string;
   status: string;
   orderMetaData: OrderMetaData;
   orderLine?: any[];
@@ -144,6 +146,15 @@ export interface addItemsToOrderRequest {
   orderId: string;
   productVariantId: string;
   quantity: number;
+}
+
+export interface updateFulfilmentRequest {
+  documentDate: string;
+  customerId?: string;
+  status: string;
+  fullFillmentLocationId: string;
+  orderMetaData: OrderMetaData;
+  orderLine: any[];
 }
 
 export interface getOrderDetailsRequest {

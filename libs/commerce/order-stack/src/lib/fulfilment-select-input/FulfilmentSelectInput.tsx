@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import {
-  getActiveOrder,
   getFulfillmentLocations,
+  getOrderRequest,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
-  useCreateOrderMutation,
+  useCreateOrUpdateOrderMutation,
   useLazyGetFulfillmentLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useSearchParams } from 'react-router-dom';
 
 const LABEL_FONT_SIZE = 16;
 
@@ -21,9 +21,12 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
   props
 ) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
-  const orderDetails = useAppSelector(getActiveOrder);
+  const orderRequest = useAppSelector(getOrderRequest);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const defaultFulfilmentArray = data?.filter(
-    (el) => el.id === orderDetails?.fullFillmentLocationId
+    (el) => el.id === orderRequest?.fullFillmentLocationId
   );
   let defaultFulfilment = undefined;
   let defaultFulfilmentId = undefined;
@@ -34,15 +37,11 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
 
     defaultFulfilmentId = defaultFulfilmentArray[0]?.id ?? data[0]?.id;
   }
-  const [searchParams] = useSearchParams();
   const [state, setState] = useState(defaultFulfilment);
   const [id, setId] = useState(defaultFulfilmentId);
   const { showDropdown, setShowDropdown } = props;
-  const [fetchLocation, fetchLocationResponse] =
-    useLazyGetFulfillmentLocationsQuery();
-  const [post, response] = useCreateOrderMutation();
-  const workspaceId = searchParams.get('wid') || searchParams.get('swid');
-  const customerInviteId = searchParams.get('cid');
+  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
+  const [post] = useCreateOrUpdateOrderMutation();
 
   const onChangeText = (v) => {
     setState(v.fulfillmentLocationCode);
@@ -51,59 +50,73 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
   };
 
   React.useEffect(() => {
-    // post({
-    //   body:{},
-    //   workspaceId:workspaceId
-    // })
+    if (orderRequest && principalWorkspaceDetails.sellerId) {
+      post({
+        body: {
+          ...orderRequest,
+          fullFillmentLocationId: id ?? '',
+        },
+        workspaceId: principalWorkspaceDetails.sellerId,
+      });
+    }
   }, [state]);
 
   React.useEffect(() => {
-    if (!data && workspaceId && customerInviteId) {
+    if (
+      !data &&
+      principalWorkspaceDetails.sellerId &&
+      principalWorkspaceDetails.customerId
+    ) {
       fetchLocation({
-        principalWorkspaceId: workspaceId,
-        inviteId: customerInviteId,
+        principalWorkspaceId: principalWorkspaceDetails.sellerId,
+        inviteId: principalWorkspaceDetails.customerId,
       });
     }
   }, [data]);
 
   return (
     <View style={styles.container}>
-      <Pressable
-        style={[styles.dropDownContainer]}
-        onPress={() => {
-          setShowDropdown(!showDropdown);
-        }}
-      >
-        <View>
-          <Text style={[styles.dropDownTextInputStyle]}>{state}</Text>
-        </View>
-        <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
-      </Pressable>
-      {showDropdown && (
-        <ScrollView
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="always"
-          nestedScrollEnabled={true}
-          style={[styles.dropDown]}
-        >
-          {data?.map((label, index) => {
-            return (
-              <Pressable key={index} style={[styles.dropDownListStyle]}>
-                <Text
-                  onPress={() => {
-                    onChangeText(label);
-                  }}
-                  style={[styles.textStyleMain]}
-                >
-                  {label?.fulfillmentLocationCode}
-                </Text>
-              </Pressable>
-            );
-          })}
-          <View>
-            <Text></Text>
-          </View>
-        </ScrollView>
+      {data && data.length > 0 && (
+        <>
+          <Pressable
+            style={[styles.dropDownContainer]}
+            onPress={() => {
+              setShowDropdown(!showDropdown);
+            }}
+          >
+            <View>
+              <Text style={[styles.dropDownTextInputStyle]}>{state}</Text>
+            </View>
+            <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
+          </Pressable>
+
+          {showDropdown && (
+            <ScrollView
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="always"
+              nestedScrollEnabled={true}
+              style={[styles.dropDown]}
+            >
+              {data?.map((label, index) => {
+                return (
+                  <Pressable key={index} style={[styles.dropDownListStyle]}>
+                    <Text
+                      onPress={() => {
+                        onChangeText(label);
+                      }}
+                      style={[styles.textStyleMain]}
+                    >
+                      {label?.fulfillmentLocationCode}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              <View>
+                <Text></Text>
+              </View>
+            </ScrollView>
+          )}
+        </>
       )}
     </View>
   );

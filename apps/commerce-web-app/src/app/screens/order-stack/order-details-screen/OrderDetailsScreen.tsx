@@ -24,9 +24,7 @@ interface OrderDetailsScreenProps {}
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
   const [searchParams] = useSearchParams();
-
-  const [fetchLocation, fetchLocationResponse] =
-    useLazyGetFulfillmentLocationsQuery();
+  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails

@@ -10,12 +10,12 @@ import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
   dispatch,
-  useCreateOrderMutation,
   useAppSelector,
   getToken,
   useLazyGetFulfillmentLocationsQuery,
   addOrderRequest,
   updatePrincipalWorkspaceDetails,
+  useCreateOrUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
@@ -25,7 +25,7 @@ import { View } from 'react-native';
 interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
-  const [post, response] = useCreateOrderMutation();
+  const [post, response] = useCreateOrUpdateOrderMutation();
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();

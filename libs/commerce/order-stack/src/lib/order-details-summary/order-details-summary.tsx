@@ -140,10 +140,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <View style={styles.vDivider} />
         {displayInfo(
           'Total Order Value',
-          currencyFormat.format(parseInt(orderDetails?.subTotal))
+          currencyFormat.format(orderDetails?.subTotalWithTaxAmount)
         )}
         <View style={styles.vDivider} />
-        {displayInfo('TAX', currencyFormat.format(orderDetails?.tax ?? 3200))}
+        {displayInfo('TAX', currencyFormat.format(orderDetails?.taxAmount ?? 3200))}
         <View style={styles.vDivider} />
         {displayInfo(
           'Net Order Value',
