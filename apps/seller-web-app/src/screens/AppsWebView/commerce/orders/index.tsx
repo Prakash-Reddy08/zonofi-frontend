@@ -26,8 +26,8 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
-  //const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
-  const commerceAppUrl = 'http://localhost:4200/';
+  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
 
   const linkedWorkspace =
@@ -58,8 +58,14 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
       buttonVariant === 'EmptyOrder' || route?.params?.createOrder
         ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`
         : route?.params?.orderId
-          ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`
-          : `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&type=${route?.params?.salesPage ? 'S' : 'P'}`,
+        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`
+        : `${commerceAppUrl}?token=${token}&swid=${
+            linkedWorkspace?.principalWorkspaceId
+          }&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${
+            route?.params?.orderId
+          }&refid=${selectedPrincipal.referenceNumber}&type=${
+            route?.params?.salesPage ? 'S' : 'P'
+          }`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
@@ -84,7 +90,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                   backgroundColor: '#2D2F39',
                 }}
               >
-                {!route?.params?.salesPage ?
+                {!route?.params?.salesPage ? (
                   <PrincipalHeader
                     PrincipalTabSearch=""
                     detailsData={detailsData}
@@ -96,8 +102,9 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                     }
                     setButtonVariant={setButtonVariant}
                   />
-                  : <SalesHeader PrincipalTabSearch="" />
-                }
+                ) : (
+                  <SalesHeader PrincipalTabSearch="" />
+                )}
               </View>
 
               <IframeComm
