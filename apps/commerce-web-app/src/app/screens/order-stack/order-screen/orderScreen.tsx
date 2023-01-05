@@ -162,6 +162,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             setFilters={setFilters}
             isSearchActive={isSearchActive}
             setIsSearchActive={setIsSearchActive}
+            searchText={searchText}
             setSearchText={setSearchText}
           />
           <RenderActionRow

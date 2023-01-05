@@ -22,10 +22,11 @@ export const OrderHeader = (props: any) => {
     isOrderTriggered,
     filters,
     setFilters,
+    searchText,
     setSearchText,
   } = props;
 
-  const [text, setText] = useState('');
+  const [text, setText] = useState(searchText);
 
   const renderTotalRecords = () => (
     <View style={styles.recordsContainer}>
