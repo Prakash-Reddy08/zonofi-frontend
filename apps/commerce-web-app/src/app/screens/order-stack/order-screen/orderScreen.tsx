@@ -14,7 +14,7 @@ import {
   dispatch,
   addToken,
   useLazyListOrdersQuery,
-  updatePrincipalWorkspaceDetails
+  updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
@@ -33,13 +33,13 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
+  const inviteId = searchParams.get('eid');
   const sellerWorkspaceId = searchParams.get('swid');
   const transactionType = searchParams.get('type');
   const tokenValue = useAppSelector(getToken);
   const order = useAppSelector(getActiveOrder);
   const [isDateRange, setIsDateRange] = useState(false);
 
-  console.log(order, 'order');
   const [fetch, response] = useLazyListOrdersQuery();
 
   const sendMessageToMainApp = (data: string | object) => {
@@ -72,8 +72,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
           customerId: customerWorkspaceId,
         })
       );
-  }, [sellerWorkspaceId, customerWorkspaceId])
-
+  }, [sellerWorkspaceId, customerWorkspaceId]);
 
   React.useEffect(() => {
     if (sellerWorkspaceId && customerWorkspaceId) {
@@ -92,7 +91,6 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         ),
       });
     }
-
   }, [
     customerWorkspaceId,
     sellerWorkspaceId,
@@ -125,6 +123,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             sellerWorkspaceId={sellerWorkspaceId}
             customerWorkspaceId={customerWorkspaceId}
             orderList={response?.data?.order}
+            inviteId={inviteId}
           />
         </>
       )}

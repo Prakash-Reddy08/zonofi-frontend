@@ -14,6 +14,7 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   totalQuantity: number;
   facets: any[];
+  fullFillmentLocationId?:string;
   discount?: number;
   tax?: number;
 }

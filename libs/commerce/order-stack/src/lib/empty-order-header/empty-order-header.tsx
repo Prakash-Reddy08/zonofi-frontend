@@ -2,7 +2,7 @@ import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import SelectDropDown from '../drop-down/selectDropDown';
+import FulfilmentSelectInput from '../fulfilment-select-input/FulfilmentSelectInput';
 
 const Colors = {
   zonoDarkGrey: '#9295A5',
@@ -20,22 +20,8 @@ const Colors = {
   zonoSuccessGreen: '#1EC17F',
 };
 
-interface Location {
-  id: string;
-  supplierName: string;
-  fulfillmentLocationCode: string;
-  isDefault: number;
-}
-
-interface SelectedProps {
-  locations: Location[];
-}
-
-export const EmptyOrderHeader: React.FC<SelectedProps> = ({ locations }) => {
+export const EmptyOrderHeader = () => {
   const [showState, setShowState] = useState(false);
-  console.log(locations,"raja")
-  const [state, setState] = useState( locations && locations[0]?.fulfillmentLocationCode);
-
   const orderDetails = useAppSelector(getActiveOrder);
   const SummaryCard = (label, value, isAmount = true) => {
     return (
@@ -46,11 +32,6 @@ export const EmptyOrderHeader: React.FC<SelectedProps> = ({ locations }) => {
     );
   };
 
-  const onChangeText = (v) => {
-    console.log(v, '#####');
-    setState(v);
-    setShowState(false);
-  };
   return (
     <View style={styles.mainContainer}>
       <View
@@ -137,13 +118,9 @@ export const EmptyOrderHeader: React.FC<SelectedProps> = ({ locations }) => {
             </Text>
           </View>
 
-          <SelectDropDown
-            data={locations}
-            title={state}
+          <FulfilmentSelectInput
             showDropdown={showState}
             setShowDropdown={setShowState}
-            selectedValue={''}
-            changeSelected={(v) => onChangeText(v)}
           />
         </View>
       </View>

@@ -5,7 +5,7 @@ import {
   LoadingSpinner,
   OrderStatus,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React from 'react';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
@@ -29,8 +29,6 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
-  const [locations, setLocations] = useState([]);
-  const [locationChnage, setLocationChange] = useState();
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
   const navigate = useNavigate();
@@ -56,25 +54,14 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, []);
 
   React.useEffect(() => {
-    fetchLocation({
-      principalWorkspaceId: workspaceId,
-      customerInviteId: '4d961387-b1b1-4e1f-b0a1-c702f66ce83b',
-    });
-  }, []);
-
-  React.useEffect(() => {}, [locationChnage]);
-
-  React.useEffect(() => {
-    setLocations(fetchLocationResponse?.data?.locations);
-  }, [fetchLocationResponse]);
-
-  React.useEffect(() => {
     if (response.isSuccess) {
       dispatch(addOrderRequest(response?.originalArgs?.body));
-      dispatch(updatePrincipalWorkspaceDetails({
-        sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
-        customerId: response.originalArgs?.body?.customerId
-      }))
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
+          customerId: response.originalArgs?.body?.customerId,
+        })
+      );
     }
   }, [response]);
 
@@ -86,8 +73,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (storeToken) {
-      fetchLocation({ principalWorkspaceId: workspaceId, inviteId: customerInviteId });
-
+      fetchLocation({
+        principalWorkspaceId: workspaceId,
+        inviteId: customerInviteId,
+      });
     }
   }, [storeToken]);
 
@@ -98,7 +87,9 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
-          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find((x) => x.isDefault)?.id,
+          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find(
+            (x) => x.isDefault
+          )?.id,
           orderMetaData: {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
@@ -115,10 +106,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           sellerWorkspaceId: workspaceId,
         },
         workspaceId: workspaceId,
-
       });
-  }, [fetchLocationResponse])
-
+  }, [fetchLocationResponse]);
 
   return (
     <LinearGradientCard
@@ -133,7 +122,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <EmptyOrderHeader locations={locations} />
+          <EmptyOrderHeader />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}
