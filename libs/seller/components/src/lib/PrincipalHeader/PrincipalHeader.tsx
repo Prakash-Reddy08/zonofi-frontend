@@ -425,7 +425,7 @@ const PrincipalHeader = ({
           >
             {buttonVariant === 'SubmitOrder' ? (
               <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Sumbit Order
+                Submit Order
               </Text>
             ) : (
               <Text style={[{ color: 'white', paddingLeft: 8 }]}>

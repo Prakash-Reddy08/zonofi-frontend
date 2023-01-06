@@ -4,9 +4,7 @@ import React, { useState } from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
-import {
-  CreateOrderResponse,
-} from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import FulfilmentSelectInput from '../fulfilment-select-input/FulfilmentSelectInput';
 
 interface OrderDetailsSummaryProps {
@@ -143,7 +141,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           currencyFormat.format(orderDetails?.subTotalWithTaxAmount)
         )}
         <View style={styles.vDivider} />
-        {displayInfo('TAX', currencyFormat.format(orderDetails?.taxAmount ?? 3200))}
+        {displayInfo(
+          'TAX',
+          currencyFormat.format(orderDetails?.taxAmount ?? 3200)
+        )}
         <View style={styles.vDivider} />
         {displayInfo(
           'Net Order Value',
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: '2%',
-    zIndex:-1
+    zIndex: -1,
   },
   row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },

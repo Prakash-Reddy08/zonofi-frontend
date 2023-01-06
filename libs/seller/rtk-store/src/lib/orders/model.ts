@@ -14,11 +14,11 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   totalQuantity: number;
   facets: any[];
-  fullFillmentLocationId?:string;
+  fullFillmentLocationId?: string;
   discount?: number;
   tax?: number;
-  subTotalWithTaxAmount: number,
-  taxAmount: number,
+  subTotalWithTaxAmount: number;
+  taxAmount: number;
 }
 
 export interface CreateOrderRequest {

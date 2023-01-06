@@ -14,6 +14,8 @@ const PrincipalCard = ({ principal, navigateTo }) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
+  console.log(principal, 'principal card');
+
   const updateSelectedPrincipalData = () => {
     dispatch(
       updateSelectedPrincipal({
@@ -119,11 +121,11 @@ const PrincipalCard = ({ principal, navigateTo }) => {
           <View style={styles.detailsContainer}>
             <View style={styles.detailsColumn}>
               {renderInfo(
-                'TOTAL OREDRS - 30 DAYS',
+                'TOTAL ORDERS - 30 DAYS',
                 principal?.totalOrders ?? 25
               )}
               {renderInfo(
-                'OREDRS TO BE DELIVERED',
+                'ORDERS TO BE DELIVERED',
                 principal?.ordersToDeliver ?? 10
               )}
             </View>
