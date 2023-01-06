@@ -1,11 +1,8 @@
 import { Button } from '@zonofi/seller-design-system';
 import {
-  getLoginOnBehalfNumber,
-  updateLoginOnBehalf,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   colors,
   FloatingLabelInput,
@@ -18,11 +15,14 @@ import {
 import { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
-export interface LoginOnbehalfCardProps {}
+export interface LoginOnbehalfCardProps {
+  navigation: () => void;
+}
 
-export const LoginOnbehalfCard: React.FC<LoginOnbehalfCardProps> = ({}) => {
+export const LoginOnbehalfCard: React.FC<LoginOnbehalfCardProps> = ({
+  navigation,
+}) => {
   const MASK_PATTERN = '9999999999';
   const [mobileNo, setMobileNo] = useState('');
   const [valid, setValid] = useState(false);
@@ -42,6 +42,11 @@ export const LoginOnbehalfCard: React.FC<LoginOnbehalfCardProps> = ({}) => {
       fetchWorkspace();
     }
   }, [submitResponse]);
+  useEffect(() => {
+    if (fetchWorkspaceResponse?.isSuccess) {
+      navigation();
+    }
+  }, [fetchWorkspaceResponse]);
   return (
     <View style={styles.container}>
       <FloatingLabelInput

@@ -80,6 +80,12 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.loginOnBehalf.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onAuthSuccess(state, action);
+      }
+    );
   },
 });
 

@@ -5,15 +5,22 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { Strings } from '@zonofi/shared';
 import { LoginOnbehalfCard } from '@zonofi/seller-settings-stack';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const LoginOnBehalfScreen: React.FC<
   SettingsStackNavProps<'LoginOnBehalfScreen'>
-> = () => {
+> = ({ navigation }) => {
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+    });
+  };
   return (
     <GradientView style={styles.container}>
       <View style={styles.textContainer}>
         <Text style={styles.regularText}>{Strings.LETS_GET_STARTED}</Text>
-        <LoginOnbehalfCard />
+        <LoginOnbehalfCard navigation={navigate} />
       </View>
     </GradientView>
   );
