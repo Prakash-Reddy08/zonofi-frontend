@@ -54,7 +54,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
         case 'Base Value': 
           return '6vw'
           break;
-        default:
+        default :
           return;
       } 
     }
@@ -103,7 +103,6 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       <p
         style={{
           fontSize: '14px',
-          paddingTop: '12px',
           fontFamily: 'Fira Sans',
           fontWeight: 500,
           marginLeft: 3,
@@ -143,12 +142,22 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
           <div
             style={{
               fontFamily: 'Fira Sans',
-              fontSize: 14,
-              fontWeight: 500,
-              minWidth: '10.8vw'
+              
+              minWidth: '10.8vw',
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
-            {data.promotionCode}
+            <p style={{
+              minWidth: 100,
+              fontSize: 14,
+              fontWeight: 500,
+              }}
+            >
+              {data.promotionCode}
+            </p>
+            
           </div>
         );
       },
@@ -174,7 +183,10 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               fontSize: '14px',
               fontFamily: 'Fira Sans',
               fontWeight: 500,
-              minWidth: '10.9vw'
+              minWidth: '10.9vw',
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center'
             }}
           >
             {data.Sku}
@@ -198,6 +210,8 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               minWidth: '23vw',
               display: 'flex',
               marginRight: 15,
+              flexDirection: 'row',
+              alignItems: 'center'
             }}
           >
            {data.discription}
@@ -246,6 +260,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               minWidth: '10.18vw',
+              alignItems: 'center'
             }}
           >
             {data.baseValue}
@@ -349,7 +364,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
           isPromotion={true}
           isPop
           navigation={() => {}}
-          padding={0}
+          padding={4}
         />
       )}
     </View>

@@ -63,7 +63,7 @@ export const ReactTable = (props: any) => {
                 border:
                   hoveredBorderItemId === rowId
                     ? '1px solid #00C17F'
-                    : 'none'
+                    : '1px solid rgba(0, 0, 0, 0)'
               }}
               {...row.getRowProps()}
               onClick={() =>
