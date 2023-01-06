@@ -1,5 +1,8 @@
 export interface Products {
   productVariantsData: ProductVariantsData[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface ProductVariantsData {
@@ -70,4 +73,6 @@ interface Translation {
 
 export interface ProductsRequestParams {
   searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
 }

@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard, OrderStatus } from '@zonofi/shared';
+import { colors, LinearGradientCard } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -42,6 +42,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       dispatch(addToken(token));
     }
   }, [token]);
+
 
   React.useEffect(() => {
     fetchLocation({
