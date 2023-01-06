@@ -925,7 +925,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1037,8 +1037,11 @@ const renderAppSidebar = (
 
   let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds =
-    !_.isEmpty(envConfig.getConfigValue('SALES_WORKSPACE_IDs')) ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',') : [];
+  const salesWorkspaceIds = !_.isEmpty(
+    envConfig.getConfigValue('SALES_WORKSPACE_IDs')
+  )
+    ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',')
+    : [];
 
   const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
@@ -1118,7 +1121,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                  path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1129,7 +1132,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                      path.includes('admin/channels')
+                    path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1156,8 +1159,9 @@ const renderAppSidebar = (
               )}
             </View>
           )}
-          {(_isEmpty(salesWorkspaceIds) ||
-            salesWorkspaceIds.includes(workspaceId)) &&
+          {
+            // !_isEmpty(salesWorkspaceIds) &&
+            // salesWorkspaceIds.includes(workspaceId) &&
             prop.path === 'sales' && (
               <View
                 style={{
@@ -1188,7 +1192,8 @@ const renderAppSidebar = (
                   Sales
                 </Text>
               </View>
-            )}
+            )
+          }
           {prop.path === 'principal' && (
             <View
               style={{

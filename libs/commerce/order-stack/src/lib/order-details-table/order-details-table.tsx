@@ -13,7 +13,8 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 
 interface OrderDetailsTableProps {
-  orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  // orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderStatus: string;
   orderlineData: OrderLine[];
 }
 
@@ -302,7 +303,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         const changeQuantity = selectedOrder?.update ?? false;
         const updateQuantityLoading = selectedOrder?.addLoading;
 
-        return orderStatus === 'draft' || orderStatus === 'submitted' ? (
+        return orderStatus === 'PaymentAuthorized' ? (
           <div
             style={{
               flexDirection: 'row',
@@ -371,7 +372,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 color: '#FFFFFF',
-                marginRight: '10%',
+                marginRight: '2%',
                 marginLeft: '10%',
               }}
             >

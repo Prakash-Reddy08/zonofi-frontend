@@ -11,7 +11,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -25,6 +24,8 @@ import {
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
+import Icon from 'react-native-easy-icon';
+import { InvoiceFilter } from '../InvoiceFilter';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -206,6 +207,14 @@ const SalesHeader = ({
           )}
         </View>
       </Animated.View>
+      <View style={{ marginRight: '3%' }}>
+        <InvoiceFilter
+          // setSelectedFilters={setSelectedFilters}
+          // workspaceID={workspaceId}
+          // appliedFilters={appliedFilters}
+          screenForFilters={'products'}
+        />
+      </View>
     </View>
   );
 };

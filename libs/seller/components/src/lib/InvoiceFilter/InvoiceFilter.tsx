@@ -44,6 +44,10 @@ export enum FilterType {
   includePendingPayments,
   teamMembers,
   mobileNumber,
+  sku,
+  mdmCode,
+  ingredients,
+  molecule,
 }
 interface InvoiceFilterProps {
   workspaceID: string;
@@ -76,6 +80,10 @@ export interface FilterInputs {
   includePendingPayments: boolean;
   teamMembers: InputItem[];
   mobileNumber: string;
+  sku: string;
+  mdmCode: string;
+  ingredients: InputItem[];
+  molecule: InputItem[];
 }
 
 const filterStatusData = [
@@ -105,6 +113,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     paymentId: '',
     teamMembers: [],
     mobileNumber: '',
+    sku: '',
+    mdmCode: '',
+    ingredients: [],
+    molecule: [],
   };
   const [filterInputs, setFilterInputs] =
     useState<FilterInputs>(initialFilterState);
@@ -116,6 +128,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     customers: [],
     routes: [],
     teamMembers: [],
+    ingredients: [],
+    molecule: [],
   };
 
   useEffect(() => {
@@ -175,6 +189,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     customers: InputItem[];
     routes: InputItem[];
     teamMembers: InputItem[];
+    ingredients: InputItem[];
+    molecule: InputItem[];
   }>(searchInitialState);
 
   const customerData = useAppSelector(getCustomerState);
@@ -184,6 +200,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     customers: [],
     routes: [],
     teamMembers: [],
+    ingredients: [],
+    molecule: [],
   });
 
   useEffect(() => {
@@ -335,12 +353,20 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     filterInputs.status.map((status) => {
       status.selected && selectedFilteredValues.status.push(status);
     });
+    filterInputs.ingredients.map((ingredient) => {
+      ingredient.selected && selectedFilteredValues.status.push(ingredient);
+    });
+    filterInputs.molecule.map((mole) => {
+      mole.selected && selectedFilteredValues.status.push(mole);
+    });
     selectedFilteredValues.customerCode = filterInputs?.customerCode;
     selectedFilteredValues.mobileNumber = filterInputs?.mobileNumber;
     selectedFilteredValues.paymentId = filterInputs?.paymentId;
     selectedFilteredValues.pendingAmount = filterInputs?.pendingAmount;
     selectedFilteredValues.includePendingPayments =
       filterInputs?.includePendingPayments;
+    selectedFilteredValues.sku = filterInputs?.sku;
+    selectedFilteredValues.mdmCode = filterInputs?.mdmCode;
     updateSearchedFilters(selectedFilteredValues);
     return selectedFilteredValues;
   };
@@ -349,6 +375,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     const searchedCustomers = searchCriteria?.customers;
     const searchedRoutes = searchCriteria?.routes;
     const searchedTeamMembers = searchCriteria?.teamMembers;
+    const searchedIngredients = searchCriteria?.ingredients;
+    const searchedMolecule = searchCriteria?.molecule;
     searchedCustomers?.map((x) => {
       if (selectedFilteredValues?.customers?.find((y) => y.value === x.value)) {
         x.selected = true;
@@ -363,6 +391,18 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       if (
         selectedFilteredValues?.teamMembers?.find((y) => y.value === x.value)
       ) {
+        x.selected = true;
+      }
+    });
+    searchedIngredients?.map((x) => {
+      if (
+        selectedFilteredValues?.ingredients?.find((y) => y.value === x.value)
+      ) {
+        x.selected = true;
+      }
+    });
+    searchedMolecule?.map((x) => {
+      if (selectedFilteredValues?.molecule?.find((y) => y.value === x.value)) {
         x.selected = true;
       }
     });
@@ -437,6 +477,42 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
             }));
           }
           break;
+        case 'ingredients':
+          const filteredIngredients = filterInputs?.ingredients?.filter((x) =>
+            x.value
+              .toLowerCase()
+              .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          );
+          if (!_isEmpty(filteredIngredients)) {
+            setSearchCriteria((prevState) => ({
+              ...prevState,
+              ingredients: filteredIngredients.map((x) => ({
+                id: x.id,
+                selected: x.selected,
+                value: x.value,
+              })),
+            }));
+          }
+          break;
+        case 'molecule':
+          const filteredMolecule = filterInputs?.molecule?.filter((x) =>
+            x.value
+              .toLowerCase()
+              .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          );
+          if (!_isEmpty(filteredMolecule)) {
+            setSearchCriteria((prevState) => ({
+              ...prevState,
+              ingredients: filteredMolecule.map((x) => ({
+                id: x.id,
+                selected: x.selected,
+                value: x.value,
+              })),
+            }));
+          }
+          break;
+        default:
+          break;
       }
     }
   }, [searchCriteria?.searchTerm]);
@@ -464,6 +540,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     };
     dispatch(invitesOperations.getSentTeamInvitesFromServer(payloadObj));
   };
+
+  // Function for loading default using api
 
   const searchCustomer = async (searchCustomerText: string) => {
     const payloadObj = {
@@ -507,6 +585,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.paymentId,
               FilterType.teamMembers,
               FilterType.mobileNumber,
+              FilterType.sku,
+              FilterType.mdmCode,
+              FilterType.ingredients,
+              FilterType.molecule,
             ].includes(x.type)
         );
         return invoicesFilterList;
@@ -517,6 +599,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.routes,
               FilterType.teamMembers,
               FilterType.mobileNumber,
+              FilterType.sku,
+              FilterType.mdmCode,
+              FilterType.ingredients,
+              FilterType.molecule,
             ].includes(x.type)
         );
         return paymentsFilterList;
@@ -528,6 +614,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.paymentId,
               FilterType.teamMembers,
               FilterType.pendingAmount,
+              FilterType.sku,
+              FilterType.mdmCode,
+              FilterType.ingredients,
+              FilterType.molecule,
             ].includes(x.type)
         );
         return customersFilterList;
@@ -538,9 +628,29 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.status,
               FilterType.paymentId,
               FilterType.teamMembers,
+              FilterType.sku,
+              FilterType.mdmCode,
+              FilterType.ingredients,
+              FilterType.molecule,
             ].includes(x.type)
         );
         return outstandingCustomersFilterList;
+      case 'products':
+        const productsFilterList = accordionList?.filter(
+          (x) =>
+            ![
+              FilterType.status,
+              FilterType.paymentId,
+              FilterType.routes,
+              FilterType.cutomerCode,
+              FilterType.customers,
+              FilterType.mobileNumber,
+              FilterType.includePendingPayments,
+              FilterType.pendingAmount,
+              FilterType.teamMembers,
+            ].includes(x.type)
+        );
+        return productsFilterList;
       default:
         const receivedPaymentsFilterList = accordionList?.filter(
           (x) =>
@@ -551,6 +661,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               FilterType.cutomerCode,
               FilterType.customers,
               FilterType.mobileNumber,
+              FilterType.sku,
+              FilterType.mdmCode,
+              FilterType.ingredients,
+              FilterType.molecule,
             ].includes(x.type)
         );
         return receivedPaymentsFilterList;
@@ -994,6 +1108,206 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         <Icon
           type="font-awesome5"
           name={'at'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
+    {
+      title: 'SKU',
+      type: FilterType.sku,
+      contents: (
+        <>
+          <View style={styles.inputBox}>
+            <TextInput
+              value={filterInputs.sku}
+              onChangeText={(text) =>
+                setFilterInputs((prevState) => ({
+                  ...prevState,
+                  sku: text,
+                }))
+              }
+              style={styles.lightText}
+            />
+          </View>
+        </>
+      ),
+      icon: (
+        <Icon
+          type="material-community"
+          name={'account-outline'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
+    {
+      title: 'MDM Code',
+      type: FilterType.mdmCode,
+      contents: (
+        <>
+          <View style={styles.inputBox}>
+            <TextInput
+              value={filterInputs.mdmCode}
+              onChangeText={(text) =>
+                setFilterInputs((prevState) => ({
+                  ...prevState,
+                  mdmCode: text,
+                }))
+              }
+              style={styles.lightText}
+            />
+          </View>
+        </>
+      ),
+      icon: (
+        <Icon
+          type="font-awesome5"
+          name={'route'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
+    {
+      title: 'Ingredients',
+      type: FilterType.ingredients,
+      contents: (
+        <>
+          <SearchBar
+            defaultValue={
+              searchCriteria?.searchKey === 'ingredients'
+                ? searchCriteria?.searchTerm
+                : ''
+            }
+            setSearchTerm={(value) => {
+              if (value.length > 2) {
+                setSearchCriteria((prevState) => ({
+                  ...prevState,
+                  searchTerm: value,
+                  searchKey: 'ingredients',
+                }));
+              } else {
+                setSearchCriteria((prevState) => ({
+                  ...prevState,
+                  searchTerm: '',
+                  searchKey: 'ingredients',
+                  ingredients: [],
+                }));
+              }
+            }}
+            placeholder="Search Ingredients"
+          />
+          <FlatList
+            data={
+              searchCriteria?.searchTerm?.length > 2 &&
+              searchCriteria.searchKey === 'ingredients'
+                ? searchCriteria?.ingredients
+                : filterInputs?.ingredients
+            }
+            extraData={filterInputs?.ingredients}
+            renderItem={({ item }) => (
+              <CheckListItem
+                setSelectedValue={(id, value, isSelected) => {
+                  setFilterInputs((prevState) => ({
+                    ...prevState,
+                    ingredients:
+                      [...prevState.ingredients].filter((x) => x.id === id)
+                        .length > 0
+                        ? updateFilterInputs(
+                            [...prevState.ingredients],
+                            id,
+                            isSelected
+                          )
+                        : [
+                            ...prevState.ingredients,
+                            { value: value, id: id, selected: isSelected },
+                          ],
+                  }));
+                }}
+                listItem={item}
+              />
+            )}
+            style={styles.listStyle}
+          />
+        </>
+      ),
+      icon: (
+        <Icon
+          type="font-awesome5"
+          name={'at'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
+    {
+      title: 'Molecule',
+      type: FilterType.molecule,
+      contents: (
+        <>
+          <SearchBar
+            defaultValue={
+              searchCriteria?.searchKey === 'molecule'
+                ? searchCriteria?.searchTerm
+                : ''
+            }
+            setSearchTerm={(value) => {
+              if (value.length > 2) {
+                setSearchCriteria((prevState) => ({
+                  ...prevState,
+                  searchTerm: value,
+                  searchKey: 'molecule',
+                }));
+              } else {
+                setSearchCriteria((prevState) => ({
+                  ...prevState,
+                  searchTerm: '',
+                  searchKey: 'molecule',
+                  molecule: [],
+                }));
+              }
+            }}
+            placeholder="Search Molecule"
+          />
+          <FlatList
+            data={
+              searchCriteria?.searchTerm?.length > 2 &&
+              searchCriteria.searchKey === 'molecule'
+                ? searchCriteria?.molecule
+                : filterInputs?.molecule
+            }
+            extraData={filterInputs?.molecule}
+            renderItem={({ item }) => (
+              <CheckListItem
+                setSelectedValue={(id, value, isSelected) => {
+                  setFilterInputs((prevState) => ({
+                    ...prevState,
+                    molecule:
+                      [...prevState.molecule].filter((x) => x.id === id)
+                        .length > 0
+                        ? updateFilterInputs(
+                            [...prevState.molecule],
+                            id,
+                            isSelected
+                          )
+                        : [
+                            ...prevState.molecule,
+                            { value: value, id: id, selected: isSelected },
+                          ],
+                  }));
+                }}
+                listItem={item}
+              />
+            )}
+            style={styles.listStyle}
+          />
+        </>
+      ),
+      icon: (
+        <Icon
+          type="material-community"
+          name={'progress-clock'}
           size={20}
           style={{ paddingHorizontal: 5 }}
         />

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import ReactTable from '../ReactTable';
@@ -8,6 +8,8 @@ import {
   Product,
   useAppSelector,
 } from '@zonofi/seller-store';
+import ProductDetailsDrawer from './ProductDetailsDrawer';
+import { BlurView } from '../BlurView';
 
 const ProductsTable = (props) => {
   const state = useAppSelector(getProductsState);
@@ -24,6 +26,9 @@ const ProductsTable = (props) => {
       ? `${title.substring(0, total - 5)}...`
       : title;
   };
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const [selectedId, setSelectedId] = useState('');
   const columns = useMemo(
     () => [
       {
@@ -56,9 +61,7 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
-                // marginLeft: '15%',
                 fontFamily: 'Fira Sans',
-                // paddingLeft: '1%',
                 height: 44,
                 justifyContent: 'flex-end',
                 textAlign: 'end',
@@ -80,7 +83,6 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
                 textAlign: 'right',
-                // marginLeft: 10,
                 width: 100,
                 color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
@@ -95,10 +97,8 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                // width: '120px',
                 display: 'flex',
                 justifyContent: 'flex-start',
-                // marginLeft: 10,
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -143,7 +143,49 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 justifyContent: 'flex-end',
-                // marginLeft: '4%',
+                fontFamily: 'Fira Sans',
+                color: 'white',
+                textAlign: 'end',
+              }}
+            >
+              {'-'}
+            </div>
+          );
+        },
+        alignment: 'flex-end',
+      },
+      {
+        id: 'base-uom',
+        Header: () => {
+          return (
+            <div
+              style={{
+                borderBottomWidth: 0.1,
+                borderBottomColor: '#292933',
+                justifyContent: 'flex-end',
+                color: '#9295A5',
+                fontSize: 12,
+                width: '40%',
+                height: 14,
+                marginLeft: 10,
+                font: 'normal normal normal 12px/15px Fira Sans',
+                textAlign: 'end',
+              }}
+            >
+              Base UOM
+            </div>
+          );
+        },
+        accessor: (data: Product) => {
+          return (
+            <div
+              style={{
+                alignItems: 'center',
+                width: '40%',
+                display: 'flex',
+                flexDirection: 'row',
+                fontSize: 14,
+                justifyContent: 'flex-end',
                 fontFamily: 'Fira Sans',
                 color: 'white',
                 textAlign: 'end',
@@ -164,7 +206,6 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                // width: 110,
                 width: '24%',
                 color: '#9295A5',
                 textAlign: 'end',
@@ -180,7 +221,6 @@ const ProductsTable = (props) => {
             <span
               style={{
                 alignItems: 'center',
-                // width: '130px',
                 width: '30%',
                 display: 'flex',
                 justifyContent: 'flex-end',
@@ -206,11 +246,8 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
                 textAlign: 'end',
-                // marginLeft: 10,
-                // width: 120,
                 width: '30%',
                 color: '#9295A5',
-                // marginRight: '15%',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -223,11 +260,9 @@ const ProductsTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                // width: '120px',
                 width: '40%',
                 display: 'flex',
                 justifyContent: 'flex-end',
-                // marginLeft: '15%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -249,8 +284,7 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
-                // marginLeft: 8,
-                // width: 100,
+
                 width: '10%',
                 color: '#9295A5',
                 textAlign: 'start',
@@ -268,8 +302,7 @@ const ProductsTable = (props) => {
                 alignItems: 'center',
                 width: '130px',
                 display: 'flex',
-                // justifyContent: 'flex-end',
-                // marginLeft: '17%',
+
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -290,7 +323,6 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                // justifyContent: 'center',
                 textAlign: 'right',
                 marginLeft: 2,
                 width: 100,
@@ -330,7 +362,6 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                // justifyContent: 'center',
                 textAlign: 'right',
                 marginLeft: 2,
                 width: 100,
@@ -352,7 +383,6 @@ const ProductsTable = (props) => {
                 textAlign: 'right',
                 flexDirection: 'row',
                 fontSize: 14,
-
                 fontFamily: 'Fira Sans',
                 marginLeft: '17%',
               }}
@@ -369,6 +399,14 @@ const ProductsTable = (props) => {
   return (
     <View style={{ height: '100%' }}>
       <br />
+      {/* {isOpen && (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { opacity: 0.18, backgroundColor: '#fff' },
+          ]}
+        />
+      )} */}
       {data?.length > 0 ? (
         <ReactTable
           columns={columns}
@@ -376,7 +414,10 @@ const ProductsTable = (props) => {
           data={data ?? []}
           isloading={state?.productLoadingState}
           isCustomer={false}
-          navigation={() => {}}
+          navigation={(id) => {
+            setIsOpen(true);
+            setSelectedId(id);
+          }}
         />
       ) : (
         <View
@@ -395,6 +436,10 @@ const ProductsTable = (props) => {
           </Text>
         </View>
       )}
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => setIsOpen(false)}
+      />
     </View>
   );
 };
