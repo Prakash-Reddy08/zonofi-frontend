@@ -60,7 +60,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
         : route?.params?.orderId
           ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}`
           : `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId
-          }&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId
+          }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${selectedPrincipal.inviteId}&oid=${route?.params?.orderId
           }&refid=${selectedPrincipal.referenceNumber}&type=${route?.params?.salesPage ? 'S' : 'P'
           }`,
     width: '100%',

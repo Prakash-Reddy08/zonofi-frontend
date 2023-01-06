@@ -34,7 +34,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const workspaceId =
     searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId = principalWorkspaceDetails?.customerId || searchParams.get('cid');
+  const customerInviteId = principalWorkspaceDetails?.inviteId || searchParams.get('cid');
   const navigate = useNavigate();
   const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);

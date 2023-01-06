@@ -65,7 +65,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         updatePrincipalWorkspaceDetails({
           sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
           customerId: customerWorkspaceId,
-          type: transactionType || 'P'
+          type: transactionType || 'P',
+          inviteId: customerInviteId
         })
       );
       dispatch(addOrderRequest(response?.originalArgs?.body));

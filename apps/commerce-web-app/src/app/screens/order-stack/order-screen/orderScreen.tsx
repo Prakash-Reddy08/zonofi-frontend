@@ -45,7 +45,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
-  const inviteId = searchParams.get('eid');
+  const inviteId = searchParams.get('cid');
   const sellerWorkspaceId = searchParams.get('swid');
   const transactionType = searchParams.get('type') || 'P';
   const tokenValue = useAppSelector(getToken);
@@ -109,7 +109,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         updatePrincipalWorkspaceDetails({
           sellerId: sellerWorkspaceId,
           customerId: customerWorkspaceId,
-          type: transactionType
+          type: transactionType,
+          inviteId: inviteId
         })
       );
   }, [sellerWorkspaceId, customerWorkspaceId]);

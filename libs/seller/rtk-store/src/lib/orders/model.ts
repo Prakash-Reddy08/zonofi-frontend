@@ -19,14 +19,13 @@ export interface CreateOrderResponse {
   tax?: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
-
 }
 
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
   type: string;
-
+  inviteId: string;
 }
 
 export interface CreateOrderRequest {
