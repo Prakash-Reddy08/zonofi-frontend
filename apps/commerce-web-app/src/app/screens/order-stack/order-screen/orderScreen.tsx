@@ -5,7 +5,7 @@ import {
   RenderActionRow,
 } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   getToken,
   useAppSelector,
@@ -18,7 +18,7 @@ import {
 import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 
-interface OrderScreenProps {}
+interface OrderScreenProps { }
 
 const Filters = [
   { name: 'Cancelled', selected: false, value: ['Cancelled'] },
@@ -74,6 +74,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
   };
+
+  const navigate = useNavigate();
 
   React.useEffect(() => {
     if (!response?.isFetching) {
@@ -183,15 +185,14 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             searchString={searchText}
           />
           <OrderList
-            sellerWorkspaceId={sellerWorkspaceId}
-            customerWorkspaceId={customerWorkspaceId}
             orderList={response?.data?.order}
-            inviteId={inviteId}
             handleSortBy={handleSortBy}
             sortByOrderValue={sortByOrderValue}
             setSortByOrderValue={setSortByOrderValue}
             sortByOrderDate={sortByOrderDate}
             setSortByOrderDate={setSortByOrderDate}
+            navigate={navigate}
+            inviteId={inviteId}
 
           />
         </>

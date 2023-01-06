@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FloatingAction } from 'react-native-floating-action';
-import { OSVGS } from '../svg';
+import { SVGS } from '../../../../Assets';
 
 export const OrdersFloatingNav = (props) => {
   const { navigateToProducts } = props;
@@ -11,7 +11,7 @@ export const OrdersFloatingNav = (props) => {
       icon: (
         <img
           style={{ width: '24px', height: '24px', color: '#FFFFFF' }}
-          src={OSVGS.cartIcon}
+          src={SVGS.cartIcon}
         />
       ),
       name: 'addProducts',
@@ -42,7 +42,7 @@ export const OrdersFloatingNav = (props) => {
       }}
       iconHeight={floatingIcon ? 22 : 20}
       position="right"
-      onPressItem={() => {}}
+      onPressItem={() => { }}
       actions={actions}
     />
   );

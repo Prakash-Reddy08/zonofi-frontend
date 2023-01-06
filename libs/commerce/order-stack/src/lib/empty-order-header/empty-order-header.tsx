@@ -1,29 +1,14 @@
 import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
+import { colors } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import FulfilmentSelectInput from '../fulfilment-select-input/FulfilmentSelectInput';
-
-const Colors = {
-  zonoDarkGrey: '#9295A5',
-  zonoMidnightGrety: '#292933',
-  zonoWhite: '#FFFFFF',
-  zonoPrimaryDark: '#21222B',
-  zonoMidnightSkyBackground: '#34353E',
-  zonoBrightRed: '#E85B49',
-  zonoMellowYellow: '#D59351',
-  zonoChristmasGreen: '#00C17F',
-  zonoNeonGreen: '#64E6BA',
-  zonoBlack: '#000000',
-  zonoBlackishShade: '#131419',
-  zonoBlurGrey: '#585A6E',
-  zonoSuccessGreen: '#1EC17F',
-};
+import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
 export const EmptyOrderHeader = () => {
   const [showState, setShowState] = useState(false);
   const orderDetails = useAppSelector(getActiveOrder);
-  const SummaryCard = (label, value, isAmount = true) => {
+  const SummaryCard = (label: string, value: number, isAmount = true) => {
     return (
       <View style={styles.summaryCardView}>
         <Text style={styles.labelStyles}>{label}</Text>
@@ -53,7 +38,7 @@ export const EmptyOrderHeader = () => {
           <View style={styles.cfaSelectedView}>
             <Text style={styles.cfaText}>CFA Selected</Text>
           </View>
-          <FulfilmentSelectInput
+          <FulfillmentSelectInput
             showDropdown={showState}
             setShowDropdown={setShowState}
           />
@@ -154,19 +139,19 @@ const styles = StyleSheet.create({
   summaryCardLine: {
     height: 30,
     width: 2,
-    backgroundColor: Colors.zonoDarkGrey,
+    backgroundColor: colors.manatee.color,
   },
   summaryCardView: {
     flexDirection: 'column',
     alignItems: 'center',
   },
   labelStyles: {
-    color: Colors.zonoDarkGrey,
+    color: colors.manatee.color,
     fontFamily: 'Fira Sans',
     fontSize: 12,
   },
   amountStyles: {
-    color: Colors.zonoWhite,
+    color: colors.zonoWhite.color,
     fontFamily: 'Fira Sans',
     fontSize: 20,
   },

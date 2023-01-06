@@ -7,7 +7,7 @@ import { colors, fontConfig } from '@zonofi/shared';
 import {
   CreateOrderResponse,
 } from '@zonofi/seller-rtk-store';
-import FulfilmentSelectInput from '../fulfilment-select-input/FulfilmentSelectInput';
+import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
@@ -159,7 +159,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           marginTop: '-3%',
         }}
       >
-        <FulfilmentSelectInput
+        <FulfillmentSelectInput
           showDropdown={showState}
           setShowDropdown={setShowState}
         />
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: '2%',
-    zIndex:-1
+    zIndex: -1
   },
   row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },
