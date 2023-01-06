@@ -284,3 +284,21 @@ export interface ListOrderRequest {
   filter?: { status: string[] };
   searchKeyword?: string;
 }
+
+export interface CustomerMetadataRequest {
+  customerId: string;
+  metricDate: string;
+}
+
+export interface CustomerMetadataResponse {
+  id: string;
+  metricDate: string;
+  customerId: string;
+  outStandingDate: string;
+  outStandingAmount: number;
+  customerCode: string;
+  suggestedOrderTriggered: boolean;
+  orderPDT: null;
+  createdDate: string;
+  updatedDate: string;
+}

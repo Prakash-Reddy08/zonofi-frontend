@@ -8,6 +8,8 @@ import {
   ListOrderResponse,
   ListOrderRequest,
   FulfillmentLocationResponse,
+  CustomerMetadataResponse,
+  CustomerMetadataRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -57,6 +59,18 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getCustomerMetadata: builder.query<
+      CustomerMetadataResponse,
+      { workspaceId: string; params: CustomerMetadataRequest }
+    >({
+      query(args) {
+        return {
+          url: `commerce/customer/metadata/${args.workspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -66,5 +80,6 @@ export const {
   useLazyGetFulfillmentLocationsQuery,
   useLazyListOrdersQuery,
   useLazyGetOrderDetailQuery,
-  useCreateOrUpdateOrderMutation
+  useCreateOrUpdateOrderMutation,
+  useLazyGetCustomerMetadataQuery,
 } = ordersApi;

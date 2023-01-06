@@ -4,12 +4,17 @@ import React, { useState } from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
-import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import {
+  CreateOrderResponse,
+  CustomerMetadataResponse,
+} from '@zonofi/seller-rtk-store';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
+import { Divider } from 'react-native-paper';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
   orderDetails: CreateOrderResponse;
+  customerMetaData: CustomerMetadataResponse;
   navigate: () => void;
 }
 
@@ -66,113 +71,109 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   };
 
   return (
-    <>
-      <View style={[styles.container]}>
-        <View style={styles.row}>
-          <Icon
-            name="chevron-left"
-            type="material"
-            color={colors.white.color}
-            size={30}
-            onPress={navigate}
-          />
-          {orderStatus === 'draft' || orderStatus === 'billed' ? (
-            <View style={styles.statusContainer}>
-              <View style={styles.rowCenter}>
-                <Text style={styles.regularText}>{orderDetails?.id}</Text>
-                <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
-                  {getTag()}
+    <View style={styles.mainContainer}>
+      <View>
+        <View style={[styles.container]}>
+          <View style={styles.row}>
+            <Icon
+              name="chevron-left"
+              type="material"
+              color={colors.white.color}
+              size={30}
+              onPress={navigate}
+            />
+            {orderStatus === 'draft' || orderStatus === 'billed' ? (
+              <View style={styles.statusContainer}>
+                <View style={styles.rowCenter}>
+                  <Text style={styles.regularText}>{orderDetails?.id}</Text>
+                  <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
+                    {getTag()}
+                  </View>
                 </View>
               </View>
-              {/* <Text
-              style={{
-                color: '#A1A3B4',
-                fontSize: 12,
-                textTransform: 'capitalize',
-                opacity: 0.46,
-              }}
-            >
-              CFA Selected
-            </Text> */}
-
-              <View style={styles.rowCenter}>
-                <Text
-                  style={{
-                    color: '#A1A3B4',
-                    fontSize: 16,
-                    paddingRight: 6,
-                    paddingBottom: 5,
-                  }}
-                ></Text>
+            ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
+              <View style={styles.statusContainer}>
+                <Text style={styles.regularText}>Sridhar Agencies</Text>
+                <View style={styles.rowCenter}>
+                  {getTag()}
+                  <Text style={styles.regularText14Grey}>20180-248U23</Text>
+                </View>
               </View>
-            </View>
-          ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
-            <View style={styles.statusContainer}>
-              <Text style={styles.regularText}>Sridhar Agencies</Text>
-              <View style={styles.rowCenter}>
-                {getTag()}
-                <Text style={styles.regularText14Grey}>20180-248U23</Text>
-              </View>
-            </View>
-          ) : null}
+            ) : null}
+          </View>
+          {displayInfo(
+            'Total Items Count',
+            orderDetails?.totalQuantity,
+            '#FFFFFF',
+            'flex-start'
+          )}
+          <View style={styles.vDivider} />
+          {displayInfo(
+            'Order Value',
+            currencyFormat.format(parseInt(orderDetails?.subTotal))
+          )}
+          <View style={styles.vDivider} />
+          {displayInfo(
+            'Discount',
+            orderDetails?.discount
+              ? currencyFormat.format(orderDetails?.discount)
+              : '-',
+            '#9295A5'
+          )}
+          <View style={styles.vDivider} />
+          {displayInfo(
+            'Total Order Value',
+            currencyFormat.format(orderDetails?.subTotalWithTaxAmount)
+          )}
+          <View style={styles.vDivider} />
+          {displayInfo('TAX', currencyFormat.format(orderDetails?.taxAmount))}
+          <View style={styles.vDivider} />
+          {displayInfo(
+            'Net Order Value',
+            currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)),
+            colors.mediumAquamarine.color
+          )}
         </View>
-        {displayInfo(
-          'Total Items Count',
-          orderDetails?.totalQuantity,
-          '#FFFFFF',
-          'flex-start'
-        )}
-        <View style={styles.vDivider} />
-        {displayInfo(
-          'Order Value',
-          currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))
-        )}
-        <View style={styles.vDivider} />
-        {displayInfo(
-          'Discount',
-          orderDetails?.discount
-            ? currencyFormat.format(orderDetails?.discount)
-            : '-',
-          '#9295A5'
-        )}
-        <View style={styles.vDivider} />
-        {displayInfo(
-          'Total Order Value',
-          currencyFormat.format(orderDetails?.subTotalWithTaxAmount)
-        )}
-        <View style={styles.vDivider} />
-        {displayInfo(
-          'TAX',
-          currencyFormat.format(orderDetails?.taxAmount ?? 3200)
-        )}
-        <View style={styles.vDivider} />
-        {displayInfo(
-          'Net Order Value',
-          currencyFormat.format(parseInt(orderDetails?.total)),
-          colors.mediumAquamarine.color
-        )}
+        <View
+          style={{
+            width: '13%',
+            marginLeft: '4.3%',
+            marginTop: '-3%',
+          }}
+        >
+          <FulfillmentSelectInput
+            showDropdown={showState}
+            setShowDropdown={setShowState}
+          />
+        </View>
       </View>
-
-      <View
-        style={{
-          width: '13%',
-          marginLeft: '4.3%',
-          marginTop: '-3%',
-        }}
-      >
-        <FulfillmentSelectInput
-          showDropdown={showState}
-          setShowDropdown={setShowState}
-        />
+      <Divider style={styles.divider} />
+      <View style={styles.bottomContainer}>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.fontGrey14}>{`Outstanding Date • `}</Text>
+          <Text style={styles.fontWhite14}>{` 30 Dec, 2022`}</Text>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.fontGrey14}>{`Outstanding Amt • `}</Text>
+          <Text style={styles.fontWhite14}>{currencyFormat.format(5000)}</Text>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.fontGrey14}>{`Net Value  • `}</Text>
+          <Text style={styles.fontWhite14}>
+            {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
+          </Text>
+        </View>
       </View>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  mainContainer: {
     backgroundColor: colors.darkGunmetal.color,
     paddingVertical: '1%',
+  },
+  container: {
     paddingLeft: '2%',
     paddingRight: '4%',
     flexDirection: 'row',
@@ -180,6 +181,8 @@ const styles = StyleSheet.create({
     paddingBottom: '2%',
     zIndex: -1,
   },
+  fontGrey14: { color: colors.manatee.color, fontSize: 14 },
+  fontWhite14: { color: colors.white.color, fontSize: 14 },
   row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },
   regularText: {
@@ -223,6 +226,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 3,
+  },
+  bottomContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingLeft: '2%',
+    paddingRight: '4%',
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 2,
+    marginTop: '3%',
+    marginBottom: '1%',
   },
 });
 
