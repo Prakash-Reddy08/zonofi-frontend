@@ -2,14 +2,14 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { InviteDetailsRequest } from './model';
 
-export const ADD_CUSTOMER_FEATURE_KEY = 'addCustomerData';
+export const CUSTOMER_FEATURE_KEY = 'customerData';
 
-export interface AddCustomerState {
+export interface CustomerState {
   customerInviteDetails: InviteDetailsRequest;
   phone: string;
 }
 
-export const initialAddCustomerState: AddCustomerState = {
+export const initialAddCustomerState: CustomerState = {
   customerInviteDetails: {
     name: '',
     gstin: '',
@@ -28,8 +28,8 @@ export const initialAddCustomerState: AddCustomerState = {
   phone: '',
 };
 
-export const addCustomerSlice = createSlice({
-  name: ADD_CUSTOMER_FEATURE_KEY,
+export const customerSlice = createSlice({
+  name: CUSTOMER_FEATURE_KEY,
   initialState: initialAddCustomerState,
   reducers: {
     updateAddCustomerData(state, action: PayloadAction<InviteDetailsRequest>) {
@@ -41,21 +41,20 @@ export const addCustomerSlice = createSlice({
   },
 });
 
-export const addCustomerReducer = addCustomerSlice.reducer;
+export const addCustomerReducer = customerSlice.reducer;
 
 export const { updateAddCustomerData, updateMobileNumber } =
-  addCustomerSlice.actions;
+  customerSlice.actions;
 
-export const getAddCustomerSliceState = (
-  rootState: RootState
-): AddCustomerState => rootState[ADD_CUSTOMER_FEATURE_KEY];
+export const getCustomerSliceState = (rootState: RootState): CustomerState =>
+  rootState[CUSTOMER_FEATURE_KEY];
 
 export const getAddCustomerData = createSelector(
-  getAddCustomerSliceState,
+  getCustomerSliceState,
   (state) => state.customerInviteDetails
 );
 
 export const getMobileNumber = createSelector(
-  getAddCustomerSliceState,
+  getCustomerSliceState,
   (state) => state.phone
 );
