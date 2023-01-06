@@ -176,7 +176,7 @@ const ProductDetailsDrawer = (props) => {
       direction="right"
       className="bla bla bla"
       style={{ width: '35%', backgroundColor: '#21222B' }}
-      overlayOpacity={0}
+      // overlayOpacity={0}
     >
       <ProductDetailsHeader closeDrawer={closeDrawer} />
       <Divider style={styles.divider} />
