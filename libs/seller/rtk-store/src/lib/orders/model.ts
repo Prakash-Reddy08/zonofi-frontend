@@ -263,9 +263,12 @@ export interface ListOrderRequest {
   sellerWorkspaceId: string;
   customerWorksapceId: string;
   transactionType: string;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   sortBy: string;
   sortDirection: string;
   startDate: string;
   endDate: string;
+  filter?: { status: string[] };
+  searchKeyword?: string;
 }

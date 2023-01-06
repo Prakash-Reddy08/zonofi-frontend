@@ -2,18 +2,18 @@ import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { LoadingSpinner, ReactTable } from '@zonofi/shared';
+import { ReactTable } from '@zonofi/shared';
 import { OSVGS } from '../svg';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { dispatch } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { SVGS } from 'libs/commerce/Assets';
 interface OrderListProps {
   sellerWorkspaceId: string;
   customerWorkspaceId: string;
-  handleSortBy?: (value: string, type: string) => void;
-  sortByOrderValue?: (value: boolean) => void;
-  setSortByOrderValue?: (value: boolean) => void;
-  setSortByOrderDate?: (value: boolean) => void;
-  sortByOrderDate?: (date: boolean) => void;
+  handleSortBy: (value: string, type: string) => void;
+  sortByOrderValue: string;
+  setSortByOrderValue: (value: string) => void;
+  sortByOrderDate: string;
+  setSortByOrderDate: (value: string) => void;
   transactionType?: string;
   orderList?: any;
 }
@@ -24,13 +24,12 @@ export const OrderList: React.FC<OrderListProps> = ({
   handleSortBy,
   sortByOrderValue,
   setSortByOrderValue,
-  setSortByOrderDate,
   sortByOrderDate,
+  setSortByOrderDate,
   transactionType,
   orderList,
 }) => {
   const navigate = useNavigate();
-
 
   const tableHeader = (headerText: string) => {
     return (
@@ -57,11 +56,11 @@ export const OrderList: React.FC<OrderListProps> = ({
     );
   };
 
-  const getSvgComponent = (flip) => {
+  const getSvgComponent = (flip: boolean) => {
     return flip ? (
       <img
         alt=""
-        src={OSVGS.sortbyIcon}
+        src={SVGS.Sort}
         style={{
           transform: 'rotate(180deg)',
           marginLeft: '5px',
@@ -71,7 +70,7 @@ export const OrderList: React.FC<OrderListProps> = ({
     ) : (
       <img
         alt=""
-        src={OSVGS.sortbyIcon}
+        src={SVGS.Sort}
         style={{ marginLeft: '5px', marginTop: '2px' }}
       />
     );
@@ -97,16 +96,12 @@ export const OrderList: React.FC<OrderListProps> = ({
     switch (val) {
       case 'WaitingForCNF':
         return 'Submitted';
-        break;
       case 'Active':
         return 'active';
-        break;
       case 'PaymentAuthorized':
         return 'draft';
-        break;
       default:
         return val;
-        break;
     }
   };
 
@@ -233,10 +228,13 @@ export const OrderList: React.FC<OrderListProps> = ({
               fontWeight: 500,
             }}
             onClick={() => {
-              // setSortByOrderDate(!sortByOrderDate);
-              const type = sortByOrderDate ? 'ASC' : 'DESC';
-              console.log('sortByOrderDate', sortByOrderDate, type);
-              // handleSortBy('orderPlacedAt', type);
+              if (sortByOrderDate === 'ASC') {
+                handleSortBy('DESC', 'orderPlacedAt');
+                setSortByOrderDate('DESC');
+              } else {
+                handleSortBy('ASC', 'orderPlacedAt');
+                setSortByOrderDate('ASC');
+              }
             }}
           >
             <span
@@ -250,7 +248,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               {'Order date'}
             </span>
 
-            {getSvgComponent(sortByOrderDate)}
+            {getSvgComponent(sortByOrderDate === 'ASC')}
           </div>
         );
       },
@@ -322,10 +320,13 @@ export const OrderList: React.FC<OrderListProps> = ({
               cursor: 'pointer',
             }}
             onClick={() => {
-              // setSortByOrderValue(!sortByOrderValue);
-              const type = sortByOrderValue ? 'DESC' : 'ASC';
-              console.log('sortByOrderValue', sortByOrderValue, type);
-              // handleSortBy('subTotalWithTax', type);
+              if (sortByOrderValue === 'ASC') {
+                handleSortBy('DESC', 'subTotalWithTax');
+                setSortByOrderValue('DESC');
+              } else {
+                handleSortBy('ASC', 'subTotalWithTax');
+                setSortByOrderValue('ASC');
+              }
             }}
           >
             <span
@@ -340,7 +341,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             >
               {'Order Value'}
             </span>
-            {getSvgComponent(sortByOrderValue)}
+            {getSvgComponent(sortByOrderValue === 'ASC')}
           </div>
         );
       },
@@ -351,8 +352,8 @@ export const OrderList: React.FC<OrderListProps> = ({
               fontSize: '14px',
               fontFamily: 'Fira Sans',
               fontWeight: 500,
-              textAlign: "right",
-              width: "80%",
+              textAlign: 'right',
+              width: '80%',
             }}
           >
             <sup>₹</sup>
@@ -380,7 +381,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               alignContent: 'center',
               alignSelf: 'center',
               marginLeft: '12%',
-              width: "99%",
+              width: '99%',
             }}
           >
             <div
@@ -389,10 +390,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
-                      ? '#36282e'
-                      : data?.status === 'PaymentAuthorized'
-                        ? 'rgb(0, 166, 109)'
-                        : '#2d2e38',
+                    ? '#36282e'
+                    : data?.status === 'PaymentAuthorized'
+                    ? 'rgb(0, 166, 109)'
+                    : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -404,10 +405,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
-                        ? '#e85b49'
-                        : data.status === 'PaymentAuthorized'
-                          ? 'white'
-                          : '#9295a5',
+                      ? '#e85b49'
+                      : data.status === 'PaymentAuthorized'
+                      ? 'white'
+                      : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',

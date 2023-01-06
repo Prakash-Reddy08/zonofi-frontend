@@ -1,19 +1,27 @@
 import React from 'react';
 import moment from 'moment';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import ReactCalendar from '../react-calender/react-calender';
+import { colors, fontConfig } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 //TOD: REVSIT
 export const RenderActionRow = (props) => {
   const {
-    isSearchActive = false,
-    searchString = '',
+    isSearchActive,
+    searchString,
     setDateSelectionRange,
     dateSelectionRange,
     setSortValue,
     isFilterSelected = false,
     setIsDateRange,
     isDateRange,
+    pageNo,
+    setPageNo,
+    startRecord,
+    endRecord,
+    totalRecords,
+    lastPage,
   } = props;
 
   const startDateString = new Date(
@@ -42,6 +50,45 @@ export const RenderActionRow = (props) => {
           setSortValue={setSortValue}
           setIsDateRange={setIsDateRange}
         />
+      </View>
+    );
+  };
+
+  const renderPagination = () => {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text
+          style={{
+            fontSize: 14,
+            color: colors.white.color,
+          }}
+        >
+          {`${startRecord} - ${endRecord} of ${totalRecords}`}
+        </Text>
+        <TouchableOpacity
+          onPress={() => setPageNo(pageNo - 1)}
+          disabled={pageNo === 1}
+        >
+          <Icon
+            type="entypo"
+            name="chevron-left"
+            color={pageNo === 1 ? colors.quartz.color : colors.manatee.color}
+            size={25}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setPageNo(pageNo + 1)}
+          disabled={pageNo === lastPage}
+        >
+          <Icon
+            type="entypo"
+            name="chevron-right"
+            color={
+              pageNo === lastPage ? colors.quartz.color : colors.manatee.color
+            }
+            size={25}
+          />
+        </TouchableOpacity>
       </View>
     );
   };
@@ -97,27 +144,27 @@ export const RenderActionRow = (props) => {
                   )} - ${moment(dateSelectionRange.endDate).format('Do MMMM')}`}
             </Text>
           </View>
-        ) : (
-          searchString.length && (
-            <div
+        ) : searchString.length ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <span
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
+                color: '#ffffff',
+                fontSize: '16px',
+                textAlign: 'center',
               }}
             >
-              <span
-                style={{
-                  color: '#ffffff',
-                  fontSize: '16px',
-                  textAlign: 'center',
-                }}
-              >
-                Search results for the {searchString}
-              </span>
-            </div>
-          )
+              Search results for the {searchString}
+            </span>
+          </div>
+        ) : (
+          <View />
         )}
         <View
           style={{
@@ -127,7 +174,8 @@ export const RenderActionRow = (props) => {
             display: 'flex',
           }}
         >
-          {true && renderCalendar()}
+          {!isSearchActive && renderCalendar()}
+          {totalRecords !== 0 && renderPagination()}
         </View>
       </View>
     </View>
