@@ -47,7 +47,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const customerWorkspaceId = searchParams.get('cwid');
   const inviteId = searchParams.get('eid');
   const sellerWorkspaceId = searchParams.get('swid');
-  const transactionType = searchParams.get('type');
+  const transactionType = searchParams.get('type') || 'P';
   const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
 
@@ -57,7 +57,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState(Filters);
-  const [selectedFilters, setSelectedFilters] = useState([]);
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [sortParams, setSortParams] = useState({
@@ -96,7 +96,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   }, [tokenValue]);
 
   React.useEffect(() => {
-    let temp = [];
+    let temp: string[] = [];
     filters.map((x) => {
       return x.selected ? (temp = [...temp, ...x.value]) : temp;
     });
@@ -109,12 +109,12 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         updatePrincipalWorkspaceDetails({
           sellerId: sellerWorkspaceId,
           customerId: customerWorkspaceId,
+          type: transactionType
         })
       );
   }, [sellerWorkspaceId, customerWorkspaceId]);
 
   React.useEffect(() => {
-    console.log(selectedFilters, 'selectedFilters');
     if (sellerWorkspaceId && customerWorkspaceId) {
       fetch({
         customerWorksapceId: customerWorkspaceId,

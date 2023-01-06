@@ -56,15 +56,12 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   const attributes = {
     src:
       buttonVariant === 'EmptyOrder' || route?.params?.createOrder
-        ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`
+        ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}&cwid=${linkedWorkspace?.clientWorkspaceId}&type=${route?.params?.salesPage ? 'S' : 'P'}`
         : route?.params?.orderId
-        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}`
-        : `${commerceAppUrl}?token=${token}&swid=${
-            linkedWorkspace?.principalWorkspaceId
-          }&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${
-            route?.params?.orderId
-          }&refid=${selectedPrincipal.referenceNumber}&type=${
-            route?.params?.salesPage ? 'S' : 'P'
+          ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}`
+          : `${commerceAppUrl}?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId
+          }&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId
+          }&refid=${selectedPrincipal.referenceNumber}&type=${route?.params?.salesPage ? 'S' : 'P'
           }`,
     width: '100%',
     height: '100%',
