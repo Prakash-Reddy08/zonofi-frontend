@@ -19,7 +19,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import { View } from 'react-native';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -32,7 +32,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const workspaceId =
     searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId = searchParams.get('cid');
+  const customerInviteId = principalWorkspaceDetails?.customerId || searchParams.get('cid');
   const navigate = useNavigate();
   const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);
@@ -98,7 +98,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
           orderDetails={response?.data}
           navigate={() =>
             navigate(
-              `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}`
+              `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}`
             )
           }
         />
