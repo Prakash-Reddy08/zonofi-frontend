@@ -52,7 +52,7 @@ export const ordersSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addMatcher(
-      ordersApi.endpoints.createOrder.matchFulfilled,
+      ordersApi.endpoints.createOrUpdateOrder.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.addOrder(state, action);
       }

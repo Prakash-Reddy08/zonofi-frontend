@@ -1,0 +1,170 @@
+import React, { useState } from 'react';
+import _ from "lodash"
+import {
+  getFulfillmentLocations,
+  getOrderRequest,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useCreateOrUpdateOrderMutation,
+  useLazyGetFulfillmentLocationsQuery,
+} from '@zonofi/seller-rtk-store';
+import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+
+const LABEL_FONT_SIZE = 16;
+
+interface FulfilmentSelectInputProps {
+  showDropdown: boolean;
+  setShowDropdown: (value: boolean) => void;
+}
+
+export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
+  props
+) => {
+  const data = useAppSelector(getFulfillmentLocations) ?? [];
+  const orderRequest = useAppSelector(getOrderRequest);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const defaultFulfilmentArray = data?.filter(
+    (el) => el.id === orderRequest?.fullFillmentLocationId
+  );
+  let defaultFulfilment = undefined;
+  let defaultFulfilmentId = undefined;
+  if (defaultFulfilmentArray || data) {
+    defaultFulfilment =
+      defaultFulfilmentArray[0]?.fulfillmentLocationCode ??
+      data[0]?.fulfillmentLocationCode;
+
+    defaultFulfilmentId = defaultFulfilmentArray[0]?.id ?? data[0]?.id;
+  }
+  const [state, setState] = useState(defaultFulfilment);
+  const [id, setId] = useState(defaultFulfilmentId);
+  const { showDropdown, setShowDropdown } = props;
+  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
+  const [post] = useCreateOrUpdateOrderMutation();
+
+  const onChangeText = (fulfillmentLocationCode: string, id: string) => {
+    setState(fulfillmentLocationCode);
+    setId(id);
+    setShowDropdown(false);
+  };
+
+  React.useEffect(() => {
+    if (orderRequest && principalWorkspaceDetails.sellerId) {
+      post({
+        body: {
+          ...orderRequest,
+          fullFillmentLocationId: id ?? '',
+        },
+        workspaceId: principalWorkspaceDetails.sellerId,
+      });
+    }
+  }, [state]);
+
+  React.useEffect(() => {
+    if (
+      !data &&
+      principalWorkspaceDetails.sellerId &&
+      principalWorkspaceDetails.customerId
+    ) {
+      fetchLocation({
+        principalWorkspaceId: principalWorkspaceDetails.sellerId,
+        inviteId: principalWorkspaceDetails.customerId,
+      });
+    }
+  }, [data]);
+
+  return (
+    <View style={styles.container}>
+      {!_.isEmpty(data) && (
+        <>
+          <Pressable
+            style={[styles.dropDownContainer]}
+            onPress={() => {
+              setShowDropdown(!showDropdown);
+            }}
+          >
+            <View>
+              <Text style={[styles.dropDownTextInputStyle]}>{state}</Text>
+            </View>
+            <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
+          </Pressable>
+
+          {showDropdown && (
+            <ScrollView
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="always"
+              nestedScrollEnabled={true}
+              style={[styles.dropDown]}
+            >
+              {data?.map((label, index) => {
+                return (
+                  <Pressable key={index} style={[styles.dropDownListStyle]}>
+                    <Text
+                      onPress={() => {
+                        onChangeText(label?.fulfillmentLocationCode, label.id);
+                      }}
+                      style={[styles.textStyleMain]}
+                    >
+                      {label?.fulfillmentLocationCode}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          )}
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: 4,
+  },
+  dropDownContainer: {
+    height: 35,
+    borderRadius: 6,
+    paddingTop: 10,
+    paddingBottom: 10,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconStyle: {
+    color: '#9295a5',
+    fontSize: 30,
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  dropDownTextInputStyle: {
+    fontSize: 16,
+    color: '#A1A3B4',
+  },
+  dropDown: {
+    borderColor: '#34353e',
+    borderWidth: 1,
+    maxHeight: 200,
+    borderRadius: 6,
+  },
+  dropDownListStyle: {
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    backgroundColor: 'rgb(33, 34, 43)',
+  },
+  textStyleMain: {
+    fontSize: 16,
+    color: 'white',
+  },
+  selectedStyle: {
+    fontSize: LABEL_FONT_SIZE,
+    marginLeft: 15,
+    marginTop: 3,
+  },
+});
+
+export default FulfilmentSelectInput;

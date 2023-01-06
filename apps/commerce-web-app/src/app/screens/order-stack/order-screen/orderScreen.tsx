@@ -45,13 +45,16 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
+  const inviteId = searchParams.get('eid');
   const sellerWorkspaceId = searchParams.get('swid');
   const transactionType = searchParams.get('type');
   const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
+
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 10;
   const [isFilterSelected, setIsFilterSelected] = useState(false);
+
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState(Filters);
   const [selectedFilters, setSelectedFilters] = useState([]);
@@ -183,11 +186,13 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             sellerWorkspaceId={sellerWorkspaceId}
             customerWorkspaceId={customerWorkspaceId}
             orderList={response?.data?.order}
+            inviteId={inviteId}
             handleSortBy={handleSortBy}
             sortByOrderValue={sortByOrderValue}
             setSortByOrderValue={setSortByOrderValue}
             sortByOrderDate={sortByOrderDate}
             setSortByOrderDate={setSortByOrderDate}
+
           />
         </>
       )}

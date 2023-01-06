@@ -12,7 +12,7 @@ import {
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createOrder: builder.mutation<
+    createOrUpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest; workspaceId: string }
     >({
@@ -61,10 +61,10 @@ export const ordersApi = Api.injectEndpoints({
 });
 
 export const {
-  useCreateOrderMutation,
   useAddItemsToOrderMutation,
   useGetFulfillmentLocationsQuery,
   useLazyGetFulfillmentLocationsQuery,
   useLazyListOrdersQuery,
   useLazyGetOrderDetailQuery,
+  useCreateOrUpdateOrderMutation
 } = ordersApi;

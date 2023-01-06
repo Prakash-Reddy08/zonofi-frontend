@@ -16,6 +16,7 @@ interface OrderListProps {
   setSortByOrderDate: (value: string) => void;
   transactionType?: string;
   orderList?: any;
+  inviteId?:string;
 }
 
 export const OrderList: React.FC<OrderListProps> = ({
@@ -28,6 +29,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   setSortByOrderDate,
   transactionType,
   orderList,
+  inviteId
 }) => {
   const navigate = useNavigate();
 
@@ -472,7 +474,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    navigate(`/order-details?swid=${sellerWorkspaceId}&oid=${id}`);
+    navigate(`/order-details?swid=${sellerWorkspaceId}&oid=${id}&cid=${inviteId}`);
   };
 
   return (

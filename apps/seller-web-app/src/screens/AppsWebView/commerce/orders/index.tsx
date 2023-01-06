@@ -58,7 +58,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
       buttonVariant === 'EmptyOrder' || route?.params?.createOrder
         ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId}&cid=${selectedPrincipal.inviteId}`
         : route?.params?.orderId
-        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}`
+        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}`
         : `${commerceAppUrl}?token=${token}&swid=${
             linkedWorkspace?.principalWorkspaceId
           }&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${
