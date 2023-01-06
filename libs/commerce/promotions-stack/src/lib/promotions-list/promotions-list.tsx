@@ -59,6 +59,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       } 
     }
     const marginRight = headerText === 'Discription'  ? 15 : 0
+    const paddingLeft = headerText === 'Promotion Code' ? 10 : 1
     return (
       <div 
         style={{ 
@@ -66,7 +67,8 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           minWidth: `${renderWidth()}`,
-          marginRight, 
+          marginRight,
+          paddingLeft,
         }}>
         <p 
           style={{ 
@@ -142,7 +144,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
           <div
             style={{
               fontFamily: 'Fira Sans',
-              
+              paddingLeft: 10,
               minWidth: '10.8vw',
               display: 'flex',
               flexDirection: 'row',
@@ -231,7 +233,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              minWidth: '13.2vw',
+              minWidth: '13.6vw',
               
             }}
           >
@@ -280,7 +282,8 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              
+              minWidth: '6vh',
+              marginRight: 5,
             }}
           >
             {data.freeValue}
