@@ -483,7 +483,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, maxHeight: '82.3vh' }}>
       {false ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />

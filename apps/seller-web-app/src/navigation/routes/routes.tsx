@@ -309,6 +309,9 @@ const linking = {
               order: {
                 path: 'order',
               },
+              promotions: {
+                path: 'promotions',
+              },
               commerceApp: {
                 path: 'commerceApp',
               },
@@ -349,6 +352,9 @@ const linking = {
             screens: {
               order: {
                 path: 'order',
+              },
+              promotions: {
+                path: 'promotions',
               },
             },
           },

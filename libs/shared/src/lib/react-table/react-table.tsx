@@ -5,12 +5,13 @@ import { Table } from 'react-bootstrap';
 export const ReactTable = (props: any) => {
   const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
+  const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
       columns,
       data,
     });
-
+  // Table Degine: 'SPECIAL'
   // Render the UI for your table
   return (
     <Table
@@ -59,6 +60,10 @@ export const ReactTable = (props: any) => {
                 cursor: 'pointer',
                 width: '98%',
                 borderRadius: '6px',
+                border:
+                  hoveredBorderItemId === rowId
+                    ? '1px solid #00C17F'
+                    : 'none'
               }}
               {...row.getRowProps()}
               onClick={() =>
@@ -70,12 +75,20 @@ export const ReactTable = (props: any) => {
               }
               onMouseEnter={() => {
                 //@ts-ignore
-                setHoveredItemId(row.original.id);
+                const id = row.original.id
+                props.isPromotion === undefined && setHoveredItemId(id);
+                props.isPromotion && setHoveredBorderItemId(id);
+                
               }}
               onMouseLeave={() => {
                 //@ts-ignore
-                if (hoveredItemId === row.original.id) {
+                
+                const id = row.original.id
+                if (hoveredItemId === id) {
                   setHoveredItemId('');
+                }
+                if (hoveredBorderItemId === id) {
+                  props.isPromotion && setHoveredBorderItemId('');
                 }
               }}
             >

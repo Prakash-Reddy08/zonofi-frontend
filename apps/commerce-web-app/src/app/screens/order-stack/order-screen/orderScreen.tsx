@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  OrderHeader,
+  CustomHeader,
   OrderList,
   RenderActionRow,
 } from '@zonofi/commerce-order-stack';
@@ -108,7 +108,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <OrderHeader totalRecords={response?.data?.totalRecords ?? 0} />
+          <CustomHeader headerTitle={'Order View'} totalRecords={response?.data?.totalRecords ?? 0} />
           <RenderActionRow
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}

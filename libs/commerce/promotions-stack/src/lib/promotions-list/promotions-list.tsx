@@ -1,0 +1,359 @@
+import React, { useMemo } from 'react';
+import moment from 'moment';
+import _ from 'lodash';
+import { View, Pressable } from 'react-native';
+import { LoadingSpinner, ReactTable } from '@zonofi/shared';
+import { PSVGS } from '../svg';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+// import { dispatch, updatePromotionDetails } from '@zonofi/seller-rtk-store';
+interface PromotionListProps {
+  // sellerWorkspaceId: string;
+  // customerWorkspaceId: string;
+  // handleSortBy?: (value: string, type: string) => void;
+  // sortByPromotionValue?: (value: boolean) => void;
+  // setSortByPromotionValue?: (value: boolean) => void;
+  // setSortByPromotionDate?: (value: boolean) => void;
+  // sortByPromotionDate?: (date: boolean) => void;
+  // transactionType?: string;
+  promotionList?: any;
+}
+
+export const PromotionsList: React.FC<PromotionListProps> = ({
+  // sellerWorkspaceId,
+  // customerWorkspaceId,
+  // handleSortBy,
+  // sortByPromotionValue,
+  // setSortByPromotionValue,
+  // setSortByPromotionDate,
+  // sortByPromotionDate,
+  // transactionType,
+  promotionList,
+}) => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // const workspaceId = searchParams.get('wid');
+
+  const tableHeader = (headerText: string) => {
+    const renderWidth = () => {
+      switch(headerText){
+        case 'Promotion Code':
+          return '10.8vw'
+          break;
+        case 'Active Dates':
+          return '10.8vw'
+          break;
+        case 'SKU': 
+          return '10.9vw'
+          break;
+        case 'Discription': 
+          return '23vw'
+          break;
+        case 'Promo type': 
+          return '6vw'
+          break;
+        case 'Base Value': 
+          return '6vw'
+          break;
+        default:
+          return;
+      } 
+    }
+    const marginRight = headerText === 'Discription'  ? 15 : 0
+    return (
+      <div 
+        style={{ 
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-start',
+          minWidth: `${renderWidth()}`,
+          marginRight, 
+        }}>
+        <p 
+          style={{ 
+            fontSize: '14px',
+            color: '#9295a5',
+            fontFamily: 'Fira Sans',
+            fontWeight: 500,
+          }}
+        >
+          {headerText}
+        </p>
+      </div>
+    );
+  };
+
+  const getSvgComponent = (icon: any) => {
+    return  (
+      <img
+        alt={icon}
+        src={icon}
+        style=
+          {{ 
+            marginLeft: '5px', 
+            marginTop: '2px' , 
+            width: 20,
+            height: 20,
+          }}
+      />
+    )
+  };
+
+  const renderRow = (value: any) => {
+    return (
+      <p
+        style={{
+          fontSize: '14px',
+          paddingTop: '12px',
+          fontFamily: 'Fira Sans',
+          fontWeight: 500,
+          marginLeft: 3,
+          minWidth: '10.8vw'
+        }}
+      >
+        {value}
+      </p>
+    );
+  };
+
+  // const getStatus = (val: string) => {
+  //   switch (val) {
+  //     case 'WaitingForCNF':
+  //       return 'Submitted';
+  //       break;
+  //     case 'Active':
+  //       return 'active';
+  //       break;
+  //     case 'PaymentAuthorized':
+  //       return 'draft';
+  //       break;
+  //     default:
+  //       return val;
+  //       break;
+  //   }
+  // };
+
+  const columnData = [
+    {
+      id: 'Promotion Code',
+      Header: () => {
+        return tableHeader('Promotion Code');
+      },  
+      accessor: (data: { promotionCode: any }) => {
+        return (
+          <div
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              fontWeight: 500,
+              minWidth: '10.8vw'
+            }}
+          >
+            {data.promotionCode}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Active Dates',
+      Header: () => {
+        return tableHeader('Active Dates');
+      },
+      accessor: (data: { documentDate: any }) => {
+          return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
+      },
+    },
+    {
+      id: 'Sku',
+      Header: () => {
+        return tableHeader('SKU');
+      },
+      accessor: (data: { Sku: any }) => {
+        return (
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: 'Fira Sans',
+              fontWeight: 500,
+              minWidth: '10.9vw'
+            }}
+          >
+            {data.Sku}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Discription',
+      Header: () => {
+        return tableHeader('Discription');
+      },
+      accessor: (data: {discription: any}) => {
+        return (
+          <div
+            style={{
+              fontSize: '14px',
+              fontFamily: 'Fira Sans',
+              textAlign: "start",
+              width: "80%",
+              minWidth: '23vw',
+              display: 'flex',
+              marginRight: 15,
+            }}
+          >
+           {data.discription}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'PromoType',
+      Header: () => {
+        return tableHeader('Promo type');
+      },
+      accessor: (data: {promoType : any}) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              minWidth: '13.2vw',
+              
+            }}
+          >
+            <span
+              style={{
+                fontSize: '14px',
+                marginRight: '3px',
+              }}
+            >
+              {data.promoType}
+            </span>
+            {data.promoType === 'Scheme' ? getSvgComponent(PSVGS.copyLink) : getSvgComponent(PSVGS.percentageIcon)}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'BaseValue',
+      Header: () => {
+        return tableHeader('Base Value');
+      },
+      accessor: (data: {baseValue: any}) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              minWidth: '10.18vw',
+            }}
+          >
+            {data.baseValue}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'FreeValue',
+      Header: () => {
+        return tableHeader('Free Value');
+      },
+      accessor: (data: {freeValue: any}) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              
+            }}
+          >
+            {data.freeValue}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'FollowLink',
+      accessor: () => {
+        return (
+          <Pressable
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              marginLeft: '-40%',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                alignSelf: 'center',
+                width: '99px',
+                height: '25px',
+                borderRadius: '4px',
+                backgroundColor: '#2D2E38',
+                fontSize: 11,
+                fontWeight: 600,
+                color: '#9295A5'
+                
+
+              }}
+            >
+              {'ORDER THIS'}
+              <img
+                style={{ width: '15px', height: '15px', color: '#9295a5', marginLeft: 3 }}
+                src={PSVGS.rightArrowCircleIconActive}
+                alt=">"
+              />
+            </div>
+          </Pressable>
+        );
+      },
+    },
+  ];
+
+  // if (transactionType === 'P') {
+  //   const index = columnData.findIndex(
+  //     (value) => value.id === 'CustomerName&Code'
+  //   );
+  //   columnData.splice(index, 1);
+  // }
+
+  // const columns = useMemo(() => columnData, []);
+
+  // const handleNavigate = (id: number) => {
+  //   dispatch(
+  //     updatePromotionDetails({
+  //       id: id,
+  //       sellerWorkspaceId: sellerWorkspaceId,
+  //       customerWorkspaceId: customerWorkspaceId,
+  //     })
+  //   );
+  //   navigate(`/Promotion-details?wid=${sellerWorkspaceId}&PromotionId=${id}`);
+  // };
+  const val = false
+  return (
+    <View style={{ flex: 1 , maxHeight: '82.3vh'}}>
+      {val ? (
+        <View style={{ height: '100vh' }}>
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : (
+        <ReactTable
+          columns={columnData}
+          data={promotionList ?? []}
+          isCustomer={false}
+          isPromotion={true}
+          isPop
+          navigation={() => {}}
+          padding={0}
+        />
+      )}
+    </View>
+  );
+};
+
+export default PromotionsList;

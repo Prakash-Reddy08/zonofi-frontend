@@ -5,7 +5,6 @@ import {
   View,
   Modal,
   StyleSheet,
-  ScrollView,
   Image,
 } from 'react-native';
 import { LinearGradientCard, colors, LoadingSpinner } from '@zonofi/shared';
@@ -127,9 +126,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     </Text>
                   </View>
                 ) : (
-                  <ScrollView
-                    showsHorizontalScrollIndicator={false}
-                    keyboardShouldPersistTaps="always"
+                  <View
                     style={styles.tableContainer}
                   >
                     <ProductsList
@@ -137,7 +134,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                       setAddItems={setAddItems}
                       addItems={addItems}
                     />
-                  </ScrollView>
+                  </View>
                 )}
               </>
             )}

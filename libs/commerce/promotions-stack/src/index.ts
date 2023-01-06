@@ -1,0 +1,1 @@
+export * from './lib/promotions-list/promotions-list'

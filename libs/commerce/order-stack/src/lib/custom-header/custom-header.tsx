@@ -13,7 +13,7 @@ import RenderOrderActionItems from '../render-order-action-items/render-order-ac
 import { OSVGS } from '../svg';
 import { SVGS } from '../../../../Assets';
 
-export const OrderHeader = (props: any) => {
+export const CustomHeader = (props: any) => {
   const [text, setText] = useState('');
 
   const {
@@ -25,6 +25,7 @@ export const OrderHeader = (props: any) => {
     isLoading = false,
     totalRecords = 0,
     isOrderTriggered,
+    headerTitle,
   } = props;
 
   const showCrossIcon = isFilterSelected || isSearchActive;
@@ -116,7 +117,7 @@ export const OrderHeader = (props: any) => {
   return (
     <View style={styles.mainContainer}>
       <View style={{ display: 'flex', flexDirection: 'row' }}>
-        <Text style={styles.orderText}>Order View</Text>
+        <Text style={styles.orderText}>{headerTitle}</Text>
         {!isLoading && renderTotalRecords()}
       </View>
       <View style={{ display: 'flex', marginTop: 12 }}>
@@ -290,4 +291,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default OrderHeader;
+export default CustomHeader;
