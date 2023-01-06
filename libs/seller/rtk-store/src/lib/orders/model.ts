@@ -19,12 +19,14 @@ export interface CreateOrderResponse {
   tax?: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
+
 }
 
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
   type: string;
+
 }
 
 export interface CreateOrderRequest {
@@ -290,4 +292,22 @@ export interface ListOrderRequest {
   endDate: string;
   filter?: { status: string[] };
   searchKeyword?: string;
+}
+
+export interface CustomerMetadataRequest {
+  customerId: string;
+  metricDate: string;
+}
+
+export interface CustomerMetadataResponse {
+  id: string;
+  metricDate: string;
+  customerId: string;
+  outStandingDate: string;
+  outStandingAmount: number;
+  customerCode: string;
+  suggestedOrderTriggered: boolean;
+  orderPDT: null;
+  createdDate: string;
+  updatedDate: string;
 }

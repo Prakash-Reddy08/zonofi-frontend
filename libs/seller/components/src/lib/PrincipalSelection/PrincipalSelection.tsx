@@ -108,7 +108,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     opacity: 1,
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 8,
   },
   subTitle: {
     color: '#9295A5',

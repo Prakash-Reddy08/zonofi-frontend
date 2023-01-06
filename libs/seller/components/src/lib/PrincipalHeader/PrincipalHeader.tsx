@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useTheme } from 'react-native-paper';
+import { ActivityIndicator, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
@@ -56,8 +56,9 @@ const PrincipalHeader = ({
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
+  const [submitloading, setSubmitLoading] = useState(false);
   const handleSubmitOrder = async () => {
+    setSubmitLoading(true);
     // navigation.reset({
     //   routes: [{ name: 'Principal' }],
     // });
@@ -95,6 +96,7 @@ const PrincipalHeader = ({
       `Order ${detailsData?.originalArgs?.orderId} updated sucessfully`,
       true
     );
+    setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
     .getConfigValue('NEW_COMMERCE_APP_PIDs')
@@ -424,9 +426,13 @@ const PrincipalHeader = ({
             }}
           >
             {buttonVariant === 'SubmitOrder' ? (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Sumbit Order
-              </Text>
+              submitloading ? (
+                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+              ) : (
+                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                  Submit Order
+                </Text>
+              )
             ) : (
               <Text style={[{ color: 'white', paddingLeft: 8 }]}>
                 Create Order

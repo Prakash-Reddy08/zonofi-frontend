@@ -14,10 +14,12 @@ import {
   useAppSelector,
   useLazyGetOrderDetailQuery,
   useLazyGetFulfillmentLocationsQuery,
+  useLazyGetCustomerMetadataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import { View } from 'react-native';
+import moment from 'moment';
 
 interface OrderDetailsScreenProps { }
 
@@ -36,6 +38,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const navigate = useNavigate();
   const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);
+  const [fetchMetadata, fetchMetadataResponse] =
+    useLazyGetCustomerMetadataQuery();
 
   React.useEffect(() => {
     if (token) {
@@ -43,13 +47,22 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     }
   }, [token]);
 
-
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
       inviteId: customerInviteId,
     });
   }, []);
+
+  React.useEffect(() => {
+    fetchMetadata({
+      workspaceId: workspaceId,
+      params: {
+        customerId: customerInviteId,
+        metricDate: moment(orderDetails?.createdAt).format('YYYY-MM-DD'),
+      },
+    });
+  }, [customerInviteId, workspaceId]);
 
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
@@ -96,6 +109,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         <OrderDetailsSummary
           orderStatus={orderStatus}
           orderDetails={response?.data}
+          customerMetaData={fetchMetadataResponse?.data}
           navigate={() =>
             navigate(
               `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}`
@@ -104,7 +118,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         />
       </View>
       <OrderDetailsTable
-        orderStatus={orderStatus}
+        orderStatus={response.data?.status}
         orderlineData={response?.data?.orderLine}
       />
 

@@ -245,7 +245,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                 marginRight: '2px',
               }}
             >
-              {'Order date'}
+              {'Order Date'}
             </span>
 
             {getSvgComponent(sortByOrderDate === 'ASC')}
@@ -259,7 +259,7 @@ export const OrderList: React.FC<OrderListProps> = ({
     {
       id: 'Total items',
       Header: () => {
-        return tableHeader('Total items');
+        return tableHeader('Total Items');
       },
       accessor: (data: { orderLine: any }) => {
         return (
