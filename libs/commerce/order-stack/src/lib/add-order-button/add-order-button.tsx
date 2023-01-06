@@ -1,7 +1,8 @@
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '@zonofi/shared';
-import { OSVGS } from '../svg';
+import { SVGS } from '../../../../Assets';
+
 
 interface AddOrderButtonProps {
   navigate: () => void;
@@ -12,12 +13,12 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
       style={{
         justifyContent: 'center',
         alignItems: 'center',
-        height: '85vh',   
-        zIndex:-1 
+        height: '85vh',
+        zIndex: -1
       }}
     >
       <img
-        src={OSVGS.cartIcon}
+        src={SVGS.cartIcon}
         alt=""
         style={{
           width: 110,

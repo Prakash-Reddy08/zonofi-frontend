@@ -2,7 +2,6 @@ export * from './lib/order-details-table/order-details-table';
 export * from './lib/order-details-summary/order-details-summary';
 export * from './lib/commerce-order-stack';
 export * from './lib/order-header/order-header';
-export * from './lib/svg/index';
 export * from './lib/render-action-row/render-action-row';
 export * from './lib/order-list/order-list';
 export * from './lib/icons/index';
@@ -11,4 +10,4 @@ export * from './lib/empty-order-header/empty-order-header';
 export * from './lib/react-calender/react-calender';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/orders-floating-nav/orders-floating-nav';
-export * from "./lib/fulfilment-select-input/FulfilmentSelectInput"
+export * from './lib/fulfillment-select-input/fulfillment-select-input';

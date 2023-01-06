@@ -3,25 +3,22 @@ import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
 import { ReactTable } from '@zonofi/shared';
-import { OSVGS } from '../svg';
-import { useNavigate } from 'react-router-dom';
-import { SVGS } from 'libs/commerce/Assets';
+import { SVGS } from '../../../../Assets';
+import { getPrincipalWorkspaceDetails, OrderData, useAppSelector } from '@zonofi/seller-rtk-store';
 interface OrderListProps {
-  sellerWorkspaceId: string;
-  customerWorkspaceId: string;
   handleSortBy: (value: string, type: string) => void;
   sortByOrderValue: string;
   setSortByOrderValue: (value: string) => void;
   sortByOrderDate: string;
   setSortByOrderDate: (value: string) => void;
   transactionType?: string;
-  orderList?: any;
-  inviteId?:string;
+  orderList?: OrderData[];
+  navigate: (path?: string) => void;
+  inviteId: string;
 }
 
 export const OrderList: React.FC<OrderListProps> = ({
-  sellerWorkspaceId,
-  customerWorkspaceId,
+
   handleSortBy,
   sortByOrderValue,
   setSortByOrderValue,
@@ -29,10 +26,11 @@ export const OrderList: React.FC<OrderListProps> = ({
   setSortByOrderDate,
   transactionType,
   orderList,
+  navigate,
   inviteId
 }) => {
-  const navigate = useNavigate();
 
+  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const tableHeader = (headerText: string) => {
     return (
       <div
@@ -392,10 +390,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? '#1e3334'
                     : data?.status === 'Cancelled'
-                    ? '#36282e'
-                    : data?.status === 'PaymentAuthorized'
-                    ? 'rgb(0, 166, 109)'
-                    : '#2d2e38',
+                      ? '#36282e'
+                      : data?.status === 'PaymentAuthorized'
+                        ? 'rgb(0, 166, 109)'
+                        : '#2d2e38',
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -407,10 +405,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? '#00c17f'
                       : data?.status === 'Cancelled'
-                      ? '#e85b49'
-                      : data.status === 'PaymentAuthorized'
-                      ? 'white'
-                      : '#9295a5',
+                        ? '#e85b49'
+                        : data.status === 'PaymentAuthorized'
+                          ? 'white'
+                          : '#9295a5',
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -454,7 +452,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             >
               <img
                 style={{ width: '24px', height: '24px', color: '#9295a5' }}
-                src={OSVGS.rightArrowCircleIconActive}
+                src={SVGS.rightArrowCircleIconActive}
                 alt="<"
               />
             </div>
@@ -474,7 +472,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    navigate(`/order-details?swid=${sellerWorkspaceId}&oid=${id}&cid=${inviteId}`);
+    navigate(`/order-details?swid=${principalWorkspaceDetails?.sellerId}&oid=${id}&cid=${inviteId}`);
   };
 
   return (

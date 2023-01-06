@@ -5,7 +5,7 @@ import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import FulfilmentSelectInput from '../fulfilment-select-input/FulfilmentSelectInput';
+import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
@@ -160,7 +160,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           marginTop: '-3%',
         }}
       >
-        <FulfilmentSelectInput
+        <FulfillmentSelectInput
           showDropdown={showState}
           setShowDropdown={setShowState}
         />

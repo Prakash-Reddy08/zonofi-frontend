@@ -13,12 +13,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 
 const LABEL_FONT_SIZE = 16;
 
-interface FulfilmentSelectInputProps {
+interface FulfillmentSelectInputProps {
   showDropdown: boolean;
   setShowDropdown: (value: boolean) => void;
 }
 
-export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
+export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   props
 ) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
@@ -26,20 +26,20 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const defaultFulfilmentArray = data?.filter(
+  const defaultFullfilmentArray = data?.filter(
     (el) => el.id === orderRequest?.fullFillmentLocationId
   );
-  let defaultFulfilment = undefined;
-  let defaultFulfilmentId = undefined;
-  if (defaultFulfilmentArray || data) {
-    defaultFulfilment =
-      defaultFulfilmentArray[0]?.fulfillmentLocationCode ??
+  let defaultFullfilment = undefined;
+  let defaultFullfilmentId = undefined;
+  if (defaultFullfilmentArray || data) {
+    defaultFullfilment =
+      defaultFullfilmentArray[0]?.fulfillmentLocationCode ??
       data[0]?.fulfillmentLocationCode;
 
-    defaultFulfilmentId = defaultFulfilmentArray[0]?.id ?? data[0]?.id;
+    defaultFullfilmentId = defaultFullfilmentArray[0]?.id ?? data[0]?.id;
   }
-  const [state, setState] = useState(defaultFulfilment);
-  const [id, setId] = useState(defaultFulfilmentId);
+  const [state, setState] = useState(defaultFullfilment);
+  const [id, setId] = useState(defaultFullfilmentId);
   const { showDropdown, setShowDropdown } = props;
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const [post] = useCreateOrUpdateOrderMutation();
@@ -103,7 +103,8 @@ export const FulfilmentSelectInput: React.FC<FulfilmentSelectInputProps> = (
                   <Pressable key={index} style={[styles.dropDownListStyle]}>
                     <Text
                       onPress={() => {
-                        onChangeText(label?.fulfillmentLocationCode, label.id);
+                        if (label?.fulfillmentLocationCode)
+                          onChangeText(label?.fulfillmentLocationCode, label.id);
                       }}
                       style={[styles.textStyleMain]}
                     >
@@ -167,4 +168,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FulfilmentSelectInput;
+export default FulfillmentSelectInput;
