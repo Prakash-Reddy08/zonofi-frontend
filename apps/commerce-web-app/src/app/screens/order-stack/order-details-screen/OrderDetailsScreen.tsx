@@ -43,7 +43,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     }
   }, [token]);
 
-
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
@@ -104,7 +103,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         />
       </View>
       <OrderDetailsTable
-        orderStatus={orderStatus}
+        orderStatus={response.data?.status}
         orderlineData={response?.data?.orderLine}
       />
 

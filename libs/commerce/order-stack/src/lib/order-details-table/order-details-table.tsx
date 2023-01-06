@@ -13,7 +13,8 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 
 interface OrderDetailsTableProps {
-  orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  // orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderStatus: string;
   orderlineData: OrderLine[];
 }
 
@@ -31,7 +32,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
-  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails)
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
 
   useEffect(() => {
     setProductQnty(
@@ -50,10 +53,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-            ...x,
-            quantity: parseInt(value.length === 0 ? 0 : value),
-            update: x.quantity !== value,
-          }
+              ...x,
+              quantity: parseInt(value.length === 0 ? 0 : value),
+              update: x.quantity !== value,
+            }
           : x;
       })
     );
@@ -65,9 +68,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         productQnty.map((x) => {
           return x.id === parseInt(id)
             ? {
-              ...x,
-              addLoading: true,
-            }
+                ...x,
+                addLoading: true,
+              }
             : x;
         })
       );
@@ -302,7 +305,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         const changeQuantity = selectedOrder?.update ?? false;
         const updateQuantityLoading = selectedOrder?.addLoading;
 
-        return orderStatus === 'draft' || orderStatus === 'submitted' ? (
+        return orderStatus === 'PaymentAuthorized' ? (
           <div
             style={{
               flexDirection: 'row',
@@ -371,7 +374,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 color: '#FFFFFF',
-                marginRight: '10%',
+                marginRight: '2%',
                 marginLeft: '10%',
               }}
             >
@@ -455,7 +458,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderlineData ?? []}
         isCustomer={false}
-        navigation={() => { }}
+        navigation={() => {}}
         padding={15}
       />
     </View>
