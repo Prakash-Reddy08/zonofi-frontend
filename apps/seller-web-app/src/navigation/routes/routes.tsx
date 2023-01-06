@@ -39,6 +39,7 @@ import {
   ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
+  SalesIcon,
 } from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
@@ -332,6 +333,9 @@ const linking = {
               },
               products: {
                 path: 'products',
+              },
+              commerceApp: {
+                path: 'commerceApp',
               },
             },
           },
@@ -1174,7 +1178,7 @@ const renderAppSidebar = (
                     paddingBottom: 3,
                   }}
                 >
-                  <PrincipalIcon
+                  <SalesIcon
                     color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
                     width={24}
                     height={24}

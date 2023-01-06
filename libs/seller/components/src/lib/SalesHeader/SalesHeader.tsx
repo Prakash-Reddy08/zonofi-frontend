@@ -38,7 +38,8 @@ const SalesHeader = ({
   const route = useRoute();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'orders' || route.name === 'orderApp';
+  const orderAppList = ['commerceApp', 'orders', 'orderApp'];
+  const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
@@ -155,7 +156,7 @@ const SalesHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('orders');
+                  navigateTo('commerceApp');
                 }}
               >
                 <Text

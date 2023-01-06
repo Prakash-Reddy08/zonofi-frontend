@@ -10,22 +10,22 @@ import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
   dispatch,
-  useCreateOrderMutation,
   useAppSelector,
   getToken,
   useLazyGetFulfillmentLocationsQuery,
   addOrderRequest,
   updatePrincipalWorkspaceDetails,
+  useCreateOrUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 
-interface EmptyOrderScreenProps { }
+interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
-  const [post, response] = useCreateOrderMutation();
+  const [post, response] = useCreateOrUpdateOrderMutation();
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
@@ -51,17 +51,17 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     sendMessageToMainApp({
       emptyOrderScreen: true,
     });
-
   }, []);
-
 
   React.useEffect(() => {
     if (response.isSuccess) {
       dispatch(addOrderRequest(response?.originalArgs?.body));
-      dispatch(updatePrincipalWorkspaceDetails({
-        sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
-        customerId: response.originalArgs?.body?.customerId
-      }))
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
+          customerId: response.originalArgs?.body?.customerId,
+        })
+      );
     }
   }, [response]);
 
@@ -73,8 +73,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (storeToken) {
-      fetchLocation({ principalWorkspaceId: workspaceId, inviteId: customerInviteId });
-
+      fetchLocation({
+        principalWorkspaceId: workspaceId,
+        inviteId: customerInviteId,
+      });
     }
   }, [storeToken]);
 
@@ -85,7 +87,9 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
-          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find((x) => x.isDefault)?.id,
+          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find(
+            (x) => x.isDefault
+          )?.id,
           orderMetaData: {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
@@ -93,8 +97,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+              Math.random() * 486
+            )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
@@ -102,10 +106,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           sellerWorkspaceId: workspaceId,
         },
         workspaceId: workspaceId,
-
       });
-  }, [fetchLocationResponse])
-
+  }, [fetchLocationResponse]);
 
   return (
     <LinearGradientCard
@@ -114,7 +116,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         colors.backgroundLinearGradient.secondColor,
       ]}
     >
-      {response.isLoading ? (
+      {response.isLoading && fetchLocationResponse.isSuccess ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>

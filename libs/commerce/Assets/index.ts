@@ -4,6 +4,15 @@ import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import DropDown from './svgs/Dropdown.svg';
+import Filter from './svgs/filterGrey.svg';
+import Sort from './svgs/sortbyIcons.svg';
+import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
+import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
+import sortbyIcon from './svgs/sortbyIcon.svg';
+import emptyStateIcon from './svgs/emptyStateIcon.svg';
+import RightArrowCircleIcon from './svgs/rightArrowCircleIcon.svg';
+import closeIcon from './svgs/closeIcon.svg';
+import cartIcon from './svgs/cartIcon.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -12,4 +21,13 @@ export const SVGS = {
   CloseIcon: CloseIcon,
   SearchIcon: SearchIcon,
   DropDown: DropDown,
+  Filter: Filter,
+  Sort: Sort,
+  LeftArrowCircleIcon: LeftArrowCircleIcon,
+  rightArrowCircleIconActive: rightArrowCircleIconActive,
+  sortbyIcon: sortbyIcon,
+  emptyStateIcon: emptyStateIcon,
+  RightArrowCircleIcon: RightArrowCircleIcon,
+  closeIcon: closeIcon,
+  cartIcon: cartIcon,
 };
