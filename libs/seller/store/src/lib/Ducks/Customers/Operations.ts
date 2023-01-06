@@ -23,4 +23,6 @@ export {
   removeCustomerReminder,
   sendSMSToCustomers,
   getCustomerSMSTemplate,
+  getFilterCustomerList,
+  getFilterCustomerSearchList,
 } from './customersThunk';

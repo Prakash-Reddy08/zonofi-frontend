@@ -130,6 +130,8 @@ const initialState: UserPreferencesState = {
     inviteId: '',
     principalWorkspaceId: '',
     spaceName: '',
+    workspaceId: '',
+    referenceNumber:0
   },
   selectedPreferences: {
     activeTab: 'COMMUNICATION',

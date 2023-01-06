@@ -25,6 +25,15 @@ const Header = ({ title, ...props }) => {
     'outstandingByRoute',
     'outstandingByTeamMember',
   ].includes(route.name);
+  const isBothFormatsDownload = [
+    'dueByCustomerReport',
+    'dueByRoute',
+    'teamCollection',
+    'teamCollectionSummary',
+    'outstandingByRoute',
+    'outstandingByTeamMember',
+    'customerLedgerSummary',
+  ].includes(route.name);
   const isFromDaybookPage = route?.params['isDaybook'] === true;
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -75,9 +84,7 @@ const Header = ({ title, ...props }) => {
     );
     updateDateFilters(
       SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      date.endDate,
       date.endDate,
       date.type
     );
@@ -146,7 +153,9 @@ const Header = ({ title, ...props }) => {
                 height: '56%',
                 width:
                   props.selectedId === DayFilterOption.Select_Date
-                    ? props.isTeamRoute
+                    ? props.isTeamRoute ||
+                      props.isOutstandingByRoute ||
+                      props.isOutstandingByTeamMember
                       ? '28%'
                       : '19%'
                     : '19%',
@@ -180,7 +189,7 @@ const Header = ({ title, ...props }) => {
           />
         </Popup>
         {props.disableDownload &&
-          (!isSummary ? (
+          (!isBothFormatsDownload ? (
             <TouchableOpacity
               style={styles.downloadIconTouchable}
               onPress={() => props.handleCSV()}

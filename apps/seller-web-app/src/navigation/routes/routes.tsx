@@ -39,6 +39,7 @@ import {
   ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
+  SalesIcon,
 } from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
@@ -59,6 +60,7 @@ import {
 } from '../stacks';
 import moment from 'moment-timezone';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 const env = envConfig.getConfigValue('ENV');
 const WorkspaceListVertical = (props) => {
@@ -303,8 +305,14 @@ const linking = {
           principal: {
             path: 'principal',
             screens: {
+              selectPrincipal: {
+                path: 'selectPrincipal',
+              },
               order: {
                 path: 'order',
+              },
+              commerceApp: {
+                path: 'commerceApp',
               },
               claims: {
                 path: 'claims',
@@ -326,6 +334,9 @@ const linking = {
               products: {
                 path: 'products',
               },
+              commerceApp: {
+                path: 'commerceApp',
+              },
             },
           },
           app: {
@@ -338,6 +349,14 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
+          commerceApp: {
+            path: 'commerce',
+            screens: {
+              order: {
+                path: 'order',
+              },
+            },
+          },
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
@@ -1017,10 +1036,18 @@ const renderAppSidebar = (
     const params = queryString.parse(location.search);
     return { path, params };
   };
+  const user = userOperations.getUser();
   let { path, params } = getPathAndParamsFromLocation(window.location);
 
   let tabName = path.split('/')[1];
 
+  const salesWorkspaceIds = !_.isEmpty(
+    envConfig.getConfigValue('SALES_WORKSPACE_IDs')
+  )
+    ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',')
+    : [];
+
+  const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
@@ -1136,37 +1163,39 @@ const renderAppSidebar = (
               )}
             </View>
           )}
-          {prop.path === 'sales' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+          {(_isEmpty(salesWorkspaceIds) ||
+            salesWorkspaceIds.includes(workspaceId)) &&
+            prop.path === 'sales' && (
               <View
                 style={{
-                  paddingBottom: 3,
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <PrincipalIcon
-                  color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
-                  width={24}
-                  height={24}
-                />
+                <View
+                  style={{
+                    paddingBottom: 3,
+                  }}
+                >
+                  <SalesIcon
+                    color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
+                    width={24}
+                    height={24}
+                  />
+                </View>
+                <Text
+                  style={{
+                    marginBottom: 10,
+                    color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
+                    textAlign: 'center',
+                    fontSize: 12,
+                    fontFamily: '"Fira Sans", sans-serif',
+                  }}
+                >
+                  Sales
+                </Text>
               </View>
-              <Text
-                style={{
-                  marginBottom: 10,
-                  color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
-                }}
-              >
-                Sales
-              </Text>
-            </View>
-          )}
+            )}
           {prop.path === 'principal' && (
             <View
               style={{

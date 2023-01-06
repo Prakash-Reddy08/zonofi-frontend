@@ -102,7 +102,7 @@ const ViewAllCollection = (props) => {
       if (response?.data) {
         DocumentDownloaderWeb.downloadText(
           response.data,
-          `collection_by_team_members.csv`
+          `collection_by_team_members.${type === 'CSV' ? 'csv' : 'pdf'}`
         );
         setIsDownload(true);
       }

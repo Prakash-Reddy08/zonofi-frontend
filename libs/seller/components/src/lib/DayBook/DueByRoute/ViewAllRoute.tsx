@@ -92,7 +92,10 @@ const ViewAllRoute = (props) => {
     });
     if (response?.status === 200) {
       if (response?.data) {
-        DocumentDownloaderWeb.downloadText(response.data, `due_by_routes.csv`);
+        DocumentDownloaderWeb.downloadText(
+          response.data,
+          `due_by_routes.${type === 'CSV' ? 'csv' : 'pdf'}`
+        );
         setIsDownload(true);
       }
     }

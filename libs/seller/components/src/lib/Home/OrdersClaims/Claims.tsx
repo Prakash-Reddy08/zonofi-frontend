@@ -13,30 +13,31 @@ import { ClaimsVariants } from '../types/enum';
 import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 
 interface ClaimsProps {
-  principalWorkspaceID: string;
+  selectedPrincipal: any;
   claimsData: any;
-  inviteId: string;
   claimIds?: string;
   workspaceId?: string;
 }
 
 export const Claims: React.FC<ClaimsProps> = ({
-  principalWorkspaceID,
-  inviteId,
+  selectedPrincipal,
   claimsData,
   workspaceId,
 }) => {
   const linkTo = useLinkTo();
   useEffect(() => {
-    if (principalWorkspaceID) {
+    if (
+      selectedPrincipal?.principalWorkspaceId &&
+      selectedPrincipal?.workspaceId === workspaceId
+    ) {
       getClaimData();
     }
-  }, [principalWorkspaceID, workspaceId]);
+  }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
 
   async function getClaimData() {
     await claimsData({
-      sellerWorkspaceId: principalWorkspaceID,
-      customerId: inviteId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      customerId: selectedPrincipal?.inviteId,
       requestedTotalItems: 1,
     });
   }
@@ -533,7 +534,7 @@ export const Claims: React.FC<ClaimsProps> = ({
   };
 
   const getEmptyState = () => {
-    if (_.isEmpty(principalWorkspaceID)) {
+    if (_.isEmpty(selectedPrincipal?.principalWorkspaceId)) {
       return true;
     } else if (claimsState?.isLoading) {
       return false;
@@ -555,7 +556,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/principal/claims?claimId=${claimsState?.claim?.id}&inviteId=${inviteId}&workspaceId=${principalWorkspaceID}&appId=CLMAPP01&mode=new`
+          `/admin/principal/claims?claimId=${claimsState?.claim?.id}&inviteId=${selectedPrincipal?.inviteId}&workspaceId=${selectedPrincipal?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
         )
       }
     />

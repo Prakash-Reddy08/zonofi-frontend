@@ -51,6 +51,7 @@ const CustomersDropDown = (props) => {
         updateSelectedPrincipal({
           customerName: data[0].customerName,
           id: data[0].id,
+          workspaceId: data[0]?.clientWorkspaceId,
         })
       );
     }
@@ -163,6 +164,7 @@ const CustomersDropDown = (props) => {
                         updateSelectedPrincipal({
                           customerName: el.customerName,
                           id: el.id,
+                          workspaceId: el?.clientWorkspaceId,
                         })
                       );
                       setShow(!show);

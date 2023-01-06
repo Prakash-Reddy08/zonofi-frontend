@@ -1,8 +1,9 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SendOtpResponse, userApi, UserTokens } from '.';
-import { RootState, UserAuthResponse } from './userAuth.interface';
+import { UserAuthResponse } from './userAuth.interface';
 import _ from 'lodash';
 import { AppType } from '@zonofi/shared';
+import { RootState } from '../root/ReduxStore.store';
 
 export const USER_AUTH_FEATURE_KEY = 'userAuth';
 

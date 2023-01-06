@@ -60,5 +60,6 @@ export * from './DaybookOutstandingTeamMembersSummary';
 export * from './DaybookTeamMemberOutstanding';
 export * from './ReceivingPayments';
 export * from './Settings';
+export * from './Principal';
 
 // export * from './Toast/Toast';

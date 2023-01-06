@@ -23,11 +23,13 @@ import {
   dispatch,
   updateSelectedPrincipal,
 } from '@zonofi/seller-store';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
-
+import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
+import { envConfig } from '@zonofi/seller-helpers';
+import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
 interface ZonoMoneyHeaderProps {}
 
@@ -37,6 +39,11 @@ const PrincipalHeader = ({
   disable,
   workspaceData,
   getLedgerPartyList,
+  detailsData,
+  setDetailsData,
+  buttonVariant,
+  setButtonVariant,
+  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -44,10 +51,54 @@ const PrincipalHeader = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'order' || route.name === 'orderApp';
+  const orderStack = ['order', 'commerceApp', 'orderApp'];
+  const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  const handleSubmitOrder = async () => {
+    // navigation.reset({
+    //   routes: [{ name: 'Principal' }],
+    // });
+    // navigation.navigate('commerceApp');
+
+    const payload = {
+      workspaceId: detailsData?.originalArgs?.workspaceId,
+      body: {
+        documentDate: detailsData?.data?.documentDate,
+        status: 'WaitingForCNF',
+        orderMetaData: { ...detailsData?.data?.orderMetaData },
+        orderLine: [],
+      },
+    };
+    const res = await dispatch(changeOrderDetailsStatus(payload));
+    if (res) {
+      linkTo(`/admin/principal/commerceApp`);
+      setButtonVariant('OrderUpdated');
+      setDetailsData(undefined);
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: selectedPrincipal.spaceName,
+          id: selectedPrincipal.id,
+          inviteId: selectedPrincipal.inviteId,
+          principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+          spaceName: selectedPrincipal.spaceName,
+          workspaceId: selectedPrincipal.clientWorkspaceId,
+          referenceNumber: Math.floor(Math.random() * 486),
+        })
+      );
+    }
+
+    AlertMessage(
+      'Success',
+      `Order ${detailsData?.originalArgs?.orderId} updated sucessfully`,
+      true
+    );
+  };
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
+    ?.split(',');
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -65,6 +116,7 @@ const PrincipalHeader = ({
           inviteId: linkedWorkSpaces[0].inviteId,
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
+          workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
         })
       );
     }
@@ -76,6 +128,7 @@ const PrincipalHeader = ({
         updateSelectedPrincipal({
           id: '',
           customerName: 'All',
+          workspaceId: '',
         })
       );
     }
@@ -131,6 +184,7 @@ const PrincipalHeader = ({
               />
             </View>
           )}
+
           {disable ? (
             <View style={[styles.tabView]}>
               <View
@@ -291,7 +345,11 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('order');
+                  NewAppPrincipalIds?.includes(
+                    selectedPrincipal?.principalWorkspaceId
+                  )
+                    ? navigateTo('commerceApp')
+                    : navigateTo('order');
                 }}
               >
                 <Text
@@ -342,6 +400,40 @@ const PrincipalHeader = ({
           )}
         </View>
       </Animated.View>
+
+      {!hideButton &&
+        ordersApp &&
+        NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
+        buttonVariant !== '' &&
+        buttonVariant !== 'EmptyOrder' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginRight: '1.3%',
+            }}
+            onPress={async () => {
+              buttonVariant === 'SubmitOrder'
+                ? await handleSubmitOrder()
+                : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
+            }}
+          >
+            {buttonVariant === 'SubmitOrder' ? (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                Sumbit Order
+              </Text>
+            ) : (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                Create Order
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
     </View>
   ) : (
     <View
@@ -429,7 +521,7 @@ const PrincipalHeader = ({
             <TouchableOpacity
               style={{ marginLeft: '50%' }}
               onPress={() => {
-                navigateTo('order');
+                navigateTo('commerceApp');
               }}
             >
               <Text

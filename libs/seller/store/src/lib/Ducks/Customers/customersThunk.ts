@@ -29,7 +29,11 @@ import {
   addOutstandingCustomerList,
   addRemindersData,
 } from './customersSlice';
-import { addCustomerList } from './customersSlice';
+import {
+  addCustomerList,
+  addFilterCustomerList,
+  filterSearchedList,
+} from './customersSlice';
 import { AlertMessage } from '@zonofi/seller-components';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -52,6 +56,44 @@ export const getCustomerList = (payload: Payload) => async (dispatch) => {
   response?.data && dispatch(addCustomerList(response.data));
   return response.data;
 };
+
+export const getFilterCustomerList = (payload: Payload) => async (dispatch) => {
+  const { workspaceId, ...paramObject } = payload;
+  const response = await Api.get<CustomerListResponse>(
+    `customers/${workspaceId}?includeWorkspaceMembers=1&includeCustomerGroupAssignments=1&${getParams(
+      paramObject
+    )}`
+  );
+  response?.data && dispatch(addFilterCustomerList(response.data));
+  return response.data;
+};
+
+export const getFilterCustomerSearchList =
+  (payload: Payload) => async (dispatch) => {
+    const { workspaceId, ...paramObject } = payload;
+    const params = _pickBy(paramObject, _identity);
+    const queryParams = Object.keys(params)
+      .map((key) => {
+        const qString: string[] = [];
+        if (Array.isArray(params[key])) {
+          //@ts-ignore
+          for (let index = 0; index < params[key].length; index++) {
+            const value = params[key][index];
+            qString.push(
+              `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+            );
+          }
+          return qString.join('&');
+        }
+        return `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`;
+      })
+      .join('&');
+    const response = await Api.get<CustomerListResponse>(
+      `customers/${workspaceId}?includeWorkspaceMembers=1&includeCustomerGroupAssignments=1&${queryParams}`
+    );
+    response?.data && dispatch(filterSearchedList(response.data));
+    return response.data;
+  };
 
 export const getOutstandingCustomerList = (payload) => async (dispatch) => {
   const { ...paramObject } = payload;

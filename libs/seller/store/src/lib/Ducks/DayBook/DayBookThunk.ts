@@ -232,6 +232,7 @@ export const downloadCollectionByTeamMembers = (payload) => async () => {
       headers: {
         module: 'integration',
       },
+      responseType: 'arraybuffer',
     });
     return response;
   } catch (err) {
@@ -280,6 +281,7 @@ export const downloadDueByCustomers = (payload) => async () => {
       headers: {
         module: 'integration',
       },
+      responseType: 'arraybuffer',
     });
     return response;
   } catch (err) {
@@ -306,6 +308,7 @@ export const downloadDueByRoutes = (payload) => async () => {
       headers: {
         module: 'integration',
       },
+      responseType: 'arraybuffer',
     });
     return response;
   } catch (err) {
@@ -459,6 +462,7 @@ export const downloadCustomerLedgerSummary = (payload) => async () => {
       headers: {
         module: 'integration',
       },
+      responseType: 'arraybuffer',
     });
     return response;
   } catch (err) {

@@ -1,0 +1,70 @@
+import { Api } from '../../lib';
+import _ from 'lodash';
+import {
+  CreateOrderRequest,
+  CreateOrderResponse,
+  addItemsToOrderResponse,
+  addItemsToOrderRequest,
+  ListOrderResponse,
+  ListOrderRequest,
+  FulfillmentLocationResponse,
+} from './model';
+
+export const ordersApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    createOrUpdateOrder: builder.mutation<
+      CreateOrderResponse,
+      { body: CreateOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    addItemsToOrder: builder.mutation<
+      addItemsToOrderResponse,
+      { body: addItemsToOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/additemtoorder/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    getFulfillmentLocations: builder.query<
+      FulfillmentLocationResponse,
+      { principalWorkspaceId: string; inviteId?: string }
+    >({
+      query: (args) => ({
+        url: `fulfillment-locations/${args.principalWorkspaceId}?inviteId=${args?.inviteId}`,
+        method: 'GET',
+      }),
+    }),
+    listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
+      query: (args) => ({
+        url: 'commerce-v2/orders',
+        method: 'GET',
+        params: args,
+      }),
+    }),
+    getOrderDetail: builder.query<
+      CreateOrderResponse,
+      { workspaceId: string; orderId: number }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
+        method: 'GET',
+      }),
+    }),
+  }),
+});
+
+export const {
+  useAddItemsToOrderMutation,
+  useGetFulfillmentLocationsQuery,
+  useLazyGetFulfillmentLocationsQuery,
+  useLazyListOrdersQuery,
+  useLazyGetOrderDetailQuery,
+  useCreateOrUpdateOrderMutation
+} = ordersApi;

@@ -89,6 +89,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                           inviteId: item.inviteId,
                           principalWorkspaceId: item.principalWorkspaceId,
                           spaceName: item.spaceName,
+                          workspaceId: item.clientWorkspaceId,
                         })
                       );
 

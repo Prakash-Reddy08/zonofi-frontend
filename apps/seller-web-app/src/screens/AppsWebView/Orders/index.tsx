@@ -145,8 +145,6 @@ const OrdersAppWebView = (props) => {
     };
   }
 
-
-
   const params = _pickBy(payload, _identity);
 
   const queryParams = Object.keys(params)
@@ -372,7 +370,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   let id = props.route?.params?.id ?? '';
   let getPendingOrderDownloadTasks =
     downloadsOperations.getPendingOrderDownloadTasks(id);

@@ -35,11 +35,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
     case EntityType.Payment:
       return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
     case EntityType.Order:
-      return getOrderFeed(
-        item,
-        item.addInfo as OrderAddInfo,
-        linkTo
-      );
+      return getOrderFeed(item, item.addInfo as OrderAddInfo, linkTo);
     case EntityType.Customer:
       return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
     case EntityType.Invoice:
@@ -47,17 +43,13 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
     case EntityType.Settlement:
       return getSettlementFeed(item, item.addInfo as SettlementAddInfo, linkTo);
     case EntityType.Claim:
-      return getClaimFeed(
-        item,
-        item.addInfo as ClaimAddInfo,
-        linkTo
-      );
+      return getClaimFeed(item, item.addInfo as ClaimAddInfo, linkTo);
     case EntityType.Ledger:
       return getLedgerFeed(
         item,
         item.addInfo as LedgerAddInfo,
         selectedPrincipal,
-        linkTo,
+        linkTo
       );
     default:
       return null;
@@ -131,22 +123,24 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
       style={styles.container}
       onPress={() => {
         const channelObj = channelsOperations.getChannelById(
-          addInfo?.channelId,
+          addInfo?.channelId
         );
 
         if (channelObj) {
           linkTo(
-            `/admin/principal/order?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`,
+            `/admin/principal/order?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
           );
         } else {
           AlertMessage('Error', 'You are not authorized to view the order');
         }
-      }}>
+      }}
+    >
       <View
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
@@ -154,19 +148,23 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
         )}
       </View>
       <View style={styles.infoContainer}>
-        <View style={{width: '80%'}}>
+        <View style={{ width: '80%' }}>
           <Text style={styles.datetimeText}>
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
                   `Order #${
-                    addInfo?.erpOrderNumber || addInfo?.refOrderNumber
-                  } - ${toTitleCase(getOrderVariant(addInfo?.status))}`.trim(),
-                  45,
+                    addInfo?.erpOrderNumber ||
+                    addInfo?.refOrderNumber ||
+                    addInfo?.billingRefNumber
+                  } - ${toTitleCase(
+                    getOrderVariant(addInfo?.status || 'Billed')
+                  )}`.trim(),
+                  45
                 )}
               </Text>
             </View>
@@ -218,21 +216,23 @@ const getLedgerFeed = (
   item: EventModel,
   addInfo: LedgerAddInfo,
   selectedPrincipal: string,
-  linkTo: any,
+  linkTo: any
 ) => {
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={() => {
         linkTo(
-          `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`,
+          `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
         );
-      }}>
+      }}
+    >
       <View
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
@@ -240,19 +240,19 @@ const getLedgerFeed = (
         )}
       </View>
       <View style={styles.infoContainer}>
-        <View style={{width: '80%'}}>
+        <View style={{ width: '80%' }}>
           <Text style={styles.datetimeText}>
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
                   `${
                     selectedPrincipal ?? ''
                   } New Ledger Transactions - Uploaded`.trim(),
-                  40,
+                  40
                 )}
               </Text>
             </View>
@@ -358,14 +358,16 @@ const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
       style={styles.container}
       onPress={() => {
         linkTo(
-          `/admin/principal/claims?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`,
+          `/admin/principal/claims?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
         );
-      }}>
+      }}
+    >
       <View
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
@@ -378,15 +380,14 @@ const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
-                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(getClaimType(
-                    addInfo?.status,
-                    null,
-                  ))}`,
-                  45,
+                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
+                    getClaimType(addInfo?.status, null)
+                  )}`,
+                  45
                 )}
               </Text>
             </View>

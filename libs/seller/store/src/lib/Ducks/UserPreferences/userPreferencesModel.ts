@@ -43,6 +43,8 @@ export interface SelectedPrincipal {
   inviteId?: string;
   principalWorkspaceId?: string;
   spaceName?: string;
+  workspaceId: string;
+  referenceNumber?:number;
 }
 
 export interface PaymentPreferences {

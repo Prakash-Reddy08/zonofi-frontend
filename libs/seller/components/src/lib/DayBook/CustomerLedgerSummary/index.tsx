@@ -83,7 +83,7 @@ const CustomerLedgerSummary = (props) => {
       if (response?.data) {
         DocumentDownloaderWeb.downloadText(
           response.data,
-          `customer_ledger_summary.csv`
+          `customer_ledger_summary.${type === 'CSV' ? 'csv' : 'pdf'}`
         );
         setIsDownload(true);
       }

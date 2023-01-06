@@ -1,0 +1,68 @@
+import { Api } from '../../lib';
+import {
+  SendOTPRequest,
+  SendOTPResponse,
+  VerifyOTPRequest,
+  User,
+  FCMTokenRequest,
+  FCMTokenResponse,
+  loginOnBehalfRequest,
+} from './model';
+
+export const userApi = Api.injectEndpoints({
+  endpoints: (build) => ({
+    sendOTP: build.mutation<SendOTPResponse, SendOTPRequest>({
+      query: (SendOTPRequest) => {
+        return {
+          url: 'sendotp',
+          body: SendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+
+    verifyOTP: build.mutation<User, VerifyOTPRequest>({
+      query: (VerifyOTPRequest) => {
+        return {
+          url: 'verifyotp',
+          body: VerifyOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
+      query: (FCMTokenRequest) => {
+        return {
+          url: 'communication/fcm/details',
+          body: FCMTokenRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    loginOnBehalf: build.mutation<User, loginOnBehalfRequest>({
+      query: (loginOnBehalfRequest) => {
+        return {
+          url: 'user/generateTokenonBehalf',
+          body: loginOnBehalfRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    getUser: build.query<User, void>({
+      query: () => ({
+        url: `users/me`,
+        method: 'GET',
+      }),
+    }),
+  }),
+
+  overrideExisting: true,
+});
+
+export const {
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+  useUpdateFCMTokenMutation,
+  useLoginOnBehalfMutation,
+  useLazyGetUserQuery,
+} = userApi;

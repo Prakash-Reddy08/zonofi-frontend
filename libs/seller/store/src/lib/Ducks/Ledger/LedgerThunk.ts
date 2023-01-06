@@ -163,12 +163,16 @@ export const getLedgerTransactionSearch = (payload) => async (dispatch) => {
 export const downloadLedger = (payload) => async (dispatch) => {
   console.log('in download ledger', payload);
   const { workspaceId, ...paramObject } = payload;
+  const params = _pickBy(paramObject, _identity);
+  const queryParams = Object.keys(params)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+    )
+    .join('&');
   try {
-    const response = await Api.post(
-      `ledgers/download/${workspaceId}`,
-      paramObject
+    const response = await Api.get(
+      `ledgers/download/${workspaceId}?${queryParams}`
     );
-    console.log('response of download ledger', response);
     if (response?.status === 200 && response?.data) {
       const {
         id,
@@ -194,6 +198,24 @@ export const downloadLedger = (payload) => async (dispatch) => {
         })
       );
       return response.data;
+    }
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in downloading ledger' });
+      console.log(err);
+    }
+  }
+};
+
+export const downloadSignedUrlLedger = (payload) => async (dispatch) => {
+  try {
+    const response = await Api.post(`sign/url`, payload);
+    if (response?.status === 200 && response?.data) {
+      return response?.data;
     }
   } catch (err) {
     if (err && err.response && err.response.status !== 401) {

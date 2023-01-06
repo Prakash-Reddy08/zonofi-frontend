@@ -37,7 +37,8 @@ const SalesHeader = ({
   const route = useRoute();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'orders' || route.name === 'orderApp';
+  const orderAppList = ['commerceApp', 'orders', 'orderApp'];
+  const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
@@ -57,6 +58,7 @@ const SalesHeader = ({
           inviteId: linkedWorkSpaces[0].inviteId,
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
+          workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
         })
       );
     }
@@ -68,6 +70,7 @@ const SalesHeader = ({
         updateSelectedPrincipal({
           id: '',
           customerName: 'All',
+          workspaceId: '',
         })
       );
     }
@@ -152,7 +155,7 @@ const SalesHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('orders');
+                  navigateTo('commerceApp');
                 }}
               >
                 <Text

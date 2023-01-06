@@ -29,6 +29,7 @@ interface Customer {
 }
 export interface CreatePaymentResponse {
   paymentRequestId: string;
+  paymentSessionId: string;
   appId: string;
   notifyUrl: string;
   cfToken: string;
@@ -42,6 +43,7 @@ export interface CreatePaymentResponseWeb {
   paymentLink: string;
   orderToken: string;
   paymentRequestId: string;
+  paymentSessionId:string;
   currencyCode: string;
   statusCode: number;
   responseStatus: string;
