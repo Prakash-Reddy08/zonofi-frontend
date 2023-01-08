@@ -16,13 +16,14 @@ import {
   addOrderRequest,
   updatePrincipalWorkspaceDetails,
   useCreateOrUpdateOrderMutation,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 
-interface EmptyOrderScreenProps {}
+interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
@@ -31,16 +32,21 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('wid');
   const customerInviteId = searchParams.get('cid');
+  const customerWorkspaceId = searchParams.get('cwid');
+  const transactionType = searchParams.get('type');
   const navigate = useNavigate();
   const tokenValue = searchParams.get('token');
   const storeToken = useAppSelector(getToken);
-
+  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const navigateToProductList = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
       state: {
         workspaceId: workspaceId,
       },
     });
+  };
+  const navigateToOrderScreen = () => {
+    navigate(`${ROUTES.ORDER_SCREEN}?cwid=${principalWorkspaceDetails.customerId}&swid=${principalWorkspaceDetails.sellerId}&type=${principalWorkspaceDetails.type}`);
   };
 
   const sendMessageToMainApp = (data: string | object) => {
@@ -55,13 +61,16 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      dispatch(addOrderRequest(response?.originalArgs?.body));
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
-          customerId: response.originalArgs?.body?.customerId,
+          customerId: customerWorkspaceId,
+          type: transactionType || 'P',
+          inviteId: customerInviteId
         })
       );
+      dispatch(addOrderRequest(response?.originalArgs?.body));
+
     }
   }, [response]);
 
@@ -97,13 +106,14 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-              Math.random() * 486
-            )}`,
+                Math.random() * 486
+              )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
           orderLine: [],
           sellerWorkspaceId: workspaceId,
+          customerWorkspaceId: principalWorkspaceDetails?.customerId
         },
         workspaceId: workspaceId,
       });
@@ -122,7 +132,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <EmptyOrderHeader />
+          <EmptyOrderHeader navigate={navigateToOrderScreen} />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}
