@@ -49,11 +49,11 @@ const ProductsList = (props: ProductsListProps) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === productId
-          ? { ...x, quantity: value.length === 0 ? minQty : parseInt(value) }
+          ? { ...x, quantity: value.length === 0 ? 0 : parseInt(value) }
           : x;
       })
     );
-    if (value.length !== 0 && parseInt(value) > minQty) {
+    if (value.length !== 0 && parseInt(value) >= minQty) {
       setProductIds(
         productIds.includes(productId) ? productIds : [...productIds, productId]
       );
@@ -80,11 +80,13 @@ const ProductsList = (props: ProductsListProps) => {
     );
   }, [productIds, productQnty]);
 
-  const updateSelection = (id: number) => {
+  const updateSelection = (id: number, minQty: number) => {
     setProductIds(
       productIds.includes(id)
         ? productIds.filter((productId) => productId !== id)
-        : [...productIds, id]
+        : (productQnty.find((x) => x.id === id)?.quantity ?? 0) >= minQty
+        ? [...productIds, id]
+        : productIds
     );
   };
   const tableHeader = (headerText: string) => {
@@ -128,7 +130,10 @@ const ProductsList = (props: ProductsListProps) => {
           >
             <img
               onClick={() => {
-                updateSelection(data?.id);
+                updateSelection(
+                  data?.id,
+                  data?.productVariantAttribute?.minOrderQty ?? 0
+                );
               }}
               src={
                 productIds.includes(data?.id)

@@ -21,7 +21,7 @@ import { ROUTES } from '../../../navigation/routes';
 import { View } from 'react-native';
 import moment from 'moment';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -34,7 +34,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const workspaceId =
     searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId = principalWorkspaceDetails?.inviteId || searchParams.get('cid');
+  const customerInviteId =
+    principalWorkspaceDetails?.inviteId || searchParams.get('cid');
   const navigate = useNavigate();
   const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);
@@ -105,7 +106,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       ]}
       cardStyle={{ flex: 1 }}
     >
-      <View style={{ height: 80, zIndex: 1 }}>
+      <View style={{ height: 140, zIndex: 1 }}>
         <OrderDetailsSummary
           orderStatus={orderStatus}
           orderDetails={response?.data}

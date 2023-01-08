@@ -13,6 +13,8 @@ import emptyStateIcon from './svgs/emptyStateIcon.svg';
 import RightArrowCircleIcon from './svgs/rightArrowCircleIcon.svg';
 import closeIcon from './svgs/closeIcon.svg';
 import cartIcon from './svgs/cartIcon.svg';
+import offerIcon from './svgs/offerIcon.svg';
+import primaryIcon from './svgs/primaryIcon.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -30,4 +32,6 @@ export const SVGS = {
   RightArrowCircleIcon: RightArrowCircleIcon,
   closeIcon: closeIcon,
   cartIcon: cartIcon,
+  offerIcon: offerIcon,
+  primaryIcon: primaryIcon,
 };
