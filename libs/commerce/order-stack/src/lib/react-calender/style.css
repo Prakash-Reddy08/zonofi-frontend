@@ -1,7 +1,7 @@
 table.flex-table {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  width: 98.5%;
   height: 100%;
   margin-left: 1.5%;
   margin-right: 0.5%;
@@ -37,7 +37,7 @@ table.flex-widths.flex-table-aligned thead > tr {
   width: 100%;
 }
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 6px !important;
 }
 
 /* Track */
@@ -47,12 +47,13 @@ table.flex-widths.flex-table-aligned thead > tr {
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: #f1f1f1;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 5px;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #fff;
+  background-color: rgba(255, 255, 255, 0.18);
 }
 
 .dateRangeInput {
