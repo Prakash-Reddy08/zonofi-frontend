@@ -17,13 +17,13 @@ import ProductsHeader from './ProductsHeader';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+// import { useSearchParams } from 'react-router-dom';
 
 const ProductsContainer = (props) => {
   const { getProductsListData, uploadProducts } = props;
   const state = useAppSelector(getProductsState);
-  const [searchParams] = useSearchParams();
-  const salesPage = searchParams.get('salesPage');
+  // const [searchParams] = useSearchParams();
+  const salesPage = props?.route?.params?.salesView;
 
   const selectedLinkedWorkSpace =
     useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;

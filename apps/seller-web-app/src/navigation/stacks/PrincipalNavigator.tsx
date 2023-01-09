@@ -51,7 +51,7 @@ const PrincipalsNavigator = (props) => {
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           {newOrderAppNeeded && (
             <Principal.Screen
@@ -71,10 +71,10 @@ const PrincipalsNavigator = (props) => {
             }}
           />
           <Principal.Screen
-            name="products"
+            name="PrincipalProducts"
             component={ProductsLayout}
             initialParams={{
-              salesPage: true,
+              salesView: true,
             }}
           />
           {!newOrderAppNeeded ? (
