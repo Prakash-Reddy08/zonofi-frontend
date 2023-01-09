@@ -20,7 +20,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -53,7 +53,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       inviteId: customerInviteId,
     });
   }, []);
-
 
   React.useEffect(() => {
     fetchPrincipalLedger({
@@ -111,7 +110,9 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       <OrderDetailsSummary
         orderStatus={orderStatus}
         orderDetails={response?.data}
-        outstandingAmount={principalLedgerResponse.data?.closingBalance}
+        outstandingAmount={Math.abs(
+          principalLedgerResponse.data?.closingBalance ?? 0
+        )}
         navigate={() =>
           navigate(
             `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}`
