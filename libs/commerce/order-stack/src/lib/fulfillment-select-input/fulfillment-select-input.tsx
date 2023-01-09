@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import {
   getActiveOrder,
@@ -28,16 +28,14 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const defaultFullfilmentArray = data?.filter(
-    (el) => el.id === order?.fullFillmentLocationId
-  );
-  let defaultFullfilment = undefined;
-  let defaultFullfilmentId = undefined;
-  if (defaultFullfilmentArray || data) {
-    defaultFullfilment =
-      defaultFullfilmentArray[0]?.fulfillmentLocationCode ??
-      data[0]?.fulfillmentLocationCode;
+  const defaultFullfilmentArray = order?.fullFillmentLocationId
+    ? data?.filter((el) => el.id === order?.fullFillmentLocationId)
+    : data;
 
+  let defaultFullfilment = defaultFullfilmentArray[0]?.fulfillmentLocationCode;
+  let defaultFullfilmentId = defaultFullfilmentArray[0]?.id ?? data[0]?.id;
+  if (defaultFullfilmentArray || data) {
+    defaultFullfilment = defaultFullfilmentArray[0]?.fulfillmentLocationCode;
     defaultFullfilmentId = defaultFullfilmentArray[0]?.id ?? data[0]?.id;
   }
   const [state, setState] = useState(defaultFullfilment);
@@ -46,6 +44,9 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const [post] = useCreateOrUpdateOrderMutation();
 
+  useEffect(() => {
+    setState(defaultFullfilment);
+  }, [defaultFullfilment]);
   const onChangeText = (fulfillmentLocationCode: string, id: string) => {
     setState(fulfillmentLocationCode);
     setId(id);
