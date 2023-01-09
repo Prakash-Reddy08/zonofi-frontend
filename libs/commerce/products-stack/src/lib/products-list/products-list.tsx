@@ -26,24 +26,25 @@ const ProductsList = (props: ProductsListProps) => {
   const order = useAppSelector(getActiveOrder);
   const orderLine = order?.orderLine ?? [];
   useEffect(() => {
-    setProductQnty(
-      response?.data?.productVariantsData?.map(
-        (product: ProductVariantsData) => {
-          return {
-            id: product?.id,
-            quantity:
-              orderLine?.length > 0
-                ? orderLine?.find(
-                    (x) => parseInt(x.productVariantId) === product?.id
-                  )?.quantity
-                : product?.productVariantAttribute?.minOrderQty ?? 0,
-          };
-        }
-      )
-    );
+    response?.data?.productVariantsData?.length > 0 &&
+      setProductQnty(
+        response?.data?.productVariantsData?.map(
+          (product: ProductVariantsData) => {
+            return {
+              id: product?.id,
+              quantity:
+                orderLine?.length > 0
+                  ? orderLine?.find(
+                      (x) => parseInt(x.productVariantId) === product?.id
+                    )?.quantity
+                  : product?.productVariantAttribute?.minOrderQty ?? 0,
+            };
+          }
+        )
+      );
     orderLine?.length > 0 &&
       setProductIds(orderLine?.map((x) => parseInt(x.productVariantId)));
-  }, [response, orderLine]);
+  }, [response]);
 
   const updateQuantity = (productId: number, value: string, minQty: number) => {
     setProductQnty(
