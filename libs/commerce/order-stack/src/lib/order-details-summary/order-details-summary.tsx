@@ -81,7 +81,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     alignment?: FlexAlignType
   ) => {
     return (
-      <View style={{ alignItems: alignment ?? 'center' }}>
+      <View
+        style={{ alignItems: alignment ?? 'center', justifyContent: 'center' }}
+      >
         <Text style={styles.regularText12Grey}>{header}</Text>
         <Text
           style={[
@@ -129,9 +131,23 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 </View>
               ) : null}
             </View>
-            <Text style={styles.dateText}>
-              {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
-            </Text>
+            <View style={styles.cfaSelectedView}>
+              <Text style={styles.dateText}>
+                {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
+              </Text>
+              {/* <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}
+              > */}
+              <Text style={styles.cfaText}>CFA Selected</Text>
+              <FulfillmentSelectInput
+                showDropdown={showState}
+                setShowDropdown={setShowState}
+              />
+              {/* </View> */}
+            </View>
           </View>
           {displayInfo(
             'Total Items Count',
@@ -165,18 +181,6 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)),
             colors.mediumAquamarine.color
           )}
-        </View>
-        <View
-          style={{
-            width: '13%',
-            marginLeft: '4.3%',
-            // marginTop: '-3%',
-          }}
-        >
-          <FulfillmentSelectInput
-            showDropdown={showState}
-            setShowDropdown={setShowState}
-          />
         </View>
       </View>
       <Divider style={styles.divider} />
@@ -214,7 +218,7 @@ const styles = StyleSheet.create({
     paddingRight: '4%',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: '2%',
+    paddingBottom: '0.5%',
     zIndex: -1,
   },
   fontGrey14: {
@@ -244,7 +248,8 @@ const styles = StyleSheet.create({
   vDivider: {
     backgroundColor: colors.independence.color,
     width: 1,
-    height: '100%',
+    height: '75%',
+    alignSelf: 'center',
   },
   regularText16: {
     ...fontConfig.default.regular,
@@ -280,14 +285,25 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 2,
-    marginTop: '0.5%',
+    // marginTop: '0.5%',
     marginBottom: '1%',
   },
   dateText: {
     color: '#9295a5',
     fontFamily: 'Fira Sans',
     fontSize: 12,
-    marginLeft: '4.3%',
+    marginBottom: '3%',
+  },
+  cfaText: {
+    color: '#A1A3B4',
+    fontSize: 12,
+    textTransform: 'capitalize',
+    opacity: 0.46,
+    // marginBottom: '-3%',
+    marginRight: '3%',
+  },
+  cfaSelectedView: {
+    marginLeft: '10%',
   },
 });
 
