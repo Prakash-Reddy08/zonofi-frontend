@@ -20,7 +20,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -115,7 +115,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         outstandingAmount={principalLedgerResponse.data?.closingBalance}
         navigate={() =>
           navigate(
-            `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}`
+            `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}`
           )
         }
       />
