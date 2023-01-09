@@ -54,18 +54,17 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     });
   }, []);
 
-  console.log(principalWorkspaceDetails, 'principalWorkspaceDetails');
 
   React.useEffect(() => {
     fetchPrincipalLedger({
       workspaceId: principalWorkspaceDetails?.customerId,
       params: {
         partyWorkspaceId: principalWorkspaceDetails?.id,
-        fromDate: moment(orderDetails?.createdAt).format('DD/MM/YYYY'),
-        toDate: moment(orderDetails?.createdAt).format('DD/MM/YYYY'),
+        fromDate: '01/04/2022',
+        toDate: '31/03/2023',
       },
     });
-  }, [principalWorkspaceDetails, orderDetails]);
+  }, [principalWorkspaceDetails]);
 
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
