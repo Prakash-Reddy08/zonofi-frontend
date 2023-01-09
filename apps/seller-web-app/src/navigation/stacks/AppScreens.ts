@@ -17,6 +17,7 @@ import {
   GSTNReportsLayout,
   ChatsLayout,
   CommerceOrderAppWebView,
+  CommercePromotions,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -149,6 +150,14 @@ export const screens = [
     name: 'ClaimsAppWebView',
     icon: 'stream',
     component: ClaimsAppWebView,
+    layout: '/admin',
+    hide: true,
+  },
+  {
+    path: 'promotions',
+    name: 'PromotionsView',
+    icon: 'stream',
+    component: CommercePromotions,
     layout: '/admin',
     hide: true,
   },

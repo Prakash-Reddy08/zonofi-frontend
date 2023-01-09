@@ -7,6 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
   CommerceOrderAppWebView,
+  CommercePromotions,
   OrdersAppWebView,
   PartyLedgerDetails,
   PrincipalSelectionLayout,
@@ -53,12 +54,14 @@ const PrincipalsNavigator = (props) => {
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
-          {isGodrejPrincipal && <Principal.Screen
-            name="selectPrincipal"
-            component={PrincipalSelectionLayout}
-          />}
+          {isGodrejPrincipal && (
+            <Principal.Screen
+              name="selectPrincipal"
+              component={PrincipalSelectionLayout}
+            />
+          )}
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}
@@ -96,6 +99,11 @@ const PrincipalsNavigator = (props) => {
               appId: 'CLMAPP01',
               id: claimId[0]?.id,
             }}
+          />
+          <Principal.Screen
+            name="promotions"
+            component={CommercePromotions}
+            initialParams={{}}
           />
         </>
       ) : (
