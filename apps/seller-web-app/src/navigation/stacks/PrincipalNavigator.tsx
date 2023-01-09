@@ -27,6 +27,7 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { envConfig } from '@zonofi/seller-helpers';
+import ProductsLayout from '../../screens/Sales/ProductsLayout';
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
@@ -68,6 +69,12 @@ const PrincipalsNavigator = (props) => {
             initialParams={{
               principal: true,
             }}
+          />
+          <Principal.Screen
+            name="PrincipalProducts"
+            component={ProductsLayout}
+            // initialParams={{
+            // }}
           />
           {!newOrderAppNeeded ? (
             <Principal.Screen

@@ -1,17 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import ReactTable from '../ReactTable';
 import {
   getProductsState,
   Product,
+  ProductVariantsDaum,
   useAppSelector,
 } from '@zonofi/seller-store';
+import ProductDetailsDrawer from './ProductDetailsDrawer';
+import { BlurView } from '../BlurView';
 
 const ProductsTable = (props) => {
   const state = useAppSelector(getProductsState);
-  const [data, setData] = useState<Product[]>([]);
+  const [data, setData] = useState<ProductVariantsDaum[]>([]);
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
@@ -24,6 +27,9 @@ const ProductsTable = (props) => {
       ? `${title.substring(0, total - 5)}...`
       : title;
   };
+  const [isOpen, setIsOpen] = React.useState(false);
+  console.log(data, 'products data');
+  const [selectedId, setSelectedId] = useState('');
   const columns = useMemo(
     () => [
       {
@@ -47,7 +53,7 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -56,15 +62,14 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
-                // marginLeft: '15%',
                 fontFamily: 'Fira Sans',
-                // paddingLeft: '1%',
                 height: 44,
                 justifyContent: 'flex-end',
                 textAlign: 'end',
               }}
             >
-              {data?.variants[0]?.sku ?? '-'}
+              {/* {data?.variants[0]?.sku ?? '-'} */}
+              {data?.sku}
             </div>
           );
         },
@@ -80,7 +85,6 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
                 textAlign: 'right',
-                // marginLeft: 10,
                 width: 100,
                 color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
@@ -90,15 +94,13 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
-                // width: '120px',
                 display: 'flex',
                 justifyContent: 'flex-start',
-                // marginLeft: 10,
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -112,7 +114,50 @@ const ProductsTable = (props) => {
         alignment: 'flex-start',
       },
       {
-        id: 'mdm-code',
+        id: 'upc',
+        Header: () => {
+          return (
+            <div
+              style={{
+                borderBottomWidth: 0.1,
+                borderBottomColor: '#292933',
+                justifyContent: 'flex-end',
+                color: '#9295A5',
+                fontSize: 12,
+                width: '40%',
+                height: 14,
+                marginLeft: 20,
+                font: 'normal normal normal 12px/15px Fira Sans',
+                textAlign: 'center',
+              }}
+            >
+              UPC
+            </div>
+          );
+        },
+        accessor: (data: ProductVariantsDaum) => {
+          return (
+            <div
+              style={{
+                alignItems: 'center',
+                width: '40%',
+                display: 'flex',
+                flexDirection: 'row',
+                fontSize: 14,
+                justifyContent: 'flex-end',
+                fontFamily: 'Fira Sans',
+                color: 'white',
+                textAlign: 'end',
+              }}
+            >
+              {data?.productVariantAttribute?.ean ?? '-'}
+            </div>
+          );
+        },
+        alignment: 'flex-end',
+      },
+      {
+        id: 'base-uom',
         Header: () => {
           return (
             <div
@@ -129,11 +174,11 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              MDM Code
+              Base UOM
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -143,13 +188,12 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 justifyContent: 'flex-end',
-                // marginLeft: '4%',
                 fontFamily: 'Fira Sans',
                 color: 'white',
                 textAlign: 'end',
               }}
             >
-              {'-'}
+              {data?.productVariantAttribute?.baseUom ?? '-'}
             </div>
           );
         },
@@ -164,7 +208,6 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                // width: 110,
                 width: '24%',
                 color: '#9295A5',
                 textAlign: 'end',
@@ -175,12 +218,11 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <span
               style={{
                 alignItems: 'center',
-                // width: '130px',
                 width: '30%',
                 display: 'flex',
                 justifyContent: 'flex-end',
@@ -190,7 +232,8 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              {data?.variants[0]?.productVariantPrices[0]?.price ?? '-'}
+              {data?.productVariantPrices[0]?.price}
+              {/* {data?.variants[0]?.productVariantPrices[0]?.price ?? '-'} */}
             </span>
           );
         },
@@ -205,36 +248,31 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                textAlign: 'end',
-                // marginLeft: 10,
-                // width: 120,
+                textAlign: 'start',
                 width: '30%',
                 color: '#9295A5',
-                // marginRight: '15%',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
-              HSN Code
+              Tax Category
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
-                // width: '120px',
                 width: '40%',
                 display: 'flex',
                 justifyContent: 'flex-end',
-                // marginLeft: '15%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                textAlign: 'end',
+                textAlign: 'start',
               }}
             >
-              {'-'}
+              {data?.taxCategory?.name}
             </div>
           );
         },
@@ -249,8 +287,6 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
-                // marginLeft: 8,
-                // width: 100,
                 width: '10%',
                 color: '#9295A5',
                 textAlign: 'start',
@@ -261,22 +297,25 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
                 width: '130px',
                 display: 'flex',
-                // justifyContent: 'flex-end',
-                // marginLeft: '17%',
                 flexDirection: 'row',
+                justifyContent: 'center',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                textAlign: 'start',
+                // textAlign: 'start',
+                textAlign: 'center',
               }}
             >
-              {titleTruncate(data?.translations[0]?.description ?? '-', 21)}
+              {titleTruncate(
+                data?.translations[0]?.shortDescription ?? '-',
+                21
+              )}
             </div>
           );
         },
@@ -290,7 +329,6 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                // justifyContent: 'center',
                 textAlign: 'right',
                 marginLeft: 2,
                 width: 100,
@@ -303,21 +341,23 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
-                width: '72%',
+                width: '60%',
                 display: 'flex',
-                textAlign: 'right',
+                textAlign: 'center',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                marginLeft: '17%',
+                // marginLeft: '17%',
+                justifyContent: 'center',
               }}
             >
-              {data?.facetValues[1]?.code ?? '-'}
+              {/* {data?.facetValues[1]?.code ?? '-'} */}
+              {'-'}
             </div>
           );
         },
@@ -330,9 +370,8 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                // justifyContent: 'center',
-                textAlign: 'right',
                 marginLeft: 2,
+                textAlign: 'right',
                 width: 100,
                 color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
@@ -342,22 +381,23 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
-                width: '72%',
+                width: '60%',
                 display: 'flex',
-                textAlign: 'right',
+                textAlign: 'center',
                 flexDirection: 'row',
                 fontSize: 14,
-
                 fontFamily: 'Fira Sans',
-                marginLeft: '17%',
+                // marginLeft: '17%',
+                justifyContent: 'center',
               }}
             >
-              {data?.facetValues[0]?.code ?? '-'}
+              {/* {data?.facetValues[0]?.code ?? '-'} */}
+              {'-'}
             </div>
           );
         },
@@ -369,6 +409,14 @@ const ProductsTable = (props) => {
   return (
     <View style={{ height: '100%' }}>
       <br />
+      {/* {isOpen && (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { opacity: 0.18, backgroundColor: '#fff' },
+          ]}
+        />
+      )} */}
       {data?.length > 0 ? (
         <ReactTable
           columns={columns}
@@ -376,7 +424,10 @@ const ProductsTable = (props) => {
           data={data ?? []}
           isloading={state?.productLoadingState}
           isCustomer={false}
-          navigation={() => {}}
+          navigation={(id) => {
+            setIsOpen(true);
+            setSelectedId(id);
+          }}
         />
       ) : (
         <View
@@ -395,6 +446,10 @@ const ProductsTable = (props) => {
           </Text>
         </View>
       )}
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => setIsOpen(false)}
+      />
     </View>
   );
 };

@@ -49,6 +49,7 @@ const SalesNavigator = (props) => {
             initialParams={{
               appId: 'ORDAPP01',
               id: orderId[0]?.id,
+              salesView:true
             }}
           />
         </>
