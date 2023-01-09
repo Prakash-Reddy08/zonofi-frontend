@@ -191,11 +191,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             >
               {data?.skuName ?? '-'}
             </div>
-            {true ? (
+            {/* {true ? (
               <img src={SVGS.offerIcon} style={{ marginLeft: 10 }} />
             ) : (
               <img src={SVGS.primaryIcon} style={{ marginLeft: 10 }} />
-            )}
+            )} */}
           </div>
         );
       },
