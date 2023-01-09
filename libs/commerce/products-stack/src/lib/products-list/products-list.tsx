@@ -206,9 +206,7 @@ const ProductsList = (props: ProductsListProps) => {
             }}
           >
             <sup>₹</sup>
-            {price
-              ?.toString()
-              .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
+            {(price / 100).toFixed(2)}
           </div>
         );
       },
@@ -305,7 +303,7 @@ const ProductsList = (props: ProductsListProps) => {
       accessor: (data: ProductVariantsData) => {
         let value = (
           (productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0) *
-          (data?.productVariantPrices[0]?.price ?? 0)
+          (data?.productVariantPrices[0]?.price / 100 ?? 0)
         ).toFixed(2);
         return (
           <div
