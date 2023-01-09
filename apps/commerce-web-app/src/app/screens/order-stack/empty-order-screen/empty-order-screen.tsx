@@ -59,10 +59,21 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   };
 
   React.useEffect(() => {
+    if (
+      //@ts-ignore
+      (response.isError && response.error.status === 401) ||
+      (fetchLocationResponse.isError &&
+        //@ts-ignore
+        fetchLocationResponse.error.status === 401)
+    ) {
+      sendMessageToMainApp({
+        tokenExpired: true,
+      });
+    }
     sendMessageToMainApp({
       emptyOrderScreen: true,
     });
-  }, []);
+  }, [fetchLocationResponse, response]);
 
   React.useEffect(() => {
     if (response.isSuccess) {
