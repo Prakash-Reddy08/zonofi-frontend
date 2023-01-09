@@ -17,6 +17,7 @@ import ProductsHeader from './ProductsHeader';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
+import { PrincipalHeader } from '../PrincipalHeader';
 // import { useSearchParams } from 'react-router-dom';
 
 const ProductsContainer = (props) => {
@@ -78,7 +79,7 @@ const ProductsContainer = (props) => {
       }}
     >
       <View style={styles.header}>
-        <SalesHeader />
+        {salesPage ? <SalesHeader /> : <PrincipalHeader />}
       </View>
       <ProductsHeader records={state?.product?.length} />
       {state?.productLoadingState ? (

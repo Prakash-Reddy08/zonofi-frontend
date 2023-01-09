@@ -74,7 +74,6 @@ const PrincipalsNavigator = (props) => {
             name="PrincipalProducts"
             component={ProductsLayout}
             initialParams={{
-              salesView: true,
             }}
           />
           {!newOrderAppNeeded ? (
