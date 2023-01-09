@@ -18,7 +18,7 @@ import {
 import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 
-interface OrderScreenProps { }
+interface OrderScreenProps {}
 
 const Filters = [
   { name: 'Cancelled', selected: false, value: ['Cancelled'] },
@@ -36,7 +36,7 @@ const Filters = [
 ];
 
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
-  const [fetchUser] = useLazyGetUserQuery();
+  const [fetchUser, userResponse] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -45,9 +45,10 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
-  const inviteId = searchParams.get('eid');
+  const inviteId = searchParams.get('cid');
+  const principalId = searchParams.get('pid');
   const sellerWorkspaceId = searchParams.get('swid');
-  const transactionType = searchParams.get('type');
+  const transactionType = searchParams.get('type') || 'P';
   const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
 
@@ -57,7 +58,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState(Filters);
-  const [selectedFilters, setSelectedFilters] = useState([]);
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [sortParams, setSortParams] = useState({
@@ -78,12 +79,22 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
+    if (
+      //@ts-ignore
+      (response?.isError && response.error.status === 401) ||
+      //@ts-ignore
+      (userResponse.isError && userResponse.error.status === 401)
+    ) {
+      sendMessageToMainApp({
+        tokenExpired: true,
+      });
+    }
     if (!response?.isFetching) {
       sendMessageToMainApp({
         orderListScreen: true,
       });
     }
-  }, [response]);
+  }, [response, userResponse]);
 
   React.useEffect(() => {
     if (token) {
@@ -96,7 +107,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   }, [tokenValue]);
 
   React.useEffect(() => {
-    let temp = [];
+    let temp: string[] = [];
     filters.map((x) => {
       return x.selected ? (temp = [...temp, ...x.value]) : temp;
     });
@@ -109,12 +120,14 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         updatePrincipalWorkspaceDetails({
           sellerId: sellerWorkspaceId,
           customerId: customerWorkspaceId,
+          type: transactionType,
+          inviteId: inviteId,
+          id: principalId,
         })
       );
   }, [sellerWorkspaceId, customerWorkspaceId]);
 
   React.useEffect(() => {
-    console.log(selectedFilters, 'selectedFilters');
     if (sellerWorkspaceId && customerWorkspaceId) {
       fetch({
         customerWorksapceId: customerWorkspaceId,
@@ -193,7 +206,6 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             setSortByOrderDate={setSortByOrderDate}
             navigate={navigate}
             inviteId={inviteId}
-
           />
         </>
       )}

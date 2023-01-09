@@ -5,7 +5,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
-export const EmptyOrderHeader = () => {
+interface EmptyOrderHeaderProps {
+  navigate: () => void;
+}
+export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
+  navigate,
+}) => {
   const [showState, setShowState] = useState(false);
   const orderDetails = useAppSelector(getActiveOrder);
   const SummaryCard = (label: string, value: number, isAmount = true) => {
@@ -26,6 +31,7 @@ export const EmptyOrderHeader = () => {
           color={'white'}
           size={32}
           style={styles.iconBack}
+          onPress={navigate}
         />
 
         <View style={styles.statusContainer}>

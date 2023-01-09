@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard } from '@zonofi/shared';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -14,17 +14,19 @@ import {
   useAppSelector,
   useLazyGetOrderDetailQuery,
   useLazyGetFulfillmentLocationsQuery,
+  useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
-import { View } from 'react-native';
+import moment from 'moment';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
   const [searchParams] = useSearchParams();
-  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
+  const [fetchLocation, locationResponse] =
+    useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -32,10 +34,14 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const workspaceId =
     searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
   const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId = searchParams.get('cid');
+  const customerInviteId =
+    principalWorkspaceDetails?.inviteId || searchParams.get('cid');
   const navigate = useNavigate();
   const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);
+  const [fetch, response] = useLazyGetOrderDetailQuery();
+  const [fetchPrincipalLedger, principalLedgerResponse] =
+    useLazyGetPrincipalLedgerBalanceQuery();
 
   React.useEffect(() => {
     if (token) {
@@ -43,21 +49,42 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     }
   }, [token]);
 
-
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
       inviteId: customerInviteId,
     });
-  }, []);
+  }, [workspaceId, customerInviteId]);
 
-  const [fetch, response] = useLazyGetOrderDetailQuery();
+  React.useEffect(() => {
+    fetchPrincipalLedger({
+      workspaceId: principalWorkspaceDetails?.customerId,
+      params: {
+        partyWorkspaceId: principalWorkspaceDetails?.id,
+        fromDate: '01/04/2022',
+        toDate: '31/03/2023',
+      },
+    });
+  }, [principalWorkspaceDetails]);
 
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
   };
 
   React.useEffect(() => {
+    if (
+      //@ts-ignore
+      (response?.isError && response.error.status === 401) ||
+      (principalLedgerResponse.isError &&
+        //@ts-ignore
+        principalLedgerResponse.error.status === 401) ||
+      //@ts-ignore
+      (locationResponse.isError && locationResponse.error.status === 401)
+    ) {
+      sendMessageToMainApp({
+        tokenExpired: true,
+      });
+    }
     if (response?.isSuccess) {
       sendMessageToMainApp({
         commerceWeb: {
@@ -66,7 +93,13 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         },
       });
     }
-  }, [response]);
+  }, [
+    response,
+    principalWorkspaceDetails,
+    principalLedgerResponse,
+    locationResponse,
+  ]);
+
   React.useEffect(() => {
     if (workspaceId && orderId && tokenValue) {
       fetch({
@@ -92,22 +125,28 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       ]}
       cardStyle={{ flex: 1 }}
     >
-      <View style={{ height: 80, zIndex: 1 }}>
-        <OrderDetailsSummary
-          orderStatus={orderStatus}
-          orderDetails={response?.data}
-          navigate={() =>
-            navigate(
-              `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}`
-            )
-          }
-        />
-      </View>
-      <OrderDetailsTable
-        orderStatus={orderStatus}
-        orderlineData={response?.data?.orderLine}
-      />
-
+      {response.isFetching ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
+          <OrderDetailsSummary
+            orderStatus={orderStatus}
+            orderDetails={response?.data}
+            outstandingAmount={Math.abs(
+              principalLedgerResponse.data?.closingBalance ?? 0
+            )}
+            navigate={() =>
+              navigate(
+                `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
+              )
+            }
+          />
+          <OrderDetailsTable
+            orderStatus={response.data?.status}
+            orderlineData={response?.data?.orderLine}
+          />
+        </>
+      )}
       {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
         response?.data?.status
       ) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}

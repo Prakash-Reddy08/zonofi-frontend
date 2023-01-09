@@ -6,6 +6,7 @@ import {
   CreateOrderResponse,
   FulfillmentLocation,
   FulfillmentLocationResponse,
+  PrincipalWorkspaceDetails,
 } from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
@@ -13,10 +14,7 @@ const SLICE_FEATURE_KEY = 'Orders';
 interface OrderData {
   order: CreateOrderResponse | null;
   request: CreateOrderRequest | null;
-  principalWorkspaceDetails: {
-    sellerId: string;
-    customerId: string;
-  };
+  principalWorkspaceDetails: PrincipalWorkspaceDetails;
   fulfillmentLocations: FulfillmentLocation[] | null;
 }
 
@@ -26,6 +24,9 @@ export const initialOrderState: OrderData = {
   principalWorkspaceDetails: {
     sellerId: '',
     customerId: '',
+    type: '',
+    inviteId: '',
+    id: '',
   },
   fulfillmentLocations: null,
 };
@@ -45,7 +46,7 @@ export const ordersSlice = createSlice({
     },
     updatePrincipalWorkspaceDetails(
       state,
-      action: PayloadAction<{ sellerId: string; customerId: string }>
+      action: PayloadAction<PrincipalWorkspaceDetails>
     ) {
       state.principalWorkspaceDetails = action.payload;
     },

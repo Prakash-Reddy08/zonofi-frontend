@@ -14,11 +14,19 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   totalQuantity: number;
   facets: any[];
-  fullFillmentLocationId?:string;
+  fullFillmentLocationId?: string;
   discount?: number;
   tax?: number;
-  subTotalWithTaxAmount: number,
-  taxAmount: number,
+  subTotalWithTaxAmount: number;
+  taxAmount: number;
+}
+
+export interface PrincipalWorkspaceDetails {
+  sellerId: string;
+  customerId: string;
+  type: string;
+  inviteId: string;
+  id: string;
 }
 
 export interface CreateOrderRequest {
@@ -29,6 +37,7 @@ export interface CreateOrderRequest {
   orderLine?: any[];
   sellerWorkspaceId?: string;
   fullFillmentLocationId: string;
+  customerWorkspaceId?: string;
 }
 
 export interface ActiveOrder {
@@ -283,4 +292,22 @@ export interface ListOrderRequest {
   endDate: string;
   filter?: { status: string[] };
   searchKeyword?: string;
+}
+
+export interface CustomerMetadataRequest {
+  customerId: string;
+  metricDate: string;
+}
+
+export interface CustomerMetadataResponse {
+  id: string;
+  metricDate: string;
+  customerId: string;
+  outStandingDate: string;
+  outStandingAmount: number;
+  customerCode: string;
+  suggestedOrderTriggered: boolean;
+  orderPDT: null;
+  createdDate: string;
+  updatedDate: string;
 }
