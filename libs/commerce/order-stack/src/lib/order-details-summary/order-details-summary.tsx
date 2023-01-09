@@ -4,24 +4,22 @@ import React, { useState } from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
-import {
-  CreateOrderResponse,
-  CustomerMetadataResponse,
-} from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 import { Divider } from 'react-native-paper';
+import moment from 'moment';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
   orderDetails: CreateOrderResponse;
-  customerMetaData: CustomerMetadataResponse;
+  outstandingAmount: number;
   navigate: () => void;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderStatus,
   orderDetails,
-  customerMetaData,
+  outstandingAmount,
   navigate,
 }) => {
   const [showState, setShowState] = useState(false);
@@ -131,7 +129,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 </View>
               ) : null}
             </View>
-            <Text style={styles.dateText}>30 Dec, 2022</Text>
+            <Text style={styles.dateText}>
+              {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
+            </Text>
           </View>
           {displayInfo(
             'Total Items Count',
@@ -184,17 +184,13 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Outstanding Date • `}</Text>
           <Text style={styles.fontWhite14}>
-            {customerMetaData
-              ? customerMetaData.outStandingDate
-              : `30 Dec, 2022`}
+            {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Outstanding Amt • `}</Text>
           <Text style={styles.fontWhite14}>
-            {customerMetaData
-              ? currencyFormat.format(customerMetaData.outStandingAmount)
-              : currencyFormat.format(5000)}
+            {currencyFormat.format(outstandingAmount)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
