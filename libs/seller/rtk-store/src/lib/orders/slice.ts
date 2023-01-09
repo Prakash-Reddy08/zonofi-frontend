@@ -22,10 +22,11 @@ export const initialOrderState: OrderData = {
   order: null,
   request: null,
   principalWorkspaceDetails: {
-    sellerId: '',
-    customerId: '',
+    sellerWorkspaceId: '',
+    customerWorkspaceId: '',
     type: '',
     inviteId: '',
+    principalWorkspaceId: '',
     id: '',
   },
   fulfillmentLocations: null,

@@ -5,20 +5,16 @@ import {
   RenderActionRow,
 } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  getToken,
   useAppSelector,
-  useLazyGetUserQuery,
-  dispatch,
-  addToken,
   useLazyListOrdersQuery,
-  updatePrincipalWorkspaceDetails,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 
-interface OrderScreenProps {}
+
 
 const Filters = [
   { name: 'Cancelled', selected: false, value: ['Cancelled'] },
@@ -35,27 +31,20 @@ const Filters = [
   },
 ];
 
-export const OrderScreen: React.FC<OrderScreenProps> = () => {
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
-  const [searchParams] = useSearchParams();
+export const OrderScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
 
-  const token = searchParams.get('token');
-  const customerWorkspaceId = searchParams.get('cwid');
-  const inviteId = searchParams.get('cid');
-  const principalId = searchParams.get('pid');
-  const sellerWorkspaceId = searchParams.get('swid');
-  const transactionType = searchParams.get('type') || 'P';
-  const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
 
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 10;
   const [isFilterSelected, setIsFilterSelected] = useState(false);
-
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState(Filters);
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
@@ -80,10 +69,9 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      //@ts-ignore
-      (response?.isError && response.error.status === 401) ||
-      //@ts-ignore
-      (userResponse.isError && userResponse.error.status === 401)
+      response?.isError &&
+      isFetchBaseQueryError(response.error) &&
+      response.error.status === 401
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -94,17 +82,9 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
         orderListScreen: true,
       });
     }
-  }, [response, userResponse]);
+  }, [response]);
 
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
 
-  React.useEffect(() => {
-    if (tokenValue) fetchUser();
-  }, [tokenValue]);
 
   React.useEffect(() => {
     let temp: string[] = [];
@@ -114,25 +94,16 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
     setSelectedFilters(temp);
   }, [filters]);
 
-  React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId)
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: sellerWorkspaceId,
-          customerId: customerWorkspaceId,
-          type: transactionType,
-          inviteId: inviteId,
-          id: principalId,
-        })
-      );
-  }, [sellerWorkspaceId, customerWorkspaceId]);
 
   React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId) {
+    if (
+      principalWorkspaceDetails?.sellerWorkspaceId &&
+      principalWorkspaceDetails.customerWorkspaceId
+    ) {
       fetch({
-        customerWorksapceId: customerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
-        transactionType: transactionType,
+        customerWorksapceId: principalWorkspaceDetails.customerWorkspaceId,
+        sellerWorkspaceId: principalWorkspaceDetails.sellerWorkspaceId,
+        transactionType: principalWorkspaceDetails.type,
         pageNo: pageNo,
         pageSize: pageSize,
         sortBy: sortParams.sortBy,
@@ -148,8 +119,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
       });
     }
   }, [
-    customerWorkspaceId,
-    sellerWorkspaceId,
+    principalWorkspaceDetails,
     dateSelectionRange?.startDate,
     dateSelectionRange?.endDate,
     pageNo,
@@ -205,7 +175,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             sortByOrderDate={sortByOrderDate}
             setSortByOrderDate={setSortByOrderDate}
             navigate={navigate}
-            inviteId={inviteId}
+            inviteId={principalWorkspaceDetails.inviteId}
           />
         </>
       )}

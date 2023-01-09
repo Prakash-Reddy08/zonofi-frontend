@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -6,10 +6,6 @@ import {
   OrdersFloatingNav,
 } from '@zonofi/commerce-order-stack';
 import {
-  addToken,
-  dispatch,
-  getActiveOrder,
-  getToken,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetOrderDetailQuery,
@@ -18,52 +14,35 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
-import moment from 'moment';
 
-interface OrderDetailsScreenProps { }
 
-export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
+export const OrderDetailsScreen: React.FC = () => {
   const orderStatus = 'draft';
-  const [searchParams] = useSearchParams();
   const [fetchLocation, locationResponse] =
     useLazyGetFulfillmentLocationsQuery();
-  const orderDetails = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const workspaceId =
-    searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
-  const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId =
-    principalWorkspaceDetails?.inviteId || searchParams.get('cid');
+  const [searchParams] = useSearchParams();
+  const orderId = searchParams.get('id') || searchParams.get('oid')
   const navigate = useNavigate();
-  const token = searchParams.get('token');
-  const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
   const [fetchPrincipalLedger, principalLedgerResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
 
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
-
-  React.useEffect(() => {
-    fetchLocation({
-      principalWorkspaceId: workspaceId,
-      inviteId: customerInviteId,
-    });
-  }, [workspaceId, customerInviteId]);
 
   React.useEffect(() => {
     fetchPrincipalLedger({
-      workspaceId: principalWorkspaceDetails?.customerId,
+      workspaceId: principalWorkspaceDetails?.customerWorkspaceId,
       params: {
         partyWorkspaceId: principalWorkspaceDetails?.id,
         fromDate: '01/04/2022',
         toDate: '31/03/2023',
       },
+    });
+    fetchLocation({
+      principalWorkspaceId: principalWorkspaceDetails?.sellerWorkspaceId,
+      inviteId: principalWorkspaceDetails?.inviteId,
     });
   }, [principalWorkspaceDetails]);
 
@@ -73,13 +52,10 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      //@ts-ignore
-      (response?.isError && response.error.status === 401) ||
-      (principalLedgerResponse.isError &&
-        //@ts-ignore
+      (response?.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
+      (principalLedgerResponse.isError && isFetchBaseQueryError(principalLedgerResponse?.error) &&
         principalLedgerResponse.error.status === 401) ||
-      //@ts-ignore
-      (locationResponse.isError && locationResponse.error.status === 401)
+      (locationResponse.isError && isFetchBaseQueryError(locationResponse?.error) && locationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -89,7 +65,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       sendMessageToMainApp({
         commerceWeb: {
           ...response,
-          customerId: principalWorkspaceDetails?.customerId,
+          customerId: principalWorkspaceDetails?.customerWorkspaceId,
         },
       });
     }
@@ -101,18 +77,18 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   ]);
 
   React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue) {
+    if (principalWorkspaceDetails && orderId) {
       fetch({
-        workspaceId: workspaceId,
-        orderId: orderId,
+        workspaceId: principalWorkspaceDetails?.sellerWorkspaceId,
+        orderId: parseInt(orderId),
       });
     }
-  }, [workspaceId, tokenValue]);
+  }, [principalWorkspaceDetails, orderId]);
 
   const navigateToProducts = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
       state: {
-        workspaceId: workspaceId,
+        workspaceId: principalWorkspaceDetails?.sellerWorkspaceId,
       },
     });
   };
@@ -137,7 +113,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
             )}
             navigate={() =>
               navigate(
-                `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
+                `${ROUTES.ORDER_LIST}`
               )
             }
           />

@@ -127,3 +127,7 @@ export const getLastMessageTimeToken = createSelector(
   getUserAuthState,
   (state) => state.lastMessageTimeToken
 );
+export const getIsAuthenticated = createSelector(
+  getUserAuthState,
+  (state) => state.isAuthenticated
+);

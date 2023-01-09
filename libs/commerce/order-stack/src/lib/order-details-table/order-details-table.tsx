@@ -55,10 +55,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? 0 : value),
-              update: x.quantity !== value,
-            }
+            ...x,
+            quantity: parseInt(value.length === 0 ? 0 : value),
+            update: x.quantity !== value,
+          }
           : x;
       })
     );
@@ -70,9 +70,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         productQnty.map((x) => {
           return x.id === parseInt(id)
             ? {
-                ...x,
-                addLoading: true,
-              }
+              ...x,
+              addLoading: true,
+            }
             : x;
         })
       );
@@ -87,7 +87,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   const addOrder = (pId: string) => {
     setUpdateQuantityLoading(pId);
-    if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
+    if (principalWorkspaceDetails.sellerWorkspaceId && getOrderDetails?.id) {
       addToOrder({
         body: {
           orderId: getOrderDetails.id.toString(),
@@ -95,7 +95,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           quantity:
             productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
         },
-        workspaceId: principalWorkspaceDetails?.sellerId,
+        workspaceId: principalWorkspaceDetails?.sellerWorkspaceId,
       });
     }
   };
@@ -590,7 +590,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderlineData ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={10}
       />
     </View>

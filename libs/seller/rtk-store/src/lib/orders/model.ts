@@ -22,10 +22,11 @@ export interface CreateOrderResponse {
 }
 
 export interface PrincipalWorkspaceDetails {
-  sellerId: string;
-  customerId: string;
+  sellerWorkspaceId: string;
+  customerWorkspaceId: string;
   type: string;
   inviteId: string;
+  principalWorkspaceId: string;
   id: string;
 }
 

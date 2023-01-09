@@ -472,7 +472,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    navigate(`/order-details?swid=${principalWorkspaceDetails?.sellerId}&oid=${id}&cid=${inviteId}`);
+    navigate(`/order-details?id=${id}`);
   };
 
   return (

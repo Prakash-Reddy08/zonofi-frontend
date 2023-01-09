@@ -10,6 +10,7 @@ import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
 import { miscellaneousSlice } from '../miscellaneous';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
+import { ordersSlice } from '../orders';
 
 const persistConfig = {
   key: 'root',
@@ -20,6 +21,7 @@ const persistConfig = {
     channelsSlice.name,
     kycSlice.name,
     inviteSlice.name,
+    ordersSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
 };

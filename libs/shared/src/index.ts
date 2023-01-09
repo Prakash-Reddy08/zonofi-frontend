@@ -12,6 +12,7 @@ export * from './lib/loading-spinner/loading-spinner';
 export * from './lib/types/enum';
 export * from './lib/types/interfaces';
 export * from './lib/helpers/get-config';
+export * from './lib/helpers/query-error-type';
 export * from './lib/colors/colors';
 export * from './lib/shimmer-place-holder/shimmer-place-holder';
 export * from './lib/shimmer-text/shimmer-text';

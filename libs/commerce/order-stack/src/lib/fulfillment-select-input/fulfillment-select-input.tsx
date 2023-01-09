@@ -54,13 +54,13 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   };
 
   React.useEffect(() => {
-    if (orderRequest && principalWorkspaceDetails.sellerId) {
+    if (orderRequest && principalWorkspaceDetails.sellerWorkspaceId) {
       post({
         body: {
           ...orderRequest,
           fullFillmentLocationId: id ?? '',
         },
-        workspaceId: principalWorkspaceDetails.sellerId,
+        workspaceId: principalWorkspaceDetails.sellerWorkspaceId,
       });
     }
   }, [state]);
@@ -68,12 +68,12 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   React.useEffect(() => {
     if (
       !data &&
-      principalWorkspaceDetails.sellerId &&
-      principalWorkspaceDetails.customerId
+      principalWorkspaceDetails.sellerWorkspaceId &&
+      principalWorkspaceDetails.customerWorkspaceId
     ) {
       fetchLocation({
-        principalWorkspaceId: principalWorkspaceDetails.sellerId,
-        inviteId: principalWorkspaceDetails.customerId,
+        principalWorkspaceId: principalWorkspaceDetails.sellerWorkspaceId,
+        inviteId: principalWorkspaceDetails.customerWorkspaceId,
       });
     }
   }, [data]);
