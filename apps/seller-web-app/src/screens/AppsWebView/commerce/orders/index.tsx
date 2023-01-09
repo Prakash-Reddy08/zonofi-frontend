@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
+  dispatch,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   useAppSelector,
@@ -36,7 +37,9 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 
   const onReceiveMessage = (event) => {
     const data = event?.data;
-    if (data?.orderListScreen) {
+    if (data?.tokenExpired) {
+      dispatch(userOperations.logout());
+    } else if (data?.orderListScreen) {
       setButtonVariant('CreateOrder');
     } else if (data?.commerceWeb) {
       setButtonVariant(

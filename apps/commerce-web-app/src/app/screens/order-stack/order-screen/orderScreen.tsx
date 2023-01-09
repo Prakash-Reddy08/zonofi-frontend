@@ -36,7 +36,7 @@ const Filters = [
 ];
 
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
-  const [fetchUser] = useLazyGetUserQuery();
+  const [fetchUser, userResponse] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -79,12 +79,22 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
+    if (
+      //@ts-ignore
+      (response?.isError && response.error.status === 401) ||
+      //@ts-ignore
+      (userResponse.isError && userResponse.error.status === 401)
+    ) {
+      sendMessageToMainApp({
+        tokenExpired: true,
+      });
+    }
     if (!response?.isFetching) {
       sendMessageToMainApp({
         orderListScreen: true,
       });
     }
-  }, [response]);
+  }, [response, userResponse]);
 
   React.useEffect(() => {
     if (token) {
