@@ -6,6 +6,7 @@ import ReactTable from '../ReactTable';
 import {
   getProductsState,
   Product,
+  ProductVariantsDaum,
   useAppSelector,
 } from '@zonofi/seller-store';
 import ProductDetailsDrawer from './ProductDetailsDrawer';
@@ -13,7 +14,7 @@ import { BlurView } from '../BlurView';
 
 const ProductsTable = (props) => {
   const state = useAppSelector(getProductsState);
-  const [data, setData] = useState<Product[]>([]);
+  const [data, setData] = useState<ProductVariantsDaum[]>([]);
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
@@ -27,7 +28,7 @@ const ProductsTable = (props) => {
       : title;
   };
   const [isOpen, setIsOpen] = React.useState(false);
-
+  console.log(data, 'products data');
   const [selectedId, setSelectedId] = useState('');
   const columns = useMemo(
     () => [
@@ -52,7 +53,7 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -67,7 +68,8 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              {data?.variants[0]?.sku ?? '-'}
+              {/* {data?.variants[0]?.sku ?? '-'} */}
+              {data?.sku}
             </div>
           );
         },
@@ -92,7 +94,7 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -112,7 +114,7 @@ const ProductsTable = (props) => {
         alignment: 'flex-start',
       },
       {
-        id: 'mdm-code',
+        id: 'upc',
         Header: () => {
           return (
             <div
@@ -124,16 +126,16 @@ const ProductsTable = (props) => {
                 fontSize: 12,
                 width: '40%',
                 height: 14,
-                marginLeft: 10,
+                marginLeft: 20,
                 font: 'normal normal normal 12px/15px Fira Sans',
-                textAlign: 'end',
+                textAlign: 'center',
               }}
             >
-              MDM Code
+              UPC
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -148,7 +150,7 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              {'-'}
+              {data?.productVariantAttribute?.ean ?? '-'}
             </div>
           );
         },
@@ -176,7 +178,7 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -191,7 +193,7 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              {'-'}
+              {data?.productVariantAttribute?.baseUom ?? '-'}
             </div>
           );
         },
@@ -216,7 +218,7 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <span
               style={{
@@ -230,7 +232,8 @@ const ProductsTable = (props) => {
                 textAlign: 'end',
               }}
             >
-              {data?.variants[0]?.productVariantPrices[0]?.price ?? '-'}
+              {data?.productVariantPrices[0]?.price}
+              {/* {data?.variants[0]?.productVariantPrices[0]?.price ?? '-'} */}
             </span>
           );
         },
@@ -245,17 +248,17 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                textAlign: 'end',
+                textAlign: 'start',
                 width: '30%',
                 color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
-              HSN Code
+              Tax Category
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
@@ -266,10 +269,10 @@ const ProductsTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                textAlign: 'end',
+                textAlign: 'start',
               }}
             >
-              {'-'}
+              {data?.taxCategory?.name}
             </div>
           );
         },
@@ -284,7 +287,6 @@ const ProductsTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
-
                 width: '10%',
                 color: '#9295A5',
                 textAlign: 'start',
@@ -295,21 +297,25 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
                 width: '130px',
                 display: 'flex',
-
                 flexDirection: 'row',
+                justifyContent: 'center',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                textAlign: 'start',
+                // textAlign: 'start',
+                textAlign: 'center',
               }}
             >
-              {titleTruncate(data?.translations[0]?.description ?? '-', 21)}
+              {titleTruncate(
+                data?.translations[0]?.shortDescription ?? '-',
+                21
+              )}
             </div>
           );
         },
@@ -335,21 +341,23 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
-                width: '72%',
+                width: '60%',
                 display: 'flex',
-                textAlign: 'right',
+                textAlign: 'center',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                marginLeft: '17%',
+                // marginLeft: '17%',
+                justifyContent: 'center',
               }}
             >
-              {data?.facetValues[1]?.code ?? '-'}
+              {/* {data?.facetValues[1]?.code ?? '-'} */}
+              {'-'}
             </div>
           );
         },
@@ -362,8 +370,8 @@ const ProductsTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                textAlign: 'right',
                 marginLeft: 2,
+                textAlign: 'right',
                 width: 100,
                 color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
@@ -373,21 +381,23 @@ const ProductsTable = (props) => {
             </div>
           );
         },
-        accessor: (data: Product) => {
+        accessor: (data: ProductVariantsDaum) => {
           return (
             <div
               style={{
                 alignItems: 'center',
-                width: '72%',
+                width: '60%',
                 display: 'flex',
-                textAlign: 'right',
+                textAlign: 'center',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-                marginLeft: '17%',
+                // marginLeft: '17%',
+                justifyContent: 'center',
               }}
             >
-              {data?.facetValues[0]?.code ?? '-'}
+              {/* {data?.facetValues[0]?.code ?? '-'} */}
+              {'-'}
             </div>
           );
         },
