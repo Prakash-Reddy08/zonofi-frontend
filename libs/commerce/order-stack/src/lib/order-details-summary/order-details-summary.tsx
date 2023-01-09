@@ -170,7 +170,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           style={{
             width: '13%',
             marginLeft: '4.3%',
-            marginTop: '-3%',
+            // marginTop: '-3%',
           }}
         >
           <FulfillmentSelectInput
@@ -286,6 +286,12 @@ const styles = StyleSheet.create({
     height: 2,
     marginTop: '0.5%',
     marginBottom: '1%',
+  },
+  dateText: {
+    color: '#9295a5',
+    fontFamily: 'Fira Sans',
+    fontSize: 12,
+    marginLeft: '4.3%',
   },
 });
 
