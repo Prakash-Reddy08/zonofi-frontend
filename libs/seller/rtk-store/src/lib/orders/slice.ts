@@ -26,6 +26,7 @@ export const initialOrderState: OrderData = {
     customerId: '',
     type: '',
     inviteId: '',
+    id: '',
   },
   fulfillmentLocations: null,
 };

@@ -26,6 +26,7 @@ export interface PrincipalWorkspaceDetails {
   customerId: string;
   type: string;
   inviteId: string;
+  id: string;
 }
 
 export interface CreateOrderRequest {

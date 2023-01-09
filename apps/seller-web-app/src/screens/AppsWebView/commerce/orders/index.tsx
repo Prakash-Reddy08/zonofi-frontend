@@ -62,14 +62,16 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
             linkedWorkspace?.clientWorkspaceId
           }&type=${route?.params?.salesPage ? 'S' : 'P'}`
         : route?.params?.orderId
-        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}`
+        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
         : `${commerceAppUrl}?token=${token}&swid=${
             linkedWorkspace?.principalWorkspaceId
           }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${
             selectedPrincipal.inviteId
           }&oid=${route?.params?.orderId}&refid=${
             selectedPrincipal.referenceNumber
-          }&type=${route?.params?.salesPage ? 'S' : 'P'}`,
+          }&pid=${selectedPrincipal.id}&type=${
+            route?.params?.salesPage ? 'S' : 'P'
+          }`,
     width: '100%',
     height: '100%',
     frameBorder: 0,

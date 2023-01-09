@@ -4,23 +4,22 @@ import React, { useState } from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
-import {
-  CreateOrderResponse,
-  CustomerMetadataResponse,
-} from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 import { Divider } from 'react-native-paper';
+import moment from 'moment';
 
 interface OrderDetailsSummaryProps {
   orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
   orderDetails: CreateOrderResponse;
-  customerMetaData: CustomerMetadataResponse;
+  outstandingAmount: number;
   navigate: () => void;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderStatus,
   orderDetails,
+  outstandingAmount,
   navigate,
 }) => {
   const [showState, setShowState] = useState(false);
@@ -130,7 +129,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 </View>
               ) : null}
             </View>
-            <Text style={styles.dateText}>30 Dec, 2022</Text>
+            <Text style={styles.dateText}>
+              {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
+            </Text>
           </View>
           {displayInfo(
             'Total Items Count',
@@ -169,7 +170,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           style={{
             width: '13%',
             marginLeft: '4.3%',
-            marginTop: '-3%',
+            // marginTop: '-3%',
           }}
         >
           <FulfillmentSelectInput
@@ -182,11 +183,15 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       <View style={styles.bottomContainer}>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Outstanding Date • `}</Text>
-          <Text style={styles.fontWhite14}>{` 30 Dec, 2022`}</Text>
+          <Text style={styles.fontWhite14}>
+            {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Outstanding Amt • `}</Text>
-          <Text style={styles.fontWhite14}>{currencyFormat.format(5000)}</Text>
+          <Text style={styles.fontWhite14}>
+            {currencyFormat.format(outstandingAmount)}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Net Value  • `}</Text>
@@ -212,15 +217,17 @@ const styles = StyleSheet.create({
     paddingBottom: '2%',
     zIndex: -1,
   },
-  fontGrey14: { color: colors.manatee.color, fontSize: 14 },
-  fontWhite14: { color: colors.white.color, fontSize: 14 },
-  row: { flexDirection: 'row', width: '100%' },
-  dateText: {
-    color: '#9295a5',
-    fontFamily: 'Fira Sans',
-    fontSize: 12,
-    marginLeft: 30,
+  fontGrey14: {
+    color: colors.metallicSilver.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
   },
+  fontWhite14: {
+    color: colors.white.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
+  },
+  row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },
   regularText: {
     ...fontConfig.default.regular,
@@ -273,8 +280,14 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 2,
-    marginTop: '3%',
+    marginTop: '0.5%',
     marginBottom: '1%',
+  },
+  dateText: {
+    color: '#9295a5',
+    fontFamily: 'Fira Sans',
+    fontSize: 12,
+    marginLeft: '4.3%',
   },
 });
 

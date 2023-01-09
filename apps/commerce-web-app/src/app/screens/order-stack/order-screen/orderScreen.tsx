@@ -18,7 +18,7 @@ import {
 import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 
-interface OrderScreenProps { }
+interface OrderScreenProps {}
 
 const Filters = [
   { name: 'Cancelled', selected: false, value: ['Cancelled'] },
@@ -46,6 +46,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
   const inviteId = searchParams.get('cid');
+  const principalId = searchParams.get('pid');
   const sellerWorkspaceId = searchParams.get('swid');
   const transactionType = searchParams.get('type') || 'P';
   const tokenValue = useAppSelector(getToken);
@@ -110,7 +111,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
           sellerId: sellerWorkspaceId,
           customerId: customerWorkspaceId,
           type: transactionType,
-          inviteId: inviteId
+          inviteId: inviteId,
+          id: principalId,
         })
       );
   }, [sellerWorkspaceId, customerWorkspaceId]);
@@ -194,7 +196,6 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
             setSortByOrderDate={setSortByOrderDate}
             navigate={navigate}
             inviteId={inviteId}
-
           />
         </>
       )}
