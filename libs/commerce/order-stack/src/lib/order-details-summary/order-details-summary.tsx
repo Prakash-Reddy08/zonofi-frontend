@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     paddingRight: '4%',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: '2%',
+    paddingBottom: '1%',
     zIndex: -1,
   },
   fontGrey14: {
