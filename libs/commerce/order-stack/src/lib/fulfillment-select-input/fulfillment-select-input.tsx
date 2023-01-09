@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import _ from "lodash"
+import _ from 'lodash';
 import {
   getActiveOrder,
   getFulfillmentLocations,
@@ -24,7 +24,7 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
 ) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
   const orderRequest = useAppSelector(getOrderRequest);
-  const order = useAppSelector(getActiveOrder)
+  const order = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -106,7 +106,10 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
                     <Text
                       onPress={() => {
                         if (label?.fulfillmentLocationCode)
-                          onChangeText(label?.fulfillmentLocationCode, label.id);
+                          onChangeText(
+                            label?.fulfillmentLocationCode,
+                            label.id
+                          );
                       }}
                       style={[styles.textStyleMain]}
                     >
@@ -125,7 +128,7 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 4,
+    // marginTop: 4,
   },
   dropDownContainer: {
     height: 35,
