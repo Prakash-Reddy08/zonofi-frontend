@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard } from '@zonofi/shared';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -20,7 +20,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const orderStatus = 'draft';
@@ -125,23 +125,28 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       ]}
       cardStyle={{ flex: 1 }}
     >
-      {/* <View style={{ height: 80, zIndex: 1 }}> */}
-      <OrderDetailsSummary
-        orderStatus={orderStatus}
-        orderDetails={response?.data}
-        outstandingAmount={principalLedgerResponse.data?.closingBalance}
-        navigate={() =>
-          navigate(
-            `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}`
-          )
-        }
-      />
-      {/* </View> */}
-      <OrderDetailsTable
-        orderStatus={response.data?.status}
-        orderlineData={response?.data?.orderLine}
-      />
-
+      {response.isFetching ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
+          <OrderDetailsSummary
+            orderStatus={orderStatus}
+            orderDetails={response?.data}
+            outstandingAmount={Math.abs(
+              principalLedgerResponse.data?.closingBalance ?? 0
+            )}
+            navigate={() =>
+              navigate(
+                `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}`
+              )
+            }
+          />
+          <OrderDetailsTable
+            orderStatus={response.data?.status}
+            orderlineData={response?.data?.orderLine}
+          />
+        </>
+      )}
       {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
         response?.data?.status
       ) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
