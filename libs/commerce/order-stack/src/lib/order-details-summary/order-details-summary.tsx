@@ -40,8 +40,36 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 
   const getTag = () => {
     return (
-      <View style={styles.tagContainer}>
-        <Text style={styles.tagText}>
+      <View
+        style={[
+          styles.tagContainer,
+          {
+            backgroundColor:
+              orderDetails?.status === 'Active'
+                ? '#1e3334'
+                : orderDetails?.status === 'Cancelled'
+                ? '#36282e'
+                : orderDetails?.status === 'PaymentAuthorized'
+                ? 'rgb(0, 166, 109)'
+                : '#2d2e38',
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.tagText,
+            {
+              color:
+                orderDetails?.status === 'Active'
+                  ? '#00c17f'
+                  : orderDetails?.status === 'Cancelled'
+                  ? '#e85b49'
+                  : orderDetails?.status === 'PaymentAuthorized'
+                  ? 'white'
+                  : '#9295a5',
+            },
+          ]}
+        >
           {getStatus(orderDetails?.status ?? orderStatus)}
         </Text>
       </View>
@@ -75,32 +103,35 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     <View style={styles.mainContainer}>
       <View>
         <View style={[styles.container]}>
-          <View style={styles.row}>
-            <Icon
-              name="chevron-left"
-              type="material"
-              color={colors.white.color}
-              size={30}
-              onPress={navigate}
-            />
-            {orderStatus === 'draft' || orderStatus === 'billed' ? (
-              <View style={styles.statusContainer}>
-                <View style={styles.rowCenter}>
-                  <Text style={styles.regularText}>{orderDetails?.id}</Text>
-                  <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
-                    {getTag()}
+          <View style={{ width: '18%' }}>
+            <View style={styles.row}>
+              <Icon
+                name="chevron-left"
+                type="material"
+                color={colors.white.color}
+                size={30}
+                onPress={navigate}
+              />
+              {orderStatus === 'draft' || orderStatus === 'billed' ? (
+                <View style={styles.statusContainer}>
+                  <View style={styles.rowCenter}>
+                    <Text style={styles.regularText}>{orderDetails?.id}</Text>
+                    <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
+                      {getTag()}
+                    </View>
                   </View>
                 </View>
-              </View>
-            ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
-              <View style={styles.statusContainer}>
-                <Text style={styles.regularText}>Sridhar Agencies</Text>
-                <View style={styles.rowCenter}>
-                  {getTag()}
-                  <Text style={styles.regularText14Grey}>20180-248U23</Text>
+              ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
+                <View style={styles.statusContainer}>
+                  <Text style={styles.regularText}>Sridhar Agencies</Text>
+                  <View style={styles.rowCenter}>
+                    {getTag()}
+                    <Text style={styles.regularText14Grey}>20180-248U23</Text>
+                  </View>
                 </View>
-              </View>
-            ) : null}
+              ) : null}
+            </View>
+            <Text style={styles.dateText}>30 Dec, 2022</Text>
           </View>
           {displayInfo(
             'Total Items Count',
