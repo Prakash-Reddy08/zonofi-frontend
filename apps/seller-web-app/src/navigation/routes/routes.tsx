@@ -323,6 +323,9 @@ const linking = {
               ledgerDetails: {
                 path: 'ledgerDetails',
               },
+              products: {
+                path: 'products',
+              },
             },
           },
           sales: {

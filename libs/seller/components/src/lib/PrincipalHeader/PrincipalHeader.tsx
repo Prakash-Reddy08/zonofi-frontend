@@ -278,6 +278,26 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
+              <View style={{ marginLeft: '26%' }}>
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    claimsApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'products' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </View>
             </View>
           ) : (
             <View style={styles.tabView}>
@@ -388,6 +408,33 @@ const PrincipalHeader = ({
                   Claims
                 </Text>
                 {claimsApp && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('products', '');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+
+                    fonts.bold,
+                    route.name === 'products' ? styles.selectedTab : styles.tab,
+                    styles.paddingLeftTwenty,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'products' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,

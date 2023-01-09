@@ -17,16 +17,21 @@ import ProductsHeader from './ProductsHeader';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 const ProductsContainer = (props) => {
   const { getProductsListData, uploadProducts } = props;
   const state = useAppSelector(getProductsState);
+  const [searchParams] = useSearchParams();
+  const salesPage = searchParams.get('salesPage');
+
   const selectedLinkedWorkSpace =
     useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;
 
   const getData = async () => {
     let obj = {
       workspaceId: selectedLinkedWorkSpace,
+      // customerWorksapceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
       // workspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
     };
     await getProductsListData(obj);
