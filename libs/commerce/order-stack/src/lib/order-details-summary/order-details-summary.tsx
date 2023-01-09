@@ -21,6 +21,7 @@ interface OrderDetailsSummaryProps {
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderStatus,
   orderDetails,
+  customerMetaData,
   navigate,
 }) => {
   const [showState, setShowState] = useState(false);
@@ -151,11 +152,19 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       <View style={styles.bottomContainer}>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Outstanding Date • `}</Text>
-          <Text style={styles.fontWhite14}>{` 30 Dec, 2022`}</Text>
+          <Text style={styles.fontWhite14}>
+            {customerMetaData
+              ? customerMetaData.outStandingDate
+              : `30 Dec, 2022`}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Outstanding Amt • `}</Text>
-          <Text style={styles.fontWhite14}>{currencyFormat.format(5000)}</Text>
+          <Text style={styles.fontWhite14}>
+            {customerMetaData
+              ? currencyFormat.format(customerMetaData.outStandingAmount)
+              : currencyFormat.format(5000)}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{`Net Value  • `}</Text>
@@ -181,8 +190,16 @@ const styles = StyleSheet.create({
     paddingBottom: '2%',
     zIndex: -1,
   },
-  fontGrey14: { color: colors.manatee.color, fontSize: 14 },
-  fontWhite14: { color: colors.white.color, fontSize: 14 },
+  fontGrey14: {
+    color: colors.metallicSilver.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
+  },
+  fontWhite14: {
+    color: colors.white.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
+  },
   row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },
   regularText: {
@@ -236,7 +253,7 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 2,
-    marginTop: '3%',
+    marginTop: '0.5%',
     marginBottom: '1%',
   },
 });
