@@ -2,7 +2,6 @@ export * from './lib/order-details-table/order-details-table';
 export * from './lib/order-details-summary/order-details-summary';
 export * from './lib/commerce-order-stack';
 export * from './lib/custom-header/custom-header';
-export * from './lib/svg/index';
 export * from './lib/render-action-row/render-action-row';
 export * from './lib/order-list/order-list';
 export * from './lib/icons/index';
