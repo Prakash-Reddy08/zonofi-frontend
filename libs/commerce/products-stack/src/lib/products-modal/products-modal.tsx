@@ -14,7 +14,9 @@ import { useLocation } from 'react-router-dom';
 import {
   useLazyGetProductsListQuery,
   useAddItemsToOrderMutation,
-  addItemsToOrderRequest,
+  addProductsToOrderData,
+  useAppSelector,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../../Assets';
 import Icon from 'react-native-easy-icon';
@@ -29,7 +31,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [searchKey, setSearchKey] = useState('');
   const location = useLocation();
   const workspaceId = location.state.workspaceId;
-  const [addItems, setAddItems] = useState<addItemsToOrderRequest[]>([]);
+  const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
   const [modalVisible, setModalVisible] = useState(true);
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 10;
@@ -37,6 +39,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [endRecord, setEndRecord] = useState(pageSize);
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
+  const order = useAppSelector(getActiveOrder);
 
   const onClose = () => {
     setModalVisible(false);
@@ -56,13 +59,10 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   }, [searchKey, pageNo]);
 
   const addProductsToOrder = async () => {
-    const requests = addItems.map((item) =>
-      addToOrder({
-        body: item,
-        workspaceId: workspaceId,
-      }).unwrap()
-    );
-    await Promise.all(requests);
+    await addToOrder({
+      body: { orderId: String(order?.id), lines: addItems },
+      workspaceId: workspaceId,
+    });
     navigate();
   };
 
