@@ -1,4 +1,5 @@
-import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
+import React from 'react';
+import { SummaryHeader } from '@zonofi/commerce-order-stack';
 import {
   colors,
   isFetchBaseQueryError,
@@ -6,7 +7,6 @@ import {
   LoadingSpinner,
   OrderStatus,
 } from '@zonofi/shared';
-import React from 'react';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
@@ -134,6 +134,15 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
       });
   }, [fetchLocationResponse]);
 
+  const summaryData = [
+    { label: 'Total Items Count', value: 0, color: null },
+    { label: 'Order Value', value: 0, color: null },
+    { label: 'Discount', value: 0, color: null },
+    { label: 'Total Order Value', value: 0, color: null },
+    { label: 'TAX', value: 0, color: null },
+    { label: 'Net Order Value', value: 0, color: null },
+  ];
+
   return (
     <LinearGradientCard
       colors={[
@@ -147,7 +156,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <EmptyOrderHeader navigate={navigateToOrderScreen} />
+          <SummaryHeader
+            navigate={navigateToOrderScreen}
+            summaryData={summaryData}
+          />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}

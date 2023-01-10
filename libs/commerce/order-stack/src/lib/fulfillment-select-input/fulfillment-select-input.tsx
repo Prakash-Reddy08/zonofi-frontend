@@ -11,6 +11,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import CircleIcon from '../icons/CircleIcon';
+import CheckCircleIcon from '../icons/CheckCircleIcon';
 
 const LABEL_FONT_SIZE = 16;
 
@@ -79,20 +81,27 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   }, [data]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, !showDropdown && { height: 71 }]}>
       {!_.isEmpty(data) && (
         <>
-          <Pressable
-            style={[styles.dropDownContainer]}
-            onPress={() => {
-              setShowDropdown(!showDropdown);
+          <View
+            style={{
+              justifyContent: 'center',
             }}
           >
-            <View>
-              <Text style={[styles.dropDownTextInputStyle]}>{state}</Text>
-            </View>
-            <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
-          </Pressable>
+            <Text style={styles.cfaText}>CFA Selected</Text>
+            <Pressable
+              style={[styles.dropDownContainer]}
+              onPress={() => {
+                setShowDropdown(!showDropdown);
+              }}
+            >
+              <View>
+                <Text style={[styles.dropDownTextInputStyle]}>{state}</Text>
+              </View>
+              <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
+            </Pressable>
+          </View>
 
           {showDropdown && (
             <ScrollView
@@ -116,6 +125,19 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
                     >
                       {label?.fulfillmentLocationCode}
                     </Text>
+
+                    <Text
+                      style={{ marginLeft: '3%', alignSelf: 'center' }}
+                      onPress={() => {
+                        if (label?.fulfillmentLocationCode)
+                          onChangeText(
+                            label?.fulfillmentLocationCode,
+                            label.id
+                          );
+                      }}
+                    >
+                      {label.id === id ? <CheckCircleIcon /> : <CircleIcon />}
+                    </Text>
                   </Pressable>
                 );
               })}
@@ -129,7 +151,14 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
 
 const styles = StyleSheet.create({
   container: {
-    // marginTop: 4,
+    zIndex: 9999,
+    padding: 5,
+    paddingRight: 10,
+    justifyContent: 'center',
+    borderRadius: 8,
+    backgroundColor: 'rgb(45, 47, 57)',
+    width: 154,
+    paddingLeft: 10,
   },
   dropDownContainer: {
     height: 35,
@@ -139,6 +168,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: 'rgb(45, 47, 57)',
   },
   iconStyle: {
     color: '#9295a5',
@@ -151,26 +181,30 @@ const styles = StyleSheet.create({
     color: '#A1A3B4',
   },
   dropDown: {
-    borderColor: '#34353e',
-    borderWidth: 1,
-    maxHeight: 200,
+    maxHeight: 150,
     borderRadius: 6,
   },
   dropDownListStyle: {
-    paddingHorizontal: 15,
-    paddingVertical: 10,
     justifyContent: 'space-between',
     flexDirection: 'row',
-    backgroundColor: 'rgb(33, 34, 43)',
+    backgroundColor: 'rgb(45, 47, 57)',
+    marginTop: 8,
   },
   textStyleMain: {
-    fontSize: 16,
+    fontSize: 13,
     color: 'white',
+    width: 140,
   },
   selectedStyle: {
     fontSize: LABEL_FONT_SIZE,
     marginLeft: 15,
     marginTop: 3,
+  },
+  cfaText: {
+    color: '#A1A3B4',
+    fontSize: 12,
+    textTransform: 'capitalize',
+    opacity: 0.46,
   },
 });
 

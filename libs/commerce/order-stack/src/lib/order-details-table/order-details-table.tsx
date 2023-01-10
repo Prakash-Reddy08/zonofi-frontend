@@ -585,7 +585,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, zIndex: -1 }}>
       <ReactTable
         columns={columns}
         data={orderlineData ?? []}

@@ -6,7 +6,7 @@ export * from './lib/render-action-row/render-action-row';
 export * from './lib/order-list/order-list';
 export * from './lib/icons/index';
 export * from './lib/add-order-button/add-order-button';
-export * from './lib/empty-order-header/empty-order-header';
+export * from './lib/order-details-summary-header/order-details-summary-header';
 export * from './lib/react-calender/react-calender';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/orders-floating-nav/orders-floating-nav';
