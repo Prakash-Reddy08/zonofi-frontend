@@ -25,7 +25,6 @@ const ProductsContainer = (props) => {
   const { getProductsListData, uploadProducts, workspaceId } = props;
   const state = useAppSelector(getProductsState);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const linkedWorkspaceId = selectedPrincipal?.id;
   const salesPage = props?.route?.params?.salesView;
   const [response, setResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -33,11 +32,8 @@ const ProductsContainer = (props) => {
   const [isSearchActive, setIsSearchActive] = useState(false);
 
   const pageSize = 20;
-  const linkedWorkspace =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
-  const selectedLinkedWorkSpace =
-    useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;
+
+
 
   const getData = async () => {
     const obj = salesPage
@@ -48,8 +44,8 @@ const ProductsContainer = (props) => {
         searchKey: searchKey,
       }
       : {
-        workspaceId: selectedLinkedWorkSpace,
-        customerWorksapceId: linkedWorkspace?.clientWorkspaceId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerWorksapceId: selectedPrincipal?.workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
         searchKey: searchKey,
@@ -83,10 +79,10 @@ const ProductsContainer = (props) => {
   };
 
   useEffect(() => {
-    if (!_.isEmpty(selectedLinkedWorkSpace)) {
-      getData();
-    }
-  }, [selectedLinkedWorkSpace, pageNo, searchKey]);
+
+    getData();
+
+  }, [pageNo, searchKey]);
 
   useEffect(() => {
     setPageNo(1);
