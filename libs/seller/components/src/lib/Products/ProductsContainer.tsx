@@ -32,7 +32,7 @@ const ProductsContainer = (props) => {
   const [searchKey, setSearchKey] = useState('');
   const [isSearchActive, setIsSearchActive] = useState(false);
 
-  const pageSize = 10;
+  const pageSize = 20;
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
