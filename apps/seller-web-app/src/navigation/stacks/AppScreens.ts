@@ -12,12 +12,10 @@ import {
   HomeLayout,
   ReportsLayout,
   EInvoiceLayout,
-  PartyLedgerDetails,
-  LedgerPartyListLayout,
   GSTNReportsLayout,
   ChatsLayout,
   CommerceOrderAppWebView,
-  CommercePromotions,
+  CommerceSchemes,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -154,10 +152,10 @@ export const screens = [
     hide: true,
   },
   {
-    path: 'promotions',
-    name: 'PromotionsView',
+    path: 'schemes',
+    name: 'SchemesView',
     icon: 'stream',
-    component: CommercePromotions,
+    component: CommerceSchemes,
     layout: '/admin',
     hide: true,
   },

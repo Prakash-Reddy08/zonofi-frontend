@@ -24,8 +24,8 @@
       "@zonofi/commerce-products-stack": [
         "libs/commerce/products-stack/src/index.ts"
       ],
-      "@zonofi/commerce/promotions-stack": [
-        "libs/commerce/promotions-stack/src/index.ts"
+      "@zonofi/commerce-schemes-stack": [
+        "libs/commerce/schemes-stack/src/index.ts"
       ],
       "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
       "@zonofi/field-collection-auth-stack": [

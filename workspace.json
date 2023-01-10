@@ -3,7 +3,7 @@
   "projects": {
     "commerce-order-stack": "libs/commerce/order-stack",
     "commerce-products-stack": "libs/commerce/products-stack",
-    "commerce-promotions-stack": "libs/commerce/promotions-stack",
+    "commerce-schemes-stack": "libs/commerce/schemes-stack",
     "commerce-web-app": "apps/commerce-web-app",
     "commerce-web-app-e2e": "apps/commerce-web-app-e2e",
     "design-system-e2e": "apps/design-system-e2e",

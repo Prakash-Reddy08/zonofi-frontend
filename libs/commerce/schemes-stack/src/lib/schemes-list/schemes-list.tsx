@@ -18,7 +18,7 @@ interface PromotionListProps {
   promotionList?: any;
 }
 
-export const PromotionsList: React.FC<PromotionListProps> = ({
+export const SchemesList: React.FC<PromotionListProps> = ({
   // sellerWorkspaceId,
   // customerWorkspaceId,
   // handleSortBy,
@@ -35,43 +35,44 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
-      switch(headerText){
+      switch (headerText) {
         case 'Promotion Code':
-          return '10.8vw'
+          return '10.8vw';
           break;
         case 'Active Dates':
-          return '10.8vw'
+          return '10.8vw';
           break;
-        case 'SKU': 
-          return '10.9vw'
+        case 'SKU':
+          return '10.9vw';
           break;
-        case 'Discription': 
-          return '23vw'
+        case 'Discription':
+          return '23vw';
           break;
-        case 'Promo type': 
-          return '6vw'
+        case 'Promo type':
+          return '6vw';
           break;
-        case 'Base Value': 
-          return '6vw'
+        case 'Base Value':
+          return '6vw';
           break;
-        default :
+        default:
           return;
-      } 
-    }
-    const marginRight = headerText === 'Discription'  ? 15 : 0
-    const paddingLeft = headerText === 'Promotion Code' ? 10 : 1
+      }
+    };
+    const marginRight = headerText === 'Discription' ? 15 : 0;
+    const paddingLeft = headerText === 'Promotion Code' ? 10 : 1;
     return (
-      <div 
-        style={{ 
+      <div
+        style={{
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'flex-start',
           minWidth: `${renderWidth()}`,
           marginRight,
           paddingLeft,
-        }}>
-        <p 
-          style={{ 
+        }}
+      >
+        <p
+          style={{
             fontSize: '14px',
             color: '#9295a5',
             fontFamily: 'Fira Sans',
@@ -85,19 +86,18 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
   };
 
   const getSvgComponent = (icon: any) => {
-    return  (
+    return (
       <img
         alt={icon}
         src={icon}
-        style=
-          {{ 
-            marginLeft: '5px', 
-            marginTop: '2px' , 
-            width: 20,
-            height: 20,
-          }}
+        style={{
+          marginLeft: '5px',
+          marginTop: '2px',
+          width: 20,
+          height: 20,
+        }}
       />
-    )
+    );
   };
 
   const renderRow = (value: any) => {
@@ -108,7 +108,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
           fontFamily: 'Fira Sans',
           fontWeight: 500,
           marginLeft: 3,
-          minWidth: '10.8vw'
+          minWidth: '10.8vw',
         }}
       >
         {value}
@@ -138,7 +138,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       id: 'Promotion Code',
       Header: () => {
         return tableHeader('Promotion Code');
-      },  
+      },
       accessor: (data: { promotionCode: any }) => {
         return (
           <div
@@ -151,15 +151,15 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               alignItems: 'center',
             }}
           >
-            <p style={{
-              minWidth: 100,
-              fontSize: 14,
-              fontWeight: 500,
+            <p
+              style={{
+                minWidth: 100,
+                fontSize: 14,
+                fontWeight: 500,
               }}
             >
               {data.promotionCode}
             </p>
-            
           </div>
         );
       },
@@ -170,7 +170,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
         return tableHeader('Active Dates');
       },
       accessor: (data: { documentDate: any }) => {
-          return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
+        return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
       },
     },
     {
@@ -188,7 +188,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               minWidth: '10.9vw',
               display: 'flex',
               flexDirection: 'row',
-              alignItems: 'center'
+              alignItems: 'center',
             }}
           >
             {data.Sku}
@@ -201,22 +201,22 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       Header: () => {
         return tableHeader('Discription');
       },
-      accessor: (data: {discription: any}) => {
+      accessor: (data: { discription: any }) => {
         return (
           <div
             style={{
               fontSize: '14px',
               fontFamily: 'Fira Sans',
-              textAlign: "start",
-              width: "80%",
+              textAlign: 'start',
+              width: '80%',
               minWidth: '23vw',
               display: 'flex',
               marginRight: 15,
               flexDirection: 'row',
-              alignItems: 'center'
+              alignItems: 'center',
             }}
           >
-           {data.discription}
+            {data.discription}
           </div>
         );
       },
@@ -226,7 +226,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       Header: () => {
         return tableHeader('Promo type');
       },
-      accessor: (data: {promoType : any}) => {
+      accessor: (data: { promoType: any }) => {
         return (
           <div
             style={{
@@ -234,7 +234,6 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               minWidth: '13.6vw',
-              
             }}
           >
             <span
@@ -245,7 +244,9 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
             >
               {data.promoType}
             </span>
-            {data.promoType === 'Scheme' ? getSvgComponent(PSVGS.copyLink) : getSvgComponent(PSVGS.percentageIcon)}
+            {data.promoType === 'Scheme'
+              ? getSvgComponent(PSVGS.copyLink)
+              : getSvgComponent(PSVGS.percentageIcon)}
           </div>
         );
       },
@@ -255,14 +256,14 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       Header: () => {
         return tableHeader('Base Value');
       },
-      accessor: (data: {baseValue: any}) => {
+      accessor: (data: { baseValue: any }) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               minWidth: '10.18vw',
-              alignItems: 'center'
+              alignItems: 'center',
             }}
           >
             {data.baseValue}
@@ -275,7 +276,7 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
       Header: () => {
         return tableHeader('Free Value');
       },
-      accessor: (data: {freeValue: any}) => {
+      accessor: (data: { freeValue: any }) => {
         return (
           <div
             style={{
@@ -315,14 +316,17 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
                 backgroundColor: '#2D2E38',
                 fontSize: 11,
                 fontWeight: 600,
-                color: '#9295A5'
-                
-
+                color: '#9295A5',
               }}
             >
               {'ORDER THIS'}
               <img
-                style={{ width: '15px', height: '15px', color: '#9295a5', marginLeft: 3 }}
+                style={{
+                  width: '15px',
+                  height: '15px',
+                  color: '#9295a5',
+                  marginLeft: 3,
+                }}
                 src={PSVGS.rightArrowCircleIconActive}
                 alt=">"
               />
@@ -352,9 +356,9 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
   //   );
   //   navigate(`/Promotion-details?wid=${sellerWorkspaceId}&PromotionId=${id}`);
   // };
-  const val = false
+  const val = false;
   return (
-    <View style={{ flex: 1 , maxHeight: '82.3vh'}}>
+    <View style={{ flex: 1, maxHeight: '82.3vh' }}>
       {val ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
@@ -374,4 +378,4 @@ export const PromotionsList: React.FC<PromotionListProps> = ({
   );
 };
 
-export default PromotionsList;
+export default SchemesList;

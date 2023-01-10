@@ -54,7 +54,7 @@ const PrincipalHeader = ({
   const orderStack = ['order', 'commerceApp', 'orderApp'];
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
-  const promotionsApp = route.name === 'promotions';
+  const schemesApp = route.name === 'schemes';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
@@ -451,7 +451,7 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('promotions');
+                  navigateTo('schemes');
                 }}
               >
                 <Text
@@ -459,12 +459,12 @@ const PrincipalHeader = ({
                     fonts.regular,
                     fontSize.p1,
                     fonts.bold,
-                    promotionsApp ? styles.selectedTab : styles.tab,
+                    schemesApp ? styles.selectedTab : styles.tab,
                   ]}
                 >
-                  Promotions
+                  Schemes
                 </Text>
-                {promotionsApp && (
+                {schemesApp && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,

@@ -19,7 +19,7 @@ interface OrderScreenProps {
   route: any;
 }
 
-const CommercePromotions: React.FC<OrderScreenProps> = ({
+const CommerceSchemes: React.FC<OrderScreenProps> = ({
   workspaceData,
   token,
   route,
@@ -37,7 +37,7 @@ const CommercePromotions: React.FC<OrderScreenProps> = ({
   };
 
   const attributes = {
-    src: `${commerceAppUrl}promotions?token=${token}`,
+    src: `${commerceAppUrl}schemes?token=${token}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
@@ -89,4 +89,4 @@ const mapStateToProps = () => {
     token,
   };
 };
-export default connect(mapStateToProps, null)(CommercePromotions);
+export default connect(mapStateToProps, null)(CommerceSchemes);
