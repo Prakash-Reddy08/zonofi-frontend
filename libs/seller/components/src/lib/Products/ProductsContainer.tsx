@@ -22,7 +22,7 @@ import _ from 'lodash';
 import { PrincipalHeader } from '../PrincipalHeader';
 
 const ProductsContainer = (props) => {
-  const { getProductsListData, uploadProducts } = props;
+  const { getProductsListData, uploadProducts, workspaceId } = props;
   const state = useAppSelector(getProductsState);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const linkedWorkspaceId = selectedPrincipal?.id;
@@ -40,26 +40,26 @@ const ProductsContainer = (props) => {
     useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;
 
   const getData = async () => {
-    let obj = salesPage
+    const obj = salesPage
       ? {
-          workspaceId: selectedLinkedWorkSpace,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          searchKey: searchKey,
-        }
+        workspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+      }
       : {
-          workspaceId: selectedLinkedWorkSpace,
-          customerWorksapceId: linkedWorkspace?.clientWorkspaceId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          searchKey: searchKey,
-        };
+        workspaceId: selectedLinkedWorkSpace,
+        customerWorksapceId: linkedWorkspace?.clientWorkspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+      };
     const res = await getProductsListData(obj);
     setResponse(res);
   };
 
   const pickDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
       mapper: [],
     });
