@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -73,13 +73,9 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      //@ts-ignore
-      (response?.isError && response.error.status === 401) ||
-      (principalLedgerResponse.isError &&
-        //@ts-ignore
-        principalLedgerResponse.error.status === 401) ||
-      //@ts-ignore
-      (locationResponse.isError && locationResponse.error.status === 401)
+      (response?.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
+      (principalLedgerResponse.isError && isFetchBaseQueryError(principalLedgerResponse.error) && principalLedgerResponse.error.status === 401) ||
+      (locationResponse.isError && isFetchBaseQueryError(locationResponse.error) && locationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,

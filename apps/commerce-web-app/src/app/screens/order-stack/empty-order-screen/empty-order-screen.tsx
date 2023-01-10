@@ -1,6 +1,7 @@
 import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
 import {
   colors,
+  isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
   OrderStatus,
@@ -23,7 +24,7 @@ import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 
-interface EmptyOrderScreenProps {}
+interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
@@ -60,10 +61,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      //@ts-ignore
-      (response.isError && response.error.status === 401) ||
-      (fetchLocationResponse.isError &&
-        //@ts-ignore
+      (response.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
+      (fetchLocationResponse.isError && isFetchBaseQueryError(fetchLocationResponse.error) &&
         fetchLocationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
@@ -122,8 +121,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-              Math.random() * 486
-            )}`,
+                Math.random() * 486
+              )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },

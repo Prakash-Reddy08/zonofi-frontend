@@ -15,10 +15,10 @@ import {
   useLazyListOrdersQuery,
   updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 
-interface OrderScreenProps {}
+interface OrderScreenProps { }
 
 const Filters = [
   { name: 'Cancelled', selected: false, value: ['Cancelled'] },
@@ -80,10 +80,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      //@ts-ignore
-      (response?.isError && response.error.status === 401) ||
-      //@ts-ignore
-      (userResponse.isError && userResponse.error.status === 401)
+      (response?.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
+      (userResponse.isError && isFetchBaseQueryError(userResponse.error) && userResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
