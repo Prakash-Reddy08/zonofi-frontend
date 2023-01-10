@@ -14,17 +14,30 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   totalQuantity: number;
   facets: any[];
+  fullFillmentLocationId?: string;
   discount?: number;
   tax?: number;
+  subTotalWithTaxAmount: number;
+  taxAmount: number;
+}
+
+export interface PrincipalWorkspaceDetails {
+  sellerId: string;
+  customerId: string;
+  type: string;
+  inviteId: string;
+  id: string;
 }
 
 export interface CreateOrderRequest {
   documentDate: string;
-  customerId: string;
+  customerId?: string;
   status: string;
   orderMetaData: OrderMetaData;
   orderLine?: any[];
   sellerWorkspaceId?: string;
+  fullFillmentLocationId: string;
+  customerWorkspaceId?: string;
 }
 
 export interface ActiveOrder {
@@ -65,6 +78,20 @@ export interface addItemsToOrderResponse {
   proratedLinePriceWithTax: number;
   proratedLineTax: number;
   orderLine?: OrderLine;
+}
+
+export interface FulfillmentLocationResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  locations: FulfillmentLocation[];
+}
+
+export interface FulfillmentLocation {
+  id: string;
+  supplierName?: string;
+  fulfillmentLocationCode?: string;
+  isDefault: boolean;
 }
 
 export interface ProductVariant {
@@ -128,6 +155,15 @@ export interface addItemsToOrderRequest {
   orderId: string;
   productVariantId: string;
   quantity: number;
+}
+
+export interface updateFulfilmentRequest {
+  documentDate: string;
+  customerId?: string;
+  status: string;
+  fullFillmentLocationId: string;
+  orderMetaData: OrderMetaData;
+  orderLine: any[];
 }
 
 export interface getOrderDetailsRequest {
@@ -248,9 +284,30 @@ export interface ListOrderRequest {
   sellerWorkspaceId: string;
   customerWorksapceId: string;
   transactionType: string;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   sortBy: string;
   sortDirection: string;
   startDate: string;
   endDate: string;
+  filter?: string;
+  searchKeyword?: string;
+}
+
+export interface CustomerMetadataRequest {
+  customerId: string;
+  metricDate: string;
+}
+
+export interface CustomerMetadataResponse {
+  id: string;
+  metricDate: string;
+  customerId: string;
+  outStandingDate: string;
+  outStandingAmount: number;
+  customerCode: string;
+  suggestedOrderTriggered: boolean;
+  orderPDT: null;
+  createdDate: string;
+  updatedDate: string;
 }

@@ -28,26 +28,24 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { envConfig } from '@zonofi/seller-helpers';
+import ProductsLayout from '../../screens/Sales/ProductsLayout';
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
-  const jnjPrincipalWorkspaceIds: string[] = envConfig
-    .getConfigValue('JNJ_PRINCIPAL_IDs')
+  const newAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
     ?.split(',');
-  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
-    selectedPrincipal?.id
-  );
-
-  const isGodrejPrincipal =
-    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
 
   const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
+  const newOrderAppNeeded = newAppPrincipalIds?.includes(
+    selectedPrincipal?.principalWorkspaceId
+  );
 
   return (
     <Principal.Navigator
-      initialRouteName={isGodrejPrincipal ? 'selectPrincipal' : 'ledgerDetails'}
+      initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
         headerShown: false,
         title: 'Principal',
@@ -56,7 +54,7 @@ const PrincipalsNavigator = (props) => {
       {!_.isEmpty(linkedWorkSpaces) ||
       workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
-          {isGodrejPrincipal && (
+          {newOrderAppNeeded && (
             <Principal.Screen
               name="selectPrincipal"
               component={PrincipalSelectionLayout}
@@ -73,7 +71,13 @@ const PrincipalsNavigator = (props) => {
               principal: true,
             }}
           />
-          {!isGodrejPrincipal ? (
+          <Principal.Screen
+            name="PrincipalProducts"
+            component={ProductsLayout}
+            // initialParams={{
+            // }}
+          />
+          {!newOrderAppNeeded ? (
             <Principal.Screen
               name="order"
               component={OrdersAppWebView}

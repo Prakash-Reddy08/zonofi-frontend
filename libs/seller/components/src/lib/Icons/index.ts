@@ -48,6 +48,7 @@ export { default as PendingPayment } from './PendingPayment';
 export { default as PrincipalIcon } from './PrincipalIcon';
 export { default as Print } from './Print';
 export { default as RefreshIcon } from './RefreshIcon';
+export {default as SalesIcon} from "./SalesIcon"
 
 export { default as SearchIcon } from './SearchIcon';
 export { default as SendPaymentsIcon } from './SendPaymentsIcon';

@@ -2,33 +2,34 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  Pressable,
   TextInput,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { OSearchIcon } from '../icons';
-import RenderOrderActionItems from '../render-order-action-items/render-order-action-items';
-import { OSVGS } from '../svg';
 import { SVGS } from '../../../../Assets';
+import { colors } from '@zonofi/shared';
+import _ from 'lodash';
 
 export const CustomHeader = (props: any) => {
-  const [text, setText] = useState('');
-
   const {
-    isSearchActive = false,
-    setIsSearchActive = () => {},
-    isFilterSelected = false,
-    setIsFilterSelected = () => {},
+    headerTitle,
+    isSearchActive,
+    setIsSearchActive,
+    isFilterSelected,
+    setIsFilterSelected,
     resetFiltersAndSearch = () => {},
     isLoading = false,
     totalRecords = 0,
     isOrderTriggered,
-    headerTitle,
+    filters,
+    selectedFilters,
+    searchText,
+    setSearchText,
+    onFilterSelection,
   } = props;
 
-  const showCrossIcon = isFilterSelected || isSearchActive;
+  const [text, setText] = useState(searchText);
 
   const renderTotalRecords = () => (
     <View style={styles.recordsContainer}>
@@ -73,7 +74,7 @@ export const CustomHeader = (props: any) => {
   };
 
   const onSearchCancel = () => {
-    setText('');
+    setSearchText('');
     resetFiltersAndSearch();
   };
 
@@ -94,92 +95,142 @@ export const CustomHeader = (props: any) => {
               },
             ]}
           />
-
-          <img
-            src={OSVGS.closeIcon}
-            alt=""
-            onClick={() => setText('')}
-            style={{
-              color: '#9295a5',
+          <Icon
+            name="close"
+            type="antdesign"
+            size={20}
+            color={colors.manatee.color}
+            onPress={() => {
+              setText('');
+              setSearchText('');
             }}
-            height="20px"
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => setSearchText(text)}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
+        <TouchableOpacity
+          onPress={() => {
+            setIsSearchActive(false);
+            setSearchText('');
+            setText('');
+          }}
+        >
+          <img src={SVGS.CloseIcon} alt="" height="20px" />
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  const renderFilters = () => {
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          {filters.map((item, index) => {
+            let isSelected =
+              !_.isUndefined(selectedFilters) && selectedFilters.get(item.name);
+            return (
+              <TouchableOpacity
+                style={styles.item}
+                key={index}
+                onPress={() => onFilterSelection(item)}
+              >
+                <Text style={styles.regularText}>{item.name}</Text>
+                <View
+                  style={[
+                    styles.circleStyle,
+                    {
+                      backgroundColor: isSelected
+                        ? colors.munsellGreen.color
+                        : colors.chineseBlack.color,
+                      borderColor: isSelected
+                        ? colors.munsellGreen.secondary
+                        : colors.darkGunmetal.secondary,
+                    },
+                  ]}
+                >
+                  {isSelected && (
+                    <Icon
+                      name="checkmark"
+                      type="ionicon"
+                      color={colors.white.color}
+                      size={18}
+                    />
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <TouchableOpacity
+          style={{
+            marginRight: 19,
+            marginTop: 14,
+          }}
+          onPress={() => {
+            setIsFilterSelected(false);
+          }}
+        >
+          <img src={SVGS.CloseIcon} alt="" height={20} />
+        </TouchableOpacity>
       </View>
     );
   };
 
   return (
-    <View style={styles.mainContainer}>
-      <View style={{ display: 'flex', flexDirection: 'row' }}>
-        <Text style={styles.orderText}>{headerTitle}</Text>
-        {!isLoading && renderTotalRecords()}
-      </View>
-      <View style={{ display: 'flex', marginTop: 12 }}>
-        {isOrderTriggered && renderOrderTriggeredMessage()}
-      </View>
-      {/* <View style={{ display: 'flex' }}>
-        {!isFilterSelected && isSearchActive && renderSearchBar()}
-        {!isFilterSelected && !isSearchActive && (
-          <View
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              flexDirection: 'row',
-            }}
-          >
-            <Pressable
-              style={{
-                marginTop: 14,
-                marginRight: 19,
-              }}
-              onPress={() => {
-                setIsSearchActive(true);
-              }}
-            >
-              <OSearchIcon htmlColor="#9295a5" style={{ fontSize: '1.3rem' }} />
-            </Pressable>
-            <Pressable
-              style={{
-                marginRight: 19,
-                marginTop: 14,
-              }}
-              onPress={() => {
-                setIsFilterSelected(true);
-              }}
-            >
-              <img
-                src={SVGS.DownloadCircle}
+    <View style={{ backgroundColor: '#21222b' }}>
+      <View style={styles.mainContainer}>
+        <View style={{ display: 'flex', flexDirection: 'row' }}>
+          <Text style={styles.orderText}>{headerTitle}</Text>
+          {!isLoading && renderTotalRecords()}
+        </View>
+        <View style={{ display: 'flex', marginTop: 12 }}>
+          {isOrderTriggered && renderOrderTriggeredMessage()}
+        </View>
+        <View>
+          {!isSearchActive && !isFilterSelected && (
+            <View style={{ flexDirection: 'row' }}>
+              <TouchableOpacity
                 style={{
-                  cursor: 'pointer',
-                  zIndex: 9999,
-                  // marginRight: '30px',
+                  marginRight: 19,
+                  marginTop: 14,
                 }}
-                alt=""
-              />
-            </Pressable>
-            <RenderOrderActionItems />
-          </View>
-        )}
-
-        {showCrossIcon && (
-          <TouchableOpacity
-            style={styles.iconView}
-            onPress={() => {
-              onSearchCancel();
-              setIsSearchActive(false);
-            }}
-          >
-            <Icon name="close-sharp" type="ionicon" style={styles.iconStyles} />
-          </TouchableOpacity>
-        )}
-      </View> */}
+                onPress={() => {
+                  setIsSearchActive(true);
+                }}
+              >
+                <img src={SVGS.SearchIcon} alt="" height={20} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  marginRight: 19,
+                  marginTop: 14,
+                }}
+                onPress={() => {
+                  setIsFilterSelected(true);
+                }}
+              >
+                <img src={SVGS.Filter} alt="" height={20} />
+              </TouchableOpacity>
+            </View>
+          )}
+          {isSearchActive && renderSearchBar()}
+        </View>
+      </View>
+      {isFilterSelected && renderFilters()}
     </View>
   );
 };
@@ -196,7 +247,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#21222b',
+    alignItems: 'center',
   },
   recordsContainer: {
     marginTop: 14,
@@ -219,7 +270,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: '30%',
+    marginRight: '5%',
     marginTop: '2%',
   },
   inputView: {
@@ -286,6 +337,30 @@ const styles = StyleSheet.create({
   iconStyles: {
     color: '#4a4c57',
     fontSize: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  item: {
+    backgroundColor: colors.eerieBlack.color,
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    marginTop: 14,
+    marginHorizontal: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  regularText: {
+    fontSize: 12,
+    color: colors.metallicSilver.color,
+  },
+  circleStyle: {
+    width: 22,
+    height: 22,
+    borderWidth: 1,
+    borderRadius: 11,
+    marginLeft: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

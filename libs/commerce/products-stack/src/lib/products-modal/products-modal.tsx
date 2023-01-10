@@ -15,28 +15,31 @@ import {
   useLazyGetProductsListQuery,
   useAddItemsToOrderMutation,
   addItemsToOrderRequest,
-  dispatch,
-  updateOrderDetails,
-  useAppSelector,
-  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../../Assets';
+import Icon from 'react-native-easy-icon';
 
 interface ProductsModalProps {
   navigate: () => void;
 }
+
 export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [fetch, response] = useLazyGetProductsListQuery();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
   const workspaceId = location.state.workspaceId;
   const [addItems, setAddItems] = useState<addItemsToOrderRequest[]>([]);
-  const orderDetails = useAppSelector(getActiveOrder);
-  const [modalVisible, setModalVisiable] = useState(true);
+  const [modalVisible, setModalVisible] = useState(true);
+  const [pageNo, setPageNo] = useState(1);
+  const pageSize = 10;
+  const [startRecord, setStartRecord] = useState(1);
+  const [endRecord, setEndRecord] = useState(pageSize);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [lastPage, setLastPage] = useState(1);
+
   const onClose = () => {
-    setModalVisiable(false);
+    setModalVisible(false);
   };
 
   const navigateToEmptyOrder = () => {
@@ -44,30 +47,75 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   };
 
   useEffect(() => {
-    let payloadObj = {
+    const payloadObj = {
+      pageNo: pageNo,
+      pageSize: pageSize,
       searchKey: searchKey,
     };
     fetch({ workspaceId: workspaceId, params: payloadObj });
-  }, [searchKey]);
+  }, [searchKey, pageNo]);
 
   const addProductsToOrder = async () => {
-    const requests = addItems?.map((item) => {
+    const requests = addItems.map((item) =>
       addToOrder({
         body: item,
         workspaceId: workspaceId,
-      });
-    });
-    await Promise.all(requests);
-    dispatch(
-      updateOrderDetails({
-        id: parseInt(addItems[0].orderId),
-        sellerWorkspaceId: workspaceId,
-        customerWorkspaceId: orderDetails?.customerWorkspaceId,
-      })
+      }).unwrap()
     );
-    setTimeout(() => {
-      navigate();
-    }, 2000);
+    await Promise.all(requests);
+    navigate();
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setStartRecord(response.data?.startRecord ?? 0);
+      setEndRecord(response.data?.endRecord ?? 0);
+      setTotalRecords(response.data?.total ?? 0);
+      setLastPage(Math.ceil(response.data?.total / pageSize) ?? 1);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey]);
+
+  const renderPagination = () => {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text
+          style={{
+            fontSize: 14,
+            color: colors.white.color,
+          }}
+        >
+          {`${startRecord} - ${endRecord} of ${totalRecords}`}
+        </Text>
+        <TouchableOpacity
+          onPress={() => setPageNo(pageNo - 1)}
+          disabled={pageNo === 1}
+        >
+          <Icon
+            type="entypo"
+            name="chevron-left"
+            color={pageNo === 1 ? colors.quartz.color : colors.manatee.color}
+            size={25}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setPageNo(pageNo + 1)}
+          disabled={pageNo === lastPage}
+        >
+          <Icon
+            type="entypo"
+            name="chevron-right"
+            color={
+              pageNo === lastPage ? colors.quartz.color : colors.manatee.color
+            }
+            size={25}
+          />
+        </TouchableOpacity>
+      </View>
+    );
   };
 
   return (
@@ -105,7 +153,16 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
               searchKey={searchKey}
               setSearchKey={setSearchKey}
             />
-            <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
+              {totalRecords !== 0 ? renderPagination() : <View />}
+            </View>
             {response?.isFetching ? (
               <LoadingSpinner size={'small'} />
             ) : (
@@ -126,13 +183,10 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     </Text>
                   </View>
                 ) : (
-                  <View
-                    style={styles.tableContainer}
-                  >
+                  <View style={styles.tableContainer}>
                     <ProductsList
                       response={response}
                       setAddItems={setAddItems}
-                      addItems={addItems}
                     />
                   </View>
                 )}
@@ -141,7 +195,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
             <View style={styles.modalButtonContainer}>
               <LinearGradientCard
                 colors={
-                  true
+                  addItems?.length > 0
                     ? [
                         colors.blueGreenLinearGradient.firstColor,
                         colors.blueGreenLinearGradient.secondColor,
@@ -167,7 +221,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     <Text
                       style={[
                         styles.addOrderButtonLabel,
-                        { color: colors.zonoWhite.color },
+                        {
+                          color:
+                            addItems?.length > 0
+                              ? colors.zonoWhite.color
+                              : colors.manatee.color,
+                        },
                       ]}
                     >
                       Add To Order

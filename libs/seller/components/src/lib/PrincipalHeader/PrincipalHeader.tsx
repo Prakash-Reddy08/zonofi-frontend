@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useTheme } from 'react-native-paper';
+import { ActivityIndicator, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
@@ -31,7 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
-interface ZonoMoneyHeaderProps { }
+interface ZonoMoneyHeaderProps {}
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -41,7 +41,9 @@ const PrincipalHeader = ({
   getLedgerPartyList,
   detailsData,
   setDetailsData,
-  showCreateOrder,
+  buttonVariant,
+  setButtonVariant,
+  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -55,15 +57,9 @@ const PrincipalHeader = ({
   const promotionsApp = route.name === 'promotions';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [showSubmit, setShowSubmit] = useState(false);
-  useEffect(() => {
-    setShowSubmit(showCreateOrder ? true : false);
-  }, [showCreateOrder]);
-
-  console.log(showSubmit, detailsData?.data, 'radha 78');
-
+  const [submitloading, setSubmitLoading] = useState(false);
   const handleSubmitOrder = async () => {
-    console.log(detailsData, 'detailsDatadetailsData');
+    setSubmitLoading(true);
     // navigation.reset({
     //   routes: [{ name: 'Principal' }],
     // });
@@ -81,6 +77,7 @@ const PrincipalHeader = ({
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
       linkTo(`/admin/principal/commerceApp`);
+      setButtonVariant('OrderUpdated');
       setDetailsData(undefined);
       dispatch(
         updateSelectedPrincipal({
@@ -100,16 +97,11 @@ const PrincipalHeader = ({
       `Order ${detailsData?.originalArgs?.orderId} updated sucessfully`,
       true
     );
+    setSubmitLoading(false);
   };
-  const jnjPrincipalWorkspaceIds: string[] = envConfig
-    .getConfigValue('JNJ_PRINCIPAL_IDs')
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
     ?.split(',');
-  const isJhonsonAndJhonson = jnjPrincipalWorkspaceIds.includes(
-    selectedPrincipal?.id
-  );
-
-  const isGodrejPrincipal =
-    selectedPrincipal?.id === '38336138-8517-43e8-a5bb-8074652d2421';
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -289,6 +281,26 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
+              <View style={{ marginLeft: '26%' }}>
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    claimsApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'PrincipalProducts' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </View>
             </View>
           ) : (
             <View style={styles.tabView}>
@@ -356,9 +368,11 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  !isGodrejPrincipal
-                    ? navigateTo('order')
-                    : navigateTo('commerceApp');
+                  NewAppPrincipalIds?.includes(
+                    selectedPrincipal?.principalWorkspaceId
+                  )
+                    ? navigateTo('commerceApp')
+                    : navigateTo('order');
                 }}
               >
                 <Text
@@ -408,6 +422,35 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
+                  navigateTo('PrincipalProducts', '');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+
+                    fonts.bold,
+                    route.name === 'PrincipalProducts'
+                      ? styles.selectedTab
+                      : styles.tab,
+                    styles.paddingLeftTwenty,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'PrincipalProducts' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
                   navigateTo('promotions');
                 }}
               >
@@ -435,35 +478,43 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {isGodrejPrincipal && !route?.params?.createOrder && !isJhonsonAndJhonson && ordersApp && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '1.3%',
-          }}
-          onPress={async () => {
-            !showSubmit
-              ? await handleSubmitOrder()
-              : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
-          }}
-        >
-          {!showSubmit ? (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-              Sumbit Order
-            </Text>
-          ) : (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-              Create Order
-            </Text>
-          )}
-        </TouchableOpacity>
-      )}
+      {!hideButton &&
+        ordersApp &&
+        NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
+        buttonVariant !== '' &&
+        buttonVariant !== 'EmptyOrder' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginRight: '1.3%',
+            }}
+            onPress={async () => {
+              buttonVariant === 'SubmitOrder'
+                ? await handleSubmitOrder()
+                : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
+            }}
+          >
+            {buttonVariant === 'SubmitOrder' ? (
+              submitloading ? (
+                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+              ) : (
+                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                  Submit Order
+                </Text>
+              )
+            ) : (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                Create Order
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
     </View>
   ) : (
     <View
@@ -766,7 +817,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

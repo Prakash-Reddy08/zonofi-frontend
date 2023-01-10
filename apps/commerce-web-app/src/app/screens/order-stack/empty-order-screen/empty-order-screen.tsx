@@ -1,6 +1,7 @@
 import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
 import {
   colors,
+  isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
   OrderStatus,
@@ -10,34 +11,37 @@ import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
   dispatch,
-  useCreateOrderMutation,
-  useLazyGetUserQuery,
   useAppSelector,
   getToken,
-  getActiveOrder,
-  updateOrder,
+  useLazyGetFulfillmentLocationsQuery,
+  addOrderRequest,
+  updatePrincipalWorkspaceDetails,
+  useCreateOrUpdateOrderMutation,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
-import { Console } from 'console';
 
 interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
-  const [post, response] = useCreateOrderMutation();
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
-  const getOrder = useAppSelector(getActiveOrder);
+  const [post, response] = useCreateOrUpdateOrderMutation();
+  const [fetchLocation, fetchLocationResponse] =
+    useLazyGetFulfillmentLocationsQuery();
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('wid');
+  const principalId = searchParams.get('pid');
   const customerInviteId = searchParams.get('cid');
+  const customerWorkspaceId = searchParams.get('cwid');
+  const transactionType = searchParams.get('type');
   const navigate = useNavigate();
   const tokenValue = searchParams.get('token');
   const storeToken = useAppSelector(getToken);
-
-  console.log(tokenValue, 'tokenValue')
-
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const navigateToProductList = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
       state: {
@@ -45,42 +49,90 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
       },
     });
   };
+  const navigateToOrderScreen = () => {
+    navigate(
+      `${ROUTES.ORDER_SCREEN}?cwid=${principalWorkspaceDetails.customerId}&swid=${principalWorkspaceDetails.sellerId}&type=${principalWorkspaceDetails.type}`
+    );
+  };
+
+  const sendMessageToMainApp = (data: string | object) => {
+    window.parent.postMessage(data, '*');
+  };
+
+  React.useEffect(() => {
+    if (
+      (response.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
+      (fetchLocationResponse.isError && isFetchBaseQueryError(fetchLocationResponse.error) &&
+        fetchLocationResponse.error.status === 401)
+    ) {
+      sendMessageToMainApp({
+        tokenExpired: true,
+      });
+    }
+    sendMessageToMainApp({
+      emptyOrderScreen: true,
+    });
+  }, [fetchLocationResponse, response]);
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      dispatch(updateOrder(response?.originalArgs?.body));
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
+          customerId: customerWorkspaceId,
+          type: transactionType || 'P',
+          inviteId: customerInviteId,
+          id: principalId,
+        })
+      );
+      dispatch(addOrderRequest(response?.originalArgs?.body));
     }
   }, [response]);
 
   React.useEffect(() => {
-    if (!storeToken && tokenValue) {
-      dispatch(addToken(tokenValue))
+    if (tokenValue) {
+      dispatch(addToken(tokenValue));
     }
-  }, [storeToken, tokenValue])
-
+  }, [storeToken, tokenValue]);
 
   React.useEffect(() => {
     if (storeToken) {
+      fetchLocation({
+        principalWorkspaceId: workspaceId,
+        inviteId: customerInviteId,
+      });
+    }
+  }, [storeToken]);
+
+  React.useEffect(() => {
+    if (fetchLocationResponse?.isSuccess)
       post({
         body: {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
           customerId: customerInviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
+          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find(
+            (x) => x.isDefault
+          )?.id,
           orderMetaData: {
             refOrderNumber:
               'testingEmptyOrder' + Math.floor(Math.random() * 486),
             suggestedOrderNumber: 'testingBilledSug001',
-            erpOrderNumber: `${moment().format('MMM').toUpperCase()}${moment().format('YYYY')}_${Math.floor(Math.random() * 486)}`,
+            erpOrderNumber: `${moment()
+              .format('MMM')
+              .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
+                Math.random() * 486
+              )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
           orderLine: [],
           sellerWorkspaceId: workspaceId,
+          customerWorkspaceId: principalWorkspaceDetails?.customerId,
         },
         workspaceId: workspaceId,
       });
-    }
-  }, [storeToken]);
+  }, [fetchLocationResponse]);
 
   return (
     <LinearGradientCard
@@ -89,13 +141,13 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         colors.backgroundLinearGradient.secondColor,
       ]}
     >
-      {response.isLoading ? (
+      {response.isLoading && fetchLocationResponse.isSuccess ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <>
-          <EmptyOrderHeader />
+          <EmptyOrderHeader navigate={navigateToOrderScreen} />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}

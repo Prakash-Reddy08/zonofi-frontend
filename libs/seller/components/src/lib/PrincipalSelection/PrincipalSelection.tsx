@@ -60,14 +60,13 @@ const PrincipalSelectionScreen = ({ linkedWorkSpaces, workspaceData }) => {
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.header} />
+      <View style={styles.header}>
+        <Text style={styles.topTitle}>Select a party</Text>
+        <Text style={styles.subTitle}>
+          View Transaction Details For Individual Firms
+        </Text>
+      </View>
       <View style={styles.bodyStyle}>
-        <View style={styles.topContainer}>
-          <Text style={styles.topTitle}>Select a party</Text>
-          <Text style={styles.subTitle}>
-            View Transaction Details For Individual Firms
-          </Text>
-        </View>
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
@@ -88,6 +87,8 @@ const styles = EStyleSheet.create({
   header: {
     height: '8.75%',
     width: '100%',
+    justifyContent: 'center',
+    paddingLeft: 20,
     backgroundColor: '#2D2F39',
   },
   bodyStyle: {
@@ -108,7 +109,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     opacity: 1,
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: 8,
   },
   subTitle: {
     color: '#9295A5',

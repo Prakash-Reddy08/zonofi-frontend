@@ -39,6 +39,7 @@ import {
   ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
+  SalesIcon,
 } from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
@@ -59,6 +60,7 @@ import {
 } from '../stacks';
 import moment from 'moment-timezone';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 const env = envConfig.getConfigValue('ENV');
 const WorkspaceListVertical = (props) => {
@@ -324,6 +326,9 @@ const linking = {
               ledgerDetails: {
                 path: 'ledgerDetails',
               },
+              PrincipalProducts: {
+                path: 'PrincipalProducts',
+              },
             },
           },
           sales: {
@@ -334,6 +339,9 @@ const linking = {
               },
               products: {
                 path: 'products',
+              },
+              commerceApp: {
+                path: 'commerceApp',
               },
             },
           },
@@ -930,7 +938,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-            !(workSpacesPresentInStore && !isSuccess) ? (
+              !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1042,8 +1050,11 @@ const renderAppSidebar = (
 
   let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds =
-    envConfig.getConfigValue('SALES_WORKSPACE_IDs')?.split(',') ?? [];
+  const salesWorkspaceIds = !_.isEmpty(
+    envConfig.getConfigValue('SALES_WORKSPACE_IDs')
+  )
+    ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',')
+    : [];
 
   const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
@@ -1123,7 +1134,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                  path.includes('admin/channels')
+                    path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1134,7 +1145,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                      path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1161,8 +1172,9 @@ const renderAppSidebar = (
               )}
             </View>
           )}
-          {!_isEmpty(salesWorkspaceIds) &&
-            salesWorkspaceIds.includes(workspaceId) &&
+          {
+            // !_isEmpty(salesWorkspaceIds) &&
+            // salesWorkspaceIds.includes(workspaceId) &&
             prop.path === 'sales' && (
               <View
                 style={{
@@ -1175,7 +1187,7 @@ const renderAppSidebar = (
                     paddingBottom: 3,
                   }}
                 >
-                  <PrincipalIcon
+                  <SalesIcon
                     color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
                     width={24}
                     height={24}
@@ -1193,7 +1205,8 @@ const renderAppSidebar = (
                   Sales
                 </Text>
               </View>
-            )}
+            )
+          }
           {prop.path === 'principal' && (
             <View
               style={{

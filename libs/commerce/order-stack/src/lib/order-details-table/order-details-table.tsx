@@ -1,5 +1,6 @@
 import {
   getActiveOrder,
+  getPrincipalWorkspaceDetails,
   OrderLine,
   useAddItemsToOrderMutation,
   useAppSelector,
@@ -10,9 +11,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
+import { SVGS } from '../../../../Assets';
+import Popup from 'reactjs-popup';
 
 interface OrderDetailsTableProps {
-  orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  // orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderStatus: string;
   orderlineData: OrderLine[];
 }
 
@@ -30,6 +34,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
 
   useEffect(() => {
     setProductQnty(
@@ -80,7 +87,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   const addOrder = (pId: string) => {
     setUpdateQuantityLoading(pId);
-    if (getOrderDetails.sellerWorkspaceId && getOrderDetails.id) {
+    if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
         body: {
           orderId: getOrderDetails.id.toString(),
@@ -88,7 +95,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           quantity:
             productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
         },
-        workspaceId: getOrderDetails?.sellerWorkspaceId,
+        workspaceId: principalWorkspaceDetails?.sellerId,
       });
     }
   };
@@ -184,14 +191,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             >
               {data?.skuName ?? '-'}
             </div>
-            {/* {data.offerPrice && (
-                <Icon
-                  name="brightness-percent"
-                  type="material-community"
-                  color="#A39B36"
-                  size={20}
-                />
-              )} */}
+            {/* {true ? (
+              <img src={SVGS.offerIcon} style={{ marginLeft: 10 }} />
+            ) : (
+              <img src={SVGS.primaryIcon} style={{ marginLeft: 10 }} />
+            )} */}
           </div>
         );
       },
@@ -293,14 +297,14 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         );
       },
       accessor: (data: OrderLine) => {
-        let selectedOrder = productQnty?.find(
+        const selectedOrder = productQnty?.find(
           (x) => x.id === parseInt(data?.productVariantId)
         );
-        let qnty = selectedOrder?.quantity ?? 0;
-        let changeQuantity = selectedOrder?.update ?? false;
-        let updateQuantityLoading = selectedOrder?.addLoading;
+        const qnty = selectedOrder?.quantity ?? 0;
+        const changeQuantity = selectedOrder?.update ?? false;
+        const updateQuantityLoading = selectedOrder?.addLoading;
 
-        return orderStatus === 'draft' || orderStatus === 'submitted' ? (
+        return orderStatus === 'PaymentAuthorized' ? (
           <div
             style={{
               flexDirection: 'row',
@@ -369,7 +373,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 color: '#FFFFFF',
-                marginRight: '10%',
+                marginRight: '2%',
                 marginLeft: '10%',
               }}
             >
@@ -411,7 +415,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         );
       },
       accessor: (data: OrderLine) => {
-        let qnty =
+        const qnty =
           productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
             ?.quantity ?? 0;
         return (
@@ -441,6 +445,139 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               size={25}
               style={{ paddingRight: '2%' }}
             /> */}
+            <Popup
+              trigger={
+                <img
+                  src={SVGS.DownloadCircle}
+                  style={{
+                    cursor: 'pointer',
+                    zIndex: 9999,
+                    marginRight: '30px',
+                  }}
+                />
+              }
+              position={'bottom right'}
+              on={'click'}
+              closeOnDocumentClick
+              contentStyle={{ zIndex: 99999 }}
+            >
+              <div
+                style={{
+                  backgroundColor: colors.blackLinearGradient.firstcolor,
+                  borderRadius: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 520,
+                  height: 120,
+                  padding: 10,
+                  boxShadow: '0px 0px 10px #00000040',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    backgroundColor: colors.gunMetal.teritiary,
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 480,
+                    height: 80,
+                    padding: 20,
+                  }}
+                >
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      fontSize: '12px',
+                      lineHeight: '18px',
+                      fontFamily: 'Fira Sans',
+                      fontWeight: 'bold',
+                      color: colors.yellow.color,
+                    }}
+                  >
+                    Get 4 quantity free with 50
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      width: '100%',
+                      height: '100%',
+                    }}
+                  >
+                    <div
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '40%',
+                        height: '100%',
+                        display: 'flex',
+                      }}
+                    >
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          fontFamily: 'Fira Sans',
+                          color: colors.metallicSilver.color,
+                        }}
+                      >
+                        Average Sales
+                      </span>
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          fontFamily: 'Fira Sans',
+                          color: colors.zonoWhite.color,
+                        }}
+                      >
+                        10
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '40%',
+                        height: '100%',
+                        display: 'flex',
+                      }}
+                    >
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          fontFamily: 'Fira Sans',
+                          color: colors.metallicSilver.color,
+                        }}
+                      >
+                        Closing Stock
+                      </span>
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          fontFamily: 'Fira Sans',
+                          color: colors.zonoWhite.color,
+                        }}
+                      >
+                        50
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Popup>
           </div>
         );
       },
@@ -454,7 +591,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         data={orderlineData ?? []}
         isCustomer={false}
         navigation={() => {}}
-        padding={15}
+        padding={10}
       />
     </View>
   );

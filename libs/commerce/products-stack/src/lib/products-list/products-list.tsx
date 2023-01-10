@@ -5,142 +5,56 @@ import {
   ProductVariantsData,
   useAppSelector,
   getActiveOrder,
+  addItemsToOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { colors, ReactTable } from '@zonofi/shared';
-
-const data = [
-  {
-    id: '834AE36441',
-    sku: '834AE36441',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'DZ' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36442',
-    sku: '834AE36442',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36443',
-    sku: '834AE36443',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'DZ' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36444',
-    sku: '834AE36444',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36445',
-    sku: '834AE36445',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36446',
-    sku: '834AE36446',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36447',
-    sku: '834AE36447',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36448',
-    sku: '834AE36448',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-  {
-    id: '834AE36449',
-    sku: '834AE364429',
-    skuName: 'Goodknight Active +Coil (Low Smoke )',
-    unitPrice: 175.0,
-    uomConversion: 56,
-    quantity: 10,
-    discountedLinePriceWithTax: 58656.0,
-    orderLineMetaData: { uom: 'CSE' },
-    isSelected: false,
-  },
-];
 
 interface ProductQnty {
   id: number;
   quantity: number;
 }
 
-const ProductsList = (props) => {
-  const { response, setAddItems, addItems } = props;
+interface ProductsListProps {
+  response: any;
+  setAddItems: (item: addItemsToOrderRequest[]) => void;
+}
+
+const ProductsList = (props: ProductsListProps) => {
+  const { response, setAddItems } = props;
   const [productIds, setProductIds] = useState<number[]>([]);
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
-
+  const orderLine = order?.orderLine ?? [];
   useEffect(() => {
-    setProductQnty(
-      response?.data?.productVariantsData?.map((product) => {
-        return {
-          id: product?.id,
-          quantity: 0,
-        };
-      })
-    );
+    response?.data?.productVariantsData?.length > 0 &&
+      setProductQnty(
+        response?.data?.productVariantsData?.map(
+          (product: ProductVariantsData) => {
+            return {
+              id: product?.id,
+              quantity:
+                orderLine?.length > 0
+                  ? orderLine?.find(
+                      (x) => parseInt(x.productVariantId) === product?.id
+                    )?.quantity
+                  : product?.productVariantAttribute?.minOrderQty ?? 0,
+            };
+          }
+        )
+      );
+    orderLine?.length > 0 &&
+      setProductIds(orderLine?.map((x) => parseInt(x.productVariantId)));
   }, [response]);
 
-  const updateQuantity = (productId, value) => {
+  const updateQuantity = (productId: number, value: string, minQty: number) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === productId
-          ? { ...x, quantity: parseInt(value.length === 0 ? 0 : value) }
+          ? { ...x, quantity: value.length === 0 ? 0 : parseInt(value) }
           : x;
       })
     );
-    if (value.length !== 0) {
+    if (value.length !== 0 && parseInt(value) >= minQty) {
       setProductIds(
         productIds.includes(productId) ? productIds : [...productIds, productId]
       );
@@ -167,11 +81,13 @@ const ProductsList = (props) => {
     );
   }, [productIds, productQnty]);
 
-  const updateSelection = (id: number) => {
+  const updateSelection = (id: number, minQty: number) => {
     setProductIds(
       productIds.includes(id)
         ? productIds.filter((productId) => productId !== id)
-        : [...productIds, id]
+        : (productQnty.find((x) => x.id === id)?.quantity ?? 0) >= minQty
+        ? [...productIds, id]
+        : productIds
     );
   };
   const tableHeader = (headerText: string) => {
@@ -215,7 +131,10 @@ const ProductsList = (props) => {
           >
             <img
               onClick={() => {
-                updateSelection(data?.id);
+                updateSelection(
+                  data?.id,
+                  data?.productVariantAttribute?.minOrderQty ?? 0
+                );
               }}
               src={
                 productIds.includes(data?.id)
@@ -288,9 +207,7 @@ const ProductsList = (props) => {
             }}
           >
             <sup>₹</sup>
-            {price
-              ?.toString()
-              .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
+            {(price / 100).toFixed(2)}
           </div>
         );
       },
@@ -335,7 +252,13 @@ const ProductsList = (props) => {
                     outline: 'none',
                   }}
                   value={qnty}
-                  onChange={(e) => updateQuantity(data?.id, e.target.value)}
+                  onChange={(e) =>
+                    updateQuantity(
+                      data?.id,
+                      e.target.value,
+                      data?.productVariantAttribute?.minOrderQty ?? 0
+                    )
+                  }
                 />
               </div>
               <div
@@ -379,9 +302,10 @@ const ProductsList = (props) => {
         return tableHeader('Value');
       },
       accessor: (data: ProductVariantsData) => {
-        let value =
+        let value = (
           (productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0) *
-          (data?.productVariantPrices[0]?.price ?? 0);
+          (data?.productVariantPrices[0]?.price / 100 ?? 0)
+        ).toFixed(2);
         return (
           <div
             style={{

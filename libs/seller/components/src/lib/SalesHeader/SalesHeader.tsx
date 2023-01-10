@@ -11,7 +11,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -25,6 +24,8 @@ import {
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
+import Icon from 'react-native-easy-icon';
+import { InvoiceFilter } from '../InvoiceFilter';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -37,7 +38,8 @@ const SalesHeader = ({
   const route = useRoute();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'orders' || route.name === 'orderApp';
+  const orderAppList = ['commerceApp', 'orders', 'orderApp'];
+  const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
@@ -154,7 +156,7 @@ const SalesHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('orders');
+                  navigateTo('commerceApp');
                 }}
               >
                 <Text
@@ -206,6 +208,14 @@ const SalesHeader = ({
           )}
         </View>
       </Animated.View>
+      <View style={{ marginRight: '3%' }}>
+        <InvoiceFilter
+          // setSelectedFilters={setSelectedFilters}
+          // workspaceID={workspaceId}
+          // appliedFilters={appliedFilters}
+          screenForFilters={'products'}
+        />
+      </View>
     </View>
   );
 };

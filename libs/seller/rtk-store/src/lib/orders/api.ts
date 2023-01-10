@@ -7,11 +7,14 @@ import {
   addItemsToOrderRequest,
   ListOrderResponse,
   ListOrderRequest,
+  FulfillmentLocationResponse,
+  CustomerMetadataResponse,
+  CustomerMetadataRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createOrder: builder.mutation<
+    createOrUpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest; workspaceId: string }
     >({
@@ -32,11 +35,11 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
     getFulfillmentLocations: builder.query<
-      addItemsToOrderResponse,
-      { body: addItemsToOrderRequest; principalWorkspaceId: string }
+      FulfillmentLocationResponse,
+      { principalWorkspaceId: string; inviteId?: string }
     >({
       query: (args) => ({
-        url: `fulfillment-locations/${args.principalWorkspaceId}`,
+        url: `fulfillment-locations/${args.principalWorkspaceId}?inviteId=${args?.inviteId}`,
         method: 'GET',
       }),
     }),
@@ -56,14 +59,27 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getCustomerMetadata: builder.query<
+      CustomerMetadataResponse,
+      { workspaceId: string; params: CustomerMetadataRequest }
+    >({
+      query(args) {
+        return {
+          url: `commerce/customer/metadata/${args.workspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
 export const {
-  useCreateOrderMutation,
   useAddItemsToOrderMutation,
   useGetFulfillmentLocationsQuery,
   useLazyGetFulfillmentLocationsQuery,
   useLazyListOrdersQuery,
   useLazyGetOrderDetailQuery,
+  useCreateOrUpdateOrderMutation,
+  useLazyGetCustomerMetadataQuery,
 } = ordersApi;
