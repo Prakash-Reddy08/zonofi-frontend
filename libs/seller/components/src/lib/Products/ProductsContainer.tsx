@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ActivityIndicator, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -6,6 +6,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   getProductsState,
   getSelectedPrincipal,
+  linkedWorkspacesOperations,
+  Products,
   productsOperations,
   useAppSelector,
   userOperations,
@@ -17,23 +19,43 @@ import ProductsHeader from './ProductsHeader';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
+import { PrincipalHeader } from '../PrincipalHeader';
 
 const ProductsContainer = (props) => {
-  const { getProductsListData, uploadProducts } = props;
+  const { getProductsListData, uploadProducts, workspaceId } = props;
   const state = useAppSelector(getProductsState);
-  const selectedLinkedWorkSpace =
-    useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const salesPage = props?.route?.params?.salesView;
+  const [response, setResponse] = useState<Products>();
+  const [pageNo, setPageNo] = useState(1);
+  const [searchKey, setSearchKey] = useState('');
+  const [isSearchActive, setIsSearchActive] = useState(false);
+
+  const pageSize = 20;
+
+
 
   const getData = async () => {
-    let obj = {
-      workspaceId: selectedLinkedWorkSpace,
-      // workspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-    };
-    await getProductsListData(obj);
+    const obj = salesPage
+      ? {
+        workspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+      }
+      : {
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerWorksapceId: selectedPrincipal?.workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+      };
+    const res = await getProductsListData(obj);
+    setResponse(res);
   };
 
   const pickDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
       mapper: [],
     });
@@ -57,11 +79,14 @@ const ProductsContainer = (props) => {
   };
 
   useEffect(() => {
-    if (!_.isEmpty(selectedLinkedWorkSpace)) {
-      getData();
-    }
-  }, [selectedLinkedWorkSpace]);
 
+    getData();
+
+  }, [pageNo, searchKey]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey]);
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}
@@ -73,9 +98,21 @@ const ProductsContainer = (props) => {
       }}
     >
       <View style={styles.header}>
-        <SalesHeader />
+        {salesPage ? <SalesHeader /> : <PrincipalHeader />}
       </View>
-      <ProductsHeader records={state?.product?.length} />
+      <ProductsHeader
+        records={state?.product?.length}
+        pageNo={pageNo}
+        setPageNo={setPageNo}
+        startRecord={response?.startRecord ?? 0}
+        endRecord={response?.endRecord ?? 0}
+        totalRecords={response?.total ?? 0}
+        lastPage={Math.ceil(response?.total / pageSize)}
+        isSearchActive={isSearchActive}
+        setIsSearchActive={setIsSearchActive}
+        searchKey={searchKey}
+        setSearchKey={setSearchKey}
+      />
       {state?.productLoadingState ? (
         <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
           <ProductsTable />
@@ -94,6 +131,7 @@ const styles = EStyleSheet.create({
   header: {
     height: '7%',
     flexDirection: 'row',
+    zIndex: 9999,
   },
 });
 

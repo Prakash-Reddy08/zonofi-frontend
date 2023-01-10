@@ -102,6 +102,7 @@
     "react-image-file-resizer": "^0.4.8",
     "react-json-csv": "^2.0.0",
     "react-localization": "^1.0.19",
+    "react-modern-drawer": "^1.1.2",
     "react-native": "0.70.5",
     "react-native-android-location-services-dialog-box": "^2.8.2",
     "react-native-asset": "^2.0.1",

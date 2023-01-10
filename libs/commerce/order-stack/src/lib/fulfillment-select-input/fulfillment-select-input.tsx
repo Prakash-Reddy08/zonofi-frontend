@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import _ from "lodash"
+import React, { useEffect, useState } from 'react';
+import _ from 'lodash';
 import {
   getActiveOrder,
   getFulfillmentLocations,
@@ -24,20 +24,18 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
 ) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
   const orderRequest = useAppSelector(getOrderRequest);
-  const order = useAppSelector(getActiveOrder)
+  const order = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const defaultFullfilmentArray = data?.filter(
-    (el) => el.id === order?.fullFillmentLocationId
-  );
-  let defaultFullfilment = undefined;
-  let defaultFullfilmentId = undefined;
-  if (defaultFullfilmentArray || data) {
-    defaultFullfilment =
-      defaultFullfilmentArray[0]?.fulfillmentLocationCode ??
-      data[0]?.fulfillmentLocationCode;
+  const defaultFullfilmentArray = order?.fullFillmentLocationId
+    ? data?.filter((el) => el.id === order?.fullFillmentLocationId)
+    : data;
 
+  let defaultFullfilment = defaultFullfilmentArray[0]?.fulfillmentLocationCode;
+  let defaultFullfilmentId = defaultFullfilmentArray[0]?.id ?? data[0]?.id;
+  if (defaultFullfilmentArray || data) {
+    defaultFullfilment = defaultFullfilmentArray[0]?.fulfillmentLocationCode;
     defaultFullfilmentId = defaultFullfilmentArray[0]?.id ?? data[0]?.id;
   }
   const [state, setState] = useState(defaultFullfilment);
@@ -46,6 +44,9 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const [post] = useCreateOrUpdateOrderMutation();
 
+  useEffect(() => {
+    setState(defaultFullfilment);
+  }, [defaultFullfilment]);
   const onChangeText = (fulfillmentLocationCode: string, id: string) => {
     setState(fulfillmentLocationCode);
     setId(id);
@@ -106,7 +107,10 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
                     <Text
                       onPress={() => {
                         if (label?.fulfillmentLocationCode)
-                          onChangeText(label?.fulfillmentLocationCode, label.id);
+                          onChangeText(
+                            label?.fulfillmentLocationCode,
+                            label.id
+                          );
                       }}
                       style={[styles.textStyleMain]}
                     >
@@ -125,7 +129,7 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 4,
+    // marginTop: 4,
   },
   dropDownContainer: {
     height: 35,

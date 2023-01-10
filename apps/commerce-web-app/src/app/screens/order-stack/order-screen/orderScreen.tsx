@@ -15,10 +15,10 @@ import {
   useLazyListOrdersQuery,
   updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 
-interface OrderScreenProps {}
+interface OrderScreenProps { }
 
 const Filters = [
   { name: 'Cancelled', selected: false, value: ['Cancelled'] },
@@ -36,7 +36,7 @@ const Filters = [
 ];
 
 export const OrderScreen: React.FC<OrderScreenProps> = () => {
-  const [fetchUser] = useLazyGetUserQuery();
+  const [fetchUser, userResponse] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -79,12 +79,20 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
+    if (
+      (response?.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
+      (userResponse.isError && isFetchBaseQueryError(userResponse.error) && userResponse.error.status === 401)
+    ) {
+      sendMessageToMainApp({
+        tokenExpired: true,
+      });
+    }
     if (!response?.isFetching) {
       sendMessageToMainApp({
         orderListScreen: true,
       });
     }
-  }, [response]);
+  }, [response, userResponse]);
 
   React.useEffect(() => {
     if (token) {

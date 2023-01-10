@@ -31,7 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
-interface ZonoMoneyHeaderProps {}
+interface ZonoMoneyHeaderProps { }
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -280,6 +280,26 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
+              <View style={{ marginLeft: '26%' }}>
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    claimsApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'PrincipalProducts' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </View>
             </View>
           ) : (
             <View style={styles.tabView}>
@@ -390,6 +410,33 @@ const PrincipalHeader = ({
                   Claims
                 </Text>
                 {claimsApp && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('PrincipalProducts', '');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+
+                    fonts.bold,
+                    route.name === 'PrincipalProducts' ? styles.selectedTab : styles.tab,
+                    styles.paddingLeftTwenty,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'PrincipalProducts' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -742,7 +789,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
