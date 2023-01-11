@@ -1,22 +1,14 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { colors } from '@zonofi/shared';
-import { SVGS } from '../../../../Assets';
-
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { colors, fontConfig, Strings } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface AddOrderButtonProps {
   navigate: () => void;
 }
 export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
   return (
-    <View
-      style={{
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '85vh',
-        zIndex: -1
-      }}
-    >
+    <View style={styles.container}>
       <img
         src={SVGS.cartIcon}
         alt=""
@@ -25,31 +17,39 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
           height: 57,
         }}
       />
-      <Text
-        style={{
-          color: colors.manatee.color,
-          opacity: 1,
-          fontSize: 20,
-          marginTop: 5,
-        }}
-      >
-        Add items to create orders
-      </Text>
-      <TouchableOpacity
-        style={{
-          backgroundColor: colors.emerald.color,
-          width: 184,
-          height: 34,
-          borderRadius: 4,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginTop: 25,
-          flexDirection: 'row',
-        }}
-        onPress={navigate}
-      >
-        <Text style={[{ color: colors.white.color, paddingLeft: 8 }]}>ADD</Text>
+      <Text style={styles.regularText}>{Strings.ADD_TO_CREATE_ORDERS}</Text>
+      <TouchableOpacity style={styles.button} onPress={navigate}>
+        <Text style={styles.buttonText}>{Strings.ADD}</Text>
       </TouchableOpacity>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '85vh',
+  },
+  regularText: {
+    color: colors.manatee.color,
+    fontSize: 20,
+    marginTop: 5,
+    ...fontConfig.default.regular,
+  },
+  button: {
+    backgroundColor: colors.emerald.color,
+    width: 184,
+    height: 34,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 25,
+    flexDirection: 'row',
+  },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 12,
+    ...fontConfig.default.semiBold,
+  },
+});

@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   divider: {
-    backgroundColor: colors.chalestonGreen.secondary,
+    backgroundColor: colors.charlestonGreen.secondary,
     marginHorizontal: wp(2.2),
     height: 2,
     marginVertical: hp(1.5),

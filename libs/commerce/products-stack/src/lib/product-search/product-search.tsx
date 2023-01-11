@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { SVGS } from '../../../../Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import { TouchableOpacity, View, TextInput, StyleSheet } from 'react-native';
-import { colors } from '@zonofi/shared';
+import { colors, fontConfig } from '@zonofi/shared';
 
 export interface ProductSearchProps {
   placeholder: string;
@@ -41,14 +41,11 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
     <View style={styles.filterContainer}>
       {getComp()}
       {!showCloseIcon ? (
-        <TouchableOpacity onPress={() => {}} style={styles.searchButton}>
+        <TouchableOpacity style={styles.searchButton}>
           <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity
-          onPress={() => searchClose()}
-          style={styles.searchButton}
-        >
+        <TouchableOpacity onPress={searchClose} style={styles.searchButton}>
           <img src={SVGS.CloseIcon} />
         </TouchableOpacity>
       )}
@@ -64,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     backgroundColor: 'transparent',
-    borderColor: colors.borderGray.color,
+    borderColor: colors.gunMetal.primary,
     borderWidth: 1,
     borderStyle: 'solid',
     borderRadius: 6,
@@ -77,7 +74,7 @@ const styles = StyleSheet.create({
   },
   inputText: {
     color: colors.zonoWhite.color,
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 16,
     lineHeight: 19,
     height: '100%',

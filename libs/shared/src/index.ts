@@ -31,3 +31,4 @@ export * from './lib/react-table/react-table';
 export * from './lib/linear-background-wrapper/linear-background-wrapper';
 export * from './lib/linear-gradient-card/linear-gradient-card';
 export * from './lib/helpers/query-error-type';
+export * from './lib/pagination/pagination';
