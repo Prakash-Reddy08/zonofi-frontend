@@ -1,4 +1,4 @@
-import { currencyFormat } from '@zonofi/shared';
+import { currencyFormat, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
@@ -10,14 +10,12 @@ import { Divider } from 'react-native-paper';
 import moment from 'moment';
 
 interface OrderDetailsSummaryProps {
-  orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
   orderDetails: CreateOrderResponse;
   outstandingAmount: number;
   navigate: () => void;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
-  orderStatus,
   orderDetails,
   outstandingAmount,
   navigate,
@@ -44,12 +42,12 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           {
             backgroundColor:
               orderDetails?.status === 'Active'
-                ? '#1e3334'
+                ? colors.mediumJungleGreen.color
                 : orderDetails?.status === 'Cancelled'
-                ? '#36282e'
+                ? colors.blackCoffee.color
                 : orderDetails?.status === 'PaymentAuthorized'
-                ? 'rgb(0, 166, 109)'
-                : '#2d2e38',
+                ? colors.jade.color
+                : colors.gunMetal.primary,
           },
         ]}
       >
@@ -59,16 +57,16 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             {
               color:
                 orderDetails?.status === 'Active'
-                  ? '#00c17f'
+                  ? colors.munsellGreen.color
                   : orderDetails?.status === 'Cancelled'
-                  ? '#e85b49'
+                  ? colors.venetianRed.color
                   : orderDetails?.status === 'PaymentAuthorized'
-                  ? 'white'
-                  : '#9295a5',
+                  ? colors.white.color
+                  : colors.manatee.color,
             },
           ]}
         >
-          {getStatus(orderDetails?.status ?? orderStatus)}
+          {getStatus(orderDetails?.status ?? Strings.DRAFT)}
         </Text>
       </View>
     );
@@ -112,47 +110,30 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 size={30}
                 onPress={navigate}
               />
-              {orderStatus === 'draft' || orderStatus === 'billed' ? (
-                <View style={styles.statusContainer}>
-                  <View style={styles.rowCenter}>
-                    <Text style={styles.regularText}>{orderDetails?.id}</Text>
-                    <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
-                      {getTag()}
-                    </View>
-                  </View>
-                </View>
-              ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
-                <View style={styles.statusContainer}>
-                  <Text style={styles.regularText}>Sridhar Agencies</Text>
-                  <View style={styles.rowCenter}>
+              <View style={styles.statusContainer}>
+                <View style={styles.rowCenter}>
+                  <Text style={styles.regularText}>{orderDetails?.id}</Text>
+                  <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
                     {getTag()}
-                    <Text style={styles.regularText14Grey}>20180-248U23</Text>
                   </View>
                 </View>
-              ) : null}
+              </View>
             </View>
             <View style={styles.cfaSelectedView}>
               <Text style={styles.dateText}>
                 {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
               </Text>
-              {/* <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
-              > */}
-              <Text style={styles.cfaText}>CFA Selected</Text>
+              <Text style={styles.cfaText}>{Strings.CFA_SELECTED}</Text>
               <FulfillmentSelectInput
                 showDropdown={showState}
                 setShowDropdown={setShowState}
               />
-              {/* </View> */}
             </View>
           </View>
           {displayInfo(
             'Total Items Count',
             orderDetails?.totalQuantity,
-            '#FFFFFF',
+            colors.white.color,
             'flex-start'
           )}
           <View style={styles.vDivider} />
@@ -166,7 +147,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             orderDetails?.discount
               ? currencyFormat.format(orderDetails?.discount)
               : '-',
-            '#9295A5'
+            colors.manatee.color
           )}
           <View style={styles.vDivider} />
           {displayInfo(
@@ -237,7 +218,6 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 20,
     color: colors.white.color,
-    fontFamily: 'Fira Sans',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regularText14Grey: {
@@ -260,7 +240,6 @@ const styles = StyleSheet.create({
   regularText12Grey: {
     ...fontConfig.default.regular,
     color: colors.metallicSilver.color,
-    fontFamily: 'Fira Sans',
     fontSize: 12,
   },
   tagText: {
@@ -289,13 +268,13 @@ const styles = StyleSheet.create({
     marginBottom: '1%',
   },
   dateText: {
-    color: '#9295a5',
-    fontFamily: 'Fira Sans',
+    color: colors.manatee.color,
+    ...fontConfig.default.regular,
     fontSize: 12,
     marginBottom: '3%',
   },
   cfaText: {
-    color: '#A1A3B4',
+    color: colors.metallicSilver.color,
     fontSize: 12,
     textTransform: 'capitalize',
     opacity: 0.46,

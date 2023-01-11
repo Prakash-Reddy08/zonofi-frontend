@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SVGS } from '../../../../Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import {
   ProductVariantsData,
@@ -7,7 +7,7 @@ import {
   getActiveOrder,
   addItemsToOrderRequest,
 } from '@zonofi/seller-rtk-store';
-import { colors, ReactTable } from '@zonofi/shared';
+import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 
 interface ProductQnty {
   id: number;
@@ -105,7 +105,7 @@ const ProductsList = (props: ProductsListProps) => {
             textAlign: 'left',
             fontSize: '12px',
             color: colors.lightGrey.color,
-            fontFamily: 'Fira Sans',
+            ...fontConfig.default.regular,
             paddingLeft: headerText === 'Price' ? '6px' : '',
           }}
         >
@@ -146,7 +146,7 @@ const ProductsList = (props: ProductsListProps) => {
               style={{
                 textAlign: 'left',
                 fontSize: '14px',
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 marginLeft: '20px',
               }}
             >
@@ -168,7 +168,7 @@ const ProductsList = (props: ProductsListProps) => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               flexDirection: 'row',
               display: 'flex',
               width: '20vw',
@@ -202,7 +202,7 @@ const ProductsList = (props: ProductsListProps) => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               marginLeft: '4%',
             }}
           >
@@ -237,7 +237,7 @@ const ProductsList = (props: ProductsListProps) => {
                     borderStyle: 'solid',
                     borderColor: productIds?.includes(data?.id)
                       ? colors.mediumAquamarine.color
-                      : colors.borderGray.secondary,
+                      : colors.manatee.opacity50,
                     borderRadius: 4,
                     width: 47,
                     height: 35,
@@ -246,9 +246,9 @@ const ProductsList = (props: ProductsListProps) => {
                     color: colors.zonoWhite.color,
                     marginRight: 4,
                     textAlign: 'center',
-                    backgroundColor: colors.borderGray.firstColor,
+                    backgroundColor: colors.eerieBlack.primary,
                     alignSelf: 'center',
-                    fontFamily: 'Fira Sans',
+                    ...fontConfig.default.regular,
                     outline: 'none',
                   }}
                   value={qnty}
@@ -266,7 +266,7 @@ const ProductsList = (props: ProductsListProps) => {
                   textAlign: 'center',
                   fontSize: '14px',
                   color: colors.lightGrey.color,
-                  fontFamily: 'Fira Sans',
+                  ...fontConfig.default.regular,
                 }}
               >
                 {data?.productVariantAttribute?.baseUom ?? 'PCS'}
@@ -287,7 +287,7 @@ const ProductsList = (props: ProductsListProps) => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               marginLeft: '8%',
             }}
           >
@@ -319,7 +319,7 @@ const ProductsList = (props: ProductsListProps) => {
               style={{
                 textAlign: 'left',
                 fontSize: '14px',
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
               }}
             >
               <sup>₹</sup>
@@ -345,7 +345,7 @@ const ProductsList = (props: ProductsListProps) => {
             >
               <div
                 style={{
-                  backgroundColor: colors.blackLinearGradient.firstcolor,
+                  backgroundColor: colors.darkGunmetal.color,
                   borderRadius: 5,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -373,8 +373,7 @@ const ProductsList = (props: ProductsListProps) => {
                       textAlign: 'center',
                       fontSize: '12px',
                       lineHeight: '18px',
-                      fontFamily: 'Fira Sans',
-                      fontWeight: 'bold',
+                      ...fontConfig.default.bold,
                       color: colors.yellow.color,
                     }}
                   >
@@ -405,7 +404,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.metallicSilver.color,
                         }}
                       >
@@ -416,7 +415,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.zonoWhite.color,
                         }}
                       >
@@ -438,7 +437,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.metallicSilver.color,
                         }}
                       >
@@ -449,7 +448,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.zonoWhite.color,
                         }}
                       >

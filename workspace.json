@@ -1,6 +1,7 @@
 {
   "version": 2,
   "projects": {
+    "commerce-design-system": "libs/commerce/design-system",
     "commerce-order-stack": "libs/commerce/order-stack",
     "commerce-products-stack": "libs/commerce/products-stack",
     "commerce-schemes-stack": "libs/commerce/schemes-stack",

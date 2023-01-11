@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useState } from 'react';
 import moment from 'moment';
 import { StyleSheet, Text } from 'react-native';
@@ -7,53 +6,51 @@ import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
-import { DateRangePicker } from 'react-date-range';
+import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.css';
+import { colors, getCurrentFinancialYearDates } from '@zonofi/shared';
 
-export const ReactCalendar = (props) => {
+/* eslint-disable-next-line */
+export interface CalendarProps {
+  startDate: Date;
+  endDate: Date;
+  setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
+  setDateRange: (state: boolean) => void;
+}
+
+export const Calendar: React.FC<CalendarProps> = ({
+  startDate,
+  endDate,
+  setDateSelectionRange,
+  setDateRange,
+}) => {
   const [openModal, setOpenModal] = useState(false);
-  const [fiscalYearEnd, setFiscalYearEnd] = useState(
-    moment()
-      .month(3)
-      .startOf('month')
-      .add(1, 'year')
-      .subtract(1, 'days')
-      .toDate()
+  const fiscalYear = getCurrentFinancialYearDates();
+  const fiscalEnd = new Date(
+    moment(fiscalYear.fiscalEnd, 'DD/MM/YYYY').toISOString()
   );
 
   const [selectionRange, setSelectionRange] = useState({
-    startDate: props.startDate,
-    endDate: props.endDate,
+    startDate: startDate,
+    endDate: endDate,
     key: 'selection',
   });
 
-  const onPressCalender = () => {
-    setOpenModal(true);
-    setFiscalYearEnd(
-      moment()
-        .month(3)
-        .startOf('month')
-        .add(1, 'year')
-        .subtract(1, 'days')
-        .toDate()
-    );
-  };
-
-  const handleSelect = (date) => {
+  const handleSelect = (date: RangeKeyDict) => {
     setSelectionRange({
-      startDate: date.selection.startDate,
-      endDate: date.selection.endDate,
+      startDate: date['selection'].startDate ?? startDate,
+      endDate: date['selection'].endDate ?? endDate,
       key: 'selection',
     });
   };
 
   const onConfirm = () => {
     setOpenModal(false);
-    props?.setDateSelectionRange({
+    setDateSelectionRange({
       startDate: selectionRange.startDate,
       endDate: selectionRange.endDate,
     });
-    props.setIsDateRange(true);
+    setDateRange(true);
   };
 
   return (
@@ -71,8 +68,9 @@ export const ReactCalendar = (props) => {
         className="dateRangeInput"
         style={{
           width: '20.5rem',
-          backgroundColor: '#21222b',
-          border: '1px #34353e solid',
+          backgroundColor: colors.darkGunmetal.color,
+          borderWidth: 1,
+          borderColor: colors.onyx.color,
           borderRadius: '6px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -80,7 +78,7 @@ export const ReactCalendar = (props) => {
           padding: '5px 10px 15px',
           flexWrap: 'wrap',
         }}
-        onClick={() => onPressCalender()}
+        onClick={() => setOpenModal(true)}
       >
         <div
           style={{
@@ -94,24 +92,29 @@ export const ReactCalendar = (props) => {
               type="font-awesome"
               name="calendar"
               size={24}
-              color="#9295a5"
+              color={colors.manatee.color}
             />
           </div>
           <div
             className="dateRangeInputContent"
             style={{
-              color: '#9295a5',
+              color: colors.manatee.color,
               fontSize: '14px',
               paddingRight: '5px',
               paddingLeft: '12px',
             }}
           >
-            {`${moment(props.startDate).format('DD MMM YYYY')} • ${moment(
-              props.endDate
+            {`${moment(startDate).format('DD MMM YYYY')} • ${moment(
+              endDate
             ).format('DD MMM YYYY')}`}
           </div>
         </div>
-        <Icon type="material" name="edit" size={24} color="#9295a5" />
+        <Icon
+          type="material"
+          name="edit"
+          size={24}
+          color={colors.manatee.color}
+        />
       </div>
       {openModal && (
         <div
@@ -130,20 +133,20 @@ export const ReactCalendar = (props) => {
             ranges={[selectionRange]}
             onChange={handleSelect}
             showMonthAndYearPickers={false}
-            rangeColors={['#e85b49']}
+            rangeColors={[colors.venetianRed.color]}
             // minDate={null}
-            maxDate={fiscalYearEnd}
+            maxDate={fiscalEnd}
           />
           <span
             style={{
-              backgroundColor: '#21222b',
+              backgroundColor: colors.darkGunmetal.color,
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
             }}
           >
             <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
+              colors={Object.values(colors.blueGreenLinearGradient)}
               start={{ y: 0.0, x: 0.0 }}
               end={{ y: 0.0, x: 1.0 }}
               style={styles.linearGradient}
@@ -153,7 +156,7 @@ export const ReactCalendar = (props) => {
                 style={[styles.loginButton]}
                 onPress={onConfirm}
               >
-                <Text style={[{ color: 'white', letterSpacing: 0 }]}>
+                <Text style={[{ color: colors.white.color, letterSpacing: 0 }]}>
                   Confirm
                 </Text>
               </Button>
@@ -178,4 +181,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ReactCalendar;
+export default Calendar;

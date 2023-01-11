@@ -7,7 +7,12 @@ import {
   StyleSheet,
   Image,
 } from 'react-native';
-import { LinearGradientCard, colors, LoadingSpinner } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  colors,
+  LoadingSpinner,
+  fontConfig,
+} from '@zonofi/shared';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
 import { useLocation } from 'react-router-dom';
@@ -16,7 +21,7 @@ import {
   useAddItemsToOrderMutation,
   addItemsToOrderRequest,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../../../Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 
 interface ProductsModalProps {
@@ -277,8 +282,7 @@ const styles = StyleSheet.create({
   },
   addOrderButtonLabel: {
     fontSize: 16,
-    fontFamily: 'Fira Sans',
-    fontWeight: '600',
+    ...fontConfig.default.semiBold,
     letterSpacing: 0,
     color: colors.zonoWhite.color,
     textTransform: 'capitalize',
@@ -287,17 +291,16 @@ const styles = StyleSheet.create({
   tableTitle: {
     fontSize: 16,
     lineHeight: 19,
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.bold,
     color: colors.lightGrey.color,
     opacity: 1,
     textAlign: 'left',
-    fontWeight: 'bold',
     marginTop: 25,
   },
   noDataStyle: {
     fontSize: 16,
     lineHeight: 19,
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     color: colors.zonoWhite.color,
     opacity: 1,
     textAlign: 'center',

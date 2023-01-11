@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { colors } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = 16;
 
@@ -141,17 +142,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconStyle: {
-    color: '#9295a5',
+    color: colors.manatee.color,
     fontSize: 30,
     alignItems: 'center',
     marginRight: 10,
   },
   dropDownTextInputStyle: {
     fontSize: 16,
-    color: '#A1A3B4',
+    color: colors.metallicSilver.color,
   },
   dropDown: {
-    borderColor: '#34353e',
+    borderColor: colors.onyx.color,
     borderWidth: 1,
     maxHeight: 200,
     borderRadius: 6,
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
   },
   textStyleMain: {
     fontSize: 16,
-    color: 'white',
+    color: colors.white.color,
   },
   selectedStyle: {
     fontSize: LABEL_FONT_SIZE,

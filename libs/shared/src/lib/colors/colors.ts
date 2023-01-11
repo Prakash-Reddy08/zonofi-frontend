@@ -77,6 +77,7 @@ export const colors = {
     color: '#9295A5',
     opacity20: '#9295A533',
     opacity10: 'rgba(146, 149, 165, 0.1)',
+    opacity50: '#9295A580',
   },
   mediumSeaGreen: {
     color: '#34AA54',
@@ -84,7 +85,12 @@ export const colors = {
   lightGrey: {
     color: '#9295A5',
   },
-  chalestonGreen: { primary: '#272D31', secondary: '#292933' },
+  charlestonGreen: {
+    primary: '#272D31',
+    secondary: '#292933',
+    tertiary: '#282A33',
+    color: '#252630',
+  },
   cadetGrey: { color: '#98A5AC' },
   blueGreenLinearGradient: {
     firstColor: '#50c9ff',
@@ -111,6 +117,7 @@ export const colors = {
   gunMetal: {
     color: '#2D2F39B3',
     opacity50: '#2D2F3980',
+    primary: '#2d2e38',
     secondary: '#252d38',
     teritiary: '#2D2F39',
   },
@@ -167,6 +174,7 @@ export const colors = {
   },
   eerieBlack: {
     color: '#1A1B23',
+    primary: '#1A1A21',
     secondary: '#181920',
   },
   chineseBlack: {
@@ -211,12 +219,9 @@ export const colors = {
   zonoBlack: { color: '#000000' },
   backButtonBorder: { color: '#535353' },
   independence: { color: '#565767' },
-  borderGray: {
-    color: '#2D2E38',
-    firstColor: '#1A1A21',
-    secondary: '#9295A580',
-  },
   yellow: {
     color: '#A39B36',
   },
+  mediumJungleGreen: { color: '#1e3334' },
+  blackCoffee: { color: '#36282e' },
 };

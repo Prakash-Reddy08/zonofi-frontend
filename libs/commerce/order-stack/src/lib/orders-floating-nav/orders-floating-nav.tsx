@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FloatingAction } from 'react-native-floating-action';
-import { SVGS } from '../../../../Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { colors, fontConfig } from '@zonofi/shared';
 
 export const OrdersFloatingNav = (props) => {
   const { navigateToProducts } = props;
@@ -10,30 +11,29 @@ export const OrdersFloatingNav = (props) => {
     {
       icon: (
         <img
-          style={{ width: '24px', height: '24px', color: '#FFFFFF' }}
+          style={{ width: '24px', height: '24px', color: colors.white.color }}
           src={SVGS.cartIcon}
         />
       ),
       name: 'addProducts',
       text: 'Add Products',
       position: 1,
-      color: '#9295a5',
+      color: colors.manatee.color,
       buttonSize: 40,
       textStyle: [
         {
-          color: '#FFFFFF',
+          color: colors.white.color,
           fontSize: 16,
-          fontFamily: 'Fira Sans',
-          fontWeight: 'bold',
+          ...fontConfig.default.bold,
         },
       ],
-      textBackground: '#252630',
+      textBackground: colors.charlestonGreen.color,
     },
   ];
 
   return (
     <FloatingAction
-      color={floatingIcon ? '#4a4c58' : '#e85b49'}
+      color={floatingIcon ? colors.quartz.color : colors.venetianRed.color}
       iconWidth={floatingIcon ? 22 : 20}
       overlayColor="rgba(37,38,48, 1)"
       onPressBackdrop={() => setFloatingIcon(false)}
@@ -42,7 +42,7 @@ export const OrdersFloatingNav = (props) => {
       }}
       iconHeight={floatingIcon ? 22 : 20}
       position="right"
-      onPressItem={() => { }}
+      onPressItem={() => {}}
       actions={actions}
     />
   );

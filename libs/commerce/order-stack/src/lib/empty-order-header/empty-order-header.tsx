@@ -1,5 +1,5 @@
 import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
-import { colors } from '@zonofi/shared';
+import { colors, currencyFormat, fontConfig, Strings } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -13,11 +13,14 @@ export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
 }) => {
   const [showState, setShowState] = useState(false);
   const orderDetails = useAppSelector(getActiveOrder);
+
   const SummaryCard = (label: string, value: number, isAmount = true) => {
     return (
       <View style={styles.summaryCardView}>
         <Text style={styles.labelStyles}>{label}</Text>
-        <Text style={styles.amountStyles}>{value}</Text>
+        <Text style={styles.amountStyles}>
+          {isAmount ? currencyFormat.format(value) : value}
+        </Text>
       </View>
     );
   };
@@ -28,7 +31,7 @@ export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
         <Icon
           type="ionicon"
           name="chevron-back"
-          color={'white'}
+          color={colors.white.color}
           size={32}
           style={styles.iconBack}
           onPress={navigate}
@@ -38,11 +41,11 @@ export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
           <View style={styles.statusSubView}>
             <Text style={styles.orderidText}>{orderDetails?.id}</Text>
             <View style={styles.draftView}>
-              <Text style={styles.draftText}>Draft</Text>
+              <Text style={styles.draftText}>{Strings.DRAFT}</Text>
             </View>
           </View>
           <View style={styles.cfaSelectedView}>
-            <Text style={styles.cfaText}>CFA Selected</Text>
+            <Text style={styles.cfaText}>{Strings.CFA_SELECTED}</Text>
           </View>
           <FulfillmentSelectInput
             showDropdown={showState}
@@ -52,18 +55,18 @@ export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
       </View>
       <View style={styles.summaryContainer}>
         <View style={styles.summarView}>
-          {SummaryCard('Total Items Count', 0)}
+          {SummaryCard(Strings.TOTAL_ITEMS_COUNT, 0)}
           <View style={styles.summaryCardLine} />
-          {SummaryCard('Order Value', 0, false)}
+          {SummaryCard(Strings.ORDER_VALUE, 0, false)}
           <View style={styles.summaryCardLine} />
-          {SummaryCard('Discount', 0)}
+          {SummaryCard(Strings.DISCOUNT, 0)}
           <View style={styles.summaryCardLine} />
-          {SummaryCard('Total Order Value', 0)}
+          {SummaryCard(Strings.TOTAL_ORDER_VALUE, 0)}
           <View style={styles.summaryCardLine} />
-          {SummaryCard('TAX', 0)}
+          {SummaryCard(Strings.TAX, 0)}
           <View style={styles.summaryCardLine} />
-          {SummaryCard('Net Order Value', 0)}
-        </View>{' '}
+          {SummaryCard(Strings.NET_ORDER_VALUE, 0)}
+        </View>
       </View>
     </View>
   );
@@ -87,22 +90,25 @@ const styles = StyleSheet.create({
   },
   orderidText: {
     fontSize: 20,
-    color: '#FFFFFF',
+    color: colors.white.color,
     opacity: 1,
+    ...fontConfig.default.regular,
   },
   cfaText: {
-    color: '#A1A3B4',
+    color: colors.metallicSilver.color,
     fontSize: 12,
     textTransform: 'capitalize',
     opacity: 0.46,
+    ...fontConfig.default.regular,
   },
   draftText: {
-    color: '#64E6BA',
+    color: colors.mediumAquamarine.color,
     letterSpacing: 1,
     textTransform: 'uppercase',
     textAlign: 'center',
     fontSize: 12,
     margin: 'auto',
+    ...fontConfig.default.regular,
   },
   draftView: {
     borderRadius: 4,
@@ -111,14 +117,14 @@ const styles = StyleSheet.create({
     width: 64,
     height: 21,
     marginTop: 2,
-    backgroundColor: '#2F4445',
+    backgroundColor: colors.japaneseIndigo.primary,
     marginHorizontal: 6,
   },
   mainContainer: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#21222b',
+    backgroundColor: colors.darkGunmetal.color,
     padding: 10,
     height: 107,
   },
@@ -137,7 +143,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: '#2D2F39',
+    backgroundColor: colors.gunMetal.teritiary,
     borderRadius: 6,
     width: '100%',
     height: '100%',
@@ -153,13 +159,13 @@ const styles = StyleSheet.create({
   },
   labelStyles: {
     color: colors.manatee.color,
-    fontFamily: 'Fira Sans',
     fontSize: 12,
+    ...fontConfig.default.regular,
   },
   amountStyles: {
     color: colors.zonoWhite.color,
-    fontFamily: 'Fira Sans',
     fontSize: 20,
+    ...fontConfig.default.regular,
   },
 });
 

@@ -1,6 +1,5 @@
 import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
 import {
-  colors,
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
@@ -24,9 +23,7 @@ import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 
-interface EmptyOrderScreenProps { }
-
-export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
+export const EmptyOrderScreen: React.FC = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
@@ -61,8 +58,11 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      (response.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
-      (fetchLocationResponse.isError && isFetchBaseQueryError(fetchLocationResponse.error) &&
+      (response.isError &&
+        isFetchBaseQueryError(response.error) &&
+        response.error.status === 401) ||
+      (fetchLocationResponse.isError &&
+        isFetchBaseQueryError(fetchLocationResponse.error) &&
         fetchLocationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
@@ -121,8 +121,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+              Math.random() * 486
+            )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
@@ -135,12 +135,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [fetchLocationResponse]);
 
   return (
-    <LinearGradientCard
-      colors={[
-        colors.backgroundLinearGradient.firstColor,
-        colors.backgroundLinearGradient.secondColor,
-      ]}
-    >
+    <LinearGradientCard>
       {response.isLoading && fetchLocationResponse.isSuccess ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />

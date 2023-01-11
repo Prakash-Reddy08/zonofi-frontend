@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
-import {
-  CustomHeader,
-  OrderList,
-  RenderActionRow,
-} from '@zonofi/commerce-order-stack';
+import { OrderList } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -20,10 +16,10 @@ import {
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
+  Strings,
 } from '@zonofi/shared';
 import { View } from 'react-native';
-
-interface OrderScreenProps {}
+import { Header } from '@zonofi/commerce-design-system';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -38,7 +34,7 @@ const Filters = [
   },
 ];
 
-export const OrderScreen: React.FC<OrderScreenProps> = () => {
+export const OrderScreen: React.FC = () => {
   const [fetchUser, userResponse] = useLazyGetUserQuery();
   const [searchParams] = useSearchParams();
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -182,45 +178,35 @@ export const OrderScreen: React.FC<OrderScreenProps> = () => {
   ]);
 
   return (
-    <LinearGradientCard
-      colors={[
-        colors.backgroundLinearGradient.firstColor,
-        colors.backgroundLinearGradient.secondColor,
-      ]}
-      cardStyle={{ flex: 1 }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {response?.isFetching ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <>
-          <CustomHeader
-            headerTitle={'Order View'}
+          <Header
+            title={Strings.ORDER_VIEW}
             totalRecords={response?.data?.totalRecords ?? 0}
-            isFilterSelected={isFilterSelected}
-            setIsFilterSelected={setIsFilterSelected}
-            filters={Filters}
-            isSearchActive={isSearchActive}
-            setIsSearchActive={setIsSearchActive}
+            searchActive={isSearchActive}
+            setSearchActive={setIsSearchActive}
             searchText={searchText}
             setSearchText={setSearchText}
+            searchPlaceholder={Strings.SEARCH_ORDER}
+            filterActive={isFilterSelected}
+            setFilterActive={setIsFilterSelected}
+            filterList={Filters}
             onFilterSelection={onFilterSelection}
             selectedFilters={selectedFilters}
-          />
-          <RenderActionRow
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
-            setIsDateRange={setIsDateRange}
             isDateRange={isDateRange}
+            setIsDateRange={setIsDateRange}
             pageNo={pageNo}
             setPageNo={setPageNo}
             startRecord={response?.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response?.data?.totalRecords ?? 0}
             lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-            isSearchActive={isSearchActive}
-            searchString={searchText}
           />
           <OrderList
             orderList={response?.data?.order}

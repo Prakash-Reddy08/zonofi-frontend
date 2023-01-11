@@ -102,7 +102,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <View style={styles.termsConditionContainer}>
             <Checkbox
               color={colors.mediumSeaGreen.color}
-              uncheckedColor={colors.chalestonGreen.primary}
+              uncheckedColor={colors.charlestonGreen.primary}
               status={checked ? 'checked' : 'unchecked'}
               onPress={() => {
                 setChecked(!checked);

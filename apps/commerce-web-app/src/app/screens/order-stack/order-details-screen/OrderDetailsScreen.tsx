@@ -1,4 +1,9 @@
-import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  colors,
+  isFetchBaseQueryError,
+  LinearGradientCard,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import React from 'react';
 import {
   OrderDetailsSummary,
@@ -18,12 +23,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
-import moment from 'moment';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
-  const orderStatus = 'draft';
   const [searchParams] = useSearchParams();
   const [fetchLocation, locationResponse] =
     useLazyGetFulfillmentLocationsQuery();
@@ -73,9 +76,15 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      (response?.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
-      (principalLedgerResponse.isError && isFetchBaseQueryError(principalLedgerResponse.error) && principalLedgerResponse.error.status === 401) ||
-      (locationResponse.isError && isFetchBaseQueryError(locationResponse.error) && locationResponse.error.status === 401)
+      (response?.isError &&
+        isFetchBaseQueryError(response.error) &&
+        response.error.status === 401) ||
+      (principalLedgerResponse.isError &&
+        isFetchBaseQueryError(principalLedgerResponse.error) &&
+        principalLedgerResponse.error.status === 401) ||
+      (locationResponse.isError &&
+        isFetchBaseQueryError(locationResponse.error) &&
+        locationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -114,19 +123,12 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   };
 
   return (
-    <LinearGradientCard
-      colors={[
-        colors.backgroundLinearGradient.firstColor,
-        colors.backgroundLinearGradient.secondColor,
-      ]}
-      cardStyle={{ flex: 1 }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {response.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <>
           <OrderDetailsSummary
-            orderStatus={orderStatus}
             orderDetails={response?.data}
             outstandingAmount={Math.abs(
               principalLedgerResponse.data?.closingBalance ?? 0

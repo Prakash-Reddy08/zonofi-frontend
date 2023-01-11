@@ -1,38 +1,238 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View, Pressable } from 'react-native';
-import { LoadingSpinner, ReactTable } from '@zonofi/shared';
-import { PSVGS } from '../svg';
+import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-// import { dispatch, updatePromotionDetails } from '@zonofi/seller-rtk-store';
-interface PromotionListProps {
-  // sellerWorkspaceId: string;
-  // customerWorkspaceId: string;
-  // handleSortBy?: (value: string, type: string) => void;
-  // sortByPromotionValue?: (value: boolean) => void;
-  // setSortByPromotionValue?: (value: boolean) => void;
-  // setSortByPromotionDate?: (value: boolean) => void;
-  // sortByPromotionDate?: (date: boolean) => void;
-  // transactionType?: string;
-  promotionList?: any;
+import { SVGS } from '@zonofi/commerce-design-system';
+
+interface SchemeListProps {}
+
+interface SchemeObj {
+  id: number;
+  promotionCode: string;
+  documentDate: string;
+  Sku: number | string;
+  discription: number | string;
+  promoType: number | string;
+  baseValue: string;
+  freeValue: string;
 }
 
-export const SchemesList: React.FC<PromotionListProps> = ({
-  // sellerWorkspaceId,
-  // customerWorkspaceId,
-  // handleSortBy,
-  // sortByPromotionValue,
-  // setSortByPromotionValue,
-  // setSortByPromotionDate,
-  // sortByPromotionDate,
-  // transactionType,
-  promotionList,
-}) => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  // const workspaceId = searchParams.get('wid');
+const MOCK_DATA: SchemeObj[] = [
+  {
+    id: 1,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 2,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 3,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 4,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 5,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 6,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 7,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 8,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 9,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 10,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 11,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 12,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 13,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 14,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 15,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 16,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 17,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 18,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 19,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 20,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Offer',
+    baseValue: '66',
+    freeValue: '06',
+  },
+  {
+    id: 21,
+    promotionCode: '20180-248U25',
+    documentDate: '3-26-2022',
+    Sku: '834AE36443',
+    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
+    promoType: 'Scheme',
+    baseValue: '66',
+    freeValue: '06',
+  },
+];
 
+export const SchemesList: React.FC<SchemeListProps> = () => {
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -74,9 +274,8 @@ export const SchemesList: React.FC<PromotionListProps> = ({
         <p
           style={{
             fontSize: '14px',
-            color: '#9295a5',
-            fontFamily: 'Fira Sans',
-            fontWeight: 500,
+            color: colors.manatee.color,
+            ...fontConfig.default.regular,
           }}
         >
           {headerText}
@@ -105,8 +304,7 @@ export const SchemesList: React.FC<PromotionListProps> = ({
       <p
         style={{
           fontSize: '14px',
-          fontFamily: 'Fira Sans',
-          fontWeight: 500,
+          ...fontConfig.default.regular,
           marginLeft: 3,
           minWidth: '10.8vw',
         }}
@@ -143,7 +341,7 @@ export const SchemesList: React.FC<PromotionListProps> = ({
         return (
           <div
             style={{
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               paddingLeft: 10,
               minWidth: '10.8vw',
               display: 'flex',
@@ -155,7 +353,6 @@ export const SchemesList: React.FC<PromotionListProps> = ({
               style={{
                 minWidth: 100,
                 fontSize: 14,
-                fontWeight: 500,
               }}
             >
               {data.promotionCode}
@@ -183,8 +380,7 @@ export const SchemesList: React.FC<PromotionListProps> = ({
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
               minWidth: '10.9vw',
               display: 'flex',
               flexDirection: 'row',
@@ -206,7 +402,7 @@ export const SchemesList: React.FC<PromotionListProps> = ({
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               textAlign: 'start',
               width: '80%',
               minWidth: '23vw',
@@ -245,8 +441,8 @@ export const SchemesList: React.FC<PromotionListProps> = ({
               {data.promoType}
             </span>
             {data.promoType === 'Scheme'
-              ? getSvgComponent(PSVGS.copyLink)
-              : getSvgComponent(PSVGS.percentageIcon)}
+              ? getSvgComponent(SVGS.CopyLink)
+              : getSvgComponent(SVGS.PercentageIcon)}
           </div>
         );
       },
@@ -313,10 +509,10 @@ export const SchemesList: React.FC<PromotionListProps> = ({
                 width: '99px',
                 height: '25px',
                 borderRadius: '4px',
-                backgroundColor: '#2D2E38',
+                backgroundColor: colors.gunMetal.primary,
                 fontSize: 11,
-                fontWeight: 600,
-                color: '#9295A5',
+                ...fontConfig.default.semiBold,
+                color: colors.manatee.color,
               }}
             >
               {'ORDER THIS'}
@@ -324,10 +520,10 @@ export const SchemesList: React.FC<PromotionListProps> = ({
                 style={{
                   width: '15px',
                   height: '15px',
-                  color: '#9295a5',
+                  color: colors.manatee.color,
                   marginLeft: 3,
                 }}
-                src={PSVGS.rightArrowCircleIconActive}
+                src={SVGS.rightArrowCircleIconActive}
                 alt=">"
               />
             </div>
@@ -366,10 +562,9 @@ export const SchemesList: React.FC<PromotionListProps> = ({
       ) : (
         <ReactTable
           columns={columnData}
-          data={promotionList ?? []}
+          data={MOCK_DATA ?? []}
           isCustomer={false}
-          isPromotion={true}
-          isPop
+          rowBorder={true}
           navigation={() => {}}
           padding={4}
         />
