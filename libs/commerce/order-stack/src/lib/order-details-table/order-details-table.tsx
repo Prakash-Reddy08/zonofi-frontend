@@ -182,6 +182,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'left',
+              width:"82%",
+              marginLeft:"2.8%"
             }}
           >
             <div
@@ -211,16 +213,15 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         return (
           <div
             style={{
-              borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
-              justifyContent: 'right',
+              // borderBottomWidth: 2,
+              // borderBottomColor: colors.chalestonGreen.secondary,
               display: 'flex',
               alignItems: 'center',
               fontFamily: 'Fira Sans',
               fontWeight: 500,
               fontSize: 12,
               color: colors.manatee.color,
-              paddingRight: '10%',
+              width: '87%',
             }}
           >
             Price
@@ -231,10 +232,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         return (
           <div
             style={{
-              justifyContent: 'right',
               display: 'flex',
               alignItems: 'center',
-              width: '94%',
+              marginLeft:"5.4%"
             }}
           >
             {false ? (
@@ -429,8 +429,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'space-between',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: '7%',
+              marginLeft: '10%',
               width: '80%',
+
             }}
           >
             <div
@@ -438,7 +439,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 color: colors.zonoWhite.color,
-                paddingLeft: '5%',
               }}
             >
               ₹{(qnty * Number(data?.unitPrice)).toFixed(2)}
