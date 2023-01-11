@@ -24,7 +24,7 @@ import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 
-interface EmptyOrderScreenProps { }
+interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
@@ -49,20 +49,24 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
       },
     });
   };
-  const navigateToOrderScreen = () => {
-    navigate(
-      `${ROUTES.ORDER_SCREEN}?cwid=${principalWorkspaceDetails.customerId}&swid=${principalWorkspaceDetails.sellerId}&type=${principalWorkspaceDetails.type}`
-    );
-  };
 
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
   };
 
+  const navigateToOrderScreen = () => {
+    sendMessageToMainApp({
+      emptyOrderGoBack: true,
+    });
+  };
+
   React.useEffect(() => {
     if (
-      (response.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
-      (fetchLocationResponse.isError && isFetchBaseQueryError(fetchLocationResponse.error) &&
+      (response.isError &&
+        isFetchBaseQueryError(response.error) &&
+        response.error.status === 401) ||
+      (fetchLocationResponse.isError &&
+        isFetchBaseQueryError(fetchLocationResponse.error) &&
         fetchLocationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
@@ -121,8 +125,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+              Math.random() * 486
+            )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
@@ -156,7 +160,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <EmptyOrderHeader navigate={navigateToOrderScreen} sendMessageToMainApp={sendMessageToMainApp} />
+          <SummaryHeader
+            navigate={navigateToOrderScreen}
+            summaryData={summaryData}
+          />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}

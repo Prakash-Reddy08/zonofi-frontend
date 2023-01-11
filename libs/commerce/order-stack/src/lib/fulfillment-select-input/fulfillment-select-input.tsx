@@ -15,7 +15,6 @@ import CircleIcon from '../icons/CircleIcon';
 import CheckCircleIcon from '../icons/CheckCircleIcon';
 import { colors } from '@zonofi/shared';
 
-
 const LABEL_FONT_SIZE = 16;
 
 interface FulfillmentSelectInputProps {
@@ -83,8 +82,8 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   }, [data]);
 
   return (
-    <View style={[styles.container, !showDropdown && { height: 71 }]}>
-      {!_.isEmpty(data) && (
+    !_.isEmpty(data) && (
+      <View style={[styles.container, !showDropdown && { height: 71 }]}>
         <>
           <View
             style={{
@@ -146,8 +145,8 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
             </ScrollView>
           )}
         </>
-      )}
-    </View>
+      </View>
+    )
   );
 };
 
