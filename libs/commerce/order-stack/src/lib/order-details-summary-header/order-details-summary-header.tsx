@@ -141,7 +141,13 @@ export const SummaryHeader: React.FC<SummaryHeaderProps> = ({
           </Text>
         </View>
       </View>
-      <View style={{ borderColor: 'red', height: 71 }}>
+      <View
+        style={{
+          height: 71,
+          marginLeft: '7%',
+          zIndex:999
+        }}
+      >
         <FulfillmentSelectInput
           showDropdown={showState}
           setShowDropdown={setShowState}
