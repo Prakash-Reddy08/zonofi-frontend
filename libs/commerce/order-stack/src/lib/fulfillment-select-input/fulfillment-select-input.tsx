@@ -6,15 +6,14 @@ import {
   getOrderRequest,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useCreateOrUpdateOrderMutation,
   useLazyGetFulfillmentLocationsQuery,
+  useUpdateOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { colors, Strings } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-
-const LABEL_FONT_SIZE = 16;
+import moment from 'moment';
 
 interface FulfillmentSelectInputProps {
   showDropdown: boolean;
@@ -25,8 +24,8 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
   props
 ) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
-  const orderRequest = useAppSelector(getOrderRequest);
   const order = useAppSelector(getActiveOrder);
+  const orderRequest = useAppSelector(getOrderRequest);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -40,32 +39,46 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = (
     defaultFullfilment = defaultFullfilmentArray[0]?.fulfillmentLocationCode;
     defaultFullfilmentId = defaultFullfilmentArray[0]?.id ?? data[0]?.id;
   }
+  const [updateEffect, setUpdateEffect] = useState('');
   const [state, setState] = useState(defaultFullfilment);
   const [id, setId] = useState(defaultFullfilmentId);
   const { showDropdown, setShowDropdown } = props;
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
-  const [post] = useCreateOrUpdateOrderMutation();
+  const [post] = useUpdateOrderItemMutation();
 
   useEffect(() => {
     setState(defaultFullfilment);
   }, [defaultFullfilment]);
   const onChangeText = (fulfillmentLocationCode: string, id: string) => {
+    setUpdateEffect(fulfillmentLocationCode);
     setState(fulfillmentLocationCode);
     setId(id);
     setShowDropdown(false);
   };
 
   React.useEffect(() => {
-    if (orderRequest && principalWorkspaceDetails.sellerId) {
-      post({
-        body: {
-          ...orderRequest,
-          fullFillmentLocationId: id ?? '',
-        },
-        workspaceId: principalWorkspaceDetails.sellerId,
-      });
+    if (updateEffect !== '') {
+      if ((orderRequest || order) && principalWorkspaceDetails.sellerId) {
+        const payload =
+          orderRequest !== null
+            ? {
+                ...orderRequest,
+                fullFillmentLocationId: id ?? '',
+              }
+            : {
+                documentDate:
+                  moment(order?.documentDate).format('YYYY-MM-DD') ?? '',
+                status: order?.status ?? '',
+                orderMetaData: order?.orderMetaData,
+                fullFillmentLocationId: id ?? '',
+              };
+        post({
+          body: payload,
+          workspaceId: principalWorkspaceDetails.sellerId,
+        });
+      }
     }
-  }, [state]);
+  }, [updateEffect]);
 
   React.useEffect(() => {
     if (
@@ -204,6 +217,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textTransform: 'capitalize',
     opacity: 0.46,
+    paddingBottom: 5,
   },
 });
 
