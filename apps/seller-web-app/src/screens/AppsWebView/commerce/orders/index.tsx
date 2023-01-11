@@ -13,6 +13,7 @@ import { View } from 'react-native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import { envConfig } from '@zonofi/seller-helpers';
+import { useLinkTo } from '@react-navigation/native';
 
 interface OrderScreenProps {
   workspaceData: any;
@@ -25,6 +26,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   token,
   route,
 }) => {
+  const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
@@ -49,25 +51,35 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
           ? ''
           : 'SubmitOrder'
       );
-
       setDetailsData(data?.commerceWeb);
     } else if (data?.emptyOrderScreen) {
       setButtonVariant('EmptyOrder');
+    } else if (data?.emptyOrderGoBack) {
+      setButtonVariant('');
+      linkTo('/admin/principal/commerceApp');
     }
   };
 
   const attributes = {
     src:
       buttonVariant === 'EmptyOrder' || route?.params?.createOrder
-        ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId
-        }&cid=${selectedPrincipal.inviteId}&cwid=${linkedWorkspace?.clientWorkspaceId
-        }&type=${route?.params?.salesPage ? 'S' : 'P'}`
+        ? `${commerceAppUrl}empty-order?token=${token}&wid=${
+            selectedPrincipal.principalWorkspaceId
+          }&cid=${selectedPrincipal.inviteId}&cwid=${
+            linkedWorkspace?.clientWorkspaceId
+          }&type=${route?.params?.salesPage ? 'S' : 'P'}`
         : route?.params?.orderId
-          ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-          : `${commerceAppUrl}?token=${token}&swid=${route?.params?.salesPage ? workspaceData?.id : linkedWorkspace?.principalWorkspaceId
-          }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${selectedPrincipal.inviteId
-          }&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber
-          }&pid=${selectedPrincipal.id}&type=${route?.params?.salesPage ? 'S' : 'P'
+        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
+        : `${commerceAppUrl}?token=${token}&swid=${
+            route?.params?.salesPage
+              ? workspaceData?.id
+              : linkedWorkspace?.principalWorkspaceId
+          }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${
+            selectedPrincipal.inviteId
+          }&oid=${route?.params?.orderId}&refid=${
+            selectedPrincipal.referenceNumber
+          }&pid=${selectedPrincipal.id}&type=${
+            route?.params?.salesPage ? 'S' : 'P'
           }`,
     width: '100%',
     height: '100%',
@@ -99,10 +111,6 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                     detailsData={detailsData}
                     setDetailsData={setDetailsData}
                     buttonVariant={buttonVariant}
-                    hideButton={
-                      buttonVariant === 'CreateOrder' &&
-                      (route?.params?.createOrder ?? false)
-                    }
                     setButtonVariant={setButtonVariant}
                   />
                 ) : (

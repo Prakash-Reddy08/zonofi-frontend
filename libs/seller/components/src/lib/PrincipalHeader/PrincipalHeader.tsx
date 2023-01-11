@@ -31,7 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
-interface ZonoMoneyHeaderProps { }
+interface ZonoMoneyHeaderProps {}
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -43,7 +43,6 @@ const PrincipalHeader = ({
   setDetailsData,
   buttonVariant,
   setButtonVariant,
-  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -430,7 +429,9 @@ const PrincipalHeader = ({
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'PrincipalProducts' ? styles.selectedTab : styles.tab,
+                    route.name === 'PrincipalProducts'
+                      ? styles.selectedTab
+                      : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
@@ -450,8 +451,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {!hideButton &&
-        ordersApp &&
+      {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
         buttonVariant !== 'EmptyOrder' && (
@@ -789,7 +789,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

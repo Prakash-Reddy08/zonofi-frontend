@@ -147,7 +147,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
         </View>
       ) : (
         <>
-          <EmptyOrderHeader navigate={navigateToOrderScreen} />
+          <EmptyOrderHeader navigate={navigateToOrderScreen} sendMessageToMainApp={sendMessageToMainApp} />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}
