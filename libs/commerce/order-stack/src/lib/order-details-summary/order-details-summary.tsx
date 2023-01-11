@@ -121,7 +121,6 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 2,
-    // marginTop: '0.5%',
     marginBottom: '1%',
     zIndex: -1,
   },

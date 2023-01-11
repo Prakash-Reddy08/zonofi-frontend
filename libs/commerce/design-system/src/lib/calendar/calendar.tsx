@@ -134,7 +134,6 @@ export const Calendar: React.FC<CalendarProps> = ({
             onChange={handleSelect}
             showMonthAndYearPickers={false}
             rangeColors={[colors.venetianRed.color]}
-            // minDate={null}
             maxDate={fiscalEnd}
           />
           <span

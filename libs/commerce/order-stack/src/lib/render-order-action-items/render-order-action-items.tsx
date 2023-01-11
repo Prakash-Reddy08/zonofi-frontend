@@ -70,7 +70,6 @@ export const RenderOrderActionItems: React.FC<RenderOrderActionItemsProps> = ({
 const styles = StyleSheet.create({
   popOverView: {
     backgroundColor: colors.onyx.color,
-    // marginRight: 40,
     paddingLeft: 15,
     paddingVertical: 15,
     borderRadius: 4,

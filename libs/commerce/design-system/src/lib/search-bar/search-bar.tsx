@@ -78,7 +78,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: '5%',
-    // marginTop: '2%',
   },
   inputView: {
     width: '30vw',
