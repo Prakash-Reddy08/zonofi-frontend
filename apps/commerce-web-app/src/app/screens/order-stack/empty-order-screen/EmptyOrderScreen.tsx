@@ -6,6 +6,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   OrderStatus,
+  Strings,
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -139,21 +140,16 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   }, [fetchLocationResponse]);
 
   const summaryData = [
-    { label: 'Total Items Count', value: 0, color: null },
-    { label: 'Order Value', value: 0, color: null },
-    { label: 'Discount', value: 0, color: null },
-    { label: 'Total Order Value', value: 0, color: null },
-    { label: 'TAX', value: 0, color: null },
-    { label: 'Net Order Value', value: 0, color: null },
+    { label: Strings.TOTAL_ITEMS_COUNT, value: 0 },
+    { label: Strings.ORDER_VALUE, value: 0 },
+    { label: Strings.DISCOUNT, value: 0 },
+    { label: Strings.TOTAL_ORDER_VALUE, value: 0 },
+    { label: Strings.TAX, value: 0 },
+    { label: Strings.NET_ORDER_VALUE, value: 0 },
   ];
 
   return (
-    <LinearGradientCard
-      colors={[
-        colors.backgroundLinearGradient.firstColor,
-        colors.backgroundLinearGradient.secondColor,
-      ]}
-    >
+    <LinearGradientCard>
       {response.isLoading && fetchLocationResponse.isSuccess ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />

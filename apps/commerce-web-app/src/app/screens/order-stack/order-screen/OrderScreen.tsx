@@ -12,7 +12,6 @@ import {
   updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
-  colors,
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,

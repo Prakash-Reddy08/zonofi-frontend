@@ -21,19 +21,19 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       <Divider style={styles.divider} />
       <View style={styles.bottomContainer}>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{`Outstanding Date • `}</Text>
+          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_DATE}</Text>
           <Text style={styles.fontWhite14}>
             {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{`Outstanding Amt • `}</Text>
+          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_AMOUNT}</Text>
           <Text style={styles.fontWhite14}>
             {currencyFormat.format(outstandingAmount)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{`Net Value  • `}</Text>
+          <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
           <Text style={styles.fontWhite14}>
             {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
           </Text>

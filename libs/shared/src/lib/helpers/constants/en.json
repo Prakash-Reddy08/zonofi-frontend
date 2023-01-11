@@ -594,5 +594,12 @@
   "SELECTED_DATES": "Selected dates",
   "SEARCH_MESSAGE": "Search results for the X",
   "ORDER_VIEW": "Order View",
-  "SCHEMES_VIEW": "Schemes View"
+  "SCHEMES_VIEW": "Schemes View",
+  "OUTSTANDING_DATE": "Outstanding Date • ",
+  "OUTSTANDING_AMOUNT": "Outstanding Amt • ",
+  "NET_VALUE_DOT": "Net Value  • ",
+  "SEARCH_PRODUCTS": "Search By SKU, Product Name...",
+  "FREQUENTLY_ORDERED_SKUS": "Frequently Ordered SKUs",
+  "PRODUCTS_DATA_NOT_AVIALABLE": "Products Data Not Available",
+  "ADD_TO_ORDER": "Add To Order"
 }

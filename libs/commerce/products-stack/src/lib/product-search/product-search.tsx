@@ -41,14 +41,11 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
     <View style={styles.filterContainer}>
       {getComp()}
       {!showCloseIcon ? (
-        <TouchableOpacity onPress={() => {}} style={styles.searchButton}>
+        <TouchableOpacity style={styles.searchButton}>
           <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity
-          onPress={() => searchClose()}
-          style={styles.searchButton}
-        >
+        <TouchableOpacity onPress={searchClose} style={styles.searchButton}>
           <img src={SVGS.CloseIcon} />
         </TouchableOpacity>
       )}

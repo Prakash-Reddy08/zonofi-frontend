@@ -238,27 +238,21 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       switch (headerText) {
         case 'Promotion Code':
           return '10.8vw';
-          break;
         case 'Active Dates':
           return '10.8vw';
-          break;
         case 'SKU':
           return '10.9vw';
-          break;
-        case 'Discription':
+        case 'Description':
           return '23vw';
-          break;
         case 'Promo type':
           return '6vw';
-          break;
         case 'Base Value':
           return '6vw';
-          break;
         default:
           return;
       }
     };
-    const marginRight = headerText === 'Discription' ? 15 : 0;
+    const marginRight = headerText === 'Description' ? 15 : 0;
     const paddingLeft = headerText === 'Promotion Code' ? 10 : 1;
     return (
       <div
@@ -284,7 +278,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
     );
   };
 
-  const getSvgComponent = (icon: any) => {
+  const getSvgComponent = (icon: string) => {
     return (
       <img
         alt={icon}
@@ -299,7 +293,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
     );
   };
 
-  const renderRow = (value: any) => {
+  const renderRow = (value: string) => {
     return (
       <p
         style={{
@@ -314,30 +308,13 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
     );
   };
 
-  // const getStatus = (val: string) => {
-  //   switch (val) {
-  //     case 'WaitingForCNF':
-  //       return 'Submitted';
-  //       break;
-  //     case 'Active':
-  //       return 'active';
-  //       break;
-  //     case 'PaymentAuthorized':
-  //       return 'draft';
-  //       break;
-  //     default:
-  //       return val;
-  //       break;
-  //   }
-  // };
-
   const columnData = [
     {
       id: 'Promotion Code',
       Header: () => {
         return tableHeader('Promotion Code');
       },
-      accessor: (data: { promotionCode: any }) => {
+      accessor: (data: SchemeObj) => {
         return (
           <div
             style={{
@@ -366,7 +343,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('Active Dates');
       },
-      accessor: (data: { documentDate: any }) => {
+      accessor: (data: SchemeObj) => {
         return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
       },
     },
@@ -375,7 +352,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('SKU');
       },
-      accessor: (data: { Sku: any }) => {
+      accessor: (data: SchemeObj) => {
         return (
           <div
             style={{
@@ -393,11 +370,11 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       },
     },
     {
-      id: 'Discription',
+      id: 'Description',
       Header: () => {
-        return tableHeader('Discription');
+        return tableHeader('Description');
       },
-      accessor: (data: { discription: any }) => {
+      accessor: (data: SchemeObj) => {
         return (
           <div
             style={{
@@ -422,7 +399,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('Promo type');
       },
-      accessor: (data: { promoType: any }) => {
+      accessor: (data: SchemeObj) => {
         return (
           <div
             style={{
@@ -452,7 +429,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('Base Value');
       },
-      accessor: (data: { baseValue: any }) => {
+      accessor: (data: SchemeObj) => {
         return (
           <div
             style={{
@@ -472,7 +449,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('Free Value');
       },
-      accessor: (data: { freeValue: any }) => {
+      accessor: (data: SchemeObj) => {
         return (
           <div
             style={{
@@ -533,29 +510,11 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
     },
   ];
 
-  // if (transactionType === 'P') {
-  //   const index = columnData.findIndex(
-  //     (value) => value.id === 'CustomerName&Code'
-  //   );
-  //   columnData.splice(index, 1);
-  // }
+  const loading = false;
 
-  // const columns = useMemo(() => columnData, []);
-
-  // const handleNavigate = (id: number) => {
-  //   dispatch(
-  //     updatePromotionDetails({
-  //       id: id,
-  //       sellerWorkspaceId: sellerWorkspaceId,
-  //       customerWorkspaceId: customerWorkspaceId,
-  //     })
-  //   );
-  //   navigate(`/Promotion-details?wid=${sellerWorkspaceId}&PromotionId=${id}`);
-  // };
-  const val = false;
   return (
     <View style={{ flex: 1, maxHeight: '82.3vh' }}>
-      {val ? (
+      {loading ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>

@@ -10,8 +10,8 @@ interface SummaryHeaderProps {
   navigate: () => void;
   summaryData: {
     label: string;
-    value: any;
-    color: any;
+    value: number | string;
+    color?: string;
   }[];
 }
 

@@ -80,7 +80,7 @@ export const OrderList: React.FC<OrderListProps> = ({
     );
   };
 
-  const renderRow = (value: any) => {
+  const renderRow = (value: string) => {
     return (
       <p
         style={{

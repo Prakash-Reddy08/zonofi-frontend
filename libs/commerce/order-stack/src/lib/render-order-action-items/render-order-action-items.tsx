@@ -4,8 +4,15 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { colors, fontConfig } from '@zonofi/shared';
 
-const RenderOrderActionItems = (props) => {
-  const renderItem = (title) => {
+/* eslint-disable-next-line */
+export interface RenderOrderActionItemsProps {
+  handleSelectedMessages: () => void;
+}
+
+export const RenderOrderActionItems: React.FC<RenderOrderActionItemsProps> = ({
+  handleSelectedMessages,
+}) => {
+  const renderItem = (title: string) => {
     return (
       <TouchableOpacity
         onPress={() => {}}
@@ -32,32 +39,34 @@ const RenderOrderActionItems = (props) => {
   };
 
   return (
-    //@ts-ignore
-    <TouchableOpacity onMouseEnter={props.handleSelectedMessages}>
-      <Popup
-        trigger={
-          <View>
-            <Icon
-              type="material-community"
-              name="dots-vertical"
-              size={30}
-              color={colors.metallicSilver.color}
-              style={{ paddingRight: 19, marginTop: 14 }}
-            />
+    <TouchableOpacity>
+      <div onMouseEnter={handleSelectedMessages}>
+        <Popup
+          trigger={
+            <View>
+              <Icon
+                type="material-community"
+                name="dots-vertical"
+                size={30}
+                color={colors.metallicSilver.color}
+                style={{ paddingRight: 19, marginTop: 14 }}
+              />
+            </View>
+          }
+          position={['bottom right', 'bottom left', 'top center']}
+          on={['hover', 'focus']}
+          closeOnDocumentClick
+        >
+          <View style={styles.popOverView}>
+            <Text style={[styles.popOverTitle]}>MORE OPTIONS</Text>
+            {renderItem('Regenerate Order')}
           </View>
-        }
-        position={['bottom right', 'bottom left', 'top center']}
-        on={['hover', 'focus']}
-        closeOnDocumentClick
-      >
-        <View style={styles.popOverView}>
-          <Text style={[styles.popOverTitle]}>MORE OPTIONS</Text>
-          {renderItem('Regenerate Order')}
-        </View>
-      </Popup>
+        </Popup>
+      </div>
     </TouchableOpacity>
   );
 };
+
 const styles = StyleSheet.create({
   popOverView: {
     backgroundColor: colors.onyx.color,

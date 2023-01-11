@@ -5,6 +5,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   isFetchBaseQueryError,
+  Strings,
 } from '@zonofi/shared';
 import {
   OrderDetailsSummary,
@@ -24,7 +25,7 @@ import {
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ROUTES } from '../../../navigation/routes';
+import { ROUTES } from '../../../navigation';
 
 interface OrderDetailsScreenProps {}
 
@@ -126,34 +127,34 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
 
   const summaryData = [
     {
-      label: 'Total Items Count',
+      label: Strings.TOTAL_ITEMS_COUNT,
       value: orderDetails?.totalQuantity,
       color: colors.white.color,
     },
     {
-      label: 'Order Value',
+      label: Strings.ORDER_VALUE,
       value: currencyFormat.format(parseInt(orderDetails?.subTotal)),
       color: null,
     },
     {
-      label: 'Discount',
+      label: Strings.DISCOUNT,
       value: orderDetails?.discount
         ? currencyFormat.format(orderDetails?.discount)
         : 0,
       color: colors.manatee.color,
     },
     {
-      label: 'Total Order Value',
+      label: Strings.TOTAL_ORDER_VALUE,
       value: currencyFormat.format(orderDetails?.subTotalWithTaxAmount),
       color: colors.white.color,
     },
     {
-      label: 'TAX',
+      label: Strings.TAX,
       value: currencyFormat.format(orderDetails?.taxAmount),
       color: colors.white.color,
     },
     {
-      label: 'Net Order Value',
+      label: Strings.NET_ORDER_VALUE,
       value: currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)),
       color: colors.mediumAquamarine.color,
     },

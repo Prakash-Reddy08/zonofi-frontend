@@ -12,6 +12,7 @@ import {
   colors,
   LoadingSpinner,
   fontConfig,
+  Strings,
 } from '@zonofi/shared';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
@@ -23,7 +24,7 @@ import {
   useAppSelector,
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { Pagination, SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 
 interface ProductsModalProps {
@@ -84,45 +85,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
     setPageNo(1);
   }, [searchKey]);
 
-  const renderPagination = () => {
-    return (
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text
-          style={{
-            fontSize: 14,
-            color: colors.white.color,
-          }}
-        >
-          {`${startRecord} - ${endRecord} of ${totalRecords}`}
-        </Text>
-        <TouchableOpacity
-          onPress={() => setPageNo(pageNo - 1)}
-          disabled={pageNo === 1}
-        >
-          <Icon
-            type="entypo"
-            name="chevron-left"
-            color={pageNo === 1 ? colors.quartz.color : colors.manatee.color}
-            size={25}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setPageNo(pageNo + 1)}
-          disabled={pageNo === lastPage}
-        >
-          <Icon
-            type="entypo"
-            name="chevron-right"
-            color={
-              pageNo === lastPage ? colors.quartz.color : colors.manatee.color
-            }
-            size={25}
-          />
-        </TouchableOpacity>
-      </View>
-    );
-  };
-
   return (
     <View style={{ height: '100vh' }}>
       <Modal
@@ -142,11 +104,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
               }}
             >
               <Image
-                style={{
-                  alignSelf: 'center',
-                  height: 20,
-                  width: 20,
-                }}
+                style={styles.image}
                 source={{
                   uri: SVGS.CloseIcon,
                 }}
@@ -154,7 +112,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
             </TouchableOpacity>
 
             <ProductSearch
-              placeholder="Search By SKU, Product Name..."
+              placeholder={Strings.SEARCH_PRODUCTS}
               searchKey={searchKey}
               setSearchKey={setSearchKey}
             />
@@ -165,8 +123,21 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 justifyContent: 'space-between',
               }}
             >
-              <Text style={styles.tableTitle}>Frequently Ordered SKUs</Text>
-              {totalRecords !== 0 ? renderPagination() : <View />}
+              <Text style={styles.tableTitle}>
+                {Strings.FREQUENTLY_ORDERED_SKUS}
+              </Text>
+              {totalRecords !== 0 ? (
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  lastPage={lastPage}
+                  setPageNo={setPageNo}
+                />
+              ) : (
+                <View />
+              )}
             </View>
             {response?.isFetching ? (
               <LoadingSpinner size={'small'} />
@@ -184,7 +155,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                     ]}
                   >
                     <Text style={styles.noDataStyle}>
-                      Products Data Not Available
+                      {Strings.PRODUCTS_DATA_NOT_AVIALABLE}
                     </Text>
                   </View>
                 ) : (
@@ -234,7 +205,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                         },
                       ]}
                     >
-                      Add To Order
+                      {Strings.ADD_TO_ORDER}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -333,6 +304,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-end',
     marginBottom: 15,
+  },
+  image: {
+    alignSelf: 'center',
+    height: 20,
+    width: 20,
   },
 });
 

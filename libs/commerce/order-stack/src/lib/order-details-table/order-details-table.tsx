@@ -16,7 +16,6 @@ import Popup from 'reactjs-popup';
 import { color } from 'react-native-reanimated';
 
 interface OrderDetailsTableProps {
-  // orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
   orderStatus: string;
   orderlineData: OrderLine[];
 }
@@ -51,14 +50,14 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     );
   }, [orderlineData]);
 
-  const updateQuantity = (productId, value) => {
+  const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
               ...x,
-              quantity: parseInt(value.length === 0 ? 0 : value),
-              update: x.quantity !== value,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
             }
           : x;
       })
@@ -409,7 +408,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               display: 'flex',
               alignItems: 'center',
               ...fontConfig.default.regular,
-
               fontSize: 12,
               color: colors.manatee.color,
               width: '34%',

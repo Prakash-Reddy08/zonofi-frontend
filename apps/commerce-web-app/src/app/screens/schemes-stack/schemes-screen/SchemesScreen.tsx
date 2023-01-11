@@ -26,13 +26,7 @@ export const SchemesScreen: React.FC = () => {
   const [apiStatus, setAPiStatus] = useState(ApiConstance.SUCCESS);
 
   return (
-    <LinearGradientCard
-      colors={[
-        colors.backgroundLinearGradient.firstColor,
-        colors.backgroundLinearGradient.secondColor,
-      ]}
-      cardStyle={{ flex: 1 }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {apiStatus === ApiConstance.Loading ? (
         <View style={{ flex: 1, height: '100vh' }}>
           <LoadingSpinner size={'large'} />
@@ -45,6 +39,8 @@ export const SchemesScreen: React.FC = () => {
             setDateSelectionRange={setDateSelectionRange}
             isDateRange={isDateRange}
             setIsDateRange={setIsDateRange}
+            allowFilter={false}
+            allowSearch={false}
           />
           <SchemesList />
         </>
