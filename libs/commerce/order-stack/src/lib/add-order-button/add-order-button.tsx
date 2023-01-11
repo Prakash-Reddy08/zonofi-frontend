@@ -27,7 +27,7 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
       />
       <Text
         style={{
-          color: '#9295A5',
+          color: colors.manatee.color,
           opacity: 1,
           fontSize: 20,
           marginTop: 5,
@@ -37,7 +37,7 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
       </Text>
       <TouchableOpacity
         style={{
-          backgroundColor: '#5BBE84',
+          backgroundColor: colors.emerald.color,
           width: 184,
           height: 34,
           borderRadius: 4,

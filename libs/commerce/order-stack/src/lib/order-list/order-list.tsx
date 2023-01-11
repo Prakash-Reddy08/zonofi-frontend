@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { ReactTable } from '@zonofi/shared';
+import { ReactTable,colors } from '@zonofi/shared';
 import { SVGS } from '../../../../Assets';
 import { getPrincipalWorkspaceDetails, OrderData, useAppSelector } from '@zonofi/seller-rtk-store';
 interface OrderListProps {
@@ -45,7 +45,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           style={{
             textAlign: 'center',
             fontSize: '12px',
-            color: '#9295a5',
+            color: colors.manatee.color,
             fontFamily: 'Fira Sans',
             fontWeight: 500,
           }}
@@ -114,7 +114,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             style={{
               textAlign: 'left',
               fontSize: '12px',
-              color: '#9295a5',
+              color: colors.manatee.color,
               display: 'flex',
               fontFamily: 'Fira Sans',
               fontWeight: 500,
@@ -148,7 +148,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             style={{
               textAlign: 'left',
               fontSize: '12px',
-              color: '#9295a5',
+              color: colors.manatee.color,
               display: 'flex',
               fontFamily: 'Fira Sans',
               fontWeight: 500,
@@ -241,7 +241,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 textAlign: 'center',
                 fontSize: '12px',
-                color: '#9295a5',
+                color: colors.manatee.color,
                 marginRight: '2px',
               }}
             >
@@ -333,7 +333,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 textAlign: 'center',
                 fontSize: '12px',
-                color: '#9295a5',
+                color: colors.manatee.color,
                 marginRight: '2px',
                 fontFamily: 'Fira Sans',
                 fontWeight: 500,
@@ -388,12 +388,12 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 backgroundColor:
                   data?.status === 'Active'
-                    ? '#1e3334'
+                    ? colors.crayolaGreen.secondary
                     : data?.status === 'Cancelled'
-                      ? '#36282e'
+                      ? colors.containerColor.secondary
                       : data?.status === 'PaymentAuthorized'
-                        ? 'rgb(0, 166, 109)'
-                        : '#2d2e38',
+                        ? colors.jade.color
+                        : colors.borderGray.color,
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -403,12 +403,12 @@ export const OrderList: React.FC<OrderListProps> = ({
                 style={{
                   color:
                     data?.status === 'Active'
-                      ? '#00c17f'
+                      ? colors.munsellGreen.color
                       : data?.status === 'Cancelled'
-                        ? '#e85b49'
+                        ? colors.venetianRed.color
                         : data.status === 'PaymentAuthorized'
                           ? 'white'
-                          : '#9295a5',
+                          : colors.manatee.color,
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -451,7 +451,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               }}
             >
               <img
-                style={{ width: '24px', height: '24px', color: '#9295a5' }}
+                style={{ width: '24px', height: '24px', color: colors.manatee.color }}
                 src={SVGS.rightArrowCircleIconActive}
                 alt="<"
               />

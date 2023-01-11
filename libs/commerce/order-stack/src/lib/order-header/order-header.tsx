@@ -9,6 +9,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../../../Assets';
 import { colors } from '@zonofi/shared';
+import { color } from 'react-native-reanimated';
 
 export const OrderHeader = (props: any) => {
   const {
@@ -46,9 +47,9 @@ export const OrderHeader = (props: any) => {
           justifyContent: 'center',
           //   padding: 2 15,
           height: 32,
-          backgroundColor: '#2d2b27',
+          backgroundColor: colors.darkGunmetal.secondColor,
           borderWidth: 1,
-          borderColor: '#2d2b27',
+          borderColor: colors.darkGunmetal.secondColor,
           display: 'flex',
           flexDirection: 'row',
         }}
@@ -62,7 +63,7 @@ export const OrderHeader = (props: any) => {
             paddingRight: '6px',
           }}
         /> */}
-        <Text style={{ fontSize: 12, color: '#d5bc51', textAlign: 'center' }}>
+        <Text style={{ fontSize: 12, color: colors.darkGunmetal.tertiaryColor, textAlign: 'center' }}>
           Order generation is triggered, please wait for the order to be
           generated.
         </Text>
@@ -83,7 +84,7 @@ export const OrderHeader = (props: any) => {
             value={text}
             onChangeText={setText}
             placeholder="Search order..."
-            placeholderTextColor="#9295a5"
+            placeholderTextColor={colors.manatee.color}
             style={[
               {
                 color: 'white',
@@ -194,7 +195,7 @@ export const OrderHeader = (props: any) => {
   };
 
   return (
-    <View style={{ backgroundColor: '#21222b' }}>
+    <View style={{ backgroundColor: colors.darkGunmetal.color }}>
       <View style={styles.mainContainer}>
         <View style={{ display: 'flex', flexDirection: 'row' }}>
           <Text style={styles.orderText}>Order View</Text>
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     marginTop: 12,
   },
-  orderText: { marginTop: 15, fontSize: 22, color: 'white', marginLeft: 13 },
+  orderText: { marginTop: 15, fontSize: 22, color: colors.zonoWhite.color, marginLeft: 13 },
   mainContainer: {
     display: 'flex',
     flexDirection: 'row',
@@ -254,14 +255,14 @@ const styles = StyleSheet.create({
   },
   recordsContainer: {
     marginTop: 14,
-    backgroundColor: 'rgb(40, 42, 51)',
+    backgroundColor: colors.independence.primary,
     display: 'flex',
     flexDirection: 'row',
     marginLeft: 14,
     borderRadius: 4,
   },
   textRecord: {
-    color: '#a1a3b3',
+    color: colors.metallicSilver.primaryShade,
     fontSize: 12,
     marginTop: 'auto',
     marginBottom: 'auto',
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
   },
   inputView: {
     width: '30vw',
-    borderColor: '#292933', // #34353e
+    borderColor: colors.chalestonGreen.secondary, // #34353e
     borderWidth: 3,
     borderRadius: 6,
     color: '#fff',
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   searchBarGo: {
-    color: '#a1a3b4',
+    color: colors.metallicSilver.color,
     fontSize: 12,
     letterSpacing: 1.2,
     paddingRight: 10,
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   searchBarCancelText: {
-    color: '#a1a3b4',
+    color: colors.metallicSilver.color,
     fontSize: 12,
     letterSpacing: 1.2,
     paddingRight: 10,
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
     width: '80%',
     height: '56%',
     borderRadius: 4,
-    backgroundColor: '#34353e',
+    backgroundColor: colors.onyx.color,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     right: 25,
-    backgroundColor: '#34353e',
+    backgroundColor: colors.onyx.color,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
     zIndex: 99,
   },
   iconStyles: {
-    color: '#4a4c57',
+    color: colors.independence.secondary,
     fontSize: 25,
     alignItems: 'center',
     justifyContent: 'center',
