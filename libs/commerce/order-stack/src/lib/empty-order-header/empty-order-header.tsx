@@ -7,9 +7,11 @@ import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-sele
 
 interface EmptyOrderHeaderProps {
   navigate: () => void;
+  sendMessageToMainApp: (item: string | object) => void;
 }
 export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
   navigate,
+  sendMessageToMainApp,
 }) => {
   const [showState, setShowState] = useState(false);
   const orderDetails = useAppSelector(getActiveOrder);
@@ -22,6 +24,12 @@ export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
     );
   };
 
+  const navigateBackInMainApp = () => {
+    sendMessageToMainApp({
+      emptyOrderGoBack: true,
+    });
+  };
+
   return (
     <View style={styles.mainContainer}>
       <View style={styles.subViewContainer}>
@@ -31,7 +39,7 @@ export const EmptyOrderHeader: React.FC<EmptyOrderHeaderProps> = ({
           color={'white'}
           size={32}
           style={styles.iconBack}
-          onPress={navigate}
+          onPress={() => navigateBackInMainApp()}
         />
 
         <View style={styles.statusContainer}>
