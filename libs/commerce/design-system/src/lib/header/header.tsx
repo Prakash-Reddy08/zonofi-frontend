@@ -1,12 +1,11 @@
 import React from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
-import { colors, fontConfig, Strings } from '@zonofi/shared';
+import { colors, fontConfig, Strings, Pagination } from '@zonofi/shared';
 import { SVGS } from '../assets';
 import SearchBar from '../search-bar/search-bar';
 import StatusFilter, { StatusFilters } from '../status-filter/status-filter';
 import moment from 'moment';
 import Calendar from '../calendar/calendar';
-import Pagination from '../pagination/pagination';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {

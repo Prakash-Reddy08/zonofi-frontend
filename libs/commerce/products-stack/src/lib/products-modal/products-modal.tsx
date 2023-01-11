@@ -13,6 +13,7 @@ import {
   LoadingSpinner,
   fontConfig,
   Strings,
+  Pagination,
 } from '@zonofi/shared';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
@@ -24,7 +25,7 @@ import {
   useAppSelector,
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
-import { Pagination, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 
 interface ProductsModalProps {
