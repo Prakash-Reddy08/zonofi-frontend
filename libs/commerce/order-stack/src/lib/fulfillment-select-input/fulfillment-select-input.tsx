@@ -13,6 +13,8 @@ import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CircleIcon from '../icons/CircleIcon';
 import CheckCircleIcon from '../icons/CheckCircleIcon';
+import { colors } from '@zonofi/shared';
+
 
 const LABEL_FONT_SIZE = 16;
 
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: 'rgb(45, 47, 57)',
+    backgroundColor: colors.darkGunmetal.primary,
     width: 154,
     paddingLeft: 10,
   },
@@ -168,17 +170,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgb(45, 47, 57)',
+    backgroundColor: colors.darkGunmetal.primary,
   },
   iconStyle: {
-    color: '#9295a5',
+    color: colors.manatee.color,
     fontSize: 30,
     alignItems: 'center',
     marginRight: 10,
   },
   dropDownTextInputStyle: {
     fontSize: 16,
-    color: '#A1A3B4',
+    color: colors.metallicSilver.color,
   },
   dropDown: {
     maxHeight: 150,
@@ -187,7 +189,7 @@ const styles = StyleSheet.create({
   dropDownListStyle: {
     justifyContent: 'space-between',
     flexDirection: 'row',
-    backgroundColor: 'rgb(45, 47, 57)',
+    backgroundColor: colors.darkGunmetal.primary,
     marginTop: 8,
   },
   textStyleMain: {
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   cfaText: {
-    color: '#A1A3B4',
+    color: colors.metallicSilver.color,
     fontSize: 12,
     textTransform: 'capitalize',
     opacity: 0.46,

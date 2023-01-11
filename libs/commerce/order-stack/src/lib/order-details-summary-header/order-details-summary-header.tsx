@@ -66,12 +66,12 @@ export const SummaryHeader: React.FC<SummaryHeaderProps> = ({
           {
             backgroundColor:
               status === 'Active'
-                ? '#1e3334'
+                ? colors.crayolaGreen.secondary
                 : status === 'Cancelled'
-                ? '#36282e'
+                ? colors.containerColor.secondary
                 : status === 'Draft'
-                ? 'rgb(0, 166, 109)'
-                : '#2d2e38',
+                ? colors.jade.color
+                : colors.borderGray.color,
           },
         ]}
       >
@@ -81,12 +81,12 @@ export const SummaryHeader: React.FC<SummaryHeaderProps> = ({
             {
               color:
                 status === 'Active'
-                  ? '#00c17f'
+                  ? colors.munsellGreen.color
                   : status === 'Cancelled'
-                  ? '#e85b49'
+                  ? colors.venetianRed.color
                   : status === 'Draft'
-                  ? 'white'
-                  : '#9295a5',
+                  ? colors.zonoWhite.color
+                  : colors.manatee.color,
             },
           ]}
         >

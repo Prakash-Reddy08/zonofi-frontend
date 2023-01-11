@@ -128,13 +128,13 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   dateText: {
-    color: '#9295a5',
+    color: colors.manatee.color,
     fontFamily: 'Fira Sans',
     fontSize: 12,
     marginBottom: '3%',
   },
   cfaText: {
-    color: '#A1A3B4',
+    color: colors.metallicSilver.color,
     fontSize: 12,
     textTransform: 'capitalize',
     opacity: 0.46,

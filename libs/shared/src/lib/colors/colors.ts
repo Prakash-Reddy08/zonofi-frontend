@@ -41,6 +41,7 @@ export const colors = {
   },
   containerColor: {
     color: '#3A3A3A',
+    secondary:'#36282e'
   },
   cardBackgrounds: {
     black: '#000000',
@@ -61,6 +62,8 @@ export const colors = {
     tertiary: '#24252F',
     quaternary: '#20212A',
     color: '#21222B',
+    secondColor:"#2d2b27",
+    tertiaryColor:'#d5bc51'
   },
   backgroundLinearGradient: {
     firstColor: '#21222B',
@@ -100,7 +103,7 @@ export const colors = {
   },
   burntSienna: { color: '#EB7554' },
   venetianRed: { color: '#E85B49', opacity10: '#E85B491A' },
-  crayolaGreen: { color: '#1EC17F' },
+  crayolaGreen: { color: '#1EC17F',secondary:'#1e3334' },
   munsellGreen: {
     primary: '#00C17F',
     opacity10: '#00C17F1A',
@@ -210,7 +213,7 @@ export const colors = {
   },
   zonoBlack: { color: '#000000' },
   backButtonBorder: { color: '#535353' },
-  independence: { color: '#565767' },
+  independence: { color: '#565767',primary:'#282A33' ,secondary:'#4a4c57'},
   borderGray: {
     color: '#2D2E38',
     firstColor: '#1A1A21',
