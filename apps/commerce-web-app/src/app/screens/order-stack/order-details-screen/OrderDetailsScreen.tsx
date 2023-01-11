@@ -26,7 +26,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [searchParams] = useSearchParams();
@@ -128,7 +128,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     {
       label: 'Total Items Count',
       value: orderDetails?.totalQuantity,
-      color: '#FFFFFF',
+      color: colors.white.color,
     },
     {
       label: 'Order Value',
@@ -140,17 +140,17 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       value: orderDetails?.discount
         ? currencyFormat.format(orderDetails?.discount)
         : 0,
-      color: '#9295A5',
+      color: colors.manatee.color,
     },
     {
       label: 'Total Order Value',
       value: currencyFormat.format(orderDetails?.subTotalWithTaxAmount),
-      color: '#FFFFFF',
+      color: colors.white.color,
     },
     {
       label: 'TAX',
       value: currencyFormat.format(orderDetails?.taxAmount),
-      color: '#FFFFFF',
+      color: colors.white.color,
     },
     {
       label: 'Net Order Value',
