@@ -33,7 +33,6 @@ const styles = StyleSheet.create({
   },
   regularText: {
     color: colors.manatee.color,
-    opacity: 1,
     fontSize: 20,
     marginTop: 5,
     ...fontConfig.default.regular,

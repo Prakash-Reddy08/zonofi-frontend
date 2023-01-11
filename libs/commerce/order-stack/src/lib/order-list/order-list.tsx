@@ -318,7 +318,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                     : data?.status === 'Cancelled'
                     ? colors.blackCoffee.color
                     : data?.status === 'PaymentAuthorized'
-                    ? 'rgb(0, 166, 109)'
+                    ? colors.jade.color
                     : colors.gunMetal.primary,
                 padding: '4px 8px',
                 borderRadius: '4px',

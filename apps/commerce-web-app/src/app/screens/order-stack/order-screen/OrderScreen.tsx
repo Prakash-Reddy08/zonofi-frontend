@@ -52,7 +52,7 @@ export const OrderScreen: React.FC = () => {
   const [isDateRange, setIsDateRange] = useState(false);
 
   const [pageNo, setPageNo] = useState(1);
-  const pageSize = 10;
+  const pageSize = 20;
   const [isFilterSelected, setIsFilterSelected] = useState(false);
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);

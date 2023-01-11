@@ -153,6 +153,10 @@ export interface TaxRateApplied {
 
 export interface addItemsToOrderRequest {
   orderId: string;
+  lines: addProductsToOrderData[];
+}
+
+export interface addProductsToOrderData {
   productVariantId: string;
   quantity: number;
 }

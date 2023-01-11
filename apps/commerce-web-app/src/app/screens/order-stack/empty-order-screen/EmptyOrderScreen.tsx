@@ -1,11 +1,12 @@
-import { EmptyOrderHeader } from '@zonofi/commerce-order-stack';
+import React from 'react';
+import { SummaryHeader } from '@zonofi/commerce-order-stack';
 import {
+  colors,
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
   OrderStatus,
 } from '@zonofi/shared';
-import React from 'react';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   addToken,
@@ -23,7 +24,9 @@ import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 
-export const EmptyOrderScreen: React.FC = () => {
+interface EmptyOrderScreenProps {}
+
+export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
@@ -46,14 +49,15 @@ export const EmptyOrderScreen: React.FC = () => {
       },
     });
   };
-  const navigateToOrderScreen = () => {
-    navigate(
-      `${ROUTES.ORDER_SCREEN}?cwid=${principalWorkspaceDetails.customerId}&swid=${principalWorkspaceDetails.sellerId}&type=${principalWorkspaceDetails.type}`
-    );
-  };
 
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
+  };
+
+  const navigateToOrderScreen = () => {
+    sendMessageToMainApp({
+      emptyOrderGoBack: true,
+    });
   };
 
   React.useEffect(() => {
@@ -134,15 +138,32 @@ export const EmptyOrderScreen: React.FC = () => {
       });
   }, [fetchLocationResponse]);
 
+  const summaryData = [
+    { label: 'Total Items Count', value: 0, color: null },
+    { label: 'Order Value', value: 0, color: null },
+    { label: 'Discount', value: 0, color: null },
+    { label: 'Total Order Value', value: 0, color: null },
+    { label: 'TAX', value: 0, color: null },
+    { label: 'Net Order Value', value: 0, color: null },
+  ];
+
   return (
-    <LinearGradientCard>
+    <LinearGradientCard
+      colors={[
+        colors.backgroundLinearGradient.firstColor,
+        colors.backgroundLinearGradient.secondColor,
+      ]}
+    >
       {response.isLoading && fetchLocationResponse.isSuccess ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <>
-          <EmptyOrderHeader navigate={navigateToOrderScreen} />
+          <SummaryHeader
+            navigate={navigateToOrderScreen}
+            summaryData={summaryData}
+          />
           <AddOrderButton navigate={navigateToProductList} />
         </>
       )}

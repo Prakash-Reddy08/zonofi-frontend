@@ -13,6 +13,7 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
+import { color } from 'react-native-reanimated';
 
 interface OrderDetailsTableProps {
   // orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
@@ -91,9 +92,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       addToOrder({
         body: {
           orderId: getOrderDetails.id.toString(),
-          productVariantId: pId,
-          quantity:
-            productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
+          lines: [
+            {
+              productVariantId: pId,
+              quantity:
+                productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
+            },
+          ],
         },
         workspaceId: principalWorkspaceDetails?.sellerId,
       });
@@ -584,7 +589,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, zIndex: -1 }}>
       <ReactTable
         columns={columns}
         data={orderlineData ?? []}

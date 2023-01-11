@@ -43,7 +43,6 @@ const PrincipalHeader = ({
   setDetailsData,
   buttonVariant,
   setButtonVariant,
-  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -478,8 +477,7 @@ const PrincipalHeader = ({
         </View>
       </Animated.View>
 
-      {!hideButton &&
-        ordersApp &&
+      {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
         buttonVariant !== 'EmptyOrder' && (

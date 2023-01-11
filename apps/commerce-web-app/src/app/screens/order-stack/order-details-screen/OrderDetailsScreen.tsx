@@ -1,14 +1,16 @@
+import React from 'react';
 import {
   colors,
-  isFetchBaseQueryError,
+  currencyFormat,
   LinearGradientCard,
   LoadingSpinner,
+  isFetchBaseQueryError,
 } from '@zonofi/shared';
-import React from 'react';
 import {
   OrderDetailsSummary,
   OrderDetailsTable,
   OrdersFloatingNav,
+  SummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
   addToken,
@@ -122,22 +124,60 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     });
   };
 
+  const summaryData = [
+    {
+      label: 'Total Items Count',
+      value: orderDetails?.totalQuantity,
+      color: colors.white.color,
+    },
+    {
+      label: 'Order Value',
+      value: currencyFormat.format(parseInt(orderDetails?.subTotal)),
+      color: null,
+    },
+    {
+      label: 'Discount',
+      value: orderDetails?.discount
+        ? currencyFormat.format(orderDetails?.discount)
+        : 0,
+      color: colors.manatee.color,
+    },
+    {
+      label: 'Total Order Value',
+      value: currencyFormat.format(orderDetails?.subTotalWithTaxAmount),
+      color: colors.white.color,
+    },
+    {
+      label: 'TAX',
+      value: currencyFormat.format(orderDetails?.taxAmount),
+      color: colors.white.color,
+    },
+    {
+      label: 'Net Order Value',
+      value: currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)),
+      color: colors.mediumAquamarine.color,
+    },
+  ];
+
   return (
     <LinearGradientCard cardStyle={{ flex: 1 }}>
       {response.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <OrderDetailsSummary
-            orderDetails={response?.data}
-            outstandingAmount={Math.abs(
-              principalLedgerResponse.data?.closingBalance ?? 0
-            )}
+          <SummaryHeader
             navigate={() =>
               navigate(
                 `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
               )
             }
+            summaryData={summaryData}
+          />
+          <OrderDetailsSummary
+            orderDetails={response?.data}
+            outstandingAmount={Math.abs(
+              principalLedgerResponse.data?.closingBalance ?? 0
+            )}
           />
           <OrderDetailsTable
             orderStatus={response.data?.status}
