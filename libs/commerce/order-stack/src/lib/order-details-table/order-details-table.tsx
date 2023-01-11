@@ -446,12 +446,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-<<<<<<< HEAD
                 color: colors.zonoWhite.color,
-=======
-                color: colors.white.color,
-                paddingLeft: '5%',
->>>>>>> dd2ddd0b0c1c30bf0bf747305f5f9bb17440d061
               }}
             >
               ₹{(qnty * Number(data?.unitPrice)).toFixed(2)}
