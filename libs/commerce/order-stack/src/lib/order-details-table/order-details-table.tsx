@@ -92,9 +92,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       addToOrder({
         body: {
           orderId: getOrderDetails.id.toString(),
-          productVariantId: pId,
-          quantity:
-            productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
+          lines: [
+            {
+              productVariantId: pId,
+              quantity:
+                productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
+            },
+          ],
         },
         workspaceId: principalWorkspaceDetails?.sellerId,
       });
