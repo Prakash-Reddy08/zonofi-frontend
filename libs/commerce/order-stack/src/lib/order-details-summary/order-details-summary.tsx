@@ -1,4 +1,4 @@
-import { currencyFormat } from '@zonofi/shared';
+import { currencyFormat, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -21,19 +21,19 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       <Divider style={styles.divider} />
       <View style={styles.bottomContainer}>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{`Outstanding Date • `}</Text>
+          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_DATE}</Text>
           <Text style={styles.fontWhite14}>
             {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{`Outstanding Amt • `}</Text>
+          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_AMOUNT}</Text>
           <Text style={styles.fontWhite14}>
             {currencyFormat.format(outstandingAmount)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{`Net Value  • `}</Text>
+          <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
           <Text style={styles.fontWhite14}>
             {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
           </Text>
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   mainContainer: {
     backgroundColor: colors.darkGunmetal.color,
     paddingVertical: '1%',
-    zIndex:-1
+    zIndex: -1,
   },
   container: {
     paddingLeft: '2%',
@@ -73,7 +73,6 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 20,
     color: colors.white.color,
-    fontFamily: 'Fira Sans',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regularText14Grey: {
@@ -97,7 +96,6 @@ const styles = StyleSheet.create({
   regularText12Grey: {
     ...fontConfig.default.regular,
     color: colors.metallicSilver.color,
-    fontFamily: 'Fira Sans',
     fontSize: 12,
   },
   tagText: {
@@ -123,13 +121,12 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 2,
-    // marginTop: '0.5%',
     marginBottom: '1%',
     zIndex: -1,
   },
   dateText: {
     color: colors.manatee.color,
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 12,
     marginBottom: '3%',
   },

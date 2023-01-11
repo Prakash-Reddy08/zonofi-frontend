@@ -294,7 +294,7 @@ export interface ListOrderRequest {
   sortDirection: string;
   startDate: string;
   endDate: string;
-  filter?: { status: string[] };
+  filter?: string;
   searchKeyword?: string;
 }
 

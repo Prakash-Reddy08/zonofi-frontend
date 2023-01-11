@@ -4,21 +4,22 @@ import {
   OrderLine,
   useAddItemsToOrderMutation,
   useAppSelector,
+  useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
-import { colors, ReactTable } from '@zonofi/shared';
+import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
-import { SVGS } from '../../../../Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
-import { color } from 'react-native-reanimated';
 
 interface OrderDetailsTableProps {
-  // orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
   orderStatus: string;
   orderlineData: OrderLine[];
+  workspaceId: string;
+  orderId: number;
 }
 
 interface ProductQnty {
@@ -31,6 +32,8 @@ interface ProductQnty {
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderStatus,
   orderlineData,
+  workspaceId,
+  orderId,
 }) => {
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
@@ -38,6 +41,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const [fetch] = useLazyGetOrderDetailQuery();
 
   useEffect(() => {
     setProductQnty(
@@ -51,14 +55,14 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     );
   }, [orderlineData]);
 
-  const updateQuantity = (productId, value) => {
+  const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
               ...x,
-              quantity: parseInt(value.length === 0 ? 0 : value),
-              update: x.quantity !== value,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
             }
           : x;
       })
@@ -107,9 +111,15 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   useEffect(() => {
     if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
+      if (workspaceId && orderId) {
+        fetch({
+          workspaceId: workspaceId,
+          orderId: orderId,
+        });
+      }
       setUpdateQuantityLoading();
     }
-  }, [addToOrderResponse]);
+  }, [addToOrderResponse, workspaceId, orderId]);
 
   const columns = [
     {
@@ -119,13 +129,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
+              borderBottomColor: colors.charlestonGreen.secondary,
 
               justifyContent: 'left',
               display: 'flex',
               alignItems: 'center',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
+
               fontSize: 12,
               color: colors.manatee.color,
               paddingLeft: 17,
@@ -139,9 +149,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         return (
           <div
             style={{
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               fontSize: 14,
-              color: colors.zonoWhite.color,
+              color: colors.white.color,
               paddingLeft: 17,
               justifyContent: 'left',
               display: 'flex',
@@ -160,12 +170,12 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
+              borderBottomColor: colors.charlestonGreen.secondary,
               justifyContent: 'left',
               display: 'flex',
               alignItems: 'center',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
+
               fontSize: 12,
               color: colors.manatee.color,
             }}
@@ -186,9 +196,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           >
             <div
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.zonoWhite.color,
+                color: colors.white.color,
                 justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
@@ -212,12 +222,12 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
+              borderBottomColor: colors.charlestonGreen.secondary,
               justifyContent: 'right',
               display: 'flex',
               alignItems: 'center',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
+
               fontSize: 12,
               color: colors.manatee.color,
               paddingRight: '10%',
@@ -246,7 +256,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               >
                 <div
                   style={{
-                    fontFamily: 'Fira Sans',
+                    ...fontConfig.default.regular,
                     fontSize: 14,
                     color: colors.manatee.color,
                     textDecoration: 'line-through',
@@ -257,9 +267,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 </div>
                 <div
                   style={{
-                    fontFamily: 'Fira Sans',
+                    ...fontConfig.default.regular,
                     fontSize: 14,
-                    color: colors.zonoWhite.color,
+                    color: colors.white.color,
                   }}
                 >
                   {0}
@@ -268,9 +278,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             ) : (
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
+                  ...fontConfig.default.regular,
                   fontSize: 14,
-                  color: colors.zonoWhite.color,
+                  color: colors.white.color,
                 }}
               >
                 ₹{data?.unitPrice}
@@ -287,12 +297,12 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
+              borderBottomColor: colors.charlestonGreen.secondary,
               justifyContent: 'center',
               display: 'flex',
               alignItems: 'center',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
+
               fontSize: 12,
               color: colors.manatee.color,
             }}
@@ -330,14 +340,14 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 paddingRight: 0,
                 borderColor: changeQuantity
                   ? colors.munsellGreen.color
-                  : colors.borderGray.secondary,
+                  : colors.manatee.opacity50,
                 borderWidth: 1,
                 borderRadius: 6,
-                color: colors.zonoWhite.color,
+                color: colors.white.color,
                 marginRight: '1%',
                 outline: 'none',
                 marginLeft: '45%',
-                backgroundColor: colors.borderGray.firstColor,
+                backgroundColor: colors.eerieBlack.primary,
               }}
               onBlur={() => addOrder(data?.productVariantId)}
             />
@@ -356,7 +366,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               ) : null)}
             <div
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
                 color: colors.manatee.color,
               }}
@@ -375,9 +385,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           >
             <div
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.zonoWhite.color,
+                color: colors.white.color,
                 marginRight: '2%',
                 marginLeft: '10%',
               }}
@@ -386,7 +396,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             </div>
             <div
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
                 color: colors.manatee.color,
               }}
@@ -404,12 +414,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
+              borderBottomColor: colors.charlestonGreen.secondary,
               justifyContent: 'left',
               display: 'flex',
               alignItems: 'center',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
               fontSize: 12,
               color: colors.manatee.color,
               width: '34%',
@@ -435,9 +444,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           >
             <div
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.zonoWhite.color,
+                color: colors.white.color,
                 paddingLeft: '5%',
               }}
             >
@@ -446,7 +455,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             {/* <Icon
               name="arrow-right-circle-outline"
               type="material-community"
-              color="#9295A5"
+              color={colors.manatee.color}
               size={25}
               style={{ paddingRight: '2%' }}
             /> */}
@@ -496,8 +505,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                       textAlign: 'center',
                       fontSize: '12px',
                       lineHeight: '18px',
-                      fontFamily: 'Fira Sans',
-                      fontWeight: 'bold',
+                      ...fontConfig.default.bold,
                       color: colors.yellow.color,
                     }}
                   >
@@ -528,7 +536,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.metallicSilver.color,
                         }}
                       >
@@ -539,7 +547,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.zonoWhite.color,
                         }}
                       >
@@ -561,7 +569,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.metallicSilver.color,
                         }}
                       >
@@ -572,7 +580,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.zonoWhite.color,
                         }}
                       >

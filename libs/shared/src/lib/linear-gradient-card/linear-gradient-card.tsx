@@ -6,7 +6,7 @@ import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LinearGradientCardProps {
-  colors: (string | number)[];
+  colors?: (string | number)[];
   start?:
     | {
         x: number;
@@ -24,7 +24,7 @@ export interface LinearGradientCardProps {
 }
 
 export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
-  colors,
+  colors = Object.values(designColors.backgroundLinearGradient),
   children,
   cardStyle,
   start,

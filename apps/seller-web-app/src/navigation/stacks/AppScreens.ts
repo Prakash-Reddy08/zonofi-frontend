@@ -12,11 +12,10 @@ import {
   HomeLayout,
   ReportsLayout,
   EInvoiceLayout,
-  PartyLedgerDetails,
-  LedgerPartyListLayout,
   GSTNReportsLayout,
   ChatsLayout,
   CommerceOrderAppWebView,
+  CommerceSchemes,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -149,6 +148,14 @@ export const screens = [
     name: 'ClaimsAppWebView',
     icon: 'stream',
     component: ClaimsAppWebView,
+    layout: '/admin',
+    hide: true,
+  },
+  {
+    path: 'schemes',
+    name: 'SchemesView',
+    icon: 'stream',
+    component: CommerceSchemes,
     layout: '/admin',
     hide: true,
   },
