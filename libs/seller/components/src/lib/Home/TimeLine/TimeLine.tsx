@@ -87,7 +87,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
       <ClassnameWrapper>
-        <View style={{ height: '95vh' }}>
           <FlatList
             data={data}
             renderItem={({ item }) => (
@@ -96,7 +95,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
             onEndReached={onFetchNewData}
             extraData={data}
           />
-        </View>
       </ClassnameWrapper>
 
       {/* </OnHoverScrollContainer> */}
