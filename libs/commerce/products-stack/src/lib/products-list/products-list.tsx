@@ -8,6 +8,7 @@ import {
   addProductsToOrderData,
 } from '@zonofi/seller-rtk-store';
 import { colors, ReactTable } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface ProductQnty {
   id: number;
@@ -37,7 +38,11 @@ const ProductsList = (props: ProductsListProps) => {
                   ? orderLine?.find(
                       (x) => parseInt(x.productVariantId) === product?.id
                     )?.quantity
-                  : product?.productVariantAttribute?.minOrderQty ?? 1,
+                  : _.isUndefined(
+                      product?.productVariantAttribute?.minOrderQty
+                    ) || product?.productVariantAttribute?.minOrderQty === 0
+                  ? 1
+                  : product?.productVariantAttribute?.minOrderQty,
             };
           }
         )
@@ -142,8 +147,14 @@ const ProductsList = (props: ProductsListProps) => {
               onClick={() => {
                 updateSelection(
                   data?.id,
-                  data?.productVariantAttribute?.minOrderQty ?? 1,
-                  data?.productVariantAttribute?.maxOrderQty ?? 1000
+                  _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
+                    data?.productVariantAttribute?.minOrderQty === 0
+                    ? 1
+                    : data?.productVariantAttribute?.minOrderQty,
+                  _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
+                    data?.productVariantAttribute?.maxOrderQty === 0
+                    ? 1000
+                    : data?.productVariantAttribute?.maxOrderQty
                 );
               }}
               src={
@@ -228,9 +239,17 @@ const ProductsList = (props: ProductsListProps) => {
         return tableHeader('Quantity');
       },
       accessor: (data: ProductVariantsData) => {
-        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0;
-        let minOrderQty = data?.productVariantAttribute?.minOrderQty ?? 1;
-        let maxOrderQty = data?.productVariantAttribute?.maxOrderQty ?? 1000;
+        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
+        let minOrderQty =
+          _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
+          data?.productVariantAttribute?.minOrderQty === 0
+            ? 1
+            : data?.productVariantAttribute?.minOrderQty;
+        let maxOrderQty =
+          _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
+          data?.productVariantAttribute?.maxOrderQty === 0
+            ? 1000
+            : data?.productVariantAttribute?.maxOrderQty;
         return (
           <div>
             <div
