@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { colors, fontConfig, ReactTable } from '@zonofi/shared';
+import { colors, currencyFormat, fontConfig, ReactTable } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
@@ -282,11 +282,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               width: '80%',
             }}
           >
-            <sup>₹</sup>
-            {data?.totalWithTax?.replace(
-              /(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g,
-              '$1,'
-            ) ?? ''}
+            {currencyFormat.format(Number(data.subTotalWithTax))}
           </div>
         );
       },

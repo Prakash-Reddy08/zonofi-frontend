@@ -4,20 +4,22 @@ import {
   OrderLine,
   useAddItemsToOrderMutation,
   useAppSelector,
+  useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
-import { color } from 'react-native-reanimated';
 
 interface OrderDetailsTableProps {
   orderStatus: string;
   orderlineData: OrderLine[];
+  workspaceId: string;
+  orderId: number;
 }
 
 interface ProductQnty {
@@ -30,6 +32,8 @@ interface ProductQnty {
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderStatus,
   orderlineData,
+  workspaceId,
+  orderId,
 }) => {
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
@@ -37,6 +41,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const [fetch] = useLazyGetOrderDetailQuery();
 
   useEffect(() => {
     setProductQnty(
@@ -106,9 +111,15 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   useEffect(() => {
     if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
+      if (workspaceId && orderId) {
+        fetch({
+          workspaceId: workspaceId,
+          orderId: orderId,
+        });
+      }
       setUpdateQuantityLoading();
     }
-  }, [addToOrderResponse]);
+  }, [addToOrderResponse, workspaceId, orderId]);
 
   const columns = [
     {

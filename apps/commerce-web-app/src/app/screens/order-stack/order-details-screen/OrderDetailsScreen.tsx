@@ -183,6 +183,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
           <OrderDetailsTable
             orderStatus={response.data?.status}
             orderlineData={response?.data?.orderLine}
+            workspaceId={workspaceId}
+            orderId={orderId}
           />
         </>
       )}
