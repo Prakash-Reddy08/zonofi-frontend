@@ -33,10 +33,10 @@ export interface CreateOrderRequest {
   documentDate: string;
   customerId?: string;
   status: string;
-  orderMetaData: OrderMetaData;
+  orderMetaData?: OrderMetaData;
   orderLine?: any[];
   sellerWorkspaceId?: string;
-  fullFillmentLocationId: string;
+  fullFillmentLocationId?: string;
   customerWorkspaceId?: string;
 }
 
@@ -296,7 +296,7 @@ export interface ListOrderRequest {
   sortDirection: string;
   startDate: string;
   endDate: string;
-  filter?: { status: string[] };
+  filter?: string;
   searchKeyword?: string;
 }
 

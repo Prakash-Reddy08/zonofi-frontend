@@ -2,9 +2,14 @@ import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { ReactTable } from '@zonofi/shared';
-import { SVGS } from '../../../../Assets';
-import { getPrincipalWorkspaceDetails, OrderData, useAppSelector } from '@zonofi/seller-rtk-store';
+import { colors, currencyFormat, fontConfig, ReactTable } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  getPrincipalWorkspaceDetails,
+  OrderData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+
 interface OrderListProps {
   handleSortBy: (value: string, type: string) => void;
   sortByOrderValue: string;
@@ -18,7 +23,6 @@ interface OrderListProps {
 }
 
 export const OrderList: React.FC<OrderListProps> = ({
-
   handleSortBy,
   sortByOrderValue,
   setSortByOrderValue,
@@ -27,10 +31,11 @@ export const OrderList: React.FC<OrderListProps> = ({
   transactionType,
   orderList,
   navigate,
-  inviteId
+  inviteId,
 }) => {
-
-  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const tableHeader = (headerText: string) => {
     return (
       <div
@@ -45,9 +50,8 @@ export const OrderList: React.FC<OrderListProps> = ({
           style={{
             textAlign: 'center',
             fontSize: '12px',
-            color: '#9295a5',
-            fontFamily: 'Fira Sans',
-            fontWeight: 500,
+            color: colors.manatee.color,
+            ...fontConfig.default.regular,
           }}
         >
           {headerText}
@@ -76,15 +80,14 @@ export const OrderList: React.FC<OrderListProps> = ({
     );
   };
 
-  const renderRow = (value: any) => {
+  const renderRow = (value: string) => {
     return (
       <p
         style={{
           textAlign: 'center',
           fontSize: '14px',
           paddingTop: '12px',
-          fontFamily: 'Fira Sans',
-          fontWeight: 500,
+          ...fontConfig.default.regular,
         }}
       >
         {value}
@@ -114,24 +117,22 @@ export const OrderList: React.FC<OrderListProps> = ({
             style={{
               textAlign: 'left',
               fontSize: '12px',
-              color: '#9295a5',
+              color: colors.manatee.color,
               display: 'flex',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
             }}
           >
             Order Id.
           </div>
         );
       },
-      accessor: (data: { id: any }) => {
+      accessor: (data: OrderData) => {
         return (
           <div>
             <text
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
-                fontWeight: 500,
               }}
             >
               {data.id}
@@ -148,24 +149,22 @@ export const OrderList: React.FC<OrderListProps> = ({
             style={{
               textAlign: 'left',
               fontSize: '12px',
-              color: '#9295a5',
+              color: colors.manatee.color,
               display: 'flex',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
             }}
           >
             Po No.
           </div>
         );
       },
-      accessor: (data: { orderMetaData: any }) => {
+      accessor: (data: OrderData) => {
         return (
           <div>
             <text
               style={{
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 fontSize: 14,
-                fontWeight: 500,
               }}
             >
               {data.orderMetaData.erpOrderNumber ??
@@ -175,44 +174,6 @@ export const OrderList: React.FC<OrderListProps> = ({
         );
       },
     },
-    // {
-    //   id: 'CustomerName&Code',
-    //   Header: () => {
-    //     return tableHeader('Customer name\n& code');
-    //   },
-    //   accessor: (data: any) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           textAlign: 'left',
-    //           fontSize: '14px',
-    //           color: 'white',
-    //           flexDirection: 'column',
-    //           // paddingTop: "12px",
-    //         }}
-    //       >
-    //         <div>
-    //           {' '}
-    //           <text>{data.workspaceName}</text>
-    //         </div>
-    //         <div>
-    //           {' '}
-    //           <text
-    //             style={{
-    //               fontSize: '12px',
-    //               lineHeight: '20px',
-    //               color: '#a1a3b4',
-    //               fontFamily: 'Fira Sans',
-    //               fontWeight: 500,
-    //             }}
-    //           >
-    //             {data.customerCode ?? '-'}
-    //           </text>
-    //         </div>
-    //       </div>
-    //     );
-    //   },
-    // },
     {
       id: 'Order date',
       Header: () => {
@@ -224,8 +185,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
               cursor: 'pointer',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
             }}
             onClick={() => {
               if (sortByOrderDate === 'ASC') {
@@ -241,7 +201,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 textAlign: 'center',
                 fontSize: '12px',
-                color: '#9295a5',
+                color: colors.manatee.color,
                 marginRight: '2px',
               }}
             >
@@ -252,7 +212,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           </div>
         );
       },
-      accessor: (data: { documentDate: any }) => {
+      accessor: (data: OrderData) => {
         return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
       },
     },
@@ -267,8 +227,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             style={{
               textAlign: 'center',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
             }}
           >
             {data.orderLine.length}
@@ -276,37 +235,6 @@ export const OrderList: React.FC<OrderListProps> = ({
         );
       },
     },
-    // {
-    //   id: 'Original Value',
-    //   Header: () => {
-    //     return tableHeader('Original Value');
-    //   },
-    //   accessor: (data: { subTotalWithTax: string }) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           textAlign: 'center',
-    //           fontSize: '14px',
-    //           fontFamily: 'Fira Sans',
-    //           fontWeight: 500,
-    //         }}
-    //       >
-
-    //         {data?.subTotalWithTax ? (
-    //           <span>
-    //             <sup>₹</sup>
-    //             {data.subTotalWithTax.replace(
-    //               /(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g,
-    //               '$1,'
-    //             )}
-    //           </span>
-    //         ) : (
-    //           '-'
-    //         )}
-    //       </div>
-    //     );
-    //   },
-    // },
     {
       id: 'Order value',
       Header: () => {
@@ -333,10 +261,9 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 textAlign: 'center',
                 fontSize: '12px',
-                color: '#9295a5',
+                color: colors.manatee.color,
                 marginRight: '2px',
-                fontFamily: 'Fira Sans',
-                fontWeight: 500,
+                ...fontConfig.default.regular,
               }}
             >
               {'Order Value'}
@@ -345,22 +272,17 @@ export const OrderList: React.FC<OrderListProps> = ({
           </div>
         );
       },
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
-              fontWeight: 500,
+              ...fontConfig.default.regular,
               textAlign: 'right',
               width: '80%',
             }}
           >
-            <sup>₹</sup>
-            {data?.totalWithTax?.replace(
-              /(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g,
-              '$1,'
-            ) ?? ''}
+            {currencyFormat.format(Number(data.subTotalWithTax))}
           </div>
         );
       },
@@ -370,7 +292,7 @@ export const OrderList: React.FC<OrderListProps> = ({
       Header: () => {
         return tableHeader('Status');
       },
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -388,12 +310,12 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 backgroundColor:
                   data?.status === 'Active'
-                    ? '#1e3334'
+                    ? colors.mediumJungleGreen.color
                     : data?.status === 'Cancelled'
-                      ? '#36282e'
-                      : data?.status === 'PaymentAuthorized'
-                        ? 'rgb(0, 166, 109)'
-                        : '#2d2e38',
+                    ? colors.blackCoffee.color
+                    : data?.status === 'PaymentAuthorized'
+                    ? colors.jade.color
+                    : colors.gunMetal.primary,
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -403,19 +325,18 @@ export const OrderList: React.FC<OrderListProps> = ({
                 style={{
                   color:
                     data?.status === 'Active'
-                      ? '#00c17f'
+                      ? colors.munsellGreen.color
                       : data?.status === 'Cancelled'
-                        ? '#e85b49'
-                        : data.status === 'PaymentAuthorized'
-                          ? 'white'
-                          : '#9295a5',
+                      ? colors.venetianRed.color
+                      : data.status === 'PaymentAuthorized'
+                      ? colors.white.color
+                      : colors.manatee.color,
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
                   letterSpacing: '1px',
                   paddingTop: data?.status === 'WaitingForCNF' ? 2 : 0,
-                  fontWeight: 'bolder',
-                  fontFamily: 'Fira Sans',
+                  ...fontConfig.default.bold,
                 }}
               >
                 {getStatus(data?.status)}
@@ -451,7 +372,11 @@ export const OrderList: React.FC<OrderListProps> = ({
               }}
             >
               <img
-                style={{ width: '24px', height: '24px', color: '#9295a5' }}
+                style={{
+                  width: '24px',
+                  height: '24px',
+                  color: colors.manatee.color,
+                }}
                 src={SVGS.rightArrowCircleIconActive}
                 alt="<"
               />
@@ -472,7 +397,9 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    navigate(`/order-details?swid=${principalWorkspaceDetails?.sellerId}&oid=${id}&cid=${inviteId}`);
+    navigate(
+      `/order-details?swid=${principalWorkspaceDetails?.sellerId}&oid=${id}&cid=${inviteId}`
+    );
   };
 
   return (

@@ -1,9 +1,17 @@
-import { colors, isFetchBaseQueryError, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
+import {
+  colors,
+  currencyFormat,
+  LinearGradientCard,
+  LoadingSpinner,
+  isFetchBaseQueryError,
+  Strings,
+} from '@zonofi/shared';
 import {
   OrderDetailsSummary,
   OrderDetailsTable,
   OrdersFloatingNav,
+  SummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
   addToken,
@@ -17,13 +25,11 @@ import {
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ROUTES } from '../../../navigation/routes';
-import moment from 'moment';
+import { ROUTES } from '../../../navigation';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {}
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
-  const orderStatus = 'draft';
   const [searchParams] = useSearchParams();
   const [fetchLocation, locationResponse] =
     useLazyGetFulfillmentLocationsQuery();
@@ -73,9 +79,15 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
 
   React.useEffect(() => {
     if (
-      (response?.isError && isFetchBaseQueryError(response.error) && response.error.status === 401) ||
-      (principalLedgerResponse.isError && isFetchBaseQueryError(principalLedgerResponse.error) && principalLedgerResponse.error.status === 401) ||
-      (locationResponse.isError && isFetchBaseQueryError(locationResponse.error) && locationResponse.error.status === 401)
+      (response?.isError &&
+        isFetchBaseQueryError(response.error) &&
+        response.error.status === 401) ||
+      (principalLedgerResponse.isError &&
+        isFetchBaseQueryError(principalLedgerResponse.error) &&
+        principalLedgerResponse.error.status === 401) ||
+      (locationResponse.isError &&
+        isFetchBaseQueryError(locationResponse.error) &&
+        locationResponse.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -113,33 +125,66 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     });
   };
 
+  const summaryData = [
+    {
+      label: Strings.TOTAL_ITEMS_COUNT,
+      value: orderDetails?.totalQuantity,
+      color: colors.white.color,
+    },
+    {
+      label: Strings.ORDER_VALUE,
+      value: currencyFormat.format(parseInt(orderDetails?.subTotal)),
+      color: null,
+    },
+    {
+      label: Strings.DISCOUNT,
+      value: orderDetails?.discount
+        ? currencyFormat.format(orderDetails?.discount)
+        : 0,
+      color: colors.manatee.color,
+    },
+    {
+      label: Strings.TOTAL_ORDER_VALUE,
+      value: currencyFormat.format(orderDetails?.subTotalWithTaxAmount),
+      color: colors.white.color,
+    },
+    {
+      label: Strings.TAX,
+      value: currencyFormat.format(orderDetails?.taxAmount),
+      color: colors.white.color,
+    },
+    {
+      label: Strings.NET_ORDER_VALUE,
+      value: currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)),
+      color: colors.mediumAquamarine.color,
+    },
+  ];
+
   return (
-    <LinearGradientCard
-      colors={[
-        colors.backgroundLinearGradient.firstColor,
-        colors.backgroundLinearGradient.secondColor,
-      ]}
-      cardStyle={{ flex: 1 }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {response.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <OrderDetailsSummary
-            orderStatus={orderStatus}
-            orderDetails={response?.data}
-            outstandingAmount={Math.abs(
-              principalLedgerResponse.data?.closingBalance ?? 0
-            )}
+          <SummaryHeader
             navigate={() =>
               navigate(
                 `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
               )
             }
+            summaryData={summaryData}
+          />
+          <OrderDetailsSummary
+            orderDetails={response?.data}
+            outstandingAmount={Math.abs(
+              principalLedgerResponse.data?.closingBalance ?? 0
+            )}
           />
           <OrderDetailsTable
             orderStatus={response.data?.status}
             orderlineData={response?.data?.orderLine}
+            workspaceId={workspaceId}
+            orderId={orderId}
           />
         </>
       )}

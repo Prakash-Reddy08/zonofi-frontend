@@ -34,7 +34,7 @@ export const colors = {
   lightGrey: {
     color: '#9295A5',
   },
-  chalestonGreen: { primary: '#272D31', secondary: '#292933' },
+  charlestonGreen: { primary: '#272D31', secondary: '#292933' },
   cadetGrey: { color: '#98A5AC' },
   blueGreenLinearGradient: {
     firstColor: '#50c9ff',

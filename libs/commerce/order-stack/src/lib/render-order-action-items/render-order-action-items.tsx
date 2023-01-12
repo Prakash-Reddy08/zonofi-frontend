@@ -2,13 +2,17 @@ import React from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
-import { useTheme } from 'react-native-paper';
+import { colors, fontConfig } from '@zonofi/shared';
 
-const RenderOrderActionItems = (props) => {
-  const theme = useTheme();
-  const { colors, fonts } = theme;
+/* eslint-disable-next-line */
+export interface RenderOrderActionItemsProps {
+  handleSelectedMessages: () => void;
+}
 
-  const renderItem = (title) => {
+export const RenderOrderActionItems: React.FC<RenderOrderActionItemsProps> = ({
+  handleSelectedMessages,
+}) => {
+  const renderItem = (title: string) => {
     return (
       <TouchableOpacity
         onPress={() => {}}
@@ -20,11 +24,11 @@ const RenderOrderActionItems = (props) => {
       >
         <Text
           style={[
-            fonts.regular,
             {
-              color: 'white',
+              color: colors.white.color,
               paddingLeft: 4,
               alignItems: 'center',
+              ...fontConfig.default.regular,
             },
           ]}
         >
@@ -35,45 +39,47 @@ const RenderOrderActionItems = (props) => {
   };
 
   return (
-    //@ts-ignore
-    <TouchableOpacity onMouseEnter={props.handleSelectedMessages}>
-      <Popup
-        trigger={
-          <View>
-            <Icon
-              type="material-community"
-              name="dots-vertical"
-              size={30}
-              color="#a1a3b4"
-              style={{ paddingRight: 19, marginTop: 14 }}
-            />
+    <TouchableOpacity>
+      <div onMouseEnter={handleSelectedMessages}>
+        <Popup
+          trigger={
+            <View>
+              <Icon
+                type="material-community"
+                name="dots-vertical"
+                size={30}
+                color={colors.metallicSilver.color}
+                style={{ paddingRight: 19, marginTop: 14 }}
+              />
+            </View>
+          }
+          position={['bottom right', 'bottom left', 'top center']}
+          on={['hover', 'focus']}
+          closeOnDocumentClick
+        >
+          <View style={styles.popOverView}>
+            <Text style={[styles.popOverTitle]}>MORE OPTIONS</Text>
+            {renderItem('Regenerate Order')}
           </View>
-        }
-        position={['bottom right', 'bottom left', 'top center']}
-        on={['hover', 'focus']}
-        closeOnDocumentClick
-      >
-        <View style={styles.popOverView}>
-          <Text style={[styles.popOverTitle, fonts.regular]}>MORE OPTIONS</Text>
-          {renderItem('Regenerate Order')}
-        </View>
-      </Popup>
+        </Popup>
+      </div>
     </TouchableOpacity>
   );
 };
+
 const styles = StyleSheet.create({
   popOverView: {
-    backgroundColor: '#34353e',
-    // marginRight: 40,
+    backgroundColor: colors.onyx.color,
     paddingLeft: 15,
     paddingVertical: 15,
     borderRadius: 4,
     width: 188,
   },
   popOverTitle: {
-    color: '#9295a5',
+    color: colors.manatee.color,
     letterSpacing: 1,
     marginBottom: 5,
+    ...fontConfig.default.regular,
   },
   editIcon: {
     alignItems: 'center',
@@ -82,9 +88,9 @@ const styles = StyleSheet.create({
   },
   popOverText: {
     fontSize: 14,
-    color: '#ffffff',
-    fontWeight: 'bold',
+    color: colors.white.color,
     marginTop: 8,
+    ...fontConfig.default.bold,
   },
 });
 export default RenderOrderActionItems;

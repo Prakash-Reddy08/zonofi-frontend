@@ -31,7 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 
-interface ZonoMoneyHeaderProps { }
+interface ZonoMoneyHeaderProps {}
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -43,7 +43,6 @@ const PrincipalHeader = ({
   setDetailsData,
   buttonVariant,
   setButtonVariant,
-  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -54,6 +53,7 @@ const PrincipalHeader = ({
   const orderStack = ['order', 'commerceApp', 'orderApp'];
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
+  const schemesApp = route.name === 'schemes';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
@@ -430,7 +430,9 @@ const PrincipalHeader = ({
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'PrincipalProducts' ? styles.selectedTab : styles.tab,
+                    route.name === 'PrincipalProducts'
+                      ? styles.selectedTab
+                      : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
@@ -445,13 +447,37 @@ const PrincipalHeader = ({
                   />
                 )}
               </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('schemes');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    schemesApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Schemes
+                </Text>
+                {schemesApp && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
             </View>
           )}
         </View>
       </Animated.View>
 
-      {!hideButton &&
-        ordersApp &&
+      {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
         buttonVariant !== 'EmptyOrder' && (
@@ -789,7 +815,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
