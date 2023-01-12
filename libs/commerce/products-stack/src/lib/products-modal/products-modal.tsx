@@ -19,7 +19,7 @@ import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
 import { useLocation } from 'react-router-dom';
 import {
-  useLazyGetProductsListQuery,
+  useGetProductsListMutation,
   useAddItemsToOrderMutation,
   addProductsToOrderData,
   useAppSelector,
@@ -33,7 +33,7 @@ interface ProductsModalProps {
 }
 
 export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
-  const [fetch, response] = useLazyGetProductsListQuery();
+  const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
   const location = useLocation();
@@ -58,11 +58,15 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
 
   useEffect(() => {
     const payloadObj = {
-      pageNo: pageNo,
-      pageSize: pageSize,
+      includeFacets: true,
       searchKey: searchKey,
     };
-    fetch({ workspaceId: workspaceId, params: payloadObj });
+    fetch({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      body: payloadObj,
+    });
   }, [searchKey, pageNo]);
 
   const addProductsToOrder = async () => {
@@ -140,7 +144,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 <View />
               )}
             </View>
-            {response?.isFetching ? (
+            {response?.isLoading ? (
               <LoadingSpinner size={'small'} />
             ) : (
               <>

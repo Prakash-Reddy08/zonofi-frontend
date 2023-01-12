@@ -4,17 +4,22 @@ import { Products, ProductsRequestParams } from './model';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getProductsList: builder.query<
+    getProductsList: builder.mutation<
       Products,
-      { workspaceId: string; params: ProductsRequestParams }
+      {
+        body: ProductsRequestParams;
+        workspaceId: string;
+        pageNo: number;
+        pageSize: number;
+      }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/search/${args.workspaceId}`,
-        method: 'GET',
-        params: args.params,
+        url: `commerce-v2/products/search/${args.workspaceId}?pageNo=${args.pageNo}&pageSize=${args.pageSize}`,
+        method: 'POST',
+        body: args.body,
       }),
     }),
   }),
 });
 
-export const { useLazyGetProductsListQuery } = productsApi;
+export const { useGetProductsListMutation } = productsApi;
