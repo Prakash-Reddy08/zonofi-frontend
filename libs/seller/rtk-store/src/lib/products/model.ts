@@ -72,7 +72,6 @@ interface Translation {
 }
 
 export interface ProductsRequestParams {
+  includeFacets: boolean;
   searchKey?: string;
-  pageNo?: number;
-  pageSize?: number;
 }
