@@ -224,7 +224,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.chalestonGreen.secondary,
+              borderBottomColor: colors?.charlestonGreen?.secondary,
               display: 'flex',
               alignItems: 'center',
               ...fontConfig.default.regular,

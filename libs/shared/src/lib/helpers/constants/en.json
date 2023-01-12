@@ -601,5 +601,6 @@
   "SEARCH_PRODUCTS": "Search By SKU, Product Name...",
   "FREQUENTLY_ORDERED_SKUS": "Frequently Ordered SKUs",
   "PRODUCTS_DATA_NOT_AVIALABLE": "Products Data Not Available",
-  "ADD_TO_ORDER": "Add To Order"
+  "ADD_TO_ORDER": "Add To Order",
+  "SORT_BY": "Sort By  • "
 }

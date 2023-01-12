@@ -8,3 +8,4 @@ export * from './lib/add-order-button/add-order-button';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/orders-floating-nav/orders-floating-nav';
 export * from './lib/fulfillment-select-input/fulfillment-select-input';
+export * from "./lib/order-details-sort/order-details-sort"
