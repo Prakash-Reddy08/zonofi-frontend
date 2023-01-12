@@ -305,7 +305,7 @@ const ProductsList = (props: ProductsListProps) => {
                       marginTop: 5,
                     }}
                   >
-                    Limit {minOrderQty} - {maxOrderQty}
+                    Limit • {minOrderQty} - {maxOrderQty}
                   </div>
                 )}
               </div>
