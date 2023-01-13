@@ -490,7 +490,7 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: '1.3%',
+              marginRight:buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
             }}
             onPress={async () => {
               buttonVariant === 'SubmitOrder'

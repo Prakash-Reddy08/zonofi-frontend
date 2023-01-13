@@ -226,5 +226,5 @@ export const colors = {
     color: '#A39B36',
   },
   mediumJungleGreen: { color: '#1e3334' },
-  blackCoffee: { color: '#36282e' },
+  blackCoffee: { color: '#36282e',primary:"#24252ee3" },
 };

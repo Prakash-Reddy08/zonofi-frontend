@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   colors,
   currencyFormat,
@@ -8,6 +8,7 @@ import {
   Strings,
 } from '@zonofi/shared';
 import {
+  OrderDetailSort,
   OrderDetailsSummary,
   OrderDetailsTable,
   OrdersFloatingNav,
@@ -26,6 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
+import { View } from 'react-native';
 
 interface OrderDetailsScreenProps {}
 
@@ -48,7 +50,13 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [fetch, response] = useLazyGetOrderDetailQuery();
   const [fetchPrincipalLedger, principalLedgerResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
+  const [modalVisible, setModalVisible] = useState(false);
+  const [filterType, setFilterType] = useState('ALL');
+  const [orderData, setOrderData] = useState([]);
 
+  const handleShowModal = () => {
+    setModalVisible(true);
+  };
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
@@ -125,6 +133,46 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     });
   };
 
+  const onSort = (val) => {
+    if (orderData.length > 0) {
+      console.log(
+        orderData.slice().sort((a, b) => a.quantity - b.quantity),
+        'radha'
+      );
+      switch (val) {
+        case 'ALL':
+          setOrderData(orderData);
+          break;
+        case 'QASC':
+          setOrderData(
+            orderData.slice().sort((a, b) => a.quantity - b.quantity)
+          );
+
+          break;
+        case 'QDESC':
+          setOrderData(
+            orderData.slice().sort((a, b) => b.quantity - a.quantity)
+          );
+          break;
+        case 'VASC':
+          setOrderData(
+            orderData
+              .slice()
+              .sort((a, b) => a.linePriceWithTax - b.linePriceWithTax)
+          );
+          break;
+        case 'VDESC':
+          setOrderData(
+            orderData
+              .slice()
+              .sort((a, b) => b.linePriceWithTax - a.linePriceWithTax)
+          );
+          break;
+      }
+      return;
+    }
+  };
+
   const summaryData = [
     {
       label: Strings.TOTAL_ITEMS_COUNT,
@@ -160,6 +208,24 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     },
   ];
 
+  const filterData = [
+    { title: 'Show All', value: 'ALL' },
+    { title: 'Quantity (Low to High)', value: 'QASC' },
+    { title: 'Quantity (High to Low)', value: 'QDESC' },
+    { title: 'Value (Low to High)', value: 'VASC' },
+    { title: 'Value (High to Low)', value: 'VDESC' },
+  ];
+
+  const handleConfirmFilter = (selectedValue: string) => {
+    onSort(selectedValue);
+    setFilterType(selectedValue);
+    setModalVisible(false);
+  };
+
+  useEffect(() => {
+    setOrderData(response?.data?.orderLine);
+  }, [response?.data?.orderLine]);
+
   return (
     <LinearGradientCard cardStyle={{ flex: 1 }}>
       {response.isFetching ? (
@@ -179,13 +245,27 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
             outstandingAmount={Math.abs(
               principalLedgerResponse.data?.closingBalance ?? 0
             )}
+            filterType={filterType}
+            handleShowModal={handleShowModal}
           />
           <OrderDetailsTable
             orderStatus={response.data?.status}
-            orderlineData={response?.data?.orderLine}
+            orderlineData={orderData}
             workspaceId={workspaceId}
             orderId={orderId}
           />
+          <View>
+            {modalVisible && (
+              <OrderDetailSort
+                modalVisible={modalVisible}
+                setModalVisible={setModalVisible}
+                filterData={filterData}
+                filterType={filterType}
+                setFilterType={setFilterType}
+                handleConfirm={handleConfirmFilter}
+              />
+            )}
+          </View>
         </>
       )}
       {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
