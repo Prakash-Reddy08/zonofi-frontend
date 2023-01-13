@@ -1,21 +1,42 @@
 import { currencyFormat, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import moment from 'moment';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 interface OrderDetailsSummaryProps {
   orderDetails: CreateOrderResponse;
   outstandingAmount: number;
+  handleShowModal: () => void;
+  filterType?: string;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderDetails,
   outstandingAmount,
+  handleShowModal,
+  filterType,
 }) => {
+  const renderSortValue = (sortValue: string) => {
+    switch (sortValue) {
+      case 'ALL':
+        return sortValue;
+      case 'QASC':
+        return 'Quantity ↑';
+      case 'QDESC':
+        return 'Quantity ↓';
+      case 'VASC':
+        return 'Value ↑';
+      case 'VDESC':
+        return 'Value ↓';
+      default:
+        return 'ALL';
+    }
+  };
   return (
     <View style={[styles.mainContainer]}>
       <Divider style={styles.divider} />
@@ -38,12 +59,42 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
           </Text>
         </View>
+        <View style={{ flexDirection: 'row', width: '15%' }}>
+          <Divider
+            style={[
+              styles.divider,
+              {
+                backgroundColor: 'gray',
+                width: 2,
+                height: 22,
+                marginRight: '9%',
+                marginTop: -3,
+              },
+            ]}
+          />
+          <Pressable
+            onPress={() => handleShowModal()}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row' }}
+          >
+            <Text style={[styles.fontGrey14]}>{Strings.SORT_BY}</Text>
+            <Text style={[styles.fontWhite14]}>
+              {renderSortValue(filterType)}
+              <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  iconStyle: {
+    color: colors.manatee.color,
+    fontSize: 16,
+    alignItems: 'center',
+    marginTop: 2,
+  },
   mainContainer: {
     backgroundColor: colors.darkGunmetal.color,
     paddingVertical: '1%',

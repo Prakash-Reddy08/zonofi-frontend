@@ -227,7 +227,7 @@ export const colors = {
     color: '#A39B36',
   },
   mediumJungleGreen: { color: '#1e3334' },
-  blackCoffee: { color: '#36282e' },
+  blackCoffee: { color: '#36282e', primary: '#24252ee3' },
   raisinBlack: { color: '#202027' },
   darkCharcoal: { color: '#2D2D34', opacity67: '#2D2D34AB' },
 };

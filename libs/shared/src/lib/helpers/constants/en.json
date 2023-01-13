@@ -611,5 +611,6 @@
   "CONDITIONS": "Conditions",
   "ACTIONS": "Actions",
   "SELECTED_PRODUCTS": "Selected Products (X)",
-  "NO_PRODUCT_SELECTED": "No Product selected, Please add product(s)"
+  "NO_PRODUCT_SELECTED": "No Product selected, Please add product(s)",
+  "SORT_BY": "Sort By  • "
 }

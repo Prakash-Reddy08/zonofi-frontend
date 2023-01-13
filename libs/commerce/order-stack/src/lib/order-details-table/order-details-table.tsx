@@ -192,6 +192,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'left',
+              width:"82%",
+              marginLeft:"2.8%"
             }}
           >
             <div
@@ -222,15 +224,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               borderBottomWidth: 2,
-              borderBottomColor: colors.charlestonGreen.secondary,
-              justifyContent: 'right',
+              borderBottomColor: colors?.charlestonGreen?.secondary,
               display: 'flex',
               alignItems: 'center',
               ...fontConfig.default.regular,
-
               fontSize: 12,
               color: colors.manatee.color,
-              paddingRight: '10%',
+              width: '87%',
             }}
           >
             Price
@@ -241,10 +241,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         return (
           <div
             style={{
-              justifyContent: 'right',
               display: 'flex',
               alignItems: 'center',
-              width: '94%',
+              marginLeft:"5.4%"
             }}
           >
             {false ? (
@@ -438,16 +437,16 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'space-between',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: '7%',
+              marginLeft: '10%',
               width: '80%',
+
             }}
           >
             <div
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
-                paddingLeft: '5%',
+                color: colors.zonoWhite.color,
               }}
             >
               ₹{(qnty * Number(data?.unitPrice)).toFixed(2)}
