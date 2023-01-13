@@ -1,6 +1,6 @@
 //@ts-nocheck
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import {
   PaymentsTransactionDetailPayloadProps,
   PaymentsTransactionsAggregatedResponse,
@@ -12,7 +12,7 @@ import {
 import { AxiosResponse } from 'axios';
 import { getPaymentsTransactionsSuccess } from './Operations';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import _identity from 'lodash/identity';
 
 export const getPaymentsTransactionsDataRecords =

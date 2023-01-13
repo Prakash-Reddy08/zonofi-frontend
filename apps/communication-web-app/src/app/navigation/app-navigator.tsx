@@ -7,15 +7,19 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path={'/admin/communication'} element={<LoadingScreen />} />
         <Route
-          path={'*'}
+          path={'/admin/communication/channels'}
+          element={<ChannelsScreen />}
+        />
+        <Route
+          path={'/commapp/sample'}
           element={
             <View>
-              <Text>Haello</Text>
+              <Text>SAMPLE SCREEN</Text>
             </View>
           }
         />
-        <Route path={'/channels'} element={<ChannelsScreen />} />
         <Route path={'/loading/:token'} element={<LoadingScreen />} />
       </Routes>
     </BrowserRouter>

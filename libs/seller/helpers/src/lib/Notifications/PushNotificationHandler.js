@@ -3,7 +3,7 @@ import { pubnubOperations, dispatch } from '@zonofi/seller-store';
 import { navigatePathToScreen } from './NavigateNotificationToScreen';
 import { Platform } from 'react-native';
 import { localNotificationService } from './LocalNotificationService';
-import localStorage from '../LocalStorage';
+import { localStorage } from '../../lib';
 
 function onRegister(token) {
   // console.log('onRegister: ', token);

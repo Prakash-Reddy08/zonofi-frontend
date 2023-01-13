@@ -1,5 +1,5 @@
 // import { messagesOperations } from '../Ducks/Messages';
-import { processMessagesToPubnub } from '../Pubnub/PubnubService';
+import { processMessagesToPubnub } from '../../lib';
 import { dispatch, messagesOperations } from '@zonofi/seller-store';
 
 export const isMessageToBeQueued = (msg, userId) => {

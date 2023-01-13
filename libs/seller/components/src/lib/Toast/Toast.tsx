@@ -13,11 +13,11 @@ import {
   Platform,
 } from 'react-native';
 import { Snackbar } from './Snackbar';
-import { isWeb } from '@zonofi/seller-helpers';
+// import { isWeb } from '@zonofi/seller-helpers';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
-const isWebPlatform = isWeb();
+const isWebPlatform = true;
 export interface ToastComponentProps {}
 
 export const ToastComponent: React.FC<ToastComponentProps> = () => {

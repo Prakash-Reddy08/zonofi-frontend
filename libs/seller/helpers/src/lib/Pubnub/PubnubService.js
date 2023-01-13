@@ -1,28 +1,42 @@
 import PubNub from 'pubnub';
 import { AppState } from 'react-native';
-import localStorage from '../LocalStorage';
-import { dispatch } from '@zonofi/seller-store';
-import moment from 'moment';
 import {
+  localStorage,
   NotificationTitle,
   NotificationMessages,
-} from './Notifications/NotificationMessages';
-import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
-import { envConfig } from '../envConfig';
-import { Api } from '@zonofi/seller-helpers';
-import { createUUID } from '../createUUID';
+  ChatMessageProcessor,
+  envConfig,
+  createUUID,
+  isMessageTypeVersionHigher,
+  isMessageTypeVersionSupported,
+  localNotificationService,
+  mediaService,
+  ThreadTypesEnum,
+  NavigationService,
+  isWeb,
+} from '../../lib';
+import { dispatch } from '@zonofi/seller-store';
+import moment from 'moment';
+// import {
+//   NotificationTitle,
+//   NotificationMessages,
+// } from './Notifications/NotificationMessages';
+// import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
+// import { envConfig } from '../envConfig';
+import { Api } from '@zonofi/seller-store';
+// import { createUUID } from '../createUUID';
 // import firebase from 'react-native-firebase';
 // import BugsnagNotify from '../Common/Utils/BugsnagNotify';
 // import {Analytics} from '../Config/bugSnagConfig';
-import {
-  isMessageTypeVersionHigher,
-  isMessageTypeVersionSupported,
-} from '../Chats/MessageVersion';
+// import {
+//   isMessageTypeVersionHigher,
+//   isMessageTypeVersionSupported,
+// } from '../Chats/MessageVersion';
 import { v4 as uuidv4 } from 'uuid';
 
 // import createChatMessage from '../Features/cloudChatMessageCreation';
-import { isWeb } from '../config';
-import { localNotificationService } from '../Notifications/LocalNotificationService';
+// import { isWeb } from '../config';
+// import { localNotificationService } from '../Notifications/LocalNotificationService';
 import {
   channelsOperations,
   userOperations,
@@ -31,9 +45,9 @@ import {
   mediaOperations,
 } from '@zonofi/seller-store';
 
-import { mediaService } from '../Media/MediaService';
-import { ThreadTypesEnum } from '../enum-types';
-import NavigationService from '../NavigationService';
+// import { mediaService } from '../Media/MediaService';
+// import { ThreadTypesEnum } from '../enum-types';
+// import NavigationService from '../NavigationService';
 import _ from 'lodash';
 
 const pnConfig = {

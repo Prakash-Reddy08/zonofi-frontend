@@ -3,8 +3,7 @@ import { default as appReducer } from '../Ducks/rootReducer';
 import thunk from 'redux-thunk';
 import { persistStore, persistReducer } from 'redux-persist';
 import { Platform } from 'react-native';
-import { envConfig } from '@zonofi/seller-helpers';
-import { localStorage } from '@zonofi/seller-helpers';
+import { localStorage, envConfig } from '@zonofi/seller-utilities';
 import { mediaTransform } from '../ReduxPersistTransforms';
 
 let dispatch;

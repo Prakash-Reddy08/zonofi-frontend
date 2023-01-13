@@ -18,7 +18,7 @@ import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
 
 interface PaymentTimelineItemProps {

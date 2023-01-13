@@ -20,7 +20,7 @@ import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePi
 import { updateDateFilters } from '../helpers/helpers';
 import ReactTable from '../../ReactTable';
 import { DashboardColors } from '../../Dashboard';
-import { CardName } from '@zonofi/seller-components';
+import CardName from './CardName';
 
 const ViewAll = ({
   columns,

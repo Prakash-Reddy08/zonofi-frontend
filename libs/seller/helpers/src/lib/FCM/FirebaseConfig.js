@@ -1,4 +1,4 @@
-import { envConfig } from '@zonofi/seller-helpers';
+import { envConfig } from '../../lib';
 
 export default {
   apiKey: envConfig.getConfigValue('WEB_API_KEY'),

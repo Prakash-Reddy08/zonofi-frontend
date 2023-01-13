@@ -1,4 +1,4 @@
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import {
   getWorkspacesSuccess,
   getWorkspacesFailed,
@@ -9,9 +9,9 @@ import { channelsOperations } from '../ChannelsNew';
 import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
 import { userOperations } from '../User';
 import { sessionOperations } from '../Session';
-import { createUUID, bugsnagService } from '@zonofi/seller-helpers';
+import { createUUID, bugsnagService } from '@zonofi/seller-utilities';
 import { initializeChannel } from '../ChannelsNew/Utils';
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 import { paymentInvoiceOperations } from '../Invoices';
 import moment from 'moment-timezone';
 import _pickBy from 'lodash/pickBy';

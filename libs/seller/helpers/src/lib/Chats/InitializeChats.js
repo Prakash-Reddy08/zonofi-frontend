@@ -1,8 +1,10 @@
-import { pubnubOperations } from '@zonofi/seller-store';
-import { userOperations } from '@zonofi/seller-store';
-import localStorage from '../LocalStorage';
-import { dispatch } from '@zonofi/seller-store';
-import { queue } from '../Middlewares';
+import {
+  userOperations,
+  pubnubOperations,
+  dispatch,
+} from '@zonofi/seller-store';
+import { localStorage, queue } from '../../lib';
+// import { queue } from '../Middlewares';
 
 export const initialize = async () => {
   let user = userOperations.getUser();

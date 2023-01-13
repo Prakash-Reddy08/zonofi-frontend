@@ -9,14 +9,15 @@ import {
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import { GradientView, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Button, Text, View } from 'react-native';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { store as sellerStore } from '@zonofi/seller-store';
 
 interface LoadingScreenProps {}
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
-  const params = useParams();
-  const params112 = useSearchParams();
+  // const params = useParams();
+  // const params112 = useSearchParams();
   const navigate = useNavigate();
   const appToken = useAppSelector(getToken);
   const [fetchUser] = useLazyGetUserQuery();
@@ -25,14 +26,18 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
 
   const [loading, setLoading] = React.useState(true);
 
-  const { token } = params;
-  React.useEffect(() => {
-    if (token) {
-      addListenersAndSubscribers();
-      console.log(token, params, params112, 'TOKEN');
-      dispatch(updateToken(token));
-    }
-  }, []);
+  // const { token } = params;
+  const token =
+    sellerStore.getState()?.authenticationTokenData?.authenticationToken.token;
+
+  console.log(token, sellerStore.getState(), 'SELLER-STORE-COMMAPP');
+  // React.useEffect(() => {
+  //   if (token) {
+  //     addListenersAndSubscribers();
+
+  //     dispatch(updateToken(token));
+  //   }
+  // }, []);
 
   const fetchUserAndWorkspace = async () => {
     const response = await fetchUser().unwrap();
@@ -56,7 +61,15 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
   return (
     <GradientView>
       {loading ? (
-        <LoadingSpinner size={'large'} />
+        <View>
+          {/* <LoadingSpinner size={'large'} /> */}
+          <Button
+            title="PRESS"
+            onPress={() => {
+              navigate('/sample');
+            }}
+          />
+        </View>
       ) : (
         <View>
           <Text>THE</Text>

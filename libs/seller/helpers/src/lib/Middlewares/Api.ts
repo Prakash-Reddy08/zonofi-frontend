@@ -4,9 +4,10 @@ import {
   dispatch,
   authenticationTokenOperations,
 } from '@zonofi/seller-store';
-import { envConfig } from '../envConfig';
-import { createUUID } from '../createUUID';
-import { AlertMessage } from '@zonofi/seller-components';
+import { envConfig, createUUID } from '../../lib';
+// import { createUUID } from '../createUUID';
+//TO-DO
+// import { AlertMessage } from '@zonofi/seller-components';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 const API_ENDPOINT_INTEGRATION = envConfig.getConfigValue(
@@ -125,14 +126,14 @@ Api.interceptors.response.use(
               } else if (res?.status === 401) {
                 dispatch(userOperations.logout());
                 //@ts-ignore
-                if (res?.message?.includes('Error verifying refreshToken')) {
-                  AlertMessage('ERROR', 'Session expired, please relogin');
-                } else {
-                  AlertMessage(
-                    'ERROR',
-                    'Too many active sessions found. Please relogin'
-                  );
-                }
+                // if (res?.message?.includes('Error verifying refreshToken')) {
+                //   AlertMessage('ERROR', 'Session expired, please relogin');
+                // } else {
+                //   AlertMessage(
+                //     'ERROR',
+                //     'Too many active sessions found. Please relogin'
+                //   );
+                // }
               } else if (res.status === 422 || !tokens.refreshToken) {
                 dispatch(userOperations.logout());
               }

@@ -1,5 +1,5 @@
-//@ts-nocheck
-import { pubnubService, getLastMessageTimetoken } from '@zonofi/seller-helpers';
+import { pubnubService } from '../../Pubnub/PubnubService';
+import { getLastMessageTimetoken } from '../../Pubnub/Utils';
 import { getPubnubData } from './Selectors';
 import { pubnubOperations } from './index';
 import { channelsOperations } from '../ChannelsNew';

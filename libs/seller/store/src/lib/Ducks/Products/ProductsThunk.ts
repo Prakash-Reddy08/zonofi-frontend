@@ -1,6 +1,6 @@
-import { Api } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
@@ -11,7 +11,7 @@ import { userOperations } from '../User';
 export const getProducts = (payload) => async () => {
   try {
     const { workspaceId } = payload;
-    let url = `commerce/products/${workspaceId}`;
+    const url = `commerce/products/${workspaceId}`;
     const response = await Api.get<Products>(url);
     if (response?.data) {
       dispatch(addProducts(response?.data));

@@ -34,7 +34,7 @@
     "seller-onboarding-stack": "libs/seller/onboarding-stack",
     "seller-payment-stack": "libs/seller/payment-stack",
     "seller-rtk-store": "libs/seller/rtk-store",
-    "seller-seller-test": "libs/seller/seller-test",
+    "seller-test": "libs/seller/seller-test",
     "seller-settings-stack": "libs/seller/settings-stack",
     "seller-store": "libs/seller/store",
     "seller-styles": "libs/seller/styles",

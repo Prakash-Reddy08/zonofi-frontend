@@ -16,6 +16,7 @@ import {
   LedgerPartyListLayout,
   GSTNReportsLayout,
   ChatsLayout,
+  CommunicationWebAppScreen,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -86,6 +87,14 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: PaymentsNavigator,
     layout: '/admin',
+  },
+  {
+    path: 'communication',
+    name: 'Communication',
+    icon: 'pe-7s-upload',
+    component: CommunicationWebAppScreen,
+    layout: '/admin',
+    // hide: true,
   },
   {
     path: 'chequeBookPartyList',

@@ -4,7 +4,7 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import { LedgerPayload } from './Types';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/seller-utilities';
 
 export const ledgerAdapter = createEntityAdapter<LedgerPayload>({
   selectId: (ledgerItem) => ledgerItem.id,

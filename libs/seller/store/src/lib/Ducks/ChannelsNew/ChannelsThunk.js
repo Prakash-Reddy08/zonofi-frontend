@@ -1,13 +1,12 @@
 //@ts-nocheck
 import { channelsOperations } from '.';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import {
   UploadToS3New,
-  isWeb,
   createUUID,
   UploadToS3,
   bugsnagService,
-} from '@zonofi/seller-helpers';
+} from '@zonofi/seller-utilities';
 import {
   addChannel,
   addChannels,
@@ -16,11 +15,16 @@ import {
   removeChannel,
 } from './ChannelsReducer';
 import { initializeChannel } from './Utils';
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 import { updateThread } from '../Threads/ThreadsSlice';
 import { findChannelsGroupIdandUpdate } from './Selectors';
+import { Platform } from 'react-native';
 
 // import {pubnubOperations} from '../Pubnub';
+
+const isWeb = () => {
+  return Platform.OS === 'web';
+};
 //@ts-ignore
 export const createChannel = (payload) => async (dispatch) => {
   const { channelObj } = payload;

@@ -6,7 +6,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { PubNubProvider } from 'pubnub-react';
-import { Button, Dimensions, SafeAreaView, Text } from 'react-native';
+import { Button, Dimensions, SafeAreaView, Text, View } from 'react-native';
 import { ChannelsScreen } from './screens';
 import Pubnub from 'pubnub';
 import { getConfigValue, isWeb } from '@zonofi/shared';
@@ -29,10 +29,14 @@ EStyleSheet.build({
   $rem: rem,
 });
 
-export const App = () => {
+const App = ({ passedValue, storeData }) => {
+  console.log(passedValue, storeData, 'PROPS-COMAPP');
   return (
     <SafeAreaView style={{ height: '100vh' }}>
       <style type="text/css">{fonts}</style>
+      {/* <View>
+        <Text>HELLO GOPAL, HOW ARE YOU?</Text>
+      </View> */}
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <PubNubProvider client={pubNubClient}>
@@ -49,3 +53,5 @@ export const App = () => {
     </SafeAreaView>
   );
 };
+
+export default App;

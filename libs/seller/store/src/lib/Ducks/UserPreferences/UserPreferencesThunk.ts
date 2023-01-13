@@ -4,9 +4,9 @@ import {
   PaymentPreferences,
   PaymentPreferencesResponse,
 } from './userPreferencesModel';
-import { Api } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import {
   updateBankDetails,
   updatePaymentPreferences as update,

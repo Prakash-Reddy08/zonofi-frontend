@@ -1,11 +1,11 @@
 //@ts-nocheck
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { userOperations } from '../User';
 import { updateImport, getImportsSuccess } from './importsSlice';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { envConfig, bugsnagService } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
+import { envConfig, bugsnagService } from '@zonofi/seller-utilities';
+import { AlertMessage } from '@zonofi/shared';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT_INTEGRATION');
 console.log('API_ENDPOINT', API_ENDPOINT);

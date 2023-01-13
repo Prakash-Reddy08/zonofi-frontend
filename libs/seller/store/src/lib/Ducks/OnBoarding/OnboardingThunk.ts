@@ -1,8 +1,12 @@
 //@ts-nocheck
 
-import { AlertMessage } from '@zonofi/seller-components';
-import { Api } from '@zonofi/seller-helpers';
-import { bugsnagService, envConfig, createUUID } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/shared';
+import { Api } from '../../Middlewares';
+import {
+  bugsnagService,
+  envConfig,
+  createUUID,
+} from '@zonofi/seller-utilities';
 import { addInvite } from './OnboardingSlice';
 import axios from 'axios';
 import { sessionOperations } from '../Session';

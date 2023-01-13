@@ -1,7 +1,7 @@
 //@ts-nocheck
-import messaging from './Firebase';
+import messaging from './Firebase.web';
 import { Platform } from 'react-native';
-import { envConfig } from '../envConfig';
+import { envConfig } from '../../lib';
 import firebaseConfig from './FirebaseConfig';
 
 class FCMService {

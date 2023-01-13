@@ -1,8 +1,8 @@
 //@ts-nocheck
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { bugsnagService } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
-import { Api } from '@zonofi/seller-helpers';
+import { bugsnagService } from '@zonofi/seller-utilities';
+import { AlertMessage } from '@zonofi/shared';
+import { Api } from '../../../Middlewares';
 
 export const getReceivedPrincipalInvite = createAsyncThunk(
   'invites/getReceivedPrincipalInvite',

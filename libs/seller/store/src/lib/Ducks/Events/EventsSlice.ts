@@ -6,7 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 import { EventPayload } from './Types';
 
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 import { getEventsFromServer, getEventsSummaryFromServer } from './EventsThunk';
 
 interface State {
