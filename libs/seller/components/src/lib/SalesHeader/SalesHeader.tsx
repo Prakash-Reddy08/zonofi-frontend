@@ -25,7 +25,7 @@ import {
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import Icon from 'react-native-easy-icon';
-import { InvoiceFilter } from '../InvoiceFilter';
+import { ProductFilter } from '../Products';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -208,14 +208,16 @@ const SalesHeader = ({
           )}
         </View>
       </Animated.View>
-      <View style={{ marginRight: '3%' }}>
-        <InvoiceFilter
-          // setSelectedFilters={setSelectedFilters}
-          // workspaceID={workspaceId}
-          // appliedFilters={appliedFilters}
-          screenForFilters={'products'}
-        />
-      </View>
+      {products && (
+        <View style={{ marginRight: '3%' }}>
+          <ProductFilter
+            // setSelectedFilters={setSelectedFilters}
+            // workspaceID={workspaceId}
+            // appliedFilters={appliedFilters}
+            screenForFilters={'products'}
+          />
+        </View>
+      )}
     </View>
   );
 };
