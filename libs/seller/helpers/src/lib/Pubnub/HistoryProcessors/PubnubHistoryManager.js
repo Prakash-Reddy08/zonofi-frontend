@@ -171,6 +171,7 @@ const getMessageForV1 = (msg) => {
         msg.type === 'CLMC' ||
         msg.type === 'CLMA' ||
         msg.sType === 'CLMA' ||
+        msg.sType === 'CLMS' ||
         msg.sType === 'ORDR' ||
         msg.type === 'ORDR' ||
         msg.type === 'CLM' ||
