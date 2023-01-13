@@ -182,6 +182,12 @@ const getMessageForV1 = (msg) => {
       },
       storageStatus: msg.sSts,
     };
+    if (msg.sType === 'ORDR') {
+      messageEntity.data = getOrderItemsFromV1(msg?.data);
+    }
+    if (msg.sType === 'CLMS' || msg.sType === 'CLM') {
+      messageEntity.data = getClaimItemsFromV1(msg?.data);
+    }
     const mediaItems = [];
     if (msg.media && msg.media?.length > 0) {
       msg.media.map((x) => {
@@ -198,17 +204,10 @@ const getMessageForV1 = (msg) => {
           storageStatus: x.sSts,
         });
       });
-      messageEntity.data.items = mediaItems;
-      messageEntity.data.channelType = msg.chnType;
-      messageEntity.data.channelID = msg.cId;
+      messageEntity.data = {...messageEntity.data, items: mediaItems };
+      messageEntity.data = {...messageEntity.data, channelType: msg.chnType};
+      messageEntity.data = {...messageEntity.data, channelId:  msg.cId};
     }
-    if (msg.sType === 'ORDR') {
-      messageEntity.data = getOrderItemsFromV1(msg?.data);
-    }
-    if (msg.sType === 'CLMS' || msg.sType === 'CLM') {
-      messageEntity.data = getClaimItemsFromV1(msg?.data);
-    }
-
     return messageEntity;
   }
   return msg;
