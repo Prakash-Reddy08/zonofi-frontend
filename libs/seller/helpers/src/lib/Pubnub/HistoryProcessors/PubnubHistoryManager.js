@@ -171,6 +171,7 @@ const getMessageForV1 = (msg) => {
         msg.type === 'CLMC' ||
         msg.type === 'CLMA' ||
         msg.sType === 'CLMA' ||
+        msg.sType === 'CLMS' ||
         msg.sType === 'ORDR' ||
         msg.type === 'ORDR' ||
         msg.type === 'CLM' ||
@@ -204,9 +205,9 @@ const getMessageForV1 = (msg) => {
           storageStatus: x.sSts,
         });
       });
-      messageEntity.data = {...messageEntity.data, items: mediaItems };
-      messageEntity.data = {...messageEntity.data, channelType: msg.chnType};
-      messageEntity.data = {...messageEntity.data, channelId:  msg.cId};
+      messageEntity.data = { ...messageEntity.data, items: mediaItems };
+      messageEntity.data = { ...messageEntity.data, channelType: msg.chnType };
+      messageEntity.data = { ...messageEntity.data, channelId: msg.cId };
     }
     return messageEntity;
   }
