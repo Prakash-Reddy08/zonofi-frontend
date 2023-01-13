@@ -13,6 +13,8 @@ export interface UserAuthState {
   error?: string;
   token?: string;
   refreshToken?: string;
+  fcmToken: string;
+
   otp: string;
   feedsScreenLastVisitedTime: number;
   lastMessageTimeToken: number;
@@ -65,6 +67,12 @@ export const userSlice = createSlice({
     updateLastMessageTimeToken(state, action: PayloadAction<number>) {
       state.lastMessageTimeToken = action?.payload;
     },
+    storeFCMToken(state, action: PayloadAction<string>) {
+      state.fcmToken = action?.payload;
+    },
+    addToken(state, action: PayloadAction<string>) {
+      state.token = action?.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -99,6 +107,8 @@ export const {
   updateLastMessageTimeToken,
   storeFCMToken,
   updateToken,
+  addToken,
+  storeFCMToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -119,6 +129,7 @@ export const getUserData = createSelector(
   (state) => state.userData
 );
 
+
 export const getLastMessageTimeToken = createSelector(
   getUserAuthState,
   (state) => state.lastMessageTimeToken
@@ -128,3 +139,9 @@ export const getFCMToken = createSelector(
   getUserAuthState,
   (state) => state.fcmToken
 );
+
+export const getLastMessageTimeToken = createSelector(
+  getUserAuthState,
+  (state) => state.lastMessageTimeToken
+);
+

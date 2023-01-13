@@ -46,7 +46,14 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    getUser: build.query<User, void>({
+      query: () => ({
+        url: `users/me`,
+        method: 'GET',
+      }),
+    }),
   }),
+
   overrideExisting: true,
 });
 

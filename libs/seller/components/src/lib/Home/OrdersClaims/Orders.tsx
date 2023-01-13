@@ -13,7 +13,7 @@ import {
   channelsOperations,
 } from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat, envConfig } from '@zonofi/seller-helpers';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
@@ -58,7 +58,9 @@ export const Orders: React.FC<OrdersProps> = ({
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
 
   const orderState: OrdersState = useAppSelector(getOrdersState);
-  const order = orderState?.data[0];
+
+  const order = orderState?.data ? orderState?.data[0] : undefined;
+
 
   const getOrderVariant = (type: string) => {
     switch (type) {
@@ -150,9 +152,9 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderVariants.MODIFIED:
         return !_.isEmpty(order?.orderConfirmationETA)
           ? {
-              variant: BannerVariants.SUCCESS,
-              textLeft: `TIME LEFT. ${order?.orderConfirmationETA}`,
-            }
+            variant: BannerVariants.SUCCESS,
+            textLeft: `TIME LEFT. ${order?.orderConfirmationETA}`,
+          }
           : undefined;
       default:
         return undefined;
@@ -170,13 +172,13 @@ export const Orders: React.FC<OrdersProps> = ({
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }
         : type === OrderVariants.BILLED
-        ? {
+          ? {
             heading: 'BILL NO',
             value: !_.isEmpty(order?.getBilledOrderLineCountByNumber)
               ? order?.getBilledOrderLineCountByNumber[0].billingRefNumber
               : '-',
           }
-        : {
+          : {
             heading: 'OFFER ITEMS',
             value:
               order?.lineCountBySkuType
@@ -185,59 +187,58 @@ export const Orders: React.FC<OrdersProps> = ({
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
-            heading: 'MODIFIED ITEMS',
-            value: (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
-                <Icon
-                  type="antdesign"
-                  name="arrowright"
-                  color={'#FFFFFF'}
-                  size={14}
-                  style={{ paddingHorizontal: '2%' }}
-                />
-                <Text style={styles.valueText}>{order?.lineCount?.edited}</Text>
-              </View>
-            ),
-          }
+          heading: 'MODIFIED ITEMS',
+          value: (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
+              <Icon
+                type="antdesign"
+                name="arrowright"
+                color={'#FFFFFF'}
+                size={14}
+                style={{ paddingHorizontal: '2%' }}
+              />
+              <Text style={styles.valueText}>{order?.lineCount?.edited}</Text>
+            </View>
+          ),
+        }
         : {
-            heading: 'SUGGESTED ITEMS',
-            value: order?.lineCount.total.toString(),
-          },
+          heading: 'SUGGESTED ITEMS',
+          value: order?.lineCount.total.toString(),
+        },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
-            heading: 'ALLOCATION ITEMS',
-            value: !_.isUndefined(
+          heading: 'ALLOCATION ITEMS',
+          value: !_.isUndefined(
+            order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
+          )
+            ? `${(
+              order?.lineCount.opted +
               order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
-            )
-              ? `${(
-                  order?.lineCount.opted +
-                    order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
-                      .totalLines ?? '0'
-                ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${
-                  order?.lineCountBySkuType
-                    .find((x) => x.skuType === 'XM')
-                    .totalLines.toString() ?? '0'
-                })`
-              : order?.lineCount.opted.toString(),
-          }
+                .totalLines ?? '0'
+            ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${order?.lineCountBySkuType
+              .find((x) => x.skuType === 'XM')
+              .totalLines.toString() ?? '0'
+            })`
+            : order?.lineCount.opted.toString(),
+        }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
-        ? {
+          ? {
             heading: 'CONFIRMED ITEMS',
             value: order?.lineCount.edited.toString(),
           }
-        : type === OrderVariants.BILLED
-        ? {
-            heading: 'BILLED ITEMS',
-            value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
-              ? order.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
+          : type === OrderVariants.BILLED
+            ? {
+              heading: 'BILLED ITEMS',
+              value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
+                ? order.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
                 '0'
-              : '-',
-          }
-        : {
-            heading: 'ALLOCATION ITEMS',
-            value: order?.lineCount.opted.toString(),
-          },
+                : '-',
+            }
+            : {
+              heading: 'ALLOCATION ITEMS',
+              value: order?.lineCount.opted.toString(),
+            },
     ];
   };
 
@@ -340,6 +341,9 @@ export const Orders: React.FC<OrdersProps> = ({
       return _.isUndefined(orderState.data) || _.isEmpty(orderState.data);
     }
   };
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
+    ?.split(',');
 
   return (
     <Card
@@ -356,7 +360,9 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
+          !NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) ? `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new` :
+            `/admin/principal/commerceApp?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
+
         )
       }
     />

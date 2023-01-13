@@ -5,16 +5,21 @@ import {
   CreateOrderResponse,
   addItemsToOrderResponse,
   addItemsToOrderRequest,
+  ListOrderResponse,
+  ListOrderRequest,
+  FulfillmentLocationResponse,
+  CustomerMetadataResponse,
+  CustomerMetadataRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createOrder: builder.mutation<
+    createOrUpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce/orders/${args.workspaceId}`,
+        url: `commerce-v2/orders/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -24,25 +29,68 @@ export const ordersApi = Api.injectEndpoints({
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce/orders/additemtoorder/${args.workspaceId}`,
+        url: `commerce-v2/orders/additemtoorder/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
     }),
     getFulfillmentLocations: builder.query<
-      addItemsToOrderResponse,
-      { body: addItemsToOrderRequest; principalWorkspaceId: string }
+      FulfillmentLocationResponse,
+      { principalWorkspaceId: string; inviteId?: string }
     >({
       query: (args) => ({
-        url: `fulfillment-locations/${args.principalWorkspaceId}`,
+        url: `fulfillment-locations/${args.principalWorkspaceId}?inviteId=${args?.inviteId}`,
         method: 'GET',
+      }),
+    }),
+    listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
+      query: (args) => ({
+        url: 'commerce-v2/orders',
+        method: 'GET',
+        params: args,
+      }),
+    }),
+    getOrderDetail: builder.query<
+      CreateOrderResponse,
+      { workspaceId: string; orderId: number }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
+        method: 'GET',
+      }),
+    }),
+    getCustomerMetadata: builder.query<
+      CustomerMetadataResponse,
+      { workspaceId: string; params: CustomerMetadataRequest }
+    >({
+      query(args) {
+        return {
+          url: `commerce/customer/metadata/${args.workspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    UpdateOrderItem: builder.mutation<
+      CreateOrderResponse,
+      { body: CreateOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
       }),
     }),
   }),
 });
 
 export const {
-  useCreateOrderMutation,
   useAddItemsToOrderMutation,
   useGetFulfillmentLocationsQuery,
+  useLazyGetFulfillmentLocationsQuery,
+  useLazyListOrdersQuery,
+  useLazyGetOrderDetailQuery,
+  useCreateOrUpdateOrderMutation,
+  useLazyGetCustomerMetadataQuery,
+  useUpdateOrderItemMutation,
 } = ordersApi;

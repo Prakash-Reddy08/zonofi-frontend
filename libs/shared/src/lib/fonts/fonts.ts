@@ -104,7 +104,7 @@ export const fontConfig = {
       fontWeight: '600' as '600',
     },
     regular: {
-      fontFamily: 'FiraSans-Regular',
+      fontFamily: 'Fira Sans',
       fontWeight: '500' as '500',
     },
     medium: {

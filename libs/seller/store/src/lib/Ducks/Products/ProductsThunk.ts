@@ -12,9 +12,14 @@ export const getProducts = (payload) => async () => {
   try {
     const { workspaceId } = payload;
     const url = `commerce/products/${workspaceId}`;
+    const { workspaceId, ...paramObject } = payload;
+    // let url = `commerce/products/${workspaceId}`;
+    let url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
+      paramObject
+    )}`;
     const response = await Api.get<Products>(url);
     if (response?.data) {
-      dispatch(addProducts(response?.data));
+      dispatch(addProducts(response?.data?.productVariantsData));
       return response?.data;
     }
   } catch (err) {
