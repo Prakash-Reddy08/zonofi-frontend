@@ -19,6 +19,7 @@ import CopyLink from './svgs/copyLink.svg';
 import percentageIcon from './svgs/percentage.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckCircleIcon from './svgs/checkCircleIcon.svg';
+import Delete from './svgs/Delete.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -42,4 +43,5 @@ export const SVGS = {
   PercentageIcon: percentageIcon,
   CircleIcon: CircleIcon,
   CheckCircleIcon: CheckCircleIcon,
+  Delete: Delete,
 };

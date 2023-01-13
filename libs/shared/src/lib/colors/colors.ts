@@ -1,6 +1,7 @@
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
+    opacity20: '#64E6BA33',
     opacity30: '#64E6BA4D',
   },
   redVioletLinearGradient: {
@@ -227,4 +228,6 @@ export const colors = {
   },
   mediumJungleGreen: { color: '#1e3334' },
   blackCoffee: { color: '#36282e' },
+  raisinBlack: { color: '#202027' },
+  darkCharcoal: { color: '#2D2D34', opacity67: '#2D2D34AB' },
 };
