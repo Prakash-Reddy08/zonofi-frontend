@@ -33,10 +33,10 @@ export interface CreateOrderRequest {
   documentDate: string;
   customerId?: string;
   status: string;
-  orderMetaData: OrderMetaData;
+  orderMetaData?: OrderMetaData;
   orderLine?: any[];
   sellerWorkspaceId?: string;
-  fullFillmentLocationId: string;
+  fullFillmentLocationId?: string;
   customerWorkspaceId?: string;
 }
 
@@ -153,6 +153,10 @@ export interface TaxRateApplied {
 
 export interface addItemsToOrderRequest {
   orderId: string;
+  lines: addProductsToOrderData[];
+}
+
+export interface addProductsToOrderData {
   productVariantId: string;
   quantity: number;
 }
@@ -290,7 +294,7 @@ export interface ListOrderRequest {
   sortDirection: string;
   startDate: string;
   endDate: string;
-  filter?: { status: string[] };
+  filter?: string;
   searchKeyword?: string;
 }
 

@@ -71,6 +71,16 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    UpdateOrderItem: builder.mutation<
+      CreateOrderResponse,
+      { body: CreateOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -82,4 +92,5 @@ export const {
   useLazyGetOrderDetailQuery,
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,
+  useUpdateOrderItemMutation,
 } = ordersApi;

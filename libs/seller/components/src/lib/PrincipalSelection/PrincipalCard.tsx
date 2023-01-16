@@ -96,7 +96,7 @@ const PrincipalCard = ({ principal, navigateTo }) => {
           <Text style={styles.footerText}>Products</Text>
         </View>
         <View style={[styles.footerItem, { borderLeftColor: '#E85B49' }]}>
-          <Text style={styles.footerText}>Promotions</Text>
+          <Text style={styles.footerText}>Schemes</Text>
         </View>
         <View style={[styles.footerItem, { borderLeftColor: '#648FE6' }]}>
           <Text style={styles.footerText}>Tickets</Text>

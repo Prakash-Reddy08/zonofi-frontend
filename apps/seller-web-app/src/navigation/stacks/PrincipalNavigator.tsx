@@ -7,6 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
   CommerceOrderAppWebView,
+  CommerceSchemes,
   OrdersAppWebView,
   PartyLedgerDetails,
   PrincipalSelectionLayout,
@@ -102,6 +103,11 @@ const PrincipalsNavigator = (props) => {
               appId: 'CLMAPP01',
               id: claimId[0]?.id,
             }}
+          />
+          <Principal.Screen
+            name="schemes"
+            component={CommerceSchemes}
+            initialParams={{}}
           />
         </>
       ) : (

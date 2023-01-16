@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { SVGS } from '../../../../Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import {
   ProductVariantsData,
   useAppSelector,
   getActiveOrder,
-  addItemsToOrderRequest,
+  addProductsToOrderData,
 } from '@zonofi/seller-rtk-store';
-import { colors, ReactTable } from '@zonofi/shared';
+import { colors, fontConfig, ReactTable } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface ProductQnty {
   id: number;
@@ -16,7 +17,7 @@ interface ProductQnty {
 
 interface ProductsListProps {
   response: any;
-  setAddItems: (item: addItemsToOrderRequest[]) => void;
+  setAddItems: (item: addProductsToOrderData[]) => void;
 }
 
 const ProductsList = (props: ProductsListProps) => {
@@ -37,7 +38,11 @@ const ProductsList = (props: ProductsListProps) => {
                   ? orderLine?.find(
                       (x) => parseInt(x.productVariantId) === product?.id
                     )?.quantity
-                  : product?.productVariantAttribute?.minOrderQty ?? 0,
+                  : _.isUndefined(
+                      product?.productVariantAttribute?.minOrderQty
+                    ) || product?.productVariantAttribute?.minOrderQty === 0
+                  ? 1
+                  : product?.productVariantAttribute?.minOrderQty,
             };
           }
         )
@@ -46,7 +51,12 @@ const ProductsList = (props: ProductsListProps) => {
       setProductIds(orderLine?.map((x) => parseInt(x.productVariantId)));
   }, [response]);
 
-  const updateQuantity = (productId: number, value: string, minQty: number) => {
+  const updateQuantity = (
+    productId: number,
+    value: string,
+    minQty: number,
+    maxQty: number
+  ) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === productId
@@ -54,7 +64,11 @@ const ProductsList = (props: ProductsListProps) => {
           : x;
       })
     );
-    if (value.length !== 0 && parseInt(value) >= minQty) {
+    if (
+      value.length !== 0 &&
+      parseInt(value) >= minQty &&
+      maxQty >= parseInt(value)
+    ) {
       setProductIds(
         productIds.includes(productId) ? productIds : [...productIds, productId]
       );
@@ -72,7 +86,6 @@ const ProductsList = (props: ProductsListProps) => {
             })
             .map((selected) => {
               return {
-                orderId: String(order?.id),
                 productVariantId: String(selected?.id),
                 quantity: selected?.quantity,
               };
@@ -81,11 +94,12 @@ const ProductsList = (props: ProductsListProps) => {
     );
   }, [productIds, productQnty]);
 
-  const updateSelection = (id: number, minQty: number) => {
+  const updateSelection = (id: number, minQty: number, maxQty: number) => {
+    let selectedQnty = productQnty.find((x) => x.id === id)?.quantity ?? 1;
     setProductIds(
       productIds.includes(id)
         ? productIds.filter((productId) => productId !== id)
-        : (productQnty.find((x) => x.id === id)?.quantity ?? 0) >= minQty
+        : selectedQnty >= minQty && maxQty >= selectedQnty
         ? [...productIds, id]
         : productIds
     );
@@ -105,7 +119,7 @@ const ProductsList = (props: ProductsListProps) => {
             textAlign: 'left',
             fontSize: '12px',
             color: colors.lightGrey.color,
-            fontFamily: 'Fira Sans',
+            ...fontConfig.default.regular,
             paddingLeft: headerText === 'Price' ? '6px' : '',
           }}
         >
@@ -133,7 +147,14 @@ const ProductsList = (props: ProductsListProps) => {
               onClick={() => {
                 updateSelection(
                   data?.id,
-                  data?.productVariantAttribute?.minOrderQty ?? 0
+                  _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
+                    data?.productVariantAttribute?.minOrderQty === 0
+                    ? 1
+                    : data?.productVariantAttribute?.minOrderQty,
+                  _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
+                    data?.productVariantAttribute?.maxOrderQty === 0
+                    ? 1000
+                    : data?.productVariantAttribute?.maxOrderQty
                 );
               }}
               src={
@@ -146,7 +167,7 @@ const ProductsList = (props: ProductsListProps) => {
               style={{
                 textAlign: 'left',
                 fontSize: '14px',
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
                 marginLeft: '20px',
               }}
             >
@@ -168,7 +189,7 @@ const ProductsList = (props: ProductsListProps) => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               flexDirection: 'row',
               display: 'flex',
               width: '20vw',
@@ -202,7 +223,7 @@ const ProductsList = (props: ProductsListProps) => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               marginLeft: '4%',
             }}
           >
@@ -218,7 +239,17 @@ const ProductsList = (props: ProductsListProps) => {
         return tableHeader('Quantity');
       },
       accessor: (data: ProductVariantsData) => {
-        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0;
+        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
+        let minOrderQty =
+          _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
+          data?.productVariantAttribute?.minOrderQty === 0
+            ? 1
+            : data?.productVariantAttribute?.minOrderQty;
+        let maxOrderQty =
+          _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
+          data?.productVariantAttribute?.maxOrderQty === 0
+            ? 1000
+            : data?.productVariantAttribute?.maxOrderQty;
         return (
           <div>
             <div
@@ -237,7 +268,9 @@ const ProductsList = (props: ProductsListProps) => {
                     borderStyle: 'solid',
                     borderColor: productIds?.includes(data?.id)
                       ? colors.mediumAquamarine.color
-                      : colors.borderGray.secondary,
+                      : minOrderQty > qnty || qnty > maxOrderQty
+                      ? colors.venetianRed.color
+                      : colors.manatee.opacity50,
                     borderRadius: 4,
                     width: 47,
                     height: 35,
@@ -246,9 +279,9 @@ const ProductsList = (props: ProductsListProps) => {
                     color: colors.zonoWhite.color,
                     marginRight: 4,
                     textAlign: 'center',
-                    backgroundColor: colors.borderGray.firstColor,
+                    backgroundColor: colors.eerieBlack.primary,
                     alignSelf: 'center',
-                    fontFamily: 'Fira Sans',
+                    ...fontConfig.default.regular,
                     outline: 'none',
                   }}
                   value={qnty}
@@ -256,17 +289,32 @@ const ProductsList = (props: ProductsListProps) => {
                     updateQuantity(
                       data?.id,
                       e.target.value,
-                      data?.productVariantAttribute?.minOrderQty ?? 0
+                      minOrderQty,
+                      maxOrderQty
                     )
                   }
                 />
+                {(minOrderQty > qnty || qnty > maxOrderQty) && (
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      fontSize: '10px',
+                      fontWeight: 'bold',
+                      color: colors.lightGrey.color,
+                      fontFamily: 'Fira Sans',
+                      marginTop: 5,
+                    }}
+                  >
+                    Limit {minOrderQty} - {maxOrderQty}
+                  </div>
+                )}
               </div>
               <div
                 style={{
                   textAlign: 'center',
                   fontSize: '14px',
                   color: colors.lightGrey.color,
-                  fontFamily: 'Fira Sans',
+                  ...fontConfig.default.regular,
                 }}
               >
                 {data?.productVariantAttribute?.baseUom ?? 'PCS'}
@@ -287,7 +335,7 @@ const ProductsList = (props: ProductsListProps) => {
             style={{
               textAlign: 'left',
               fontSize: '14px',
-              fontFamily: 'Fira Sans',
+              ...fontConfig.default.regular,
               marginLeft: '8%',
             }}
           >
@@ -319,7 +367,7 @@ const ProductsList = (props: ProductsListProps) => {
               style={{
                 textAlign: 'left',
                 fontSize: '14px',
-                fontFamily: 'Fira Sans',
+                ...fontConfig.default.regular,
               }}
             >
               <sup>₹</sup>
@@ -345,7 +393,7 @@ const ProductsList = (props: ProductsListProps) => {
             >
               <div
                 style={{
-                  backgroundColor: colors.blackLinearGradient.firstcolor,
+                  backgroundColor: colors.darkGunmetal.color,
                   borderRadius: 5,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -373,8 +421,7 @@ const ProductsList = (props: ProductsListProps) => {
                       textAlign: 'center',
                       fontSize: '12px',
                       lineHeight: '18px',
-                      fontFamily: 'Fira Sans',
-                      fontWeight: 'bold',
+                      ...fontConfig.default.bold,
                       color: colors.yellow.color,
                     }}
                   >
@@ -405,7 +452,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.metallicSilver.color,
                         }}
                       >
@@ -416,7 +463,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.zonoWhite.color,
                         }}
                       >
@@ -438,7 +485,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.metallicSilver.color,
                         }}
                       >
@@ -449,7 +496,7 @@ const ProductsList = (props: ProductsListProps) => {
                           textAlign: 'center',
                           fontSize: '12px',
                           lineHeight: '18px',
-                          fontFamily: 'Fira Sans',
+                          ...fontConfig.default.regular,
                           color: colors.zonoWhite.color,
                         }}
                       >

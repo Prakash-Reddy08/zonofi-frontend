@@ -44,7 +44,6 @@ const PrincipalHeader = ({
   setDetailsData,
   buttonVariant,
   setButtonVariant,
-  hideButton,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -55,6 +54,7 @@ const PrincipalHeader = ({
   const orderStack = ['order', 'commerceApp', 'orderApp'];
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
+  const schemesApp = route.name === 'schemes';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
@@ -448,6 +448,31 @@ const PrincipalHeader = ({
                   />
                 )}
               </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('schemes');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    schemesApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Schemes
+                </Text>
+                {schemesApp && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -463,8 +488,7 @@ const PrincipalHeader = ({
         </View>
       )}
 
-      {!hideButton &&
-        ordersApp &&
+      {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
         buttonVariant !== 'EmptyOrder' && (
@@ -477,7 +501,7 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: '1.3%',
+              marginRight:buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
             }}
             onPress={async () => {
               buttonVariant === 'SubmitOrder'
