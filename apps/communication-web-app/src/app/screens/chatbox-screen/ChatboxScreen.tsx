@@ -174,7 +174,6 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
   }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
 
   useEffect(() => {
-    getMessagesFromPubnub(channel);
     setIsLoading(true);
     // InteractionManager.runAfterInteractions(() => {
     //   // console.log('channel in mount chats234', channel);
@@ -183,6 +182,9 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
     //   //   getMessagesFromPubnub(channel);
     //   // }
     // });
+    InteractionManager.runAfterInteractions(() => {
+      getMessagesFromPubnub(channel);
+    });
     setIsImagesModalActive(false);
     setIsPreviewImageModalActive(false);
     setIsDocumentModalActive(false);
