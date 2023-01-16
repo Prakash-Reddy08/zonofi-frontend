@@ -1,13 +1,45 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import { addToken, dispatch, getToken, persistor, store, updatePrincipalWorkspaceDetails, useAppSelector, useLazyGetUserQuery } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 
 import { SafeAreaView } from 'react-native';
 
-const App = () => {
+const App = ({ token, clientWorkspaceId, transactionType, inviteId, principalId, principalWorkspaceId }) => {
+
+  const [fetchUser] = useLazyGetUserQuery();
+  const tokenValue = useAppSelector(getToken);
+
+  React.useEffect(() => {
+    if (token) {
+      dispatch(addToken(token));
+    }
+  }, [token])
+
+  React.useEffect(() => {
+    if (principalWorkspaceId) {
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: principalWorkspaceId,
+          customerId: clientWorkspaceId,
+          type: transactionType,
+          inviteId: inviteId,
+          id: principalId,
+        })
+      );
+    }
+
+  }, [principalWorkspaceId]);
+
+  React.useEffect(() => {
+    if (tokenValue) fetchUser();
+  }, [tokenValue]);
+
+
+
+
   return (
     <SafeAreaView style={{ height: '100vh' }}>
       <style type="text/css">{fonts}</style>
