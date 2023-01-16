@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
-  getFacetState,
+  // getFacetState,
   getProductsState,
   getSelectedPrincipal,
   linkedWorkspacesOperations,

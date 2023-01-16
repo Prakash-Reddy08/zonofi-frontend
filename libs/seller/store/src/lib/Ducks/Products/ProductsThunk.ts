@@ -4,12 +4,16 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
-import { addFacetData, addProducts } from './ProductsSlice';
 import {
-  ProductDetailsRequest,
-  ProductDetailsResponse,
-  ProductDetailsResponseList,
+  // addFacetData,
+  addProducts,
+} from './ProductsSlice';
+import {
+  // ProductDetailsRequest,
+  // ProductDetailsResponse,
+  // ProductDetailsResponseList,
   Products,
+  ProductVariant,
 } from './ProductsModel';
 import { userOperations } from '../User';
 
@@ -30,9 +34,15 @@ export const getProducts = (payload) => async () => {
       queryParams
     )}`;
     const response = await Api.post<Products>(url, body);
+    let temp: ProductVariant[] = [];
     if (response?.data) {
-      dispatch(addProducts(response?.data?.productVariantsData));
-      dispatch(addFacetData(response?.data?.facetData.slice(0, 2)));
+      response?.data?.products?.map((item) => {
+        temp = [...temp, ...item.productVariants];
+      });
+      const productVariantData = temp;
+      // const productVariant = productVariantData?.map((item)=>(item?.))
+      dispatch(addProducts(productVariantData));
+      // dispatch(addFacetData(response?.data?.facetData));
       return response?.data;
     }
   } catch (err) {
@@ -81,32 +91,32 @@ export const uploadProductsCSV = (payload) => async () => {
   });
 };
 
-export const getProductDetails =
-  (payload: ProductDetailsRequest) => async () => {
-    const { workspaceId, ...paramObject } = payload;
-    try {
-      let url = `commerce-v2/productVariant/${workspaceId}`;
-      const response = await Api.post<ProductDetailsResponseList>(
-        url,
-        paramObject
-      );
-      if (response?.data) {
-        return response?.data;
-      }
-    } catch (err) {
-      if (err && err.response && err.response.status !== 401) {
-        console.log(err);
-        AlertMessage(
-          'ERROR',
-          'Something went wrong, Please try after some time.'
-        );
-        bugsnagService.notify({
-          error: 'Error in displaying Collection Report Summary data',
-        });
-      }
-    }
-    return null;
-  };
+// export const getProductDetails =
+//   (payload: ProductDetailsRequest) => async () => {
+//     const { workspaceId, ...paramObject } = payload;
+//     try {
+//       let url = `commerce-v2/productVariant/${workspaceId}`;
+//       const response = await Api.post<ProductDetailsResponseList>(
+//         url,
+//         paramObject
+//       );
+//       if (response?.data) {
+//         return response?.data;
+//       }
+//     } catch (err) {
+//       if (err && err.response && err.response.status !== 401) {
+//         console.log(err);
+//         AlertMessage(
+//           'ERROR',
+//           'Something went wrong, Please try after some time.'
+//         );
+//         bugsnagService.notify({
+//           error: 'Error in displaying Collection Report Summary data',
+//         });
+//       }
+//     }
+//     return null;
+//   };
 const getQueryParams = (payload: any) => {
   const params = _pickBy(payload, _identity);
   return Object.keys(params)

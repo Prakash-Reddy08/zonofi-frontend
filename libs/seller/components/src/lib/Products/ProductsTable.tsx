@@ -6,13 +6,14 @@ import ReactTable from '../ReactTable';
 import {
   getProductsState,
   Product,
-  ProductDetailsResponse,
+  // ProductDetailsResponse,
   productsOperations,
-  ProductVariantsDaum,
+  // ProductVariantsDaum,
   useAppSelector,
-  ProductDetailsRequest,
-  FacetDaum,
-  getFacetState,
+  // ProductDetailsRequest,
+  // FacetDaum,
+  // getFacetState,
+  ProductVariant,
 } from '@zonofi/seller-store';
 import ProductDetailsDrawer from './ProductDetailsDrawer';
 import { BlurView } from '../BlurView';
@@ -21,33 +22,39 @@ import { connect } from 'react-redux';
 const ProductsTable = (props) => {
   const { workspaceId, getProductDetails, editIcon } = props;
   const state = useAppSelector(getProductsState);
-  const dynamicHeadingState = useAppSelector(getFacetState);
-  const [data, setData] = useState<ProductVariantsDaum[]>([]);
-  const [response, setResponse] = useState<ProductDetailsResponse>();
+  console.log(state, 'product state');
+  // const dynamicHeadingState = useAppSelector(getFacetState);
+  const [data, setData] = useState<ProductVariant[]>([]);
+  // const [response, setResponse] = useState<ProductDetailsResponse>();
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
       return { ...object, id: object.id };
     });
+    // color ?: string;
     setData(data);
-  }, [state?.product, dynamicHeadingState]);
+  }, [
+    state?.product,
+    // dynamicHeadingState
+  ]);
 
+  console.log(data, 'data set');
   const titleTruncate = (title: string, total: number) => {
     return title && title.length > total
       ? `${title.substring(0, total - 5)}...`
       : title;
   };
 
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState(true);
   const [selectedId, setSelectedId] = useState(0);
-  const getData = async (id: number) => {
-    let obj = {
-      workspaceId: workspaceId,
-      productVariantIds: [id],
-    };
-    const res = await getProductDetails(obj);
-    setResponse(res);
-  };
+  // const getData = async (id: number) => {
+  //   let obj = {
+  //     workspaceId: workspaceId,
+  //     productVariantIds: [id],
+  //   };
+  //   const res = await getProductDetails(obj);
+  //   setResponse(res);
+  // };
 
   useEffect(() => {
     const temp = data.map((item) => {
@@ -84,7 +91,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <div
             style={{
@@ -100,6 +107,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
+            {/* {data?.sku} */}
             {data?.sku}
           </div>
         );
@@ -126,7 +134,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <div
             style={{
@@ -141,7 +149,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {titleTruncate(data?.translations[0]?.name ?? '-', 35)}
+            {/* {titleTruncate(data?.translations[0]?.name ?? '-', 35)} */}
           </div>
         );
       },
@@ -169,7 +177,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <div
             style={{
@@ -184,7 +192,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {data?.productVariantAttribute?.ean ?? '-'}
+            {/* {data?.productVariantAttribute?.ean ?? '-'} */}
           </div>
         );
       },
@@ -212,7 +220,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <div
             style={{
@@ -227,7 +235,7 @@ const ProductsTable = (props) => {
               textAlign: 'end',
             }}
           >
-            {data?.productVariantAttribute?.baseUom ?? '-'}
+            {/* {data?.productVariantAttribute?.baseUom ?? '-'} */}
           </div>
         );
       },
@@ -252,7 +260,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <span
             style={{
@@ -268,7 +276,7 @@ const ProductsTable = (props) => {
             }}
           >
             <sup>₹</sup>
-            {(data?.productVariantPrices[0]?.price / 100 ?? 0).toFixed(2)}
+            {/* {(data?.productVariantPrices[0]?.price / 100 ?? 0).toFixed(2)} */}
           </span>
         );
       },
@@ -294,7 +302,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <div
             style={{
@@ -318,7 +326,7 @@ const ProductsTable = (props) => {
     },
     {
       id: 'drug',
-      Header: (dynamicColumn: FacetDaum) => {
+      Header: (dynamicColumn) => {
         return (
           <div
             style={{
@@ -332,15 +340,15 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState)
+            {/* {!_.isNull(dynamicHeadingState)
               ? dynamicHeadingState[0]?.name
-              : '-'}
+              : '-'} */}
             {/* {'-'} */}
             {/* {dynamicHeadingState[0]?.code} */}
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data: ProductVariant) => {
         return (
           <div
             style={{
@@ -364,7 +372,7 @@ const ProductsTable = (props) => {
     },
     {
       id: 'molecule',
-      Header: (dynamicColumn: FacetDaum) => {
+      Header: (dynamicColumn) => {
         return (
           <div
             style={{
@@ -378,14 +386,14 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState)
+            {/* {!_.isNull(dynamicHeadingState)
               ? dynamicHeadingState[1]?.name
-              : '-'}
+              : '-'} */}
             {/* {'-'} */}
           </div>
         );
       },
-      accessor: (data: ProductVariantsDaum) => {
+      accessor: (data) => {
         return (
           <div
             style={{
@@ -426,7 +434,7 @@ const ProductsTable = (props) => {
           isCustomer={false}
           navigation={(id) => {
             setIsOpen(true);
-            getData(id);
+            // getData(id);
             setSelectedId(id);
           }}
         />
@@ -450,10 +458,11 @@ const ProductsTable = (props) => {
       <ProductDetailsDrawer
         open={isOpen}
         closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
+          // setIsOpen(false);
+          // setSelectedId(0);
         }}
-        data={response ?? []}
+        // data={response ?? []}
+        data={[]}
         enableIcon={editIcon}
       />
     </View>
@@ -463,7 +472,7 @@ const ProductsTable = (props) => {
 const styles = EStyleSheet.create({});
 
 const mapDispatchToProps = {
-  getProductDetails: productsOperations.getProductDetails,
+  // getProductDetails: productsOperations.getProductDetails,
 };
 
 export default connect(null, mapDispatchToProps)(ProductsTable);

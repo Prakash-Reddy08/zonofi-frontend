@@ -1,7 +1,7 @@
 export {
   getProducts,
   uploadProductsCSV,
-  getProductDetails,
+  // getProductDetails,
 } from './ProductsThunk';
 
 export { getProductsState } from './ProductsSlice';

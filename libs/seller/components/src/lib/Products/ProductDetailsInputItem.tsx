@@ -6,8 +6,15 @@ import { TextInput } from 'react-native-paper';
 import { FloatingLabelInput } from '../FloatingLableInput';
 
 const ProductDetailsInputItem = (props) => {
-  const { label, text, validation, onChangeText, description, multiline } =
-    props;
+  const {
+    label,
+    text,
+    validation,
+    onChangeText,
+    description,
+    multiline,
+    disabled,
+  } = props;
   return (
     <View
       style={[
@@ -24,6 +31,7 @@ const ProductDetailsInputItem = (props) => {
         onChangeText={onChangeText}
         multiline={multiline}
         style={!description ? styles.single : styles.multi}
+        disabled={disabled}
       />
     </View>
   );
@@ -31,8 +39,8 @@ const ProductDetailsInputItem = (props) => {
 
 const styles = EStyleSheet.create({
   header: {
-    justifyContent: 'center',
-    marginTop: '3%',
+    // justifyContent: 'center',
+    // marginTop: '3%',
   },
   text: {
     fontFamily: 'Fira Sans',

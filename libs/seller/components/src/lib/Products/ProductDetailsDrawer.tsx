@@ -3,18 +3,36 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import ProductDetailsItem from './ProductDetailsItem';
 import ProductDetailsItemInfo from './ProductDetailsItemInfo';
 import ProductFeaturesItem from './ProductFeaturesItem';
 import Icon from 'react-native-easy-icon';
 import ProductDetailsHeader from './ProductDetailsHeader';
-import { Divider } from 'react-native-paper';
+import { Divider, TextInput } from 'react-native-paper';
 import ProductDetailsInputItem from './ProductDetailsInputItem';
+import { colors } from '../floating-label-colors';
+import SelectDropDown from '../drop-down';
+// import { getProductDetails } from '@zonofi/seller-store';
+
+// interface productInput{
+//   singleInput: JSX.Element;
+//   multiInput: JSX.Element;
+// }
 
 const ProductDetailsDrawer = (props) => {
   const { open, closeDrawer, data, enableIcon } = props;
   const [selected, setSelected] = useState('Details');
+  const [focus, setFocus] = useState(false);
+  // const [input, setInput] = useState<productInput[]>([]);
+  const [selectedName, setSelectedName] = useState([]);
+  const [selectedValues, setSelectedValues] = useState([]);
+  const [selectedData, setSelectedData] = useState([]);
+  // const input = [];
+
+  const inputColor = focus
+    ? colors.linkColor.color
+    : colors.containerColor.color;
   const [productData, setProductData] = useState({
     title: '',
     shortTitle: '',
@@ -30,12 +48,79 @@ const ProductDetailsDrawer = (props) => {
     qtyMultiplier: 0,
     warranty: 0,
     condition: '',
+    // baseUom: data[0]?.productVariantAttribute?.baseUom ?? '-',
     baseUom: '',
     packSize: 0,
     grossWeight: '',
     netWeight: '',
     volume: 0,
   });
+  const TAX_LIST = [
+    { mainText: 'GST 18%', id: '1' },
+    { mainText: 'Standard Tax', id: '2' },
+    { mainText: 'GST 10%', id: '3' },
+    { mainText: 'GST 7%', id: '4' },
+    { mainText: 'GST 18%', id: '5' },
+    { mainText: 'Standard Tax', id: '6' },
+    { mainText: 'GST 10%', id: '7' },
+    { mainText: 'GST 7%', id: '8' },
+  ];
+
+  const FACET_LIST = [
+    { mainText: 'Brand', id: '1' },
+    { mainText: 'Color', id: '2' },
+    { mainText: 'Drug', id: '3' },
+    { mainText: 'Molecule', id: '4' },
+    { mainText: 'GST 18%', id: '5' },
+    { mainText: 'Fixed Value 3', id: '6' },
+    { mainText: 'Fixed Value 4', id: '7' },
+  ];
+
+  const FACET_VALUES = [
+    { mainText: 'Value 1', id: '1' },
+    { mainText: 'Value 2', id: '2' },
+    { mainText: 'Drug', id: '3' },
+    { mainText: 'Molecule', id: '4' },
+    { mainText: 'GST 18%', id: '5' },
+    { mainText: 'Fixed Value 3', id: '6' },
+    { mainText: 'Fixed Value 4', id: '7' },
+  ];
+  // const addProduct = () => {
+  //   return (
+  //     <>
+  //       {input.push(
+  //         <View style={styles.rowStyle}>
+  //           <View style={{ marginTop: '1%', width: '46%' }}>
+  //             <SelectDropDown
+  //               title={'Name'}
+  //               optionList={FACET_LIST}
+  //               multiSelect={false}
+  //             />
+  //           </View>
+  //           <View style={{ marginTop: '1%', width: '46%' }}>
+  //             <SelectDropDown
+  //               title={'Value'}
+  //               optionList={FACET_VALUES}
+  //               multiSelect={true}
+  //             />
+  //           </View>
+  //           {/* <Icon
+  //           type={'antdesign'}
+  //           name={'pluscircle'}
+  //           color={'#2D2F39'}
+  //           size={24}
+  //           style={{ marginTop: '1%' }}
+  //           // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
+  //           onPress={addProduct}
+  //         /> */}
+  //         </View>
+  //       )}
+  //     </>
+  //   );
+  //   // return input;
+  // };
+
+  // console.log(input.length, 'length of input');
   const dummyData = [
     {
       heading: 'Product Information',
@@ -48,24 +133,53 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, title: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Enter Short Title'}
               initialValue={productData.shortTitle}
+              // initialValue={data[0]?.name}
               onChangeText={(text) =>
                 setProductData({ ...productData, shortTitle: text })
               }
+              disabled={!enableIcon}
             />
           </View>
-          {/* <ProductDetailsInputItem
-            label={'Enter Description'}
-            initialValue={productData.description}
-            onChangeText={(text) =>
-              setProductData({ ...productData, description: text })
-            }
-            description={true}
-            multiline={true}
-          /> */}
+          <View style={styles.MainContainer}>
+            <TextInput
+              style={[
+                styles.TextInputStyleClass,
+                {
+                  borderColor: inputColor,
+                },
+              ]}
+              onFocus={() => setFocus(true)}
+              underlineColorAndroid="transparent"
+              label={<Text style={styles.labelStyle}>Enter Description</Text>}
+              selectionColor={colors.zonoWhite.color}
+              numberOfLines={10}
+              multiline={true}
+              value={productData.description}
+              onChangeText={(text) =>
+                setProductData({ ...productData, description: text })
+              }
+              underlineColor="transparent"
+              theme={{
+                colors: {
+                  primary: 'transparent',
+                  text: '#FFFFFF',
+                  accent: 'transparent',
+                  background: 'transparent',
+                  placeholder: 'rgba(255, 255, 255, 0.5)',
+                },
+
+                fonts: {
+                  regular: styles.inputFontStyle,
+                },
+              }}
+              disabled={!enableIcon}
+            />
+          </View>
         </View>
       ),
     },
@@ -80,6 +194,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, sku: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Enter UPC'}
@@ -87,6 +202,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, upc: text })
               }
+              disabled={!enableIcon}
             />
           </View>
           <ProductDetailsInputItem
@@ -95,6 +211,7 @@ const ProductDetailsDrawer = (props) => {
             onChangeText={(text) =>
               setProductData({ ...productData, hsn: text })
             }
+            disabled={!enableIcon}
           />
         </View>
       ),
@@ -110,6 +227,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, price: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Enter MSRP'}
@@ -117,56 +235,19 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, msrp: text })
               }
+              disabled={!enableIcon}
             />
           </View>
-          {/* <ProductDetailsInputItem
-            label={'Enter HSN Code'}
-            initialValue={hsn}
-            onChangeText={(text) => setHsn(text)}
-          /> */}
+          <View style={{ marginTop: '1%', width: '48%' }}>
+            <SelectDropDown
+              title={'TAX Code'}
+              optionList={TAX_LIST}
+              multiSelect={false}
+            />
+          </View>
         </View>
       ),
     },
-    // {
-    //   heading: 'Shipping & Sizing',
-    //   content: (
-    //     <View style={styles.shipping}>
-    //       <View style={styles.justify}>
-    //         <View style={{ marginBottom: 20 }}>
-    //           <ProductDetailsItemInfo
-    //             title={'PHYSICAL WEIGHT'}
-    //             value={'72 g'}
-    //           />
-    //         </View>
-    //         <ProductDetailsItemInfo title={'LENGTH'} value={'9 cm'} />
-    //       </View>
-    //       <View style={styles.justify}>
-    //         <ProductDetailsItemInfo
-    //           title={'BASE UOM'}
-    //           value={data[0]?.productVariantAttribute?.baseUom ?? '-'}
-    //         />
-    //         <ProductDetailsItemInfo title={'BREADTH'} value={'4.5 cm'} />
-    //       </View>
-    //       <View style={styles.justify}>
-    //         <ProductDetailsItemInfo title={''} value={''} />
-    //         <ProductDetailsItemInfo title={'HEIGHT'} value={'8.2 cm'} />
-    //       </View>
-    //       <View style={styles.justify}>
-    //         {enableIcon && (
-    //           <View style={styles.edit}>
-    //             <Icon
-    //               type={'feather'}
-    //               name={'edit-2'}
-    //               size={12}
-    //               color={'#9295A5'}
-    //             />
-    //           </View>
-    //         )}
-    //         <View></View>
-    //       </View>
-    //     </View>
-    //   ),
-    // },
   ];
 
   const listingData = [
@@ -181,6 +262,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, sortOrder: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Min Order Qty'}
@@ -188,6 +270,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, minOrderQty: text })
               }
+              disabled={!enableIcon}
             />
           </View>
           <View style={styles.rowStyle}>
@@ -197,6 +280,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, maxOrderQty: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Qty Multiplier'}
@@ -204,6 +288,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, qtyMultiplier: text })
               }
+              disabled={!enableIcon}
             />
           </View>
           <View style={styles.rowStyle}>
@@ -213,6 +298,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, warranty: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Condition'}
@@ -220,6 +306,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, condition: text })
               }
+              disabled={!enableIcon}
             />
           </View>
         </View>
@@ -235,6 +322,7 @@ const ProductDetailsDrawer = (props) => {
             onChangeText={(text) =>
               setProductData({ ...productData, baseUom: text })
             }
+            disabled={!enableIcon}
           />
           <ProductDetailsInputItem
             label={'Pack Size'}
@@ -242,6 +330,7 @@ const ProductDetailsDrawer = (props) => {
             onChangeText={(text) =>
               setProductData({ ...productData, packSize: text })
             }
+            disabled={!enableIcon}
           />
         </View>
       ),
@@ -257,6 +346,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, grossWeight: text })
               }
+              disabled={!enableIcon}
             />
             <ProductDetailsInputItem
               label={'Net Weight'}
@@ -264,6 +354,7 @@ const ProductDetailsDrawer = (props) => {
               onChangeText={(text) =>
                 setProductData({ ...productData, netWeight: text })
               }
+              disabled={!enableIcon}
             />
           </View>
           <ProductDetailsInputItem
@@ -272,6 +363,7 @@ const ProductDetailsDrawer = (props) => {
             onChangeText={(text) =>
               setProductData({ ...productData, volume: text })
             }
+            disabled={!enableIcon}
           />
         </View>
       ),
@@ -280,6 +372,45 @@ const ProductDetailsDrawer = (props) => {
     //   heading: 'Assets',
     //   content: <View></View>,
     // },
+  ];
+
+  const FacetData = [
+    {
+      heading: 'Add Facets',
+      content: (
+        <View>
+          {/* {input} */}
+          <View style={styles.rowStyle}>
+            {/* {input.map((item) => addProduct)} */}
+            <View style={{ marginTop: '1%', width: '46%' }}>
+              <SelectDropDown
+                title={'Name'}
+                optionList={FACET_LIST}
+                multiSelect={false}
+                // setSelectedName={setSelectedName}
+              />
+            </View>
+            <View style={{ marginTop: '1%', width: '46%' }}>
+              <SelectDropDown
+                title={'Value'}
+                optionList={FACET_VALUES}
+                multiSelect={true}
+                // setSelectedValues={setSelectedValues}
+              />
+            </View>
+            <Icon
+              type={'antdesign'}
+              name={'pluscircle'}
+              color={'#2D2F39'}
+              size={24}
+              style={{ marginTop: '1%' }}
+              // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
+              // onPress={addProduct}
+            />
+          </View>
+        </View>
+      ),
+    },
   ];
   const toggleSwitch = (screen) => {
     switch (screen) {
@@ -308,7 +439,17 @@ const ProductDetailsDrawer = (props) => {
           </View>
         );
       case 'Facets':
-        return <View></View>;
+        return (
+          <View>
+            {FacetData.map((item, key) => (
+              <ProductDetailsItem
+                key={key}
+                heading={item.heading}
+                content={item.content}
+              />
+            ))}
+          </View>
+        );
 
       default:
         return (
@@ -525,7 +666,39 @@ const styles = EStyleSheet.create({
     marginLeft: '7%',
     marginRight: '6%',
   },
-  rowStyle: { flexDirection: 'row', justifyContent: 'space-between' },
+  rowStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  MainContainer: {
+    // flex: 1,
+    justifyContent: 'flex-start',
+    marginVertical: 10,
+    borderRadius: 10,
+  },
+
+  TextInputStyleClass: {
+    textAlign: 'start',
+    // height: 50,
+    borderWidth: 1,
+    // borderColor: '#9E9E9E',
+    borderRadius: 10,
+    backgroundColor: 'transparent',
+    height: 152,
+  },
+  labelStyle: {
+    color: colors.labelColor.grey,
+    fontSize: 14,
+    textAlignVertical: 'top',
+  },
+  inputFontStyle: {
+    fontFamily: 'Fira Sans, Regular',
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: 'left',
+    color: colors.zonoWhite.color,
+  },
 });
 
 export default ProductDetailsDrawer;

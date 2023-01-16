@@ -27,6 +27,7 @@ import {
   dispatch,
   getCustomerState,
   invitesOperations,
+  // getFacetState,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -35,17 +36,6 @@ import { Picker } from '@react-native-picker/picker';
 import { SVGS } from '../Assets';
 
 export enum ProductFilterType {
-  //   status,
-  //   customers,
-  //   routes,
-  //   cutomerCode,
-  //   paymentId,
-  //   pendingAmount,
-  //   includePendingPayments,
-  //   teamMembers,
-  //   mobileNumber,
-  //   sku,
-  //   mdmCode,
   ingredients,
   molecule,
 }
@@ -54,9 +44,6 @@ interface ProductFilterProps {
   setSelectedFilters: (keyValues: ProductFilterInputs) => void;
   appliedFilters?: ProductFilterInputs;
   filters?: ProductFilterType[];
-  //   includePayments?: boolean;
-  //   screenForFilters?: string;
-  //   isReceivePayments?: boolean;
 }
 
 export interface ProductInputItem {
@@ -65,70 +52,31 @@ export interface ProductInputItem {
   selected: boolean;
   icon?: string;
 }
-// export interface ProductOperator {
-//   key: string;
-//   value: string;
-// }
-
 export interface ProductFilterInputs {
-  //   customers: ProductInputItem[];
-  //   routes: ProductInputItem[];
-  //   customerCode: string;
-  //   paymentId: string;
-  //   pendingAmount: ProductOperator;
-  //   status: ProductInputItem[];
-  //   includePendingPayments: boolean;
-  //   teamMembers: ProductInputItem[];
-  //   mobileNumber: string;
-  //   sku: string;
-  //   mdmCode: string;
   ingredients: ProductInputItem[];
   molecule: ProductInputItem[];
 }
-
-const filterStatusData = [
-  { id: 'P', value: 'Success', icon: SVGS.StatusSuccess, selected: false },
-  { id: 'F', value: 'Failed', icon: SVGS.StatusFailed, selected: false },
-  { id: 'N', value: 'Cancelled', icon: SVGS.StatusCancelled, selected: false },
-];
 
 export const ProductFilter: React.FC<ProductFilterProps> = ({
   workspaceID,
   setSelectedFilters,
   appliedFilters,
-  //   includePayments,
-  //   isReceivePayments,
-  //   screenForFilters,
 }) => {
   const initialFilterState = {
-    // customerCode: '',
-    // customers: [],
-    // routes: [],
-    // pendingAmount: {
-    //   value: '0',
-    //   key: 'lt',
-    // },
-    // status: [],
-    // includePendingPayments: false,
-    // paymentId: '',
-    // teamMembers: [],
-    // mobileNumber: '',
-    // sku: '',
-    // mdmCode: '',
     ingredients: [],
     molecule: [],
   };
   const [filterInputs, setFilterInputs] =
     useState<ProductFilterInputs>(initialFilterState);
-  const [statusData, setStatusData] =
-    useState<ProductInputItem[]>(filterStatusData);
-
+  // const dynamicHeadingState = useAppSelector(getFacetState);
+  // const facets = dynamicHeadingState ? dynamicHeadingState : [];
+  // const facetData = facets.map((item) => {
+  //   return { id: item?.id.toString(), value: item?.name, selected: false };
+  // });
+  // console.log(dynamicHeadingState, 'products Filter');
   const searchInitialState = {
     searchTerm: '',
     searchKey: '',
-    // customers: [],
-    // routes: [],
-    // teamMembers: [],
     ingredients: [],
     molecule: [],
   };
@@ -616,9 +564,12 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               searchCriteria.searchKey === 'ingredients'
                 ? searchCriteria?.ingredients
                 : filterInputs?.ingredients
+              // dynamicHeadingState
+              // facetData
             }
-            extraData={filterInputs?.ingredients}
+            // extraData={filterInputs?.ingredients}
             renderItem={({ item }) => (
+              // <Text style={{ color: 'white' }}>{item?.name}</Text>
               <CheckListItem
                 setSelectedValue={(id, value, isSelected) => {
                   setFilterInputs((prevState) => ({
