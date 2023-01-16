@@ -6,6 +6,7 @@ import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
 import { addFacetData, addProducts } from './ProductsSlice';
 import {
+  createProductRequest,
   Facet2,
   ProductDetailsRequest,
   ProductDetailsResponse,
@@ -102,6 +103,30 @@ export const getProductDetails =
         url,
         paramObject
       );
+      if (response?.data) {
+        return response?.data;
+      }
+    } catch (err) {
+      if (err && err.response && err.response.status !== 401) {
+        console.log(err);
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+        bugsnagService.notify({
+          error: 'Error in displaying Collection Report Summary data',
+        });
+      }
+    }
+    return null;
+  };
+
+export const postProductDetails =
+  (payload: createProductRequest, workspaceId: string) => async () => {
+    // const { workspaceId, ...paramObject } = payload;
+    try {
+      let url = `commerce-v2/products/${workspaceId}`;
+      const response = await Api.post<ProductDetailsResponseList>(url, payload);
       if (response?.data) {
         return response?.data;
       }

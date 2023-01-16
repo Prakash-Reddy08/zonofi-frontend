@@ -14,6 +14,9 @@ import ProductDetailsInputItem from './ProductDetailsInputItem';
 import { colors } from '../floating-label-colors';
 import SelectDropDown from '../drop-down';
 import CreateProductHeader from './CreateProductHeader';
+import { connect } from 'react-redux';
+import { productsOperations } from '@zonofi/seller-store';
+
 // import { getProductDetails } from '@zonofi/seller-store';
 
 // interface productInput{
@@ -43,7 +46,14 @@ interface ProductDetailsInputData {
 }
 
 const ProductDetailsDrawer = (props) => {
-  const { open, closeDrawer, data, enableIcon } = props;
+  const {
+    open,
+    closeDrawer,
+    data,
+    enableIcon,
+    postProductDetails,
+    workspaceId,
+  } = props;
   const [selected, setSelected] = useState('Details');
   const [focus, setFocus] = useState(false);
   // const [input, setInput] = useState<productInput[]>([]);
@@ -52,7 +62,6 @@ const ProductDetailsDrawer = (props) => {
   const [selectedData, setSelectedData] = useState([]);
   // const input = [];
 
-  console.log(data, 'response data');
   const inputColor = focus
     ? colors.linkColor.color
     : colors.containerColor.color;
@@ -69,7 +78,7 @@ const ProductDetailsDrawer = (props) => {
         shortTitle: data[0]?.productVariants[0]?.shortName ?? '-',
         description: data[0]?.productVariants[0]?.shortDescription ?? '-',
         sku: data[0]?.productVariants[0]?.sku ?? '-',
-        upc: '-',
+        upc: data[0]?.productVariants[0]?.ean ?? '-',
         hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
         price: data[0]?.productVariants[0]?.price ?? 0,
         msrp: 0,
@@ -87,6 +96,13 @@ const ProductDetailsDrawer = (props) => {
       });
     }
   }, [data]);
+  const getData = async (id: number) => {
+    let obj = {
+      workspaceId: workspaceId,
+      payload: {},
+    };
+    const res = await postProductDetails(obj);
+  };
   const TAX_LIST = [
     { mainText: 'GST 18%', id: '1' },
     { mainText: 'Standard Tax', id: '2' },
@@ -160,7 +176,7 @@ const ProductDetailsDrawer = (props) => {
         <View>
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
-              label={'Enter Title'}
+              label={'Title'}
               initialValue={productData?.title ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, title: text })
@@ -168,7 +184,7 @@ const ProductDetailsDrawer = (props) => {
               disabled={!enableIcon}
             />
             <ProductDetailsInputItem
-              label={'Enter Short Title'}
+              label={'Short Title'}
               initialValue={productData?.shortTitle ?? '-'}
               // initialValue={data[0]?.name}
               onChangeText={(text) =>
@@ -221,7 +237,7 @@ const ProductDetailsDrawer = (props) => {
         <View>
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
-              label={'Enter SKU'}
+              label={'SKU'}
               initialValue={productData?.sku ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, sku: text })
@@ -229,7 +245,7 @@ const ProductDetailsDrawer = (props) => {
               disabled={!enableIcon}
             />
             <ProductDetailsInputItem
-              label={'Enter UPC'}
+              label={'UPC'}
               initialValue={productData?.upc ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, upc: text })
@@ -238,7 +254,7 @@ const ProductDetailsDrawer = (props) => {
             />
           </View>
           <ProductDetailsInputItem
-            label={'Enter HSN Code'}
+            label={'HSN Code'}
             initialValue={productData?.hsn ?? '-'}
             onChangeText={(text) =>
               setProductData({ ...productData, hsn: text })
@@ -254,7 +270,7 @@ const ProductDetailsDrawer = (props) => {
         <View>
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
-              label={'Enter Price'}
+              label={'Price'}
               initialValue={productData?.price ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, price: text })
@@ -262,7 +278,7 @@ const ProductDetailsDrawer = (props) => {
               disabled={!enableIcon}
             />
             <ProductDetailsInputItem
-              label={'Enter MSRP'}
+              label={'MSRP'}
               initialValue={productData?.msrp ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, msrp: text })
@@ -734,4 +750,8 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default ProductDetailsDrawer;
+const mapDispatchToProps = {
+  postProductDetails: productsOperations.postProductDetails,
+};
+
+export default connect(null, mapDispatchToProps)(ProductDetailsDrawer);

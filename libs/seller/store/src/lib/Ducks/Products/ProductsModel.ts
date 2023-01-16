@@ -306,3 +306,58 @@ export interface ProductDetailsRequest {
   productVariantIds: number[];
   workspaceId: string;
 }
+
+export interface createProductRequest {
+  parentSku: string;
+  name: string;
+  productVariants: ProductVariant[];
+  facets: any[];
+  customFields: CustomFields;
+  productAttributes: ProductAttribute[];
+}
+
+// export interface ProductVariant {
+//   name: string;
+//   sku: string;
+//   sortOrder: number;
+//   shortName: string;
+//   shortDescription: string;
+//   listPrice: string;
+//   taxCategoryId: string;
+//   enabled: boolean;
+//   isDeleted: boolean;
+//   erpId: string;
+//   vairantCode: string;
+//   saleUOM: string;
+//   ean: string;
+//   hsnCode: string;
+//   baseUom: string;
+//   packSize: number;
+//   minOrderQty: number;
+//   maxOrderQty: number;
+//   qtyMultiplier: number;
+//   grossWeight: number;
+//   netWeight: number;
+//   volume: number;
+//   warrentyInformation: string;
+//   condition: string;
+//   facets: Facet[];
+// }
+
+export interface Facet {
+  name: string;
+  facetCode: string;
+  facetValues: FacetValue[];
+}
+
+export interface FacetValue {
+  facetValue: string;
+  facetValueCode: string;
+}
+
+export interface CustomFields {}
+
+export interface ProductAttribute {
+  baseUom: string;
+  packSize: number;
+}

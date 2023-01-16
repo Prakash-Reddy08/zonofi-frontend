@@ -17,6 +17,7 @@ import {
 import ProductDetailsDrawer from './ProductDetailsDrawer';
 import { BlurView } from '../BlurView';
 import { connect } from 'react-redux';
+import Icon from 'react-native-easy-icon';
 
 const ProductsTable = (props) => {
   const { workspaceId, getProductDetails, editIcon } = props;
@@ -431,6 +432,18 @@ const ProductsTable = (props) => {
             }}
           >
             {data?.facet2}
+
+            {editIcon && (
+              <div style={{ marginLeft: '100%', textAlign: 'end' }}>
+                <Icon
+                  type={'feather'}
+                  name={'edit-2'}
+                  size={20}
+                  color={'#FFFFFF'}
+                  onPress={() => setIsOpen(true)}
+                />
+              </div>
+            )}
           </div>
         );
       },
@@ -483,6 +496,7 @@ const ProductsTable = (props) => {
         }}
         data={response ?? []}
         enableIcon={editIcon}
+        workspaceId={workspaceId}
       />
     </View>
   );
