@@ -44,7 +44,9 @@ export const IncrementDecrementInput: React.FC<
           name={'caretdown'}
           size={15}
           color={colors.manatee.color}
-          onPress={() => setValue(value - 1)}
+          onPress={() => {
+            if (value > 0) setValue(value - 1);
+          }}
         />
       </View>
     </View>

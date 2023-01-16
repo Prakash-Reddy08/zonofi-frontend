@@ -1,9 +1,11 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { getSelectedTab, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   colors,
   currencyFormat,
   fontConfig,
   ReactTable,
+  SchemeActionButtons,
   Strings,
 } from '@zonofi/shared';
 import React from 'react';
@@ -21,24 +23,7 @@ interface MOCK_PRODUCTS_INTERFACE {
   hsnCode: string;
 }
 
-const MOCK_DATA: MOCK_PRODUCTS_INTERFACE[] = [
-  {
-    sku: '834AE36442',
-    title: 'Goodknight Active +Coil (Low Smoke )',
-    mdmCode: 'S001-M001',
-    price: 175,
-    baseUOM: 'PCS',
-    hsnCode: '30049039',
-  },
-  {
-    sku: '834AE36443',
-    title: 'Goodknight Cool Gel',
-    mdmCode: 'S001-M002',
-    price: 175,
-    baseUOM: 'PCS',
-    hsnCode: '30049040',
-  },
-];
+const MOCK_DATA: MOCK_PRODUCTS_INTERFACE[] = [];
 
 const tableHeader = (headerText: string) => {
   return (
@@ -233,23 +218,34 @@ const columns = [
 ];
 
 export const SelectedProductsList: React.FC<SelectedProductsListProps> = () => {
+  const selection = useAppSelector(getSelectedTab);
+
   return (
-    <>
-      <View style={styles.container}>
-        <Text style={styles.text}>
-          {Strings.SELECTED_PRODUCTS.replace('X', MOCK_DATA.length.toString())}
-        </Text>
-      </View>
-      {MOCK_DATA.length > 0 && (
-        <ReactTable
-          data={MOCK_DATA ?? []}
-          columns={columns}
-          padding={16}
-          isCustomer={false}
-          navigation={() => {}}
-        />
+    <View style={{ maxHeight: '44vh' }}>
+      {selection === SchemeActionButtons.RULEINFO ? (
+        <View />
+      ) : (
+        <>
+          <View style={styles.container}>
+            <Text style={styles.text}>
+              {Strings.SELECTED_PRODUCTS.replace(
+                'X',
+                MOCK_DATA.length.toString()
+              )}
+            </Text>
+          </View>
+          {MOCK_DATA.length > 0 && (
+            <ReactTable
+              data={MOCK_DATA ?? []}
+              columns={columns}
+              padding={16}
+              isCustomer={false}
+              navigation={() => {}}
+            />
+          )}
+        </>
       )}
-    </>
+    </View>
   );
 };
 

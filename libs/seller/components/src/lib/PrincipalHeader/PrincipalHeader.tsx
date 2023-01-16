@@ -57,6 +57,7 @@ const PrincipalHeader = ({
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
+
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
     // navigation.reset({
@@ -490,7 +491,7 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight:buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
+              marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
             }}
             onPress={async () => {
               buttonVariant === 'SubmitOrder'
@@ -513,6 +514,27 @@ const PrincipalHeader = ({
             )}
           </TouchableOpacity>
         )}
+      {schemesApp && buttonVariant === 'CreateScheme' && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            marginRight: '2%',
+          }}
+          onPress={() => {
+            setButtonVariant('CreatingScheme');
+          }}
+        >
+          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+            Create Scheme
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   ) : (
     <View

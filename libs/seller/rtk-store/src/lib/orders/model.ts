@@ -24,7 +24,7 @@ export interface CreateOrderResponse {
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
-  type: string;
+  type?: string;
   inviteId: string;
   id: string;
 }

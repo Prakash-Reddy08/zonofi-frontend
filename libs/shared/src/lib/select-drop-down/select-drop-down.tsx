@@ -18,19 +18,13 @@ import { CheckListItem } from '../check-list-item/check-list-item';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { hash, titleTruncate } from '../helpers';
-
-interface Option {
-  mainText: string;
-  subText?: string;
-  icon?: React.ReactChild;
-  id: string;
-}
+import { DropDownOptions } from '../types';
 
 /* eslint-disable-next-line */
 export interface SelectDropDownProps {
   title?: string;
   onSelect?: (value: string) => void;
-  optionList: Option[];
+  optionList: DropDownOptions[];
   multiSelect?: boolean;
 }
 
@@ -42,7 +36,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
-  const [value, setValue] = useState<Option[]>([]);
+  const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
 
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
@@ -102,7 +96,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     colors.uclaBlue.color,
   ];
 
-  const getTag = (item: Option) => {
+  const getTag = (item: DropDownOptions) => {
     const bgColor = backGrounds[hash(item.mainText, backGrounds.length)];
     return (
       <View

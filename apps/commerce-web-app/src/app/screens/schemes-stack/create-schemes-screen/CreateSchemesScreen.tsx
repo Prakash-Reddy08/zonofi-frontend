@@ -2,37 +2,84 @@ import {
   CreateSchemeForm,
   SelectedProductsList,
   SchemesFloatingNav,
+  CreateSchemeHeader,
 } from '@zonofi/commerce-schemes-stack';
-import { LinearGradientCard, SchemeActionButtons } from '@zonofi/shared';
-import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { useNavigate } from 'react-router-dom';
+import {
+  getBuyXGetYInputs,
+  getPrincipalWorkspaceDetails,
+  getSelectedScheme,
+  getSelectedTab,
+  useAppSelector,
+  useCreateBuyXGetYMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  LinearGradientCard,
+  SchemeActionButtons,
+  SchemeTypes,
+} from '@zonofi/shared';
+import React, { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 
 export const CreateSchemesScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [selection, setSelection] = useState<SchemeActionButtons>(
-    SchemeActionButtons.RULEINFO
-  );
+  const [searchParams] = useSearchParams();
+  const workspaceId =
+    useAppSelector(getPrincipalWorkspaceDetails).sellerId ||
+    searchParams.get('swid');
+  const buyXGetYInputValues = useAppSelector(getBuyXGetYInputs);
+  const selectedScheme = useAppSelector(getSelectedScheme);
+  const selection = useAppSelector(getSelectedTab);
+  const [postButXGeyY, BuyXGetYResponse] = useCreateBuyXGetYMutation();
+
+  const createScheme = () => {
+    if (selectedScheme === SchemeTypes.BUYXGETY) {
+      postButXGeyY({
+        principalWorkspaceId: workspaceId,
+        params: { ...buyXGetYInputValues, enabled: true },
+      });
+    }
+  };
+
   const navigateToProducts = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
       state: {
-        workspaceId: '',
+        workspaceId: workspaceId,
+        fromSchemes: true,
       },
     });
   };
+
+  const sendMessageToMainApp = (data: string | object) => {
+    window.parent.postMessage(data, '*');
+  };
+
+  useEffect(() => {
+    sendMessageToMainApp({ createScheme: true });
+  }, []);
+
+  const goBack = () => {
+    navigate(`${ROUTES.SCHEMES_SCREEN}`);
+  };
+
   return (
-    <LinearGradientCard cardStyle={styles.container}>
-      <CreateSchemeForm selection={selection} setSelection={setSelection} />
-      <SelectedProductsList />
-      <SchemesFloatingNav
-        navigateToProducts={navigateToProducts}
-        isEmpty={false}
-      />
+    <LinearGradientCard cardStyle={{ flex: 1, height: '100%' }}>
+      <CreateSchemeHeader goBack={goBack} onCreate={createScheme} />
+      <View style={styles.container}>
+        <CreateSchemeForm />
+        <SelectedProductsList />
+      </View>
+      {selection !== SchemeActionButtons.RULEINFO && (
+        <SchemesFloatingNav
+          navigateToProducts={navigateToProducts}
+          isEmpty={true}
+        />
+      )}
     </LinearGradientCard>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: '5%', paddingTop: '1%' },
+  container: { paddingHorizontal: '3%', paddingTop: '1%' },
 });

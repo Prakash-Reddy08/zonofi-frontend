@@ -612,5 +612,9 @@
   "ACTIONS": "Actions",
   "SELECTED_PRODUCTS": "Selected Products (X)",
   "NO_PRODUCT_SELECTED": "No Product selected, Please add product(s)",
-  "SORT_BY": "Sort By  • "
+  "SORT_BY": "Sort By  • ",
+  "CREATE_SCHEME": "Create Scheme",
+  "CREATE": "Create",
+  "X_QTY": "X QTY",
+  "Y_QTY": "Y QTY"
 }

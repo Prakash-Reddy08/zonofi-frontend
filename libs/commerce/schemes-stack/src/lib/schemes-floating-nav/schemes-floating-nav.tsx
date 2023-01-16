@@ -16,7 +16,7 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
   return isEmpty ? (
     <View style={styles.container}>
       <View style={styles.textContainer}>
-        <Text style={styles.container}>{Strings.NO_PRODUCT_SELECTED}</Text>
+        <Text style={styles.text}>{Strings.NO_PRODUCT_SELECTED}</Text>
       </View>
       <TouchableOpacity style={styles.outerCircle} onPress={navigateToProducts}>
         <View style={styles.middleCircle}>
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'flex-end',
-    height: '50%',
+    // height: '50%',
   },
   textContainer: {
     backgroundColor: colors.manatee.opacity10,

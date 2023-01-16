@@ -4,33 +4,65 @@ import {
   FloatingLabelInput,
   fontConfig,
   IncrementDecrementInput,
-  nameValidate,
   SchemeActionButtons,
+  SchemeTypes,
   SelectDropDown,
   Strings,
+  valueRequired,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import {
+  CreateBuyXGetYRequest,
+  getBuyXGetYInputs,
+  getSelectedScheme,
+  getSelectedTab,
+  updateBuyXGetYInputs,
+  updateSelectedScheme,
+  updateSelectedTab,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface CreateSchemeFormProps {
-  selection: SchemeActionButtons;
-  setSelection: (val: SchemeActionButtons) => void;
-}
+export interface CreateSchemeFormProps {}
 
 const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
 
-const SCHEMES_LIST = [
-  { mainText: 'BUY X GET Y', id: '1' },
-  { mainText: 'Product discount', id: '2' },
-];
+const SCHEMES_LIST = [SchemeTypes.BUYXGETY, SchemeTypes.PRODUCTDISCOUNT];
+const SCHEMES_LIST_DISPLAY = SCHEMES_LIST.map((item, index) => {
+  return {
+    mainText: _.startCase(item.split('_').join(' ')),
+    id: index.toString(),
+  };
+});
 
-export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
-  selection,
-  setSelection,
-}) => {
-  const [name, setName] = useState('');
-  const [value, setValue] = useState(10);
+export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
+  const dispatch = useDispatch();
+  const selectedScheme = useAppSelector(getSelectedScheme);
+  const selection = useAppSelector(getSelectedTab);
+  const initialInputValues = useAppSelector(getBuyXGetYInputs);
+  const [inputFormParams, setInputFormParams] =
+    useState<CreateBuyXGetYRequest>(initialInputValues);
+  const [name, setName] = useState(inputFormParams?.name);
+
+  const setStartDate = (date: string) => {
+    setInputFormParams({ ...inputFormParams, startsAt: date });
+  };
+
+  const setEndDate = (date: string) => {
+    setInputFormParams({ ...inputFormParams, startsAt: date });
+  };
+
+  const setXQty = (qty: number) => {
+    setInputFormParams({ ...inputFormParams, qtyX: qty.toString() });
+  };
+
+  const setYQty = (qty: number) => {
+    setInputFormParams({ ...inputFormParams, qtyY: qty.toString() });
+  };
+
   const getButtonText = (type: SchemeActionButtons) => {
     switch (type) {
       case SchemeActionButtons.ACTIONS:
@@ -41,6 +73,14 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
         return Strings.RULE_INFO;
     }
   };
+
+  const onSelectScheme = (id: string) => {
+    dispatch(updateSelectedScheme(SCHEMES_LIST[Number(id)]));
+  };
+
+  useEffect(() => {
+    dispatch(updateBuyXGetYInputs(inputFormParams));
+  }, [inputFormParams]);
 
   const renderOptionButtons = (type: SchemeActionButtons) => {
     return (
@@ -54,7 +94,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           },
           styles.button,
         ]}
-        onPress={() => setSelection(type)}
+        onPress={() => dispatch(updateSelectedTab(type))}
       >
         <Text
           style={[
@@ -80,14 +120,19 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           <FloatingLabelInput
             label={Strings.ENTER_NAME}
             initialValue={name}
-            validationRules={[nameValidate]}
+            validationRules={[valueRequired]}
             onChangeText={() => setName('')}
+            onValidate={(isValid, text) => {
+              if (isValid) {
+                setInputFormParams({ ...inputFormParams, name: text });
+              }
+            }}
           />
         </View>
         <View style={styles.width48}>
           <SelectDropDown
             title={Strings.SELECT_CUSTOMER_GROUPS}
-            optionList={SCHEMES_LIST}
+            optionList={[]}
             multiSelect={true}
           />
         </View>
@@ -97,12 +142,16 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           <DateTimePicker
             displayFormat={DATETIME_DISPLAY_FORMAT}
             label={Strings.ENTER_START_DATE}
+            defaultTime={{ hours: 0, minutes: 0 }}
+            setValue={setStartDate}
           />
         </View>
         <View style={styles.width48}>
           <DateTimePicker
             displayFormat={DATETIME_DISPLAY_FORMAT}
             label={Strings.ENTER_END_DATE}
+            defaultTime={{ hours: 23, minutes: 59 }}
+            setValue={setEndDate}
           />
         </View>
       </View>
@@ -110,7 +159,8 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
         <View style={styles.width48}>
           <SelectDropDown
             title={Strings.SCHEME_TYPE}
-            optionList={SCHEMES_LIST}
+            optionList={SCHEMES_LIST_DISPLAY}
+            onSelect={onSelectScheme}
           />
         </View>
       </View>
@@ -123,15 +173,48 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           {renderOptionButtons(SchemeActionButtons.ACTIONS)}
         </View>
       </View>
-      {selection !== SchemeActionButtons.RULEINFO && (
-        <View style={[styles.width70, styles.rowCenter]}>
-          <Text style={styles.text}>
-            {selection === SchemeActionButtons.CONDITIONS ? 'X QTY' : 'Y QTY'}
-          </Text>
-          <View style={{ width: '30%' }}>
-            <IncrementDecrementInput value={value} setValue={setValue} />
+      {selectedScheme === SchemeTypes.BUYXGETY ? (
+        selection !== SchemeActionButtons.RULEINFO ? (
+          selection === SchemeActionButtons.CONDITIONS ? (
+            <View style={[styles.width70, styles.rowCenter]}>
+              <Text style={styles.text}>{Strings.X_QTY}</Text>
+              <View style={{ width: '30%' }}>
+                <IncrementDecrementInput
+                  value={Number(inputFormParams.qtyX)}
+                  setValue={setXQty}
+                />
+              </View>
+            </View>
+          ) : (
+            <View style={[styles.width70, styles.rowCenter]}>
+              <Text style={styles.text}>{Strings.Y_QTY}</Text>
+              <View style={{ width: '30%' }}>
+                <IncrementDecrementInput
+                  value={Number(inputFormParams.qtyY)}
+                  setValue={setYQty}
+                />
+              </View>
+            </View>
+          )
+        ) : (
+          <View />
+        )
+      ) : selection !== SchemeActionButtons.RULEINFO ? (
+        selection === SchemeActionButtons.CONDITIONS ? (
+          <View style={[styles.width70, styles.rowCenter]}>
+            <Text style={styles.text}>{Strings.DISCOUNT}</Text>
+            <View style={{ width: '30%' }}>
+              <IncrementDecrementInput
+                value={Number(inputFormParams.qtyX)}
+                setValue={setXQty}
+              />
+            </View>
           </View>
-        </View>
+        ) : (
+          <View />
+        )
+      ) : (
+        <View />
       )}
     </View>
   );

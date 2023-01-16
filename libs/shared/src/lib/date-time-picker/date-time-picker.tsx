@@ -19,6 +19,11 @@ export enum DateTimePickerVariants {
   DATETIME = 'date-time',
 }
 
+interface Time {
+  hours: number;
+  minutes: number;
+}
+
 /* eslint-disable-next-line */
 export interface DateTimePickerProps {
   variant?: DateTimePickerVariants;
@@ -26,6 +31,7 @@ export interface DateTimePickerProps {
   label?: string;
   setValue?: (value: string) => void;
   valueFormat?: string;
+  defaultTime?: Time;
 }
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
@@ -34,15 +40,13 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   label,
   setValue,
   valueFormat,
+  defaultTime,
 }) => {
   const [focus, setFocus] = useState({ date: false, time: false });
   const [displayValue, setDisplayValue] = useState('');
-  const [time, setTime] = useState({ hours: 0, minutes: 0 });
-  const [date, setDate] = useState(new Date());
-  const [range, setRange] = useState({
-    startDate: new Date(),
-    endDate: new Date(),
-  });
+  const [time, setTime] = useState<Time>();
+  const [date, setDate] = useState<Date>();
+  const [range, setRange] = useState<{ startDate: Date; endDate: Date }>();
 
   const onDismiss = useCallback(() => {
     setFocus({ date: false, time: false });
@@ -80,26 +84,54 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   );
 
   useEffect(() => {
-    setDisplayValue(formatValue(displayFormat));
-    if (valueFormat && setValue) {
-      setValue(formatValue(valueFormat));
+    setDisplayValue(formatValue(displayFormat) ?? '');
+    if (setValue) {
+      if (valueFormat) {
+        setValue(formatValue(valueFormat) ?? '');
+      } else {
+        setValue(formatValue() ?? '');
+      }
     }
   }, [date, time, range]);
 
-  const formatValue = (format: string) => {
+  const formatValue = (format?: string) => {
     if (variant === DateTimePickerVariants.SINGLE) {
-      return moment(date).format(format);
-    } else if (variant === DateTimePickerVariants.RANGE) {
-      return `${moment(range.startDate).format(format)} to ${moment(
-        range.endDate
-      ).format(format)}`;
-    } else if (variant === DateTimePickerVariants.TIME) {
-      return moment(`${time.hours}:${time.minutes}`, 'h:m').format(format);
+      if (format) {
+        return moment(date).format(format);
+      } else {
+        return moment(date).toISOString();
+      }
+    } else if (variant === DateTimePickerVariants.RANGE && range) {
+      if (format) {
+        return `${moment(range.startDate).format(format)} to ${moment(
+          range.endDate
+        ).format(format)}`;
+      } else {
+        return (
+          moment(range.startDate).toISOString(),
+          moment(range.endDate).toISOString()
+        );
+      }
+    } else if (variant === DateTimePickerVariants.TIME && time) {
+      if (format) {
+        return moment(`${time.hours}:${time.minutes}`, 'h:m').format(format);
+      } else {
+        return moment(`${time.hours}:${time.minutes}`, 'h:m').format('hh:mm');
+      }
     } else {
-      return moment(
-        `${moment(date).format('DD-MM-YY')} ${time.hours}:${time.minutes}`,
-        'DD-MM-YYYY h:m'
-      ).format(format);
+      if (time)
+        if (format) {
+          return moment(
+            `${moment(date).format('DD-MM-YY')} ${time.hours}:${time.minutes}`,
+            'DD-MM-YYYY h:m'
+          ).format(format);
+        } else {
+          return moment(
+            `${moment(date).format('DD-MM-YY')} ${time.hours}:${time.minutes}`,
+            'DD-MM-YYYY h:m'
+          ).toISOString();
+        }
+      else return;
     }
   };
 
@@ -140,20 +172,31 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           color={colors.manatee.color}
         />
       </TouchableOpacity>
-      <TimePickerModal
-        locale="en"
-        visible={focus.time}
-        onDismiss={onDismiss}
-        onConfirm={onConfirmTime}
-      />
+      {defaultTime ? (
+        <TimePickerModal
+          locale="en"
+          visible={focus.time}
+          onDismiss={onDismiss}
+          onConfirm={onConfirmTime}
+          hours={defaultTime.hours}
+          minutes={defaultTime.minutes}
+        />
+      ) : (
+        <TimePickerModal
+          locale="en"
+          visible={focus.time}
+          onDismiss={onDismiss}
+          onConfirm={onConfirmTime}
+        />
+      )}
       {variant === DateTimePickerVariants.RANGE ? (
         <DatePickerModal
           locale="en"
           mode="range"
           visible={focus.date}
           onDismiss={onDismiss}
-          startDate={range.startDate}
-          endDate={range.endDate}
+          startDate={range?.startDate}
+          endDate={range?.endDate}
           onConfirm={onConfirmRange}
         />
       ) : (

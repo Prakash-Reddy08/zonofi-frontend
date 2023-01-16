@@ -1,3 +1,4 @@
+export * from './lib/create-scheme-header/create-scheme-header';
 export * from './lib/schemes-floating-nav/schemes-floating-nav';
 export * from './lib/selected-products-list/selected-products-list';
 export * from './lib/create-scheme-form/create-scheme-form';

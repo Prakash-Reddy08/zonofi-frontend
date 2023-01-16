@@ -254,3 +254,8 @@ export enum SchemeActionButtons {
   CONDITIONS = 'conditions',
   ACTIONS = 'actions',
 }
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'product_percentage_discount',
+}
