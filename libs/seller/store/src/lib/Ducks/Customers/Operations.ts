@@ -25,4 +25,5 @@ export {
   getCustomerSMSTemplate,
   getFilterCustomerList,
   getFilterCustomerSearchList,
+  getCustomerSummary,
 } from './customersThunk';

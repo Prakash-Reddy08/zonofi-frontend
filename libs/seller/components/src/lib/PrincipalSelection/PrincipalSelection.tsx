@@ -70,7 +70,7 @@ const PrincipalSelectionScreen = ({ linkedWorkSpaces, workspaceData }) => {
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
-              <PrincipalCard principal={principal} navigateTo={navigateTo} />
+              <PrincipalCard principal={principal} principalWorkspaceId={principal.principalWorkspaceId} navigateTo={navigateTo} />
             );
           })}
         </View>

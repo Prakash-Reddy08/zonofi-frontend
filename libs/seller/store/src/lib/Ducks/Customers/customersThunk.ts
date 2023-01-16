@@ -14,6 +14,7 @@ import {
   MessageHistory,
   ReminderPayload,
   ReminderRecord,
+  CustomerSummaryResponse,
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -383,3 +384,14 @@ export const getCustomerById =
     }
     return null;
   };
+
+
+  export const getCustomerSummary = ( workspaceId: string) => async () => {
+    const response = await Api.get<CustomerSummaryResponse>(
+      `commerce-v2/customer/summary/${workspaceId}`
+    );
+    if (response?.data) {
+      return response?.data;
+    }
+    return null;
+  }
