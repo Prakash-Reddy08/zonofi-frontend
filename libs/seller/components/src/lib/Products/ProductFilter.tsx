@@ -27,7 +27,7 @@ import {
   dispatch,
   getCustomerState,
   invitesOperations,
-  // getFacetState,
+  getFacetState,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -68,12 +68,11 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
   };
   const [filterInputs, setFilterInputs] =
     useState<ProductFilterInputs>(initialFilterState);
-  // const dynamicHeadingState = useAppSelector(getFacetState);
-  // const facets = dynamicHeadingState ? dynamicHeadingState : [];
-  // const facetData = facets.map((item) => {
-  //   return { id: item?.id.toString(), value: item?.name, selected: false };
-  // });
-  // console.log(dynamicHeadingState, 'products Filter');
+  const dynamicHeadingState = useAppSelector(getFacetState);
+  const facets = dynamicHeadingState ? dynamicHeadingState : [];
+  const facetData = facets.map((item) => {
+    return { id: item?.id.toString(), value: item?.name, selected: false };
+  });
   const searchInitialState = {
     searchTerm: '',
     searchKey: '',
@@ -135,20 +134,10 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
   const [searchCriteria, setSearchCriteria] = useState<{
     searchTerm: string;
     searchKey: string;
-    // customers: ProductInputItem[];
-    // routes: ProductInputItem[];
-    // teamMembers: ProductInputItem[];
     ingredients: ProductInputItem[];
     molecule: ProductInputItem[];
   }>(searchInitialState);
-
-  //   const customerData = useAppSelector(getCustomerState);
-  //   const routesState: RoutesState = useAppSelector(getRoutes);
-  //   const teamMembersData = invitesOperations.getAllSentTeamInvitesInWorkspace();
   const [defaultValues, setDefaultValues] = useState({
-    // customers: [],
-    // routes: [],
-    // teamMembers: [],
     ingredients: [],
     molecule: [],
   });
@@ -325,9 +314,6 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
   const updateSearchedFilters = (
     selectedFilteredValues: ProductFilterInputs
   ) => {
-    // const searchedCustomers = searchCriteria?.customers;
-    // const searchedRoutes = searchCriteria?.routes;
-    // const searchedTeamMembers = searchCriteria?.teamMembers;
     const searchedIngredients = searchCriteria?.ingredients;
     const searchedMolecule = searchCriteria?.molecule;
     // searchedCustomers?.map((x) => {
@@ -470,49 +456,6 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     }
   }, [searchCriteria?.searchTerm]);
 
-  //   const loadDefaultCustomers = async () => {
-  //     const payloadObj = {
-  //       workspaceId: workspaceID,
-  //       pageNo: 1,
-  //       pageSize: 10,
-  //     };
-  //     dispatch(getFilterCustomerList(payloadObj));
-  //   };
-  //   const loadDefaultRoutes = async () => {
-  //     const payloadObj = {
-  //       workspaceId: workspaceID,
-  //       hierarchy: 'route',
-  //     };
-  //     dispatch(routesList(payloadObj));
-  //   };
-  //   const loadDefaultTeamMembers = async () => {
-  //     const payloadObj = {
-  //       workspaceId: workspaceID,
-  //       pageNo: 1,
-  //       pageSize: 10,
-  //     };
-  //     dispatch(invitesOperations.getSentTeamInvitesFromServer(payloadObj));
-  //   };
-
-  // Function for loading default using api
-
-  //   const searchCustomer = async (searchCustomerText: string) => {
-  //     const payloadObj = {
-  //       workspaceId: workspaceID,
-  //       pageNo: 1,
-  //       pageSize: 10,
-  //       searchKey: searchCustomerText,
-  //     };
-  //     dispatch(getFilterCustomerSearchList(payloadObj));
-  //   };
-
-  //   const toggleChange = (changedValue) => {
-  //     setFilterInputs((prevState) => ({
-  //       ...prevState,
-  //       includePendingPayments: changedValue,
-  //     }));
-  //   };
-
   const updateFilterInputs = (
     values: ProductInputItem[],
     id: string,
@@ -560,12 +503,12 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
           />
           <FlatList
             data={
-              searchCriteria?.searchTerm?.length > 2 &&
-              searchCriteria.searchKey === 'ingredients'
-                ? searchCriteria?.ingredients
-                : filterInputs?.ingredients
+              // searchCriteria?.searchTerm?.length > 2 &&
+              // searchCriteria.searchKey === 'ingredients'
+              //   ? searchCriteria?.ingredients
+              //   : filterInputs?.ingredients
               // dynamicHeadingState
-              // facetData
+              facetData
             }
             // extraData={filterInputs?.ingredients}
             renderItem={({ item }) => (

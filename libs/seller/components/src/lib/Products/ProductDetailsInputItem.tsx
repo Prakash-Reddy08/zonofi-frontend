@@ -8,7 +8,7 @@ import { FloatingLabelInput } from '../FloatingLableInput';
 const ProductDetailsInputItem = (props) => {
   const {
     label,
-    text,
+    initialValue,
     validation,
     onChangeText,
     description,
@@ -26,7 +26,7 @@ const ProductDetailsInputItem = (props) => {
     >
       <FloatingLabelInput
         label={label}
-        initialValue={text}
+        initialValue={initialValue}
         validationRules={validation}
         onChangeText={onChangeText}
         multiline={multiline}

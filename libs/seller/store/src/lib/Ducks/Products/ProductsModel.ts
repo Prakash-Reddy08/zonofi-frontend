@@ -137,8 +137,14 @@ export interface Value2 {
 //   id: number;
 //   productVariantsCount: number;
 // }
-// export type ProductDetailsResponseList = ProductDetailsResponse[];
+export type ProductDetailsResponseList = ProductDetailsResponse[];
 
+export interface ProductDetailsResponse {
+  parentSku: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+}
 // export interface ProductDetailsResponse {
 //   createdAt: string;
 //   updatedAt: string;
@@ -296,7 +302,7 @@ export interface Value2 {
 //   id: number;
 // }
 
-// export interface ProductDetailsRequest {
-//   productVariantIds: number[];
-//   workspaceId: string;
-// }
+export interface ProductDetailsRequest {
+  productVariantIds: number[];
+  workspaceId: string;
+}

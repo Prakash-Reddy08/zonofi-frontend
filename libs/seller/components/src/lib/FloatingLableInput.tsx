@@ -146,8 +146,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             multiline={multiline}
             selectionColor={cursorColor}
             underlineColor="transparent"
-            defaultValue={initialValue}
-            // textAlignVertical="top"
             theme={{
               colors: {
                 primary: 'transparent',

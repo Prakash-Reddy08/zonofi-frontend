@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Drawer from 'react-modern-drawer';
@@ -13,12 +13,34 @@ import { Divider, TextInput } from 'react-native-paper';
 import ProductDetailsInputItem from './ProductDetailsInputItem';
 import { colors } from '../floating-label-colors';
 import SelectDropDown from '../drop-down';
+import CreateProductHeader from './CreateProductHeader';
 // import { getProductDetails } from '@zonofi/seller-store';
 
 // interface productInput{
 //   singleInput: JSX.Element;
 //   multiInput: JSX.Element;
 // }
+interface ProductDetailsInputData {
+  title: string;
+  shortTitle: string;
+  description: string;
+  sku: string;
+  upc: string;
+  hsn: string;
+  price: number;
+  msrp: number;
+  sortOrder: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  warranty: string;
+  condition: string;
+  baseUom: string;
+  packSize: number;
+  grossWeight: string;
+  netWeight: string;
+  volume: number;
+}
 
 const ProductDetailsDrawer = (props) => {
   const { open, closeDrawer, data, enableIcon } = props;
@@ -30,31 +52,41 @@ const ProductDetailsDrawer = (props) => {
   const [selectedData, setSelectedData] = useState([]);
   // const input = [];
 
+  console.log(data, 'response data');
   const inputColor = focus
     ? colors.linkColor.color
     : colors.containerColor.color;
-  const [productData, setProductData] = useState({
-    title: '',
-    shortTitle: '',
-    description: '',
-    sku: '',
-    upc: '',
-    hsn: '',
-    price: 0,
-    msrp: 0,
-    sortOrder: 0,
-    minOrderQty: 0,
-    maxOrderQty: 0,
-    qtyMultiplier: 0,
-    warranty: 0,
-    condition: '',
-    // baseUom: data[0]?.productVariantAttribute?.baseUom ?? '-',
-    baseUom: '',
-    packSize: 0,
-    grossWeight: '',
-    netWeight: '',
-    volume: 0,
-  });
+  const [productData, setProductData] = useState<ProductDetailsInputData>();
+  useEffect(() => {
+    if (
+      data &&
+      data[0] &&
+      data[0]?.productVariants &&
+      data[0]?.productVariants[0]
+    ) {
+      setProductData({
+        title: data[0]?.productVariants[0]?.name ?? '-',
+        shortTitle: data[0]?.productVariants[0]?.shortName ?? '-',
+        description: data[0]?.productVariants[0]?.shortDescription ?? '-',
+        sku: data[0]?.productVariants[0]?.sku ?? '-',
+        upc: '-',
+        hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
+        price: data[0]?.productVariants[0]?.price ?? 0,
+        msrp: 0,
+        sortOrder: data[0]?.productVariants[0]?.sortOrder ?? 0,
+        minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? 0,
+        maxOrderQty: data[0]?.productVariants[0]?.maxOrderQty ?? 0,
+        qtyMultiplier: data[0]?.productVariants[0]?.qtyMultiplier ?? 0,
+        warranty: data[0]?.productVariants[0]?.warrentyInformation ?? '',
+        condition: data[0]?.productVariants[0]?.condition ?? '',
+        baseUom: data[0]?.productVariants[0]?.baseUom ?? '',
+        packSize: data[0]?.productVariants[0]?.packSize ?? 0,
+        grossWeight: '',
+        netWeight: '',
+        volume: 0,
+      });
+    }
+  }, [data]);
   const TAX_LIST = [
     { mainText: 'GST 18%', id: '1' },
     { mainText: 'Standard Tax', id: '2' },
@@ -129,7 +161,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Enter Title'}
-              initialValue={productData.title}
+              initialValue={productData?.title ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, title: text })
               }
@@ -137,7 +169,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Enter Short Title'}
-              initialValue={productData.shortTitle}
+              initialValue={productData?.shortTitle ?? '-'}
               // initialValue={data[0]?.name}
               onChangeText={(text) =>
                 setProductData({ ...productData, shortTitle: text })
@@ -159,7 +191,7 @@ const ProductDetailsDrawer = (props) => {
               selectionColor={colors.zonoWhite.color}
               numberOfLines={10}
               multiline={true}
-              value={productData.description}
+              value={productData?.description ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, description: text })
               }
@@ -190,7 +222,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Enter SKU'}
-              initialValue={productData.sku}
+              initialValue={productData?.sku ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, sku: text })
               }
@@ -198,7 +230,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Enter UPC'}
-              initialValue={productData.upc}
+              initialValue={productData?.upc ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, upc: text })
               }
@@ -207,7 +239,7 @@ const ProductDetailsDrawer = (props) => {
           </View>
           <ProductDetailsInputItem
             label={'Enter HSN Code'}
-            initialValue={productData.hsn}
+            initialValue={productData?.hsn ?? '-'}
             onChangeText={(text) =>
               setProductData({ ...productData, hsn: text })
             }
@@ -223,7 +255,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Enter Price'}
-              initialValue={productData.price}
+              initialValue={productData?.price ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, price: text })
               }
@@ -231,7 +263,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Enter MSRP'}
-              initialValue={productData.msrp}
+              initialValue={productData?.msrp ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, msrp: text })
               }
@@ -258,7 +290,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Sort Order'}
-              initialValue={productData.sortOrder}
+              initialValue={productData?.sortOrder ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, sortOrder: text })
               }
@@ -266,7 +298,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Min Order Qty'}
-              initialValue={productData.minOrderQty}
+              initialValue={productData?.minOrderQty ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, minOrderQty: text })
               }
@@ -276,7 +308,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Max Order Qty'}
-              initialValue={productData.maxOrderQty}
+              initialValue={productData?.maxOrderQty ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, maxOrderQty: text })
               }
@@ -284,7 +316,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Qty Multiplier'}
-              initialValue={productData.qtyMultiplier}
+              initialValue={productData?.qtyMultiplier ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, qtyMultiplier: text })
               }
@@ -294,7 +326,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Warranty Information'}
-              initialValue={productData.warranty}
+              initialValue={productData?.warranty ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, warranty: text })
               }
@@ -302,7 +334,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Condition'}
-              initialValue={productData.msrp}
+              initialValue={productData?.msrp ?? 0}
               onChangeText={(text) =>
                 setProductData({ ...productData, condition: text })
               }
@@ -318,7 +350,7 @@ const ProductDetailsDrawer = (props) => {
         <View style={styles.rowStyle}>
           <ProductDetailsInputItem
             label={'Base UOM'}
-            initialValue={productData.baseUom}
+            initialValue={productData?.baseUom}
             onChangeText={(text) =>
               setProductData({ ...productData, baseUom: text })
             }
@@ -326,7 +358,7 @@ const ProductDetailsDrawer = (props) => {
           />
           <ProductDetailsInputItem
             label={'Pack Size'}
-            initialValue={productData.packSize}
+            initialValue={productData?.packSize}
             onChangeText={(text) =>
               setProductData({ ...productData, packSize: text })
             }
@@ -342,7 +374,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Gross Weight'}
-              initialValue={productData.grossWeight}
+              initialValue={productData?.grossWeight}
               onChangeText={(text) =>
                 setProductData({ ...productData, grossWeight: text })
               }
@@ -350,7 +382,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Net Weight'}
-              initialValue={productData.netWeight}
+              initialValue={productData?.netWeight}
               onChangeText={(text) =>
                 setProductData({ ...productData, netWeight: text })
               }
@@ -359,7 +391,7 @@ const ProductDetailsDrawer = (props) => {
           </View>
           <ProductDetailsInputItem
             label={'Volume'}
-            initialValue={productData.volume}
+            initialValue={productData?.volume}
             onChangeText={(text) =>
               setProductData({ ...productData, volume: text })
             }
@@ -474,7 +506,8 @@ const ProductDetailsDrawer = (props) => {
       style={styles.drawer}
       overlayOpacity={0.2}
     >
-      <ProductDetailsHeader closeDrawer={closeDrawer} />
+      {/* <ProductDetailsHeader closeDrawer={closeDrawer} /> */}
+      <CreateProductHeader enable={enableIcon} />
       <Divider style={styles.divider} />
       <View style={styles.productName}>
         <Text style={styles.regular}>{data[0]?.name}</Text>

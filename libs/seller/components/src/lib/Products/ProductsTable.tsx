@@ -6,13 +6,12 @@ import ReactTable from '../ReactTable';
 import {
   getProductsState,
   Product,
-  // ProductDetailsResponse,
+  ProductDetailsResponse,
   productsOperations,
-  // ProductVariantsDaum,
   useAppSelector,
-  // ProductDetailsRequest,
-  // FacetDaum,
-  // getFacetState,
+  ProductDetailsRequest,
+  Facet2,
+  getFacetState,
   ProductVariant,
 } from '@zonofi/seller-store';
 import ProductDetailsDrawer from './ProductDetailsDrawer';
@@ -22,10 +21,9 @@ import { connect } from 'react-redux';
 const ProductsTable = (props) => {
   const { workspaceId, getProductDetails, editIcon } = props;
   const state = useAppSelector(getProductsState);
-  console.log(state, 'product state');
-  // const dynamicHeadingState = useAppSelector(getFacetState);
+  const dynamicHeadingState = useAppSelector(getFacetState);
   const [data, setData] = useState<ProductVariant[]>([]);
-  // const [response, setResponse] = useState<ProductDetailsResponse>();
+  const [response, setResponse] = useState<ProductDetailsResponse>();
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
@@ -33,28 +31,55 @@ const ProductsTable = (props) => {
     });
     // color ?: string;
     setData(data);
-  }, [
-    state?.product,
-    // dynamicHeadingState
-  ]);
+  }, [state?.product, dynamicHeadingState]);
 
-  console.log(data, 'data set');
+  const resp = data?.map((item) => {
+    const facet1 = item?.facets.find(
+      (x) => x.id === dynamicHeadingState[0]?.id
+    );
+    return !_.isUndefined(facet1)
+      ? {
+          ...item,
+          facet1: facet1.values
+            .map((x) => {
+              return x.name;
+            })
+            .join(', '),
+        }
+      : { ...item, facet1: '-' };
+  });
+  const molecule = resp?.map((item) => {
+    const facet2 = item?.facets.find(
+      (x) => x.id === dynamicHeadingState[1]?.id
+    );
+    return !_.isUndefined(facet2)
+      ? {
+          ...item,
+          facet2: facet2.values
+            .map((x) => {
+              return x.name;
+            })
+            .join(','),
+        }
+      : { ...item, facet2: '-' };
+  });
+
   const titleTruncate = (title: string, total: number) => {
     return title && title.length > total
       ? `${title.substring(0, total - 5)}...`
       : title;
   };
 
-  const [isOpen, setIsOpen] = React.useState(true);
+  const [isOpen, setIsOpen] = React.useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  // const getData = async (id: number) => {
-  //   let obj = {
-  //     workspaceId: workspaceId,
-  //     productVariantIds: [id],
-  //   };
-  //   const res = await getProductDetails(obj);
-  //   setResponse(res);
-  // };
+  const getData = async (id: number) => {
+    let obj = {
+      workspaceId: workspaceId,
+      productVariantIds: [id],
+    };
+    const res = await getProductDetails(obj);
+    setResponse(res);
+  };
 
   useEffect(() => {
     const temp = data.map((item) => {
@@ -67,6 +92,7 @@ const ProductsTable = (props) => {
     setData(temp);
   }, [selectedId, isOpen]);
 
+  console.log(response, 'product details response');
   const columns = [
     {
       id: 'sku-code',
@@ -91,7 +117,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -107,7 +133,6 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {/* {data?.sku} */}
             {data?.sku}
           </div>
         );
@@ -134,7 +159,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -149,7 +174,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {/* {titleTruncate(data?.translations[0]?.name ?? '-', 35)} */}
+            {titleTruncate(data?.name ?? '-', 35)}
           </div>
         );
       },
@@ -177,7 +202,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -192,7 +217,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {/* {data?.productVariantAttribute?.ean ?? '-'} */}
+            {data?.ean ?? '-'}
           </div>
         );
       },
@@ -220,7 +245,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -235,7 +260,7 @@ const ProductsTable = (props) => {
               textAlign: 'end',
             }}
           >
-            {/* {data?.productVariantAttribute?.baseUom ?? '-'} */}
+            {data?.baseUom ?? '-'}
           </div>
         );
       },
@@ -260,7 +285,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <span
             style={{
@@ -276,7 +301,7 @@ const ProductsTable = (props) => {
             }}
           >
             <sup>₹</sup>
-            {/* {(data?.productVariantPrices[0]?.price / 100 ?? 0).toFixed(2)} */}
+            {(data?.price / 100 ?? 0).toFixed(2)}
           </span>
         );
       },
@@ -302,7 +327,7 @@ const ProductsTable = (props) => {
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -326,7 +351,7 @@ const ProductsTable = (props) => {
     },
     {
       id: 'drug',
-      Header: (dynamicColumn) => {
+      Header: (dynamicColumn: any) => {
         return (
           <div
             style={{
@@ -340,15 +365,13 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {/* {!_.isNull(dynamicHeadingState)
+            {!_.isNull(dynamicHeadingState)
               ? dynamicHeadingState[0]?.name
-              : '-'} */}
-            {/* {'-'} */}
-            {/* {dynamicHeadingState[0]?.code} */}
+              : '-'}
           </div>
         );
       },
-      accessor: (data: ProductVariant) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -364,15 +387,14 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {/* {data?.facetValues[1]?.code ?? '-'} */}
-            {'-'}
+            {data?.facet1}
           </div>
         );
       },
     },
     {
       id: 'molecule',
-      Header: (dynamicColumn) => {
+      Header: (dynamicColumn: any) => {
         return (
           <div
             style={{
@@ -386,14 +408,13 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {/* {!_.isNull(dynamicHeadingState)
+            {!_.isNull(dynamicHeadingState)
               ? dynamicHeadingState[1]?.name
-              : '-'} */}
-            {/* {'-'} */}
+              : '-'}
           </div>
         );
       },
-      accessor: (data) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -409,8 +430,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {/* {data?.facetValues[0]?.code ?? '-'} */}
-            {'-'}
+            {data?.facet2}
           </div>
         );
       },
@@ -429,12 +449,12 @@ const ProductsTable = (props) => {
         <ReactTable
           columns={columns}
           padding={5}
-          data={data ?? []}
+          data={molecule ?? []}
           isloading={state?.productLoadingState}
           isCustomer={false}
           navigation={(id) => {
             setIsOpen(true);
-            // getData(id);
+            getData(id);
             setSelectedId(id);
           }}
         />
@@ -458,11 +478,10 @@ const ProductsTable = (props) => {
       <ProductDetailsDrawer
         open={isOpen}
         closeDrawer={() => {
-          // setIsOpen(false);
-          // setSelectedId(0);
+          setIsOpen(false);
+          setSelectedId(0);
         }}
-        // data={response ?? []}
-        data={[]}
+        data={response ?? []}
         enableIcon={editIcon}
       />
     </View>
@@ -472,7 +491,7 @@ const ProductsTable = (props) => {
 const styles = EStyleSheet.create({});
 
 const mapDispatchToProps = {
-  // getProductDetails: productsOperations.getProductDetails,
+  getProductDetails: productsOperations.getProductDetails,
 };
 
 export default connect(null, mapDispatchToProps)(ProductsTable);
