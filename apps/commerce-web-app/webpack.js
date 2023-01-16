@@ -1,10 +1,8 @@
 const withModuleFederation = require('@nrwl/react/module-federation');
+const moduleFederationConfig = require('./module-federation.config');
 
 const federatedWebpack = withModuleFederation({
-  name: 'commerce-web-app',
-  exposes: {
-    './Module': './src/remote-entry.ts',
-  },
+  ...moduleFederationConfig,
 });
 
 module.exports = new Promise((resolve) => {
