@@ -5,9 +5,9 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 
-import { Button, SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native';
 
-export const App = () => {
+const App = () => {
   return (
     <SafeAreaView style={{ height: '100vh' }}>
       <style type="text/css">{fonts}</style>
@@ -19,3 +19,6 @@ export const App = () => {
     </SafeAreaView>
   );
 };
+
+export default App;
+

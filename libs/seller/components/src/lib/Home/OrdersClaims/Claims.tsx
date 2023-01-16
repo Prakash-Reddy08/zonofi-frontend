@@ -44,10 +44,10 @@ export const Claims: React.FC<ClaimsProps> = ({
 
   const claimsState = useAppSelector(getClaimsState);
   console.log(claimsState, ' claimsState');
-  console.log(claimsState.claim?.status, 'claimsState.claim?.status');
+  console.log(claimsState?.claim?.status, 'claimsState?.claim?.status');
   const ClaimType = getClaimType(
-    claimsState.claim?.status ?? '',
-    claimsState.claim?.irn
+    claimsState?.claim?.status ?? '',
+    claimsState?.claim?.irn
   );
 
   console.log(ClaimType, 'ClaimType');
@@ -82,10 +82,10 @@ export const Claims: React.FC<ClaimsProps> = ({
         return {
           variant: BannerVariants.SUCCESS,
           textLeft: 'ABI APPROVED',
-          textRight: claimsState.claim?.ABIApprovalDate
-            ? `APPROVED ON ${moment(claimsState.claim?.ABIApprovalDate).format(
-                'DD MMM YYYY | hh:mm a'
-              )}`
+          textRight: claimsState?.claim?.ABIApprovalDate
+            ? `APPROVED ON ${moment(claimsState?.claim?.ABIApprovalDate).format(
+              'DD MMM YYYY | hh:mm a'
+            )}`
             : undefined,
         };
       case ClaimsVariants.EINVOICE_GENERATED:
@@ -93,7 +93,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.SUCCESS,
           textLeft: 'ABI APPROVED',
           textRight: `APPROVED ON ${moment(
-            claimsState.claim?.ABIApprovalDate
+            claimsState?.claim?.ABIApprovalDate
           ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.ABI_REJECTED:
@@ -101,7 +101,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.FAILURE,
           textLeft: 'ABI REJECTED',
           textRight: `REJECTED ON ${moment(
-            claimsState.claim?.remarks[0]?.updatedDate
+            claimsState?.claim?.remarks[0]?.updatedDate
           ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.FT_APPROVED:
@@ -109,7 +109,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.SUCCESS,
           textLeft: 'FINANCE TEAM APPROVED',
           textRight: `APPROVED ON ${moment(
-            claimsState.claim?.validatedDate
+            claimsState?.claim?.validatedDate
           ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.FT_REJECTED:
@@ -117,7 +117,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.FAILURE,
           textLeft: 'FINANCE TEAM REJECTED',
           textRight: `REJECTED ON ${moment(
-            claimsState.claim?.remarks[0]?.updatedDate
+            claimsState?.claim?.remarks[0]?.updatedDate
           ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.CREDIT_NOTE_GEN:
@@ -125,7 +125,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.OTHER,
           textLeft: 'CREDIT NOTE GENERATED',
           textRight: `GENERATED ON ${moment(
-            claimsState.claim?.creditNoteDate
+            claimsState?.claim?.creditNoteDate
           ).format('DD MMM YYYY | hh:mm a')}`,
         };
       default:
@@ -138,208 +138,203 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'CREATED DATE',
-            value: moment(claimsState.claim?.createdDate).format(
+            value: moment(claimsState?.claim?.createdDate).format(
               'DD MMMM, YYYY'
             ),
           },
           {
             heading: 'TOTAL ACTIVITIES',
-            value: `${
-              claimsState.claim?.activitiesCount?.totalActivities ?? '-'
-            }`,
+            value: `${claimsState?.claim?.activitiesCount?.totalActivities ?? '-'
+              }`,
           },
           {
             heading: 'TEAM ACTIVITIES',
-            value: `${
-              claimsState.claim?.activitiesCount?.claimedActivities ?? '-'
-            }`,
+            value: `${claimsState?.claim?.activitiesCount?.claimedActivities ?? '-'
+              }`,
           },
         ];
       case ClaimsVariants.DRAFT:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'TOTAL CLAIMED AMOUNT',
             value: currencyFormat.format(
-              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+              claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
             ),
             taxIncluded: true,
           },
           {
             heading: 'TOTAL ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.totalActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.totalActivities}`,
           },
           {
             heading: 'CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
         ];
       case ClaimsVariants.SUBMITTED:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'TOTAL CLAIMED AMOUNT',
             value: currencyFormat.format(
-              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+              claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
             ),
             taxIncluded: true,
           },
           {
             heading: 'TOTAL CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       case ClaimsVariants.ABI_APPROVED:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'APPROVED AMOUNT',
             value: currencyFormat.format(
-              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+              claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
             ),
             taxIncluded: true,
           },
           {
             heading: 'TOTAL CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       case ClaimsVariants.EINVOICE_GENERATED:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'APPROVED AMOUNT',
             value: currencyFormat.format(
-              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+              claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
             ),
             taxIncluded: true,
           },
           {
             heading: 'TOTAL CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       case ClaimsVariants.ABI_REJECTED:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: ` ${
-              !_.isNull(claimsState.claim?.approvedAmount)
-                ? currencyFormat.format(
-                    claimsState.claim?.claimedAmount +
-                      claimsState.claim?.taxAmount
-                  )
-                : '-'
-            }`,
+            value: ` ${!_.isNull(claimsState?.claim?.approvedAmount)
+              ? currencyFormat.format(
+                claimsState?.claim?.claimedAmount +
+                claimsState?.claim?.taxAmount
+              )
+              : '-'
+              }`,
             taxIncluded: true,
           },
           {
             heading: 'TOTAL CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       case ClaimsVariants.FT_APPROVED:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'APPROVED AMOUNT',
             value: currencyFormat.format(
-              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+              claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
             ),
             taxIncluded: true,
           },
           {
             heading: 'TOTAL CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       case ClaimsVariants.FT_REJECTED:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: `${
-              !_.isNull(claimsState.claim?.approvedAmount)
-                ? currencyFormat.format(claimsState.claim?.approvedAmount)
-                : '-'
-            }`,
+            value: `${!_.isNull(claimsState?.claim?.approvedAmount)
+              ? currencyFormat.format(claimsState?.claim?.approvedAmount)
+              : '-'
+              }`,
             taxIncluded: true,
           },
           {
             heading: 'TOTAL CLAIMED ACTIVITIES',
-            value: `${claimsState.claim?.activitiesCount.claimedActivities}`,
+            value: `${claimsState?.claim?.activitiesCount.claimedActivities}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       case ClaimsVariants.CREDIT_NOTE_GEN:
         return [
           {
             heading: 'CLAIM FOR',
-            value: `${claimsState.claim?.claimMonth}, ${claimsState.claim?.claimYear}`,
+            value: `${claimsState?.claim?.claimMonth}, ${claimsState?.claim?.claimYear}`,
           },
           {
             heading: 'TOTAL CLAIMED AMOUNT',
-            value: `${
-              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
-            }`,
+            value: `${claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
+              }`,
             taxIncluded: true,
           },
           {
             heading: 'CREDIT NOTE NO',
-            value: `${claimsState.claim?.creditNoteNumber}`,
+            value: `${claimsState?.claim?.creditNoteNumber}`,
           },
           {
             heading: 'GST INVOICE NO',
-            value: `${claimsState.claim?.invoiceRefNumber}`,
+            value: `${claimsState?.claim?.invoiceRefNumber}`,
           },
         ];
       default:
@@ -370,11 +365,10 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#FFFFFF'}
               />
             ),
-            value: `For the Month of ${
-              claimsState.claim?.claimMonth
-            } - Last Date of Submission is ${moment(
-              claimsState.claim?.claimLockTime
-            ).format('Do MMM')}`,
+            value: `For the Month of ${claimsState?.claim?.claimMonth
+              } - Last Date of Submission is ${moment(
+                claimsState?.claim?.claimLockTime
+              ).format('Do MMM')}`,
           },
         ];
       case ClaimsVariants.DRAFT:
@@ -388,11 +382,10 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#FFFFFF'}
               />
             ),
-            value: `For the Month of ${
-              claimsState.claim?.claimMonth
-            } - Last Date of Submission is ${moment(
-              claimsState.claim?.claimLockTime
-            ).format('Do MMM')}`,
+            value: `For the Month of ${claimsState?.claim?.claimMonth
+              } - Last Date of Submission is ${moment(
+                claimsState?.claim?.claimLockTime
+              ).format('Do MMM')}`,
           },
         ];
       case ClaimsVariants.SUBMITTED:
@@ -406,11 +399,10 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#E8A549'}
               />
             ),
-            value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
-              claimsState.claim?.claimYear
-            } is submitted on ${moment(
-              claimsState.claim?.remarks[0]?.updatedDate
-            ).format('Do MMM, YYYY')}.`,
+            value: `Claim for the month of ${claimsState?.claim?.claimMonth} ${claimsState?.claim?.claimYear
+              } is submitted on ${moment(
+                claimsState?.claim?.remarks[0]?.updatedDate
+              ).format('Do MMM, YYYY')}.`,
           },
         ];
       case ClaimsVariants.ABI_APPROVED:
@@ -448,11 +440,10 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#00A66D'}
               />
             ),
-            value: `Claim is approved by ABI - eInvoice generated with IRN ${
-              !_.isNull(claimsState.claim?.irn)
-                ? titleTruncate(claimsState.claim?.irn, 45)
-                : '-'
-            }`,
+            value: `Claim is approved by ABI - eInvoice generated with IRN ${!_.isNull(claimsState?.claim?.irn)
+              ? titleTruncate(claimsState?.claim?.irn, 45)
+              : '-'
+              }`,
           },
         ];
       case ClaimsVariants.ABI_REJECTED:
@@ -467,10 +458,9 @@ export const Claims: React.FC<ClaimsProps> = ({
               />
             ),
             value: `Claim is rejected by ABI - Resubmit by ${moment(
-              claimsState.claim?.remarks[0]?.updatedDate
-            ).format('Do MMM, YYYY')} \nReason: ${
-              claimsState.claim?.remarks[0]?.remark
-            }.`,
+              claimsState?.claim?.remarks[0]?.updatedDate
+            ).format('Do MMM, YYYY')} \nReason: ${claimsState?.claim?.remarks[0]?.remark
+              }.`,
           },
         ];
       case ClaimsVariants.FT_APPROVED:
@@ -484,11 +474,10 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#00A66D'}
               />
             ),
-            value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
-              claimsState.claim?.claimYear
-            } is approved by Finance team on ${moment(
-              claimsState.claim?.validatedDate
-            ).format('Do MMM, YYYY')}.`,
+            value: `Claim for the month of ${claimsState?.claim?.claimMonth} ${claimsState?.claim?.claimYear
+              } is approved by Finance team on ${moment(
+                claimsState?.claim?.validatedDate
+              ).format('Do MMM, YYYY')}.`,
           },
         ];
       case ClaimsVariants.FT_REJECTED:
@@ -503,10 +492,9 @@ export const Claims: React.FC<ClaimsProps> = ({
               />
             ),
             value: `Claim is rejected by Finance team on ${moment(
-              claimsState.claim?.remarks[0]?.updatedDate
-            ).format('Do MMM, YYYY')}  \nReason: ${
-              claimsState.claim?.remarks[0]?.remark
-            }.`,
+              claimsState?.claim?.remarks[0]?.updatedDate
+            ).format('Do MMM, YYYY')}  \nReason: ${claimsState?.claim?.remarks[0]?.remark
+              }.`,
           },
         ];
       case ClaimsVariants.CREDIT_NOTE_GEN:
@@ -521,10 +509,10 @@ export const Claims: React.FC<ClaimsProps> = ({
               />
             ),
             value: `Credit Note of ${currencyFormat.format(
-              claimsState.claim?.creditNoteAmount
+              claimsState?.claim?.creditNoteAmount
             )}
             for the claim generated on ${moment(
-              claimsState.claim?.creditNoteDate
+              claimsState?.claim?.creditNoteDate
             ).format('DD MMM, YYYY')}.`,
           },
         ];
@@ -539,14 +527,14 @@ export const Claims: React.FC<ClaimsProps> = ({
     } else if (claimsState?.isLoading) {
       return false;
     } else {
-      return _.isUndefined(claimsState.claim) || _.isNull(claimsState.claim);
+      return _.isUndefined(claimsState?.claim) || _.isNull(claimsState?.claim);
     }
   };
 
   return (
     <Card
       variant={CardVariants.CLAIMS}
-      orderClaimNumber={claimsState.claim?.claimCode}
+      orderClaimNumber={claimsState?.claim?.claimCode}
       rightTag={getTag(ClaimType)}
       banner={getBannerDetails(ClaimType)}
       data={getData(ClaimType)}

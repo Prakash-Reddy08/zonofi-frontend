@@ -17,7 +17,6 @@ import {
   CommunicationWebAppScreen,
   CommerceOrderAppWebView,
   CommerceSchemes,
-]
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';

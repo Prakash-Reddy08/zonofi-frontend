@@ -1,6 +1,4 @@
-const getWebpackConfig = require('@nrwl/react/plugins/webpack');
 const withModuleFederation = require('@nrwl/react/module-federation');
-const moduleFederationConfig = require('./module-federation.config');
 
 const federatedWebpack = withModuleFederation({
   name: 'communication-web-app',

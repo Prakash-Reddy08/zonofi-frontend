@@ -37,25 +37,25 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
     error,
   });
 };
-const CommunicationWebApp = React.lazy(
-  () => import('communication-web-app/Module')
-);
+// const CommunicationWebApp = React.lazy(
+//   () => import('communication-web-app/Module')
+// );
 // const CommunicationWebApp = import('communication-web-app/Module')
 
 const Stack = createNativeStackNavigator();
 
-interface CommHomeProps {
-  navigation: any;
-  route: any;
-}
-const CommHome: React.FC<CommHomeProps> = () => {
-  return (
-    <View>
-      <CommunicationWebApp />
-      {/* <Text>MY MOMMY</Text> */}
-    </View>
-  );
-};
+// interface CommHomeProps {
+//   navigation: any;
+//   route: any;
+// }
+// const CommHome: React.FC<CommHomeProps> = () => {
+//   return (
+//     <View>
+//       <CommunicationWebApp />
+//       {/* <Text>MY MOMMY</Text> */}
+//     </View>
+//   );
+// };
 
 export const SomeHome = () => {
   return (

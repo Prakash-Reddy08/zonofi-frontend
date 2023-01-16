@@ -10,11 +10,9 @@ import { userOperations } from '../User';
 
 export const getProducts = (payload) => async () => {
   try {
-    const { workspaceId } = payload;
-    const url = `commerce/products/${workspaceId}`;
     const { workspaceId, ...paramObject } = payload;
     // let url = `commerce/products/${workspaceId}`;
-    let url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
+    const url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
       paramObject
     )}`;
     const response = await Api.get<Products>(url);
