@@ -1,7 +1,13 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  persistor,
+  store,
+  updateSellerWebAppTokens,
+  updateToken,
+} from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
@@ -29,8 +35,22 @@ EStyleSheet.build({
   $rem: rem,
 });
 
-const App = ({ passedValue, storeData }) => {
-  console.log(passedValue, storeData, 'PROPS-COMAPP');
+const App = ({ tokens }) => {
+  React.useEffect(() => {
+    console.log(
+      tokens,
+      getConfigValue('PUBNUB_PUBLISH_KEY'),
+      store.getState(),
+      'PROPS-COMAPP'
+    );
+    if (tokens) {
+      if (tokens?.token) {
+        dispatch(updateToken(tokens.token));
+      }
+      dispatch(updateSellerWebAppTokens(tokens));
+    }
+  }, [tokens]);
+
   return (
     <SafeAreaView style={{ height: '100vh' }}>
       <style type="text/css">{fonts}</style>

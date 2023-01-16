@@ -6,4 +6,11 @@ export interface Miscellaneous {
     eventType?: EventType;
   };
   chatsChannelId: string;
+  sellerStoreData: {
+    tokens: {
+      token: string;
+      refreshToken: string;
+      role: string;
+    };
+  };
 }

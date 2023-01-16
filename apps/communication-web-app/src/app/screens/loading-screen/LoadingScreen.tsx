@@ -1,6 +1,7 @@
 import { retry } from '@reduxjs/toolkit/dist/query';
 import {
   dispatch,
+  getSellerWebAppTokens,
   getToken,
   updateToken,
   useLazyGetUserQuery,
@@ -19,7 +20,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
   // const params = useParams();
   // const params112 = useSearchParams();
   const navigate = useNavigate();
-  const appToken = useAppSelector(getToken);
+  const appTokens = useAppSelector(getSellerWebAppTokens);
   const [fetchUser] = useLazyGetUserQuery();
   const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
   const { addListenersAndSubscribers } = usePubNubService();
@@ -27,36 +28,33 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
   const [loading, setLoading] = React.useState(true);
 
   // const { token } = params;
-  const token =
-    sellerStore.getState()?.authenticationTokenData?.authenticationToken.token;
-
-  console.log(token, sellerStore.getState(), 'SELLER-STORE-COMMAPP');
-  // React.useEffect(() => {
-  //   if (token) {
-  //     addListenersAndSubscribers();
-
-  //     dispatch(updateToken(token));
-  //   }
-  // }, []);
 
   const fetchUserAndWorkspace = async () => {
     const response = await fetchUser().unwrap();
-    console.log('user', response, 'heooo');
+    console.log(response, 'RESSSS');
     fetchWorkspace()
       .unwrap()
       .then((val) => {
-        setLoading(false);
-        navigate('/channels');
+        console.log(val, 'RESSSSPONSE');
+        // setLoading(false);
+        // navigate('/admin/communication/channels');
       })
       .catch((err) => console.log(err, 'error'));
   };
 
   React.useEffect(() => {
-    console.log(appToken, 'APPTOKEN');
-    if (appToken) {
-      fetchUserAndWorkspace();
-    }
-  }, [appToken]);
+    addListenersAndSubscribers();
+    fetchUserAndWorkspace();
+  }, []);
+
+  // React.useEffect(() => {
+  //   console.log(appTokens, 'APPTOKEN');
+  //   if (appTokens.token) {
+  //     updateToken(appTokens.token);
+  //     addListenersAndSubscribers();
+  //     // fetchUserAndWorkspace();
+  //   }
+  // }, [appTokens]);
 
   return (
     <GradientView>
@@ -66,7 +64,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
           <Button
             title="PRESS"
             onPress={() => {
-              navigate('/sample');
+              navigate('/admin/communication/channels');
             }}
           />
         </View>

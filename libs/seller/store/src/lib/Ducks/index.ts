@@ -1,4 +1,5 @@
 // export * from './AuthenticationToken';
+export * from './Routes';
 export * from './Claims';
 export * from './Contacts';
 export * from './Customers';
@@ -19,7 +20,7 @@ export * from './OnBoarding';
 export * from './Orders';
 export * from './Payments';
 export * from './Pubnub';
-export * from './Routes';
+
 export * from './Session';
 export * from './Threads';
 export * from './UserPreferences';

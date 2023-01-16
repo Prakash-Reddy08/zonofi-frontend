@@ -53,10 +53,12 @@ export const usePubNubService = () => {
 
   const listener = {
     message: async (response: any) => {
+      console.log(response, 'PUBNUB_RESPONSE');
       await processRealTimeMessages(response?.message, response?.timeToken);
     },
   };
   const addListenersAndSubscribers = async () => {
+    console.log('PUBNUB_RESPONSE 1');
     pubNub.addListener(listener);
 
     pubNub.subscribe({
@@ -78,8 +80,11 @@ export const usePubNubService = () => {
     message: PubNubMessage,
     timeToken: number
   ) => {
+    console.log(message?.pn_gcm.data.messageType, 'PUBNUB_RESPONSE 2');
     try {
+      console.log(message?.pn_gcm.data.messageType, 'PUBNUB_RESPONSE 2');
       await dispatch(updateLastMessageTimeToken(timeToken));
+
       return realTimeMessagesStack[message?.pn_gcm.data.messageType](
         message,
         timeToken
@@ -222,6 +227,7 @@ export const usePubNubService = () => {
             channelData[0].timetoken,
             user.id
           );
+          console.log(messages, 'RESSS_PUB');
           dispatch(
             updateMessagesWithoutChannelID({
               messages: messages.messages,

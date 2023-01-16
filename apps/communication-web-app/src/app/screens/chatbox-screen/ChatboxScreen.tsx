@@ -37,8 +37,9 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
   //@ts-ignore
   //   const channelID = route?.params?.channelId ?? '';
   // const channelID = 'e8ac03c5-246d-473e-9c23-59cf0b24e750';
-  const channelID = useAppSelector(getSelectedChatChannelId);
-  const channel = getChannelById(channelID);
+  // const allChannelIds = getAllChannelIds();
+  const channelID = '28b9633f-a2e3-425a-a020-68c93d7f40d8';
+  const channel = getChannelById('28b9633f-a2e3-425a-a020-68c93d7f40d8');
   const user = useAppSelector(getUserData);
   // const messages = useAppSelector((state) => {
   //   getMessagesByChannelID(channelID).map((message: MessageModel) => {
@@ -173,13 +174,15 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
   }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
 
   useEffect(() => {
+    getMessagesFromPubnub(channel);
     setIsLoading(true);
-    InteractionManager.runAfterInteractions(() => {
-      // console.log('channel in mount chats234', channel);
-      if (!_.isEmpty(channel)) {
-        getMessagesFromPubnub(channel);
-      }
-    });
+    // InteractionManager.runAfterInteractions(() => {
+    //   // console.log('channel in mount chats234', channel);
+    //   getMessagesFromPubnub(channel);
+    //   // if (!_.isEmpty(channel)) {
+    //   //   getMessagesFromPubnub(channel);
+    //   // }
+    // });
     setIsImagesModalActive(false);
     setIsPreviewImageModalActive(false);
     setIsDocumentModalActive(false);
@@ -334,37 +337,39 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
           <ActivityIndicator size={50} color="#9295A5" />
         </View>
       ) : (
-        <Conversation
-          messages={messages}
-          user={user}
-          channelItem={channel}
-          addChannelMessages={addChannelMessages}
-          handleSelectedMessage={handleSelectedMessage}
-          selectedMessage={selectedMessage}
-          handleReply={handleReply}
-          replyingFor={replyingFor}
-          onShowPreviewImage={onShowPreviewImage}
-          isPreviewImageModalActive={isPreviewImageModalActive}
-          resetReplyingFor={resetReplyingFor}
-          loadEarlierMessages={() => {
-            getMessagesFromPubnub(channel);
-          }}
-          showLoadEarlier={!dontShowLoadEarlier[channelID]}
-          isModalImage={isImagesModalActive}
-          setIsImagesModalActive={setIsImagesModalActive}
-          setIsDocumentModalActive={setIsDocumentModalActive}
-          onShowPreviewDocuments={onShowPreviewDocuments}
-          isPreviewDocuments={isDocumentModalActive}
-          onShowOverlay={onShowOverlay}
-          isLoadingEarlier={isLoadingEarlier[channelID] || false}
-          openForwardModal={() => {
-            //openForwardModal
-            //TO-DO
-          }}
-          modeType={modeType}
-          threadsData={threadsData}
-          hideInput={hideInput}
-        />
+        !_.isEmpty(messages) && (
+          <Conversation
+            messages={messages}
+            user={user}
+            channelItem={channel}
+            addChannelMessages={addChannelMessages}
+            handleSelectedMessage={handleSelectedMessage}
+            selectedMessage={selectedMessage}
+            handleReply={handleReply}
+            replyingFor={replyingFor}
+            onShowPreviewImage={onShowPreviewImage}
+            isPreviewImageModalActive={isPreviewImageModalActive}
+            resetReplyingFor={resetReplyingFor}
+            loadEarlierMessages={() => {
+              getMessagesFromPubnub(channel);
+            }}
+            showLoadEarlier={!dontShowLoadEarlier[channelID]}
+            isModalImage={isImagesModalActive}
+            setIsImagesModalActive={setIsImagesModalActive}
+            setIsDocumentModalActive={setIsDocumentModalActive}
+            onShowPreviewDocuments={onShowPreviewDocuments}
+            isPreviewDocuments={isDocumentModalActive}
+            onShowOverlay={onShowOverlay}
+            isLoadingEarlier={isLoadingEarlier[channelID] || false}
+            openForwardModal={() => {
+              //openForwardModal
+              //TO-DO
+            }}
+            modeType={modeType}
+            threadsData={threadsData}
+            hideInput={hideInput}
+          />
+        )
       )}
     </LinearGradient>
   );
