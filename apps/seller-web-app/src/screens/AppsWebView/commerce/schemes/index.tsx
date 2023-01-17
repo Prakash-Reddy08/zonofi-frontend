@@ -23,10 +23,10 @@ interface CommerceSchemesProps {
 const CommerceSchemes: React.FC<CommerceSchemesProps> = ({ token, route }) => {
   const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
+  //const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
   const [buttonVariant, setButtonVariant] = useState('CreateScheme');
 
-  //   const commerceAppUrl = 'http://localhost:4200/';
+  const commerceAppUrl = 'http://localhost:4200/';
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
@@ -49,8 +49,8 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({ token, route }) => {
       buttonVariant === 'CreateScheme'
         ? `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
         : buttonVariant === 'CreatingScheme'
-        ? `${commerceAppUrl}create-schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-        : `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`,
+          ? `${commerceAppUrl}create-schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
+          : `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,

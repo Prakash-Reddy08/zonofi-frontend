@@ -15,14 +15,13 @@ import { Scheme, useLazyGetAllSchemesQuery } from '@zonofi/seller-rtk-store';
 
 interface SchemeListProps {
   workspaceId: string;
+  schemes: Scheme[];
+  isFetching: boolean;
 }
 
-export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId }) => {
-  const [fetch, response] = useLazyGetAllSchemesQuery();
+export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, isFetching }) => {
 
-  useEffect(() => {
-    fetch({ principalWorkspaceId: workspaceId });
-  }, [workspaceId]);
+
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
@@ -159,36 +158,41 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId }) => {
               alignItems: 'center',
             }}
           >
-            {data?.skusX.join(', ')}
+
+            {data.promotionType === SchemeTypes.BUYXGETY
+              ? data?.skusX.join(', ')
+              : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+                ? data?.sku.join(', ')
+                : null}
           </div>
         );
       },
     },
-    {
-      id: 'Description',
-      Header: () => {
-        return tableHeader('Description');
-      },
-      accessor: (data: Scheme) => {
-        return (
-          <div
-            style={{
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-              textAlign: 'start',
-              width: '80%',
-              minWidth: '23vw',
-              display: 'flex',
-              marginRight: 15,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            {data?.name ?? '-'}
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'Description',
+    //   Header: () => {
+    //     return tableHeader('Description');
+    //   },
+    //   accessor: (data: Scheme) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           fontSize: '14px',
+    //           ...fontConfig.default.regular,
+    //           textAlign: 'start',
+    //           width: '80%',
+    //           minWidth: '23vw',
+    //           display: 'flex',
+    //           marginRight: 15,
+    //           flexDirection: 'row',
+    //           alignItems: 'center',
+    //         }}
+    //       >
+    //         {data?.name ?? '-'}
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'PromoType',
       Header: () => {
@@ -215,16 +219,16 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId }) => {
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(SVGS.CopyLink)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? getSvgComponent(SVGS.PercentageIcon)
-              : null}
+                ? getSvgComponent(SVGS.PercentageIcon)
+                : null}
           </div>
         );
       },
     },
     {
-      id: 'BaseValue',
+      id: 'Min Qty',
       Header: () => {
-        return tableHeader('Base Value');
+        return tableHeader('Min Qty');
       },
       accessor: (data: Scheme) => {
         return (
@@ -236,15 +240,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId }) => {
               alignItems: 'center',
             }}
           >
-            {data.promotionType === SchemeTypes.BUYXGETY ? data.qtyX : `-`}
+            {data.promotionType === SchemeTypes.BUYXGETY ? '-' : data.minimumQty}
           </div>
         );
       },
     },
     {
-      id: 'FreeValue',
+      id: '% discount',
       Header: () => {
-        return tableHeader('Free Value');
+        return tableHeader('% Discount');
       },
       accessor: (data: Scheme) => {
         return (
@@ -258,9 +262,52 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId }) => {
             }}
           >
             {data.promotionType === SchemeTypes.BUYXGETY
-              ? data.qtyY
+              ? '-'
               : data?.discountPercentage
-              ? `${data?.discountPercentage}%`
+                ? `${data?.discountPercentage}%`
+                : '-'}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Base Qty',
+      Header: () => {
+        return tableHeader('Base Qty');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              minWidth: '10.18vw',
+              alignItems: 'center',
+            }}
+          >
+            {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Free Qty',
+      Header: () => {
+        return tableHeader('Free Qty');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              minWidth: '6vh',
+              marginRight: 5,
+            }}
+          >
+            {data.promotionType === SchemeTypes.BUYXGETY
+              ? data?.qtyY
               : '-'}
           </div>
         );
@@ -313,17 +360,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId }) => {
 
   return (
     <View style={{ flex: 1, maxHeight: '82.3vh' }}>
-      {response.isFetching ? (
+      {isFetching ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <ReactTable
           columns={columnData}
-          data={response.data?.promotions ?? []}
+          data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
           isCustomer={false}
           rowBorder={true}
-          navigation={() => {}}
+          navigation={() => { }}
           padding={4}
         />
       )}

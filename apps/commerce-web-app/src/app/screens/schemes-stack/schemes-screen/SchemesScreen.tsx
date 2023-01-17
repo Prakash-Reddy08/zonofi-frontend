@@ -10,6 +10,7 @@ import {
   getToken,
   updatePrincipalWorkspaceDetails,
   useAppSelector,
+  useLazyGetAllSchemesQuery,
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -21,7 +22,6 @@ enum ApiConstance {
 }
 
 export const SchemesScreen: React.FC = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const customerWorkspaceId = searchParams.get('cwid');
@@ -29,7 +29,7 @@ export const SchemesScreen: React.FC = () => {
   const principalId = searchParams.get('pid');
   const sellerWorkspaceId = searchParams.get('swid');
   const tokenValue = useAppSelector(getToken);
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
+  const [fetchUser] = useLazyGetUserQuery();
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -37,7 +37,9 @@ export const SchemesScreen: React.FC = () => {
   });
 
   const [isDateRange, setIsDateRange] = useState(false);
-  const [apiStatus, setAPiStatus] = useState(ApiConstance.SUCCESS);
+  const [apiStatus] = useState(ApiConstance.SUCCESS);
+  const [fetch, response] = useLazyGetAllSchemesQuery();
+
 
   React.useEffect(() => {
     if (sellerWorkspaceId && customerWorkspaceId)
@@ -66,7 +68,10 @@ export const SchemesScreen: React.FC = () => {
   }, [token]);
 
   React.useEffect(() => {
-    if (tokenValue) fetchUser();
+    if (tokenValue) {
+      fetchUser();
+      fetch({ principalWorkspaceId: sellerWorkspaceId });
+    }
   }, [tokenValue]);
 
   return (
@@ -86,7 +91,7 @@ export const SchemesScreen: React.FC = () => {
             allowFilter={false}
             allowSearch={false}
           />
-          <SchemesList workspaceId={sellerWorkspaceId} />
+          <SchemesList schemes={response?.data?.promotions} isFetching={response?.isFetching} workspaceId={sellerWorkspaceId} />
         </>
       )}
     </LinearGradientCard>
