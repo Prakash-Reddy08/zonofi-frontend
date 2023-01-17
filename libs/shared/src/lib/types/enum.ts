@@ -253,6 +253,7 @@ export enum SchemeActionButtons {
   RULEINFO = 'rule info',
   CONDITIONS = 'conditions',
   ACTIONS = 'actions',
+  CONTENT = 'content',
 }
 
 export enum SchemeTypes {

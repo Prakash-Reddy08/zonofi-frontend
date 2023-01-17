@@ -1,27 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View, Pressable } from 'react-native';
-import {
-  colors,
-  fontConfig,
-  LoadingSpinner,
-  ReactTable,
-  SchemeTypes,
-} from '@zonofi/shared';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { colors, fontConfig, ReactTable, SchemeTypes } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Scheme, useLazyGetAllSchemesQuery } from '@zonofi/seller-rtk-store';
+import { Scheme } from '@zonofi/seller-rtk-store';
+import SchemesDetailsDrawer from '../schemes-details-drawer/schemes-details-drawer';
 
 interface SchemeListProps {
-  workspaceId: string;
   schemes: Scheme[];
-  isFetching: boolean;
 }
 
-export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, isFetching }) => {
-
-
+export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
+  const [open, setOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+  const onOpenDrawer = (id: number) => {
+    setOpen(true);
+    setSelectedId(id);
+  };
+  const onCloseDrawer = () => {
+    setOpen(false);
+    setSelectedId(0);
+  };
+  console.log(open, 'schemes');
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
@@ -158,12 +159,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, i
               alignItems: 'center',
             }}
           >
-
             {data.promotionType === SchemeTypes.BUYXGETY
               ? data?.skusX.join(', ')
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? data?.sku.join(', ')
-                : null}
+              ? data?.sku.join(', ')
+              : null}
           </div>
         );
       },
@@ -219,8 +219,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, i
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(SVGS.CopyLink)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? getSvgComponent(SVGS.PercentageIcon)
-                : null}
+              ? getSvgComponent(SVGS.PercentageIcon)
+              : null}
           </div>
         );
       },
@@ -240,7 +240,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, i
               alignItems: 'center',
             }}
           >
-            {data.promotionType === SchemeTypes.BUYXGETY ? '-' : data.minimumQty}
+            {data.promotionType === SchemeTypes.BUYXGETY
+              ? '-'
+              : data.minimumQty}
           </div>
         );
       },
@@ -264,8 +266,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, i
             {data.promotionType === SchemeTypes.BUYXGETY
               ? '-'
               : data?.discountPercentage
-                ? `${data?.discountPercentage}%`
-                : '-'}
+              ? `${data?.discountPercentage}%`
+              : '-'}
           </div>
         );
       },
@@ -306,9 +308,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, i
               marginRight: 5,
             }}
           >
-            {data.promotionType === SchemeTypes.BUYXGETY
-              ? data?.qtyY
-              : '-'}
+            {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
           </div>
         );
       },
@@ -359,21 +359,22 @@ export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, i
   ];
 
   return (
-    <View style={{ flex: 1, maxHeight: '82.3vh' }}>
-      {isFetching ? (
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <ReactTable
-          columns={columnData}
-          data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
-          isCustomer={false}
-          rowBorder={true}
-          navigation={() => { }}
-          padding={4}
-        />
-      )}
+    <View
+      style={{ flex: 1, maxHeight: '82.3vh', zIndex: 9999, width: '100vw' }}
+    >
+      <ReactTable
+        columns={columnData}
+        data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
+        isCustomer={false}
+        rowBorder={true}
+        navigation={onOpenDrawer}
+        padding={4}
+      />
+      <SchemesDetailsDrawer
+        open={open}
+        onClose={onCloseDrawer}
+        schemeId={selectedId}
+      />
     </View>
   );
 };

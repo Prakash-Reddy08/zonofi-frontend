@@ -1,0 +1,308 @@
+import React, { useState } from 'react';
+import Drawer from 'react-modern-drawer';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+  View,
+  ScrollView,
+} from 'react-native';
+import 'react-modern-drawer/dist/index.css';
+import {
+  colors,
+  DateTimePicker,
+  FloatingLabelInput,
+  fontConfig,
+  GradientView,
+  IncrementDecrementInput,
+  SchemeActionButtons,
+  SchemeTypes,
+  SelectDropDown,
+  Strings,
+} from '@zonofi/shared';
+import moment from 'moment';
+import _ from 'lodash';
+import DrawerListItem from '../drawer-list-item/drawer-list-item';
+
+/* eslint-disable-next-line */
+export interface SchemesDetailsDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  schemeId: number;
+}
+const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
+const SCHEMES_LIST = [SchemeTypes.BUYXGETY, SchemeTypes.PRODUCTDISCOUNT];
+const SCHEMES_LIST_DISPLAY = SCHEMES_LIST.map((item, index) => {
+  return {
+    mainText: _.startCase(item.split('_').join(' ')),
+    id: index.toString(),
+  };
+});
+
+const CUST_GRPS = [
+  { mainText: 'Cus Group 1', id: '1' },
+  { mainText: 'Cus Group 2', id: '2' },
+  { mainText: 'Cus Group 3', id: '2' },
+];
+
+export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
+  open,
+  onClose,
+  schemeId,
+}) => {
+  const [selection, setSelection] = useState<SchemeActionButtons>(
+    SchemeActionButtons.CONTENT
+  );
+  const getButtonText = (type: SchemeActionButtons) => {
+    switch (type) {
+      case SchemeActionButtons.ACTIONS:
+        return Strings.ACTIONS;
+      case SchemeActionButtons.CONDITIONS:
+        return Strings.CONDITIONS;
+      case SchemeActionButtons.CONTENT:
+        return Strings.CONTENT;
+    }
+  };
+  const renderOptionButtons = (type: SchemeActionButtons) => {
+    return (
+      <TouchableOpacity
+        style={[
+          {
+            backgroundColor:
+              type === selection
+                ? colors.mediumAquamarine.opacity20
+                : colors.manatee.opacity20,
+          },
+          styles.button,
+        ]}
+        onPress={() => setSelection(type)}
+      >
+        <Text
+          style={[
+            {
+              color:
+                type === selection
+                  ? colors.mediumAquamarine.color
+                  : colors.manatee.color,
+            },
+            styles.buttonText,
+          ]}
+        >
+          {getButtonText(type)}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
+  return (
+    <Drawer
+      open={open}
+      onClose={onClose}
+      direction="right"
+      style={styles.drawer}
+      overlayOpacity={0.2}
+    >
+      <GradientView
+        style={{
+          flex: 1,
+          height: '100%',
+          paddingVertical: '2%',
+          paddingHorizontal: '5%',
+        }}
+      >
+        <ScrollView>
+          <FloatingLabelInput
+            label={'Name'}
+            initialValue={'Good Knight - Collection'}
+            validationRules={[]}
+            disabled={true}
+          />
+          <DateTimePicker
+            displayFormat={DATETIME_DISPLAY_FORMAT}
+            label={'Start Date'}
+            initialValue={moment().format(DATETIME_DISPLAY_FORMAT)}
+            disabled={true}
+          />
+          <DateTimePicker
+            displayFormat={DATETIME_DISPLAY_FORMAT}
+            label={'End Date'}
+            initialValue={moment().format(DATETIME_DISPLAY_FORMAT)}
+            disabled={true}
+          />
+          <SelectDropDown
+            title={'Customer Groups'}
+            optionList={CUST_GRPS}
+            multiSelect={true}
+            initialValue={CUST_GRPS}
+            disabled={true}
+          />
+          <SelectDropDown
+            title={'Scheme Type'}
+            optionList={SCHEMES_LIST_DISPLAY}
+            initialValue={[SCHEMES_LIST_DISPLAY[0]]}
+            disabled={true}
+          />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingVertical: '2%',
+            }}
+          >
+            {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
+            {renderOptionButtons(SchemeActionButtons.ACTIONS)}
+            {renderOptionButtons(SchemeActionButtons.CONTENT)}
+          </View>
+          <View style={{ paddingTop: '2%' }}>
+            {SCHEMES_LIST[0] === SchemeTypes.BUYXGETY ? (
+              selection !== SchemeActionButtons.CONTENT ? (
+                selection === SchemeActionButtons.CONDITIONS ? (
+                  <View>
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <Text style={styles.text}>{Strings.X_QTY}</Text>
+                      <IncrementDecrementInput value={10} disabled={true} />
+                    </View>
+                    <View style={{ paddingVertical: '3%' }}>
+                      <Text style={styles.boldText}>
+                        {Strings.SELECTED_PRODUCTS.replace('X', '10')}
+                      </Text>
+                    </View>
+                    <DrawerListItem />
+                    <DrawerListItem />
+                    <DrawerListItem />
+                  </View>
+                ) : (
+                  <View>
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <Text style={styles.text}>{Strings.Y_QTY}</Text>
+                      <IncrementDecrementInput value={10} disabled={true} />
+                    </View>
+                    <View style={{ paddingVertical: '3%' }}>
+                      <Text style={styles.boldText}>
+                        {Strings.SELECTED_PRODUCTS.replace('X', '10')}
+                      </Text>
+                    </View>
+                    <DrawerListItem />
+                    <DrawerListItem />
+                  </View>
+                )
+              ) : (
+                <View>
+                  <Text style={styles.regularText}>
+                    <Text
+                      style={{
+                        ...fontConfig.default.boldItalic,
+                      }}
+                    >
+                      buy_x_get_y_free
+                    </Text>{' '}
+                    is a type of promotional offer that allows customers to
+                    purchase a certain number of items (X) and receive a certain
+                    number of additional items (Y) for free. Here are a few
+                    examples of how a "Buy X get Y free" promotion could be
+                    structured,
+                  </Text>
+                  <Text style={styles.regularText}>
+                    <Text
+                      style={{ ...fontConfig.default.semiBold, fontSize: 14 }}
+                    >
+                      Buy one get one free:
+                    </Text>{' '}
+                    Distributors can purchase one item and receive a second item
+                    of the same type for free.
+                  </Text>
+                  <Text style={styles.regularText}>
+                    <Text
+                      style={{ ...fontConfig.default.semiBold, fontSize: 14 }}
+                    >
+                      Buy two get one free:
+                    </Text>{' '}
+                    Distributors can purchase two items and receive a third item
+                    of the same type for free.
+                  </Text>
+                  <Text
+                    style={{
+                      ...fontConfig.default.semiBold,
+                      fontSize: 14,
+                      color: colors.manatee.color,
+                      lineHeight: 19,
+                      paddingTop: '1%',
+                    }}
+                  >
+                    Conditions
+                  </Text>
+                  <Text style={[styles.regularText, { paddingTop: 0 }]}>
+                    Specify the number of items (qtyX) that must be purchased in
+                    order to qualify for the promotion, as well as the specific
+                    product variants (variantIdsX) that are eligible for the
+                    promotion
+                  </Text>
+                  <Text
+                    style={{
+                      ...fontConfig.default.semiBold,
+                      fontSize: 14,
+                      color: colors.manatee.color,
+                      lineHeight: 19,
+                      paddingTop: '1%',
+                    }}
+                  >
+                    Actions
+                  </Text>
+                  <Text style={[styles.regularText, { paddingTop: 0 }]}>
+                    Specify the number of free items (qtyY) that will be given
+                    to the distributor, as well as the specific product
+                    variants(variantIdsY) that will be given for free.{' '}
+                  </Text>
+                </View>
+              )
+            ) : (
+              <View />
+            )}
+          </View>
+        </ScrollView>
+      </GradientView>
+    </Drawer>
+  );
+};
+
+const styles = StyleSheet.create({
+  drawer: {
+    width: '35%',
+  },
+  button: {
+    paddingVertical: '2%',
+    borderRadius: 4,
+    width: '30%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.bold,
+    fontSize: 16,
+  },
+  text: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.manatee.color,
+    marginRight: '3%',
+  },
+  boldText: {
+    ...fontConfig.default.bold,
+    fontSize: 16,
+    color: colors.white.color,
+  },
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.manatee.color,
+    lineHeight: 19,
+    paddingVertical: '1%',
+  },
+});
+
+export default SchemesDetailsDrawer;

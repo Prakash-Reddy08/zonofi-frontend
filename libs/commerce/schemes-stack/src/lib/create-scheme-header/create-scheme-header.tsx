@@ -11,6 +11,7 @@ export interface CreateSchemeHeaderProps {
 
 export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
   goBack,
+  onCreate,
 }) => {
   return (
     <View
@@ -50,6 +51,7 @@ export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
           paddingHorizontal: '3%',
           paddingVertical: '0.5%',
         }}
+        onPress={onCreate}
       >
         <Text
           style={{

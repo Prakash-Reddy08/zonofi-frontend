@@ -197,6 +197,7 @@ export const OrderScreen: React.FC = () => {
             filterList={Filters}
             onFilterSelection={onFilterSelection}
             selectedFilters={selectedFilters}
+            setSelectedFilters={setSelectedFilters}
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
             isDateRange={isDateRange}

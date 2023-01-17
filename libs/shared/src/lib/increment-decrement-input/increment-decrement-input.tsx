@@ -12,43 +12,47 @@ import { onlyDigits } from '../helpers';
 /* eslint-disable-next-line */
 export interface IncrementDecrementInputProps {
   value: number;
-  setValue: (val: number) => void;
+  setValue?: (val: number) => void;
+  disabled?: boolean;
 }
 
 export const IncrementDecrementInput: React.FC<
   IncrementDecrementInputProps
-> = ({ value, setValue }) => {
+> = ({ value, setValue, disabled = false }) => {
   return (
     <View style={styles.container}>
       <TextInput
         value={value.toString()}
         onChangeText={(text) => {
           if (onlyDigits(text).success) {
-            setValue(Number(text));
+            setValue && setValue(Number(text));
           } else {
-            setValue(0);
+            setValue && setValue(0);
           }
         }}
         style={styles.input}
+        editable={!disabled}
       />
-      <View>
-        <Icon
-          type={'antdesign'}
-          name={'caretup'}
-          size={15}
-          color={colors.manatee.color}
-          onPress={() => setValue(value + 1)}
-        />
-        <Icon
-          type={'antdesign'}
-          name={'caretdown'}
-          size={15}
-          color={colors.manatee.color}
-          onPress={() => {
-            if (value > 0) setValue(value - 1);
-          }}
-        />
-      </View>
+      {!disabled && (
+        <View>
+          <Icon
+            type={'antdesign'}
+            name={'caretup'}
+            size={15}
+            color={colors.manatee.color}
+            onPress={() => setValue && setValue(value + 1)}
+          />
+          <Icon
+            type={'antdesign'}
+            name={'caretdown'}
+            size={15}
+            color={colors.manatee.color}
+            onPress={() => {
+              if (value > 0) setValue && setValue(value - 1);
+            }}
+          />
+        </View>
+      )}{' '}
     </View>
   );
 };
