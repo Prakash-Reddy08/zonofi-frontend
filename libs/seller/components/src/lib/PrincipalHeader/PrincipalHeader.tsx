@@ -30,6 +30,7 @@ import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
+import { ProductFilter } from '../Products/ProductFilter';
 
 interface ZonoMoneyHeaderProps {}
 
@@ -477,6 +478,16 @@ const PrincipalHeader = ({
           )}
         </View>
       </Animated.View>
+      {route.name === 'PrincipalProducts' && (
+        <View style={{ marginRight: '3%' }}>
+          <ProductFilter
+            // setSelectedFilters={setSelectedFilters}
+            // workspaceID={workspaceId}
+            // appliedFilters={appliedFilters}
+            screenForFilters={'products'}
+          />
+        </View>
+      )}
 
       {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
