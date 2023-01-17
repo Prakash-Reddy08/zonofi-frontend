@@ -47,10 +47,10 @@ export interface Scheme {
   sku: string[];
   variantIdsX?: Array<number | null>;
   variantIdsY?: Array<number | null>;
-  qtyX?: string;
-  qtyY?: string;
+  qtyX?: number;
+  qtyY?: number;
   id: number;
-  minimumQty?: string;
+  minimumQty?: number;
   discountPercentage?: number;
 }
 

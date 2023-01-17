@@ -1,6 +1,11 @@
 import { Api } from '..';
 import _ from 'lodash';
-import { Products, ProductsRequestParams } from './model';
+import {
+  Product,
+  Products,
+  ProductSKUsRequest,
+  ProductsRequestParams,
+} from './model';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -19,7 +24,21 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    getProductsBySKUIds: builder.mutation<
+      Product[],
+      {
+        body: ProductSKUsRequest;
+        workspaceId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/products/findById/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
-export const { useGetProductsListMutation } = productsApi;
+export const { useGetProductsListMutation, useGetProductsBySKUIdsMutation } =
+  productsApi;

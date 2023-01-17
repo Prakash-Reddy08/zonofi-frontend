@@ -23,6 +23,12 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import DrawerListItem from '../drawer-list-item/drawer-list-item';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetProductsBySKUIdsMutation,
+  useLazyGetSchemeQuery,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface SchemesDetailsDrawerProps {
@@ -51,8 +57,46 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   schemeId,
 }) => {
   const [selection, setSelection] = useState<SchemeActionButtons>(
-    SchemeActionButtons.CONTENT
+    SchemeActionButtons.CONDITIONS
   );
+  const [fetch, response] = useLazyGetSchemeQuery();
+  const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
+  const [fetchYSKUs, responseYSKUs] = useGetProductsBySKUIdsMutation();
+
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+
+  React.useEffect(() => {
+    //TODO : Clean up needed
+    if (response?.isSuccess) {
+      !_.isEmpty(response?.data?.skusX) && fetchXSKUs({
+        body: {
+          skuCodes: response?.data?.skusX,
+        },
+        workspaceId: principalWorkspaceDetails?.sellerId,
+      });
+
+      !_.isEmpty(response?.data?.skusY) &&
+        fetchYSKUs({
+          body: {
+            skuCodes: response?.data?.skusY,
+          },
+          workspaceId: principalWorkspaceDetails?.sellerId,
+        });
+
+    }
+  }, [response]);
+
+  React?.useEffect(() => {
+    if (principalWorkspaceDetails?.sellerId && schemeId) {
+      fetch({
+        principalWorkspaceId: principalWorkspaceDetails?.sellerId,
+        id: schemeId,
+      });
+    }
+  }, [principalWorkspaceDetails?.sellerId, schemeId]);
+
   const getButtonText = (type: SchemeActionButtons) => {
     switch (type) {
       case SchemeActionButtons.ACTIONS:
@@ -120,13 +164,17 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           <DateTimePicker
             displayFormat={DATETIME_DISPLAY_FORMAT}
             label={'Start Date'}
-            initialValue={moment().format(DATETIME_DISPLAY_FORMAT)}
+            initialValue={moment(response?.data?.startsAt).format(
+              DATETIME_DISPLAY_FORMAT
+            )}
             disabled={true}
           />
           <DateTimePicker
             displayFormat={DATETIME_DISPLAY_FORMAT}
             label={'End Date'}
-            initialValue={moment().format(DATETIME_DISPLAY_FORMAT)}
+            initialValue={moment(response?.data?.endsAt).format(
+              DATETIME_DISPLAY_FORMAT
+            )}
             disabled={true}
           />
           <SelectDropDown
@@ -139,7 +187,14 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           <SelectDropDown
             title={'Scheme Type'}
             optionList={SCHEMES_LIST_DISPLAY}
-            initialValue={[SCHEMES_LIST_DISPLAY[0]]}
+            initialValue={[
+              {
+                id: '0',
+                mainText: _.startCase(
+                  response.data?.promotionType?.split('_').join(' ')
+                ),
+              },
+            ]}
             disabled={true}
           />
           <View
@@ -152,10 +207,10 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           >
             {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
             {renderOptionButtons(SchemeActionButtons.ACTIONS)}
-            {renderOptionButtons(SchemeActionButtons.CONTENT)}
+            {/* {renderOptionButtons(SchemeActionButtons.CONTENT)} */}
           </View>
           <View style={{ paddingTop: '2%' }}>
-            {SCHEMES_LIST[0] === SchemeTypes.BUYXGETY ? (
+            {response.data?.promotionType === SchemeTypes.BUYXGETY ? (
               selection !== SchemeActionButtons.CONTENT ? (
                 selection === SchemeActionButtons.CONDITIONS ? (
                   <View>
@@ -163,16 +218,29 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
                       <Text style={styles.text}>{Strings.X_QTY}</Text>
-                      <IncrementDecrementInput value={10} disabled={true} />
+                      <IncrementDecrementInput
+                        value={response?.data?.qtyX || 0}
+                        disabled={true}
+                      />
                     </View>
                     <View style={{ paddingVertical: '3%' }}>
                       <Text style={styles.boldText}>
-                        {Strings.SELECTED_PRODUCTS.replace('X', '10')}
+                        {Strings.SELECTED_PRODUCTS.replace('X', response?.data?.skusX?.length?.toString() || '0')}
                       </Text>
                     </View>
-                    <DrawerListItem />
-                    <DrawerListItem />
-                    <DrawerListItem />
+                    {responseXSKUs?.isSuccess &&
+                      !_.isEmpty(responseXSKUs?.data) &&
+                      responseXSKUs?.data?.map((x) => {
+                        return (
+                          <DrawerListItem
+                            name={x.productVariants[0].name}
+                            price={x.productVariants[0].price}
+                            skuCode={x.productVariants[0].sku}
+                            mdmCode={x.productVariants[0].hsnCode ?? ''}
+                            upcCode={x.productVariants[0].hsnCode ?? ''}
+                          />
+                        );
+                      })}
                   </View>
                 ) : (
                   <View>
@@ -180,15 +248,32 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
                       <Text style={styles.text}>{Strings.Y_QTY}</Text>
-                      <IncrementDecrementInput value={10} disabled={true} />
+                      <IncrementDecrementInput
+                        value={response?.data?.qtyY || 0}
+                        disabled={true}
+                      />
                     </View>
                     <View style={{ paddingVertical: '3%' }}>
                       <Text style={styles.boldText}>
-                        {Strings.SELECTED_PRODUCTS.replace('X', '10')}
+                        {Strings.SELECTED_PRODUCTS.replace(
+                          'X',
+                          response?.data?.skusY?.length?.toString() || '0'
+                        )}
                       </Text>
                     </View>
-                    <DrawerListItem />
-                    <DrawerListItem />
+                    {responseYSKUs?.isSuccess &&
+                      !_.isEmpty(responseYSKUs?.data) &&
+                      responseYSKUs?.data?.map((x) => {
+                        return (
+                          <DrawerListItem
+                            name={x.productVariants[0].name}
+                            price={x.productVariants[0].price}
+                            skuCode={x.productVariants[0].sku}
+                            mdmCode={x.productVariants[0].hsnCode ?? ''}
+                            upcCode={x.productVariants[0].hsnCode ?? ''}
+                          />
+                        );
+                      })}
                   </View>
                 )
               ) : (
