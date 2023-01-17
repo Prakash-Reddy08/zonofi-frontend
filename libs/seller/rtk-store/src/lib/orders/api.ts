@@ -10,6 +10,8 @@ import {
   FulfillmentLocationResponse,
   CustomerMetadataResponse,
   CustomerMetadataRequest,
+  getProductsDetailsResponse,
+  getProductsDetailsRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -71,6 +73,16 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    getProductsDetails: builder.mutation<
+      getProductsDetailsResponse[],
+      { body: getProductsDetailsRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/productVariant/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
     UpdateOrderItem: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest; workspaceId: string }
@@ -92,5 +104,6 @@ export const {
   useLazyGetOrderDetailQuery,
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,
+  useGetProductsDetailsMutation,
   useUpdateOrderItemMutation,
 } = ordersApi;

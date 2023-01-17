@@ -140,6 +140,8 @@ export interface Translation {
   createdAt: string;
   updatedAt: string;
   languageCode: string;
+  shortName?: string;
+  shortDescription?: string;
   name: string;
   id: number;
 }
@@ -314,4 +316,62 @@ export interface CustomerMetadataResponse {
   orderPDT: null;
   createdDate: string;
   updatedDate: string;
+}
+
+export interface getProductsDetailsRequest {
+  productVariantIds: number[];
+}
+
+export interface getProductsDetailsResponse {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: null;
+  enabled: boolean;
+  sku: string;
+  sortOrder: number;
+  stockOnHand: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  options: any[];
+  facetValues: any[];
+  taxCategory: TaxCategory;
+  assets: any[];
+  featuredAsset: null;
+  productVariantAttribute: ProductVariantAttribute;
+  productVariantPrices: ProductVariantPrice[];
+  translations: Translation[];
+  price: number;
+  priceWithTax: number;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  taxRateApplied?: any;
+  currencyCode: string;
+  languageCode: string;
+  name: string;
+  shortName: string;
+  shortDescription: string;
+}
+
+interface ProductVariantAttribute {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  productVariantId: string;
+  ean: string;
+  erpId: string;
+  vairantCode: string;
+  saleUOM: string;
+  hsnCode: string;
+  baseUom: null;
+  warrentyInformation: string;
+  condition: string;
+  packSize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
 }

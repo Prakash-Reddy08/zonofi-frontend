@@ -243,8 +243,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                           addItem(productIds);
                           onClose();
                         }
-                      : async () => {
-                          await addProductsToOrder();
+                      : () => {
+                          addProductsToOrder();
                         }
                   }
                   style={styles.modalButton}

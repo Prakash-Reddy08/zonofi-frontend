@@ -41,13 +41,13 @@ const ProductsTable = (props) => {
     );
     return !_.isUndefined(facet1)
       ? {
-        ...item,
-        facet1: facet1.values
-          .map((x) => {
-            return x.name;
-          })
-          .join(', '),
-      }
+          ...item,
+          facet1: facet1.values
+            .map((x) => {
+              return x.name;
+            })
+            .join(', '),
+        }
       : { ...item, facet1: '-' };
   });
   const molecule = resp?.map((item) => {
@@ -56,13 +56,13 @@ const ProductsTable = (props) => {
     );
     return !_.isUndefined(facet2)
       ? {
-        ...item,
-        facet2: facet2.values
-          .map((x) => {
-            return x.name;
-          })
-          .join(','),
-      }
+          ...item,
+          facet2: facet2.values
+            .map((x) => {
+              return x.name;
+            })
+            .join(','),
+        }
       : { ...item, facet2: '-' };
   });
 
@@ -176,7 +176,7 @@ const ProductsTable = (props) => {
               color: data.color,
             }}
           >
-            {titleTruncate(data?.name ?? '-', 35)}
+            {titleTruncate(data?.name ?? '-', 30)}
           </div>
         );
       },
@@ -195,7 +195,7 @@ const ProductsTable = (props) => {
               fontSize: 12,
               width: '20%',
               height: 14,
-              // marginLeft: 20,
+              marginLeft: 60,
               font: 'normal normal normal 12px/15px Fira Sans',
               textAlign: 'center',
             }}
@@ -217,6 +217,7 @@ const ProductsTable = (props) => {
               fontFamily: 'Fira Sans',
               textAlign: 'end',
               color: data.color,
+              marginLeft: 60,
             }}
           >
             {data?.ean ?? '-'}
