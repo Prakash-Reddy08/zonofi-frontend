@@ -276,18 +276,65 @@ const ProductDetailsDrawer = (props) => {
       ),
     },
     {
+      heading: 'Pricing',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'PRICE'}
+            value={data[0]?.productVariants[0]?.price ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'MSRP'}
+            value={data[0]?.productVariants[0]?.ean ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'Tax Code'}
+            value={data[0]?.productVariants[0]?.taxCategory?.name ?? '-'}
+          />
+          {/* <View
+            style={{
+              height: 24,
+              width: 24,
+              borderRadius: 12,
+              backgroundColor: '#9295A51A',
+              justifyContent: 'center',
+              alignItems: 'center',
+              alignSelf: 'center',
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'edit-2'}
+              size={12}
+              color={'#9295A5'}
+            />
+          </View> */}
+        </View>
+      ),
+    },
+    {
       heading: 'Features',
       content: (
         <View>
-          {/* <ProductFeaturesItem domain={'Drug'} domainValue={'Glimepiride'} />
-          <ProductFeaturesItem domain={'Molecule'} domainValue={'Metformin'} /> */}
-          {data[0]?.productVariants[0]?.facets ??
-            [].map((item) => {
-              <ProductFeaturesItem
+
+          {
+            data[0]?.productVariants[0]?.facets?.length > 0 ? (data[0]?.productVariants[0]?.facets?.map((item) => {
+              return (<ProductFeaturesItem
                 domain={item?.name}
-                domainValue={item?.values.map((x) => x.name.join(', '))}
-              />;
-            })}
+                domainValue={item?.values.map((x) => x.name).join(', ')}
+              />)
+            })) : null}
         </View>
       ),
     },
@@ -624,7 +671,7 @@ const ProductDetailsDrawer = (props) => {
                 title={'Name'}
                 optionList={FACET_LIST}
                 multiSelect={false}
-                // setSelectedName={setSelectedName}
+              // setSelectedName={setSelectedName}
               />
             </View>
             <View style={{ marginTop: '1%', width: '46%' }}>
@@ -632,7 +679,7 @@ const ProductDetailsDrawer = (props) => {
                 title={'Value'}
                 optionList={FACET_VALUES}
                 multiSelect={true}
-                // setSelectedValues={setSelectedValues}
+              // setSelectedValues={setSelectedValues}
               />
             </View>
             <Icon
@@ -641,8 +688,8 @@ const ProductDetailsDrawer = (props) => {
               color={'#2D2F39'}
               size={24}
               style={{ marginTop: '1%' }}
-              // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
-              // onPress={addProduct}
+            // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
+            // onPress={addProduct}
             />
           </View>
         </View>
