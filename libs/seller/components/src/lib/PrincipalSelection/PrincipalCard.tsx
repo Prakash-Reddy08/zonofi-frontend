@@ -1,15 +1,10 @@
-//@ts-nocheck
 import _ from 'lodash';
-import React, { useState } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { connect } from 'react-redux';
 import {
   dispatch,
   updateSelectedPrincipal,
-  userOperations,
-  customerOperations,
 } from '@zonofi/seller-store';
 import moment from 'moment';
 
@@ -60,6 +55,7 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
               updateSelectedPrincipalData();
               navigateTo();
             }}
+            //@ts-ignore
             style={{ cursor: 'pointer' }}
           >
             <Text style={styles.headerLeft}>
