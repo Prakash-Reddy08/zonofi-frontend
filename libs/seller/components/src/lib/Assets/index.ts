@@ -4,6 +4,7 @@ import CloseIcon from './pngs/close_icon.png';
 import ErrorImage from './pngs/errorImage.png';
 import HDFCLogo from './pngs/HdfcLogo.png';
 import MarkerImage from './pngs/marker.png';
+import PreviousArrow from './pngs/previousArrow.png'
 import PhoneBookPermissionIcon from './pngs/phonebookPermissiosnIcon.png';
 import TallyLogo from './pngs/tallyLogo.png';
 import TeamCycling from './pngs/TeamCycling.png';
@@ -57,6 +58,7 @@ import MailIcon from './svgs/mail.svg';
 import MessageDelivered from './svgs/messageDelivered.svg';
 import MessageNotDelivered from './svgs/messageNotDelivered.svg';
 import MoreVertIcon from './svgs/moreVertIcon.svg';
+import NextArrow from './svgs/nextArrow.svg';
 import OverDue from './svgs/overdue.svg';
 import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
@@ -104,6 +106,7 @@ export const PNGS = {
   ErrorImage: ErrorImage,
   HDFCLogo: HDFCLogo,
   MarkerImage: MarkerImage,
+  PreviousArrow: PreviousArrow,
   PhoneBookPermissionIcon: PhoneBookPermissionIcon,
   TallyLogo: TallyLogo,
   TeamCycling: TeamCycling,
@@ -161,6 +164,7 @@ export const SVGS = {
   MessageDelivered: MessageDelivered,
   MessageNotDelivered: MessageNotDelivered,
   MoreVertIcon: MoreVertIcon,
+  NextArrow: NextArrow,
   OverDue: OverDue,
   PartiallyPaid: PartiallyPaid,
   PaytmIcon: PaytmIcon,

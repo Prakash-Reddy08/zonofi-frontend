@@ -32,6 +32,7 @@ export interface SelectDropDownProps {
   onSelect?: (value: string) => void;
   optionList: Option[];
   multiSelect?: boolean;
+  resetValues?: boolean;
   // setSelectedName?: any;
   // setSelectedValues?: any;
 }
@@ -41,6 +42,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   onSelect,
   optionList,
   multiSelect = false,
+  resetValues,
   // setSelectedName,
   // setSelectedValues,
 }) => {
@@ -54,6 +56,13 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const toggleDropdown = (): void => {
     focus ? setFocus(false) : openDropdown();
   };
+  
+  React.useEffect(() => {
+    if (resetValues) {
+      setValue([])
+      setSelectedItem([])
+    }
+  },[resetValues])
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
@@ -184,7 +193,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                     },
                   ]}
                 >
-                  <Text style={{ color: 'white', fontSize: 14 }}>{`+ ${
+                  <Text style={{ color: 'white', fontSize: 13 }}>{`+ ${
                     value.length - 2
                   }`}</Text>
                 </View>
@@ -317,10 +326,10 @@ const styles = StyleSheet.create({
   list: {
     maxHeight: hp(30),
     position: 'absolute',
-    backgroundColor: colors.darkGunmetal.color,
+    backgroundColor: colors.onyx.color,
     width: '100%',
-    borderColor: colors.manatee.color,
-    borderRadius: 6,
+    borderColor: colors.onyx.color,
+    borderRadius: 9,
     shadowColor: '#000000',
     shadowRadius: 4,
     shadowOffset: { height: 4, width: 0 },
