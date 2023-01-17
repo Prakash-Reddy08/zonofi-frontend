@@ -6,16 +6,24 @@ import {
   unreadMessegeObjectDecreaseInTree,
 } from '@zonofi/seller-rtk-store';
 import { hash } from '@zonofi/seller-utilities';
-import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  titleTruncate,
+  useAppNavigation,
+} from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { useSearchParams } from 'react-router-dom';
 
 export const ChannelList = (props: any) => {
   const theme = useTheme();
   // const navigation = useNavigation();
+  const { appNavigation } = useAppNavigation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { channel, key } = props;
 
   const channelName = channel?.channelName;
@@ -50,11 +58,16 @@ export const ChannelList = (props: any) => {
         style={styles.itemStyle}
         onPress={() => {
           //TO-DO
-          //@ts-ignore
-          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-          //   screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-          //   params: { channelId: channel?.id },
-          // });
+
+          Platform.OS === 'web'
+            ? setSearchParams({ channelId: channel.id })
+            : appNavigation(
+                (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
+                {
+                  screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+                  params: { channelId: channel?.id },
+                })
+              );
           dispatch(selectChatChannelId(channel?.id));
           if (channel.channelType === 'C') {
             const payload = {

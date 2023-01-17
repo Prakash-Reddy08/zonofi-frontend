@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useIsFocused, useLinkTo, useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-// import { ChatHeader } from '@zonofi/seller-chats-stack';
-
 import {
   addChannelMessages,
   dispatch,
@@ -26,29 +24,16 @@ import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { useNavigate, useNavigation } from 'react-router-dom';
+import { useNavigate, useNavigation, useSearchParams } from 'react-router-dom';
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 interface ChatBoxScreenProps {}
 export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
-  //   const route = useRoute();
-  const linkTo = useLinkTo();
   const navigation = useNavigate();
-  //   const isFocused = useIsFocused();
-  //@ts-ignore
-  //   const channelID = route?.params?.channelId ?? '';
-  // const channelID = 'e8ac03c5-246d-473e-9c23-59cf0b24e750';
-  // const allChannelIds = getAllChannelIds();
-  const channelID = '28b9633f-a2e3-425a-a020-68c93d7f40d8';
-  const channel = getChannelById('28b9633f-a2e3-425a-a020-68c93d7f40d8');
+  const [queryParameters] = useSearchParams();
+  const channelID = queryParameters.get('channelId');
+  const channel = getChannelById(channelID);
   const user = useAppSelector(getUserData);
-  // const messages = useAppSelector((state) => {
-  //   getMessagesByChannelID(channelID).map((message: MessageModel) => {
-  //     return {
-  //       ...message,
-  //       user: { ...message?.user, _id: message?.user?.id },
-  //     };
-  //   });
-  // });
   const messages = useAppSelector((state) => {
     const messagess = getMessagesByFilteringChannelId(state, channelID);
     return messagess;
@@ -175,15 +160,10 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
 
   useEffect(() => {
     setIsLoading(true);
-    // InteractionManager.runAfterInteractions(() => {
-    //   // console.log('channel in mount chats234', channel);
-    //   getMessagesFromPubnub(channel);
-    //   // if (!_.isEmpty(channel)) {
-    //   //   getMessagesFromPubnub(channel);
-    //   // }
-    // });
     InteractionManager.runAfterInteractions(() => {
-      getMessagesFromPubnub(channel);
+      if (!_.isEmpty(channel)) {
+        getMessagesFromPubnub(channel);
+      }
     });
     setIsImagesModalActive(false);
     setIsPreviewImageModalActive(false);
@@ -193,19 +173,8 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
     });
   }, [channelID]);
 
-  //   useEffect(() => {
-  //     buildLocalStorage();
-  //   }, [isFocused]);
-
-  const buildLocalStorage = async () => {
-    const type = await AsyncStorage.getItem('modeType');
-    setModeType(type);
-  };
-
   useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
-      // console.log('channel in mount chats', channel);
-
       if (!channel) {
         alert('Problem loading chats! Please try again.');
       } else {
@@ -213,17 +182,10 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
           ...channel,
           unreadMessageCount: 0,
         };
-
         dispatch(updateChannel(updateData));
       }
     });
   }, [channelID, channel?.unreadMessageCount]);
-
-  const { width, height } = Dimensions.get('window');
-  let isIpad = false;
-  if (width < 1024) {
-    isIpad = true;
-  }
 
   const headerCount = channel?.membersCount ?? channel?.membersCount;
   const membersCountChannel: any =
@@ -233,7 +195,6 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
     setSelectedMessage(msg);
   };
   const handleReply = (msg) => {
-    // console.log('handleReply', msg);
     if (msg) {
       setReplyingFor(msg);
     }
@@ -244,7 +205,6 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
   };
 
   const onShowOverlay = (bool: boolean) => {
-    console.log(onShowOverlay, bool);
     setIsImagesModalActive(bool);
   };
 
@@ -315,13 +275,11 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
             //TO-Do
           }}
           navigateToChannelDetailsScreen={() => {
-            //@ts-ignore
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
-              params: {
-                channelId: channel?.id,
-              },
-            });
+            if (channel?.id) {
+              navigation(
+                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channel?.id}`
+              );
+            }
           }}
         />
       )}

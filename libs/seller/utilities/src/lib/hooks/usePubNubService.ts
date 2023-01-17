@@ -80,7 +80,6 @@ export const usePubNubService = () => {
     message: PubNubMessage,
     timeToken: number
   ) => {
-    console.log(message?.pn_gcm.data.messageType, 'PUBNUB_RESPONSE 2');
     try {
       console.log(message?.pn_gcm.data.messageType, 'PUBNUB_RESPONSE 2');
       await dispatch(updateLastMessageTimeToken(timeToken));

@@ -1,26 +1,29 @@
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { ChannelsScreen, LoadingScreen } from '../screens';
+import {
+  ChannelDetailsScreen,
+  ChannelsScreen,
+  LoadingScreen,
+} from '../screens';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={'/admin/communication'} element={<LoadingScreen />} />
         <Route
-          path={'/admin/communication/channels'}
+          path={`${COMMUNICATION_WEB_APP_ROUTES.BASE_PATH}`}
+          element={<LoadingScreen />}
+        />
+        <Route
+          path={`${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}`}
           element={<ChannelsScreen />}
         />
         <Route
-          path={'/commapp/sample'}
-          element={
-            <View>
-              <Text>SAMPLE SCREEN</Text>
-            </View>
-          }
+          path={`${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`}
+          element={<ChannelDetailsScreen />}
         />
-        <Route path={'/loading/:token'} element={<LoadingScreen />} />
       </Routes>
     </BrowserRouter>
   );

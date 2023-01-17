@@ -35,7 +35,7 @@ import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 
 export interface ChannelDetailsProps {
-  route: any;
+  channelId: string;
 }
 
 export interface itemProps {
@@ -51,11 +51,13 @@ const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
 const NAV_BAR_HEIGHT = HEADER_HEIGHT - STATUS_BAR_HEIGHT;
 
-export const ChannelDetails: React.FC<ChannelDetailsProps> = ({ route }) => {
+export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
+  channelId,
+}) => {
   const navigation = useNavigation();
   const theme = useTheme();
   const { fonts } = theme;
-  const channelId = route?.params?.channelId ?? ' ';
+  // const channelId = route?.params?.channelId ?? ' ';
   const allChannels = useAppSelector(getAllChannels);
   const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);

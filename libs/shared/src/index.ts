@@ -8,6 +8,7 @@ export * from './lib/avatar/avatar';
 export * from './lib/header/header';
 export * from './lib/shared';
 export * from './lib/helpers';
+export * from './lib/hooks';
 export * from './lib/loading-spinner/loading-spinner';
 export * from './lib/types/enum';
 export * from './lib/types/interfaces';

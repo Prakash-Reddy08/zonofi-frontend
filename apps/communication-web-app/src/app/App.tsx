@@ -12,8 +12,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { PubNubProvider } from 'pubnub-react';
-import { Button, Dimensions, SafeAreaView, Text, View } from 'react-native';
-import { ChannelsScreen } from './screens';
+import { Dimensions, SafeAreaView } from 'react-native';
 import Pubnub from 'pubnub';
 import { getConfigValue, isWeb } from '@zonofi/shared';
 import _ from 'lodash';
@@ -37,12 +36,6 @@ EStyleSheet.build({
 
 const App = ({ tokens }) => {
   React.useEffect(() => {
-    console.log(
-      tokens,
-      getConfigValue('PUBNUB_PUBLISH_KEY'),
-      store.getState(),
-      'PROPS-COMAPP'
-    );
     if (tokens) {
       if (tokens?.token) {
         dispatch(updateToken(tokens.token));
@@ -54,9 +47,6 @@ const App = ({ tokens }) => {
   return (
     <SafeAreaView style={{ height: '100vh' }}>
       <style type="text/css">{fonts}</style>
-      {/* <View>
-        <Text>HELLO GOPAL, HOW ARE YOU?</Text>
-      </View> */}
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <PubNubProvider client={pubNubClient}>

@@ -16,7 +16,10 @@ export const channelsSelectors = channelsAdapter.getSelectors(
 );
 
 export const getAllChannels = () => {
-  return channelsSelectors.selectAll(store?.getState());
+  const store1 = store?.getState();
+  const allchannels = channelsSelectors.selectAll(store1);
+  console.log('opo', allchannels);
+  return allchannels;
 };
 export const getAllChannelIds = () => {
   return channelsSelectors.selectIds(store.getState());

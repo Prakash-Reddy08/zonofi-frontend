@@ -42,20 +42,20 @@ import {
   isWeb,
   shareFile,
 } from '@zonofi/shared';
-// import { ForwardChatBottomSheetModal } from '../../lib';
-// import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ForwardChatBottomSheetModal } from '../../lib';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
   const { addChannelMessages, deleteChannelMessages } = usePubNubService();
-  // const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  // const presentModal = React.useCallback(() => {
-  //   bottomSheetModalRef.current?.present();
-  // }, []);
-  // const handleCloseModal = React.useCallback(() => {
-  //   bottomSheetModalRef.current?.close();
-  // }, []);
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+  const handleCloseModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
@@ -239,7 +239,7 @@ export const Conversation = (props) => {
     const selectedMsgId = msg._id;
     if (!isWeb()) {
       // linkTo(`/admin/channels/forward?messageID=${selectedMsgId}`);
-      // presentModal();
+      presentModal();
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
@@ -686,12 +686,14 @@ export const Conversation = (props) => {
           title={channelItem?.channelName ?? 'unknown'}
         />
       )}
-      {/* <ForwardChatBottomSheetModal
-        ref={bottomSheetModalRef}
-        selectedMessage={selectedMessage}
-        navigate={() => {}}
-        handleCloseModal={handleCloseModal}
-      /> */}
+      {!isWeb() && (
+        <ForwardChatBottomSheetModal
+          ref={bottomSheetModalRef}
+          selectedMessage={selectedMessage}
+          navigate={() => {}}
+          handleCloseModal={handleCloseModal}
+        />
+      )}
     </View>
   );
 };
