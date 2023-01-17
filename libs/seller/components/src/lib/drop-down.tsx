@@ -32,6 +32,7 @@ export interface SelectDropDownProps {
   onSelect?: (value: string) => void;
   optionList: Option[];
   multiSelect?: boolean;
+  resetValues?: boolean;
   // setSelectedName?: any;
   // setSelectedValues?: any;
 }
@@ -41,6 +42,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   onSelect,
   optionList,
   multiSelect = false,
+  resetValues
   // setSelectedName,
   // setSelectedValues,
 }) => {
@@ -54,6 +56,14 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const toggleDropdown = (): void => {
     focus ? setFocus(false) : openDropdown();
   };
+  
+  React.useEffect(() => {
+    if (resetValues) {
+      setValue([])
+      setSelectedItem([])
+    }
+  },[resetValues])
+  
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {

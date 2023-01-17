@@ -37,6 +37,7 @@ const ProductDetailsDrawer = (props) => {
   const [selectedFacetName, setSelectedFacetName] = useState('');
   const [selectedFacetValues, setSelectedFacetValues] = useState([]);
   const [selectedFacetData, setSelectedFacetData] = useState<facetDataObj[]>([]);
+  const [resetValues, setResetValues] = useState(false)
   // const input = [];
   const setFacetValues = value => {
     const  facetValue = FACET_VALUES.filter(val => val.id === value)[0].mainText
@@ -54,16 +55,20 @@ const ProductDetailsDrawer = (props) => {
   }
 
   const setFacetData = () => {
+    setResetValues(true)
+    if (selectedFacetName === '' || selectedFacetValues.length === 0) {
+      return;
+    }
     const isIncludedName = selectedFacetData.some(obj => obj.name === selectedFacetName)
     if (isIncludedName) {
       const newSelectedFacetData = selectedFacetData.map(obj => {
         if (obj.name === selectedFacetName) {
-          return {...obj, values: selectedFacetValues}
+          const values = [...selectedFacetValues, ...obj.values].filter((each, index, array) => array.indexOf(each) === index)
+          return {...obj, values }
         }
           return obj
       })
       setSelectedFacetData(newSelectedFacetData)
-
     } else {
       const newFacetObj: facetDataObj = {
         id: (selectedFacetData.length + 1).toString(),
@@ -73,8 +78,11 @@ const ProductDetailsDrawer = (props) => {
       }
       setSelectedFacetData([...selectedFacetData, newFacetObj])
     }
+    setSelectedFacetValues([])
+    setSelectedFacetName('')
   }
 
+  console.log('ar27', selectedFacetValues, resetValues)
   const inputColor = focus
     ? colors.linkColor.color
     : colors.containerColor.color;
@@ -448,15 +456,22 @@ const ProductDetailsDrawer = (props) => {
               }
             }
             const onDeleteFacetValue = (id, value)  => {
-              const newFacetData = selectedFacetData.map(item => {
-                const newFacetValues = item.values.filter(item => item !== value)
-                if (item.id === id) {
-                  return {...item, values: newFacetValues}
-                } else {
-                  return item
-                }
+              let newFacetValues;
+              let newFacetData = selectedFacetData.map(item => {
+                newFacetValues = item.values.filter(item => item !== value)
+                  if (item.id === id) {
+                    setSelectedFacetValues(newFacetValues)
+                    return {...item, values: newFacetValues}
+                  } else {
+                    return item
+                  }
               })
-              setSelectedFacetData(newFacetData)
+              if (newFacetValues?.length === 0) {
+                newFacetData = selectedFacetData.filter(item => item.id !== id)
+                setSelectedFacetData(newFacetData)
+              } else {
+                setSelectedFacetData(newFacetData)
+              }
             }
 
             return (
@@ -471,7 +486,7 @@ const ProductDetailsDrawer = (props) => {
                     <View style={{ 
                       display: 'flex', 
                       flexDirection: 'row',
-                      maxWidth: 250,
+                      maxWidth: 265,
                       flexWrap: 'wrap',
                       }}
                     >
@@ -486,13 +501,7 @@ const ProductDetailsDrawer = (props) => {
                       {obj?.values?.length > 2 && (
                         <Pressable style={styles.toggleStyle} onPress={() => toggleValues(obj.id)}>
                           {obj.limit > 2 ? (
-                            <Image 
-                              source={{uri: PNGS.DropUP}} 
-                              style={{
-                                height: 6,
-                                width: 6,
-                              }}
-                            />
+                            <Text style={{color: '#ffffff'}}>-</Text>
                           ) : (
                             <Text style={{color: '#ffffff'}}>+{obj.values.length - 2}</Text>
                           )}   
@@ -511,7 +520,12 @@ const ProductDetailsDrawer = (props) => {
                 title={'Name'}
                 optionList={FACET_LIST}
                 multiSelect={false}
-                onSelect={value => setFacetName(value)}
+                resetValues={resetValues}
+                onSelect={value => {
+                  setResetValues(true)
+                  setFacetName(value)
+                  setResetValues(false)
+                }}
               />
             </View>
             <View style={{ marginTop: '1%', width: '46%' }}>
@@ -519,6 +533,7 @@ const ProductDetailsDrawer = (props) => {
                 title={'Value'}
                 optionList={FACET_VALUES}
                 multiSelect={true}
+                resetValues={resetValues}
                 onSelect={value => setFacetValues(value)}
                 // setSelectedValues={setSelectedValues}
               />
@@ -701,8 +716,7 @@ const ProductDetailsDrawer = (props) => {
               )}
             <div style={{
               overflowY: 'scroll', 
-              overflowX: 'hidden',  
-              width: '30vw',
+              overflowX: 'hidden',
               height: '88vh'
               }}
             >
@@ -891,7 +905,7 @@ const styles = EStyleSheet.create({
   borderStyle2: {
     border: '1px solid #34353E',
     borderRadius: 4,
-    minWidth: 239,
+    minWidth: '64%',
     minHeight: 50,
     height: 'auto',
     display: 'flex',
@@ -905,7 +919,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans,'
   },
   facetValue: {
-    minWidth: 75,
     padding: 10,
     width: 'auto',
     height: 19,
@@ -914,6 +927,7 @@ const styles = EStyleSheet.create({
     marginRight: 8,
     display: 'flex',
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
   },
