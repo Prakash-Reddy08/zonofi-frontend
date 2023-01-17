@@ -87,13 +87,13 @@ const ProductDetailsDrawer = (props) => {
         minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? '-',
         maxOrderQty: data[0]?.productVariants[0]?.maxOrderQty ?? '-',
         qtyMultiplier: data[0]?.productVariants[0]?.qtyMultiplier ?? '-',
-        warranty: data[0]?.productVariants[0]?.warrentyInformation ?? '',
-        condition: data[0]?.productVariants[0]?.condition ?? '',
-        baseUom: data[0]?.productVariants[0]?.baseUom ?? '',
+        warranty: data[0]?.productVariants[0]?.warrentyInformation ?? '-',
+        condition: data[0]?.productVariants[0]?.condition ?? '-',
+        baseUom: data[0]?.productVariants[0]?.baseUom ?? '-',
         packSize: data[0]?.productVariants[0]?.packSize ?? '-',
-        grossWeight: '',
-        netWeight: '',
-        volume: 0,
+        grossWeight: data[0]?.productVariants[0]?.grossWeight ?? '-',
+        netWeight: data[0]?.productVariants[0]?.netWeight ?? '-',
+        volume: data[0]?.productVariants[0]?.volume ?? '-',
       });
     }
   }, [data]);
@@ -328,21 +328,92 @@ const ProductDetailsDrawer = (props) => {
       heading: 'Features',
       content: (
         <View>
-          {data[0]?.productVariants[0]?.facets?.length > 0
-            ? data[0]?.productVariants[0]?.facets?.map((item) => {
-                return (
-                  <ProductFeaturesItem
-                    domain={item?.name}
-                    domainValue={item?.values.map((x) => x.name).join(', ')}
-                  />
-                );
-              })
-            : null}
+          {data[0]?.productVariants[0]?.facets?.length > 0 ? (
+            data[0]?.productVariants[0]?.facets?.map((item) => {
+              return (
+                <ProductFeaturesItem
+                  domain={item?.name}
+                  domainValue={item?.values.map((x) => x.name).join(', ')}
+                />
+              );
+            })
+          ) : (
+            <ProductFeaturesItem domain={'-'} domainValue={'-'} />
+          )}
         </View>
       ),
     },
+    // {
+    //   heading: 'Shipping & Sizing',
+    //   content: (
+    //     <View
+    //       style={{
+    //         flexDirection: 'row',
+    //         justifyContent: 'space-between',
+    //         borderWidth: 1,
+    //         borderRadius: 6,
+    //         borderColor: '#373943',
+    //         paddingHorizontal: '3%',
+    //         paddingVertical: '3%',
+    //       }}
+    //     >
+    //       <View
+    //         style={{
+    //           justifyContent: 'space-between',
+    //         }}
+    //       >
+    //         <View style={{ marginBottom: 20 }}>
+    //           <ProductDetailsItemInfo
+    //             title={'PHYSICAL WEIGHT'}
+    //             value={'72 g'}
+    //           />
+    //         </View>
+    //         <ProductDetailsItemInfo title={'LENGTH'} value={'9 cm'} />
+    //       </View>
+    //       <View style={{ justifyContent: 'space-between' }}>
+    //         <ProductDetailsItemInfo
+    //           title={'BASE UOM'}
+    //           value={data[0]?.productVariants[0]?.baseUom ?? '-'}
+    //         />
+    //         <ProductDetailsItemInfo title={'BREADTH'} value={'4.5 cm'} />
+    //       </View>
+    //       <View style={{ justifyContent: 'space-between' }}>
+    //         <ProductDetailsItemInfo title={''} value={''} />
+    //         <ProductDetailsItemInfo title={'HEIGHT'} value={'8.2 cm'} />
+    //       </View>
+    //       <View style={{ justifyContent: 'space-between' }}>
+    //         {/* <View
+    //           style={{
+    //             height: 24,
+    //             width: 24,
+    //             borderRadius: 12,
+    //             backgroundColor: '#9295A51A',
+    //             justifyContent: 'center',
+    //             alignItems: 'center',
+    //             alignSelf: 'center',
+    //           }}
+    //         >
+    //           <Icon
+    //             type={'feather'}
+    //             name={'edit-2'}
+    //             size={12}
+    //             color={'#9295A5'}
+    //           />
+    //         </View> */}
+    //         <View></View>
+    //       </View>
+    //     </View>
+    //   ),
+    // },
+    // {
+    //   heading: 'Media',
+    //   content: <View></View>,
+    // },
+  ];
+
+  const viewListing = [
     {
-      heading: 'Shipping & Sizing',
+      heading: 'Product Attributes',
       content: (
         <View
           style={{
@@ -362,25 +433,37 @@ const ProductDetailsDrawer = (props) => {
           >
             <View style={{ marginBottom: 20 }}>
               <ProductDetailsItemInfo
-                title={'PHYSICAL WEIGHT'}
-                value={'72 g'}
+                title={'Sort Order'}
+                value={data[0]?.productVariants[0]?.sortOrder ?? '-'}
               />
             </View>
-            <ProductDetailsItemInfo title={'LENGTH'} value={'9 cm'} />
+            <ProductDetailsItemInfo
+              title={'Min Order Qty'}
+              value={data[0]?.productVariants[0]?.minOrderQty ?? '-'}
+            />
           </View>
           <View style={{ justifyContent: 'space-between' }}>
             <ProductDetailsItemInfo
-              title={'BASE UOM'}
-              value={data[0]?.productVariants[0]?.baseUom ?? '-'}
+              title={'Max Order Qty'}
+              value={data[0]?.productVariants[0]?.maxOrderQty ?? '-'}
             />
-            <ProductDetailsItemInfo title={'BREADTH'} value={'4.5 cm'} />
+            <ProductDetailsItemInfo
+              title={'Qty Multiplier'}
+              value={data[0]?.productVariants[0]?.qtyMultiplier ?? '-'}
+            />
           </View>
           <View style={{ justifyContent: 'space-between' }}>
-            <ProductDetailsItemInfo title={''} value={''} />
-            <ProductDetailsItemInfo title={'HEIGHT'} value={'8.2 cm'} />
+            <ProductDetailsItemInfo
+              title={'Warranty'}
+              value={data[0]?.productVariants[0]?.warrentyInformation ?? '-'}
+            />
+            <ProductDetailsItemInfo
+              title={'Condition'}
+              value={data[0]?.productVariants[0]?.condition ?? '-'}
+            />
           </View>
-          <View style={{ justifyContent: 'space-between' }}>
-            {/* <View
+          {/* <View style={{ justifyContent: 'space-between' }}> */}
+          {/* <View
               style={{
                 height: 24,
                 width: 24,
@@ -398,15 +481,105 @@ const ProductDetailsDrawer = (props) => {
                 color={'#9295A5'}
               />
             </View> */}
-            <View></View>
-          </View>
+          {/* <View></View> */}
+          {/* </View> */}
         </View>
       ),
     },
-    // {
-    //   heading: 'Media',
-    //   content: <View></View>,
-    // },
+    {
+      heading: 'Base Unit And Pack Size',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+            paddingRight: '10%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'Base UOM'}
+            value={data[0]?.productVariants[0]?.baseUom ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'Pack Size'}
+            value={data[0]?.productVariants[0]?.packSize ?? '-'}
+          />
+          <ProductDetailsItemInfo title={''} value={''} />
+          {/* <View
+            style={{
+              height: 24,
+              width: 24,
+              borderRadius: 12,
+              backgroundColor: '#9295A51A',
+              justifyContent: 'center',
+              alignItems: 'center',
+              alignSelf: 'center',
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'edit-2'}
+              size={12}
+              color={'#9295A5'}
+            />
+          </View> */}
+        </View>
+      ),
+    },
+    {
+      heading: 'Shipping & Sizing',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'Gross Weight'}
+            value={data[0]?.productVariants[0]?.grossWeight ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'Net Weight'}
+            value={data[0]?.productVariants[0]?.netWeight ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'Volume'}
+            value={data[0]?.productVariants[0]?.volume ?? '-'}
+          />
+          {/* <View
+            style={{
+              height: 24,
+              width: 24,
+              borderRadius: 12,
+              backgroundColor: '#9295A51A',
+              justifyContent: 'center',
+              alignItems: 'center',
+              alignSelf: 'center',
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'edit-2'}
+              size={12}
+              color={'#9295A5'}
+            />
+          </View> */}
+        </View>
+      ),
+    },
   ];
   const dummyData = [
     {
@@ -729,15 +902,29 @@ const ProductDetailsDrawer = (props) => {
         );
       case 'Listing & Inventory':
         return (
-          <View>
-            {listingData.map((item, key) => (
-              <ProductDetailsItem
-                key={key}
-                heading={item.heading}
-                content={item.content}
-              />
-            ))}
-          </View>
+          <>
+            {editableView ? (
+              <View>
+                {listingData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View>
+                {viewListing.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            )}
+          </>
         );
       case 'Facets':
         return (
@@ -794,56 +981,56 @@ const ProductDetailsDrawer = (props) => {
           </Text>
         </View>
       )}
-      {enableIcon ? (
-        <View style={styles.tabView}>
-          <TouchableOpacity
-            onPress={() => {
-              setSelected('Details');
-            }}
+      {/* {enableIcon ? ( */}
+      <View style={styles.tabView}>
+        <TouchableOpacity
+          onPress={() => {
+            setSelected('Details');
+          }}
+        >
+          <Text
+            style={selected === 'Details' ? styles.highlight : styles.medium}
           >
-            <Text
-              style={selected === 'Details' ? styles.highlight : styles.medium}
-            >
-              Details
-            </Text>
-            {selected === 'Details' && (
-              <View style={[styles.underline, { width: 43 }]}></View>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              setSelected('Listing & Inventory');
-            }}
+            Details
+          </Text>
+          {selected === 'Details' && (
+            <View style={[styles.underline, { width: 43 }]}></View>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            setSelected('Listing & Inventory');
+          }}
+        >
+          <Text
+            style={
+              selected === 'Listing & Inventory'
+                ? styles.highlight
+                : styles.medium
+            }
           >
-            <Text
-              style={
-                selected === 'Listing & Inventory'
-                  ? styles.highlight
-                  : styles.medium
-              }
-            >
-              Listing & Inventory
-            </Text>
-            {selected === 'Listing & Inventory' && (
-              <View style={[styles.underline, { width: 120 }]}></View>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              setSelected('Facets');
-            }}
+            Listing & Inventory
+          </Text>
+          {selected === 'Listing & Inventory' && (
+            <View style={[styles.underline, { width: 120 }]}></View>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            setSelected('Facets');
+          }}
+        >
+          <Text
+            style={selected === 'Facets' ? styles.highlight : styles.medium}
           >
-            <Text
-              style={selected === 'Facets' ? styles.highlight : styles.medium}
-            >
-              Facets
-            </Text>
-            {selected === 'Facets' && (
-              <View style={[styles.underline, { width: 40 }]}></View>
-            )}
-          </TouchableOpacity>
-        </View>
-      ) : (
+            Facets
+          </Text>
+          {selected === 'Facets' && (
+            <View style={[styles.underline, { width: 40 }]}></View>
+          )}
+        </TouchableOpacity>
+      </View>
+      {/* ) : (
         <View
           style={{
             flexDirection: 'row',
@@ -881,7 +1068,7 @@ const ProductDetailsDrawer = (props) => {
             )}
           </TouchableOpacity>
         </View>
-      )}
+      )} */}
       {toggleSwitch(selected)}
     </Drawer>
   );
