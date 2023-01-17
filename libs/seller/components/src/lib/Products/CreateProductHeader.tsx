@@ -6,7 +6,7 @@ import Icon from 'react-native-easy-icon';
 import { GradiantButton, colors } from '../InvoiceFilter';
 import { Divider } from 'react-native-paper';
 const CreateProductHeader = (props) => {
-  const { enable } = props;
+  const { enable, createProduct } = props;
   return (
     <View style={styles.header}>
       <View>
@@ -16,9 +16,7 @@ const CreateProductHeader = (props) => {
         <GradiantButton
           colors={enable ? ['#49CCA0', '#00AA70'] : ['#9295A5', '#9295A5']}
           text={'Save'}
-          onPress={() => {
-            //   setSelectedFilters(getSelectedFilters());
-          }}
+          onPress={createProduct}
         />
       </View>
     </View>

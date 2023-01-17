@@ -40,13 +40,13 @@ const ProductsTable = (props) => {
     );
     return !_.isUndefined(facet1)
       ? {
-          ...item,
-          facet1: facet1.values
-            .map((x) => {
-              return x.name;
-            })
-            .join(', '),
-        }
+        ...item,
+        facet1: facet1.values
+          .map((x) => {
+            return x.name;
+          })
+          .join(', '),
+      }
       : { ...item, facet1: '-' };
   });
   const molecule = resp?.map((item) => {
@@ -55,13 +55,13 @@ const ProductsTable = (props) => {
     );
     return !_.isUndefined(facet2)
       ? {
-          ...item,
-          facet2: facet2.values
-            .map((x) => {
-              return x.name;
-            })
-            .join(','),
-        }
+        ...item,
+        facet2: facet2.values
+          .map((x) => {
+            return x.name;
+          })
+          .join(','),
+      }
       : { ...item, facet2: '-' };
   });
 
@@ -366,7 +366,7 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState)
+            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[0])
               ? dynamicHeadingState[0]?.name
               : '-'}
           </div>
@@ -409,7 +409,7 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState)
+            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
               ? dynamicHeadingState[1]?.name
               : '-'}
           </div>
