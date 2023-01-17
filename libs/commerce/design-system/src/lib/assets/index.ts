@@ -15,6 +15,7 @@ import closeIcon from './svgs/closeIcon.svg';
 import cartIcon from './svgs/cartIcon.svg';
 import offerIcon from './svgs/offerIcon.svg';
 import primaryIcon from './svgs/primaryIcon.svg';
+import infoOutlineIcon from './svgs/infoOutlineIcon.svg';
 import CopyLink from './svgs/copyLink.svg';
 import percentageIcon from './svgs/percentage.svg';
 import CircleIcon from './svgs/circleIcon.svg';
@@ -39,6 +40,7 @@ export const SVGS = {
   cartIcon: cartIcon,
   offerIcon: offerIcon,
   primaryIcon: primaryIcon,
+  infoOutlineIcon: infoOutlineIcon,
   CopyLink: CopyLink,
   PercentageIcon: percentageIcon,
   CircleIcon: CircleIcon,

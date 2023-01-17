@@ -112,3 +112,17 @@ table.flex-widths.flex-table-aligned thead > tr {
   font-family: Fira Sans, sans-serif;
   font-weight: 300;
 }
+.editInputBoxSuccess {
+border: 2px solid #00C17F
+}
+.editInputBoxFailed {
+  border: 2px solid #E85B49
+}
+.editInputBox {
+  border: 2px solid #9295A580
+}
+.editInputBox:focus, .editInputBoxSuccess:focus, .editInputBoxFailed:focus{
+      border: 2px solid #fff;
+      border-radius: 8px;
+}
+

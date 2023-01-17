@@ -3,6 +3,7 @@ import {
   getPrincipalWorkspaceDetails,
   OrderLine,
   useAddItemsToOrderMutation,
+  useGetProductsDetailsMutation,
   useAppSelector,
   useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +21,7 @@ interface OrderDetailsTableProps {
   orderlineData: OrderLine[];
   workspaceId: string;
   orderId: number;
+  setIsRefreshSummary: (value: boolean) => void;
 }
 
 interface ProductQnty {
@@ -34,7 +36,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderlineData,
   workspaceId,
   orderId,
+  setIsRefreshSummary,
 }) => {
+  const [getProductDetails, ProductDetailsResponse] =
+    useGetProductsDetailsMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const getOrderDetails = useAppSelector(getActiveOrder);
@@ -53,6 +58,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         };
       })
     );
+    const productVariantIds = orderlineData?.map((product) =>
+      parseInt(product?.productVariantId)
+    );
+    getProductDetails({
+      body: { productVariantIds },
+      workspaceId: principalWorkspaceDetails?.sellerId,
+    });
   }, [orderlineData]);
 
   const updateQuantity = (productId: string, value: string) => {
@@ -91,6 +103,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   };
 
   const addOrder = (pId: string) => {
+    setIsRefreshSummary(false);
     setUpdateQuantityLoading(pId);
     if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
@@ -192,8 +205,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'left',
-              width:"82%",
-              marginLeft:"2.8%"
+              width: '82%',
+              marginLeft: '2.8%',
             }}
           >
             <div
@@ -243,7 +256,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              marginLeft:"5.4%"
+              marginLeft: '5.4%',
             }}
           >
             {false ? (
@@ -317,61 +330,189 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         const qnty = selectedOrder?.quantity ?? 0;
         const changeQuantity = selectedOrder?.update ?? false;
         const updateQuantityLoading = selectedOrder?.addLoading;
+        const productVariantAttribute = ProductDetailsResponse?.data?.find(
+          (x) => x.id === parseInt(data?.productVariantId)
+        )?.productVariantAttribute;
+
+        const minOrderQty =
+          _.isUndefined(productVariantAttribute?.minOrderQty) ||
+          productVariantAttribute?.minOrderQty === 0
+            ? 1
+            : productVariantAttribute?.minOrderQty ?? 1;
+
+        const maxOrderQty =
+          _.isUndefined(productVariantAttribute?.maxOrderQty) ||
+          productVariantAttribute?.maxOrderQty === 0
+            ? 1000
+            : productVariantAttribute?.maxOrderQty ?? 1000;
+
+        const qtyMultiplier =
+          _.isUndefined(productVariantAttribute?.qtyMultiplier) ||
+          productVariantAttribute?.qtyMultiplier === 0
+            ? 1
+            : productVariantAttribute?.qtyMultiplier ?? 1;
+
+        const baseUOM = productVariantAttribute?.baseUom ?? 'PCS';
+
+        const isAllowedQnty =
+          minOrderQty <= qnty &&
+          qnty <= maxOrderQty &&
+          qnty % qtyMultiplier === 0;
+
+        const isAllowedMultiplier =
+          minOrderQty > qnty ||
+          qnty > maxOrderQty ||
+          qnty % qtyMultiplier !== 0;
 
         return orderStatus === 'PaymentAuthorized' ? (
           <div
             style={{
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
+              flexDirection: 'column',
+              justifyContent: 'center',
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-start',
+              paddingLeft: '45%',
             }}
           >
-            <input
-              onChange={(e) => {
-                updateQuantity(data?.productVariantId, e.target.value);
-              }}
-              value={qnty}
-              style={{
-                width: '15%',
-                display: 'inline-block',
-                padding: 10,
-                paddingRight: 0,
-                borderColor: changeQuantity
-                  ? colors.munsellGreen.color
-                  : colors.manatee.opacity50,
-                borderWidth: 1,
-                borderRadius: 6,
-                color: colors.white.color,
-                marginRight: '1%',
-                outline: 'none',
-                marginLeft: '45%',
-                backgroundColor: colors.eerieBlack.primary,
-              }}
-              onBlur={() => addOrder(data?.productVariantId)}
-            />
-            {changeQuantity &&
-              (!_.isUndefined(updateQuantityLoading) ? (
-                updateQuantityLoading ? (
-                  <ActivityIndicator color={colors.white.color} size={15} />
-                ) : (
-                  <Icon
-                    type="material"
-                    name="check-circle"
-                    color={colors.munsellGreen.color}
-                    size={15}
-                  />
-                )
-              ) : null)}
             <div
               style={{
-                ...fontConfig.default.regular,
-                fontSize: 14,
-                color: colors.manatee.color,
+                flexDirection: 'row',
+                justifyContent: 'flex-start',
+                display: 'flex',
+                alignItems: 'center',
               }}
             >
-              {'PCS'}
+              {isAllowedMultiplier && (
+                <div style={{ marginLeft: -20 }}>
+                  <Popup
+                    trigger={
+                      <img
+                        src={SVGS.infoOutlineIcon}
+                        style={{
+                          cursor: 'pointer',
+                          zIndex: 9999,
+                        }}
+                      />
+                    }
+                    on={['click']}
+                    position={['bottom center', 'top center']}
+                    closeOnDocumentClick
+                    contentStyle={{ zIndex: 1500 }}
+                    arrowStyle={{ color: '#34353e' }}
+                  >
+                    <div
+                      style={{
+                        backgroundColor: '#34353e',
+                        padding: '15px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#9295a5',
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '1px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        INCORRECT Quantity
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#fff',
+                          fontSize: '14px',
+                          paddingTop: '6px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        {qnty % qtyMultiplier !== 0
+                          ? `Please enter a quantity in multipliers of 
+                        ${qtyMultiplier}`
+                          : `Please enter a quantity between the range ${minOrderQty}
+                        - ${maxOrderQty}`}
+                      </p>
+                    </div>
+                  </Popup>
+                </div>
+              )}
+              {changeQuantity &&
+                isAllowedQnty &&
+                (!_.isUndefined(updateQuantityLoading) ? (
+                  updateQuantityLoading ? (
+                    <ActivityIndicator
+                      color={colors.white.color}
+                      size={20}
+                      style={{ marginLeft: -20 }}
+                    />
+                  ) : (
+                    <Icon
+                      type="material"
+                      name="check-circle"
+                      color={colors.munsellGreen.color}
+                      size={20}
+                      style={{ marginLeft: -20 }}
+                    />
+                  )
+                ) : null)}
+
+              <input
+                className={
+                  changeQuantity && isAllowedQnty
+                    ? 'editInputBoxSuccess'
+                    : isAllowedMultiplier
+                    ? 'editInputBoxFailed'
+                    : 'editInputBox'
+                }
+                onChange={(e) => {
+                  updateQuantity(data?.productVariantId, e.target.value);
+                }}
+                value={qnty}
+                style={{
+                  width: 47,
+                  height: 30,
+                  display: 'inline-block',
+                  padding: 3,
+                  borderWidth: 2,
+                  borderRadius: 8,
+                  color: '#FFFFFF',
+                  backgroundColor: colors.eerieBlack.primary,
+                  borderStyle: 'solid',
+                  textAlign: 'center',
+                  alignSelf: 'center',
+                  marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
+                }}
+                onBlur={() => isAllowedQnty && addOrder(data?.productVariantId)}
+              />
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  color: '#9295A5',
+                  marginLeft: 5,
+                }}
+              >
+                {baseUOM}
+              </div>
             </div>
+            {(minOrderQty > qnty || qnty > maxOrderQty) && (
+              <div
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: colors.lightGrey.color,
+                  fontFamily: 'Fira Sans',
+                  marginTop: 6,
+                  paddingLeft: 5,
+                  marginLeft: 5,
+                  fontStyle: 'italic',
+                }}
+              >
+                Limit • {minOrderQty} - {maxOrderQty}
+              </div>
+            )}
           </div>
         ) : (
           <div
@@ -400,7 +541,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 color: colors.manatee.color,
               }}
             >
-              {'PCS'}
+              {baseUOM}
             </div>
           </div>
         );
@@ -439,7 +580,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               alignItems: 'center',
               marginLeft: '10%',
               width: '80%',
-
             }}
           >
             <div
