@@ -15,7 +15,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import {
   CreateBuyXGetYRequest,
-  getBuyXGetYInputs,
+  dispatch,
   getSelectedScheme,
   getSelectedTab,
   updateBuyXGetYInputs,
@@ -23,10 +23,12 @@ import {
   updateSelectedTab,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface CreateSchemeFormProps {}
+export interface CreateSchemeFormProps {
+  inputFormParams: CreateBuyXGetYRequest;
+  setInputFormParams: (val: CreateBuyXGetYRequest) => void;
+}
 
 const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
 
@@ -38,13 +40,12 @@ const SCHEMES_LIST_DISPLAY = SCHEMES_LIST.map((item, index) => {
   };
 });
 
-export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
-  const dispatch = useDispatch();
+export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
+  inputFormParams,
+  setInputFormParams,
+}) => {
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
-  const initialInputValues = useAppSelector(getBuyXGetYInputs);
-  const [inputFormParams, setInputFormParams] =
-    useState<CreateBuyXGetYRequest>(initialInputValues);
   const [name, setName] = useState(inputFormParams?.name);
 
   const setStartDate = (date: string) => {
@@ -52,7 +53,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
   };
 
   const setEndDate = (date: string) => {
-    setInputFormParams({ ...inputFormParams, startsAt: date });
+    setInputFormParams({ ...inputFormParams, endsAt: date });
   };
 
   const setXQty = (qty: number) => {
@@ -134,6 +135,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
             title={Strings.SELECT_CUSTOMER_GROUPS}
             optionList={[]}
             multiSelect={true}
+            initialValue={[]}
           />
         </View>
       </View>
@@ -161,6 +163,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
             title={Strings.SCHEME_TYPE}
             optionList={SCHEMES_LIST_DISPLAY}
             onSelect={onSelectScheme}
+            initialValue={[SCHEMES_LIST_DISPLAY[0]]}
           />
         </View>
       </View>
@@ -180,7 +183,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
               <Text style={styles.text}>{Strings.X_QTY}</Text>
               <View style={{ width: '30%' }}>
                 <IncrementDecrementInput
-                  value={Number(inputFormParams.qtyX)}
+                  value={Number(inputFormParams?.qtyX ?? 0)}
                   setValue={setXQty}
                 />
               </View>
@@ -190,7 +193,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
               <Text style={styles.text}>{Strings.Y_QTY}</Text>
               <View style={{ width: '30%' }}>
                 <IncrementDecrementInput
-                  value={Number(inputFormParams.qtyY)}
+                  value={Number(inputFormParams?.qtyX ?? 0)}
                   setValue={setYQty}
                 />
               </View>

@@ -22,7 +22,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
     setOpen(false);
     setSelectedId(0);
   };
-  console.log(open, 'schemes');
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {

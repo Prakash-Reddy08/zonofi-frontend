@@ -6,11 +6,11 @@ import Icon from 'react-native-easy-icon';
 
 interface SchemesFloatingNavProps {
   isEmpty: boolean;
-  navigateToProducts: () => void;
+  openProducts: () => void;
 }
 
 export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
-  navigateToProducts,
+  openProducts,
   isEmpty,
 }) => {
   return isEmpty ? (
@@ -18,7 +18,7 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
       <View style={styles.textContainer}>
         <Text style={styles.text}>{Strings.NO_PRODUCT_SELECTED}</Text>
       </View>
-      <TouchableOpacity style={styles.outerCircle} onPress={navigateToProducts}>
+      <TouchableOpacity style={styles.outerCircle} onPress={openProducts}>
         <View style={styles.middleCircle}>
           <View style={styles.innerCircle}>
             <Icon
@@ -36,7 +36,7 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
       color={colors.venetianRed.color}
       iconWidth={20}
       overlayColor={colors.charlestonGreen.color}
-      onPressMain={navigateToProducts}
+      onPressMain={openProducts}
       iconHeight={20}
       position="right"
     />

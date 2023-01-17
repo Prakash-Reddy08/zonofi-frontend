@@ -5,21 +5,9 @@ import {
   useAppSelector,
   getActiveOrder,
   addProductsToOrderData,
-  getSelectedScheme,
-  getSelectedTab,
-  updateBuyXGetYInputs,
-  getBuyXGetYInputs,
-  Products,
   Product,
-  dispatch,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  fontConfig,
-  ReactTable,
-  SchemeActionButtons,
-  SchemeTypes,
-} from '@zonofi/shared';
+import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
 
 interface ProductQnty {
@@ -28,27 +16,30 @@ interface ProductQnty {
 }
 
 interface ProductsListProps {
-  response?: Products;
-  setAddItems: (item: addProductsToOrderData[]) => void;
+  response?: Product[];
+  setAddItems?: (item: addProductsToOrderData[]) => void;
   fromSchemes?: boolean;
+  addItems?: (id: number[]) => void;
+  productIds: number[];
+  setProductIds: (val: number[]) => void;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
   response,
   setAddItems,
-  fromSchemes,
+  fromSchemes = false,
+  productIds,
+  setProductIds,
 }) => {
-  const [productIds, setProductIds] = useState<number[]>([]);
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
   const orderLine = order?.orderLine ?? [];
-  const selectedScheme = useAppSelector(getSelectedScheme);
-  const selection = useAppSelector(getSelectedTab);
+
   useEffect(() => {
-    response?.products &&
-      response?.products?.length > 0 &&
+    response &&
+      response?.length > 0 &&
       setProductQnty(
-        response?.products?.map((product: Product) => {
+        response?.map((product: Product) => {
           return {
             id: product?.id,
             quantity:
@@ -94,20 +85,22 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   };
 
   useEffect(() => {
-    setAddItems(
-      productIds?.length > 0
-        ? productQnty
-            ?.filter((x) => {
-              return productIds?.includes(x.id);
-            })
-            .map((selected) => {
-              return {
-                productVariantId: String(selected?.id),
-                quantity: selected?.quantity,
-              };
-            })
-        : []
-    );
+    if (setAddItems) {
+      setAddItems(
+        productIds?.length > 0
+          ? productQnty
+              ?.filter((x) => {
+                return productIds?.includes(x.id);
+              })
+              .map((selected) => {
+                return {
+                  productVariantId: String(selected?.id),
+                  quantity: selected?.quantity,
+                };
+              })
+          : []
+      );
+    }
   }, [productIds, productQnty]);
 
   const updateSelection = (id: number, minQty: number, maxQty: number) => {
@@ -128,37 +121,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       );
     }
   };
-
-  const inputs = useAppSelector(getBuyXGetYInputs);
-  useEffect(() => {
-    if (fromSchemes) {
-      if (selectedScheme === SchemeTypes.BUYXGETY) {
-        if (selection === SchemeActionButtons.CONDITIONS) {
-          dispatch(
-            updateBuyXGetYInputs({
-              ...inputs,
-              SkusX: productIds.map(
-                (item) =>
-                  response?.products.find((x) => x.id == item)?.parentSku
-              ),
-            })
-          );
-        } else if (selection === SchemeActionButtons.ACTIONS) {
-          dispatch(
-            updateBuyXGetYInputs({
-              ...inputs,
-              SkusY:
-                productIds.map(
-                  (item) =>
-                    response?.products.find((x) => x.id == item)?.parentSku
-                ) ?? [],
-            })
-          );
-        }
-      } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
-      }
-    }
-  }, [fromSchemes, productIds]);
 
   const tableHeader = (headerText: string) => {
     return (
@@ -607,7 +569,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   return (
     <ReactTable
-      data={response?.products ?? []}
+      data={response ?? []}
       columns={requiredColumns}
       padding={16}
       isCustomer={false}

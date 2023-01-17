@@ -44,8 +44,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   useEffect(() => {
     if (initialValue) {
-      console.log(initialValue, 'schemes init');
-
       setValue(initialValue);
     }
   });
@@ -106,7 +104,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     colors.byzontine.color,
     colors.uclaBlue.color,
   ];
-  console.log(initialValue, value, 'schemes');
 
   const getTag = (item: DropDownOptions) => {
     const bgColor = backGrounds[hash(item.mainText, backGrounds.length)];

@@ -29,6 +29,10 @@ import {
   useGetProductsBySKUIdsMutation,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '@zonofi/commerce-design-system';
+import Popup from 'reactjs-popup';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface SchemesDetailsDrawerProps {
@@ -62,6 +66,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
   const [fetchYSKUs, responseYSKUs] = useGetProductsBySKUIdsMutation();
+  const [fetchSKUs, responseSKUs] = useGetProductsBySKUIdsMutation();
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -70,13 +75,13 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   React.useEffect(() => {
     //TODO : Clean up needed
     if (response?.isSuccess) {
-      !_.isEmpty(response?.data?.skusX) && fetchXSKUs({
-        body: {
-          skuCodes: response?.data?.skusX,
-        },
-        workspaceId: principalWorkspaceDetails?.sellerId,
-      });
-
+      !_.isEmpty(response?.data?.skusX) &&
+        fetchXSKUs({
+          body: {
+            skuCodes: response?.data?.skusX,
+          },
+          workspaceId: principalWorkspaceDetails?.sellerId,
+        });
       !_.isEmpty(response?.data?.skusY) &&
         fetchYSKUs({
           body: {
@@ -84,7 +89,13 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           },
           workspaceId: principalWorkspaceDetails?.sellerId,
         });
-
+      !_.isEmpty(response?.data?.sku) &&
+        fetchSKUs({
+          body: {
+            skuCodes: response?.data?.sku,
+          },
+          workspaceId: principalWorkspaceDetails?.sellerId,
+        });
     }
   }, [response]);
 
@@ -157,7 +168,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
         <ScrollView>
           <FloatingLabelInput
             label={'Name'}
-            initialValue={'Good Knight - Collection'}
+            initialValue={response.data?.name ?? ''}
             validationRules={[]}
             disabled={true}
           />
@@ -207,6 +218,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           >
             {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
             {renderOptionButtons(SchemeActionButtons.ACTIONS)}
+            <View style={{ width: '30%' }} />
             {/* {renderOptionButtons(SchemeActionButtons.CONTENT)} */}
           </View>
           <View style={{ paddingTop: '2%' }}>
@@ -217,7 +229,16 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
-                      <Text style={styles.text}>{Strings.X_QTY}</Text>
+                      <Text
+                        style={[
+                          styles.text,
+                          {
+                            marginRight: '3%',
+                          },
+                        ]}
+                      >
+                        {Strings.X_QTY}
+                      </Text>
                       <IncrementDecrementInput
                         value={response?.data?.qtyX || 0}
                         disabled={true}
@@ -225,7 +246,10 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                     </View>
                     <View style={{ paddingVertical: '3%' }}>
                       <Text style={styles.boldText}>
-                        {Strings.SELECTED_PRODUCTS.replace('X', response?.data?.skusX?.length?.toString() || '0')}
+                        {Strings.SELECTED_PRODUCTS.replace(
+                          'X',
+                          response?.data?.skusX?.length?.toString() || '0'
+                        )}
                       </Text>
                     </View>
                     {responseXSKUs?.isSuccess &&
@@ -247,7 +271,16 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
-                      <Text style={styles.text}>{Strings.Y_QTY}</Text>
+                      <Text
+                        style={[
+                          styles.text,
+                          {
+                            marginRight: '3%',
+                          },
+                        ]}
+                      >
+                        {Strings.Y_QTY}
+                      </Text>
                       <IncrementDecrementInput
                         value={response?.data?.qtyY || 0}
                         disabled={true}
@@ -345,6 +378,151 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                   </Text>
                 </View>
               )
+            ) : selection === SchemeActionButtons.CONDITIONS ? (
+              <View>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text
+                    style={[
+                      styles.text,
+                      {
+                        marginRight: '3%',
+                      },
+                    ]}
+                  >
+                    {'MIN QTY'}
+                  </Text>
+                  <IncrementDecrementInput
+                    value={response?.data?.minimumQty || 0}
+                    disabled={true}
+                  />
+                </View>
+                <View style={{ paddingVertical: '3%' }}>
+                  <Text style={styles.boldText}>
+                    {Strings.SELECTED_PRODUCTS.replace(
+                      'X',
+                      response?.data?.sku?.length?.toString() || '0'
+                    )}
+                  </Text>
+                </View>
+                {responseSKUs?.isSuccess &&
+                  !_.isEmpty(responseSKUs?.data) &&
+                  responseSKUs?.data?.map((x) => {
+                    return (
+                      <DrawerListItem
+                        name={x.productVariants[0].name}
+                        price={x.productVariants[0].price}
+                        skuCode={x.productVariants[0].sku}
+                        mdmCode={x.productVariants[0].hsnCode ?? ''}
+                        upcCode={x.productVariants[0].hsnCode ?? ''}
+                      />
+                    );
+                  })}
+              </View>
+            ) : selection === SchemeActionButtons.ACTIONS ? (
+              <View
+                style={{
+                  borderColor: colors.onyx.color,
+                  borderWidth: 1,
+                  borderRadius: 6,
+                }}
+              >
+                <View
+                  style={{ paddingHorizontal: '3%', paddingVertical: '2%' }}
+                >
+                  <Text style={styles.text}>
+                    {`Discount Order By ${
+                      response.data?.discountPercentage ?? 0
+                    }%`}
+                  </Text>
+                </View>
+                <Divider
+                  style={{
+                    backgroundColor: colors.manatee.opacity20,
+                    height: 1,
+                  }}
+                />
+                <View
+                  style={{
+                    paddingHorizontal: '3%',
+                    paddingVertical: '2%',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      ...fontConfig.default.regular,
+                      fontSize: 14,
+                      color: colors.white.color,
+                      marginRight: '3%',
+                    }}
+                  >
+                    Discount
+                  </Text>
+                  <Popup
+                    trigger={
+                      <img
+                        src={SVGS.DropDown}
+                        style={{
+                          marginRight: '3%',
+                        }}
+                      />
+                    }
+                    position={'bottom right'}
+                    on={'click'}
+                    closeOnDocumentClick
+                  >
+                    <View
+                      style={{
+                        backgroundColor: colors.onyx.color,
+                        borderRadius: 8,
+                        paddingVertical: '5%',
+                        paddingHorizontal: '5%',
+                        width: '10vw',
+                      }}
+                    >
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          paddingVertical: '3%',
+                        }}
+                      >
+                        <Text style={styles.text}>Discount %</Text>
+                        <Icon
+                          type="material"
+                          name="check-circle"
+                          color={colors.mediumAquamarine.color}
+                          size={20}
+                        />
+                      </View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          paddingVertical: '3%',
+                        }}
+                      >
+                        <Text style={styles.text}>Fixed Value</Text>
+                        <Icon
+                          type="material"
+                          name="circle"
+                          color={colors.cola.color}
+                          size={20}
+                        />
+                      </View>
+                    </View>
+                  </Popup>
+
+                  <IncrementDecrementInput
+                    value={response?.data?.discountPercentage || 0}
+                    disabled={true}
+                    percentage={true}
+                  />
+                </View>
+              </View>
             ) : (
               <View />
             )}
@@ -374,7 +552,6 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.manatee.color,
-    marginRight: '3%',
   },
   boldText: {
     ...fontConfig.default.bold,

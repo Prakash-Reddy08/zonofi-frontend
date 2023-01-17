@@ -53,7 +53,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   const [range, setRange] = useState<{ startDate: Date; endDate: Date }>();
 
   useEffect(() => {
-    if (initialValue) setDisplayValue(initialValue);
+    if (initialValue && !_.isEmpty(initialValue)) setDisplayValue(initialValue);
   }, [initialValue]);
 
   const onDismiss = useCallback(() => {

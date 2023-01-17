@@ -14,6 +14,8 @@ import {
   fontConfig,
   Strings,
   Pagination,
+  SchemeTypes,
+  SchemeActionButtons,
 } from '@zonofi/shared';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
@@ -24,19 +26,36 @@ import {
   addProductsToOrderData,
   useAppSelector,
   getActiveOrder,
+  CreateBuyXGetYRequest,
+  getSelectedScheme,
+  getSelectedTab,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 interface ProductsModalProps {
-  navigate: () => void;
+  navigate?: () => void;
+  openModal?: boolean;
+  setOpenModal?: (val: boolean) => void;
+  workspace?: string;
+  inputFormParams?: CreateBuyXGetYRequest;
+  setInputFormParams?: (val: CreateBuyXGetYRequest) => void;
 }
 
-export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
+export const ProductsModal: React.FC<ProductsModalProps> = ({
+  navigate,
+  openModal,
+  setOpenModal,
+  workspace,
+  inputFormParams,
+  setInputFormParams,
+}) => {
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
   const location = useLocation();
-  const workspaceId = location.state.workspaceId;
+  const workspaceId = workspace || location.state.workspaceId;
   const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
   const [modalVisible, setModalVisible] = useState(true);
   const [pageNo, setPageNo] = useState(1);
@@ -46,10 +65,37 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
   const order = useAppSelector(getActiveOrder);
-  const fromSchemes = location.state.fromSchemes;
+  const fromSchemes = !_.isUndefined(openModal);
+  const selectedScheme = useAppSelector(getSelectedScheme);
+  const selection = useAppSelector(getSelectedTab);
+  const [productIds, setProductIds] = useState<number[]>([]);
+
+  const addItem = (productIds: number[]) => {
+    if (inputFormParams && setInputFormParams) {
+      if (selectedScheme === SchemeTypes.BUYXGETY) {
+        let temp: Product[] = [];
+        temp =
+          response.data?.products?.filter((x) => productIds.includes(x.id)) ??
+          [];
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          setInputFormParams({
+            ...inputFormParams,
+            SkusX: temp.map((x) => x.parentSku),
+          });
+        } else if (selection === SchemeActionButtons.ACTIONS) {
+          setInputFormParams({
+            ...inputFormParams,
+            SkusY: temp.map((x) => x.parentSku),
+          });
+        }
+      } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+      }
+    }
+  };
 
   const onClose = () => {
     setModalVisible(false);
+    setOpenModal && setOpenModal(false);
   };
 
   const navigateToEmptyOrder = () => {
@@ -74,7 +120,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
       body: { orderId: String(order?.id), lines: addItems },
       workspaceId: workspaceId,
     });
-    navigate();
+    navigate && navigate();
   };
 
   useEffect(() => {
@@ -95,7 +141,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
       <Modal
         animationType="fade"
         transparent
-        visible={modalVisible}
+        visible={openModal ?? modalVisible}
         onDismiss={() => onClose}
       >
         <View style={styles.blur} />
@@ -166,9 +212,11 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 ) : (
                   <View style={styles.tableContainer}>
                     <ProductsList
-                      response={response.data}
+                      response={response?.data?.products}
                       setAddItems={setAddItems}
                       fromSchemes={fromSchemes}
+                      productIds={productIds}
+                      setProductIds={setProductIds}
                     />
                   </View>
                 )}
@@ -189,9 +237,16 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 cardStyle={styles.buttonContainer}
               >
                 <TouchableOpacity
-                  onPress={async () => {
-                    await addProductsToOrder();
-                  }}
+                  onPress={
+                    fromSchemes
+                      ? () => {
+                          addItem(productIds);
+                          onClose();
+                        }
+                      : async () => {
+                          await addProductsToOrder();
+                        }
+                  }
                   style={styles.modalButton}
                   disabled={
                     addToOrderResponse?.isLoading || addItems?.length === 0

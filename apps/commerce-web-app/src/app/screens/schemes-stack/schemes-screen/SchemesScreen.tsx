@@ -48,7 +48,7 @@ export const SchemesScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId)
+    if (sellerWorkspaceId && customerWorkspaceId) {
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: sellerWorkspaceId,
@@ -57,6 +57,7 @@ export const SchemesScreen: React.FC = () => {
           id: principalId,
         })
       );
+    }
   }, [sellerWorkspaceId, customerWorkspaceId]);
 
   const sendMessageToMainApp = (data: string | object) => {
