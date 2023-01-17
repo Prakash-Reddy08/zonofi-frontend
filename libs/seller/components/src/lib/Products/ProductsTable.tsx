@@ -25,6 +25,7 @@ const ProductsTable = (props) => {
   const dynamicHeadingState = useAppSelector(getFacetState);
   const [data, setData] = useState<ProductVariant[]>([]);
   const [response, setResponse] = useState<ProductDetailsResponse>();
+  const [editableView, setEditableView] = useState(false);
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
@@ -440,7 +441,10 @@ const ProductsTable = (props) => {
                   name={'edit-2'}
                   size={20}
                   color={'#FFFFFF'}
-                  onPress={() => setIsOpen(true)}
+                  onPress={() => {
+                    setIsOpen(true);
+                    setEditableView(true);
+                  }}
                 />
               </div>
             )}
@@ -493,10 +497,12 @@ const ProductsTable = (props) => {
         closeDrawer={() => {
           setIsOpen(false);
           setSelectedId(0);
+          setEditableView(false);
         }}
         data={response ?? []}
         enableIcon={editIcon}
         workspaceId={workspaceId}
+        editableView={editableView}
       />
     </View>
   );

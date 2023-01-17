@@ -53,6 +53,7 @@ const ProductDetailsDrawer = (props) => {
     enableIcon,
     postProductDetails,
     workspaceId,
+    editableView,
   } = props;
   const [selected, setSelected] = useState('Details');
   const [focus, setFocus] = useState(false);
@@ -327,14 +328,16 @@ const ProductDetailsDrawer = (props) => {
       heading: 'Features',
       content: (
         <View>
-
-          {
-            data[0]?.productVariants[0]?.facets?.length > 0 ? (data[0]?.productVariants[0]?.facets?.map((item) => {
-              return (<ProductFeaturesItem
-                domain={item?.name}
-                domainValue={item?.values.map((x) => x.name).join(', ')}
-              />)
-            })) : null}
+          {data[0]?.productVariants[0]?.facets?.length > 0
+            ? data[0]?.productVariants[0]?.facets?.map((item) => {
+                return (
+                  <ProductFeaturesItem
+                    domain={item?.name}
+                    domainValue={item?.values.map((x) => x.name).join(', ')}
+                  />
+                );
+              })
+            : null}
         </View>
       ),
     },
@@ -671,7 +674,7 @@ const ProductDetailsDrawer = (props) => {
                 title={'Name'}
                 optionList={FACET_LIST}
                 multiSelect={false}
-              // setSelectedName={setSelectedName}
+                // setSelectedName={setSelectedName}
               />
             </View>
             <View style={{ marginTop: '1%', width: '46%' }}>
@@ -679,7 +682,7 @@ const ProductDetailsDrawer = (props) => {
                 title={'Value'}
                 optionList={FACET_VALUES}
                 multiSelect={true}
-              // setSelectedValues={setSelectedValues}
+                // setSelectedValues={setSelectedValues}
               />
             </View>
             <Icon
@@ -688,8 +691,8 @@ const ProductDetailsDrawer = (props) => {
               color={'#2D2F39'}
               size={24}
               style={{ marginTop: '1%' }}
-            // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
-            // onPress={addProduct}
+              // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
+              // onPress={addProduct}
             />
           </View>
         </View>
@@ -701,7 +704,7 @@ const ProductDetailsDrawer = (props) => {
       case 'Details':
         return (
           <>
-            {enableIcon ? (
+            {editableView ? (
               <View>
                 {dummyData.map((item, key) => (
                   <ProductDetailsItem
@@ -772,7 +775,7 @@ const ProductDetailsDrawer = (props) => {
       style={styles.drawer}
       overlayOpacity={0.2}
     >
-      {enableIcon ? (
+      {editableView ? (
         <CreateProductHeader enable={enableIcon} createProduct={getData} />
       ) : (
         <ProductDetailsHeader closeDrawer={closeDrawer} />
