@@ -1104,11 +1104,10 @@ const ProductDetailsDrawer = (props) => {
             <Image source={{uri: SVGS.NextArrow}} style={styles.arrowIcon} />
           </Pressable>
           <View style={{flex: 2}}>
-            
             {editableView ? (
               <CreateProductHeader enable={enableIcon} createProduct={getData} />
             ) : (
-              <ProductDetailsHeader closeDrawer={closeDrawer} />
+              <ProductDetailsHeader closeDrawer={setDrawer} />
             )}
             <Divider style={styles.divider} />
             {!enableIcon ? (
