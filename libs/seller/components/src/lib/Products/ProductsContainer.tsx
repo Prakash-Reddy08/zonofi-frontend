@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
+  // getFacetState,
   getProductsState,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
@@ -33,27 +34,26 @@ const ProductsContainer = (props) => {
 
   const pageSize = 20;
 
-
-
   const getData = async () => {
     const obj = salesPage
       ? {
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        searchKey: searchKey,
-      }
+          workspaceId: workspaceId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey: searchKey,
+          includeFacets: true,
+        }
       : {
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerWorksapceId: selectedPrincipal?.workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        searchKey: searchKey,
-      };
+          workspaceId: selectedPrincipal?.principalWorkspaceId,
+          customerWorksapceId: selectedPrincipal?.workspaceId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey: searchKey,
+          includeFacets: true,
+        };
     const res = await getProductsListData(obj);
     setResponse(res);
   };
-
   const pickDocuments = async () => {
     const result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
@@ -79,10 +79,8 @@ const ProductsContainer = (props) => {
   };
 
   useEffect(() => {
-
     getData();
-
-  }, [pageNo, searchKey]);
+  }, [pageNo, searchKey, workspaceId, selectedPrincipal]);
 
   useEffect(() => {
     setPageNo(1);
@@ -115,14 +113,19 @@ const ProductsContainer = (props) => {
       />
       {state?.productLoadingState ? (
         <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
-          <ProductsTable />
+          <ProductsTable
+            workspaceId={selectedPrincipal?.principalWorkspaceId}
+            editIcon={salesPage}
+          />
         </div>
       ) : (
         <View style={{ marginTop: '21%' }}>
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>
       )}
-      <UploadSalesFloatingNav handleProductsUpload={handleProductsUpload} />
+      {salesPage ? (
+        <UploadSalesFloatingNav handleProductsUpload={handleProductsUpload} />
+      ) : null}
     </LinearGradient>
   );
 };
@@ -131,6 +134,7 @@ const styles = EStyleSheet.create({
   header: {
     height: '7%',
     flexDirection: 'row',
+    // position: 'relative',
     zIndex: 9999,
   },
 });

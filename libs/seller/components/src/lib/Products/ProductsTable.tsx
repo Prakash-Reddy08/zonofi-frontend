@@ -1,431 +1,477 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import ReactTable from '../ReactTable';
 import {
   getProductsState,
   Product,
-  ProductVariantsDaum,
+  ProductDetailsResponse,
+  productsOperations,
   useAppSelector,
+  ProductDetailsRequest,
+  Facet2,
+  getFacetState,
+  ProductVariant,
 } from '@zonofi/seller-store';
 import ProductDetailsDrawer from './ProductDetailsDrawer';
 import { BlurView } from '../BlurView';
+import { connect } from 'react-redux';
+import Icon from 'react-native-easy-icon';
 
 const ProductsTable = (props) => {
+  const { workspaceId, getProductDetails, editIcon } = props;
   const state = useAppSelector(getProductsState);
-  const [data, setData] = useState<ProductVariantsDaum[]>([]);
+  const dynamicHeadingState = useAppSelector(getFacetState);
+  const [data, setData] = useState<ProductVariant[]>([]);
+  const [response, setResponse] = useState<ProductDetailsResponse>();
+  const [editableView, setEditableView] = useState(false);
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
       return { ...object, id: object.id };
     });
+    // color ?: string;
     setData(data);
-  }, [state?.product]);
+  }, [state?.product, dynamicHeadingState]);
+
+  const resp = data?.map((item) => {
+    const facet1 = item?.facets.find(
+      (x) => x.id === dynamicHeadingState[0]?.id
+    );
+    return !_.isUndefined(facet1)
+      ? {
+        ...item,
+        facet1: facet1.values
+          .map((x) => {
+            return x.name;
+          })
+          .join(', '),
+      }
+      : { ...item, facet1: '-' };
+  });
+  const molecule = resp?.map((item) => {
+    const facet2 = item?.facets.find(
+      (x) => x.id === dynamicHeadingState[1]?.id
+    );
+    return !_.isUndefined(facet2)
+      ? {
+        ...item,
+        facet2: facet2.values
+          .map((x) => {
+            return x.name;
+          })
+          .join(','),
+      }
+      : { ...item, facet2: '-' };
+  });
+
   const titleTruncate = (title: string, total: number) => {
     return title && title.length > total
       ? `${title.substring(0, total - 5)}...`
       : title;
   };
-  const [isOpen, setIsOpen] = React.useState(false);
-  console.log(data, 'products data');
-  const [selectedId, setSelectedId] = useState('');
-  const columns = useMemo(
-    () => [
-      {
-        id: 'sku-code',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                justifyContent: 'center',
-                color: '#9295A5',
-                fontSize: 12,
-                width: 90,
-                height: 14,
-                marginLeft: 15,
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              SKU Code
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '50%',
-                display: 'flex',
-                flexDirection: 'row',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                height: 44,
-                justifyContent: 'flex-end',
-                textAlign: 'end',
-              }}
-            >
-              {/* {data?.variants[0]?.sku ?? '-'} */}
-              {data?.sku}
-            </div>
-          );
-        },
-        alignment: 'flex-end',
-      },
-      {
-        id: 'sku-name',
-        Header: () => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'flex-start',
-                textAlign: 'right',
-                width: 100,
-                color: '#9295A5',
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              SKU Name
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                display: 'flex',
-                justifyContent: 'flex-start',
-                flexDirection: 'row',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                textAlign: 'left',
-              }}
-            >
-              {titleTruncate(data?.translations[0]?.name ?? '-', 21)}
-            </div>
-          );
-        },
-        alignment: 'flex-start',
-      },
-      {
-        id: 'upc',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                justifyContent: 'flex-end',
-                color: '#9295A5',
-                fontSize: 12,
-                width: '40%',
-                height: 14,
-                marginLeft: 20,
-                font: 'normal normal normal 12px/15px Fira Sans',
-                textAlign: 'center',
-              }}
-            >
-              UPC
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '40%',
-                display: 'flex',
-                flexDirection: 'row',
-                fontSize: 14,
-                justifyContent: 'flex-end',
-                fontFamily: 'Fira Sans',
-                color: 'white',
-                textAlign: 'end',
-              }}
-            >
-              {data?.productVariantAttribute?.ean ?? '-'}
-            </div>
-          );
-        },
-        alignment: 'flex-end',
-      },
-      {
-        id: 'base-uom',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
-                justifyContent: 'flex-end',
-                color: '#9295A5',
-                fontSize: 12,
-                width: '40%',
-                height: 14,
-                marginLeft: 10,
-                font: 'normal normal normal 12px/15px Fira Sans',
-                textAlign: 'end',
-              }}
-            >
-              Base UOM
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '40%',
-                display: 'flex',
-                flexDirection: 'row',
-                fontSize: 14,
-                justifyContent: 'flex-end',
-                fontFamily: 'Fira Sans',
-                color: 'white',
-                textAlign: 'end',
-              }}
-            >
-              {data?.productVariantAttribute?.baseUom ?? '-'}
-            </div>
-          );
-        },
-        alignment: 'flex-end',
-      },
-      {
-        id: 'mrp',
-        Header: () => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-                width: '24%',
-                color: '#9295A5',
-                textAlign: 'end',
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              Price
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <span
-              style={{
-                alignItems: 'center',
-                width: '30%',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                flexDirection: 'row',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                textAlign: 'end',
-              }}
-            >
-              {data?.productVariantPrices[0]?.price}
-              {/* {data?.variants[0]?.productVariantPrices[0]?.price ?? '-'} */}
-            </span>
-          );
-        },
-        alignment: 'flex-end',
-      },
-      {
-        id: 'hsn-code',
-        Header: () => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-                textAlign: 'start',
-                width: '30%',
-                color: '#9295A5',
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              Tax Category
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '40%',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                flexDirection: 'row',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                textAlign: 'start',
-              }}
-            >
-              {data?.taxCategory?.name}
-            </div>
-          );
-        },
-        alignment: 'flex-end',
-      },
-      {
-        id: 'description',
-        Header: () => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'flex-start',
-                width: '10%',
-                color: '#9295A5',
-                textAlign: 'start',
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              Description
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '130px',
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                // textAlign: 'start',
-                textAlign: 'center',
-              }}
-            >
-              {titleTruncate(
-                data?.translations[0]?.shortDescription ?? '-',
-                21
-              )}
-            </div>
-          );
-        },
-        alignment: 'flex-start',
-      },
-      {
-        id: 'franchise',
-        Header: () => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                textAlign: 'right',
-                marginLeft: 2,
-                width: 100,
-                color: '#9295A5',
 
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              Franchise
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '60%',
-                display: 'flex',
-                textAlign: 'center',
-                flexDirection: 'row',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                // marginLeft: '17%',
-                justifyContent: 'center',
-              }}
-            >
-              {/* {data?.facetValues[1]?.code ?? '-'} */}
-              {'-'}
-            </div>
-          );
-        },
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+  const getData = async (id: number) => {
+    let obj = {
+      workspaceId: workspaceId,
+      productVariantIds: [id],
+    };
+    const res = await getProductDetails(obj);
+    setResponse(res);
+  };
+
+  useEffect(() => {
+    const temp = data.map((item) => {
+      return isOpen
+        ? selectedId === item.id
+          ? { ...item, color: 'white' }
+          : { ...item, color: '#9295a5' }
+        : { ...item, color: 'white' };
+    });
+    setData(temp);
+  }, [selectedId, isOpen]);
+
+  console.log(response, 'product details response');
+  const columns = [
+    {
+      id: 'sku-code',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 0.1,
+              borderBottomColor: '#292933',
+              justifyContent: 'center',
+              color: '#9295A5',
+              fontSize: 12,
+              // width: 90,
+              width: '40%',
+              height: 14,
+              marginLeft: 15,
+              font: 'normal normal normal 12px/15px Fira Sans',
+              textAlign: 'end',
+            }}
+          >
+            SKU Code
+          </div>
+        );
       },
-      {
-        id: 'brand',
-        Header: () => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                marginLeft: 2,
-                textAlign: 'right',
-                width: 100,
-                color: '#9295A5',
-                font: 'normal normal normal 12px/15px Fira Sans',
-              }}
-            >
-              Brand
-            </div>
-          );
-        },
-        accessor: (data: ProductVariantsDaum) => {
-          return (
-            <div
-              style={{
-                alignItems: 'center',
-                width: '60%',
-                display: 'flex',
-                textAlign: 'center',
-                flexDirection: 'row',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                // marginLeft: '17%',
-                justifyContent: 'center',
-              }}
-            >
-              {/* {data?.facetValues[0]?.code ?? '-'} */}
-              {'-'}
-            </div>
-          );
-        },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '50%',
+              display: 'flex',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              height: 44,
+              justifyContent: 'flex-end',
+              textAlign: 'end',
+              color: data.color,
+            }}
+          >
+            {data?.sku}
+          </div>
+        );
       },
-    ],
-    []
-  );
+      alignment: 'flex-end',
+    },
+    {
+      id: 'product-title',
+      Header: () => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              textAlign: 'start',
+              width: 70,
+              // width: '42%',
+              color: '#9295A5',
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
+          >
+            Product Title
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              display: 'flex',
+              justifyContent: 'flex-start',
+              flexDirection: 'row',
+              fontSize: 14,
+              // width: '100%',
+              fontFamily: 'Fira Sans',
+              textAlign: 'left',
+              color: data.color,
+            }}
+          >
+            {titleTruncate(data?.name ?? '-', 35)}
+          </div>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'upc',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 0.1,
+              borderBottomColor: '#292933',
+              justifyContent: 'flex-end',
+              color: '#9295A5',
+              fontSize: 12,
+              width: '20%',
+              height: 14,
+              // marginLeft: 20,
+              font: 'normal normal normal 12px/15px Fira Sans',
+              textAlign: 'center',
+            }}
+          >
+            UPC
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '20%',
+              display: 'flex',
+              flexDirection: 'row',
+              fontSize: 14,
+              justifyContent: 'flex-end',
+              fontFamily: 'Fira Sans',
+              textAlign: 'end',
+              color: data.color,
+            }}
+          >
+            {data?.ean ?? '-'}
+          </div>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'base-uom',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 0.1,
+              borderBottomColor: '#292933',
+              justifyContent: 'flex-start',
+              color: '#9295A5',
+              fontSize: 12,
+              width: '30%',
+              height: 14,
+              // marginLeft: 10,
+              font: 'normal normal normal 12px/15px Fira Sans',
+              textAlign: 'start',
+            }}
+          >
+            Base UOM
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '30%',
+              display: 'flex',
+              flexDirection: 'row',
+              fontSize: 14,
+              justifyContent: 'flex-end',
+              fontFamily: 'Fira Sans',
+              color: data.color,
+              textAlign: 'end',
+            }}
+          >
+            {data?.baseUom ?? '-'}
+          </div>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'mrp',
+      Header: () => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              width: '22%',
+              color: '#9295A5',
+              textAlign: 'end',
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
+          >
+            Price
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <span
+            style={{
+              alignItems: 'center',
+              width: '30%',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              textAlign: 'end',
+              color: data.color,
+            }}
+          >
+            <sup>₹</sup>
+            {(data?.price / 100 ?? 0).toFixed(2)}
+          </span>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'hsn-code',
+      Header: () => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              textAlign: 'start',
+              width: '32%',
+              // width: 70,
+              color: '#9295A5',
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
+          >
+            Tax Category
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '40%',
+              display: 'flex',
+              justifyContent: 'flex-start',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              textAlign: 'start',
+              marginLeft: '12%',
+              color: data.color,
+            }}
+          >
+            {data?.taxCategory?.name}
+          </div>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'drug',
+      Header: (dynamicColumn: any) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              textAlign: 'start',
+              // marginLeft: 2,
+              width: 60,
+              color: '#9295A5',
+              justifyContent: 'flex-start',
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
+          >
+            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[0])
+              ? dynamicHeadingState[0]?.name
+              : '-'}
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '50%',
+              display: 'flex',
+              textAlign: 'center',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              // marginLeft: '17%',
+              justifyContent: 'center',
+              color: data.color,
+            }}
+          >
+            {data?.facet1}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'molecule',
+      Header: (dynamicColumn: any) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              // marginLeft: 2,
+              textAlign: 'start',
+              width: 60,
+              color: '#9295A5',
+              justifyContent: 'flex-start',
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
+          >
+            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
+              ? dynamicHeadingState[1]?.name
+              : '-'}
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '55%',
+              display: 'flex',
+              textAlign: 'start',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              // marginLeft: '17%',
+              justifyContent: 'center',
+              color: data.color,
+            }}
+          >
+            {data?.facet2}
+
+            {editIcon && (
+              <div style={{ marginLeft: '100%', textAlign: 'end' }}>
+                <Icon
+                  type={'feather'}
+                  name={'edit-2'}
+                  size={20}
+                  color={'#FFFFFF'}
+                  onPress={() => {
+                    setIsOpen(true);
+                    setEditableView(true);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
-    <View style={{ height: '100%' }}>
+    <View
+      style={{
+        height: '100%',
+        zIndex: 9999,
+      }}
+    >
       <br />
-      {/* {isOpen && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            { opacity: 0.18, backgroundColor: '#fff' },
-          ]}
-        />
-      )} */}
       {data?.length > 0 ? (
         <ReactTable
           columns={columns}
           padding={5}
-          data={data ?? []}
+          data={molecule ?? []}
           isloading={state?.productLoadingState}
           isCustomer={false}
           navigation={(id) => {
             setIsOpen(true);
+            getData(id);
             setSelectedId(id);
           }}
         />
@@ -448,7 +494,15 @@ const ProductsTable = (props) => {
       )}
       <ProductDetailsDrawer
         open={isOpen}
-        closeDrawer={() => setIsOpen(false)}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedId(0);
+          setEditableView(false);
+        }}
+        data={response ?? []}
+        enableIcon={editIcon}
+        workspaceId={workspaceId}
+        editableView={editableView}
       />
     </View>
   );
@@ -456,4 +510,8 @@ const ProductsTable = (props) => {
 
 const styles = EStyleSheet.create({});
 
-export default ProductsTable;
+const mapDispatchToProps = {
+  getProductDetails: productsOperations.getProductDetails,
+};
+
+export default connect(null, mapDispatchToProps)(ProductsTable);

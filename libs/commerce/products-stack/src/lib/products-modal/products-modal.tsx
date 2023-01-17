@@ -26,7 +26,6 @@ import {
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
 
 interface ProductsModalProps {
   navigate: () => void;
@@ -47,6 +46,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
   const order = useAppSelector(getActiveOrder);
+  const fromSchemes = location.state.fromSchemes;
 
   const onClose = () => {
     setModalVisible(false);
@@ -166,8 +166,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 ) : (
                   <View style={styles.tableContainer}>
                     <ProductsList
-                      response={response}
+                      response={response.data}
                       setAddItems={setAddItems}
+                      fromSchemes={fromSchemes}
                     />
                   </View>
                 )}
@@ -210,7 +211,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                         },
                       ]}
                     >
-                      {Strings.ADD_TO_ORDER}
+                      {fromSchemes ? Strings.ADD : Strings.ADD_TO_ORDER}
                     </Text>
                   )}
                 </TouchableOpacity>

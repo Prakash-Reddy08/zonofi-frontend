@@ -2,12 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import {
-  ProductVariantsData,
   useAppSelector,
   getActiveOrder,
   addProductsToOrderData,
+  getSelectedScheme,
+  getSelectedTab,
+  updateBuyXGetYInputs,
+  getBuyXGetYInputs,
+  Products,
+  Product,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig, ReactTable } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  SchemeActionButtons,
+  SchemeTypes,
+} from '@zonofi/shared';
 import _ from 'lodash';
 
 interface ProductQnty {
@@ -16,40 +28,43 @@ interface ProductQnty {
 }
 
 interface ProductsListProps {
-  response: any;
+  response?: Products;
   setAddItems: (item: addProductsToOrderData[]) => void;
+  fromSchemes?: boolean;
 }
 
-const ProductsList = (props: ProductsListProps) => {
-  const { response, setAddItems } = props;
+export const ProductsList: React.FC<ProductsListProps> = ({
+  response,
+  setAddItems,
+  fromSchemes,
+}) => {
   const [productIds, setProductIds] = useState<number[]>([]);
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
   const orderLine = order?.orderLine ?? [];
-
+  const selectedScheme = useAppSelector(getSelectedScheme);
+  const selection = useAppSelector(getSelectedTab);
   useEffect(() => {
-    response?.data?.productVariantsData?.length > 0 &&
+    response?.products &&
+      response?.products?.length > 0 &&
       setProductQnty(
-        response?.data?.productVariantsData?.map(
-          (product: ProductVariantsData) => {
-            return {
-              id: product?.id,
-              quantity: !_.isUndefined(
-                orderLine?.find(
+        response?.products?.map((product: Product) => {
+          return {
+            id: product?.id,
+            quantity: !_.isUndefined(
+              orderLine?.find(
+                (x) => parseInt(x.productVariantId) === product?.id
+              )?.quantity
+            )
+              ? orderLine?.find(
                   (x) => parseInt(x.productVariantId) === product?.id
-                )?.quantity
-              )
-                ? orderLine?.find(
-                    (x) => parseInt(x.productVariantId) === product?.id
-                  )?.quantity
-                : _.isUndefined(
-                    product?.productVariantAttribute?.minOrderQty
-                  ) || product?.productVariantAttribute?.minOrderQty === 0
-                ? 1
-                : product?.productVariantAttribute?.minOrderQty,
-            };
-          }
-        )
+                )?.quantity ?? 1
+              : !_.isUndefined(product?.productVariants[0]?.minOrderQty) &&
+                product?.productVariants[0]?.minOrderQty !== 0
+              ? 1
+              : product?.productVariants[0]?.minOrderQty,
+          };
+        })
       );
     orderLine?.length > 0 &&
       setProductIds(orderLine?.map((x) => parseInt(x.productVariantId)));
@@ -99,15 +114,55 @@ const ProductsList = (props: ProductsListProps) => {
   }, [productIds, productQnty]);
 
   const updateSelection = (id: number, minQty: number, maxQty: number) => {
-    let selectedQnty = productQnty.find((x) => x.id === id)?.quantity ?? 1;
-    setProductIds(
-      productIds.includes(id)
-        ? productIds.filter((productId) => productId !== id)
-        : selectedQnty >= minQty && maxQty >= selectedQnty
-        ? [...productIds, id]
-        : productIds
-    );
+    if (fromSchemes) {
+      setProductIds(
+        productIds.includes(id)
+          ? productIds.filter((productId) => productId !== id)
+          : [...productIds, id]
+      );
+    } else {
+      let selectedQnty = productQnty.find((x) => x.id === id)?.quantity ?? 1;
+      setProductIds(
+        productIds.includes(id)
+          ? productIds.filter((productId) => productId !== id)
+          : selectedQnty >= minQty && maxQty >= selectedQnty
+          ? [...productIds, id]
+          : productIds
+      );
+    }
   };
+
+  const inputs = useAppSelector(getBuyXGetYInputs);
+  useEffect(() => {
+    if (fromSchemes) {
+      if (selectedScheme === SchemeTypes.BUYXGETY) {
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          dispatch(
+            updateBuyXGetYInputs({
+              ...inputs,
+              SkusX: productIds.map(
+                (item) =>
+                  response?.products.find((x) => x.id == item)?.parentSku
+              ),
+            })
+          );
+        } else if (selection === SchemeActionButtons.ACTIONS) {
+          dispatch(
+            updateBuyXGetYInputs({
+              ...inputs,
+              SkusY:
+                productIds.map(
+                  (item) =>
+                    response?.products.find((x) => x.id == item)?.parentSku
+                ) ?? [],
+            })
+          );
+        }
+      } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+      }
+    }
+  }, [fromSchemes, productIds]);
+
   const tableHeader = (headerText: string) => {
     return (
       <div
@@ -139,7 +194,7 @@ const ProductsList = (props: ProductsListProps) => {
       Header: () => {
         return tableHeader('SKU');
       },
-      accessor: (data: ProductVariantsData) => {
+      accessor: (data: Product) => {
         return (
           <div
             style={{
@@ -151,14 +206,14 @@ const ProductsList = (props: ProductsListProps) => {
               onClick={() => {
                 updateSelection(
                   data?.id,
-                  _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
-                    data?.productVariantAttribute?.minOrderQty === 0
+                  _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
+                    data?.productVariants[0]?.minOrderQty === 0
                     ? 1
-                    : data?.productVariantAttribute?.minOrderQty,
-                  _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
-                    data?.productVariantAttribute?.maxOrderQty === 0
+                    : data?.productVariants[0]?.minOrderQty,
+                  _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
+                    data?.productVariants[0]?.maxOrderQty === 0
                     ? 1000
-                    : data?.productVariantAttribute?.maxOrderQty
+                    : data?.productVariants[0]?.maxOrderQty
                 );
               }}
               src={
@@ -175,19 +230,19 @@ const ProductsList = (props: ProductsListProps) => {
                 marginLeft: '20px',
               }}
             >
-              {data.sku ?? '-'}
+              {data?.productVariants[0]?.sku ?? '-'}
             </div>
           </div>
         );
       },
     },
     {
-      id: 'Title',
+      id: 'title',
       Header: () => {
         return tableHeader('Title');
       },
-      accessor: (data: ProductVariantsData) => {
-        const skuName = data?.translations[0].name ?? '-';
+      accessor: (data: Product) => {
+        const skuName = data?.productVariants[0]?.name ?? '-';
         return (
           <div
             style={{
@@ -216,12 +271,12 @@ const ProductsList = (props: ProductsListProps) => {
       },
     },
     {
-      id: 'Price',
+      id: 'price',
       Header: () => {
         return tableHeader('Price');
       },
-      accessor: (data: ProductVariantsData) => {
-        const price = data?.productVariantPrices[0]?.price ?? 0;
+      accessor: (data: Product) => {
+        const price = data?.productVariants[0]?.price ?? 0;
         return (
           <div
             style={{
@@ -238,33 +293,31 @@ const ProductsList = (props: ProductsListProps) => {
       },
     },
     {
-      id: 'Quantity',
+      id: 'quantity',
       Header: () => {
         return tableHeader('Quantity');
       },
-      accessor: (data: ProductVariantsData) => {
-        const qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
-        const minOrderQty =
-          _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
-          data?.productVariantAttribute?.minOrderQty === 0
+      accessor: (data: Product) => {
+        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
+        let minOrderQty =
+          _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
+          data?.productVariants[0]?.minOrderQty === 0
             ? 1
-            : data?.productVariantAttribute?.minOrderQty ?? 1;
-        const maxOrderQty =
-          _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
-          data?.productVariantAttribute?.maxOrderQty === 0
+            : data?.productVariants[0]?.minOrderQty;
+        let maxOrderQty =
+          _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
+          data?.productVariants[0]?.maxOrderQty === 0
             ? 1000
-            : data?.productVariantAttribute?.maxOrderQty ?? 1000;
-        const qtyMultiplier =
-          _.isUndefined(data?.productVariantAttribute?.qtyMultiplier) ||
-          data?.productVariantAttribute?.qtyMultiplier === 0
+            : data?.productVariants[0]?.maxOrderQty;
+        let qtyMultiplier =
+          _.isUndefined(data?.productVariants[0]?.qtyMultiplier) ||
+          data?.productVariants[0]?.qtyMultiplier === 0
             ? 1
-            : data?.productVariantAttribute?.qtyMultiplier ?? 1;
-
-        const isAllowedMultiplier =
+            : data?.productVariants[0]?.qtyMultiplier ?? 1;
+        let isAllowedMultiplier =
           minOrderQty > qnty ||
           qnty > maxOrderQty ||
           qnty % qtyMultiplier !== 0;
-
         return (
           <div>
             <div
@@ -391,7 +444,7 @@ const ProductsList = (props: ProductsListProps) => {
                   ...fontConfig.default.regular,
                 }}
               >
-                {data?.productVariantAttribute?.baseUom ?? 'PCS'}
+                {data?.productVariants[0]?.baseUom ?? 'PCS'}
               </div>
             </div>
           </div>
@@ -399,11 +452,11 @@ const ProductsList = (props: ProductsListProps) => {
       },
     },
     {
-      id: 'UOM',
+      id: 'uom',
       Header: () => {
         return tableHeader('UOM Conversion');
       },
-      accessor: (data: ProductVariantsData) => {
+      accessor: (data: Product) => {
         return (
           <div
             style={{
@@ -413,7 +466,7 @@ const ProductsList = (props: ProductsListProps) => {
               marginLeft: '8%',
             }}
           >
-            {data?.productVariantAttribute?.packSize ?? '-'}
+            {data?.productVariants[0]?.packSize ?? '-'}
           </div>
         );
       },
@@ -423,10 +476,10 @@ const ProductsList = (props: ProductsListProps) => {
       Header: () => {
         return tableHeader('Value');
       },
-      accessor: (data: ProductVariantsData) => {
+      accessor: (data: Product) => {
         let value = (
           (productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0) *
-          (data?.productVariantPrices[0]?.price / 100 ?? 0)
+          (data?.productVariants[0]?.price / 100 ?? 0)
         ).toFixed(2);
         return (
           <div
@@ -585,11 +638,48 @@ const ProductsList = (props: ProductsListProps) => {
         );
       },
     },
+    {
+      id: 'hsn',
+      Header: () => {
+        return tableHeader('HSN Code');
+      },
+      accessor: (data: Product) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div
+              style={{
+                textAlign: 'left',
+                fontSize: '14px',
+                ...fontConfig.default.regular,
+                marginLeft: '12%',
+              }}
+            >
+              {data?.productVariants[0].hsnCode ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
   ];
+
+  const requiredColumns = fromSchemes
+    ? columns.filter((x) =>
+        ['sku', 'title', 'price', 'uom', 'hsn'].includes(x.id)
+      )
+    : columns.filter((x) =>
+        ['sku', 'title', 'price', 'quantity', 'uom', 'value'].includes(x.id)
+      );
+
   return (
     <ReactTable
-      data={response?.data?.productVariantsData ?? []}
-      columns={columns}
+      data={response?.products ?? []}
+      columns={requiredColumns}
       padding={16}
       isCustomer={false}
       navigation={() => {}}
