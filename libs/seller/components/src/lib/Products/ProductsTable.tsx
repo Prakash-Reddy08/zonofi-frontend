@@ -409,7 +409,7 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState)
+            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
               ? dynamicHeadingState[1]?.name
               : '-'}
           </div>
