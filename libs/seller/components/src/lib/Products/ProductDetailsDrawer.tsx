@@ -492,7 +492,7 @@ const ProductDetailsDrawer = (props) => {
                     >
                       {obj.values.slice(0, obj.limit).map(item => (
                         <View style={styles.facetValue}>
-                          <Text style={styles.span1}>{item}{'  '}</Text>
+                          <Text style={styles.span1}>{'  '}{item}{'  '}</Text>
                           <Pressable style={styles.span2} onPress = {() => onDeleteFacetValue(obj.id, item)}>
                             <Text style={{color: "#ffffff"}}>✖</Text>
                           </Pressable>
@@ -919,7 +919,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans,'
   },
   facetValue: {
-    padding: 10,
     width: 'auto',
     height: 19,
     borderRadius: 3,
