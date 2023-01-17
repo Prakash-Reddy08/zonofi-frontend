@@ -26,6 +26,7 @@ const ProductsList = (props: ProductsListProps) => {
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
   const orderLine = order?.orderLine ?? [];
+
   useEffect(() => {
     response?.data?.productVariantsData?.length > 0 &&
       setProductQnty(
@@ -33,16 +34,19 @@ const ProductsList = (props: ProductsListProps) => {
           (product: ProductVariantsData) => {
             return {
               id: product?.id,
-              quantity:
-                orderLine?.length > 0
-                  ? orderLine?.find(
-                      (x) => parseInt(x.productVariantId) === product?.id
-                    )?.quantity
-                  : _.isUndefined(
-                      product?.productVariantAttribute?.minOrderQty
-                    ) || product?.productVariantAttribute?.minOrderQty === 0
-                  ? 1
-                  : product?.productVariantAttribute?.minOrderQty,
+              quantity: !_.isUndefined(
+                orderLine?.find(
+                  (x) => parseInt(x.productVariantId) === product?.id
+                )?.quantity
+              )
+                ? orderLine?.find(
+                    (x) => parseInt(x.productVariantId) === product?.id
+                  )?.quantity
+                : _.isUndefined(
+                    product?.productVariantAttribute?.minOrderQty
+                  ) || product?.productVariantAttribute?.minOrderQty === 0
+                ? 1
+                : product?.productVariantAttribute?.minOrderQty,
             };
           }
         )
@@ -239,17 +243,28 @@ const ProductsList = (props: ProductsListProps) => {
         return tableHeader('Quantity');
       },
       accessor: (data: ProductVariantsData) => {
-        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
-        let minOrderQty =
+        const qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
+        const minOrderQty =
           _.isUndefined(data?.productVariantAttribute?.minOrderQty) ||
           data?.productVariantAttribute?.minOrderQty === 0
             ? 1
-            : data?.productVariantAttribute?.minOrderQty;
-        let maxOrderQty =
+            : data?.productVariantAttribute?.minOrderQty ?? 1;
+        const maxOrderQty =
           _.isUndefined(data?.productVariantAttribute?.maxOrderQty) ||
           data?.productVariantAttribute?.maxOrderQty === 0
             ? 1000
-            : data?.productVariantAttribute?.maxOrderQty;
+            : data?.productVariantAttribute?.maxOrderQty ?? 1000;
+        const qtyMultiplier =
+          _.isUndefined(data?.productVariantAttribute?.qtyMultiplier) ||
+          data?.productVariantAttribute?.qtyMultiplier === 0
+            ? 1
+            : data?.productVariantAttribute?.qtyMultiplier ?? 1;
+
+        const isAllowedMultiplier =
+          minOrderQty > qnty ||
+          qnty > maxOrderQty ||
+          qnty % qtyMultiplier !== 0;
+
         return (
           <div>
             <div
@@ -261,19 +276,75 @@ const ProductsList = (props: ProductsListProps) => {
                 marginLeft: '6%',
               }}
             >
+              {isAllowedMultiplier && (
+                <div style={{ marginLeft: -30 }}>
+                  <Popup
+                    trigger={
+                      <img
+                        src={SVGS.infoOutlineIcon}
+                        style={{
+                          cursor: 'pointer',
+                          zIndex: 9999,
+                        }}
+                      />
+                    }
+                    on={['click']}
+                    position={['bottom center', 'top center']}
+                    closeOnDocumentClick
+                    contentStyle={{ zIndex: 99999 }}
+                    arrowStyle={{ color: '#34353e' }}
+                  >
+                    <div
+                      style={{
+                        backgroundColor: '#34353e',
+                        padding: '15px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#9295a5',
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '1px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        INCORRECT Quantity
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#fff',
+                          fontSize: '14px',
+                          paddingTop: '6px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        {qnty % qtyMultiplier !== 0
+                          ? `Please enter a quantity in multipliers of 
+                        ${qtyMultiplier}`
+                          : `Please enter a quantity between the range ${minOrderQty}
+                        - ${maxOrderQty}`}
+                      </p>
+                    </div>
+                  </Popup>
+                </div>
+              )}
               <div className="editInputBox">
                 <input
                   style={{
-                    borderWidth: 1,
+                    borderWidth: 2,
                     borderStyle: 'solid',
                     borderColor: productIds?.includes(data?.id)
-                      ? colors.mediumAquamarine.color
-                      : minOrderQty > qnty || qnty > maxOrderQty
+                      ? colors.munsellGreen.color
+                      : isAllowedMultiplier
                       ? colors.venetianRed.color
                       : colors.manatee.opacity50,
-                    borderRadius: 4,
+                    borderRadius: 8,
                     width: 47,
-                    height: 35,
+                    height: 30,
                     fontSize: 14,
                     padding: 3,
                     color: colors.zonoWhite.color,
@@ -283,6 +354,7 @@ const ProductsList = (props: ProductsListProps) => {
                     alignSelf: 'center',
                     ...fontConfig.default.regular,
                     outline: 'none',
+                    marginLeft: isAllowedMultiplier ? 10 : 0,
                   }}
                   value={qnty}
                   onChange={(e) =>
@@ -297,12 +369,14 @@ const ProductsList = (props: ProductsListProps) => {
                 {(minOrderQty > qnty || qnty > maxOrderQty) && (
                   <div
                     style={{
-                      textAlign: 'center',
-                      fontSize: '10px',
+                      fontSize: '12px',
                       fontWeight: 'bold',
                       color: colors.lightGrey.color,
                       fontFamily: 'Fira Sans',
-                      marginTop: 5,
+                      marginTop: 6,
+                      paddingLeft: 5,
+                      marginLeft: 5,
+                      fontStyle: 'italic',
                     }}
                   >
                     Limit • {minOrderQty} - {maxOrderQty}

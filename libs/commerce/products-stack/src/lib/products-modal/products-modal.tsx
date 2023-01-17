@@ -188,8 +188,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
                 cardStyle={styles.buttonContainer}
               >
                 <TouchableOpacity
-                  onPress={async () => {
-                    await addProductsToOrder();
+                  onPress={() => {
+                    addProductsToOrder();
                   }}
                   style={styles.modalButton}
                   disabled={

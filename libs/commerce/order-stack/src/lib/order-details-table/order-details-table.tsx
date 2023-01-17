@@ -350,6 +350,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             ? 1
             : productVariantAttribute?.qtyMultiplier ?? 1;
 
+        const baseUOM = productVariantAttribute?.baseUom ?? 'PCS';
+
         const isAllowedQnty =
           minOrderQty <= qnty &&
           qnty <= maxOrderQty &&
@@ -490,7 +492,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   marginLeft: 5,
                 }}
               >
-                {'PCS'}
+                {baseUOM}
               </div>
             </div>
             {(minOrderQty > qnty || qnty > maxOrderQty) && (
@@ -537,7 +539,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 color: colors.manatee.color,
               }}
             >
-              {'PCS'}
+              {baseUOM}
             </div>
           </div>
         );
