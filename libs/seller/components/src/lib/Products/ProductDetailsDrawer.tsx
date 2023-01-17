@@ -82,7 +82,6 @@ const ProductDetailsDrawer = (props) => {
     setSelectedFacetName('')
   }
 
-  console.log('ar27', selectedFacetValues, resetValues)
   const inputColor = focus
     ? colors.linkColor.color
     : colors.containerColor.color;

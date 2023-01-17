@@ -194,7 +194,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                     },
                   ]}
                 >
-                  <Text style={{ color: 'white', fontSize: 14 }}>{`+ ${
+                  <Text style={{ color: 'white', fontSize: 13 }}>{`+ ${
                     value.length - 2
                   }`}</Text>
                 </View>
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   regularText14Grey: {
     fontFamily: 'Fira Sans, Regular',
-    fontSize: 14,
+    fontSize: 13,
     color: colors.manatee.color,
   },
   boldText16: {
