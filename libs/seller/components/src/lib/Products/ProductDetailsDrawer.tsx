@@ -3,15 +3,17 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View, Pressable, Image } from 'react-native';
 import ProductDetailsItem from './ProductDetailsItem';
 import ProductDetailsItemInfo from './ProductDetailsItemInfo';
 import ProductFeaturesItem from './ProductFeaturesItem';
 import Icon from 'react-native-easy-icon';
 import ProductDetailsHeader from './ProductDetailsHeader';
 import { Divider } from 'react-native-paper';
+import {SVGS, PNGS} from '../Assets'
 const ProductDetailsDrawer = (props) => {
   const { open, closeDrawer } = props;
+  const [drawer, setDrawer] = useState(false)
   const [selected, setSelected] = useState('Details');
   const dummyData = [
     {
@@ -170,83 +172,111 @@ const ProductDetailsDrawer = (props) => {
     }
   };
   return (
+    <>
+
     <Drawer
-      open={open}
-      onClose={closeDrawer}
+      open={drawer}
       direction="right"
       className="bla bla bla"
       style={{ width: '35%', backgroundColor: '#21222B' }}
       // overlayOpacity={0}
-    >
-      <ProductDetailsHeader closeDrawer={closeDrawer} />
-      <Divider style={styles.divider} />
-      <View
-        style={{
-          marginLeft: '6.5%',
-          marginRight: '5%',
-          marginBottom: '3%',
-          marginTop: '1.5%',
-        }}
-      >
-        <Text style={styles.regular}>Goodknight Active +Coil (Low Smoke )</Text>
+    > 
+      <View style={styles.container}>
+        <Pressable style={styles.closeDrawer} onPress={() => setDrawer(!Drawer)}>
+          <Image source={{uri: SVGS.NextArrow}} style={styles.arrowIcon} />
+        </Pressable>
+        <View style={{flex: 2}}>
+          <ProductDetailsHeader closeDrawer={setDrawer} />
+          <Divider style={styles.divider} />
+          <View
+            style={{
+              marginLeft: '6.5%',
+              marginRight: '5%',
+              marginBottom: '3%',
+              marginTop: '1.5%',
+            }}
+          >
+            <Text style={styles.regular}>Goodknight Active +Coil (Low Smoke )</Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginLeft: '7%',
+              marginRight: '6%',
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                setSelected('Details');
+              }}
+            >
+              <Text
+                style={selected === 'Details' ? styles.highlight : styles.medium}
+              >
+                Details
+              </Text>
+              {selected === 'Details' && (
+                <View style={[styles.underline, { width: 43 }]}></View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                setSelected('Listing');
+              }}
+            >
+              <Text
+                style={selected === 'Listing' ? styles.highlight : styles.medium}
+              >
+                Listing
+              </Text>
+              {selected === 'Listing' && (
+                <View style={[styles.underline, { width: 45 }]}></View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                setSelected('Inventory');
+              }}
+            >
+              <Text
+                style={selected === 'Inventory' ? styles.highlight : styles.medium}
+              >
+                Inventory
+              </Text>
+              {selected === 'Inventory' && (
+                <View style={[styles.underline, { width: 60 }]}></View>
+              )}
+            </TouchableOpacity>
+          </View>
+          <div style={{
+              overflowY: 'scroll', 
+              overflowX: 'hidden',
+              height: '88vh',
+            }}
+          >
+            <View style={{paddingBottom: 265,  height: 'auto' }}>
+              {toggleSwitch(selected)}
+            </View>
+          </div>
+        </View>
       </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginLeft: '7%',
-          marginRight: '6%',
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => {
-            setSelected('Details');
-          }}
-        >
-          <Text
-            style={selected === 'Details' ? styles.highlight : styles.medium}
-          >
-            Details
-          </Text>
-          {selected === 'Details' && (
-            <View style={[styles.underline, { width: 43 }]}></View>
-          )}
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => {
-            setSelected('Listing');
-          }}
-        >
-          <Text
-            style={selected === 'Listing' ? styles.highlight : styles.medium}
-          >
-            Listing
-          </Text>
-          {selected === 'Listing' && (
-            <View style={[styles.underline, { width: 45 }]}></View>
-          )}
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => {
-            setSelected('Inventory');
-          }}
-        >
-          <Text
-            style={selected === 'Inventory' ? styles.highlight : styles.medium}
-          >
-            Inventory
-          </Text>
-          {selected === 'Inventory' && (
-            <View style={[styles.underline, { width: 60 }]}></View>
-          )}
-        </TouchableOpacity>
-      </View>
-      {toggleSwitch(selected)}
     </Drawer>
+    {!drawer && (
+      <Pressable style={styles.openDrawer} onPress={() => setDrawer(true)}>
+        <Image source={{uri: PNGS.PreviousArrow}} style={styles.arrowIcon} />
+      </Pressable>
+    )}
+    </>
   );
 };
 
 const styles = EStyleSheet.create({
+  container: {
+    diplay: 'flex',
+    flexDirection: 'row',
+    minHeight: '100vh',
+  },
   header: {
     height: '10%',
     backgroundColor: '#232630',
@@ -294,6 +324,23 @@ const styles = EStyleSheet.create({
     backgroundColor: '#64E6BA',
     marginTop: '1%',
     borderRadius: 6,
+  },
+  openDrawer: {
+    alignSelf: 'flex-end',
+    position: 'absolute',
+    top: '36vh',
+    left: '92.1vw',
+  },
+  closeDrawer: {
+    alignSelf: 'center',
+    flex: 1,
+    maxWidth: 60,
+    marginLeft: -30,
+  },
+  arrowIcon: {
+    height: 60, 
+    width: 60, 
+    borderRadius: 29,
   },
 });
 

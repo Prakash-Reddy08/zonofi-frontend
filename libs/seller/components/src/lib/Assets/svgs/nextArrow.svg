@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <g id="Group_214560" data-name="Group 214560" transform="translate(-807 -384)">
+    <g id="Ellipse_4372" data-name="Ellipse 4372" transform="translate(807 384)" fill="#21222b" stroke="#34353e" stroke-width="2">
+      <circle cx="24" cy="24" r="24" stroke="none"/>
+      <circle cx="24" cy="24" r="23" fill="none"/>
+    </g>
+    <g id="Group_53262" data-name="Group 53262" transform="translate(852.452 350.21) rotate(45)">
+      <line id="Line_4050" data-name="Line 4050" x2="12.847" transform="translate(16.5 52.5)" fill="none" stroke="#565767" stroke-linecap="round" stroke-width="3"/>
+      <line id="Line_4051" data-name="Line 4051" y1="12.847" transform="translate(29.347 52.5)" fill="none" stroke="#565767" stroke-linecap="round" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
