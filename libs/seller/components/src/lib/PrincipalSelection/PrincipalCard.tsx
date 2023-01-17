@@ -1,31 +1,22 @@
 //@ts-nocheck
-import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
-import React, { useState} from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { SVGS } from '../../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { connect } from 'react-redux';
-import { dispatch, updateSelectedPrincipal, userOperations, customerOperations, workspacesOperations, linkedWorkspacesOperations  } from '@zonofi/seller-store';
-import { Console } from 'console';
+import {
+  dispatch,
+  updateSelectedPrincipal,
+  userOperations,
+  customerOperations,
+} from '@zonofi/seller-store';
+import moment from 'moment';
 
-const PrincipalCard = ({ navigateTo,principal, principalWorkspaceId, getCustomerSummary}) => {
-  const [principalData, setPincipalData] = useState([])
+const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const imageChar = (name) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
-  
-  React.useEffect(() => {
-    const getPrincipal = async () => {
-      const user = userOperations.getUser();
-      const response = await getCustomerSummary(user.workspaceId)
-      setPincipalData(response)
-    }
-    getPrincipal()
-  },[])
-
 
   const updateSelectedPrincipalData = () => {
     dispatch(
@@ -79,7 +70,11 @@ const PrincipalCard = ({ navigateTo,principal, principalWorkspaceId, getCustomer
         </View>
         <View style={{ paddingRight: '4%', width: '50%' }}>
           <Text style={[styles.headerRight, styles.title]}>CONNECTED</Text>
-          <Text style={styles.info}>{principal?.lastConnectedDate ?? '-'}</Text>
+          <Text style={styles.info}>
+            {summary?.creationDate
+              ? moment(summary?.creationDate)?.format('DD MMM YYYY')
+              : '-'}
+          </Text>
         </View>
       </View>
     );
@@ -119,46 +114,42 @@ const PrincipalCard = ({ navigateTo,principal, principalWorkspaceId, getCustomer
     );
   };
 
-  return (   
+  return (
     <View style={styles.container}>
       {renderHeader()}
-      <View style={{
+      <View
+        style={{
           justifyContent: 'space-between',
           height: '80%',
-        }}>
-        {true ?  (
-            <>
-            {principalData.map(principal => {
-              return (
-              <View style={{
-                justifyContent: 'space-between',
-                height: '60%',
-              }}>
-               {principal.workspaceId === principalWorkspaceId && (
-                <View style={styles.detailsContainer}>
-                  <View style={styles.detailsColumn}>
-                    {renderInfo(
-                      'TOTAL ORDERS - 30 DAYS',
-                      principal?.totalOrders ?? 25
-                    )}
-                    {renderInfo(
-                      'ORDERS TO BE DELIVERED',
-                      principal?.pendingDeliveryOrders ?? 10
-                    )}
-                  </View>
-                  <View style={styles.detailsColumn}>
-                    {renderInfo(
-                      'CURRENT OUTSTANDING',
-                      `₹ ${principal?.outstandingAmt ?? 50}`
-                    )}
-                    {renderInfo('TOTAL NO.OF CLAIMS', principal?.totalClaims ?? 30)}
-                  </View>
-                </View>
-               )}
+        }}
+      >
+        {!isLoading ? (
+          <View
+            style={{
+              justifyContent: 'space-between',
+              height: '60%',
+            }}
+          >
+            <View style={styles.detailsContainer}>
+              <View style={styles.detailsColumn}>
+                {renderInfo(
+                  'TOTAL ORDERS - 30 DAYS',
+                  summary?.totalOrders ?? 25
+                )}
+                {renderInfo(
+                  'ORDERS TO BE DELIVERED',
+                  summary?.pendingDeliveryOrders ?? 10
+                )}
               </View>
-              )
-            })}
-          </>
+              <View style={styles.detailsColumn}>
+                {renderInfo(
+                  'CURRENT OUTSTANDING',
+                  `₹ ${summary?.outstandingAmt ?? 50}`
+                )}
+                {renderInfo('TOTAL NO.OF CLAIMS', summary?.totalClaims ?? 30)}
+              </View>
+            </View>
+          </View>
         ) : (
           <ActivityIndicator
             color="#9295A5"
@@ -342,14 +333,4 @@ const styles = StyleSheet.create({
   },
 });
 
-
-const mapDispatchToProps = {
-  getCustomerSummary: customerOperations.getCustomerSummary
-};
-
-
-
-export default connect(
-  null,
-  mapDispatchToProps
-)(PrincipalCard);
+export default PrincipalCard;

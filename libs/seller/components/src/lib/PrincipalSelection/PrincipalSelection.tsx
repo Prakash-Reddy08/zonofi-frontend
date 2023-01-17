@@ -1,8 +1,8 @@
 // @ts-nocheck
-import React, { useState, useEffect } from 'react';
-import { TouchableOpacity, View, Text, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -12,15 +12,31 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
+  customerOperations,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import PrincipalCard from './PrincipalCard';
 
-const PrincipalSelectionScreen = ({ linkedWorkSpaces, workspaceData }) => {
+const PrincipalSelectionScreen = ({
+  linkedWorkSpaces,
+  workspaceData,
+  getCustomerSummary,
+}) => {
   const route = useRoute();
   const navigation = useNavigation();
-  const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [principalData, setPrincipalData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  React.useEffect(() => {
+    const getPrincipal = async () => {
+      const response = await getCustomerSummary(workspaceData?.id);
+      setPrincipalData(response);
+    };
+    setIsLoading(true);
+    getPrincipal();
+    setIsLoading(false);
+  }, [workspaceData?.id]);
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -70,7 +86,14 @@ const PrincipalSelectionScreen = ({ linkedWorkSpaces, workspaceData }) => {
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
-              <PrincipalCard principal={principal} principalWorkspaceId={principal.principalWorkspaceId} navigateTo={navigateTo} />
+              <PrincipalCard
+                principal={principal}
+                summary={principalData?.find(
+                  (x) => x?.workspaceId === principal?.principalWorkspaceId
+                )}
+                isLoading={isLoading}
+                navigateTo={navigateTo}
+              />
             );
           })}
         </View>
@@ -130,7 +153,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
@@ -146,7 +169,9 @@ const mapStateToProps = ({}, props) => {
     linkedWorkSpaces,
   };
 };
-const mapDispatchToProps = {};
+const mapDispatchToProps = {
+  getCustomerSummary: customerOperations.getCustomerSummary,
+};
 
 export default connect(
   mapStateToProps,
