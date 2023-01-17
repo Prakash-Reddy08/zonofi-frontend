@@ -21,6 +21,7 @@ interface OrderDetailsTableProps {
   orderlineData: OrderLine[];
   workspaceId: string;
   orderId: number;
+  setIsRefreshSummary: (value: boolean) => void;
 }
 
 interface ProductQnty {
@@ -35,6 +36,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderlineData,
   workspaceId,
   orderId,
+  setIsRefreshSummary,
 }) => {
   const [getProductDetails, ProductDetailsResponse] =
     useGetProductsDetailsMutation();
@@ -101,6 +103,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   };
 
   const addOrder = (pId: string) => {
+    setIsRefreshSummary(false);
     setUpdateQuantityLoading(pId);
     if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
@@ -202,8 +205,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'left',
-              width:"82%",
-              marginLeft:"2.8%"
+              width: '82%',
+              marginLeft: '2.8%',
             }}
           >
             <div
@@ -253,7 +256,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              marginLeft:"5.4%"
+              marginLeft: '5.4%',
             }}
           >
             {false ? (
@@ -456,6 +459,13 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 ) : null)}
 
               <input
+                className={
+                  changeQuantity && isAllowedQnty
+                    ? 'editInputBoxSuccess'
+                    : isAllowedMultiplier
+                    ? 'editInputBoxFailed'
+                    : 'editInputBox'
+                }
                 onChange={(e) => {
                   updateQuantity(data?.productVariantId, e.target.value);
                 }}
@@ -465,16 +475,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   height: 30,
                   display: 'inline-block',
                   padding: 3,
-                  borderColor:
-                    changeQuantity && isAllowedQnty
-                      ? colors.munsellGreen.color
-                      : isAllowedMultiplier
-                      ? colors.venetianRed.color
-                      : colors.manatee.opacity50,
                   borderWidth: 2,
                   borderRadius: 8,
                   color: '#FFFFFF',
-                  outline: 'none',
                   backgroundColor: colors.eerieBlack.primary,
                   borderStyle: 'solid',
                   textAlign: 'center',
@@ -577,7 +580,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               alignItems: 'center',
               marginLeft: '10%',
               width: '80%',
-
             }}
           >
             <div

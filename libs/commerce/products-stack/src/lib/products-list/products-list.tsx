@@ -61,8 +61,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 )?.quantity ?? 1
               : !_.isUndefined(product?.productVariants[0]?.minOrderQty) &&
                 product?.productVariants[0]?.minOrderQty !== 0
-              ? 1
-              : product?.productVariants[0]?.minOrderQty,
+              ? product?.productVariants[0]?.minOrderQty
+              : 1,
           };
         })
       );
@@ -74,7 +74,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     productId: number,
     value: string,
     minQty: number,
-    maxQty: number
+    maxQty: number,
+    qntyMultiplier: number
   ) => {
     setProductQnty(
       productQnty.map((x) => {
@@ -86,7 +87,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     if (
       value.length !== 0 &&
       parseInt(value) >= minQty &&
-      maxQty >= parseInt(value)
+      maxQty >= parseInt(value) &&
+      parseInt(value) % qntyMultiplier === 0
     ) {
       setProductIds(
         productIds.includes(productId) ? productIds : [...productIds, productId]
@@ -113,7 +115,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     );
   }, [productIds, productQnty]);
 
-  const updateSelection = (id: number, minQty: number, maxQty: number) => {
+  const updateSelection = (
+    id: number,
+    minQty: number,
+    maxQty: number,
+    qntyMultiplier: number
+  ) => {
     if (fromSchemes) {
       setProductIds(
         productIds.includes(id)
@@ -125,7 +132,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       setProductIds(
         productIds.includes(id)
           ? productIds.filter((productId) => productId !== id)
-          : selectedQnty >= minQty && maxQty >= selectedQnty
+          : selectedQnty >= minQty &&
+            maxQty >= selectedQnty &&
+            selectedQnty % qntyMultiplier === 0
           ? [...productIds, id]
           : productIds
       );
@@ -195,6 +204,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         return tableHeader('SKU');
       },
       accessor: (data: Product) => {
+        let minOrderQty =
+          _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
+          data?.productVariants[0]?.minOrderQty === 0
+            ? 1
+            : data?.productVariants[0]?.minOrderQty;
+        let maxOrderQty =
+          _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
+          data?.productVariants[0]?.maxOrderQty === 0
+            ? 1000
+            : data?.productVariants[0]?.maxOrderQty;
+        let qtyMultiplier =
+          _.isUndefined(data?.productVariants[0]?.qtyMultiplier) ||
+          data?.productVariants[0]?.qtyMultiplier === 0
+            ? 1
+            : data?.productVariants[0]?.qtyMultiplier ?? 1;
         return (
           <div
             style={{
@@ -206,14 +230,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               onClick={() => {
                 updateSelection(
                   data?.id,
-                  _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
-                    data?.productVariants[0]?.minOrderQty === 0
-                    ? 1
-                    : data?.productVariants[0]?.minOrderQty,
-                  _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
-                    data?.productVariants[0]?.maxOrderQty === 0
-                    ? 1000
-                    : data?.productVariants[0]?.maxOrderQty
+                  minOrderQty,
+                  maxOrderQty,
+                  qtyMultiplier
                 );
               }}
               src={
@@ -319,14 +338,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           qnty > maxOrderQty ||
           qnty % qtyMultiplier !== 0;
         return (
-          <div>
+          <div
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              display: 'flex',
+              alignItems: 'flex-start',
+              marginLeft: '6%',
+            }}
+          >
             <div
               style={{
                 flexDirection: 'row',
+                justifyContent: 'flex-start',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'flex-start',
-                marginLeft: '6%',
               }}
             >
               {isAllowedMultiplier && (
@@ -385,57 +411,41 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   </Popup>
                 </div>
               )}
-              <div className="editInputBox">
-                <input
-                  style={{
-                    borderWidth: 2,
-                    borderStyle: 'solid',
-                    borderColor: productIds?.includes(data?.id)
-                      ? colors.munsellGreen.color
-                      : isAllowedMultiplier
-                      ? colors.venetianRed.color
-                      : colors.manatee.opacity50,
-                    borderRadius: 8,
-                    width: 47,
-                    height: 30,
-                    fontSize: 14,
-                    padding: 3,
-                    color: colors.zonoWhite.color,
-                    marginRight: 4,
-                    textAlign: 'center',
-                    backgroundColor: colors.eerieBlack.primary,
-                    alignSelf: 'center',
-                    ...fontConfig.default.regular,
-                    outline: 'none',
-                    marginLeft: isAllowedMultiplier ? 10 : 0,
-                  }}
-                  value={qnty}
-                  onChange={(e) =>
-                    updateQuantity(
-                      data?.id,
-                      e.target.value,
-                      minOrderQty,
-                      maxOrderQty
-                    )
-                  }
-                />
-                {(minOrderQty > qnty || qnty > maxOrderQty) && (
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 'bold',
-                      color: colors.lightGrey.color,
-                      fontFamily: 'Fira Sans',
-                      marginTop: 6,
-                      paddingLeft: 5,
-                      marginLeft: 5,
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    Limit • {minOrderQty} - {maxOrderQty}
-                  </div>
-                )}
-              </div>
+              <input
+                className={
+                  productIds?.includes(data?.id)
+                    ? 'editInputBoxSuccess'
+                    : isAllowedMultiplier
+                    ? 'editInputBoxFailed'
+                    : 'editInputBox'
+                }
+                style={{
+                  borderWidth: 2,
+                  borderStyle: 'solid',
+                  borderRadius: 8,
+                  width: 47,
+                  height: 30,
+                  fontSize: 14,
+                  padding: 3,
+                  color: colors.zonoWhite.color,
+                  marginRight: 4,
+                  textAlign: 'center',
+                  backgroundColor: colors.eerieBlack.primary,
+                  alignSelf: 'center',
+                  ...fontConfig.default.regular,
+                  marginLeft: isAllowedMultiplier ? 10 : 0,
+                }}
+                value={qnty}
+                onChange={(e) =>
+                  updateQuantity(
+                    data?.id,
+                    e.target.value,
+                    minOrderQty,
+                    maxOrderQty,
+                    qtyMultiplier
+                  )
+                }
+              />
               <div
                 style={{
                   textAlign: 'center',
@@ -447,6 +457,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 {data?.productVariants[0]?.baseUom ?? 'PCS'}
               </div>
             </div>
+            {(minOrderQty > qnty || qnty > maxOrderQty) && (
+              <div
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: colors.lightGrey.color,
+                  fontFamily: 'Fira Sans',
+                  marginTop: 6,
+                  fontStyle: 'italic',
+                }}
+              >
+                Limit • {minOrderQty} - {maxOrderQty}
+              </div>
+            )}
           </div>
         );
       },

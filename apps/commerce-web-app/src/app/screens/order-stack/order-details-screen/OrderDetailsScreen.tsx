@@ -53,6 +53,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [filterType, setFilterType] = useState('ALL');
   const [orderData, setOrderData] = useState([]);
+  const [isRefreshSummary, setIsRefreshSummary] = useState(true);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -223,12 +224,12 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   };
 
   useEffect(() => {
-    setOrderData(response?.data?.orderLine);
+    isRefreshSummary && setOrderData(response?.data?.orderLine);
   }, [response?.data?.orderLine]);
 
   return (
     <LinearGradientCard cardStyle={{ flex: 1 }}>
-      {response.isFetching ? (
+      {isRefreshSummary && response.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : (
         <>
@@ -253,6 +254,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
             orderlineData={orderData}
             workspaceId={workspaceId}
             orderId={orderId}
+            setIsRefreshSummary={setIsRefreshSummary}
           />
           <View>
             {modalVisible && (
