@@ -31,7 +31,7 @@ interface ProductDetailsInputData {
   upc: string;
   hsn: string;
   price: number;
-  msrp: number;
+  msrp?: number;
   sortOrder: number;
   minOrderQty: number;
   maxOrderQty: number;
@@ -80,16 +80,16 @@ const ProductDetailsDrawer = (props) => {
         sku: data[0]?.productVariants[0]?.sku ?? '-',
         upc: data[0]?.productVariants[0]?.ean ?? '-',
         hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
-        price: data[0]?.productVariants[0]?.price ?? 0,
-        msrp: 0,
-        sortOrder: data[0]?.productVariants[0]?.sortOrder ?? 0,
-        minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? 0,
-        maxOrderQty: data[0]?.productVariants[0]?.maxOrderQty ?? 0,
-        qtyMultiplier: data[0]?.productVariants[0]?.qtyMultiplier ?? 0,
+        price: data[0]?.productVariants[0]?.price ?? '-',
+        // msrp: 0,
+        sortOrder: data[0]?.productVariants[0]?.sortOrder ?? '-',
+        minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? '-',
+        maxOrderQty: data[0]?.productVariants[0]?.maxOrderQty ?? '-',
+        qtyMultiplier: data[0]?.productVariants[0]?.qtyMultiplier ?? '-',
         warranty: data[0]?.productVariants[0]?.warrentyInformation ?? '',
         condition: data[0]?.productVariants[0]?.condition ?? '',
         baseUom: data[0]?.productVariants[0]?.baseUom ?? '',
-        packSize: data[0]?.productVariants[0]?.packSize ?? 0,
+        packSize: data[0]?.productVariants[0]?.packSize ?? '-',
         grossWeight: '',
         netWeight: '',
         volume: 0,
@@ -99,7 +99,56 @@ const ProductDetailsDrawer = (props) => {
   const getData = async (id: number) => {
     let obj = {
       workspaceId: workspaceId,
-      payload: {},
+      payload: {
+        parentSku: productData?.sku,
+        name: productData?.title,
+        productVariants: [
+          {
+            name: productData?.title,
+            sku: productData?.sku,
+            sortOrder: productData?.sortOrder,
+            shortName: productData?.shortTitle,
+            shortDescription: productData?.description,
+            listPrice: productData?.price,
+            // taxCategoryId: productData?.,
+            // erpId: productData?.,
+            // vairantCode: '00037',
+            // saleUOM: 'PCS',
+            ean: productData?.upc,
+            hsnCode: productData?.hsn,
+            baseUom: productData?.baseUom,
+            packSize: productData?.packSize,
+            minOrderQty: productData?.minOrderQty,
+            maxOrderQty: productData?.maxOrderQty,
+            qtyMultiplier: productData?.qtyMultiplier,
+            grossWeight: productData?.grossWeight,
+            netWeight: productData?.netWeight,
+            volume: productData?.volume,
+            warrentyInformation: productData?.warranty,
+            condition: productData?.condition,
+            facets: [
+              {
+                name: 'Brand 15',
+                facetCode: 'Brand 15',
+                facetValues: [
+                  {
+                    facetValue: 'Nike 13',
+                    facetValueCode: 'Nike 13',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        facets: [],
+        customFields: {},
+        productAttributes: [
+          {
+            baseUom: '01',
+            packSize: 10,
+          },
+        ],
+      },
     };
     const res = await postProductDetails(obj);
   };
@@ -169,6 +218,146 @@ const ProductDetailsDrawer = (props) => {
   // };
 
   // console.log(input.length, 'length of input');
+  const viewData = [
+    {
+      heading: 'Description',
+      content: (
+        <Text style={styles.text}>
+          {data[0]?.productVariants[0]?.shortDescription ?? '-'}
+        </Text>
+      ),
+    },
+    {
+      heading: 'Identifiers',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'SKU CODE'}
+            value={data[0]?.productVariants[0]?.sku ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'UPC'}
+            value={data[0]?.productVariants[0]?.ean ?? '-'}
+          />
+          <ProductDetailsItemInfo
+            title={'HSN CODE'}
+            value={data[0]?.productVariants[0]?.hsnCode ?? '-'}
+          />
+          {/* <View
+            style={{
+              height: 24,
+              width: 24,
+              borderRadius: 12,
+              backgroundColor: '#9295A51A',
+              justifyContent: 'center',
+              alignItems: 'center',
+              alignSelf: 'center',
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'edit-2'}
+              size={12}
+              color={'#9295A5'}
+            />
+          </View> */}
+        </View>
+      ),
+    },
+    {
+      heading: 'Features',
+      content: (
+        <View>
+          {/* <ProductFeaturesItem domain={'Drug'} domainValue={'Glimepiride'} />
+          <ProductFeaturesItem domain={'Molecule'} domainValue={'Metformin'} /> */}
+          {data[0]?.productVariants[0]?.facets ??
+            [].map((item) => {
+              <ProductFeaturesItem
+                domain={item?.name}
+                domainValue={item?.values.map((x) => x.name.join(', '))}
+              />;
+            })}
+        </View>
+      ),
+    },
+    {
+      heading: 'Shipping & Sizing',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            paddingVertical: '3%',
+          }}
+        >
+          <View
+            style={{
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ marginBottom: 20 }}>
+              <ProductDetailsItemInfo
+                title={'PHYSICAL WEIGHT'}
+                value={'72 g'}
+              />
+            </View>
+            <ProductDetailsItemInfo title={'LENGTH'} value={'9 cm'} />
+          </View>
+          <View style={{ justifyContent: 'space-between' }}>
+            <ProductDetailsItemInfo
+              title={'BASE UOM'}
+              value={data[0]?.productVariants[0]?.baseUom ?? '-'}
+            />
+            <ProductDetailsItemInfo title={'BREADTH'} value={'4.5 cm'} />
+          </View>
+          <View style={{ justifyContent: 'space-between' }}>
+            <ProductDetailsItemInfo title={''} value={''} />
+            <ProductDetailsItemInfo title={'HEIGHT'} value={'8.2 cm'} />
+          </View>
+          <View style={{ justifyContent: 'space-between' }}>
+            {/* <View
+              style={{
+                height: 24,
+                width: 24,
+                borderRadius: 12,
+                backgroundColor: '#9295A51A',
+                justifyContent: 'center',
+                alignItems: 'center',
+                alignSelf: 'center',
+              }}
+            >
+              <Icon
+                type={'feather'}
+                name={'edit-2'}
+                size={12}
+                color={'#9295A5'}
+              />
+            </View> */}
+            <View></View>
+          </View>
+        </View>
+      ),
+    },
+    // {
+    //   heading: 'Media',
+    //   content: <View></View>,
+    // },
+  ];
   const dummyData = [
     {
       heading: 'Product Information',
@@ -271,7 +460,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Price'}
-              initialValue={productData?.price ?? 0}
+              initialValue={productData?.price ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, price: text })
               }
@@ -279,7 +468,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'MSRP'}
-              initialValue={productData?.msrp ?? 0}
+              initialValue={productData?.msrp ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, msrp: text })
               }
@@ -306,7 +495,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Sort Order'}
-              initialValue={productData?.sortOrder ?? 0}
+              initialValue={productData?.sortOrder ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, sortOrder: text })
               }
@@ -314,7 +503,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Min Order Qty'}
-              initialValue={productData?.minOrderQty ?? 0}
+              initialValue={productData?.minOrderQty ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, minOrderQty: text })
               }
@@ -324,7 +513,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Max Order Qty'}
-              initialValue={productData?.maxOrderQty ?? 0}
+              initialValue={productData?.maxOrderQty ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, maxOrderQty: text })
               }
@@ -332,7 +521,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Qty Multiplier'}
-              initialValue={productData?.qtyMultiplier ?? 0}
+              initialValue={productData?.qtyMultiplier ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, qtyMultiplier: text })
               }
@@ -350,7 +539,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Condition'}
-              initialValue={productData?.msrp ?? 0}
+              initialValue={productData?.msrp ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, condition: text })
               }
@@ -464,15 +653,29 @@ const ProductDetailsDrawer = (props) => {
     switch (screen) {
       case 'Details':
         return (
-          <View>
-            {dummyData.map((item, key) => (
-              <ProductDetailsItem
-                key={key}
-                heading={item.heading}
-                content={item.content}
-              />
-            ))}
-          </View>
+          <>
+            {enableIcon ? (
+              <View>
+                {dummyData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View>
+                {viewData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            )}
+          </>
         );
       case 'Listing & Inventory':
         return (
@@ -522,12 +725,25 @@ const ProductDetailsDrawer = (props) => {
       style={styles.drawer}
       overlayOpacity={0.2}
     >
-      {/* <ProductDetailsHeader closeDrawer={closeDrawer} /> */}
-      <CreateProductHeader enable={enableIcon} />
+      {enableIcon ? (
+        <CreateProductHeader enable={enableIcon} createProduct={getData} />
+      ) : (
+        <ProductDetailsHeader closeDrawer={closeDrawer} />
+      )}
       <Divider style={styles.divider} />
-      <View style={styles.productName}>
-        <Text style={styles.regular}>{data[0]?.name}</Text>
-      </View>
+      {!enableIcon ? (
+        <View style={styles.productName}>
+          <Text style={styles.regular}>
+            {data[0]?.productVariants[0]?.name ?? '-'}
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.productName}>
+          <Text style={styles.regular}>
+            {/* {data[0]?.productVariants[0]?.name ?? '-'} */}
+          </Text>
+        </View>
+      )}
       {enableIcon ? (
         <View style={styles.tabView}>
           <TouchableOpacity
