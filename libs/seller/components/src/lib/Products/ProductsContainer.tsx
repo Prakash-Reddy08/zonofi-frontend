@@ -33,7 +33,6 @@ const ProductsContainer = (props) => {
   const [isSearchActive, setIsSearchActive] = useState(false);
 
   const pageSize = 20;
-
   const getData = async () => {
     const obj = salesPage
       ? {
@@ -114,7 +113,9 @@ const ProductsContainer = (props) => {
       {state?.productLoadingState ? (
         <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
           <ProductsTable
-            workspaceId={selectedPrincipal?.principalWorkspaceId}
+            workspaceId={
+              salesPage ? workspaceId : selectedPrincipal?.principalWorkspaceId
+            }
             editIcon={salesPage}
           />
         </div>
