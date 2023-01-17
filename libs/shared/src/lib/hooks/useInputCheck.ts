@@ -48,8 +48,10 @@ export const useInput = () => {
         if (!checkResult.success) {
           result.push(checkResult);
           if (checkResult.error) {
-            //@ts-ignore
-            errorString.push(Strings[checkResult.error] || checkResult.error);
+            // @ts-ignore
+            errorString.push(
+              [checkResult.error].toString() || checkResult.error
+            );
           }
         }
       }

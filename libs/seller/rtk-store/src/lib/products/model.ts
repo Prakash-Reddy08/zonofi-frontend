@@ -1,18 +1,41 @@
 export interface Products {
-  productVariantsData: ProductVariantsData[];
   total: number;
   startRecord: number;
   endRecord: number;
+  products: Product[];
+  facets: Facets[];
 }
 
-export interface ProductVariantsData {
+export interface Facets {
   createdAt: string;
   updatedAt: string;
-  deletedAt: any;
+  isPrivate: boolean;
+  code: string;
+  id: number;
+  values: Value[];
+  name: string;
+}
+
+export interface Value {
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  id: number;
+  productVariantsCount: number;
+  name: string;
+}
+
+export interface Product {
+  parentSku: string;
   enabled: boolean;
   id: number;
-  productVariantPrices: ProductVariantPrice[];
-  translations: Translation[];
+  productVariants: ProductVariants[];
+}
+
+export interface ProductVariants {
+  facets: any[];
+  taxCategory: ProductsTaxCategory;
+  price: number;
   sku: string;
   sortOrder: number;
   stockOnHand: number;
@@ -20,21 +43,17 @@ export interface ProductVariantsData {
   outOfStockThreshold: number;
   useGlobalOutOfStockThreshold: boolean;
   trackInventory: string;
+  id: number;
+  taxCategoryId: number;
   productId: number;
-  productVariantAttribute: ProductVariantAttribute;
-  product: Product;
-}
-
-interface ProductVariantAttribute {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
+  name: string;
+  shortName: string;
+  shortDescription: null;
   productVariantId: string;
-  ean: string;
-  erpId: string;
-  vairantCode: string;
+  ean: null;
+  erpId: null;
   saleUOM: string;
-  hsnCode: string;
+  hsnCode: null | string;
   baseUom: null;
   warrentyInformation: string;
   condition: string;
@@ -44,31 +63,12 @@ interface ProductVariantAttribute {
   qtyMultiplier: number;
 }
 
-interface Product {
+export interface ProductsTaxCategory {
   createdAt: string;
   updatedAt: string;
-  deletedAt: null;
-  parentSku: string;
-  enabled: boolean;
-  id: number;
-}
-
-interface ProductVariantPrice {
-  createdAt: string;
-  updatedAt: string;
-  price: number;
-  id: number;
-  channelId: number;
-}
-
-interface Translation {
-  createdAt: string;
-  updatedAt: string;
-  languageCode: string;
   name: string;
-  shortDescription: string;
+  isDefault: boolean;
   id: number;
-  shortName: string;
 }
 
 export interface ProductsRequestParams {

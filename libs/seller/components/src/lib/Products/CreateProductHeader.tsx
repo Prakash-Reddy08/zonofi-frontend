@@ -15,10 +15,7 @@ const CreateProductHeader = (props) => {
       <View style={{ width: '26%' }}>
         <GradiantButton
           colors={enable ? ['#49CCA0', '#00AA70'] : ['#9295A5', '#9295A5']}
-          text={'Create'}
-          // onPress={() => {
-          //   //   setSelectedFilters(getSelectedFilters());
-          // }}
+          text={'Save'}
           onPress={createProduct}
         />
       </View>

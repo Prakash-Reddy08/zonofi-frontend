@@ -1,238 +1,28 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View, Pressable } from 'react-native';
-import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  LoadingSpinner,
+  ReactTable,
+  SchemeTypes,
+} from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { Scheme, useLazyGetAllSchemesQuery } from '@zonofi/seller-rtk-store';
 
-interface SchemeListProps {}
-
-interface SchemeObj {
-  id: number;
-  promotionCode: string;
-  documentDate: string;
-  Sku: number | string;
-  discription: number | string;
-  promoType: number | string;
-  baseValue: string;
-  freeValue: string;
+interface SchemeListProps {
+  workspaceId: string;
+  schemes: Scheme[];
+  isFetching: boolean;
 }
 
-const MOCK_DATA: SchemeObj[] = [
-  {
-    id: 1,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 2,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 3,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 4,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 5,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 6,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 7,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 8,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 9,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 10,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 11,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 12,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 13,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 14,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 15,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 16,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 17,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 18,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 19,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 20,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Offer',
-    baseValue: '66',
-    freeValue: '06',
-  },
-  {
-    id: 21,
-    promotionCode: '20180-248U25',
-    documentDate: '3-26-2022',
-    Sku: '834AE36443',
-    discription: 'Godrej mosquito repellent Natural Neem 5% discount',
-    promoType: 'Scheme',
-    baseValue: '66',
-    freeValue: '06',
-  },
-];
+export const SchemesList: React.FC<SchemeListProps> = ({ workspaceId, schemes, isFetching }) => {
 
-export const SchemesList: React.FC<SchemeListProps> = () => {
+
+
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -314,7 +104,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('Promotion Code');
       },
-      accessor: (data: SchemeObj) => {
+      accessor: (data: Scheme) => {
         return (
           <div
             style={{
@@ -332,7 +122,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
                 fontSize: 14,
               }}
             >
-              {data.promotionCode}
+              {data?.couponCode ?? '-'}
             </p>
           </div>
         );
@@ -343,8 +133,12 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('Active Dates');
       },
-      accessor: (data: SchemeObj) => {
-        return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
+      accessor: (data: Scheme) => {
+        return renderRow(
+          `${moment(data?.startsAt).format('Do')}-${moment(data?.endsAt).format(
+            'Do MMM[,] YYYY'
+          )}`
+        );
       },
     },
     {
@@ -352,7 +146,7 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
       Header: () => {
         return tableHeader('SKU');
       },
-      accessor: (data: SchemeObj) => {
+      accessor: (data: Scheme) => {
         return (
           <div
             style={{
@@ -364,42 +158,47 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
               alignItems: 'center',
             }}
           >
-            {data.Sku}
+
+            {data.promotionType === SchemeTypes.BUYXGETY
+              ? data?.skusX.join(', ')
+              : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+                ? data?.sku.join(', ')
+                : null}
           </div>
         );
       },
     },
-    {
-      id: 'Description',
-      Header: () => {
-        return tableHeader('Description');
-      },
-      accessor: (data: SchemeObj) => {
-        return (
-          <div
-            style={{
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-              textAlign: 'start',
-              width: '80%',
-              minWidth: '23vw',
-              display: 'flex',
-              marginRight: 15,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            {data.discription}
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'Description',
+    //   Header: () => {
+    //     return tableHeader('Description');
+    //   },
+    //   accessor: (data: Scheme) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           fontSize: '14px',
+    //           ...fontConfig.default.regular,
+    //           textAlign: 'start',
+    //           width: '80%',
+    //           minWidth: '23vw',
+    //           display: 'flex',
+    //           marginRight: 15,
+    //           flexDirection: 'row',
+    //           alignItems: 'center',
+    //         }}
+    //       >
+    //         {data?.name ?? '-'}
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'PromoType',
       Header: () => {
         return tableHeader('Promo type');
       },
-      accessor: (data: SchemeObj) => {
+      accessor: (data: Scheme) => {
         return (
           <div
             style={{
@@ -415,21 +214,23 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
                 marginRight: '3px',
               }}
             >
-              {data.promoType}
+              {data.promotionType}
             </span>
-            {data.promoType === 'Scheme'
+            {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(SVGS.CopyLink)
-              : getSvgComponent(SVGS.PercentageIcon)}
+              : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+                ? getSvgComponent(SVGS.PercentageIcon)
+                : null}
           </div>
         );
       },
     },
     {
-      id: 'BaseValue',
+      id: 'Min Qty',
       Header: () => {
-        return tableHeader('Base Value');
+        return tableHeader('Min Qty');
       },
-      accessor: (data: SchemeObj) => {
+      accessor: (data: Scheme) => {
         return (
           <div
             style={{
@@ -439,17 +240,17 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
               alignItems: 'center',
             }}
           >
-            {data.baseValue}
+            {data.promotionType === SchemeTypes.BUYXGETY ? '-' : data.minimumQty}
           </div>
         );
       },
     },
     {
-      id: 'FreeValue',
+      id: '% discount',
       Header: () => {
-        return tableHeader('Free Value');
+        return tableHeader('% Discount');
       },
-      accessor: (data: SchemeObj) => {
+      accessor: (data: Scheme) => {
         return (
           <div
             style={{
@@ -460,7 +261,54 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
               marginRight: 5,
             }}
           >
-            {data.freeValue}
+            {data.promotionType === SchemeTypes.BUYXGETY
+              ? '-'
+              : data?.discountPercentage
+                ? `${data?.discountPercentage}%`
+                : '-'}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Base Qty',
+      Header: () => {
+        return tableHeader('Base Qty');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              minWidth: '10.18vw',
+              alignItems: 'center',
+            }}
+          >
+            {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Free Qty',
+      Header: () => {
+        return tableHeader('Free Qty');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              minWidth: '6vh',
+              marginRight: 5,
+            }}
+          >
+            {data.promotionType === SchemeTypes.BUYXGETY
+              ? data?.qtyY
+              : '-'}
           </div>
         );
       },
@@ -510,21 +358,19 @@ export const SchemesList: React.FC<SchemeListProps> = () => {
     },
   ];
 
-  const loading = false;
-
   return (
     <View style={{ flex: 1, maxHeight: '82.3vh' }}>
-      {loading ? (
+      {isFetching ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <ReactTable
           columns={columnData}
-          data={MOCK_DATA ?? []}
+          data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
           isCustomer={false}
           rowBorder={true}
-          navigation={() => {}}
+          navigation={() => { }}
           padding={4}
         />
       )}

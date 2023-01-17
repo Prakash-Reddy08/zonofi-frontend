@@ -38,7 +38,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         />
       </TouchableOpacity>
       <TouchableOpacity
-        onPress={() => setPageNo(pageNo + 1)}
+        onPress={() => setPageNo && setPageNo(pageNo + 1)}
         disabled={pageNo === lastPage}
       >
         <Icon

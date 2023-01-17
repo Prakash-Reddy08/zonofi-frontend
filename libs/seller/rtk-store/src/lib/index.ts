@@ -27,3 +27,4 @@ export * from './miscellaneous';
 export * from './channels';
 export * from './orders';
 export * from './products';
+export * from './schemes';
