@@ -5,9 +5,14 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 
+
 import { SafeAreaView } from 'react-native';
 
 const App = ({ token, clientWorkspaceId, transactionType, inviteId, principalId, principalWorkspaceId }) => {
+
+  // const navigate = useNavigate();
+  // console.log(navigate, 'commerceAPp')
+
 
   const [fetchUser] = useLazyGetUserQuery();
   const tokenValue = useAppSelector(getToken);

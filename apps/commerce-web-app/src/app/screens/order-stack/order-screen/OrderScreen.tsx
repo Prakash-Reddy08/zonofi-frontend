@@ -10,6 +10,7 @@ import {
   addToken,
   useLazyListOrdersQuery,
   updatePrincipalWorkspaceDetails,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   isFetchBaseQueryError,
@@ -41,13 +42,15 @@ export const OrderScreen: React.FC = () => {
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
 
-  const token = searchParams.get('token');
-  const customerWorkspaceId = searchParams.get('cwid');
-  const inviteId = searchParams.get('cid');
-  const principalId = searchParams.get('pid');
-  const sellerWorkspaceId = searchParams.get('swid');
-  const transactionType = searchParams.get('type') || 'P';
-  const tokenValue = useAppSelector(getToken);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  // const token = searchParams.get('token');
+  // const customerWorkspaceId = searchParams.get('cwid');
+  // const inviteId = searchParams.get('cid');
+  // const principalId = searchParams.get('pid');
+  // const sellerWorkspaceId = searchParams.get('swid');
+  // const transactionType = searchParams.get('type') || 'P';
+  // const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
 
   const [pageNo, setPageNo] = useState(1);
@@ -97,15 +100,15 @@ export const OrderScreen: React.FC = () => {
     }
   }, [response, userResponse]);
 
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
+  // React.useEffect(() => {
+  //   if (token) {
+  //     dispatch(addToken(token));
+  //   }
+  // }, [token]);
 
-  React.useEffect(() => {
-    if (tokenValue) fetchUser();
-  }, [tokenValue]);
+  // React.useEffect(() => {
+  //   if (tokenValue) fetchUser();
+  // }, [tokenValue]);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     let oldSelectedFilter = new Map(selectedFilters);
@@ -127,25 +130,25 @@ export const OrderScreen: React.FC = () => {
     setFilters(temp);
   }, [selectedFilters]);
 
-  React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId)
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: sellerWorkspaceId,
-          customerId: customerWorkspaceId,
-          type: transactionType,
-          inviteId: inviteId,
-          id: principalId,
-        })
-      );
-  }, [sellerWorkspaceId, customerWorkspaceId]);
+  // React.useEffect(() => {
+  //   if (sellerWorkspaceId && customerWorkspaceId)
+  //     dispatch(
+  //       updatePrincipalWorkspaceDetails({
+  //         sellerId: sellerWorkspaceId,
+  //         customerId: customerWorkspaceId,
+  //         type: transactionType,
+  //         inviteId: inviteId,
+  //         id: principalId,
+  //       })
+  //     );
+  // }, [sellerWorkspaceId, customerWorkspaceId]);
 
   React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId) {
+    if (selectedPrincipal.sellerId && selectedPrincipal.customerId) {
       fetch({
-        customerWorksapceId: customerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
-        transactionType: transactionType,
+        customerWorksapceId: selectedPrincipal.customerId,
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        transactionType: selectedPrincipal.type,
         pageNo: pageNo,
         pageSize: pageSize,
         sortBy: sortParams.sortBy,
@@ -160,14 +163,13 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }
   }, [
-    customerWorkspaceId,
-    sellerWorkspaceId,
+    selectedPrincipal,
     dateSelectionRange?.startDate,
     dateSelectionRange?.endDate,
     pageNo,
@@ -215,7 +217,7 @@ export const OrderScreen: React.FC = () => {
             sortByOrderDate={sortByOrderDate}
             setSortByOrderDate={setSortByOrderDate}
             navigate={navigate}
-            inviteId={inviteId}
+            inviteId={selectedPrincipal.inviteId}
           />
         </>
       )}

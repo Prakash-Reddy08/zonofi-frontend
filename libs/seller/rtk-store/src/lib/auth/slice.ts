@@ -111,7 +111,7 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 
 export const getToken = createSelector(
   getUserAuthState,
-  (state) => state.token
+  (state) => state?.token
 );
 
 export const getRefreshToken = createSelector(

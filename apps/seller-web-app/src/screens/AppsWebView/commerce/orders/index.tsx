@@ -16,6 +16,7 @@ import { connect } from 'react-redux';
 import { envConfig } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import { Text } from 'react-native';
+import { useLocation } from 'react-router-dom';
 
 
 interface OrderScreenProps {
@@ -35,6 +36,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
   //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
+
 
   const linkedWorkspace =
     //@ts-ignore
@@ -63,6 +65,8 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     }
   };
 
+  console.log(route, 'route?.params');
+
   const attributes = {
     src:
       buttonVariant === 'EmptyOrder' || route?.params?.createOrder
@@ -84,10 +88,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   };
   const storeData = store.getState();
 
-
-  const CommerceWebApp = React.lazy(
-    () => import('commerce-web-app/Module')
-  );
+  const CommerceWebApp = React.lazy(() => import('commerce-web-app/Module'));
 
   return (
     <View style={{ flex: 1 }}>
@@ -121,17 +122,18 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 )}
               </View>
 
-              {/* <IframeComm
-                attributes={attributes}
-                handleReceiveMessage={onReceiveMessage}
-              /> */}
               <Suspense fallback={<Text>...LOADING</Text>}>
                 <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
-                  <CommerceWebApp storeData={storeData} />
-                  {/* <Text>yuyugyug</Text> */}
+                  <CommerceWebApp
+                    token={token}
+                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
+                    inviteId={selectedPrincipal.inviteId}
+                    principalId={selectedPrincipal.id}
+                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
+                  />
                 </View>
               </Suspense>
-
             </View>
           </View>
         </View>
