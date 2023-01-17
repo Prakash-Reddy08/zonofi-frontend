@@ -24,7 +24,6 @@ export const initialOrderState: OrderData = {
   principalWorkspaceDetails: {
     sellerId: '',
     customerId: '',
-    type: '',
     inviteId: '',
     id: '',
   },

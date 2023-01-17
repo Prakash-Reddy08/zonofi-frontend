@@ -602,5 +602,19 @@
   "FREQUENTLY_ORDERED_SKUS": "Frequently Ordered SKUs",
   "PRODUCTS_DATA_NOT_AVIALABLE": "Products Data Not Available",
   "ADD_TO_ORDER": "Add To Order",
-  "SORT_BY": "Sort By  • "
+  "ENTER_NAME": "Enter name",
+  "ENTER_START_DATE": "Enter start date",
+  "SCHEME_TYPE": "Scheme Type",
+  "ENTER_END_DATE": "Enter end date",
+  "SELECT_CUSTOMER_GROUPS": "Select Customer Groups",
+  "RULE_INFO": "Rule Info",
+  "CONDITIONS": "Conditions",
+  "ACTIONS": "Actions",
+  "SELECTED_PRODUCTS": "Selected Products (X)",
+  "NO_PRODUCT_SELECTED": "No Product selected, Please add product(s)",
+  "SORT_BY": "Sort By  • ",
+  "CREATE_SCHEME": "Create Scheme",
+  "CREATE": "Create",
+  "X_QTY": "X QTY",
+  "Y_QTY": "Y QTY"
 }
