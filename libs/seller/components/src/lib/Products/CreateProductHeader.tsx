@@ -40,12 +40,6 @@ const styles = EStyleSheet.create({
     fontSize: 22,
     color: '#FFFFFF',
   },
-  rightAlign: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    width: '20%',
-  },
   divider: {
     height: 2,
     backgroundColor: '#9295A533',

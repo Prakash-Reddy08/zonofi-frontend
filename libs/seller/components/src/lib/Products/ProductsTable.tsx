@@ -35,14 +35,11 @@ const ProductsTable = (props) => {
   const dynamicHeadingState = useAppSelector(getFacetState);
   const [data, setData] = useState<ProductVariant[]>([]);
   const [response, setResponse] = useState<ProductDetailsResponse>();
-  // const [drawerData, setDrawerData] = useState<ProductDetailsResponse>();
-
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
       return { ...object, id: object.id };
     });
-    // color ?: string;
     setData(data);
   }, [state?.product, dynamicHeadingState]);
 
@@ -83,7 +80,6 @@ const ProductsTable = (props) => {
       : title;
   };
 
-  // const [isOpen, setIsOpen] = React.useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const getData = async (id: number) => {
     let obj = {
@@ -118,7 +114,6 @@ const ProductsTable = (props) => {
               justifyContent: 'center',
               color: '#9295A5',
               fontSize: 12,
-              // width: 90,
               width: '40%',
               height: 14,
               marginLeft: 15,
@@ -163,7 +158,6 @@ const ProductsTable = (props) => {
               justifyContent: 'flex-start',
               textAlign: 'start',
               width: 70,
-              // width: '42%',
               color: '#9295A5',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
@@ -332,7 +326,6 @@ const ProductsTable = (props) => {
               justifyContent: 'flex-start',
               textAlign: 'start',
               width: '32%',
-              // width: 70,
               color: '#9295A5',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}

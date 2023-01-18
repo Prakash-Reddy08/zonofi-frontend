@@ -105,17 +105,7 @@ const ProductsContainer = (props) => {
       }}
     >
       <View style={styles.header}>
-        {salesPage ? (
-          <SalesHeader
-            onCreate={onCreate}
-            // isOpen={isOpen}
-            // setIsOpen={setIsOpen}
-            // editableView={editableView}
-            // setEditableView={setEditableView}
-          />
-        ) : (
-          <PrincipalHeader />
-        )}
+        {salesPage ? <SalesHeader onCreate={onCreate} /> : <PrincipalHeader />}
       </View>
       <ProductsHeader
         records={state?.product?.length}
@@ -167,7 +157,6 @@ const styles = EStyleSheet.create({
   header: {
     height: '7%',
     flexDirection: 'row',
-    // position: 'relative',
     zIndex: 9999,
   },
 });
