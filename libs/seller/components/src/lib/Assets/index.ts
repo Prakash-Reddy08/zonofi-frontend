@@ -60,6 +60,7 @@ import MessageNotDelivered from './svgs/messageNotDelivered.svg';
 import MoreVertIcon from './svgs/moreVertIcon.svg';
 import NextArrow from './svgs/nextArrow.svg';
 import OverDue from './svgs/overdue.svg';
+import OpenArrow from './svgs/openArrow.svg';
 import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
 import PaymentsIcon from './svgs/payments.svg';
@@ -166,6 +167,7 @@ export const SVGS = {
   MoreVertIcon: MoreVertIcon,
   NextArrow: NextArrow,
   OverDue: OverDue,
+  OpenArrow: OpenArrow,
   PartiallyPaid: PartiallyPaid,
   PaytmIcon: PaytmIcon,
   PaymentsIcon: PaymentsIcon,

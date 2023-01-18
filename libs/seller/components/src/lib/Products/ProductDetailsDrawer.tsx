@@ -54,7 +54,7 @@ interface facetDataObj {
 }
 
 const ProductDetailsDrawer = (props) => {
-  const [drawer, setDrawer] = useState(false)
+  
   const {
     open,
     closeDrawer,
@@ -1091,23 +1091,22 @@ const ProductDetailsDrawer = (props) => {
     }
   };
   return (
-    <>
       <Drawer
-        open={drawer}
+        open={open}
         direction="right"
         className="bla bla bla"
         style={styles.drawer}
         overlayOpacity={0.2}
       >
         <View style={styles.container}>
-          <Pressable style={styles.closeDrawer} onPress={() => setDrawer(!Drawer)}>
-            <Image source={{uri: SVGS.NextArrow}} style={styles.arrowIcon} />
+          <Pressable style={styles.closeDrawer} onPress={() => closeDrawer()}>
+            <Image source={{uri: SVGS.OpenArrow}} style={styles.arrowIcon} />
           </Pressable>
           <View style={{flex: 2}}>
             {editableView ? (
               <CreateProductHeader enable={enableIcon} createProduct={getData} />
             ) : (
-              <ProductDetailsHeader closeDrawer={setDrawer} />
+              <ProductDetailsHeader closeDrawer={closeDrawer} />
             )}
             <Divider style={styles.divider} />
             {!enableIcon ? (
@@ -1224,12 +1223,6 @@ const ProductDetailsDrawer = (props) => {
           </View>
         </View>
       </Drawer>
-      {!drawer && (
-        <Pressable style={styles.openDrawer} onPress={() => setDrawer(true)}>
-          <Image source={{uri: PNGS.PreviousArrow}} style={styles.arrowIcon} />
-        </Pressable>
-      )}
-    </>
   );
 };
 
@@ -1373,7 +1366,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     flex: 1,
     maxWidth: 60,
-    marginLeft: -30,
+    marginLeft: -50,
   },
   openDrawer: {
     alignSelf: 'flex-end',
@@ -1382,9 +1375,8 @@ const styles = EStyleSheet.create({
     left: '92.1vw',
   },
   arrowIcon: {
-    height: 60, 
-    width: 60, 
-    borderRadius: 29,
+    height: 140, 
+    width: 62, 
   },
   borderStyle: {
     border: '1px solid #34353E',
