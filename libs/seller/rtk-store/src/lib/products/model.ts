@@ -32,6 +32,10 @@ export interface Product {
   productVariants: ProductVariants[];
 }
 
+export interface ProductSKUsRequest {
+  skuCodes: string[];
+}
+
 export interface ProductVariants {
   facets: any[];
   taxCategory: ProductsTaxCategory;

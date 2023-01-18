@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { SchemesList } from '@zonofi/commerce-schemes-stack';
-import moment from 'moment';
-import { LinearGradientCard, LoadingSpinner, Strings } from '@zonofi/shared';
-import { View } from 'react-native';
+import {
+  LinearGradientCard,
+  LoadingSpinner,
+  SchemeTypes,
+  Strings,
+} from '@zonofi/shared';
 import { Header } from '@zonofi/commerce-design-system';
 import {
   addToken,
@@ -13,13 +16,12 @@ import {
   useLazyGetAllSchemesQuery,
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
-enum ApiConstance {
-  INITIAL = 'INITIAL',
-  Loading = 'LOADING',
-  SUCCESS = 'SUCCESS',
-}
+const Filters = [
+  { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
+  { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
+];
 
 export const SchemesScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -30,19 +32,23 @@ export const SchemesScreen: React.FC = () => {
   const sellerWorkspaceId = searchParams.get('swid');
   const tokenValue = useAppSelector(getToken);
   const [fetchUser] = useLazyGetUserQuery();
-
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
-  });
-
-  const [isDateRange, setIsDateRange] = useState(false);
-  const [apiStatus] = useState(ApiConstance.SUCCESS);
   const [fetch, response] = useLazyGetAllSchemesQuery();
+  const [pageNo, setPageNo] = useState(1);
+  const pageSize = 20;
+  const [isFilterSelected, setIsFilterSelected] = useState(false);
+  const [selectedFilters, setSelectedFilters] = React.useState<
+    Map<string, string[]>
+  >(new Map());
+  const [filter, setFilter] = useState<string>();
 
+  const onFilterSelection = (item: { name: string; value: string[] }) => {
+    let temp = new Map();
+    temp.set(`${item.name}`, item.value);
+    setSelectedFilters(temp);
+  };
 
   React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId)
+    if (sellerWorkspaceId && customerWorkspaceId) {
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: sellerWorkspaceId,
@@ -51,11 +57,20 @@ export const SchemesScreen: React.FC = () => {
           id: principalId,
         })
       );
+    }
   }, [sellerWorkspaceId, customerWorkspaceId]);
 
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
   };
+
+  useEffect(() => {
+    let temp = '';
+    if (selectedFilters.size > 0) {
+      temp = Array.from(selectedFilters.values()).join('');
+    }
+    setFilter(temp);
+  }, [selectedFilters]);
 
   useEffect(() => {
     sendMessageToMainApp({ schemesList: true });
@@ -70,28 +85,41 @@ export const SchemesScreen: React.FC = () => {
   React.useEffect(() => {
     if (tokenValue) {
       fetchUser();
-      fetch({ principalWorkspaceId: sellerWorkspaceId });
+      fetch({
+        principalWorkspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+          promotionType: filter,
+        },
+      });
     }
-  }, [tokenValue]);
+  }, [tokenValue, pageNo, pageSize, filter]);
 
   return (
-    <LinearGradientCard cardStyle={{ flex: 1 }}>
-      {apiStatus === ApiConstance.Loading ? (
-        <View style={{ flex: 1, height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
+    <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
+      {response.isFetching ? (
+        <LoadingSpinner size={'large'} />
       ) : (
         <>
           <Header
             title={Strings.SCHEMES_VIEW}
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            isDateRange={isDateRange}
-            setIsDateRange={setIsDateRange}
-            allowFilter={false}
             allowSearch={false}
+            allowDateFilter={false}
+            totalRecords={response.data?.totalRecords}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            startRecord={response?.data?.startRecord ?? 0}
+            endRecord={response?.data?.endRecord ?? 0}
+            lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
+            filterList={Filters}
+            filterActive={isFilterSelected}
+            setFilterActive={setIsFilterSelected}
+            onFilterSelection={onFilterSelection}
+            selectedFilters={selectedFilters}
+            setSelectedFilters={setSelectedFilters}
           />
-          <SchemesList schemes={response?.data?.promotions} isFetching={response?.isFetching} workspaceId={sellerWorkspaceId} />
+          <SchemesList schemes={response?.data?.promotions} />
         </>
       )}
     </LinearGradientCard>

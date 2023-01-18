@@ -21,6 +21,17 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    getScheme: builder.query<
+      Scheme,
+      { principalWorkspaceId: string; id: number }
+    >({
+      query(arg) {
+        return {
+          url: `commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}`,
+          method: 'GET',
+        };
+      },
+    }),
     createBuyXGetY: builder.mutation<
       Scheme,
       { principalWorkspaceId: string; params: CreateBuyXGetYRequest }
@@ -52,4 +63,5 @@ export const {
   useCreateBuyXGetYMutation,
   useLazyGetAllSchemesQuery,
   useCreateProductDiscountMutation,
+  useLazyGetSchemeQuery,
 } = schemesApi;

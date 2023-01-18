@@ -26,6 +26,8 @@ export interface SelectDropDownProps {
   onSelect?: (value: string) => void;
   optionList: DropDownOptions[];
   multiSelect?: boolean;
+  disabled?: boolean;
+  initialValue?: DropDownOptions[];
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -33,11 +35,18 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   onSelect,
   optionList,
   multiSelect = false,
+  disabled = false,
+  initialValue,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
+  useEffect(() => {
+    if (initialValue) {
+      setValue(initialValue);
+    }
+  });
 
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
 
@@ -106,13 +115,15 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         ]}
       >
         <Text style={styles.tagText}>{titleTruncate(item.mainText, 12)}</Text>
-        <Icon
-          type="entypo"
-          name="cross"
-          size={15}
-          color={colors.white.color}
-          onPress={() => onItemPress(item.id)}
-        />
+        {!disabled && (
+          <Icon
+            type="entypo"
+            name="cross"
+            size={15}
+            color={colors.white.color}
+            onPress={() => onItemPress(item.id)}
+          />
+        )}
       </View>
     );
   };
@@ -125,6 +136,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
       ]}
       onPress={toggleDropdown}
+      disabled={disabled}
     >
       {multiSelect && !_.isEmpty(value) ? (
         <View style={{ width: '95%' }}>
@@ -139,13 +151,15 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             <View style={{ flexDirection: 'row' }}>
               {value.map((item) => getTag(item))}
             </View>
-            <Icon
-              type="entypo"
-              name="cross"
-              size={15}
-              color={colors.white.color}
-              onPress={() => setSelectedItem([])}
-            />
+            {!disabled && (
+              <Icon
+                type="entypo"
+                name="cross"
+                size={15}
+                color={colors.white.color}
+                onPress={() => setSelectedItem([])}
+              />
+            )}
           </View>
         </View>
       ) : (
@@ -168,23 +182,24 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           underlineColor={colors.transparent.color}
         />
       )}
-      {focus ? (
-        <Icon
-          type={'antdesign'}
-          name={'caretup'}
-          size={15}
-          color={colors.manatee.color}
-          onPress={() => setFocus(!focus)}
-        />
-      ) : (
-        <Icon
-          type={'antdesign'}
-          name={'caretdown'}
-          size={15}
-          color={colors.manatee.color}
-          onPress={() => setFocus(!focus)}
-        />
-      )}
+      {!disabled &&
+        (focus ? (
+          <Icon
+            type={'antdesign'}
+            name={'caretup'}
+            size={15}
+            color={colors.manatee.color}
+            onPress={() => setFocus(!focus)}
+          />
+        ) : (
+          <Icon
+            type={'antdesign'}
+            name={'caretdown'}
+            size={15}
+            color={colors.manatee.color}
+            onPress={() => setFocus(!focus)}
+          />
+        ))}
       {focus && (
         <Modal visible={focus} transparent animationType="none">
           <TouchableOpacity
@@ -234,7 +249,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderColor: colors.onyx.color,
-    // paddingVertical: hp(0.5),
+    marginVertical: hp(1),
   },
   regularText14Grey: {
     ...fontConfig.default.regular,

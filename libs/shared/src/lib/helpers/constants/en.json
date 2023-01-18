@@ -616,5 +616,9 @@
   "CREATE_SCHEME": "Create Scheme",
   "CREATE": "Create",
   "X_QTY": "X QTY",
-  "Y_QTY": "Y QTY"
+  "Y_QTY": "Y QTY",
+  "CONTENT": "Content",
+  "DISCOUNT_PERCENT": "Discount %",
+  "FIXED_VALUE": "Fixed Value",
+  "MINIMUM_QTY": "Minimum Qty"
 }
