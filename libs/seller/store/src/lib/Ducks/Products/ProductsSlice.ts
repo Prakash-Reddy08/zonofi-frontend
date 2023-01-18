@@ -13,12 +13,14 @@ export interface ProductState {
   product: ProductVariant[];
   productLoadingState: boolean;
   facetData: Facet2[];
+  edit: boolean;
 }
 
 const initialState: ProductState = {
   product: null,
   productLoadingState: false,
   facetData: null,
+  edit: false,
 };
 
 const productsSlice = createSlice({
@@ -32,10 +34,14 @@ const productsSlice = createSlice({
     addFacetData(state, action: PayloadAction<Facet2[]>) {
       state.facetData = action.payload;
     },
+    editProductDetailsData(state, action: PayloadAction<boolean>) {
+      state.edit = action.payload;
+    },
   },
 });
 
-export const { addProducts, addFacetData } = productsSlice.actions;
+export const { addProducts, addFacetData, editProductDetailsData } =
+  productsSlice.actions;
 
 export const getProductsState = createSelector(
   (state: RootState) => state.productData.products,
@@ -51,4 +57,10 @@ export const getFacetState = createSelector(
   }
 );
 
+export const getEditState = createSelector(
+  (state: RootState) => state.productData.products,
+  (productState: ProductState) => {
+    return productState.edit;
+  }
+);
 export default productsSlice.reducer;

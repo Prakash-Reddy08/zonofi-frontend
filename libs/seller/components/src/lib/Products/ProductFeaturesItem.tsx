@@ -29,6 +29,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans,Medium',
     fontSize: 14,
     color: '#FFFFFF',
+    fontWeight: 'bold',
   },
 });
 

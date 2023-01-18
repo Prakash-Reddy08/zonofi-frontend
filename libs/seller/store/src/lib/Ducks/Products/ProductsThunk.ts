@@ -4,7 +4,11 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
-import { addFacetData, addProducts } from './ProductsSlice';
+import {
+  addFacetData,
+  addProducts,
+  editProductDetailsData,
+} from './ProductsSlice';
 import {
   createProductRequest,
   Facet2,
@@ -126,8 +130,11 @@ export const postProductDetails =
     // const { workspaceId, ...paramObject } = payload;
     try {
       let url = `commerce-v2/products/${workspaceId}`;
+      console.log(workspaceId, 'products thunk');
       const response = await Api.post<ProductDetailsResponseList>(url, payload);
-      if (response?.data) {
+      if (response && response.status === 200 && response?.data) {
+        AlertMessage('Product Created', 'Product Created Successfully', true);
+        dispatch(editProductDetailsData(true));
         return response?.data;
       }
     } catch (err) {

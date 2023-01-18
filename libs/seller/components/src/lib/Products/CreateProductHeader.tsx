@@ -6,11 +6,13 @@ import Icon from 'react-native-easy-icon';
 import { GradiantButton, colors } from '../InvoiceFilter';
 import { Divider } from 'react-native-paper';
 const CreateProductHeader = (props) => {
-  const { enable, createProduct } = props;
+  const { enable, createProduct, create } = props;
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.title}>Create Product</Text>
+        <Text style={styles.title}>
+          {create ? 'Create Product' : 'Product Details'}
+        </Text>
       </View>
       <View style={{ width: '26%' }}>
         <GradiantButton

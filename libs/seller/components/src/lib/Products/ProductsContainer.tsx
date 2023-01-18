@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
+  getEditState,
   // getFacetState,
   getProductsState,
   getSelectedPrincipal,
@@ -31,8 +32,16 @@ const ProductsContainer = (props) => {
   const [pageNo, setPageNo] = useState(1);
   const [searchKey, setSearchKey] = useState('');
   const [isSearchActive, setIsSearchActive] = useState(false);
-
+  const editProductDetails = useAppSelector(getEditState);
+  const [editableView, setEditableView] = useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [emptyView, setEmptyView] = useState(false);
   const pageSize = 20;
+  const onCreate = () => {
+    setIsOpen(true);
+    setEditableView(true);
+    setEmptyView(true);
+  };
   const getData = async () => {
     const obj = salesPage
       ? {
@@ -79,7 +88,7 @@ const ProductsContainer = (props) => {
 
   useEffect(() => {
     getData();
-  }, [pageNo, searchKey, workspaceId, selectedPrincipal]);
+  }, [pageNo, searchKey, workspaceId, selectedPrincipal, editProductDetails]);
 
   useEffect(() => {
     setPageNo(1);
@@ -95,7 +104,17 @@ const ProductsContainer = (props) => {
       }}
     >
       <View style={styles.header}>
-        {salesPage ? <SalesHeader /> : <PrincipalHeader />}
+        {salesPage ? (
+          <SalesHeader
+            onCreate={onCreate}
+            // isOpen={isOpen}
+            // setIsOpen={setIsOpen}
+            // editableView={editableView}
+            // setEditableView={setEditableView}
+          />
+        ) : (
+          <PrincipalHeader />
+        )}
       </View>
       <ProductsHeader
         records={state?.product?.length}
@@ -117,6 +136,12 @@ const ProductsContainer = (props) => {
               salesPage ? workspaceId : selectedPrincipal?.principalWorkspaceId
             }
             editIcon={salesPage}
+            isOpen={isOpen}
+            setIsOpen={setIsOpen}
+            editableView={editableView}
+            setEditableView={setEditableView}
+            emptyView={emptyView}
+            setEmptyView={setEmptyView}
           />
         </div>
       ) : (
