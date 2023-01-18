@@ -472,6 +472,7 @@ const ProductsTable = (props) => {
                     setEditableView(true);
                     getData(data?.id);
                     setEmptyView(false);
+                    setSelectedId(data?.id);
                   }}
                 />
               </div>

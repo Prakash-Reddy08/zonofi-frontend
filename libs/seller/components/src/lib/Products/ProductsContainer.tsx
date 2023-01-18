@@ -90,6 +90,7 @@ const ProductsContainer = (props) => {
     getData();
   }, [pageNo, searchKey, workspaceId, selectedPrincipal, editProductDetails]);
 
+  console.log(editProductDetails, 'editProductDetails');
   useEffect(() => {
     setPageNo(1);
   }, [searchKey]);
@@ -149,9 +150,15 @@ const ProductsContainer = (props) => {
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>
       )}
-      {salesPage ? (
-        <UploadSalesFloatingNav handleProductsUpload={handleProductsUpload} />
-      ) : null}
+      {salesPage
+        ? !isOpen && (
+            <div style={{ zIndex: 99999 }}>
+              <UploadSalesFloatingNav
+                handleProductsUpload={handleProductsUpload}
+              />
+            </div>
+          )
+        : null}
     </LinearGradient>
   );
 };

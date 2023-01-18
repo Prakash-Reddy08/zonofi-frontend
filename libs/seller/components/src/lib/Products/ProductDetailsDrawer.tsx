@@ -30,7 +30,7 @@ interface ProductDetailsInputData {
   sku: string;
   upc: string;
   hsn: string;
-  price: number;
+  price: string;
   msrp?: number;
   sortOrder: number;
   minOrderQty: number;
@@ -54,7 +54,7 @@ const emptyState = {
   sku: '',
   upc: '',
   hsn: '',
-  price: 0,
+  price: '',
   // msrp: 0,
   sortOrder: 0,
   minOrderQty: 0,
@@ -108,7 +108,7 @@ const ProductDetailsDrawer = (props) => {
         sku: data[0]?.productVariants[0]?.sku ?? '-',
         upc: data[0]?.productVariants[0]?.ean ?? '-',
         hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
-        price: data[0]?.productVariants[0]?.price ?? '-',
+        price: (data[0]?.productVariants[0]?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
         sortOrder: data[0]?.productVariants[0]?.sortOrder ?? '-',
         minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? '-',
@@ -131,7 +131,8 @@ const ProductDetailsDrawer = (props) => {
         sku: data[0]?.productVariants[0]?.sku ?? '-',
         upc: data[0]?.productVariants[0]?.ean ?? '-',
         hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
-        price: data[0]?.productVariants[0]?.price ?? '-',
+        // price: data[0]?.productVariants[0]?.price ?? '-',
+        price: (data[0]?.productVariants[0]?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
         sortOrder: data[0]?.productVariants[0]?.sortOrder ?? '-',
         minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? '-',
@@ -162,7 +163,7 @@ const ProductDetailsDrawer = (props) => {
           sortOrder: productData?.sortOrder,
           shortName: productData?.shortTitle,
           shortDescription: productData?.description,
-          listPrice: productData?.price,
+          listPrice: Number(productData?.price),
           // taxCategoryId: productData?.,
           // erpId: productData?.,
           // vairantCode: '00037',
@@ -354,7 +355,7 @@ const ProductDetailsDrawer = (props) => {
           <ProductDetailsItemInfo
             title={'PRICE'}
             // value={data[0]?.productVariants[0]?.price ?? '-'}
-            value={productDetails?.price}
+            value={`₹${productDetails?.price}`}
           />
           <ProductDetailsItemInfo
             title={'UPC'}
@@ -1224,6 +1225,7 @@ const styles = EStyleSheet.create({
   drawer: {
     width: '35%',
     backgroundColor: '#21222B',
+    zIndex: 999999,
   },
   productName: {
     marginLeft: '6.5%',
