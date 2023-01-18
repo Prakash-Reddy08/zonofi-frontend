@@ -57,9 +57,22 @@ export interface Scheme {
 export interface CreateProductPercentageDiscount {
   name: string;
   enabled: boolean;
-  startsAt: Date;
-  endsAt: Date;
+  startsAt: string;
+  endsAt: string;
   minimumQty: string;
   discountPercentage: number;
   skus: string[];
+}
+
+export interface CreateSchemeInputs {
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  minimumQty?: string;
+  discountPercentage?: number;
+  skus?: string[];
+  qtyX?: string;
+  qtyY?: string;
+  SkusX?: string[];
+  SkusY?: string[];
 }

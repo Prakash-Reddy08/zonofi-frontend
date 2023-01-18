@@ -26,10 +26,10 @@ import {
   addProductsToOrderData,
   useAppSelector,
   getActiveOrder,
-  CreateBuyXGetYRequest,
   getSelectedScheme,
   getSelectedTab,
   Product,
+  CreateSchemeInputs,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -39,8 +39,8 @@ interface ProductsModalProps {
   openModal?: boolean;
   setOpenModal?: (val: boolean) => void;
   workspace?: string;
-  inputFormParams?: CreateBuyXGetYRequest;
-  setInputFormParams?: (val: CreateBuyXGetYRequest) => void;
+  inputFormParams?: CreateSchemeInputs;
+  setInputFormParams?: (val: CreateSchemeInputs) => void;
 }
 
 export const ProductsModal: React.FC<ProductsModalProps> = ({
@@ -72,11 +72,10 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
 
   const addItem = (productIds: number[]) => {
     if (inputFormParams && setInputFormParams) {
+      let temp: Product[] = [];
+      temp =
+        response.data?.products?.filter((x) => productIds.includes(x.id)) ?? [];
       if (selectedScheme === SchemeTypes.BUYXGETY) {
-        let temp: Product[] = [];
-        temp =
-          response.data?.products?.filter((x) => productIds.includes(x.id)) ??
-          [];
         if (selection === SchemeActionButtons.CONDITIONS) {
           setInputFormParams({
             ...inputFormParams,
@@ -89,6 +88,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
           });
         }
       } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          setInputFormParams({
+            ...inputFormParams,
+            skus: temp.map((x) => x.parentSku),
+          });
+        }
       }
     }
   };
@@ -150,7 +155,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
             <TouchableOpacity
               style={styles.iconView}
               onPress={() => {
-                navigateToEmptyOrder();
+                if (!fromSchemes) navigateToEmptyOrder();
                 onClose();
               }}
             >

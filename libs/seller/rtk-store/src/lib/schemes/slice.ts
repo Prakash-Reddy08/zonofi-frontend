@@ -8,22 +8,11 @@ export const SCHEMES_FEATURE_KEY = 'schemesData';
 export interface SchemesState {
   selectedScheme: SchemeTypes;
   selectedTab: SchemeActionButtons;
-  buyXGetYInput: CreateBuyXGetYRequest;
 }
 
 export const initialSchemesState: SchemesState = {
   selectedScheme: SchemeTypes.BUYXGETY,
-  selectedTab: SchemeActionButtons.RULEINFO,
-  buyXGetYInput: {
-    name: '',
-    enabled: false,
-    startsAt: '',
-    endsAt: '',
-    SkusX: [],
-    SkusY: [],
-    qtyX: '',
-    qtyY: '',
-  },
+  selectedTab: SchemeActionButtons.CONDITIONS,
 };
 
 export const schemesSlice = createSlice({
@@ -36,16 +25,12 @@ export const schemesSlice = createSlice({
     updateSelectedTab(state, action: PayloadAction<SchemeActionButtons>) {
       state.selectedTab = action.payload;
     },
-    updateBuyXGetYInputs(state, action: PayloadAction<CreateBuyXGetYRequest>) {
-      state.buyXGetYInput = action.payload;
-    },
   },
 });
 
 export const schemeReducer = schemesSlice.reducer;
 
-export const { updateSelectedScheme, updateSelectedTab, updateBuyXGetYInputs } =
-  schemesSlice.actions;
+export const { updateSelectedScheme, updateSelectedTab } = schemesSlice.actions;
 
 export const getSchemesSliceState = (rootState: RootState): SchemesState =>
   rootState[SCHEMES_FEATURE_KEY];
@@ -58,9 +43,4 @@ export const getSelectedScheme = createSelector(
 export const getSelectedTab = createSelector(
   getSchemesSliceState,
   (state) => state.selectedTab
-);
-
-export const getBuyXGetYInputs = createSelector(
-  getSchemesSliceState,
-  (state) => state.buyXGetYInput
 );

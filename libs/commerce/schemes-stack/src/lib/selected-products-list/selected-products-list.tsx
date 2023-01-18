@@ -1,5 +1,5 @@
 import {
-  CreateBuyXGetYRequest,
+  CreateSchemeInputs,
   getSelectedScheme,
   getSelectedTab,
   Product,
@@ -19,8 +19,8 @@ import { ProductsList } from '@zonofi/commerce-products-stack';
 /* eslint-disable-next-line */
 export interface SelectedProductsListProps {
   products: Product[];
-  inputFormParams: CreateBuyXGetYRequest;
-  setInputFormParams: (val: CreateBuyXGetYRequest) => void;
+  inputFormParams: CreateSchemeInputs;
+  setInputFormParams: (val: CreateSchemeInputs) => void;
 }
 
 export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({

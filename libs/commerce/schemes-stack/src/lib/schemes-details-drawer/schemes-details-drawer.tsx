@@ -30,9 +30,7 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
-import { SVGS } from '@zonofi/commerce-design-system';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
+import DiscountPopUp from '../discount-pop-up/discount-pop-up';
 
 /* eslint-disable-next-line */
 export interface SchemesDetailsDrawerProps {
@@ -208,14 +206,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
             ]}
             disabled={true}
           />
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingVertical: '2%',
-            }}
-          >
+          <View style={styles.buttonContainer}>
             {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
             {renderOptionButtons(SchemeActionButtons.ACTIONS)}
             <View style={{ width: '30%' }} />
@@ -226,9 +217,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
               selection !== SchemeActionButtons.CONTENT ? (
                 selection === SchemeActionButtons.CONDITIONS ? (
                   <View>
-                    <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}
-                    >
+                    <View style={styles.rowCenter}>
                       <Text
                         style={[
                           styles.text,
@@ -268,9 +257,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                   </View>
                 ) : (
                   <View>
-                    <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}
-                    >
+                    <View style={styles.rowCenter}>
                       <Text
                         style={[
                           styles.text,
@@ -380,7 +367,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
               )
             ) : selection === SchemeActionButtons.CONDITIONS ? (
               <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={styles.rowCenter}>
                   <Text
                     style={[
                       styles.text,
@@ -419,108 +406,24 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                   })}
               </View>
             ) : selection === SchemeActionButtons.ACTIONS ? (
-              <View
-                style={{
-                  borderColor: colors.onyx.color,
-                  borderWidth: 1,
-                  borderRadius: 6,
-                }}
-              >
-                <View
-                  style={{ paddingHorizontal: '3%', paddingVertical: '2%' }}
-                >
+              <View style={styles.borderStyle}>
+                <View style={styles.padding}>
                   <Text style={styles.text}>
                     {`Discount Order By ${
                       response.data?.discountPercentage ?? 0
                     }%`}
                   </Text>
                 </View>
-                <Divider
-                  style={{
-                    backgroundColor: colors.manatee.opacity20,
-                    height: 1,
-                  }}
-                />
-                <View
-                  style={{
-                    paddingHorizontal: '3%',
-                    paddingVertical: '2%',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text
-                    style={{
-                      ...fontConfig.default.regular,
-                      fontSize: 14,
-                      color: colors.white.color,
-                      marginRight: '3%',
-                    }}
-                  >
-                    Discount
-                  </Text>
-                  <Popup
-                    trigger={
-                      <img
-                        src={SVGS.DropDown}
-                        style={{
-                          marginRight: '3%',
-                        }}
-                      />
-                    }
-                    position={'bottom right'}
-                    on={'click'}
-                    closeOnDocumentClick
-                  >
-                    <View
-                      style={{
-                        backgroundColor: colors.onyx.color,
-                        borderRadius: 8,
-                        paddingVertical: '5%',
-                        paddingHorizontal: '5%',
-                        width: '10vw',
-                      }}
-                    >
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          paddingVertical: '3%',
-                        }}
-                      >
-                        <Text style={styles.text}>Discount %</Text>
-                        <Icon
-                          type="material"
-                          name="check-circle"
-                          color={colors.mediumAquamarine.color}
-                          size={20}
-                        />
-                      </View>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          paddingVertical: '3%',
-                        }}
-                      >
-                        <Text style={styles.text}>Fixed Value</Text>
-                        <Icon
-                          type="material"
-                          name="circle"
-                          color={colors.cola.color}
-                          size={20}
-                        />
-                      </View>
-                    </View>
-                  </Popup>
-
-                  <IncrementDecrementInput
-                    value={response?.data?.discountPercentage || 0}
-                    disabled={true}
-                    percentage={true}
-                  />
+                <Divider style={styles.divider} />
+                <View style={[styles.padding, styles.rowCenter]}>
+                  <DiscountPopUp isPercent={true} disable={true} />
+                  <View style={{ width: '50%' }}>
+                    <IncrementDecrementInput
+                      value={response?.data?.discountPercentage || 0}
+                      disabled={true}
+                      percentage={true}
+                    />
+                  </View>
                 </View>
               </View>
             ) : (
@@ -565,6 +468,23 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     paddingVertical: '1%',
   },
+  buttonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: '2%',
+  },
+  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  borderStyle: {
+    borderColor: colors.onyx.color,
+    borderWidth: 1,
+    borderRadius: 6,
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 1,
+  },
+  padding: { paddingHorizontal: '3%', paddingVertical: '2%' },
 });
 
 export default SchemesDetailsDrawer;
