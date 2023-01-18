@@ -98,8 +98,13 @@ export const CreateSchemesScreen: React.FC = () => {
   useEffect(() => {
     if (selectedScheme === SchemeTypes.BUYXGETY && buyXGetYInputValues) {
       setIsValid(
-        Object.values(buyXGetYInputValues).filter((x) => _.isEmpty(x))
-          .length === 0
+        [
+          buyXGetYInputValues.name,
+          buyXGetYInputValues.SkusX,
+          buyXGetYInputValues.SkusY,
+          buyXGetYInputValues.qtyX,
+          buyXGetYInputValues.qtyY,
+        ].filter((x) => _.isEmpty(x)).length === 0
       );
     }
     if (
@@ -107,11 +112,15 @@ export const CreateSchemesScreen: React.FC = () => {
       productDiscountInputValues
     ) {
       setIsValid(
-        Object.values(productDiscountInputValues).filter((x) => _.isEmpty(x))
-          .length === 1 && productDiscountInputValues.discountPercentage !== 0
+        [
+          productDiscountInputValues.name,
+          productDiscountInputValues.minimumQty,
+          productDiscountInputValues.skus,
+        ].filter((x) => _.isEmpty(x)).length === 1 &&
+          productDiscountInputValues.discountPercentage !== 0
       );
     }
-  }, [productDiscountInputValues]);
+  }, [productDiscountInputValues, buyXGetYInputValues]);
 
   useEffect(() => {
     let skuCodes =
@@ -152,9 +161,26 @@ export const CreateSchemesScreen: React.FC = () => {
 
   useEffect(() => {
     if (responseSKUs.isSuccess && responseSKUs.data) {
-      setIsEmpty(responseSKUs.data?.length === 0);
+      if (selectedScheme === SchemeTypes.BUYXGETY) {
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          setIsEmpty(_.isEmpty(buyXGetYInputValues.SkusX));
+        } else if (selection === SchemeActionButtons.ACTIONS) {
+          setIsEmpty(_.isEmpty(buyXGetYInputValues.SkusY));
+        }
+      } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          setIsEmpty(_.isEmpty(productDiscountInputValues.skus));
+        }
+      }
     }
-  }, [responseSKUs]);
+  }, [
+    responseSKUs,
+    selectedScheme,
+    selection,
+    buyXGetYInputValues.SkusX,
+    buyXGetYInputValues.SkusY,
+    productDiscountInputValues.skus,
+  ]);
 
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
@@ -170,50 +196,64 @@ export const CreateSchemesScreen: React.FC = () => {
 
   return (
     <>
-      <LinearGradientCard cardStyle={{ flex: 1, height: '100%' }}>
+      <LinearGradientCard cardStyle={{ flex: 1 }}>
         <CreateSchemeHeader
           goBack={goBack}
           onCreate={createScheme}
           isValid={isValid}
         />
-        <View style={styles.container}>
-          <CreateSchemeForm
-            inputFormParams={
-              selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                ? productDiscountInputValues
-                : buyXGetYInputValues
-            }
-            setInputFormParams={
-              selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                ? setProductDiscountInputValues
-                : setBuyXGetYInputValues
-            }
-          />
-          {responseSKUs.isLoading ? (
-            <View style={{ height: '100%', justifyContent: 'center' }}>
-              <LoadingSpinner size={'large'} />
-            </View>
-          ) : (
+        <View style={{ flex: 1, justifyContent: 'space-between' }}>
+          <View style={styles.container}>
+            <CreateSchemeForm
+              inputFormParams={
+                selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                  ? productDiscountInputValues
+                  : buyXGetYInputValues
+              }
+              setInputFormParams={
+                selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                  ? setProductDiscountInputValues
+                  : setBuyXGetYInputValues
+              }
+            />
+            {responseSKUs.isLoading ? (
+              <View style={{ height: '100%', justifyContent: 'center' }}>
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : (
+              !(
+                selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
+                selection === SchemeActionButtons.ACTIONS
+              ) && (
+                <SelectedProductsList
+                  products={responseSKUs.data ?? []}
+                  inputFormParams={
+                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                      ? productDiscountInputValues
+                      : buyXGetYInputValues
+                  }
+                  setInputFormParams={
+                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                      ? setProductDiscountInputValues
+                      : setBuyXGetYInputValues
+                  }
+                />
+              )
+            )}
+          </View>
+          {!responseSKUs.isLoading &&
             !(
               selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
               selection === SchemeActionButtons.ACTIONS
             ) && (
-              <SelectedProductsList
-                products={responseSKUs.data ?? []}
-                inputFormParams={
-                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                    ? productDiscountInputValues
-                    : buyXGetYInputValues
-                }
-                setInputFormParams={
-                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                    ? setProductDiscountInputValues
-                    : setBuyXGetYInputValues
-                }
+              <SchemesFloatingNav
+                openProducts={() => setOpenModal(true)}
+                isEmpty={isEmpty}
               />
-            )
-          )}
+            )}
         </View>
+      </LinearGradientCard>
+      {openModal && (
         <ProductsModal
           openModal={openModal}
           setOpenModal={setOpenModal}
@@ -229,17 +269,7 @@ export const CreateSchemesScreen: React.FC = () => {
               : setBuyXGetYInputValues
           }
         />
-      </LinearGradientCard>
-      {!responseSKUs.isLoading &&
-        !(
-          selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
-          selection === SchemeActionButtons.ACTIONS
-        ) && (
-          <SchemesFloatingNav
-            openProducts={() => setOpenModal(true)}
-            isEmpty={isEmpty}
-          />
-        )}
+      )}
     </>
   );
 };

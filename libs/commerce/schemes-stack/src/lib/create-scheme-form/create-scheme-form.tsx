@@ -30,7 +30,7 @@ export interface CreateSchemeFormProps {
   setInputFormParams: (val: CreateSchemeInputs) => void;
 }
 
-const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
+const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY';
 
 const SCHEMES_LIST = [SchemeTypes.BUYXGETY, SchemeTypes.PRODUCTDISCOUNT];
 const SCHEMES_LIST_DISPLAY = SCHEMES_LIST.map((item, index) => {
@@ -149,7 +149,6 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           <DateTimePicker
             displayFormat={DATETIME_DISPLAY_FORMAT}
             label={Strings.ENTER_START_DATE}
-            defaultTime={{ hours: 0, minutes: 0 }}
             setValue={setStartDate}
           />
         </View>
@@ -157,7 +156,6 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           <DateTimePicker
             displayFormat={DATETIME_DISPLAY_FORMAT}
             label={Strings.ENTER_END_DATE}
-            defaultTime={{ hours: 23, minutes: 59 }}
             setValue={setEndDate}
           />
         </View>
@@ -169,10 +167,9 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
             optionList={SCHEMES_LIST_DISPLAY}
             onSelect={onSelectScheme}
             initialValue={[
-              {
-                id: '0',
-                mainText: _.startCase(selectedScheme?.split('_').join(' ')),
-              },
+              SCHEMES_LIST_DISPLAY[
+                SCHEMES_LIST.findIndex((x) => x === selectedScheme)
+              ],
             ]}
           />
         </View>

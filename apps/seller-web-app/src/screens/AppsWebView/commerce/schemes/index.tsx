@@ -56,7 +56,6 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({ token, route }) => {
     frameBorder: 0,
   };
 
-  console.log(buttonVariant, attributes.src, 'schemes');
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
       <View
