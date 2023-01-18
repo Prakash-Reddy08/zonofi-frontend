@@ -22,11 +22,13 @@ export interface HeaderProps {
   setFilterActive?: (state: boolean) => void;
   filterList?: StatusFilters[];
   selectedFilters?: Map<string, string[]>;
+  setSelectedFilters?: (vslue: Map<string, string[]>) => void;
   onFilterSelection?: (value: StatusFilters) => void;
-  dateSelectionRange: Dates;
-  setDateSelectionRange: (value: Dates) => void;
-  isDateRange: boolean;
-  setIsDateRange: (state: boolean) => void;
+  dateSelectionRange?: Dates;
+  setDateSelectionRange?: (value: Dates) => void;
+  isDateRange?: boolean;
+  setIsDateRange?: (state: boolean) => void;
+  allowDateFilter?: boolean;
   startRecord?: number;
   endRecord?: number;
   pageNo?: number;
@@ -53,11 +55,13 @@ export const Header: React.FC<HeaderProps> = ({
   setFilterActive,
   filterList,
   selectedFilters,
+  setSelectedFilters,
   onFilterSelection,
   dateSelectionRange,
   setDateSelectionRange,
   isDateRange,
   setIsDateRange,
+  allowDateFilter = true,
   startRecord = 0,
   endRecord = 0,
   pageNo = 0,
@@ -113,11 +117,14 @@ export const Header: React.FC<HeaderProps> = ({
           statusList={filterList ?? []}
           selectedFilters={selectedFilters ?? new Map<string, string[]>()}
           onFilterSelection={onFilterSelection}
-          setFilterActive={setFilterActive}
+          onFilterClose={() => {
+            setFilterActive && setFilterActive(false);
+            setSelectedFilters && setSelectedFilters(new Map());
+          }}
         />
       )}
       <View style={[styles.rowContainer, { paddingTop: 10 }]}>
-        {!searchActive ? (
+        {allowDateFilter && !searchActive ? (
           <View>
             <Text
               style={{
@@ -135,11 +142,15 @@ export const Header: React.FC<HeaderProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {!isDateRange
+              {!isDateRange && dateSelectionRange
                 ? Strings.LAST_30_DAYS
-                : `${moment(dateSelectionRange.startDate).format(
-                    'Do MMMM'
-                  )} - ${moment(dateSelectionRange.endDate).format('Do MMMM')}`}
+                : `${moment(
+                    dateSelectionRange
+                      ? dateSelectionRange.startDate
+                      : new Date()
+                  ).format('Do MMMM')} - ${moment(
+                    dateSelectionRange ? dateSelectionRange.endDate : new Date()
+                  ).format('Do MMMM')}`}
             </Text>
           </View>
         ) : searchText.length > 0 ? (
@@ -156,18 +167,28 @@ export const Header: React.FC<HeaderProps> = ({
           <View />
         )}
         <View style={styles.row}>
-          {!searchActive ? (
+          {allowDateFilter && !searchActive ? (
             <View
               style={{
                 marginRight: '2%',
               }}
             >
-              <Calendar
-                startDate={dateSelectionRange.startDate}
-                endDate={dateSelectionRange.endDate}
-                setDateSelectionRange={setDateSelectionRange}
-                setDateRange={setIsDateRange}
-              />
+              {setDateSelectionRange && setIsDateRange && (
+                <Calendar
+                  startDate={
+                    dateSelectionRange
+                      ? dateSelectionRange.startDate
+                      : new Date()
+                  }
+                  endDate={
+                    dateSelectionRange
+                      ? dateSelectionRange.startDate
+                      : new Date()
+                  }
+                  setDateSelectionRange={setDateSelectionRange}
+                  setDateRange={setIsDateRange}
+                />
+              )}
             </View>
           ) : null}
           {totalRecords && totalRecords != 0 ? (

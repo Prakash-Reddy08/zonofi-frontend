@@ -47,19 +47,32 @@ export interface Scheme {
   sku: string[];
   variantIdsX?: Array<number | null>;
   variantIdsY?: Array<number | null>;
-  qtyX?: string;
-  qtyY?: string;
+  qtyX?: number;
+  qtyY?: number;
   id: number;
-  minimumQty?: string;
+  minimumQty?: number;
   discountPercentage?: number;
 }
 
 export interface CreateProductPercentageDiscount {
   name: string;
   enabled: boolean;
-  startsAt: Date;
-  endsAt: Date;
+  startsAt: string;
+  endsAt: string;
   minimumQty: string;
   discountPercentage: number;
   skus: string[];
+}
+
+export interface CreateSchemeInputs {
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  minimumQty?: string;
+  discountPercentage?: number;
+  skus?: string[];
+  qtyX?: string;
+  qtyY?: string;
+  SkusX?: string[];
+  SkusY?: string[];
 }

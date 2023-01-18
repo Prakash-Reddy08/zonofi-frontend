@@ -230,4 +230,6 @@ export const colors = {
   blackCoffee: { color: '#36282e', primary: '#24252ee3' },
   raisinBlack: { color: '#202027' },
   darkCharcoal: { color: '#2D2D34', opacity67: '#2D2D34AB' },
+  cola: { color: '#392926' },
+  eucalyptus: { color: '#49CCA0' },
 };

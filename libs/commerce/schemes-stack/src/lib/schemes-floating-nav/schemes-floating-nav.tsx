@@ -1,24 +1,23 @@
 import React from 'react';
-import { FloatingAction } from 'react-native-floating-action';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 interface SchemesFloatingNavProps {
   isEmpty: boolean;
-  navigateToProducts: () => void;
+  openProducts: () => void;
 }
 
 export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
-  navigateToProducts,
+  openProducts,
   isEmpty,
 }) => {
   return isEmpty ? (
-    <View style={styles.container}>
+    <View style={[styles.positionCenter, styles.container]}>
       <View style={styles.textContainer}>
         <Text style={styles.text}>{Strings.NO_PRODUCT_SELECTED}</Text>
       </View>
-      <TouchableOpacity style={styles.outerCircle} onPress={navigateToProducts}>
+      <TouchableOpacity style={styles.outerCircle} onPress={openProducts}>
         <View style={styles.middleCircle}>
           <View style={styles.innerCircle}>
             <Icon
@@ -32,14 +31,12 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
       </TouchableOpacity>
     </View>
   ) : (
-    <FloatingAction
-      color={colors.venetianRed.color}
-      iconWidth={20}
-      overlayColor={colors.charlestonGreen.color}
-      onPressMain={navigateToProducts}
-      iconHeight={20}
-      position="right"
-    />
+    <TouchableOpacity
+      style={[styles.innerCircle, styles.positionRight]}
+      onPress={openProducts}
+    >
+      <Icon type="feather" name="plus" color={colors.white.color} size={40} />
+    </TouchableOpacity>
   );
 };
 
@@ -47,7 +44,6 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'flex-end',
-    // height: '50%',
   },
   textContainer: {
     backgroundColor: colors.manatee.opacity10,
@@ -87,6 +83,8 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     backgroundColor: colors.burntSienna.color,
   },
+  positionRight: { position: 'absolute', right: 30, bottom: 30 },
+  positionCenter: { position: 'absolute', right: 45, bottom: 30, left: 45 },
 });
 
 export default SchemesFloatingNav;

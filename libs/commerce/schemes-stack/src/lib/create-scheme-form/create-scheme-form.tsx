@@ -11,22 +11,24 @@ import {
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import {
-  CreateBuyXGetYRequest,
-  getBuyXGetYInputs,
+  CreateSchemeInputs,
+  dispatch,
   getSelectedScheme,
   getSelectedTab,
-  updateBuyXGetYInputs,
   updateSelectedScheme,
   updateSelectedTab,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useDispatch } from 'react-redux';
+import DiscountPopUp from '../discount-pop-up/discount-pop-up';
 
 /* eslint-disable-next-line */
-export interface CreateSchemeFormProps {}
+export interface CreateSchemeFormProps {
+  inputFormParams: CreateSchemeInputs;
+  setInputFormParams: (val: CreateSchemeInputs) => void;
+}
 
 const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
 
@@ -38,21 +40,21 @@ const SCHEMES_LIST_DISPLAY = SCHEMES_LIST.map((item, index) => {
   };
 });
 
-export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
-  const dispatch = useDispatch();
+export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
+  inputFormParams,
+  setInputFormParams,
+}) => {
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
-  const initialInputValues = useAppSelector(getBuyXGetYInputs);
-  const [inputFormParams, setInputFormParams] =
-    useState<CreateBuyXGetYRequest>(initialInputValues);
   const [name, setName] = useState(inputFormParams?.name);
+  const [isPercent, setIsPercent] = useState(true);
 
   const setStartDate = (date: string) => {
     setInputFormParams({ ...inputFormParams, startsAt: date });
   };
 
   const setEndDate = (date: string) => {
-    setInputFormParams({ ...inputFormParams, startsAt: date });
+    setInputFormParams({ ...inputFormParams, endsAt: date });
   };
 
   const setXQty = (qty: number) => {
@@ -63,24 +65,28 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
     setInputFormParams({ ...inputFormParams, qtyY: qty.toString() });
   };
 
+  const setMinQty = (qty: number) => {
+    setInputFormParams({ ...inputFormParams, minimumQty: qty.toString() });
+  };
+
+  const setDiscount = (qty: number) => {
+    setInputFormParams({ ...inputFormParams, discountPercentage: qty });
+  };
+
   const getButtonText = (type: SchemeActionButtons) => {
     switch (type) {
       case SchemeActionButtons.ACTIONS:
         return Strings.ACTIONS;
       case SchemeActionButtons.CONDITIONS:
         return Strings.CONDITIONS;
-      case SchemeActionButtons.RULEINFO:
-        return Strings.RULE_INFO;
+      case SchemeActionButtons.CONTENT:
+        return Strings.CONTENT;
     }
   };
 
   const onSelectScheme = (id: string) => {
     dispatch(updateSelectedScheme(SCHEMES_LIST[Number(id)]));
   };
-
-  useEffect(() => {
-    dispatch(updateBuyXGetYInputs(inputFormParams));
-  }, [inputFormParams]);
 
   const renderOptionButtons = (type: SchemeActionButtons) => {
     return (
@@ -134,6 +140,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
             title={Strings.SELECT_CUSTOMER_GROUPS}
             optionList={[]}
             multiSelect={true}
+            initialValue={[]}
           />
         </View>
       </View>
@@ -161,6 +168,12 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
             title={Strings.SCHEME_TYPE}
             optionList={SCHEMES_LIST_DISPLAY}
             onSelect={onSelectScheme}
+            initialValue={[
+              {
+                id: '0',
+                mainText: _.startCase(selectedScheme?.split('_').join(' ')),
+              },
+            ]}
           />
         </View>
       </View>
@@ -168,9 +181,10 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
         style={[styles.container, styles.width70, { paddingVertical: '2%' }]}
       >
         <View style={[styles.width48, styles.container]}>
-          {renderOptionButtons(SchemeActionButtons.RULEINFO)}
           {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
           {renderOptionButtons(SchemeActionButtons.ACTIONS)}
+          {/* {renderOptionButtons(SchemeActionButtons.RULEINFO)} */}
+          <View style={{ width: '30%' }} />
         </View>
       </View>
       {selectedScheme === SchemeTypes.BUYXGETY ? (
@@ -180,7 +194,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
               <Text style={styles.text}>{Strings.X_QTY}</Text>
               <View style={{ width: '30%' }}>
                 <IncrementDecrementInput
-                  value={Number(inputFormParams.qtyX)}
+                  value={Number(inputFormParams?.qtyX ?? 0)}
                   setValue={setXQty}
                 />
               </View>
@@ -190,7 +204,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
               <Text style={styles.text}>{Strings.Y_QTY}</Text>
               <View style={{ width: '30%' }}>
                 <IncrementDecrementInput
-                  value={Number(inputFormParams.qtyY)}
+                  value={Number(inputFormParams?.qtyY ?? 0)}
                   setValue={setYQty}
                 />
               </View>
@@ -202,11 +216,22 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = () => {
       ) : selection !== SchemeActionButtons.RULEINFO ? (
         selection === SchemeActionButtons.CONDITIONS ? (
           <View style={[styles.width70, styles.rowCenter]}>
-            <Text style={styles.text}>{Strings.DISCOUNT}</Text>
+            <Text style={styles.text}>{Strings.MINIMUM_QTY}</Text>
             <View style={{ width: '30%' }}>
               <IncrementDecrementInput
-                value={Number(inputFormParams.qtyX)}
-                setValue={setXQty}
+                value={Number(inputFormParams?.minimumQty ?? 0)}
+                setValue={setMinQty}
+              />
+            </View>
+          </View>
+        ) : selection === SchemeActionButtons.ACTIONS ? (
+          <View style={[styles.width70, styles.rowCenter]}>
+            <DiscountPopUp isPercent={isPercent} setIsPercent={setIsPercent} />
+            <View style={{ width: '30%' }}>
+              <IncrementDecrementInput
+                value={Number(inputFormParams?.discountPercentage)}
+                setValue={setDiscount}
+                percentage={isPercent}
               />
             </View>
           </View>

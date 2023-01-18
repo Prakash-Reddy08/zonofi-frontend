@@ -32,6 +32,8 @@ export interface DateTimePickerProps {
   setValue?: (value: string) => void;
   valueFormat?: string;
   defaultTime?: Time;
+  initialValue?: string;
+  disabled?: boolean;
 }
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
@@ -41,12 +43,18 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   setValue,
   valueFormat,
   defaultTime,
+  initialValue,
+  disabled,
 }) => {
   const [focus, setFocus] = useState({ date: false, time: false });
   const [displayValue, setDisplayValue] = useState('');
   const [time, setTime] = useState<Time>();
   const [date, setDate] = useState<Date>();
   const [range, setRange] = useState<{ startDate: Date; endDate: Date }>();
+
+  useEffect(() => {
+    if (initialValue && !_.isEmpty(initialValue)) setDisplayValue(initialValue);
+  }, [initialValue]);
 
   const onDismiss = useCallback(() => {
     setFocus({ date: false, time: false });
@@ -146,6 +154,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
               : { ...focus, date: true }
           );
         }}
+        disabled={disabled}
       >
         <TextInput
           label={<Text style={styles.regularText14Grey}>{label}</Text>}

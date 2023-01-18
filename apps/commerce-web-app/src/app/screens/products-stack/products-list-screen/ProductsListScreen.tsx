@@ -10,7 +10,6 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const fromSchemes = location.state.fromSchemes;
-  console.log(fromSchemes, 'schemes');
 
   const navigateToDetails = () => {
     if (fromSchemes) {

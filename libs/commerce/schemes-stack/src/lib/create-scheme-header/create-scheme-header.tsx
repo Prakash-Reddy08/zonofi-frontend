@@ -1,29 +1,24 @@
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface CreateSchemeHeaderProps {
   goBack: () => void;
   onCreate: () => void;
+  isValid: boolean;
 }
 
 export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
   goBack,
+  onCreate,
+  isValid,
 }) => {
   return (
-    <View
-      style={{
-        backgroundColor: colors.darkGunmetal.color,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingVertical: '1%',
-        paddingHorizontal: '1.5%',
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View style={styles.container}>
+      <View style={styles.rowCenter}>
         <Icon
           type="ionicon"
           name="chevron-back"
@@ -31,38 +26,60 @@ export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
           size={25}
           onPress={goBack}
         />
-        <Text
-          style={{
-            ...fontConfig.default.regular,
-            fontSize: 20,
-            color: colors.white.color,
-          }}
-        >
-          {Strings.CREATE_SCHEME}
-        </Text>
+        <Text style={styles.text}>{Strings.CREATE_SCHEME}</Text>
       </View>
       <TouchableOpacity
-        style={{
-          backgroundColor: colors.manatee.color,
-          borderRadius: 6,
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingHorizontal: '3%',
-          paddingVertical: '0.5%',
-        }}
+        style={styles.buttonContainer}
+        onPress={onCreate}
+        disabled={!isValid}
       >
-        <Text
-          style={{
-            ...fontConfig.default.semiBold,
-            fontSize: 12,
-            color: colors.white.color,
-          }}
+        <LinearGradient
+          colors={
+            isValid
+              ? [colors.eucalyptus.color, colors.munsellGreen.color]
+              : [colors.manatee.color, colors.manatee.color]
+          }
+          style={styles.button}
         >
-          {Strings.CREATE}
-        </Text>
+          <Text style={styles.boldText}>{Strings.CREATE}</Text>
+        </LinearGradient>
       </TouchableOpacity>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.darkGunmetal.color,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: '1%',
+    paddingHorizontal: '1.5%',
+  },
+  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  text: {
+    ...fontConfig.default.regular,
+    fontSize: 20,
+    color: colors.white.color,
+  },
+  buttonContainer: {
+    width: '10%',
+    height: '100%',
+  },
+  button: {
+    borderRadius: 6,
+    paddingHorizontal: '3%',
+    height: '100%',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boldText: {
+    ...fontConfig.default.semiBold,
+    fontSize: 12,
+    color: colors.white.color,
+  },
+});
 
 export default CreateSchemeHeader;

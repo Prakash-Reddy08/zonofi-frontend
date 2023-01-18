@@ -58,6 +58,8 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const handleShowModal = () => {
     setModalVisible(true);
   };
+  console.log(principalWorkspaceDetails, 'schemes');
+
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
