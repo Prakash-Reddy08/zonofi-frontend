@@ -15,6 +15,7 @@ import {
   fontConfig,
   GradientView,
   IncrementDecrementInput,
+  LoadingSpinner,
   SchemeActionButtons,
   SchemeTypes,
   SelectDropDown,
@@ -163,274 +164,277 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           paddingHorizontal: '5%',
         }}
       >
-        <ScrollView>
-          <FloatingLabelInput
-            label={'Name'}
-            initialValue={response.data?.name ?? ''}
-            validationRules={[]}
-            disabled={true}
-          />
-          <DateTimePicker
-            displayFormat={DATETIME_DISPLAY_FORMAT}
-            label={'Start Date'}
-            initialValue={moment(response?.data?.startsAt).format(
-              DATETIME_DISPLAY_FORMAT
-            )}
-            disabled={true}
-          />
-          <DateTimePicker
-            displayFormat={DATETIME_DISPLAY_FORMAT}
-            label={'End Date'}
-            initialValue={moment(response?.data?.endsAt).format(
-              DATETIME_DISPLAY_FORMAT
-            )}
-            disabled={true}
-          />
-          <SelectDropDown
-            title={'Customer Groups'}
-            optionList={CUST_GRPS}
-            multiSelect={true}
-            initialValue={CUST_GRPS}
-            disabled={true}
-          />
-          <SelectDropDown
-            title={'Scheme Type'}
-            optionList={SCHEMES_LIST_DISPLAY}
-            initialValue={[
-              {
-                id: '0',
-                mainText: _.startCase(
-                  response.data?.promotionType?.split('_').join(' ')
-                ),
-              },
-            ]}
-            disabled={true}
-          />
-          <View style={styles.buttonContainer}>
-            {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
-            {renderOptionButtons(SchemeActionButtons.ACTIONS)}
-            <View style={{ width: '30%' }} />
-            {/* {renderOptionButtons(SchemeActionButtons.CONTENT)} */}
-          </View>
-          <View style={{ paddingTop: '2%' }}>
-            {response.data?.promotionType === SchemeTypes.BUYXGETY ? (
-              selection !== SchemeActionButtons.CONTENT ? (
-                selection === SchemeActionButtons.CONDITIONS ? (
-                  <View>
-                    <View style={styles.rowCenter}>
-                      <Text
-                        style={[
-                          styles.text,
-                          {
-                            marginRight: '3%',
-                          },
-                        ]}
-                      >
-                        {Strings.X_QTY}
-                      </Text>
-                      <IncrementDecrementInput
-                        value={response?.data?.qtyX || 0}
-                        disabled={true}
-                      />
+        {response.isFetching ? (
+          <LoadingSpinner size={'large'} />
+        ) : (
+          <ScrollView>
+            <FloatingLabelInput
+              label={'Name'}
+              initialValue={response.data?.name ?? ''}
+              validationRules={[]}
+              disabled={true}
+            />
+            <DateTimePicker
+              displayFormat={DATETIME_DISPLAY_FORMAT}
+              label={'Start Date'}
+              initialValue={moment(response?.data?.startsAt).format(
+                DATETIME_DISPLAY_FORMAT
+              )}
+              disabled={true}
+            />
+            <DateTimePicker
+              displayFormat={DATETIME_DISPLAY_FORMAT}
+              label={'End Date'}
+              initialValue={moment(response?.data?.endsAt).format(
+                DATETIME_DISPLAY_FORMAT
+              )}
+              disabled={true}
+            />
+            <SelectDropDown
+              title={'Customer Groups'}
+              optionList={CUST_GRPS}
+              multiSelect={true}
+              initialValue={CUST_GRPS}
+              disabled={true}
+            />
+            <SelectDropDown
+              title={'Scheme Type'}
+              optionList={SCHEMES_LIST_DISPLAY}
+              initialValue={[
+                SCHEMES_LIST_DISPLAY[
+                  SCHEMES_LIST.findIndex(
+                    (x) => x === response.data?.promotionType
+                  )
+                ],
+              ]}
+              disabled={true}
+            />
+            <View style={styles.buttonContainer}>
+              {renderOptionButtons(SchemeActionButtons.CONDITIONS)}
+              {renderOptionButtons(SchemeActionButtons.ACTIONS)}
+              <View style={{ width: '30%' }} />
+              {/* {renderOptionButtons(SchemeActionButtons.CONTENT)} */}
+            </View>
+            <View style={{ paddingTop: '2%' }}>
+              {response.data?.promotionType === SchemeTypes.BUYXGETY ? (
+                selection !== SchemeActionButtons.CONTENT ? (
+                  selection === SchemeActionButtons.CONDITIONS ? (
+                    <View>
+                      <View style={styles.rowCenter}>
+                        <Text
+                          style={[
+                            styles.text,
+                            {
+                              marginRight: '3%',
+                            },
+                          ]}
+                        >
+                          {Strings.X_QTY}
+                        </Text>
+                        <IncrementDecrementInput
+                          value={response?.data?.qtyX || 0}
+                          disabled={true}
+                        />
+                      </View>
+                      <View style={{ paddingVertical: '3%' }}>
+                        <Text style={styles.boldText}>
+                          {Strings.SELECTED_PRODUCTS.replace(
+                            'X',
+                            response?.data?.skusX?.length?.toString() || '0'
+                          )}
+                        </Text>
+                      </View>
+                      {responseXSKUs?.isSuccess &&
+                        !_.isEmpty(responseXSKUs?.data) &&
+                        responseXSKUs?.data?.map((x) => {
+                          return (
+                            <DrawerListItem
+                              name={x.productVariants[0].name}
+                              price={x.productVariants[0].price}
+                              skuCode={x.productVariants[0].sku}
+                              mdmCode={x.productVariants[0].hsnCode ?? ''}
+                              upcCode={x.productVariants[0].hsnCode ?? ''}
+                            />
+                          );
+                        })}
                     </View>
-                    <View style={{ paddingVertical: '3%' }}>
-                      <Text style={styles.boldText}>
-                        {Strings.SELECTED_PRODUCTS.replace(
-                          'X',
-                          response?.data?.skusX?.length?.toString() || '0'
-                        )}
-                      </Text>
+                  ) : (
+                    <View>
+                      <View style={styles.rowCenter}>
+                        <Text
+                          style={[
+                            styles.text,
+                            {
+                              marginRight: '3%',
+                            },
+                          ]}
+                        >
+                          {Strings.Y_QTY}
+                        </Text>
+                        <IncrementDecrementInput
+                          value={response?.data?.qtyY || 0}
+                          disabled={true}
+                        />
+                      </View>
+                      <View style={{ paddingVertical: '3%' }}>
+                        <Text style={styles.boldText}>
+                          {Strings.SELECTED_PRODUCTS.replace(
+                            'X',
+                            response?.data?.skusY?.length?.toString() || '0'
+                          )}
+                        </Text>
+                      </View>
+                      {responseYSKUs?.isSuccess &&
+                        !_.isEmpty(responseYSKUs?.data) &&
+                        responseYSKUs?.data?.map((x) => {
+                          return (
+                            <DrawerListItem
+                              name={x.productVariants[0].name}
+                              price={x.productVariants[0].price}
+                              skuCode={x.productVariants[0].sku}
+                              mdmCode={x.productVariants[0].hsnCode ?? ''}
+                              upcCode={x.productVariants[0].hsnCode ?? ''}
+                            />
+                          );
+                        })}
                     </View>
-                    {responseXSKUs?.isSuccess &&
-                      !_.isEmpty(responseXSKUs?.data) &&
-                      responseXSKUs?.data?.map((x) => {
-                        return (
-                          <DrawerListItem
-                            name={x.productVariants[0].name}
-                            price={x.productVariants[0].price}
-                            skuCode={x.productVariants[0].sku}
-                            mdmCode={x.productVariants[0].hsnCode ?? ''}
-                            upcCode={x.productVariants[0].hsnCode ?? ''}
-                          />
-                        );
-                      })}
-                  </View>
+                  )
                 ) : (
                   <View>
-                    <View style={styles.rowCenter}>
+                    <Text style={styles.regularText}>
                       <Text
-                        style={[
-                          styles.text,
-                          {
-                            marginRight: '3%',
-                          },
-                        ]}
+                        style={{
+                          ...fontConfig.default.boldItalic,
+                        }}
                       >
-                        {Strings.Y_QTY}
-                      </Text>
-                      <IncrementDecrementInput
-                        value={response?.data?.qtyY || 0}
-                        disabled={true}
-                      />
-                    </View>
-                    <View style={{ paddingVertical: '3%' }}>
-                      <Text style={styles.boldText}>
-                        {Strings.SELECTED_PRODUCTS.replace(
-                          'X',
-                          response?.data?.skusY?.length?.toString() || '0'
-                        )}
-                      </Text>
-                    </View>
-                    {responseYSKUs?.isSuccess &&
-                      !_.isEmpty(responseYSKUs?.data) &&
-                      responseYSKUs?.data?.map((x) => {
-                        return (
-                          <DrawerListItem
-                            name={x.productVariants[0].name}
-                            price={x.productVariants[0].price}
-                            skuCode={x.productVariants[0].sku}
-                            mdmCode={x.productVariants[0].hsnCode ?? ''}
-                            upcCode={x.productVariants[0].hsnCode ?? ''}
-                          />
-                        );
-                      })}
-                  </View>
-                )
-              ) : (
-                <View>
-                  <Text style={styles.regularText}>
+                        buy_x_get_y_free
+                      </Text>{' '}
+                      is a type of promotional offer that allows customers to
+                      purchase a certain number of items (X) and receive a
+                      certain number of additional items (Y) for free. Here are
+                      a few examples of how a "Buy X get Y free" promotion could
+                      be structured,
+                    </Text>
+                    <Text style={styles.regularText}>
+                      <Text
+                        style={{ ...fontConfig.default.semiBold, fontSize: 14 }}
+                      >
+                        Buy one get one free:
+                      </Text>{' '}
+                      Distributors can purchase one item and receive a second
+                      item of the same type for free.
+                    </Text>
+                    <Text style={styles.regularText}>
+                      <Text
+                        style={{ ...fontConfig.default.semiBold, fontSize: 14 }}
+                      >
+                        Buy two get one free:
+                      </Text>{' '}
+                      Distributors can purchase two items and receive a third
+                      item of the same type for free.
+                    </Text>
                     <Text
                       style={{
-                        ...fontConfig.default.boldItalic,
+                        ...fontConfig.default.semiBold,
+                        fontSize: 14,
+                        color: colors.manatee.color,
+                        lineHeight: 19,
+                        paddingTop: '1%',
                       }}
                     >
-                      buy_x_get_y_free
-                    </Text>{' '}
-                    is a type of promotional offer that allows customers to
-                    purchase a certain number of items (X) and receive a certain
-                    number of additional items (Y) for free. Here are a few
-                    examples of how a "Buy X get Y free" promotion could be
-                    structured,
-                  </Text>
-                  <Text style={styles.regularText}>
+                      Conditions
+                    </Text>
+                    <Text style={[styles.regularText, { paddingTop: 0 }]}>
+                      Specify the number of items (qtyX) that must be purchased
+                      in order to qualify for the promotion, as well as the
+                      specific product variants (variantIdsX) that are eligible
+                      for the promotion
+                    </Text>
                     <Text
-                      style={{ ...fontConfig.default.semiBold, fontSize: 14 }}
+                      style={{
+                        ...fontConfig.default.semiBold,
+                        fontSize: 14,
+                        color: colors.manatee.color,
+                        lineHeight: 19,
+                        paddingTop: '1%',
+                      }}
                     >
-                      Buy one get one free:
-                    </Text>{' '}
-                    Distributors can purchase one item and receive a second item
-                    of the same type for free.
-                  </Text>
-                  <Text style={styles.regularText}>
+                      Actions
+                    </Text>
+                    <Text style={[styles.regularText, { paddingTop: 0 }]}>
+                      Specify the number of free items (qtyY) that will be given
+                      to the distributor, as well as the specific product
+                      variants(variantIdsY) that will be given for free.{' '}
+                    </Text>
+                  </View>
+                )
+              ) : selection === SchemeActionButtons.CONDITIONS ? (
+                <View>
+                  <View style={styles.rowCenter}>
                     <Text
-                      style={{ ...fontConfig.default.semiBold, fontSize: 14 }}
+                      style={[
+                        styles.text,
+                        {
+                          marginRight: '3%',
+                        },
+                      ]}
                     >
-                      Buy two get one free:
-                    </Text>{' '}
-                    Distributors can purchase two items and receive a third item
-                    of the same type for free.
-                  </Text>
-                  <Text
-                    style={{
-                      ...fontConfig.default.semiBold,
-                      fontSize: 14,
-                      color: colors.manatee.color,
-                      lineHeight: 19,
-                      paddingTop: '1%',
-                    }}
-                  >
-                    Conditions
-                  </Text>
-                  <Text style={[styles.regularText, { paddingTop: 0 }]}>
-                    Specify the number of items (qtyX) that must be purchased in
-                    order to qualify for the promotion, as well as the specific
-                    product variants (variantIdsX) that are eligible for the
-                    promotion
-                  </Text>
-                  <Text
-                    style={{
-                      ...fontConfig.default.semiBold,
-                      fontSize: 14,
-                      color: colors.manatee.color,
-                      lineHeight: 19,
-                      paddingTop: '1%',
-                    }}
-                  >
-                    Actions
-                  </Text>
-                  <Text style={[styles.regularText, { paddingTop: 0 }]}>
-                    Specify the number of free items (qtyY) that will be given
-                    to the distributor, as well as the specific product
-                    variants(variantIdsY) that will be given for free.{' '}
-                  </Text>
-                </View>
-              )
-            ) : selection === SchemeActionButtons.CONDITIONS ? (
-              <View>
-                <View style={styles.rowCenter}>
-                  <Text
-                    style={[
-                      styles.text,
-                      {
-                        marginRight: '3%',
-                      },
-                    ]}
-                  >
-                    {'MIN QTY'}
-                  </Text>
-                  <IncrementDecrementInput
-                    value={response?.data?.minimumQty || 0}
-                    disabled={true}
-                  />
-                </View>
-                <View style={{ paddingVertical: '3%' }}>
-                  <Text style={styles.boldText}>
-                    {Strings.SELECTED_PRODUCTS.replace(
-                      'X',
-                      response?.data?.sku?.length?.toString() || '0'
-                    )}
-                  </Text>
-                </View>
-                {responseSKUs?.isSuccess &&
-                  !_.isEmpty(responseSKUs?.data) &&
-                  responseSKUs?.data?.map((x) => {
-                    return (
-                      <DrawerListItem
-                        name={x.productVariants[0].name}
-                        price={x.productVariants[0].price}
-                        skuCode={x.productVariants[0].sku}
-                        mdmCode={x.productVariants[0].hsnCode ?? ''}
-                        upcCode={x.productVariants[0].hsnCode ?? ''}
-                      />
-                    );
-                  })}
-              </View>
-            ) : selection === SchemeActionButtons.ACTIONS ? (
-              <View style={styles.borderStyle}>
-                <View style={styles.padding}>
-                  <Text style={styles.text}>
-                    {`Discount Order By ${
-                      response.data?.discountPercentage ?? 0
-                    }%`}
-                  </Text>
-                </View>
-                <Divider style={styles.divider} />
-                <View style={[styles.padding, styles.rowCenter]}>
-                  <DiscountPopUp isPercent={true} disable={true} />
-                  <View style={{ width: '50%' }}>
+                      {'MIN QTY'}
+                    </Text>
                     <IncrementDecrementInput
-                      value={response?.data?.discountPercentage || 0}
+                      value={response?.data?.minimumQty || 0}
                       disabled={true}
-                      percentage={true}
                     />
                   </View>
+                  <View style={{ paddingVertical: '3%' }}>
+                    <Text style={styles.boldText}>
+                      {Strings.SELECTED_PRODUCTS.replace(
+                        'X',
+                        response?.data?.sku?.length?.toString() || '0'
+                      )}
+                    </Text>
+                  </View>
+                  {responseSKUs?.isSuccess &&
+                    !_.isEmpty(responseSKUs?.data) &&
+                    responseSKUs?.data?.map((x) => {
+                      return (
+                        <DrawerListItem
+                          name={x.productVariants[0].name}
+                          price={x.productVariants[0].price}
+                          skuCode={x.productVariants[0].sku}
+                          mdmCode={x.productVariants[0].hsnCode ?? ''}
+                          upcCode={x.productVariants[0].hsnCode ?? ''}
+                        />
+                      );
+                    })}
                 </View>
-              </View>
-            ) : (
-              <View />
-            )}
-          </View>
-        </ScrollView>
+              ) : selection === SchemeActionButtons.ACTIONS ? (
+                <View style={styles.borderStyle}>
+                  <View style={styles.padding}>
+                    <Text style={styles.text}>
+                      {`Discount Order By ${
+                        response.data?.discountPercentage ?? 0
+                      }%`}
+                    </Text>
+                  </View>
+                  <Divider style={styles.divider} />
+                  <View style={[styles.padding, styles.rowCenter]}>
+                    <DiscountPopUp isPercent={true} disable={true} />
+                    <View style={{ width: '50%' }}>
+                      <IncrementDecrementInput
+                        value={response?.data?.discountPercentage || 0}
+                        disabled={true}
+                        percentage={true}
+                      />
+                    </View>
+                  </View>
+                </View>
+              ) : (
+                <View />
+              )}
+            </View>
+          </ScrollView>
+        )}
       </GradientView>
     </Drawer>
   );

@@ -45,8 +45,9 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   useEffect(() => {
     if (initialValue) {
       setValue(initialValue);
+      setSelectedItem(initialValue.map((x) => x?.id));
     }
-  });
+  }, [initialValue]);
 
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
 

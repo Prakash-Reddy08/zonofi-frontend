@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet, Modal } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -10,18 +10,13 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
+// import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
+import { Calendar, DateRangePicker, Range } from 'react-date-range';
+import { Button } from '../button/button';
 
 export enum DateTimePickerVariants {
   SINGLE = 'single',
   RANGE = 'range',
-  TIME = 'time',
-  DATETIME = 'date-time',
-}
-
-interface Time {
-  hours: number;
-  minutes: number;
 }
 
 /* eslint-disable-next-line */
@@ -31,67 +26,34 @@ export interface DateTimePickerProps {
   label?: string;
   setValue?: (value: string) => void;
   valueFormat?: string;
-  defaultTime?: Time;
   initialValue?: string;
   disabled?: boolean;
 }
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
-  variant = DateTimePickerVariants.DATETIME,
+  variant = DateTimePickerVariants.SINGLE,
   displayFormat,
   label,
   setValue,
   valueFormat,
-  defaultTime,
   initialValue,
   disabled,
 }) => {
-  const [focus, setFocus] = useState({ date: false, time: false });
+  const [focus, setFocus] = useState(false);
   const [displayValue, setDisplayValue] = useState('');
-  const [time, setTime] = useState<Time>();
-  const [date, setDate] = useState<Date>();
-  const [range, setRange] = useState<{ startDate: Date; endDate: Date }>();
+  const [date, setDate] = useState<Date>(new Date());
+  const [range, setRange] = useState<Range>({
+    startDate: new Date(),
+    endDate: new Date(),
+    key: 'selection',
+  });
 
   useEffect(() => {
     if (initialValue && !_.isEmpty(initialValue)) setDisplayValue(initialValue);
+    else setDisplayValue('');
   }, [initialValue]);
 
-  const onDismiss = useCallback(() => {
-    setFocus({ date: false, time: false });
-  }, [setFocus]);
-
-  const onConfirmTime = useCallback(
-    ({ hours, minutes }) => {
-      setTime({
-        hours: hours,
-        minutes: minutes,
-      });
-      setFocus({ date: false, time: false });
-    },
-    [setTime, setFocus]
-  );
-
-  const onConfirmSingle = useCallback(
-    ({ date }) => {
-      setDate(date);
-      if (variant === DateTimePickerVariants.SINGLE) {
-        setFocus({ date: false, time: false });
-      } else {
-        setFocus({ date: false, time: true });
-      }
-    },
-    [setDate, setFocus]
-  );
-
-  const onConfirmRange = useCallback(
-    ({ startDate, endDate }) => {
-      setRange({ startDate: startDate, endDate: endDate });
-      setFocus({ date: false, time: false });
-    },
-    [setRange, setFocus]
-  );
-
-  useEffect(() => {
+  const upDateDisplayValue = () => {
     setDisplayValue(formatValue(displayFormat) ?? '');
     if (setValue) {
       if (valueFormat) {
@@ -100,7 +62,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
         setValue(formatValue() ?? '');
       }
     }
-  }, [date, time, range]);
+  };
 
   const formatValue = (format?: string) => {
     if (variant === DateTimePickerVariants.SINGLE) {
@@ -120,105 +82,115 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           moment(range.endDate).toISOString()
         );
       }
-    } else if (variant === DateTimePickerVariants.TIME && time) {
-      if (format) {
-        return moment(`${time.hours}:${time.minutes}`, 'h:m').format(format);
-      } else {
-        return moment(`${time.hours}:${time.minutes}`, 'h:m').format('hh:mm');
-      }
-    } else {
-      if (time)
-        if (format) {
-          return moment(
-            `${moment(date).format('DD-MM-YY')} ${time.hours}:${time.minutes}`,
-            'DD-MM-YYYY h:m'
-          ).format(format);
-        } else {
-          return moment(
-            `${moment(date).format('DD-MM-YY')} ${time.hours}:${time.minutes}`,
-            'DD-MM-YYYY h:m'
-          ).toISOString();
-        }
-      else return;
     }
+    return '';
   };
 
   return (
-    <View style={{ marginVertical: hp(1) }}>
-      <TouchableOpacity
-        style={styles.container}
-        onPress={() => {
-          setFocus(
-            variant === DateTimePickerVariants.TIME
-              ? { ...focus, time: true }
-              : { ...focus, date: true }
-          );
-        }}
-        disabled={disabled}
-      >
-        <TextInput
-          label={<Text style={styles.regularText14Grey}>{label}</Text>}
-          theme={{
-            colors: {
-              primary: colors.transparent.color,
-              text: colors.white.color,
-              accent: colors.transparent.color,
-              background: colors.transparent.color,
-            },
-            fonts: {
-              regular: styles.boldText16,
-            },
+    <>
+      <View style={{ marginVertical: hp(1) }}>
+        <TouchableOpacity
+          style={styles.container}
+          onPress={() => {
+            setFocus(true);
           }}
-          value={displayValue}
-          editable={false}
-          style={{ width: '80%' }}
-          underlineColor={colors.transparent.color}
-        />
-        <Icon
-          name="calendar"
-          type="feather"
-          size={15}
-          color={colors.manatee.color}
-        />
-      </TouchableOpacity>
-      {defaultTime ? (
-        <TimePickerModal
-          locale="en"
-          visible={focus.time}
-          onDismiss={onDismiss}
-          onConfirm={onConfirmTime}
-          hours={defaultTime.hours}
-          minutes={defaultTime.minutes}
-        />
-      ) : (
-        <TimePickerModal
-          locale="en"
-          visible={focus.time}
-          onDismiss={onDismiss}
-          onConfirm={onConfirmTime}
-        />
-      )}
-      {variant === DateTimePickerVariants.RANGE ? (
-        <DatePickerModal
-          locale="en"
-          mode="range"
-          visible={focus.date}
-          onDismiss={onDismiss}
-          startDate={range?.startDate}
-          endDate={range?.endDate}
-          onConfirm={onConfirmRange}
-        />
-      ) : (
-        <DatePickerModal
-          locale="en"
-          mode="single"
-          visible={focus.date}
-          onDismiss={onDismiss}
-          date={date}
-          onConfirm={onConfirmSingle}
-        />
-      )}
-    </View>
+          disabled={disabled}
+        >
+          <TextInput
+            label={<Text style={styles.regularText14Grey}>{label}</Text>}
+            theme={{
+              colors: {
+                primary: colors.transparent.color,
+                text: colors.white.color,
+                accent: colors.transparent.color,
+                background: colors.transparent.color,
+              },
+              fonts: {
+                regular: styles.boldText16,
+              },
+            }}
+            value={displayValue}
+            editable={false}
+            style={{ width: '80%' }}
+            underlineColor={colors.transparent.color}
+          />
+          <Icon
+            name="calendar"
+            type="feather"
+            size={15}
+            color={colors.manatee.color}
+          />
+        </TouchableOpacity>
+      </View>
+      <Modal
+        animationType="fade"
+        transparent
+        visible={focus}
+        onDismiss={() => setFocus(false)}
+      >
+        <View style={styles.blur} />
+        <View style={styles.modalContainer}>
+          <View
+            style={{
+              // height: '60%',
+              width: '40%',
+              justifyContent: 'center',
+              backgroundColor: colors.darkGunmetal.color,
+              borderRadius: 10,
+              paddingHorizontal: '10%',
+              paddingVertical: '2%',
+            }}
+          >
+            <View
+              style={{
+                alignItems: 'center',
+              }}
+            >
+              <Text style={styles.boldText24}>
+                {variant === DateTimePickerVariants.RANGE
+                  ? `Select Date Range`
+                  : `Select Date`}
+              </Text>
+              {variant === DateTimePickerVariants.RANGE ? (
+                <DateRangePicker
+                  ranges={[range]}
+                  onChange={(date) => {
+                    setRange({
+                      startDate: date['selection'].startDate,
+                      endDate: date['selection'].endDate,
+                      key: 'selection',
+                    });
+                  }}
+                  showMonthAndYearPickers={false}
+                  rangeColors={[colors.venetianRed.color]}
+                />
+              ) : (
+                <Calendar
+                  date={date}
+                  onChange={(date) => setDate(date)}
+                  color={colors.venetianRed.color}
+                />
+              )}
+            </View>
+            <Button
+              gradientColors={Object.values(colors.blueGreenLinearGradient)}
+              variant="gradient"
+              text="Apply"
+              onPress={() => {
+                upDateDisplayValue();
+                setFocus(false);
+              }}
+              textStyle={{
+                textAlign: 'center',
+                ...fontConfig.default.bold,
+                fontSize: 20,
+                color: colors.white.color,
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 };
 
@@ -241,6 +213,11 @@ const styles = StyleSheet.create({
   boldText16: {
     ...fontConfig.default.regular,
     fontSize: 16,
+    color: colors.white.color,
+  },
+  boldText24: {
+    ...fontConfig.default.regular,
+    fontSize: 24,
     color: colors.white.color,
   },
   tagContainer: {
@@ -267,6 +244,21 @@ const styles = StyleSheet.create({
     width: '100%',
     borderColor: colors.manatee.color,
     borderRadius: 1,
+  },
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'saturate(180%) blur(1px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  modalContainer: {
+    height: '100%',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

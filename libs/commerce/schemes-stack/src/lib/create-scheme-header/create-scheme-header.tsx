@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     width: '10%',
-    height: '100%',
+    height: 35,
   },
   button: {
     borderRadius: 6,
