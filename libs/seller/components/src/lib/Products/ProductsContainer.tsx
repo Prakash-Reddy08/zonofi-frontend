@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
+  getEditState,
   // getFacetState,
   getProductsState,
   getSelectedPrincipal,
@@ -31,8 +32,16 @@ const ProductsContainer = (props) => {
   const [pageNo, setPageNo] = useState(1);
   const [searchKey, setSearchKey] = useState('');
   const [isSearchActive, setIsSearchActive] = useState(false);
-
+  const editProductDetails = useAppSelector(getEditState);
+  const [editableView, setEditableView] = useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [emptyView, setEmptyView] = useState(false);
   const pageSize = 20;
+  const onCreate = () => {
+    setIsOpen(true);
+    setEditableView(true);
+    setEmptyView(true);
+  };
   const getData = async () => {
     const obj = salesPage
       ? {
@@ -79,8 +88,9 @@ const ProductsContainer = (props) => {
 
   useEffect(() => {
     getData();
-  }, [pageNo, searchKey, workspaceId, selectedPrincipal]);
+  }, [pageNo, searchKey, workspaceId, selectedPrincipal, editProductDetails]);
 
+  console.log(editProductDetails, 'editProductDetails');
   useEffect(() => {
     setPageNo(1);
   }, [searchKey]);
@@ -95,7 +105,7 @@ const ProductsContainer = (props) => {
       }}
     >
       <View style={styles.header}>
-        {salesPage ? <SalesHeader /> : <PrincipalHeader />}
+        {salesPage ? <SalesHeader onCreate={onCreate} /> : <PrincipalHeader />}
       </View>
       <ProductsHeader
         records={state?.product?.length}
@@ -117,6 +127,12 @@ const ProductsContainer = (props) => {
               salesPage ? workspaceId : selectedPrincipal?.principalWorkspaceId
             }
             editIcon={salesPage}
+            isOpen={isOpen}
+            setIsOpen={setIsOpen}
+            editableView={editableView}
+            setEditableView={setEditableView}
+            emptyView={emptyView}
+            setEmptyView={setEmptyView}
           />
         </div>
       ) : (
@@ -124,9 +140,15 @@ const ProductsContainer = (props) => {
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>
       )}
-      {salesPage ? (
-        <UploadSalesFloatingNav handleProductsUpload={handleProductsUpload} />
-      ) : null}
+      {salesPage
+        ? !isOpen && (
+            <div style={{ zIndex: 99999 }}>
+              <UploadSalesFloatingNav
+                handleProductsUpload={handleProductsUpload}
+              />
+            </div>
+          )
+        : null}
     </LinearGradient>
   );
 };
@@ -135,7 +157,6 @@ const styles = EStyleSheet.create({
   header: {
     height: '7%',
     flexDirection: 'row',
-    // position: 'relative',
     zIndex: 9999,
   },
 });

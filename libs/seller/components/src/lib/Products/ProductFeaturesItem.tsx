@@ -1,5 +1,4 @@
 import React from 'react';
-import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, View } from 'react-native';
 const ProductFeaturesItem = (props) => {
@@ -29,6 +28,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans,Medium',
     fontSize: 14,
     color: '#FFFFFF',
+    fontWeight: 'bold',
   },
 });
 

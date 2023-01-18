@@ -4,7 +4,11 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
-import { addFacetData, addProducts } from './ProductsSlice';
+import {
+  addFacetData,
+  addProducts,
+  editProductDetailsData,
+} from './ProductsSlice';
 import {
   createProductRequest,
   Facet2,
@@ -26,7 +30,6 @@ export const getProducts = (payload) => async () => {
       searchKey,
       includeFacets,
     } = payload;
-    // let url = `commerce/products/${workspaceId}`;
     const queryParams = { customerWorksapceId, pageNo, pageSize };
     const body = { searchKey, includeFacets };
     let url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
@@ -34,15 +37,11 @@ export const getProducts = (payload) => async () => {
     )}`;
     const response = await Api.post<Products>(url, body);
     let temp: ProductVariant[] = [];
-    // let temp2: Facet2[]=[];
     if (response?.data) {
       response?.data?.products?.map((item) => {
         temp = [...temp, ...item.productVariants];
       });
       const productVariantData = temp;
-      // const facetData = response?.data?.facets?.map((item) => {
-      //   item?.
-      // })
       dispatch(addProducts(productVariantData));
       dispatch(addFacetData(response?.data?.facets));
       return response?.data;
@@ -97,7 +96,6 @@ export const getProductDetails =
   (payload: ProductDetailsRequest) => async () => {
     const { workspaceId, ...paramObject } = payload;
     try {
-      // let url = `commerce-v2/productVariant/${workspaceId}`;
       let url = `commerce-v2/products/findById/${workspaceId}`;
       const response = await Api.post<ProductDetailsResponseList>(
         url,
@@ -123,11 +121,12 @@ export const getProductDetails =
 
 export const postProductDetails =
   (payload: createProductRequest, workspaceId: string) => async () => {
-    // const { workspaceId, ...paramObject } = payload;
     try {
       let url = `commerce-v2/products/${workspaceId}`;
       const response = await Api.post<ProductDetailsResponseList>(url, payload);
-      if (response?.data) {
+      if (response && response.status === 201 && response?.data) {
+        AlertMessage('Product Created', 'Product Created Successfully', true);
+        dispatch(editProductDetailsData(true));
         return response?.data;
       }
     } catch (err) {

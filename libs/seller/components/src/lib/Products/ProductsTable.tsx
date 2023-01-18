@@ -20,18 +20,26 @@ import { connect } from 'react-redux';
 import Icon from 'react-native-easy-icon';
 
 const ProductsTable = (props) => {
-  const { workspaceId, getProductDetails, editIcon } = props;
+  const {
+    workspaceId,
+    getProductDetails,
+    editIcon,
+    isOpen,
+    setIsOpen,
+    editableView,
+    setEditableView,
+    emptyView,
+    setEmptyView,
+  } = props;
   const state = useAppSelector(getProductsState);
   const dynamicHeadingState = useAppSelector(getFacetState);
   const [data, setData] = useState<ProductVariant[]>([]);
   const [response, setResponse] = useState<ProductDetailsResponse>();
-  const [editableView, setEditableView] = useState(false);
   useEffect(() => {
     const stateList = _.isArray(state?.product) ? state.product : [];
     const data = stateList?.map((object) => {
       return { ...object, id: object.id };
     });
-    // color ?: string;
     setData(data);
   }, [state?.product, dynamicHeadingState]);
 
@@ -72,7 +80,6 @@ const ProductsTable = (props) => {
       : title;
   };
 
-  const [isOpen, setIsOpen] = React.useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const getData = async (id: number) => {
     let obj = {
@@ -107,7 +114,6 @@ const ProductsTable = (props) => {
               justifyContent: 'center',
               color: '#9295A5',
               fontSize: 12,
-              // width: 90,
               width: '40%',
               height: 14,
               marginLeft: 15,
@@ -152,7 +158,6 @@ const ProductsTable = (props) => {
               justifyContent: 'flex-start',
               textAlign: 'start',
               width: 70,
-              // width: '42%',
               color: '#9295A5',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
@@ -321,7 +326,6 @@ const ProductsTable = (props) => {
               justifyContent: 'flex-start',
               textAlign: 'start',
               width: '32%',
-              // width: 70,
               color: '#9295A5',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
@@ -400,16 +404,30 @@ const ProductsTable = (props) => {
       Header: (dynamicColumn: any) => {
         return (
           <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              // marginLeft: 2,
-              textAlign: 'start',
-              width: 60,
-              color: '#9295A5',
-              justifyContent: 'flex-start',
-              font: 'normal normal normal 12px/15px Fira Sans',
-            }}
+            style={
+              editIcon
+                ? {
+                    display: 'flex',
+                    flexDirection: 'row',
+                    marginLeft: -60,
+                    textAlign: 'start',
+                    width: 60,
+                    // width: '55%',
+                    color: '#9295A5',
+                    justifyContent: 'flex-start',
+                    font: 'normal normal normal 12px/15px Fira Sans',
+                  }
+                : {
+                    display: 'flex',
+                    flexDirection: 'row',
+                    textAlign: 'start',
+                    width: 60,
+                    // width: '55%',
+                    color: '#9295A5',
+                    justifyContent: 'flex-start',
+                    font: 'normal normal normal 12px/15px Fira Sans',
+                  }
+            }
           >
             {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
               ? dynamicHeadingState[1]?.name
@@ -445,6 +463,9 @@ const ProductsTable = (props) => {
                   onPress={() => {
                     setIsOpen(true);
                     setEditableView(true);
+                    getData(data?.id);
+                    setEmptyView(false);
+                    setSelectedId(data?.id);
                   }}
                 />
               </div>
@@ -499,11 +520,13 @@ const ProductsTable = (props) => {
           setIsOpen(false);
           setSelectedId(0);
           setEditableView(false);
+          setResponse(undefined);
         }}
-        data={response ?? []}
+        data={response}
         enableIcon={editIcon}
         workspaceId={workspaceId}
         editableView={editableView}
+        emptyView={emptyView}
       />
     </View>
   );

@@ -18,7 +18,6 @@ const ProductDetailsInputItem = (props) => {
   return (
     <View
       style={[
-        styles.header,
         !description && {
           width: '48%',
         },
@@ -38,25 +37,6 @@ const ProductDetailsInputItem = (props) => {
 };
 
 const styles = EStyleSheet.create({
-  header: {
-    // justifyContent: 'center',
-    // marginTop: '3%',
-  },
-  text: {
-    fontFamily: 'Fira Sans',
-    fontSize: 12,
-    color: '#A1A3B3',
-  },
-  records: {
-    backgroundColor: '#2D2F39',
-    maxHeight: '50%',
-    maxWidth: '13%',
-    borderRadius: 4,
-    marginTop: 10,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
   multi: {
     width: '35%',
   },
