@@ -47,16 +47,15 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'flex-end',
-    // height: '50%',
   },
   textContainer: {
     backgroundColor: colors.manatee.opacity10,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: '5%',
+    paddingVertical: '6vh',
     paddingHorizontal: '5%',
-    marginVertical: '1%',
+    marginVertical: '0.5vh',
   },
   text: {
     ...fontConfig.default.bold,

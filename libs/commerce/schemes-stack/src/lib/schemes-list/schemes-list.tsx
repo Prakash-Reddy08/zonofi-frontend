@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View, Pressable } from 'react-native';
-import { colors, fontConfig, ReactTable, SchemeTypes } from '@zonofi/shared';
+import {
+  areNil,
+  colors,
+  fontConfig,
+  ReactTable,
+  SchemeTypes,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import SchemesDetailsDrawer from '../schemes-details-drawer/schemes-details-drawer';
@@ -27,16 +33,20 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
     const renderWidth = () => {
       switch (headerText) {
         case 'Promotion Code':
-          return '10.8vw';
+          return '12vw';
         case 'Active Dates':
-          return '10.8vw';
+          return '12vw';
         case 'SKU':
-          return '10.9vw';
-        case 'Description':
-          return '23vw';
+          return '11.94vw';
         case 'Promo type':
+          return '20vw';
+        case 'Base Qty':
+          return '5vw';
+        case 'Min Qty':
           return '6vw';
-        case 'Base Value':
+        case '% Discount':
+          return '6vw';
+        case 'Free Qty':
           return '6vw';
         default:
           return;
@@ -50,7 +60,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'flex-start',
-          minWidth: `${renderWidth()}`,
+          width: `${renderWidth()}`,
           marginRight,
           paddingLeft,
         }}
@@ -90,7 +100,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
           fontSize: '14px',
           ...fontConfig.default.regular,
           marginLeft: 3,
-          minWidth: '10.8vw',
+          width: '11.88vw',
         }}
       >
         {value}
@@ -110,7 +120,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
             style={{
               ...fontConfig.default.regular,
               paddingLeft: 10,
-              minWidth: '10.8vw',
+              width: '12vw',
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
@@ -118,7 +128,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
           >
             <p
               style={{
-                minWidth: 100,
+                width: 100,
                 fontSize: 14,
               }}
             >
@@ -135,9 +145,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
       },
       accessor: (data: Scheme) => {
         return renderRow(
-          `${moment(data?.startsAt).format('Do')}-${moment(data?.endsAt).format(
-            'Do MMM[,] YYYY'
-          )}`
+          !areNil([data?.startsAt, data?.endsAt])
+            ? `${moment(data?.startsAt).format('Do')}-${moment(
+                data?.endsAt
+              ).format('Do MMM[,] YYYY')}`
+            : '-'
         );
       },
     },
@@ -152,7 +164,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
             style={{
               fontSize: '14px',
               ...fontConfig.default.regular,
-              minWidth: '10.9vw',
+              width: '12vw',
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
@@ -162,36 +174,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
               ? data?.skusX.join(', ')
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? data?.sku.join(', ')
-              : null}
+              : '-'}
           </div>
         );
       },
     },
-    // {
-    //   id: 'Description',
-    //   Header: () => {
-    //     return tableHeader('Description');
-    //   },
-    //   accessor: (data: Scheme) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           fontSize: '14px',
-    //           ...fontConfig.default.regular,
-    //           textAlign: 'start',
-    //           width: '80%',
-    //           minWidth: '23vw',
-    //           display: 'flex',
-    //           marginRight: 15,
-    //           flexDirection: 'row',
-    //           alignItems: 'center',
-    //         }}
-    //       >
-    //         {data?.name ?? '-'}
-    //       </div>
-    //     );
-    //   },
-    // },
     {
       id: 'PromoType',
       Header: () => {
@@ -204,13 +191,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              minWidth: '13.6vw',
+              width: '20vw',
             }}
           >
             <span
               style={{
                 fontSize: '14px',
                 marginRight: '3px',
+                ...fontConfig.default.regular,
               }}
             >
               {data.promotionType}
@@ -235,13 +223,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              minWidth: '10.18vw',
+              width: '8.15vw',
               alignItems: 'center',
+              fontSize: '14px',
+              ...fontConfig.default.regular,
             }}
           >
             {data.promotionType === SchemeTypes.BUYXGETY
               ? '-'
-              : data.minimumQty}
+              : data.minimumQty ?? 0}
           </div>
         );
       },
@@ -258,8 +248,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              minWidth: '6vh',
-              marginRight: 5,
+              width: '8.15vw',
+              fontSize: '14px',
+              ...fontConfig.default.regular,
             }}
           >
             {data.promotionType === SchemeTypes.BUYXGETY
@@ -282,8 +273,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              minWidth: '10.18vw',
+              width: '8.15vw',
               alignItems: 'center',
+              fontSize: '14px',
+              ...fontConfig.default.regular,
             }}
           >
             {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
@@ -303,8 +296,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              minWidth: '6vh',
-              marginRight: 5,
+              width: '8.15vw',
+              fontSize: '14px',
+              ...fontConfig.default.regular,
             }}
           >
             {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
@@ -314,13 +308,16 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
     },
     {
       id: 'FollowLink',
+      Header: () => {
+        return tableHeader('');
+      },
       accessor: () => {
         return (
           <Pressable
             style={{
               display: 'flex',
               flexDirection: 'row',
-              marginLeft: '-40%',
+              // marginLeft: '-40%',
             }}
           >
             <div
@@ -330,20 +327,19 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 alignSelf: 'center',
-                width: '99px',
-                height: '25px',
                 borderRadius: '4px',
                 backgroundColor: colors.gunMetal.primary,
                 fontSize: 11,
                 ...fontConfig.default.semiBold,
                 color: colors.manatee.color,
+                padding: 5,
               }}
             >
               {'ORDER THIS'}
               <img
                 style={{
-                  width: '15px',
-                  height: '15px',
+                  width: '12px',
+                  height: '12px',
                   color: colors.manatee.color,
                   marginLeft: 3,
                 }}
@@ -358,9 +354,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
   ];
 
   return (
-    <View
-      style={{ flex: 1, maxHeight: '82.3vh', zIndex: 9999, width: '100vw' }}
-    >
+    <View style={{ flex: 1, maxHeight: '82.3vh' }}>
       <ReactTable
         columns={columnData}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

@@ -17,6 +17,7 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import moment from 'moment';
 
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
@@ -40,6 +41,11 @@ export const SchemesScreen: React.FC = () => {
     Map<string, string[]>
   >(new Map());
   const [filter, setFilter] = useState<string>();
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+  });
+  const [isDateRange, setIsDateRange] = useState(false);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     let temp = new Map();
@@ -98,29 +104,30 @@ export const SchemesScreen: React.FC = () => {
 
   return (
     <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
+      <Header
+        title={Strings.SCHEMES_VIEW}
+        allowSearch={false}
+        totalRecords={response.data?.totalRecords}
+        pageNo={pageNo}
+        setPageNo={setPageNo}
+        startRecord={response?.data?.startRecord ?? 0}
+        endRecord={response?.data?.endRecord ?? 0}
+        lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
+        filterList={Filters}
+        filterActive={isFilterSelected}
+        setFilterActive={setIsFilterSelected}
+        onFilterSelection={onFilterSelection}
+        selectedFilters={selectedFilters}
+        setSelectedFilters={setSelectedFilters}
+        dateSelectionRange={dateSelectionRange}
+        setDateSelectionRange={setDateSelectionRange}
+        isDateRange={isDateRange}
+        setIsDateRange={setIsDateRange}
+      />
       {response.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : (
-        <>
-          <Header
-            title={Strings.SCHEMES_VIEW}
-            allowSearch={false}
-            allowDateFilter={false}
-            totalRecords={response.data?.totalRecords}
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-            filterList={Filters}
-            filterActive={isFilterSelected}
-            setFilterActive={setIsFilterSelected}
-            onFilterSelection={onFilterSelection}
-            selectedFilters={selectedFilters}
-            setSelectedFilters={setSelectedFilters}
-          />
-          <SchemesList schemes={response?.data?.promotions} />
-        </>
+        <SchemesList schemes={response?.data?.promotions} />
       )}
     </LinearGradientCard>
   );
