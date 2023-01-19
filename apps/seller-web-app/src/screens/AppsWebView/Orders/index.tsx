@@ -118,8 +118,8 @@ const OrdersAppWebView = (props) => {
     return true;
   };
 
-  const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  // const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
+  // const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
+  const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
   let payload = {};
   payload.sellerWorkspaceId =

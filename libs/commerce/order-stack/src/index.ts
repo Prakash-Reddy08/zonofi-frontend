@@ -9,3 +9,4 @@ export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/orders-floating-nav/orders-floating-nav';
 export * from './lib/fulfillment-select-input/fulfillment-select-input';
 export * from "./lib/order-details-sort/order-details-sort"
+export * from "./lib/order-details-filter/order-details-filter"

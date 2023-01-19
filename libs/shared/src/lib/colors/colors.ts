@@ -1,3 +1,11 @@
+
+const [selectedData,setSelectedData] = useState([])
+
+
+setSelectedData({
+  name:brandname,
+  value:[{val:value1}]
+})
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
@@ -56,6 +64,7 @@ export const colors = {
     lightBlue: '#A7E0FF',
     violet: '#191038',
     navyblue: '#1C204A',
+    nightDark:'#131419'
   },
   darkGunmetal: {
     primary: '#2D2F39B3',

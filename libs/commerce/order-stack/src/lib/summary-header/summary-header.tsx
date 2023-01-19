@@ -1,12 +1,15 @@
+import { SVGS } from '@zonofi/commerce-design-system';
 import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
 interface SummaryHeaderProps {
+  setIsModalOpen?: (item: boolean) => void;
+  isModalOpen?: boolean;
   navigate: () => void;
   summaryData: {
     label: string;
@@ -18,6 +21,8 @@ interface SummaryHeaderProps {
 export const SummaryHeader: React.FC<SummaryHeaderProps> = ({
   navigate,
   summaryData,
+  setIsModalOpen,
+  isModalOpen,
 }) => {
   const [showState, setShowState] = useState(false);
   const [status, setStatus] = useState('Draft');
@@ -148,6 +153,17 @@ export const SummaryHeader: React.FC<SummaryHeaderProps> = ({
           })}
         </View>
       </View>
+
+      <Pressable
+        style={{ alignSelf: 'center', marginRight: '1%' }}
+        onPress={() => setIsModalOpen(isModalOpen ? false : true)}
+      >
+        {isModalOpen ? (
+          <img src={SVGS.CancelIcon} alt="" height={20} />
+        ) : (
+          <img src={SVGS.Filter} alt="" height={20} />
+        )}
+      </Pressable>
     </View>
   );
 };

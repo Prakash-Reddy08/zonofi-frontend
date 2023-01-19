@@ -1,26 +1,36 @@
 import { currencyFormat, Strings } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/Ionicons';
+import OrderDetailsFilter from '../order-details-filter/order-details-filter';
 
 interface OrderDetailsSummaryProps {
   orderDetails: CreateOrderResponse;
   outstandingAmount: number;
   handleShowModal: () => void;
-  filterType?: string;
+  SortfilterType?: string;
+  setIsModalOpen: (item: boolean) => void;
+  isModalOpen: boolean;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   orderDetails,
   outstandingAmount,
   handleShowModal,
-  filterType,
+  SortfilterType,
+  setIsModalOpen,
+  isModalOpen,
 }) => {
+  const [filters, setFilters] = useState(new Map());
+  const [filterType, setFilterType] = useState('');
+  const [selectedSubFilter, setSelectedSubFilter] = useState('');
+  const [selectedSubFilterMap, setSelectedSubFilterMap] = useState(new Map());
+
   const renderSortValue = (sortValue: string) => {
     switch (sortValue) {
       case 'ALL':
@@ -37,53 +47,87 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         return 'ALL';
     }
   };
+
+  const toggleFilter = (item: any) => {
+    setFilterType(item);
+  };
+
   return (
-    <View style={[styles.mainContainer]}>
-      <Divider style={styles.divider} />
-      <View style={styles.bottomContainer}>
-        <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_DATE}</Text>
-          <Text style={styles.fontWhite14}>
-            {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_AMOUNT}</Text>
-          <Text style={styles.fontWhite14}>
-            {currencyFormat.format(outstandingAmount)}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
-          <Text style={styles.fontWhite14}>
-            {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', width: '15%' }}>
-          <Divider
-            style={[
-              styles.divider,
-              {
-                backgroundColor: 'gray',
-                width: 2,
-                height: 22,
-                marginRight: '9%',
-                marginTop: -3,
-              },
-            ]}
+    <View
+      style={[
+        styles.mainContainer,
+        !isModalOpen ? { paddingVertical: '1%' } : {},
+      ]}
+    >
+      {isModalOpen ? (
+        <View
+          style={{
+            backgroundColor: colors.cardBackgrounds.nightDark,
+            paddingTop: 9,
+            paddingBottom: 9,
+            height: '100%',
+            paddingRight: 5,
+          }}
+        >
+          <OrderDetailsFilter
+            toggleFilter={toggleFilter}
+            filters={filters}
+            setSelectedSubFilterMap={setSelectedSubFilterMap}
+            selectedSubFilter={selectedSubFilter}
+            setIsModalOpen={setIsModalOpen}
           />
-          <Pressable
-            onPress={() => handleShowModal()}
-            style={{ width: '100%', display: 'flex', flexDirection: 'row' }}
-          >
-            <Text style={[styles.fontGrey14]}>{Strings.SORT_BY}</Text>
-            <Text style={[styles.fontWhite14]}>
-              {renderSortValue(filterType)}
-              <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
-            </Text>
-          </Pressable>
         </View>
-      </View>
+      ) : (
+        <>
+          <Divider style={styles.divider} />
+          <View style={styles.bottomContainer}>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_DATE}</Text>
+              <Text style={styles.fontWhite14}>
+                {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={styles.fontGrey14}>
+                {Strings.OUTSTANDING_AMOUNT}
+              </Text>
+              <Text style={styles.fontWhite14}>
+                {currencyFormat.format(outstandingAmount)}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
+              <Text style={styles.fontWhite14}>
+                {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', width: '15%' }}>
+              <Divider
+                style={[
+                  styles.divider,
+                  {
+                    backgroundColor: 'gray',
+                    width: 2,
+                    height: 22,
+                    marginRight: '9%',
+                    marginTop: -3,
+                  },
+                ]}
+              />
+              <Pressable
+                onPress={() => handleShowModal()}
+                style={{ width: '100%', display: 'flex', flexDirection: 'row' }}
+              >
+                <Text style={[styles.fontGrey14]}>{Strings.SORT_BY}</Text>
+                <Text style={[styles.fontWhite14]}>
+                  {renderSortValue(SortfilterType)}
+                  <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </>
+      )}
     </View>
   );
 };
@@ -97,7 +141,6 @@ const styles = StyleSheet.create({
   },
   mainContainer: {
     backgroundColor: colors.darkGunmetal.color,
-    paddingVertical: '1%',
     zIndex: -1,
   },
   container: {

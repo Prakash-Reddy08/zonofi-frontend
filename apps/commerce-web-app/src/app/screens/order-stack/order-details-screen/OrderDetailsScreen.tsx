@@ -54,6 +54,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [filterType, setFilterType] = useState('ALL');
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -242,14 +243,18 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
               )
             }
             summaryData={summaryData}
+            setIsModalOpen={setIsModalOpen}
+            isModalOpen={isModalOpen}
           />
           <OrderDetailsSummary
             orderDetails={response?.data}
             outstandingAmount={Math.abs(
               principalLedgerResponse.data?.closingBalance ?? 0
             )}
-            filterType={filterType}
+            SortfilterType={filterType}
             handleShowModal={handleShowModal}
+            setIsModalOpen={setIsModalOpen}
+            isModalOpen={isModalOpen}
           />
           <OrderDetailsTable
             orderStatus={response.data?.status}
