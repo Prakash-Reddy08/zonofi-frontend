@@ -28,6 +28,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
+import { ProductsModal } from '@zonofi/commerce-products-stack';
 
 interface OrderDetailsScreenProps {}
 
@@ -54,6 +55,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [filterType, setFilterType] = useState('ALL');
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -230,51 +232,60 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   }, [response?.data?.orderLine]);
 
   return (
-    <LinearGradientCard cardStyle={{ flex: 1 }}>
-      {isRefreshSummary && response.isFetching ? (
-        <LoadingSpinner size={'large'} />
-      ) : (
-        <>
-          <SummaryHeader
-            navigate={() =>
-              navigate(
-                `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
-              )
-            }
-            summaryData={summaryData}
-          />
-          <OrderDetailsSummary
-            orderDetails={response?.data}
-            outstandingAmount={Math.abs(
-              principalLedgerResponse.data?.closingBalance ?? 0
-            )}
-            filterType={filterType}
-            handleShowModal={handleShowModal}
-          />
-          <OrderDetailsTable
-            orderStatus={response.data?.status}
-            orderlineData={orderData}
-            workspaceId={workspaceId}
-            orderId={orderId}
-            setIsRefreshSummary={setIsRefreshSummary}
-          />
-          <View>
-            {modalVisible && (
-              <OrderDetailSort
-                modalVisible={modalVisible}
-                setModalVisible={setModalVisible}
-                filterData={filterData}
-                filterType={filterType}
-                setFilterType={setFilterType}
-                handleConfirm={handleConfirmFilter}
-              />
-            )}
-          </View>
-        </>
+    <>
+      <LinearGradientCard cardStyle={{ flex: 1 }}>
+        {isRefreshSummary && response.isFetching ? (
+          <LoadingSpinner size={'large'} />
+        ) : (
+          <>
+            <SummaryHeader
+              navigate={() =>
+                navigate(
+                  `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
+                )
+              }
+              summaryData={summaryData}
+            />
+            <OrderDetailsSummary
+              orderDetails={response?.data}
+              outstandingAmount={Math.abs(
+                principalLedgerResponse.data?.closingBalance ?? 0
+              )}
+              filterType={filterType}
+              handleShowModal={handleShowModal}
+            />
+            <OrderDetailsTable
+              orderStatus={response.data?.status}
+              orderlineData={orderData}
+              workspaceId={workspaceId}
+              orderId={orderId}
+              setIsRefreshSummary={setIsRefreshSummary}
+            />
+            <View>
+              {modalVisible && (
+                <OrderDetailSort
+                  modalVisible={modalVisible}
+                  setModalVisible={setModalVisible}
+                  filterData={filterData}
+                  filterType={filterType}
+                  setFilterType={setFilterType}
+                  handleConfirm={handleConfirmFilter}
+                />
+              )}
+            </View>
+          </>
+        )}
+        {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
+          response?.data?.status
+        ) && <OrdersFloatingNav openProducts={() => setOpenModal(true)} />}
+      </LinearGradientCard>
+      {openModal && (
+        <ProductsModal
+          openModal={openModal}
+          setOpenModal={setOpenModal}
+          workspaceId={workspaceId}
+        />
       )}
-      {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
-        response?.data?.status
-      ) && <OrdersFloatingNav navigateToProducts={navigateToProducts} />}
-    </LinearGradientCard>
+    </>
   );
 };

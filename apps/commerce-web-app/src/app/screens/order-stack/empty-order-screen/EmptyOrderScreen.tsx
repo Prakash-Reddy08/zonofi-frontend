@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SummaryHeader } from '@zonofi/commerce-order-stack';
 import {
   colors,
@@ -24,6 +24,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
+import { ProductsModal } from '@zonofi/commerce-products-stack';
 
 interface EmptyOrderScreenProps {}
 
@@ -43,13 +44,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const navigateToProductList = () => {
-    navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
-      state: {
-        workspaceId: workspaceId,
-      },
-    });
-  };
+  const [openModal, setOpenModal] = useState(false);
 
   const sendMessageToMainApp = (data: string | object) => {
     window.parent.postMessage(data, '*');
@@ -59,6 +54,10 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     sendMessageToMainApp({
       emptyOrderGoBack: true,
     });
+  };
+
+  const navigateToDetails = () => {
+    navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
   };
 
   React.useEffect(() => {
@@ -149,20 +148,30 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   ];
 
   return (
-    <LinearGradientCard>
-      {response.isLoading && fetchLocationResponse.isSuccess ? (
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <>
-          <SummaryHeader
-            navigate={navigateToOrderScreen}
-            summaryData={summaryData}
-          />
-          <AddOrderButton navigate={navigateToProductList} />
-        </>
+    <>
+      <LinearGradientCard>
+        {response.isLoading && fetchLocationResponse.isSuccess ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <>
+            <SummaryHeader
+              navigate={navigateToOrderScreen}
+              summaryData={summaryData}
+            />
+            <AddOrderButton openProducts={() => setOpenModal(true)} />
+          </>
+        )}
+      </LinearGradientCard>
+      {openModal && (
+        <ProductsModal
+          navigate={navigateToDetails}
+          openModal={openModal}
+          setOpenModal={setOpenModal}
+          workspaceId={workspaceId}
+        />
       )}
-    </LinearGradientCard>
+    </>
   );
 };

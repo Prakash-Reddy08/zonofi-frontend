@@ -257,7 +257,7 @@ export const CreateSchemesScreen: React.FC = () => {
         <ProductsModal
           openModal={openModal}
           setOpenModal={setOpenModal}
-          workspace={workspaceId}
+          workspaceId={workspaceId}
           inputFormParams={
             selectedScheme === SchemeTypes.PRODUCTDISCOUNT
               ? productDiscountInputValues
@@ -268,6 +268,7 @@ export const CreateSchemesScreen: React.FC = () => {
               ? setProductDiscountInputValues
               : setBuyXGetYInputValues
           }
+          fromSchemes={true}
         />
       )}
     </>
