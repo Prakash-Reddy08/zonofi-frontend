@@ -4,9 +4,11 @@ import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 
 interface AddOrderButtonProps {
-  navigate: () => void;
+  openProducts: () => void;
 }
-export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
+export const AddOrderButton: React.FC<AddOrderButtonProps> = ({
+  openProducts,
+}) => {
   return (
     <View style={styles.container}>
       <img
@@ -18,7 +20,7 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({ navigate }) => {
         }}
       />
       <Text style={styles.regularText}>{Strings.ADD_TO_CREATE_ORDERS}</Text>
-      <TouchableOpacity style={styles.button} onPress={navigate}>
+      <TouchableOpacity style={styles.button} onPress={openProducts}>
         <Text style={styles.buttonText}>{Strings.ADD}</Text>
       </TouchableOpacity>
     </View>
