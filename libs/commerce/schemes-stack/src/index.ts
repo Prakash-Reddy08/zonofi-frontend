@@ -1,3 +1,4 @@
+export * from './lib/schemes-drawer-header/schemes-drawer-header';
 export * from './lib/discount-pop-up/discount-pop-up';
 export * from './lib/drawer-list-item/drawer-list-item';
 export * from './lib/schemes-details-drawer/schemes-details-drawer';

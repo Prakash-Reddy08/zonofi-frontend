@@ -190,7 +190,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             name={'caretup'}
             size={15}
             color={colors.manatee.color}
-            onPress={() => setFocus(!focus)}
+            onPress={toggleDropdown}
           />
         ) : (
           <Icon
@@ -198,7 +198,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             name={'caretdown'}
             size={15}
             color={colors.manatee.color}
-            onPress={() => setFocus(!focus)}
+            onPress={toggleDropdown}
           />
         ))}
       {focus && (

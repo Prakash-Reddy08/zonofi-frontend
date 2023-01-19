@@ -415,7 +415,7 @@ const ProductDetailsDrawer = (props) => {
               return (
                 <ProductFeaturesItem
                   domain={item?.name}
-                  domainValue={item?.values.map((x) => x.name).join(', ')}
+                  domainValue={item?.values.map((x) => x.facetValueCode).join(', ')}
                 />
               );
             })

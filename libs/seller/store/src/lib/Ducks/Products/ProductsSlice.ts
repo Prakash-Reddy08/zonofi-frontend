@@ -1,18 +1,13 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../../root/ReduxStore';
-import {
-  Facet2,
-  // FacetDaum,
-  Products,
-  ProductVariant,
-} from './ProductsModel';
+import { Facet, ProductVariant } from './ProductsModel';
 
 const PRODUCT_STATE_KEY = 'productReports';
 
 export interface ProductState {
   product: ProductVariant[];
   productLoadingState: boolean;
-  facetData: Facet2[];
+  facetData: Facet[];
   edit: boolean;
 }
 
@@ -31,7 +26,7 @@ const productsSlice = createSlice({
       state.product = action.payload;
       state.productLoadingState = true;
     },
-    addFacetData(state, action: PayloadAction<Facet2[]>) {
+    addFacetData(state, action: PayloadAction<Facet[]>) {
       state.facetData = action.payload;
     },
     editProductDetailsData(state, action: PayloadAction<boolean>) {

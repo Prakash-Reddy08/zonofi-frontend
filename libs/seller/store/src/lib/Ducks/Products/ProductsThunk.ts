@@ -11,9 +11,7 @@ import {
 } from './ProductsSlice';
 import {
   createProductRequest,
-  Facet2,
   ProductDetailsRequest,
-  ProductDetailsResponse,
   ProductDetailsResponseList,
   Products,
   ProductVariant,
@@ -32,7 +30,7 @@ export const getProducts = (payload) => async () => {
     } = payload;
     const queryParams = { customerWorksapceId, pageNo, pageSize };
     const body = { searchKey, includeFacets };
-    let url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
+    const url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
       queryParams
     )}`;
     const response = await Api.post<Products>(url, body);
@@ -122,7 +120,7 @@ export const getProductDetails =
 export const postProductDetails =
   (payload: createProductRequest, workspaceId: string) => async () => {
     try {
-      let url = `commerce-v2/products/${workspaceId}`;
+      const url = `commerce-v2/products/${workspaceId}`;
       const response = await Api.post<ProductDetailsResponseList>(url, payload);
       if (response && response.status === 201 && response?.data) {
         AlertMessage('Product Created', 'Product Created Successfully', true);

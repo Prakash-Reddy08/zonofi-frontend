@@ -98,29 +98,27 @@ export const SchemesScreen: React.FC = () => {
 
   return (
     <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
+      <Header
+        title={Strings.SCHEMES_VIEW}
+        allowSearch={false}
+        allowDateFilter={false}
+        totalRecords={response.data?.totalRecords}
+        pageNo={pageNo}
+        setPageNo={setPageNo}
+        startRecord={response?.data?.startRecord ?? 0}
+        endRecord={response?.data?.endRecord ?? 0}
+        lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
+        filterList={Filters}
+        filterActive={isFilterSelected}
+        setFilterActive={setIsFilterSelected}
+        onFilterSelection={onFilterSelection}
+        selectedFilters={selectedFilters}
+        setSelectedFilters={setSelectedFilters}
+      />
       {response.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : (
-        <>
-          <Header
-            title={Strings.SCHEMES_VIEW}
-            allowSearch={false}
-            allowDateFilter={false}
-            totalRecords={response.data?.totalRecords}
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-            filterList={Filters}
-            filterActive={isFilterSelected}
-            setFilterActive={setIsFilterSelected}
-            onFilterSelection={onFilterSelection}
-            selectedFilters={selectedFilters}
-            setSelectedFilters={setSelectedFilters}
-          />
-          <SchemesList schemes={response?.data?.promotions} />
-        </>
+        <SchemesList schemes={response?.data?.promotions} />
       )}
     </LinearGradientCard>
   );

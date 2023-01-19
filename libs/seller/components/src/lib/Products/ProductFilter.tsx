@@ -114,7 +114,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
         facetValues: item?.values.map((x) => {
           return {
             id: x.id.toString(),
-            value: x.name,
+            value: x.facetValueCode,
             selected: false,
           };
         }),
@@ -233,7 +233,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     id: string,
     selected: boolean
   ) => {
-    let updatedList = values.map((item) => {
+    const updatedList = values.map((item) => {
       if (item.id === id) {
         return { ...item, selected: selected };
       }
@@ -258,7 +258,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             data={item?.values.map((x) => {
               return {
                 id: x?.id.toString(),
-                value: x?.name,
+                value: x?.facetValueCode,
                 selected: false,
               };
             })}
@@ -271,14 +271,14 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                       [...prevState.ingredients].filter((x) => x.id === id)
                         .length > 0
                         ? updateFilterInputs(
-                            [...prevState.ingredients],
-                            id,
-                            isSelected
-                          )
+                          [...prevState.ingredients],
+                          id,
+                          isSelected
+                        )
                         : [
-                            ...prevState.ingredients,
-                            { value: value, id: id, selected: isSelected },
-                          ],
+                          ...prevState.ingredients,
+                          { value: value, id: id, selected: isSelected },
+                        ],
                   }));
                 }}
                 listItem={item}

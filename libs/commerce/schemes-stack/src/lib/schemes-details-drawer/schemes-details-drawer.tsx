@@ -32,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import DiscountPopUp from '../discount-pop-up/discount-pop-up';
+import SchemesDrawerHeader from '../schemes-drawer-header/schemes-drawer-header';
 
 /* eslint-disable-next-line */
 export interface SchemesDetailsDrawerProps {
@@ -164,6 +165,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           paddingHorizontal: '5%',
         }}
       >
+        <SchemesDrawerHeader closeDrawer={onClose} />
         {response.isFetching ? (
           <LoadingSpinner size={'large'} />
         ) : (
@@ -177,17 +179,19 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
             <DateTimePicker
               displayFormat={DATETIME_DISPLAY_FORMAT}
               label={'Start Date'}
-              initialValue={moment(response?.data?.startsAt).format(
-                DATETIME_DISPLAY_FORMAT
-              )}
+              initialValue={
+                response?.data?.startsAt &&
+                moment(response?.data?.startsAt).format(DATETIME_DISPLAY_FORMAT)
+              }
               disabled={true}
             />
             <DateTimePicker
               displayFormat={DATETIME_DISPLAY_FORMAT}
               label={'End Date'}
-              initialValue={moment(response?.data?.endsAt).format(
-                DATETIME_DISPLAY_FORMAT
-              )}
+              initialValue={
+                response?.data?.endsAt &&
+                moment(response?.data?.endsAt).format(DATETIME_DISPLAY_FORMAT)
+              }
               disabled={true}
             />
             <SelectDropDown
