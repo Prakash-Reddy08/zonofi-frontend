@@ -27,12 +27,6 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       style={styles.container}
     >
       {listItem.icon && listItem.icon}
-      <View>
-        <Text style={styles.regularText}>{listItem.value}</Text>
-        {listItem.subHeader && (
-          <Text style={styles.regularText10}>{listItem.subHeader}</Text>
-        )}
-      </View>
       {selectedIds.includes(listItem.id) ? (
         <Icon
           type="material"
@@ -48,6 +42,12 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
           size={20}
         />
       )}
+      <View>
+        <Text style={styles.regularText}>{listItem.value}</Text>
+        {listItem.subHeader && (
+          <Text style={styles.regularText10}>{listItem.subHeader}</Text>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -55,8 +55,9 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 const styles = StyleSheet.create({
   regularText: {
     fontFamily: 'Fira Sans, Regular',
-    fontSize: 16,
-    color: colors.white.color,
+    fontSize: 15,
+    color: colors.borderGray.secondary,
+    marginLeft: 10,
   },
   regularText10: {
     fontFamily: 'Fira Sans, Regular',
@@ -64,7 +65,6 @@ const styles = StyleSheet.create({
     color: colors.manatee.color,
   },
   container: {
-    justifyContent: 'space-between',
     flexDirection: 'row',
     padding: 5,
   },
