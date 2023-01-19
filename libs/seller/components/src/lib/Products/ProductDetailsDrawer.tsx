@@ -15,6 +15,10 @@ import SelectDropDown from '../drop-down';
 import CreateProductHeader from './CreateProductHeader';
 import { connect } from 'react-redux';
 import { Facet, productsOperations } from '@zonofi/seller-store';
+import _ from 'lodash';
+import { AlertMessage } from '../AlertMessage';
+import { valueRequired } from '../validation-rules';
+import { Option } from '../drop-down';
 
 interface ProductDetailsInputData {
   title: string;
@@ -36,8 +40,9 @@ interface ProductDetailsInputData {
   grossWeight: number;
   netWeight: number;
   volume: number;
-  taxCategory?: string;
+  taxCategory?: number;
   facets?: Facet[];
+  taxCategoryName: string;
 }
 
 const emptyState = {
@@ -60,8 +65,9 @@ const emptyState = {
   grossWeight: 0,
   netWeight: 0,
   volume: 0,
-  taxCategory: '',
+  taxCategory: 0,
   facet: [],
+  taxCategoryName: '',
 };
 
 const ProductDetailsDrawer = (props) => {
@@ -74,11 +80,12 @@ const ProductDetailsDrawer = (props) => {
     workspaceId,
     editableView,
     emptyView,
+    getTaxCategory,
   } = props;
   const [selected, setSelected] = useState('Details');
   const [focus, setFocus] = useState(false);
   const [isCreate, setIsCreate] = useState(false);
-  console.log(data, 'products dwaer');
+  const [isValid, setIsValid] = useState(false);
   const [productDetails, setProductDetails] =
     useState<ProductDetailsInputData>(emptyState);
   const inputColor = focus
@@ -86,7 +93,7 @@ const ProductDetailsDrawer = (props) => {
     : colors.containerColor.color;
   const [productData, setProductData] =
     useState<ProductDetailsInputData>(emptyState);
-  console.log(emptyView, 'emptyView');
+  const [taxResponse, setTaxResponse] = useState<Option[]>();
   useEffect(() => {
     if (
       data &&
@@ -114,7 +121,8 @@ const ProductDetailsDrawer = (props) => {
         grossWeight: data[0]?.productVariants[0]?.grossWeight ?? '-',
         netWeight: data[0]?.productVariants[0]?.netWeight ?? '-',
         volume: data[0]?.productVariants[0]?.volume ?? '-',
-        taxCategory: data[0]?.productVariants[0]?.taxCategory?.name ?? '-',
+        taxCategory: data[0]?.productVariants[0]?.taxCategory?.id ?? 0,
+        taxCategoryName: data[0]?.productVariants[0]?.taxCategory?.name ?? 0,
         facets: data[0]?.productVariants[0]?.facets ?? [],
       });
       setProductData({
@@ -137,6 +145,8 @@ const ProductDetailsDrawer = (props) => {
         grossWeight: data[0]?.productVariants[0]?.grossWeight ?? '-',
         netWeight: data[0]?.productVariants[0]?.netWeight ?? '-',
         volume: data[0]?.productVariants[0]?.volume ?? '-',
+        taxCategoryName: data[0]?.productVariants[0]?.taxCategory?.name ?? 0,
+        taxCategory: data[0]?.productVariants[0]?.taxCategory?.id ?? 0,
       });
       setIsCreate(false);
     } else {
@@ -144,6 +154,13 @@ const ProductDetailsDrawer = (props) => {
       setIsCreate(true);
     }
   }, [data]);
+
+  useEffect(() => {
+    setIsValid(
+      [productData?.title, productData?.sku].filter((x) => _.isEmpty(x))
+        .length === 0 && productData?.taxCategory !== 0
+    );
+  }, [productData?.title, productData?.sku, productData?.taxCategory]);
   const getData = async (id: number) => {
     let obj = {
       parentSku: productData?.sku,
@@ -156,7 +173,7 @@ const ProductDetailsDrawer = (props) => {
           shortName: productData?.shortTitle,
           shortDescription: productData?.description,
           listPrice: Number(productData?.price),
-          // taxCategoryId: productData?.,
+          taxCategoryId: productData?.taxCategory,
           // erpId: productData?.,
           // vairantCode: '00037',
           // saleUOM: 'PCS',
@@ -198,20 +215,51 @@ const ProductDetailsDrawer = (props) => {
     const res = await postProductDetails(obj, workspaceId);
   };
 
-  const productCreation = () => {
-    getData(workspaceId);
-    closeDrawer();
+  const taxCategory = async () => {
+    const taxDetails = await getTaxCategory();
+    setTaxResponse(
+      taxDetails?.map((item) => {
+        return { mainText: item?.name ?? '', id: item?.id.toString() ?? '' };
+      })
+    );
   };
-  const TAX_LIST = [
-    { mainText: 'GST 18%', id: '1' },
-    { mainText: 'Standard Tax', id: '2' },
-    { mainText: 'GST 10%', id: '3' },
-    { mainText: 'GST 7%', id: '4' },
-    { mainText: 'GST 18%', id: '5' },
-    { mainText: 'Standard Tax', id: '6' },
-    { mainText: 'GST 10%', id: '7' },
-    { mainText: 'GST 7%', id: '8' },
-  ];
+
+  useEffect(() => {
+    taxCategory();
+  }, []);
+  const productCreation = () => {
+    if (isValid) {
+      getData(workspaceId);
+      closeDrawer();
+    } else {
+      AlertMessage('ERROR', 'Please fill the mandatory fields');
+    }
+  };
+
+  const onSelectTaxCategory = (id: string) => {
+    const tax = taxResponse.find((x) => x.id == id).mainText;
+    setProductData({
+      ...productData,
+      taxCategory: Number(id),
+      taxCategoryName: tax,
+    });
+    // dispatch(updateSelectedScheme(SCHEMES_LIST[Number(id)]));
+  };
+  // const TAX_LIST = [
+  //   { mainText: 'GST 18%', id: '1' },
+  //   { mainText: 'Standard Tax', id: '2' },
+  //   { mainText: 'GST 10%', id: '3' },
+  //   { mainText: 'GST 7%', id: '4' },
+  //   { mainText: 'GST 18%', id: '5' },
+  //   { mainText: 'Standard Tax', id: '6' },
+  //   { mainText: 'GST 10%', id: '7' },
+  //   { mainText: 'GST 7%', id: '8' },
+  // ];
+  // const TAX_LIST =
+  //   taxResponse?.length > 0 &&
+  //   taxResponse.map((item) => {
+  //     return { mainText: item?.name, id: item?.id };
+  //   });
 
   const FACET_LIST = [
     { mainText: 'Brand', id: '1' },
@@ -287,7 +335,7 @@ const ProductDetailsDrawer = (props) => {
           <ProductDetailsItemInfo title={'UPC'} value={productDetails?.upc} />
           <ProductDetailsItemInfo
             title={'Tax Code'}
-            value={productDetails?.taxCategory}
+            value={productDetails?.taxCategoryName}
           />
         </View>
       ),
@@ -439,6 +487,7 @@ const ProductDetailsDrawer = (props) => {
                 setProductData({ ...productData, title: text })
               }
               disabled={!enableIcon}
+              validation={[valueRequired]}
             />
             <ProductDetailsInputItem
               label={'Short Title'}
@@ -499,6 +548,7 @@ const ProductDetailsDrawer = (props) => {
                 setProductData({ ...productData, sku: text })
               }
               disabled={data}
+              validation={[valueRequired]}
             />
             <ProductDetailsInputItem
               label={'UPC'}
@@ -545,8 +595,13 @@ const ProductDetailsDrawer = (props) => {
           <View style={{ marginTop: '1%', width: '48%' }}>
             <SelectDropDown
               title={'TAX Code'}
-              optionList={TAX_LIST}
+              optionList={taxResponse}
               multiSelect={false}
+              initialValue={taxResponse?.filter(
+                (x) => x?.id === productData?.taxCategory.toString()
+                // (x)=>x?.mainText===productData?.
+              )}
+              onSelect={onSelectTaxCategory}
             />
           </View>
         </View>
@@ -956,7 +1011,8 @@ const styles = EStyleSheet.create({
   rowStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    // alignItems: 'center',
+    alignItems: 'flex-start',
   },
   MainContainer: {
     justifyContent: 'flex-start',
@@ -987,6 +1043,7 @@ const styles = EStyleSheet.create({
 
 const mapDispatchToProps = {
   postProductDetails: productsOperations.postProductDetails,
+  getTaxCategory: productsOperations.getTaxCategory,
 };
 
 export default connect(null, mapDispatchToProps)(ProductDetailsDrawer);

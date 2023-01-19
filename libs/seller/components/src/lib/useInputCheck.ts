@@ -49,7 +49,9 @@ export const useInput = () => {
           result.push(checkResult);
           if (checkResult.error) {
             //@ts-ignore
-            errorString.push(Strings[checkResult.error] || checkResult.error);
+            errorString.push(
+              [checkResult.error].toString() || checkResult.error
+            );
           }
         }
       }

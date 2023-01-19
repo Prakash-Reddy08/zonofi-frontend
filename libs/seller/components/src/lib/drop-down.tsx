@@ -19,7 +19,7 @@ import { colors } from './floating-label-colors';
 // import { fontConfig } from '../fonts/fonts';
 // import { hash, titleTruncate } from '../helpers';
 
-interface Option {
+export interface Option {
   mainText: string;
   subText?: string;
   icon?: React.ReactChild;
@@ -32,8 +32,8 @@ export interface SelectDropDownProps {
   onSelect?: (value: string) => void;
   optionList: Option[];
   multiSelect?: boolean;
-  // setSelectedName?: any;
-  // setSelectedValues?: any;
+  disabled?: boolean;
+  initialValue?: Option[];
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -41,14 +41,19 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   onSelect,
   optionList,
   multiSelect = false,
-  // setSelectedName,
-  // setSelectedValues,
+  disabled = false,
+  initialValue,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<Option[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
-
+  useEffect(() => {
+    if (initialValue) {
+      setValue(initialValue);
+      setSelectedItem(initialValue.map((x) => x?.id));
+    }
+  }, [initialValue]);
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
 
   const toggleDropdown = (): void => {
@@ -82,19 +87,14 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       }
     } else {
       setSelectedItem([id]);
-      // setSelectedValues([id]);
     }
     if (onSelect) {
       onSelect(id);
-      // setSelectedName(id);
     }
     setFocus(false);
   };
 
   useEffect(() => {
-    console.log(selectedItem, 'drop down selected');
-    // setSelectedName(selectedItem);
-    // setSelectedValues(selectedItem);
     setValue(optionList.filter((x) => selectedItem.includes(x.id)));
   }, [selectedItem]);
 
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     lineHeight: 25,
   },
   list: {
-    maxHeight: hp(30),
+    maxHeight: hp(10),
     position: 'absolute',
     backgroundColor: colors.darkGunmetal.color,
     width: '100%',

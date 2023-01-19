@@ -143,6 +143,26 @@ export const postProductDetails =
     }
     return null;
   };
+
+export const getTaxCategory = () => async () => {
+  try {
+    const response = await Api.get(`commerce-v2/taxation/category`);
+    return response?.data;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      console.log(err);
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in getting payments and customer data',
+      });
+    }
+  }
+  return null;
+};
+
 const getQueryParams = (payload: any) => {
   const params = _pickBy(payload, _identity);
   return Object.keys(params)
