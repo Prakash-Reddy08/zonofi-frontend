@@ -17,6 +17,7 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import moment from 'moment';
 
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
@@ -40,6 +41,11 @@ export const SchemesScreen: React.FC = () => {
     Map<string, string[]>
   >(new Map());
   const [filter, setFilter] = useState<string>();
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+  });
+  const [isDateRange, setIsDateRange] = useState(false);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     let temp = new Map();
@@ -101,7 +107,6 @@ export const SchemesScreen: React.FC = () => {
       <Header
         title={Strings.SCHEMES_VIEW}
         allowSearch={false}
-        allowDateFilter={false}
         totalRecords={response.data?.totalRecords}
         pageNo={pageNo}
         setPageNo={setPageNo}
@@ -114,6 +119,10 @@ export const SchemesScreen: React.FC = () => {
         onFilterSelection={onFilterSelection}
         selectedFilters={selectedFilters}
         setSelectedFilters={setSelectedFilters}
+        dateSelectionRange={dateSelectionRange}
+        setDateSelectionRange={setDateSelectionRange}
+        isDateRange={isDateRange}
+        setIsDateRange={setIsDateRange}
       />
       {response.isFetching ? (
         <LoadingSpinner size={'large'} />

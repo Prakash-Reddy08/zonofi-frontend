@@ -41,7 +41,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
         case 'Promo type':
           return '20vw';
         case 'Base Qty':
-          return '6vw';
+          return '5vw';
         case 'Min Qty':
           return '6vw';
         case '% Discount':
@@ -49,7 +49,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
         case 'Free Qty':
           return '6vw';
         default:
-          return '6vw';
+          return;
       }
     };
     const marginRight = headerText === 'Description' ? 15 : 0;
@@ -354,9 +354,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
   ];
 
   return (
-    <View
-      style={{ flex: 1, maxHeight: '82.3vh', zIndex: 9999, width: '100vw' }}
-    >
+    <View style={{ flex: 1, maxHeight: '82.3vh' }}>
       <ReactTable
         columns={columnData}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

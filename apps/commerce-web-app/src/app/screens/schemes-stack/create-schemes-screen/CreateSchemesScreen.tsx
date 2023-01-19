@@ -104,7 +104,9 @@ export const CreateSchemesScreen: React.FC = () => {
           buyXGetYInputValues.SkusY,
           buyXGetYInputValues.qtyX,
           buyXGetYInputValues.qtyY,
-        ].filter((x) => _.isEmpty(x)).length === 0
+        ].filter((x) => _.isEmpty(x)).length === 0 &&
+          Number(buyXGetYInputValues.qtyX) !== 0 &&
+          Number(buyXGetYInputValues.qtyY) !== 0
       );
     }
     if (
@@ -116,11 +118,12 @@ export const CreateSchemesScreen: React.FC = () => {
           productDiscountInputValues.name,
           productDiscountInputValues.minimumQty,
           productDiscountInputValues.skus,
-        ].filter((x) => _.isEmpty(x)).length === 1 &&
-          productDiscountInputValues.discountPercentage !== 0
+        ].filter((x) => _.isEmpty(x)).length === 0 &&
+          productDiscountInputValues.discountPercentage !== 0 &&
+          Number(productDiscountInputValues.minimumQty) !== 0
       );
     }
-  }, [productDiscountInputValues, buyXGetYInputValues]);
+  }, [productDiscountInputValues, buyXGetYInputValues, selectedScheme]);
 
   useEffect(() => {
     let skuCodes =
