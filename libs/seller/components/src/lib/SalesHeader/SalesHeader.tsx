@@ -40,6 +40,8 @@ const SalesHeader = ({
   const backbutton = route?.params?.channels ?? false;
   const orderAppList = ['commerceApp', 'orders', 'orderApp'];
   const ordersApp = orderAppList?.includes(route.name);
+  const customerAppList = ['list', 'customers']
+  const customers = customerAppList?.includes(route.name) 
   const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
@@ -155,6 +157,31 @@ const SalesHeader = ({
             <View style={styles.tabView}>
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('customers');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    customers ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Customers
+                </Text>
+                {customers && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '60%' }}
                 onPress={() => {
                   navigateTo('commerceApp');
                 }}

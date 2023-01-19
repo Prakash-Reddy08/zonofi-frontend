@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { CommerceOrderAppWebView } from '../../screens';
+import { CommerceOrderAppWebView, CustomersScreen} from '../../screens';
 import { connect } from 'react-redux';
 import { SalesHeader, SVGS } from '@zonofi/seller-components';
 import {
@@ -15,7 +15,24 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+
 const Sales = createStackNavigator();
+
+const CustomerStack = createStackNavigator(); 
+
+export function CustomerStackScreen() {
+  return (
+    <CustomerStack.Navigator
+      initialRouteName="list"
+      screenOptions={{
+        headerShown: false,
+        title: 'Customers',
+      }}
+    >
+      <CustomerStack.Screen name="list" component={CustomersScreen} />
+    </CustomerStack.Navigator>
+  );
+}
 
 const SalesNavigator = (props) => {
   const { orderId, linkedWorkSpaces, workspaceData } = props;
@@ -46,6 +63,16 @@ const SalesNavigator = (props) => {
             name="products"
             // component={OrdersAppWebView}
             component={ProductsLayout}
+            initialParams={{
+              appId: 'ORDAPP01',
+              id: orderId[0]?.id,
+              salesView:true
+            }}
+          />
+
+          <Sales.Screen
+            name="customers"
+            component={CustomerStackScreen}
             initialParams={{
               appId: 'ORDAPP01',
               id: orderId[0]?.id,

@@ -343,6 +343,14 @@ const linking = {
               commerceApp: {
                 path: 'commerceApp',
               },
+              customers: {
+                path: 'customers',
+                screens: {
+                  list: {
+                    path: 'list',
+                  },
+                },
+              },
             },
           },
           app: {

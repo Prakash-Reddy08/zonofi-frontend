@@ -97,26 +97,34 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 backgroundColor: '#21222b',
               }}
             >
-              <View
-                style={{
-                  zIndex: 999,
-                  height: 73,
-                  padding: 5,
-                  backgroundColor: '#2D2F39',
-                }}
-              >
-                {!route?.params?.salesPage ? (
-                  <PrincipalHeader
-                    PrincipalTabSearch=""
-                    detailsData={detailsData}
-                    setDetailsData={setDetailsData}
-                    buttonVariant={buttonVariant}
-                    setButtonVariant={setButtonVariant}
-                  />
+              {!route?.params?.salesPage ? (
+                <View 
+                  style={{
+                    zIndex: 999,
+                    height: 70,
+                    padding: 5,
+                    backgroundColor: '#2D2F39',
+                  }}>
+                     <PrincipalHeader
+                      PrincipalTabSearch=""
+                      detailsData={detailsData}
+                      setDetailsData={setDetailsData}
+                      buttonVariant={buttonVariant}
+                      setButtonVariant={setButtonVariant}
+                    />
+                  </View>
                 ) : (
-                  <SalesHeader PrincipalTabSearch="" />
+                  <View 
+                    style={{
+                      zIndex: 999,
+                      height: '7%',
+                      padding: 5,
+                      backgroundColor: '#2D2F39',
+                    }}
+                  >
+                    <SalesHeader PrincipalTabSearch="" />
+                  </View>
                 )}
-              </View>
 
               <IframeComm
                 attributes={attributes}
