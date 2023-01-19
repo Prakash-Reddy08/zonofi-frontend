@@ -10,7 +10,7 @@ import {
   productsOperations,
   useAppSelector,
   ProductDetailsRequest,
-  Facet2,
+  Facet,
   getFacetState,
   ProductVariant,
 } from '@zonofi/seller-store';
@@ -49,13 +49,13 @@ const ProductsTable = (props) => {
     );
     return !_.isUndefined(facet1)
       ? {
-          ...item,
-          facet1: facet1.values
-            .map((x) => {
-              return x.name;
-            })
-            .join(', '),
-        }
+        ...item,
+        facet1: facet1.values
+          .map((x) => {
+            return x.facetValueCode;
+          })
+          .join(', '),
+      }
       : { ...item, facet1: '-' };
   });
   const molecule = resp?.map((item) => {
@@ -64,13 +64,13 @@ const ProductsTable = (props) => {
     );
     return !_.isUndefined(facet2)
       ? {
-          ...item,
-          facet2: facet2.values
-            .map((x) => {
-              return x.name;
-            })
-            .join(','),
-        }
+        ...item,
+        facet2: facet2.values
+          .map((x) => {
+            return x.facetValueCode;
+          })
+          .join(','),
+      }
       : { ...item, facet2: '-' };
   });
 
@@ -407,26 +407,26 @@ const ProductsTable = (props) => {
             style={
               editIcon
                 ? {
-                    display: 'flex',
-                    flexDirection: 'row',
-                    marginLeft: -60,
-                    textAlign: 'start',
-                    width: 60,
-                    // width: '55%',
-                    color: '#9295A5',
-                    justifyContent: 'flex-start',
-                    font: 'normal normal normal 12px/15px Fira Sans',
-                  }
+                  display: 'flex',
+                  flexDirection: 'row',
+                  marginLeft: -60,
+                  textAlign: 'start',
+                  width: 60,
+                  // width: '55%',
+                  color: '#9295A5',
+                  justifyContent: 'flex-start',
+                  font: 'normal normal normal 12px/15px Fira Sans',
+                }
                 : {
-                    display: 'flex',
-                    flexDirection: 'row',
-                    textAlign: 'start',
-                    width: 60,
-                    // width: '55%',
-                    color: '#9295A5',
-                    justifyContent: 'flex-start',
-                    font: 'normal normal normal 12px/15px Fira Sans',
-                  }
+                  display: 'flex',
+                  flexDirection: 'row',
+                  textAlign: 'start',
+                  width: 60,
+                  // width: '55%',
+                  color: '#9295A5',
+                  justifyContent: 'flex-start',
+                  font: 'normal normal normal 12px/15px Fira Sans',
+                }
             }
           >
             {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
