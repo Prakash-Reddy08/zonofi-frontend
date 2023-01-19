@@ -1366,13 +1366,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     flex: 1,
     maxWidth: 60,
-    marginLeft: -50,
-  },
-  openDrawer: {
-    alignSelf: 'flex-end',
-    position: 'absolute',
-    top: '36vh',
-    left: '92.1vw',
+    marginLeft: -49,
   },
   arrowIcon: {
     height: 140, 
