@@ -12,11 +12,14 @@ import {
   getCustomerState,
 } from '@zonofi/seller-store';
 
-const Customers = (props) => {
-  const {
-    workspaceId,
-    getCustomerList,
-  } = props;
+interface CustomersScreenProps  {
+ workspaceId: string,
+ getCustomerList: any,
+}
+
+
+const Customers: React.FC<CustomersScreenProps> = ({workspaceId, getCustomerList}) => {
+
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
