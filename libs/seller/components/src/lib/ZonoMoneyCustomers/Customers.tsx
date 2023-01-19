@@ -26,7 +26,7 @@ import {
   DocumentPickerWeb as DocumentPicker,
 } from '@zonofi/seller-helpers';
 import { envConfig } from '@zonofi/seller-helpers';
-import { FilterInputs, AppliedFiltersView } from '../InvoiceFilter';
+import { FilterInputs, AppliedFiltersView, AppliedFiltersViewCopy } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import {
@@ -243,7 +243,7 @@ const Customers = (props) => {
       await props.uploadCustomers(
         {
           files: fileUploadResult.output,
-          onSuccess: () => {},
+          onSuccess: () => { },
         },
         'Customer'
       );
@@ -311,12 +311,12 @@ const Customers = (props) => {
       });
       const outstandingAmount =
         appliedFilters?.pendingAmount?.value === '0' &&
-        appliedFilters?.pendingAmount?.key === 'lt'
+          appliedFilters?.pendingAmount?.key === 'lt'
           ? ''
           : appliedFilters?.pendingAmount?.value;
       const outstandingAmountOperator =
         appliedFilters?.pendingAmount?.value === '0' &&
-        appliedFilters?.pendingAmount?.key === 'lt'
+          appliedFilters?.pendingAmount?.key === 'lt'
           ? ''
           : appliedFilters?.pendingAmount?.key;
       setIsLoading(true);
@@ -329,9 +329,9 @@ const Customers = (props) => {
       setOutstandingAmountOperator(outstandingAmountOperator);
       setShowSearchedCustomers(
         customerGroupId?.length > 0 ||
-          customerIds?.length > 0 ||
-          mobileNumber?.length > 0 ||
-          customerCode?.length > 0
+        customerIds?.length > 0 ||
+        mobileNumber?.length > 0 ||
+        customerCode?.length > 0
       );
     }
   }, [appliedFilters]);
@@ -459,14 +459,20 @@ const Customers = (props) => {
             width: '100%',
           }}
         >
-          {selectedFilters && (
+          {/* {selectedFilters && (
             <View style={styles.filterView}>
               <AppliedFiltersView
                 setAppliedFilters={setAppliedFilters}
                 selectedFilters={selectedFilters}
               />
             </View>
-          )}
+          )} */}
+          <View style={styles.filterView}>
+            <AppliedFiltersViewCopy
+            // setAppliedFilters={setAppliedFilters}
+            // selectedFilters={selectedFilters}
+            />
+          </View>
           <View
             style={[
               styles.detailsContainer,
@@ -480,8 +486,8 @@ const Customers = (props) => {
                     ? searchList
                     : outstandingData
                   : isAllCustomersTab
-                  ? customerList
-                  : outstandingData
+                    ? customerList
+                    : outstandingData
               }
               pageNo={pageNo}
               inviteViaEmail={inviteViaEmail}

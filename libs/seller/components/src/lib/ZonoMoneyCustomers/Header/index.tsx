@@ -8,8 +8,9 @@ import { SVGS } from '../../Assets';
 import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import { InvoiceFilter } from '../../InvoiceFilter';
+import InvoiceFilter2 from '../../InvoiceFilter/InvoiceFiltercopy';
 import LinearGradient from 'react-native-linear-gradient';
-import { dispatch, updateSelectedTab } from '@zonofi/seller-store';
+import { dispatch, ListInputItemOptions, updateSelectedTab } from '@zonofi/seller-store';
 
 const Header = (props) => {
   let {
@@ -174,6 +175,15 @@ const Header = (props) => {
                 screenForFilters={
                   isAllCustomersTab ? 'customers' : 'outstanding customers'
                 }
+              />
+              <InvoiceFilter2
+                setSelectedFilters={setSelectedFilters}
+                workspaceID={workspaceId}
+                appliedFilters={appliedFilters}
+                screenForFilters={
+                  isAllCustomersTab ? 'customers' : 'outstanding customers'
+                }
+                listInputItemOptions={[ListInputItemOptions.customers, ListInputItemOptions.customers]}
               />
             </View>
             {!isAllCustomersTab && (
