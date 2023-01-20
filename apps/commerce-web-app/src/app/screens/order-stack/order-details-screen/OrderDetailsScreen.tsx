@@ -56,6 +56,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
   const [openModal, setOpenModal] = useState(false);
+  const [isAddedItems, setIsAddedItems] = useState(true);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -121,13 +122,13 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   ]);
 
   React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue) {
+    if (workspaceId && orderId && tokenValue && isAddedItems) {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
       });
     }
-  }, [workspaceId, tokenValue]);
+  }, [workspaceId, tokenValue, isAddedItems]);
 
   const navigateToProducts = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
@@ -230,6 +231,12 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     isRefreshSummary && setOrderData(response?.data?.orderLine);
   }, [response?.data?.orderLine]);
 
+  const handleNavigate = () => {
+    navigate(
+      `/order-details?swid=${principalWorkspaceDetails?.sellerId}&oid=${orderId}&cid=${principalWorkspaceDetails?.inviteId}&isadded=true`
+    );
+  };
+
   return (
     <>
       <LinearGradientCard cardStyle={{ flex: 1 }}>
@@ -276,10 +283,19 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         )}
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
-        ) && <OrdersFloatingNav openProducts={() => setOpenModal(true)} />}
+        ) && (
+          <OrdersFloatingNav
+            openProducts={() => {
+              setOpenModal(true);
+              setIsAddedItems(false);
+            }}
+          />
+        )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal
+          // setIsAddedItems={setIsAddedItems}
+          navigate={handleNavigate}
           openModal={openModal}
           setOpenModal={setOpenModal}
           workspaceId={workspaceId}

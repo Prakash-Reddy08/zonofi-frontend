@@ -41,14 +41,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       setProductQnty(
         response?.map((product: Product) => {
           return {
-            id: product?.id,
+            id: product?.productVariants[0]?.id,
             quantity: !_.isUndefined(
               orderLine?.find(
-                (x) => parseInt(x.productVariantId) === product?.id
+                (x) =>
+                  parseInt(x.productVariantId) ===
+                  product?.productVariants[0]?.id
               )?.quantity
             )
               ? orderLine?.find(
-                  (x) => parseInt(x.productVariantId) === product?.id
+                  (x) =>
+                    parseInt(x.productVariantId) ===
+                    product?.productVariants[0]?.id
                 )?.quantity ?? 1
               : !_.isUndefined(product?.productVariants[0]?.minOrderQty) &&
                 product?.productVariants[0]?.minOrderQty !== 0
@@ -191,14 +195,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <img
               onClick={() => {
                 updateSelection(
-                  data?.id,
+                  data.productVariants[0]?.id,
                   minOrderQty,
                   maxOrderQty,
                   qtyMultiplier
                 );
               }}
               src={
-                productIds.includes(data?.id)
+                productIds.includes(data.productVariants[0]?.id)
                   ? SVGS.CheckBoxGreen
                   : SVGS.CheckBox
               }
@@ -279,7 +283,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         return tableHeader('Quantity');
       },
       accessor: (data: Product) => {
-        let qnty = productQnty?.find((x) => x.id === data?.id)?.quantity ?? 1;
+        let qnty =
+          productQnty?.find((x) => x.id === data.productVariants[0]?.id)
+            ?.quantity ?? 1;
         let minOrderQty =
           _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
           data?.productVariants[0]?.minOrderQty === 0
@@ -375,7 +381,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               )}
               <input
                 className={
-                  productIds?.includes(data?.id)
+                  productIds?.includes(data.productVariants[0]?.id)
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
                     ? 'editInputBoxFailed'
@@ -400,7 +406,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 value={qnty}
                 onChange={(e) =>
                   updateQuantity(
-                    data?.id,
+                    data.productVariants[0]?.id,
                     e.target.value,
                     minOrderQty,
                     maxOrderQty,
@@ -464,8 +470,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       },
       accessor: (data: Product) => {
         let value = (
-          (productQnty?.find((x) => x.id === data?.id)?.quantity ?? 0) *
-          (data?.productVariants[0]?.price / 100 ?? 0)
+          (productQnty?.find((x) => x.id === data.productVariants[0]?.id)
+            ?.quantity ?? 0) * (data?.productVariants[0]?.price / 100 ?? 0)
         ).toFixed(2);
         return (
           <div

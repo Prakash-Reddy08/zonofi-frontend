@@ -42,6 +42,7 @@ interface ProductsModalProps {
   inputFormParams?: CreateSchemeInputs;
   setInputFormParams?: (val: CreateSchemeInputs) => void;
   fromSchemes?: boolean;
+  setIsAddedItems?: (val: boolean) => void;
 }
 
 export const ProductsModal: React.FC<ProductsModalProps> = ({
@@ -52,6 +53,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   inputFormParams,
   setInputFormParams,
   fromSchemes = false,
+  setIsAddedItems,
 }) => {
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
@@ -72,7 +74,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
     if (inputFormParams && setInputFormParams) {
       let temp: Product[] = [];
       temp =
-        response.data?.products?.filter((x) => productIds.includes(x.id)) ?? [];
+        response.data?.products?.filter((x) =>
+          productIds.includes(x.productVariants[0]?.id)
+        ) ?? [];
       if (selectedScheme === SchemeTypes.BUYXGETY) {
         if (selection === SchemeActionButtons.CONDITIONS) {
           setInputFormParams({
@@ -119,7 +123,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       workspaceId: workspaceId,
     });
     onClose();
-    navigate && navigate();
+    navigate();
   };
 
   useEffect(() => {
