@@ -68,9 +68,9 @@ export interface ProductsFacets {
   facetCode: string;
   createdAt: string;
   updatedAt: string;
-  values: Value[];
+  values: FacetValues[];
 }
-export interface Value {
+export interface FacetValues {
   id: number;
   facetValue: string;
   facetValueCode: string;

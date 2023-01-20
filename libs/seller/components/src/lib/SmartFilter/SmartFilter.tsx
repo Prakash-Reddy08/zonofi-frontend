@@ -24,29 +24,35 @@ import {
   updateListInputItem,
   updateListSearchInputItem,
   hierarchyRoutesList,
-  updateSelectedFilters,
+  updateAppliedFilters,
+  productsFacetsList,
+  getSelectedPrincipal,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { CheckListItem } from './CheckListItem';
-import { SVGS } from '../Assets';
 import { connect } from 'react-redux';
 
 interface SmartFilterProps {
-  listInputItemOptions: ListInputItemOptions
-  workspaceId?: string
-  customersList?: any
+  listInputItemOptions: ListInputItemOptions[];
+  workspaceId?: string;
+  customersList?: any;
+  productsFacetsList?: any
+  hierarchyRoutesList?: any
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
   workspaceId,
   listInputItemOptions,
   customersList,
-}) => {
+  productsFacetsList,
 
+}) => {
   const [showFilter, setShowFilter] = useState(true);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
   useEffect(() => {
-    listInputItemOptions.map((x) => {
+    listInputItemOptions && listInputItemOptions?.forEach((x) => {
       switch (x) {
         case ListInputItemOptions.customers:
           customersList(workspaceId);
@@ -54,7 +60,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         case ListInputItemOptions.routes:
           hierarchyRoutesList(workspaceId);
           break;
-
+        case ListInputItemOptions.productsFacets:
+          productsFacetsList({
+            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+            workspaceId: workspaceId,
+          });
+          break;
         default:
           break;
       }
@@ -64,23 +75,17 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   // const listInputItemsAPIsStack: {
   //   [K: string]: (message: ListInputItemOptions) => void;
   // } = {
-  //   [MessageType.TEXT_MESSAGE]: processTextMessages,
-  //   [MessageType.TEXT]: processTextMessages,
-  //   [MessageType.TIMELINE]: processTimeLineMessages,
-  //   [MessageType.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
-  //   [MessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
-  //   [MessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
-  //   [MessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
-  //   [MessageType.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
+  //   [ListInputItemOptions.customers]: customersList(workspaceId),
+  //   [ListInputItemOptions.routes]: hierarchyRoutesList(workspaceId),
+  //   [ListInputItemOptions.productsFacets]: productsFacetsList(workspaceId),
+
   // };
 
   const storeFilterInputs = useAppSelector(getFilters);
 
   useEffect(() => {
-    console.log(showFilter, 'showFiltershowFilter')
-  }, [showFilter])
-
-
+    console.log(showFilter, 'showFiltershowFilter');
+  }, [showFilter]);
 
   const accordionList = () => {
     if (storeFilterInputs?.listInputItem) {
@@ -101,10 +106,11 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                   dispatch(
                     updateListSearchInputItem({
                       searchTerm: value,
-                      value: storeFilterInputs?.listInputItem[key]?.filter((x) =>
-                        x?.value
-                          ?.toLowerCase()
-                          ?.includes(value?.toLowerCase())
+                      value: storeFilterInputs?.listInputItem[key]?.filter(
+                        (x) =>
+                          x?.value
+                            ?.toLowerCase()
+                            ?.includes(value?.toLowerCase())
                       ),
                       key: key,
                     })
@@ -158,11 +164,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
     return null;
   };
   return (
-    <TouchableOpacity onPress={() => {
-      setShowFilter(true);
-    }}>
+    <TouchableOpacity
+      onPress={() => {
+        setShowFilter(true);
+      }}
+    >
       <Popup
-
         trigger={
           <View style={styles.filterButton}>
             <View style={{ paddingRight: 6 }}>
@@ -177,38 +184,40 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           setShowFilter(true);
         }}
       >
-        {showFilter && <View style={styles.container}>
-          {includePayments && (
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={styles.paymentIncludeText}>
-                Include pending payments
-              </Text>
-              <Switch
-                trackColor={{ false: '#767577', true: '#007AB2' }}
-                thumbColor={'#fff'}
-                onValueChange={(value) => {
-                  // toggleChange(value);
+        {showFilter && (
+          <View style={styles.container}>
+            {
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
                 }}
-                value={true}
-              />
-            </View>
-          )}
-          <Text style={styles.semiBoldText}>FILTERS</Text>
-          <Accordion list={accordionList()} />
-          <GradiantButton
-            colors={[colors.pictonBlue, colors.starCommandBlue]}
-            text={'Apply Filter'}
-            onPress={() => {
-              dispatch(updateSelectedFilters())
-            }}
-          />
-        </View>}
+              >
+                <Text style={styles.paymentIncludeText}>
+                  Include pending payments
+                </Text>
+                <Switch
+                  trackColor={{ false: '#767577', true: '#007AB2' }}
+                  thumbColor={'#fff'}
+                  onValueChange={(value) => {
+                    // toggleChange(value);
+                  }}
+                  value={true}
+                />
+              </View>
+            }
+            <Text style={styles.semiBoldText}>FILTERS</Text>
+            <Accordion list={accordionList()} />
+            <GradiantButton
+              colors={[colors.pictonBlue, colors.starCommandBlue]}
+              text={'Apply Filter'}
+              onPress={() => {
+                dispatch(updateAppliedFilters());
+              }}
+            />
+          </View>
+        )}
       </Popup>
     </TouchableOpacity>
   );
@@ -288,6 +297,8 @@ const mapStateToProps = () => {
 
 const mapDispatchToProps = {
   customersList: customersList,
+  productsFacetsList: productsFacetsList,
+  hierarchyRoutesList: hierarchyRoutesList
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);

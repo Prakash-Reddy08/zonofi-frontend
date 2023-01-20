@@ -3,6 +3,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
+import { AppliedSmartFilterView } from '../SmartFilter';
 const ProductsHeader = (props) => {
   const {
     records,
@@ -103,6 +104,7 @@ const ProductsHeader = (props) => {
 
   return (
     <View style={styles.header}>
+      <AppliedSmartFilterView />
       <View>
         <Text style={styles.text}>Product View</Text>
         <View style={styles.records}>

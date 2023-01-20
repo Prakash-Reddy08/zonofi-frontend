@@ -7,10 +7,11 @@ import {
   getFilters,
   dispatch,
   updateListInputItem,
-  getSelectedFilters,
-  updateSelectedFilters,
+  getAppliedFilters,
+  updateAppliedFilters,
   BooleanInputItem,
 } from '@zonofi/seller-store';
+
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -21,7 +22,7 @@ import { colors } from './colors';
 
 export const AppliedSmartFilterView: React.FC<any> = () => {
   const [hover, setHover] = useState('');
-  const filterInputs = useAppSelector(getSelectedFilters);
+  const filterInputs = useAppSelector(getAppliedFilters);
 
   const handleItemCancellation = (key: string, id: string) => {
     const newValue = filterInputs.listInputItem[key].map(
@@ -39,7 +40,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         key: key,
       })
     );
-    dispatch(updateSelectedFilters())
+    dispatch(updateAppliedFilters())
   };
 
 

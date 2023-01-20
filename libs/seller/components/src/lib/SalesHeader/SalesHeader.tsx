@@ -21,13 +21,14 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
+  ListInputItemOptions
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import Icon from 'react-native-easy-icon';
-import { ProductFilter } from '../Products';
 import { GradiantButton } from '../InvoiceFilter';
 import SmartFilter from '../SmartFilter/SmartFilter';
+import { AppliedSmartFilterView } from '../SmartFilter';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -228,12 +229,14 @@ const SalesHeader = ({
             />
           </View>
 
+
           <View style={{ marginRight: '10%' }}>
+
             <SmartFilter
               // setSelectedFilters={setSelectedFilters}
               // workspaceID={workspaceId}
               // appliedFilters={appliedFilters}
-              l
+              listInputItemOptions={[ListInputItemOptions.productsFacets]}
             />
           </View>
         </>

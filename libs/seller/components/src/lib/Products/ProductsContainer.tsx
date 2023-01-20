@@ -7,6 +7,7 @@ import {
   getEditState,
   getFacetFilterState,
   getProductsState,
+  getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   Products,
@@ -36,8 +37,6 @@ const ProductsContainer = (props) => {
   const [editableView, setEditableView] = useState(false);
   const [isOpen, setIsOpen] = React.useState(false);
   const [emptyView, setEmptyView] = useState(false);
-  const facetFilter = useAppSelector(getFacetFilterState);
-  console.log(facetFilter, 'facetFilter');
   const pageSize = 20;
   const onCreate = () => {
     setIsOpen(true);
@@ -47,22 +46,22 @@ const ProductsContainer = (props) => {
   const getData = async () => {
     const obj = salesPage
       ? {
-          workspaceId: workspaceId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          searchKey: searchKey,
-          includeFacets: true,
-          facetFilter: facetFilter,
-        }
+        workspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+        includeFacets: true,
+        facetFilter: [],
+      }
       : {
-          workspaceId: selectedPrincipal?.principalWorkspaceId,
-          customerWorksapceId: selectedPrincipal?.workspaceId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          searchKey: searchKey,
-          includeFacets: true,
-          facetFilter: facetFilter,
-        };
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerWorksapceId: selectedPrincipal?.workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+        includeFacets: true,
+        facetFilter: [],
+      };
 
     const res = await getProductsListData(obj);
     setResponse(res);
@@ -90,19 +89,28 @@ const ProductsContainer = (props) => {
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);
   };
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   useEffect(() => {
     getData();
+    // const appliedFacets = appliedFilters?.listInputItem && Object.keys(appliedFilters.listInputItem)?.map((x) => {
+    //   return appliedFilters.listInputItem[x].values.filter((y) => y.selected);
+    // })
   }, [
     pageNo,
     searchKey,
     workspaceId,
     selectedPrincipal,
     editProductDetails,
-    facetFilter,
+    appliedFilters
   ]);
 
   console.log(editProductDetails, 'editProductDetails');
+
+
+
+
+
   useEffect(() => {
     setPageNo(1);
   }, [searchKey]);
@@ -154,12 +162,12 @@ const ProductsContainer = (props) => {
       )}
       {salesPage
         ? !isOpen && (
-            <div style={{ zIndex: 99999 }}>
-              <UploadSalesFloatingNav
-                handleProductsUpload={handleProductsUpload}
-              />
-            </div>
-          )
+          <div style={{ zIndex: 99999 }}>
+            <UploadSalesFloatingNav
+              handleProductsUpload={handleProductsUpload}
+            />
+          </div>
+        )
         : null}
     </LinearGradient>
   );

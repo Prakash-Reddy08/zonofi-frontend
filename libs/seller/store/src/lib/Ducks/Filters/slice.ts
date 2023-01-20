@@ -1,14 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { RootState } from '../../root/ReduxStore';
-import {
-  Customers,
-  FilterInputs,
-  InputItem,
-  ListInputItemOptions,
-  Routes,
-  Value,
-} from './model';
+import { FilterInputs, InputItem, ListInputItemOptions } from './model';
 import {
   customersList,
   hierarchyRoutesList,
@@ -17,7 +10,7 @@ import {
 
 export interface FiltersState {
   filters: FilterInputs;
-  selectedFilters: FilterInputs | object;
+  appliedFilters: FilterInputs | object;
   error: string;
 }
 
@@ -32,7 +25,7 @@ const initialState: FiltersState = {
     },
     booleanInputItem: null,
   },
-  selectedFilters: {},
+  appliedFilters: {},
   error: null,
 };
 
@@ -84,8 +77,8 @@ const filtersSlice = createSlice({
         },
       };
     },
-    updateSelectedFilters(state) {
-      state.selectedFilters = state.filters;
+    updateAppliedFilters(state) {
+      state.appliedFilters = state.filters;
     },
   },
   extraReducers: (builder) => {
@@ -122,25 +115,21 @@ const filtersSlice = createSlice({
       });
     });
     builder.addCase(productsFacetsList.fulfilled, (state, action) => {
-      let inputItems: InputItem[];
-
       action.payload.forEach((x) => {
-        x.values.forEach((y) => {
-          inputItems.push({
-            id: y.id,
-            value: y.facetValueCode,
-            selected: false,
-            parentId: x.id,
-          });
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: x.facetCode,
+            inputItems: x.values.map((y) => {
+              return {
+                id: y.id,
+                value: y.facetValueCode,
+                selected: false,
+                parentId: x.id,
+              };
+            }),
+          },
+          type: 'productsFacets/all/fulfilled',
         });
-      });
-
-      filtersSlice.caseReducers.addListInputItems(state, {
-        payload: {
-          key: ListInputItemOptions.productsFacets,
-          inputItems: inputItems,
-        },
-        type: 'productsFacets/all/fulfilled',
       });
     });
   },
@@ -149,7 +138,7 @@ const filtersSlice = createSlice({
 export const {
   updateListInputItem,
   updateListSearchInputItem,
-  updateSelectedFilters,
+  updateAppliedFilters,
 } = filtersSlice.actions;
 
 export const getFilters = createSelector(
@@ -158,8 +147,8 @@ export const getFilters = createSelector(
     return routes;
   }
 );
-export const getSelectedFilters = createSelector(
-  (state: RootState): FilterInputs => state.filtersData.selectedFilters,
+export const getAppliedFilters = createSelector(
+  (state: RootState): FilterInputs => state.filtersData.appliedFilters,
   (routes) => {
     return routes;
   }

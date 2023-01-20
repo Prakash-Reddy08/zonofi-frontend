@@ -30,9 +30,8 @@ import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
-import { ProductFilter } from '../Products/ProductFilter';
 
-interface ZonoMoneyHeaderProps {}
+interface ZonoMoneyHeaderProps { }
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -478,7 +477,7 @@ const PrincipalHeader = ({
           )}
         </View>
       </Animated.View>
-      {route.name === 'PrincipalProducts' && (
+      {/* {route.name === 'PrincipalProducts' && (
         <View style={{ marginRight: '3%' }}>
           <ProductFilter
             // setSelectedFilters={setSelectedFilters}
@@ -487,7 +486,7 @@ const PrincipalHeader = ({
             screenForFilters={'products'}
           />
         </View>
-      )}
+      )} */}
 
       {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
@@ -848,7 +847,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
