@@ -45,20 +45,20 @@ const ProductsContainer = (props) => {
   const getData = async () => {
     const obj = salesPage
       ? {
-          workspaceId: workspaceId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          searchKey: searchKey,
-          includeFacets: true,
-        }
+        workspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+        includeFacets: true,
+      }
       : {
-          workspaceId: selectedPrincipal?.principalWorkspaceId,
-          customerWorksapceId: selectedPrincipal?.workspaceId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          searchKey: searchKey,
-          includeFacets: true,
-        };
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerWorksapceId: selectedPrincipal?.workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        searchKey: searchKey,
+        includeFacets: true,
+      };
     const res = await getProductsListData(obj);
     setResponse(res);
   };
@@ -90,7 +90,6 @@ const ProductsContainer = (props) => {
     getData();
   }, [pageNo, searchKey, workspaceId, selectedPrincipal, editProductDetails]);
 
-  console.log(editProductDetails, 'editProductDetails');
   useEffect(() => {
     setPageNo(1);
   }, [searchKey]);
@@ -142,12 +141,12 @@ const ProductsContainer = (props) => {
       )}
       {salesPage
         ? !isOpen && (
-            <div style={{ zIndex: 99999 }}>
-              <UploadSalesFloatingNav
-                handleProductsUpload={handleProductsUpload}
-              />
-            </div>
-          )
+          <div style={{ zIndex: 99999 }}>
+            <UploadSalesFloatingNav
+              handleProductsUpload={handleProductsUpload}
+            />
+          </div>
+        )
         : null}
     </LinearGradient>
   );
