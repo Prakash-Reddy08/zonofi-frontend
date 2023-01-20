@@ -229,14 +229,14 @@ const ProductDetailsDrawer = (props) => {
           ],
         },
       ],
-      facets: [],
-      customFields: {},
-      productAttributes: [
-        {
-          baseUom: '01',
-          packSize: 10,
-        },
-      ],
+      // facets: [],
+      // customFields: {},
+      // productAttributes: [
+      //   {
+      //     baseUom: '01',
+      //     packSize: 10,
+      //   },
+      // ],
     };
     const res = await postProductDetails(obj, workspaceId);
   };

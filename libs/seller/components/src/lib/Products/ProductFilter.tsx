@@ -21,6 +21,7 @@ import {
 import _isEmpty from 'lodash/isEmpty';
 import { CheckListItem } from '../InvoiceFilter/CheckListItem';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 interface ProductFilterProps {}
 
@@ -30,7 +31,7 @@ export interface FacetFilterData {
 }
 export interface FacetData {
   searchTerm: string;
-  searchId: string;
+  searchId: number;
   facetValues: ProductInputItem[];
 }
 export interface ProductInputItem {
@@ -44,27 +45,34 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({}) => {
   const facets = dynamicHeadingState ? dynamicHeadingState : [];
   const [filter, setFilter] = useState<FacetFilterData[]>([]);
   const facetValues = useAppSelector(getFacetValueState);
-  const [searchCriteria, setSearchCriteria] = useState<FacetData[]>();
+  const [searchCriteria, setSearchCriteria] = useState<FacetData>();
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    const facetArray = facets.map((item) => {
-      return {
-        searchId: item?.id.toString(),
-        searchTerm: '',
-        facetValues: item?.values.map((x) => {
-          return {
-            id: x.id.toString(),
-            value: x.facetValueCode,
-            selected: false,
-          };
-        }),
-      };
-    });
-    setSearchCriteria(facetArray);
-  }, []);
-  console.log(filter, 'product-filter');
+  // useEffect(() => {
+  //   const facetArray = facets.map((item) => {
+  //     return {
+  //       searchId: item?.id,
+  //       searchTerm: '',
+  //       facetValues: item?.values.map((x) => {
+  //         return {
+  //           id: x.id.toString(),
+  //           value: x.facetValueCode,
+  //           selected: false,
+  //         };
+  //       }),
+  //     };
+  //   });
+  //   setSearchCriteria(facetArray);
+  // }, []);
+  // console.log(filter, 'product-filter');
 
+  // const searchFacet = (searchKey: string, searchId: number) => {
+  //   const searchResult = facetValues
+  //     .filter((x) => x?.parentId === searchId)
+  //     .find((x) =>
+  //       x?.facetValueCode.toLowerCase().includes(searchKey.toLowerCase())
+  //     );
+  // };
   const updateFilter = (facetId: number, valueId: number) => {
     let temp = filter;
     if (temp?.find((x) => x.facetId === facetId)) {
@@ -95,27 +103,48 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({}) => {
             placeholder={`Search ${item?.name}`}
             setSearchTerm={(value) => {
               if (value.length > 2) {
-                setSearchCriteria((prevState) => ({
-                  ...prevState,
-                  searchTerm: value,
-                }));
-              } else {
-                setSearchCriteria((prevState) => ({
-                  ...prevState,
-                  searchTerm: '',
-                  facetValues: [],
-                }));
+                const filtered = item?.values
+                  .filter((x) =>
+                    x?.facetValueCode
+                      .toLowerCase()
+                      .includes(value?.toLowerCase())
+                  )
+                  .map((x) => {
+                    return {
+                      id: x?.id.toString(),
+                      value: x?.facetValueCode,
+                      selected: false,
+                    };
+                  });
+                if (!_.isEmpty(filtered)) {
+                  setSearchCriteria({
+                    searchId: item?.id,
+                    searchTerm: value,
+                    facetValues: filtered,
+                  });
+                } else {
+                  setSearchCriteria({
+                    searchId: 0,
+                    searchTerm: '',
+                    facetValues: [],
+                  });
+                }
               }
             }}
           />
           <FlatList
-            data={item?.values.map((x) => {
-              return {
-                id: x?.id.toString(),
-                value: x?.facetValueCode,
-                selected: false,
-              };
-            })}
+            data={
+              searchCriteria?.searchId === item.id &&
+              searchCriteria?.searchTerm.length > 2
+                ? searchCriteria?.facetValues
+                : item?.values.map((x) => {
+                    return {
+                      id: x?.id.toString(),
+                      value: x?.facetValueCode,
+                      selected: false,
+                    };
+                  })
+            }
             renderItem={({ item }) => (
               <CheckListItem
                 listItem={item}
