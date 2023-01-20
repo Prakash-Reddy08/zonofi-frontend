@@ -30,7 +30,7 @@ import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [searchParams] = useSearchParams();
@@ -56,7 +56,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
   const [openModal, setOpenModal] = useState(false);
-  // const [isAddedItems, setIsAddedItems] = useState(true);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -130,20 +129,11 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     }
   }, [workspaceId, tokenValue, isRefreshSummary]);
 
-  const navigateToProducts = () => {
-    navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
-      state: {
-        workspaceId: workspaceId,
-      },
-    });
-  };
+
 
   const onSort = (val) => {
     if (orderData.length > 0) {
-      console.log(
-        orderData.slice().sort((a, b) => a.quantity - b.quantity),
-        'radha'
-      );
+
       switch (val) {
         case 'ALL':
           setOrderData(orderData);
@@ -231,11 +221,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     isRefreshSummary && setOrderData(response?.data?.orderLine);
   }, [response?.data?.orderLine]);
 
-  const handleNavigate = () => {
-    navigate(
-      `/order-details?swid=${principalWorkspaceDetails?.sellerId}&oid=${orderId}&cid=${principalWorkspaceDetails?.inviteId}&isadded=true`
-    );
-  };
 
   return (
     <>
@@ -284,18 +269,17 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
         ) && (
-          <OrdersFloatingNav
-            openProducts={() => {
-              setOpenModal(true);
-            }}
-          />
-        )}
+            <OrdersFloatingNav
+              openProducts={() => {
+                setOpenModal(true);
+                setIsRefreshSummary(false);
+              }}
+            />
+          )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal
-          // setIsAddedItems={setIsAddedItems}
           setIsRefreshSummary={setIsRefreshSummary}
-          navigate={handleNavigate}
           openModal={openModal}
           setOpenModal={setOpenModal}
           workspaceId={workspaceId}
