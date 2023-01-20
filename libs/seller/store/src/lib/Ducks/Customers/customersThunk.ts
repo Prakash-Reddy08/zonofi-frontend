@@ -54,6 +54,7 @@ export const getCustomerList = (payload: Payload) => async (dispatch) => {
       paramObject
     )}`
   );
+
   response?.data && dispatch(addCustomerList(response.data));
   return response.data;
 };
@@ -385,13 +386,12 @@ export const getCustomerById =
     return null;
   };
 
-
-  export const getCustomerSummary = ( workspaceId: string) => async () => {
-    const response = await Api.get<CustomerSummaryResponse>(
-      `commerce-v2/customer/summary/${workspaceId}`
-    );
-    if (response?.data) {
-      return response?.data;
-    }
-    return null;
+export const getCustomerSummary = (workspaceId: string) => async () => {
+  const response = await Api.get<CustomerSummaryResponse>(
+    `commerce-v2/customer/summary/${workspaceId}`
+  );
+  if (response?.data) {
+    return response?.data;
   }
+  return null;
+};

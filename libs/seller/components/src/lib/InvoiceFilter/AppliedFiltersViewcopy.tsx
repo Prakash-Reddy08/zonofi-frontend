@@ -7,6 +7,9 @@ import {
   getFilters,
   dispatch,
   updateListInputItem,
+  getSelectedFilters,
+  updateSelectedFilters,
+  BooleanInputItem,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
@@ -28,19 +31,9 @@ export const AppliedFiltersViewCopy: React.FC<any> = ({
   includePayments,
   isReceivePayments,
 }) => {
-  const [filters, setFilters] = useState<FilterInputs>(null);
   const [hover, setHover] = useState('');
-  const filterInputs = useAppSelector(getFilters);
+  const filterInputs = useAppSelector(getSelectedFilters);
 
-  // useEffect(() => {
-  //   if (!_.isEmpty(selectedFilters)) {
-  //     setFilters(selectedFilters);
-  //   }
-  // }, [selectedFilters]);
-
-  // const handleItemsCancellation = (key: string) => {
-
-  // };
   const handleItemCancellation = (key: string, id: string) => {
     const newValue = filterInputs.listInputItem[key].map(
       (item) => {
@@ -57,6 +50,7 @@ export const AppliedFiltersViewCopy: React.FC<any> = ({
         key: key,
       })
     );
+    dispatch(updateSelectedFilters())
   };
 
 
@@ -66,8 +60,9 @@ export const AppliedFiltersViewCopy: React.FC<any> = ({
       <>
         {Object.keys(listInputItem).map((key) => {
           return (
-            listInputItem[key].some((x) => x.selected) && (
+            listInputItem[key]?.some((x) => x.selected) && (
               <Popup
+
                 trigger={
                   listInputItem[key] && (
                     <View style={styles.filterContainer}>
@@ -157,17 +152,17 @@ export const AppliedFiltersViewCopy: React.FC<any> = ({
   };
 
   function isListInputItem(
-    value: ArithmeticOperatorInputItem | ListInputItem | StringInputItem
+    value: ArithmeticOperatorInputItem | ListInputItem | StringInputItem | BooleanInputItem
   ): value is ListInputItem {
     return (
       !_.isEmpty(value) &&
       (value as ListInputItem) !== undefined &&
-      Object.keys(value).length === 1
+      !Object.keys(value).includes('searchTerm')
     );
   }
 
   const FilterOptions = (
-    filterInputs: ArithmeticOperatorInputItem | ListInputItem | StringInputItem
+    filterInputs: ArithmeticOperatorInputItem | ListInputItem | StringInputItem | BooleanInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
       return getPopFilter(filterInputs);

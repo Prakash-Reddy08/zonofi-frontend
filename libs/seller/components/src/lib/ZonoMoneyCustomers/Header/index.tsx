@@ -183,7 +183,7 @@ const Header = (props) => {
                 screenForFilters={
                   isAllCustomersTab ? 'customers' : 'outstanding customers'
                 }
-                listInputItemOptions={[ListInputItemOptions.customers, ListInputItemOptions.customers]}
+                listInputItemOptions={[ListInputItemOptions.customers, ListInputItemOptions.routes]}
               />
             </View>
             {!isAllCustomersTab && (

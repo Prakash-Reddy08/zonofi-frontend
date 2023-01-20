@@ -706,18 +706,18 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                       [...prevState.status].filter((x) => x.id === item.id)
                         .length > 0
                         ? updateFilterInputs(
-                            [...prevState.status],
-                            item.id,
-                            !item.selected
-                          )
+                          [...prevState.status],
+                          item.id,
+                          !item.selected
+                        )
                         : [
-                            ...prevState.status,
-                            {
-                              value: item.value,
-                              id: item.id,
-                              selected: !item.selected,
-                            },
-                          ],
+                          ...prevState.status,
+                          {
+                            value: item.value,
+                            id: item.id,
+                            selected: !item.selected,
+                          },
+                        ],
                   }));
                   const data = updateFilterInputs(
                     [...statusData],
@@ -794,7 +794,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           <FlatList
             data={
               searchCriteria?.searchTerm?.length > 2 &&
-              searchCriteria.searchKey === 'customer'
+                searchCriteria.searchKey === 'customer'
                 ? searchCriteria?.customers
                 : filterInputs?.customers
             }
@@ -808,14 +808,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                       [...prevState.customers].filter((x) => x.id === id)
                         .length > 0
                         ? updateFilterInputs(
-                            [...prevState.customers],
-                            id,
-                            isSelected
-                          )
+                          [...prevState.customers],
+                          id,
+                          isSelected
+                        )
                         : [
-                            ...prevState.customers,
-                            { value: value, id: id, selected: isSelected },
-                          ],
+                          ...prevState.customers,
+                          { value: value, id: id, selected: isSelected },
+                        ],
                   }));
                 }}
                 listItem={item}
@@ -866,7 +866,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           <FlatList
             data={
               searchCriteria?.searchTerm?.length > 2 &&
-              searchCriteria.searchKey === 'teamMember'
+                searchCriteria.searchKey === 'teamMember'
                 ? searchCriteria?.teamMembers
                 : filterInputs?.teamMembers
             }
@@ -880,14 +880,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                       [...prevState.teamMembers].filter((x) => x.id === id)
                         .length > 0
                         ? updateFilterInputs(
-                            [...prevState.teamMembers],
-                            id,
-                            isSelected
-                          )
+                          [...prevState.teamMembers],
+                          id,
+                          isSelected
+                        )
                         : [
-                            ...prevState.teamMembers,
-                            { value: value, id: id, selected: isSelected },
-                          ],
+                          ...prevState.teamMembers,
+                          { value: value, id: id, selected: isSelected },
+                        ],
                   }));
                 }}
                 listItem={item}
@@ -938,7 +938,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           <FlatList
             data={
               searchCriteria?.searchTerm?.length > 2 &&
-              searchCriteria.searchKey === 'route'
+                searchCriteria.searchKey === 'route'
                 ? searchCriteria?.routes
                 : filterInputs?.routes
             }
@@ -950,16 +950,16 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                     ...prevState,
                     routes:
                       [...prevState.routes].filter((x) => x.id === id).length >
-                      0
+                        0
                         ? updateFilterInputs(
-                            [...prevState.routes],
-                            id,
-                            isSelected
-                          )
+                          [...prevState.routes],
+                          id,
+                          isSelected
+                        )
                         : [
-                            ...prevState.routes,
-                            { value: value, id: id, selected: isSelected },
-                          ],
+                          ...prevState.routes,
+                          { value: value, id: id, selected: isSelected },
+                        ],
                   }));
                 }}
                 listItem={item}
@@ -1201,7 +1201,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           <FlatList
             data={
               searchCriteria?.searchTerm?.length > 2 &&
-              searchCriteria.searchKey === 'ingredients'
+                searchCriteria.searchKey === 'ingredients'
                 ? searchCriteria?.ingredients
                 : filterInputs?.ingredients
             }
@@ -1215,14 +1215,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                       [...prevState.ingredients].filter((x) => x.id === id)
                         .length > 0
                         ? updateFilterInputs(
-                            [...prevState.ingredients],
-                            id,
-                            isSelected
-                          )
+                          [...prevState.ingredients],
+                          id,
+                          isSelected
+                        )
                         : [
-                            ...prevState.ingredients,
-                            { value: value, id: id, selected: isSelected },
-                          ],
+                          ...prevState.ingredients,
+                          { value: value, id: id, selected: isSelected },
+                        ],
                   }));
                 }}
                 listItem={item}
@@ -1273,7 +1273,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           <FlatList
             data={
               searchCriteria?.searchTerm?.length > 2 &&
-              searchCriteria.searchKey === 'molecule'
+                searchCriteria.searchKey === 'molecule'
                 ? searchCriteria?.molecule
                 : filterInputs?.molecule
             }
@@ -1287,14 +1287,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                       [...prevState.molecule].filter((x) => x.id === id)
                         .length > 0
                         ? updateFilterInputs(
-                            [...prevState.molecule],
-                            id,
-                            isSelected
-                          )
+                          [...prevState.molecule],
+                          id,
+                          isSelected
+                        )
                         : [
-                            ...prevState.molecule,
-                            { value: value, id: id, selected: isSelected },
-                          ],
+                          ...prevState.molecule,
+                          { value: value, id: id, selected: isSelected },
+                        ],
                   }));
                 }}
                 listItem={item}
@@ -1327,6 +1327,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           </View>
         }
         on={'click'}
+
         position={'bottom right'}
       >
         <View style={styles.container}>

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
@@ -23,6 +23,8 @@ import {
   ListInputItemOptions,
   updateListInputItem,
   updateListSearchInputItem,
+  hierarchyRoutesList,
+  updateSelectedFilters,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -45,35 +47,36 @@ enum FilterType {
   molecule,
 }
 
-const filterStatusData = [
-  { id: 'P', value: 'Success', icon: SVGS.StatusSuccess, selected: false },
-  { id: 'F', value: 'Failed', icon: SVGS.StatusFailed, selected: false },
-  { id: 'N', value: 'Cancelled', icon: SVGS.StatusCancelled, selected: false },
-];
 
 const InvoiceFilter2: React.FC<any> = ({
   workspaceId,
-  setSelectedFilters,
   includePayments,
   listInputItemOptions,
   customersList,
 }) => {
 
-
+  const [showFilter, setShowFilter] = useState(true);
   useEffect(() => {
     listInputItemOptions.map((x) => {
       switch (x) {
         case ListInputItemOptions.customers:
           customersList(workspaceId);
           break;
-
+        case ListInputItemOptions.routes:
+          hierarchyRoutesList(workspaceId);
+          break;
         default:
           break;
       }
     });
-  }, [listInputItemOptions]);
+  }, []);
 
   const storeFilterInputs = useAppSelector(getFilters);
+
+  useEffect(() => {
+    console.log(showFilter, 'showFiltershowFilter')
+  }, [showFilter])
+
 
 
   const accordionList = () => {
@@ -152,8 +155,11 @@ const InvoiceFilter2: React.FC<any> = ({
     return null;
   };
   return (
-    <TouchableOpacity>
+    <TouchableOpacity onPress={() => {
+      setShowFilter(true);
+    }}>
       <Popup
+
         trigger={
           <View style={styles.filterButton}>
             <View style={{ paddingRight: 6 }}>
@@ -164,8 +170,11 @@ const InvoiceFilter2: React.FC<any> = ({
         }
         on={'click'}
         position={'bottom right'}
+        onClose={() => {
+          setShowFilter(true);
+        }}
       >
-        <View style={styles.container}>
+        {showFilter && <View style={styles.container}>
           {includePayments && (
             <View
               style={{
@@ -193,10 +202,10 @@ const InvoiceFilter2: React.FC<any> = ({
             colors={[colors.pictonBlue, colors.starCommandBlue]}
             text={'Apply Filter'}
             onPress={() => {
-              setSelectedFilters(accordionList());
+              dispatch(updateSelectedFilters())
             }}
           />
-        </View>
+        </View>}
       </Popup>
     </TouchableOpacity>
   );

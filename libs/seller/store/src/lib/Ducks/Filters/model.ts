@@ -30,6 +30,9 @@ export type ArithmeticOperatorInputItem = {
   [key: string]: ArithmeticOperator;
 };
 
+export type BooleanInputItem = {
+  [key: string]: boolean;
+};
 export interface InputItem {
   id: string;
   value: string;
@@ -38,11 +41,11 @@ export interface InputItem {
 }
 export interface ArithmeticOperator {
   operator: string;
-  value: string;
+  value: number;
 }
 export interface FilterInputs {
   arithmeticOperatorInputItem: ArithmeticOperatorInputItem;
-  includePendingPayments: boolean;
+  booleanInputItem: BooleanInputItem;
   listInputItem?: ListInputItem | object;
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | null;
@@ -51,4 +54,8 @@ export interface FilterInputs {
 export interface Customers {
   companyName: string;
   id: string;
+}
+export interface Routes {
+  customerGroupName: string;
+  customerGroupId: string;
 }

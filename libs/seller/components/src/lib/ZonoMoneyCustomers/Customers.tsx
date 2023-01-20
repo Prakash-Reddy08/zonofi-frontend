@@ -96,6 +96,7 @@ const Customers = (props) => {
   const [templateBody, setTemplatebody] = useState('');
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
 
+
   useEffect(() => {
     isAllCustomersTab
       ? showSearchedCustomers
@@ -137,6 +138,7 @@ const Customers = (props) => {
       pageSize: 20,
     };
     const response = await getCustomerList(payloadObj);
+
     if (response) {
       setIsLoading(false);
       setStartRecord(response?.startRecord);

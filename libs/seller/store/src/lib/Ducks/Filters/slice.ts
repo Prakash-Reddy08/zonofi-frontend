@@ -6,11 +6,13 @@ import {
   FilterInputs,
   InputItem,
   ListInputItemOptions,
+  Routes,
 } from './model';
-import { customersList } from './thunk';
+import { customersList, hierarchyRoutesList } from './thunk';
 
 export interface FiltersState {
   filters: FilterInputs;
+  selectedFilters: FilterInputs | object;
   error: string;
 }
 
@@ -23,8 +25,9 @@ const initialState: FiltersState = {
       searchTerm: '',
       listInputItem: {},
     },
-    includePendingPayments: false,
+    booleanInputItem: null,
   },
+  selectedFilters: {},
   error: null,
 };
 
@@ -32,12 +35,15 @@ const filtersSlice = createSlice({
   name: 'filters',
   initialState,
   reducers: {
-    addCustomers(state, action: PayloadAction<Customers[]>) {
-      state.filters.listInputItem[ListInputItemOptions.customers] =
-        action.payload.map((x) => {
+    addListInputItems(
+      state,
+      action: PayloadAction<{ inputItems: any[]; key: string }>
+    ) {
+      state.filters.listInputItem[action.payload.key] =
+        action.payload.inputItems.map((x) => {
           return {
             id: x.id,
-            value: x.companyName,
+            value: x.value,
             selected: false,
           };
         });
@@ -73,19 +79,60 @@ const filtersSlice = createSlice({
         },
       };
     },
-  },
-  extraReducers: {
-    [customersList.fulfilled as unknown as string]: (state, action) => {
-      filtersSlice.caseReducers.addCustomers(state, action);
+    updateSelectedFilters(state) {
+      state.selectedFilters = state.filters;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(customersList.fulfilled, (state, action) => {
+      const inputItems: InputItem[] = action.payload.map((x) => {
+        return {
+          id: x.id,
+          value: x.companyName,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: ListInputItemOptions.customers,
+          inputItems: inputItems,
+        },
+        type: 'customers/all/fulfilled',
+      });
+    });
+    builder.addCase(hierarchyRoutesList.fulfilled, (state, action) => {
+      const inputItems: InputItem[] = action.payload.map((x) => {
+        return {
+          id: x.customerGroupId,
+          value: x.customerGroupName,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: ListInputItemOptions.routes,
+          inputItems: inputItems,
+        },
+        type: 'routes/all/fulfilled',
+      });
+    });
   },
 });
 
-export const { updateListInputItem, updateListSearchInputItem } =
-  filtersSlice.actions;
+export const {
+  updateListInputItem,
+  updateListSearchInputItem,
+  updateSelectedFilters,
+} = filtersSlice.actions;
 
 export const getFilters = createSelector(
   (state: RootState): FilterInputs => state.filtersData.filters,
+  (routes) => {
+    return routes;
+  }
+);
+export const getSelectedFilters = createSelector(
+  (state: RootState): FilterInputs => state.filtersData.selectedFilters,
   (routes) => {
     return routes;
   }
