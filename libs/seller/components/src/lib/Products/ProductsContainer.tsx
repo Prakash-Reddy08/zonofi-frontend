@@ -5,7 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   getEditState,
-  // getFacetState,
+  getFacetFilterState,
   getProductsState,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
@@ -36,6 +36,8 @@ const ProductsContainer = (props) => {
   const [editableView, setEditableView] = useState(false);
   const [isOpen, setIsOpen] = React.useState(false);
   const [emptyView, setEmptyView] = useState(false);
+  const facetFilter = useAppSelector(getFacetFilterState);
+  console.log(facetFilter, 'facetFilter');
   const pageSize = 20;
   const onCreate = () => {
     setIsOpen(true);
@@ -50,6 +52,7 @@ const ProductsContainer = (props) => {
           pageSize: pageSize,
           searchKey: searchKey,
           includeFacets: true,
+          facetFilter: facetFilter,
         }
       : {
           workspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -58,7 +61,9 @@ const ProductsContainer = (props) => {
           pageSize: pageSize,
           searchKey: searchKey,
           includeFacets: true,
+          facetFilter: facetFilter,
         };
+
     const res = await getProductsListData(obj);
     setResponse(res);
   };
@@ -88,7 +93,14 @@ const ProductsContainer = (props) => {
 
   useEffect(() => {
     getData();
-  }, [pageNo, searchKey, workspaceId, selectedPrincipal, editProductDetails]);
+  }, [
+    pageNo,
+    searchKey,
+    workspaceId,
+    selectedPrincipal,
+    editProductDetails,
+    facetFilter,
+  ]);
 
   console.log(editProductDetails, 'editProductDetails');
   useEffect(() => {

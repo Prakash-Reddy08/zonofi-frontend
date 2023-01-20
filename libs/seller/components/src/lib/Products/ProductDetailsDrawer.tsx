@@ -14,7 +14,12 @@ import { colors } from '../floating-label-colors';
 import SelectDropDown from '../drop-down';
 import CreateProductHeader from './CreateProductHeader';
 import { connect } from 'react-redux';
-import { Facet, productsOperations } from '@zonofi/seller-store';
+import {
+  Facet,
+  getFacetState,
+  productsOperations,
+  useAppSelector,
+} from '@zonofi/seller-store';
 import _ from 'lodash';
 import { AlertMessage } from '../AlertMessage';
 import { valueRequired } from '../validation-rules';
@@ -110,7 +115,11 @@ const ProductDetailsDrawer = (props) => {
   const [productData, setProductData] =
     useState<ProductDetailsInputData>(emptyState);
   const [taxResponse, setTaxResponse] = useState<Option[]>();
-
+  const [facetList, setFacetList] = useState<Facet[]>();
+  const facetData = useAppSelector(getFacetState);
+  const [facetId, setFacetId] = useState(0);
+  const [facetValueId, setFacetValueId] = useState(0);
+  const [facetValuesList, setFacetValuesList] = useState<Option[]>();
   useEffect(() => {
     if (
       data &&
@@ -174,7 +183,7 @@ const ProductDetailsDrawer = (props) => {
 
   useEffect(() => {
     setIsValid(
-      [productData?.title, productData?.sku].filter((x) => _.isEmpty(x))
+      [productData?.title, productData?.sku]?.filter((x) => _.isEmpty(x))
         .length === 0 && productData?.taxCategory !== 0
     );
   }, [productData?.title, productData?.sku, productData?.taxCategory]);
@@ -233,11 +242,11 @@ const ProductDetailsDrawer = (props) => {
   };
 
   const setFacetValues = (value) => {
-    const facetValue = FACET_VALUES.filter((val) => val.id === value)[0]
-      .mainText;
+    const facetValue = FACET_VALUES?.filter((val) => val?.id === value)[0]
+      ?.mainText;
     const isIncludes = selectedFacetValues.some((val) => val === facetValue);
     if (isIncludes) {
-      const newFacetValues = selectedFacetValues.filter(
+      const newFacetValues = selectedFacetValues?.filter(
         (val) => val !== facetValue
       );
       setSelectedFacetValues(newFacetValues);
@@ -245,7 +254,8 @@ const ProductDetailsDrawer = (props) => {
     setSelectedFacetValues([...selectedFacetValues, facetValue]);
   };
   const setFacetName = (value) => {
-    const facetName = FACET_LIST.filter((val) => val.id === value)[0].mainText;
+    const facetName = FACET_LIST?.filter((val) => val?.id === value)[0]
+      ?.mainText;
     setSelectedFacetName(facetName);
   };
 
@@ -259,8 +269,8 @@ const ProductDetailsDrawer = (props) => {
     );
     if (isIncludedName) {
       const newSelectedFacetData = selectedFacetData.map((obj) => {
-        if (obj.name === selectedFacetName) {
-          const values = [...selectedFacetValues, ...obj.values].filter(
+        if (obj?.name === selectedFacetName) {
+          const values = [...selectedFacetValues, ...obj?.values]?.filter(
             (each, index, array) => array?.indexOf(each) === index
           );
           return { ...obj, values };
@@ -270,7 +280,7 @@ const ProductDetailsDrawer = (props) => {
       setSelectedFacetData(newSelectedFacetData);
     } else {
       const newFacetObj: facetDataObj = {
-        id: (selectedFacetData.length + 1).toString(),
+        id: (selectedFacetData?.length + 1).toString(),
         name: selectedFacetName,
         values: selectedFacetValues,
         limit: 2,
@@ -293,6 +303,7 @@ const ProductDetailsDrawer = (props) => {
   useEffect(() => {
     taxCategory();
   }, []);
+
   const productCreation = () => {
     if (isValid) {
       getData(workspaceId);
@@ -311,31 +322,51 @@ const ProductDetailsDrawer = (props) => {
     });
     // dispatch(updateSelectedScheme(SCHEMES_LIST[Number(id)]));
   };
-  // const TAX_LIST = [
-  //   { mainText: 'GST 18%', id: '1' },
-  //   { mainText: 'Standard Tax', id: '2' },
-  //   { mainText: 'GST 10%', id: '3' },
-  //   { mainText: 'GST 7%', id: '4' },
-  //   { mainText: 'GST 18%', id: '5' },
-  //   { mainText: 'Standard Tax', id: '6' },
-  //   { mainText: 'GST 10%', id: '7' },
-  //   { mainText: 'GST 7%', id: '8' },
-  // ];
-  // const TAX_LIST =
-  //   taxResponse?.length > 0 &&
-  //   taxResponse.map((item) => {
-  //     return { mainText: item?.name, id: item?.id };
-  //   });
 
-  const FACET_LIST = [
-    { mainText: 'Brand', id: '1' },
-    { mainText: 'Color', id: '2' },
-    { mainText: 'Drug', id: '3' },
-    { mainText: 'Molecule', id: '4' },
-    { mainText: 'GST 18%', id: '5' },
-    { mainText: 'Fixed Value 3', id: '6' },
-    { mainText: 'Fixed Value 4', id: '7' },
-  ];
+  // const FACET_LIST = [
+  //   { mainText: 'Brand', id: '1' },
+  //   { mainText: 'Color', id: '2' },
+  //   { mainText: 'Drug', id: '3' },
+  //   { mainText: 'Molecule', id: '4' },
+  //   { mainText: 'GST 18%', id: '5' },
+  //   { mainText: 'Fixed Value 3', id: '6' },
+  //   { mainText: 'Fixed Value 4', id: '7' },
+  // ];
+  const FACET_LIST = facetData?.map((item) => {
+    return { mainText: item?.name, id: item?.id.toString() };
+  });
+
+  const onSelectFacetList = (id: string) => {
+    setFacetId(Number(id));
+    const facet = facetData?.find((x) => x?.id.toString() === id);
+    setFacetValuesList(
+      facet.values.map((item) => {
+        return { mainText: item?.facetValue, id: item?.id.toString() };
+      })
+    );
+    setResetValues(true);
+    setFacetName(facet?.name);
+    setResetValues(false);
+  };
+
+  const onSelectFacetValueList = (id: string) => {
+    setFacetValueId(Number(id));
+    const facetValue = facetValuesList?.find((x) => x?.id.toString() === id);
+    setResetValues(true);
+    setFacetValues(facetValue?.mainText);
+    setResetValues(false);
+  };
+  // console.log(facetsList, 'FACET_LIST');
+
+  // const FACET_VALUES = (id:number) => {
+  //   if (productDetails?.facets?.find(item => item?.id === (id))) {
+  //     const index = productDetails?.facets?.findIndex(
+  //       (item) => item?.id === id
+  //     );
+  //     const facetValues = productDetails?.facets[index]?.values.map(x => { return ({ mainText: x?.facetValue, value: x?.id }) })
+  //     return facetValues;
+  //   }
+  // }
 
   const FACET_VALUES = [
     { mainText: 'Value 1', id: '1' },
@@ -415,7 +446,9 @@ const ProductDetailsDrawer = (props) => {
               return (
                 <ProductFeaturesItem
                   domain={item?.name}
-                  domainValue={item?.values.map((x) => x.facetValueCode).join(', ')}
+                  domainValue={item?.values
+                    .map((x) => x.facetValueCode)
+                    .join(', ')}
                 />
               );
             })
@@ -802,7 +835,7 @@ const ProductDetailsDrawer = (props) => {
         <View>
           {selectedFacetData?.map((obj) => {
             const toggleValues = (id) => {
-              const limit = selectedFacetData.filter(
+              const limit = selectedFacetData?.filter(
                 (item) => item.id === id && item
               )[0].limit;
               if (limit === 2) {
@@ -827,14 +860,16 @@ const ProductDetailsDrawer = (props) => {
               let newFacetValues;
               let newFacetData = selectedFacetData.map((item) => {
                 if (item.id === id) {
-                  newFacetValues = item.values.filter((item) => item !== value);
+                  newFacetValues = item.values?.filter(
+                    (item) => item !== value
+                  );
                   setSelectedFacetValues(newFacetValues);
                   return { ...item, values: newFacetValues };
                 }
                 return item;
               });
               if (newFacetValues?.length === 0) {
-                newFacetData = selectedFacetData.filter(
+                newFacetData = selectedFacetData?.filter(
                   (item) => item.id !== id
                 );
                 setSelectedFacetData(newFacetData);
@@ -902,34 +937,39 @@ const ProductDetailsDrawer = (props) => {
                 optionList={FACET_LIST}
                 multiSelect={false}
                 resetValues={resetValues}
-                onSelect={(value) => {
-                  setResetValues(true);
-                  setFacetName(value);
-                  setResetValues(false);
-                }}
+                // onSelect={(value) => {
+                //   // setResetValues(true);
+                //   // setFacetName(value);
+                //   // setResetValues(false);
+                // }}
+                onSelect={onSelectFacetList}
               />
             </View>
             <View style={{ marginTop: '1%', width: '46%' }}>
               <SelectDropDown
                 title={'Value'}
-                optionList={FACET_VALUES}
+                optionList={facetValuesList}
                 multiSelect={true}
                 resetValues={resetValues}
-                onSelect={(value) => {
-                  setResetValues(true);
-                  setFacetValues(value);
-                  setResetValues(false);
-                }}
+                // onSelect={(value) => {
+                //   // setResetValues(true);
+                //   setFacetValues(value);
+                //   // setResetValues(false);
+                // }}
                 // setSelectedValues={setSelectedValues}
+                onSelect={onSelectFacetValueList}
               />
             </View>
-            <Pressable onPress={() => setFacetData()}>
+            <Pressable
+              onPress={() => setFacetData()}
+              style={{ alignSelf: 'center' }}
+            >
               <Icon
                 type={'antdesign'}
                 name={'pluscircle'}
                 color={'#2D2F39'}
                 size={24}
-                style={{ marginTop: '1%' }}
+                // style={{ marginTop: '1%', }}
                 // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
                 // onPress={addProduct}
               />

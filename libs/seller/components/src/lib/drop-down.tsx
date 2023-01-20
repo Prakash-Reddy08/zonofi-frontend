@@ -104,7 +104,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   };
 
   useEffect(() => {
-    setValue(optionList.filter((x) => selectedItem.includes(x.id)));
+    setValue(optionList?.filter((x) => selectedItem.includes(x?.id)));
   }, [selectedItem]);
 
   const backGrounds = [
@@ -222,7 +222,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               regular: styles.boldText16,
             },
           }}
-          value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          value={!_.isUndefined(value) ? value[0]?.mainText : ''}
           editable={false}
           style={{ width: '80%' }}
           underlineColor={colors.transparent.color}

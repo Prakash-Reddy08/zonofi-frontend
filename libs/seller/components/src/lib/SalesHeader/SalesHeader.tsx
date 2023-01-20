@@ -216,7 +216,7 @@ const SalesHeader = ({
 
       {products && (
         <>
-          <View style={{ width: '7%', marginLeft: '80%' }}>
+          <View style={{ width: '8%', marginLeft: '75%' }}>
             <GradiantButton
               colors={['#49CCA0', '#00AA70']}
               text={'Create'}
@@ -227,7 +227,7 @@ const SalesHeader = ({
             />
           </View>
 
-          <View style={{ marginRight: '3%' }}>
+          <View style={{ marginRight: '10%' }}>
             <ProductFilter
               // setSelectedFilters={setSelectedFilters}
               // workspaceID={workspaceId}
