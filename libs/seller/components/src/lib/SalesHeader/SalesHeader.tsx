@@ -6,6 +6,7 @@ import {
   View,
   Text,
   Pressable,
+  TextInput,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -25,15 +26,14 @@ import {
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import Icon from 'react-native-easy-icon';
-import { ProductFilter } from '../Products';
 import { GradiantButton } from '../InvoiceFilter';
+import { ProductFilter } from '../Products';
+import { SVGS } from '../Assets';
 
 const SalesHeader = ({
   linkedWorkSpaces,
   disable,
   workspaceData,
-  getLedgerPartyList,
-  onCreate,
   // isOpen,
   // setIsOpen,
   // editableView,
@@ -47,11 +47,9 @@ const SalesHeader = ({
   const orderAppList = ['commerceApp', 'orders', 'orderApp'];
   const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products' || route.name === 'products';
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const navigateTo = (screen, params) => {
-    // navigation.reset({
-    //   routes: [{ name: 'Sales' }],
-    // });
     navigation.navigate(screen, params);
   };
 
@@ -86,16 +84,62 @@ const SalesHeader = ({
     });
   }, []);
 
+  const renderSearchBar = () => {
+    return (
+      <View style={styles.searchBarView}>
+        <View style={styles.inputView2}>
+          <TextInput
+            value={''}
+            onChangeText={() => {}}
+            placeholder="Search"
+            placeholderTextColor="#9295a5"
+            // autoFocus
+            style={[
+              fontSize.p1,
+              fonts.regular,
+              {
+                color: 'white',
+                paddingVertical: 0,
+                width: '21rem',
+              },
+            ]}
+            // onKeyPress={handleKeyPress}
+          />
+
+          <img
+            src={SVGS.CloseIconSVG}
+            alt=""
+            onClick={() => setText('')}
+            style={{
+              color: '#9295a5',
+            }}
+            height="20px"
+          />
+        </View>
+        <View style={styles.searchBarActionView}>
+          <TouchableOpacity>
+            <Text style={[fontSize.semiBold, styles.searchBarGo]}>GO</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.searchBarTouchableCancel}>
+            <Text style={[fontSize.semiBold, styles.searchBarCancelText]}>
+              CANCEL
+            </Text>{' '}
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   return (
     <View
       style={[
         styles.mainView,
         {
-          height: '100%',
+          // height: '100%',
         },
       ]}
     >
-      <Animated.View>
+      <Animated.View style={{ width: '100%' }}>
         <View style={[styles.animatedMainView]}>
           {backbutton && (
             <Pressable
@@ -114,7 +158,7 @@ const SalesHeader = ({
           )}
           {disable ? (
             <View style={[styles.tabView, { width: '50rem' }]}>
-              <View style={{ marginLeft: '26%' }}>
+              <View style={{}}>
                 <Text
                   style={[
                     fonts.regular,
@@ -135,7 +179,7 @@ const SalesHeader = ({
                 )}
               </View>
 
-              <View style={{ marginLeft: '26%' }}>
+              <View style={{}}>
                 <Text
                   style={[
                     fonts.regular,
@@ -159,7 +203,63 @@ const SalesHeader = ({
           ) : (
             <View style={styles.tabView}>
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{}}
+                onPress={() => {
+                  navigateTo('salesCustomers');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    route.name === 'salesCustomers'
+                      ? styles.selectedTab
+                      : styles.tab,
+                  ]}
+                >
+                  Customers
+                </Text>
+                {route.name === 'salesCustomers' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{}}
+                onPress={() => {
+                  navigateTo('salesLedgers');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    route.name === 'salesLedgers'
+                      ? styles.selectedTab
+                      : styles.tab,
+                  ]}
+                >
+                  Ledgers
+                </Text>
+                {route.name === 'salesLedgers' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{}}
                 onPress={() => {
                   navigateTo('commerceApp');
                 }}
@@ -185,7 +285,35 @@ const SalesHeader = ({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={{ marginLeft: '60%' }}
+                style={{}}
+                onPress={() => {
+                  navigateTo('salesInvoices');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    route.name === 'salesInvoices'
+                      ? styles.selectedTab
+                      : styles.tab,
+                  ]}
+                >
+                  Invoices
+                </Text>
+                {route.name === 'salesInvoices' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{}}
                 onPress={() => {
                   navigateTo('products');
                 }}
@@ -209,25 +337,61 @@ const SalesHeader = ({
                   />
                 )}
               </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{}}
+                onPress={() => {
+                  navigateTo('salesSchemes');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    route.name === 'salesSchemes'
+                      ? styles.selectedTab
+                      : styles.tab,
+                  ]}
+                >
+                  Schemes
+                </Text>
+                {route.name === 'salesSchemes' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
             </View>
           )}
         </View>
       </Animated.View>
-
-      {products && (
-        <>
-          <View style={{ width: '7%', marginLeft: '80%' }}>
+      <View
+        style={{
+          width: '98%',
+          height: 59,
+          flexDirection: 'row-reverse',
+          alignItems: 'center',
+        }}
+      >
+        {products && (
+          <View style={{ width: '17%' }}>
             <GradiantButton
               colors={['#49CCA0', '#00AA70']}
               text={'Create'}
               // onPress={() => {
               //   setIsOpen
               // }}
-              onPress={onCreate}
+              // onPress={onCreate}
             />
           </View>
+        )}
 
-          <View style={{ marginRight: '3%' }}>
+        {route.name !== 'salesSchemes' && (
+          <View style={{}}>
             <ProductFilter
               // setSelectedFilters={setSelectedFilters}
               // workspaceID={workspaceId}
@@ -235,22 +399,44 @@ const SalesHeader = ({
               screenForFilters={'products'}
             />
           </View>
-        </>
-      )}
+        )}
+        <View style={{ width: '40%' }}>{true && renderSearchBar()}</View>
+      </View>
     </View>
   );
 };
 
 const styles = EStyleSheet.create({
+  inputView2: {
+    borderColor: '#292933',
+    borderWidth: 1,
+    borderRadius: 6,
+    color: '#fff',
+    fontSize: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '18vw',
+  },
+  searchBarView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   animatedMainView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 0,
+    marginLeft: '3%',
   },
   tabView: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: '15rem',
+    height: 64,
+    justifyContent: 'space-between',
+    width: '100%',
   },
   tab: {
     color: '#909195',
@@ -272,7 +458,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '100%',
+    width: '50%',
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {
