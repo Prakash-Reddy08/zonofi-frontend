@@ -56,7 +56,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
   const [openModal, setOpenModal] = useState(false);
-  const [isAddedItems, setIsAddedItems] = useState(true);
+  // const [isAddedItems, setIsAddedItems] = useState(true);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -122,13 +122,13 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   ]);
 
   React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue && isAddedItems) {
+    if (workspaceId && orderId && tokenValue && isRefreshSummary) {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
       });
     }
-  }, [workspaceId, tokenValue, isAddedItems]);
+  }, [workspaceId, tokenValue, isRefreshSummary]);
 
   const navigateToProducts = () => {
     navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
@@ -287,7 +287,6 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
           <OrdersFloatingNav
             openProducts={() => {
               setOpenModal(true);
-              setIsAddedItems(false);
             }}
           />
         )}
@@ -295,6 +294,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
       {openModal && (
         <ProductsModal
           // setIsAddedItems={setIsAddedItems}
+          setIsRefreshSummary={setIsRefreshSummary}
           navigate={handleNavigate}
           openModal={openModal}
           setOpenModal={setOpenModal}

@@ -42,7 +42,7 @@ interface ProductsModalProps {
   inputFormParams?: CreateSchemeInputs;
   setInputFormParams?: (val: CreateSchemeInputs) => void;
   fromSchemes?: boolean;
-  setIsAddedItems?: (val: boolean) => void;
+  setIsRefreshSummary?: (val: boolean) => void;
 }
 
 export const ProductsModal: React.FC<ProductsModalProps> = ({
@@ -53,7 +53,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   inputFormParams,
   setInputFormParams,
   fromSchemes = false,
-  setIsAddedItems,
+  setIsRefreshSummary,
 }) => {
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
@@ -123,7 +123,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       workspaceId: workspaceId,
     });
     onClose();
-    navigate();
+    setIsRefreshSummary && setIsRefreshSummary(true);
+    navigate && navigate();
   };
 
   useEffect(() => {
