@@ -27,6 +27,7 @@ import { Colors } from '../Invoices/colors';
 import Icon from 'react-native-easy-icon';
 import { ProductFilter } from '../Products';
 import { GradiantButton } from '../InvoiceFilter';
+import SmartFilter from '../SmartFilter/SmartFilter';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -228,11 +229,11 @@ const SalesHeader = ({
           </View>
 
           <View style={{ marginRight: '10%' }}>
-            <ProductFilter
+            <SmartFilter
               // setSelectedFilters={setSelectedFilters}
               // workspaceID={workspaceId}
               // appliedFilters={appliedFilters}
-              screenForFilters={'products'}
+              l
             />
           </View>
         </>
@@ -424,7 +425,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

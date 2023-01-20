@@ -34,6 +34,8 @@ import { ordersReducer } from './Orders';
 import { settlementsReducers } from './Settlements';
 import { receivePaymentsReducer } from './ReceivePayments';
 import { productsReducer } from './Products';
+import { filtersReducer } from './Filters';
+
 const messagesPersistConfig = {
   key: 'messages',
   storage: localStorage,
@@ -74,4 +76,5 @@ export default combineReducers({
   settlementsData: settlementsReducers,
   receivePaymentsData: receivePaymentsReducer,
   productData: productsReducer,
+  filtersData: filtersReducer,
 });
