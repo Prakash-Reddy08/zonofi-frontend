@@ -242,7 +242,7 @@ const ProductDetailsDrawer = (props) => {
   };
 
   const setFacetValues = (value) => {
-    const facetValue = FACET_VALUES?.filter((val) => val?.id === value)[0]
+    const facetValue = facetValuesList?.filter((val) => val?.id === value)[0]
       ?.mainText;
     const isIncludes = selectedFacetValues.some((val) => val === facetValue);
     if (isIncludes) {
@@ -261,7 +261,10 @@ const ProductDetailsDrawer = (props) => {
 
   const setFacetData = () => {
     setResetValues(true);
-    if (selectedFacetName === '' || selectedFacetValues.length === 0) {
+    if (
+      (selectedFacetName && selectedFacetName === '') ||
+      (selectedFacetValues && selectedFacetValues.length === 0)
+    ) {
       return;
     }
     const isIncludedName = selectedFacetData.some(
@@ -285,6 +288,7 @@ const ProductDetailsDrawer = (props) => {
         values: selectedFacetValues,
         limit: 2,
       };
+
       setSelectedFacetData([...selectedFacetData, newFacetObj]);
     }
     setSelectedFacetValues([]);
@@ -368,15 +372,15 @@ const ProductDetailsDrawer = (props) => {
   //   }
   // }
 
-  const FACET_VALUES = [
-    { mainText: 'Value 1', id: '1' },
-    { mainText: 'Value 2', id: '2' },
-    { mainText: 'Drug', id: '3' },
-    { mainText: 'Molecule', id: '4' },
-    { mainText: 'GST 18%', id: '5' },
-    { mainText: 'Fixed Value 3', id: '6' },
-    { mainText: 'Fixed Value 4', id: '7' },
-  ];
+  // const FACET_VALUES = [
+  //   { mainText: 'Value 1', id: '1' },
+  //   { mainText: 'Value 2', id: '2' },
+  //   { mainText: 'Drug', id: '3' },
+  //   { mainText: 'Molecule', id: '4' },
+  //   { mainText: 'GST 18%', id: '5' },
+  //   { mainText: 'Fixed Value 3', id: '6' },
+  //   { mainText: 'Fixed Value 4', id: '7' },
+  // ];
 
   const viewData = [
     {
@@ -960,10 +964,7 @@ const ProductDetailsDrawer = (props) => {
                 onSelect={onSelectFacetValueList}
               />
             </View>
-            <Pressable
-              onPress={() => setFacetData()}
-              style={{ alignSelf: 'center' }}
-            >
+            <Pressable onPress={setFacetData} style={{ alignSelf: 'center' }}>
               <Icon
                 type={'antdesign'}
                 name={'pluscircle'}
