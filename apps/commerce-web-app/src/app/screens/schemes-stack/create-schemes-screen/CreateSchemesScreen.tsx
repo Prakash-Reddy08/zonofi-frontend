@@ -235,29 +235,23 @@ export const CreateSchemesScreen: React.FC = () => {
                   : setBuyXGetYInputValues
               }
             />
-            {responseSKUs.isLoading ? (
-              <View style={{ height: '100%', justifyContent: 'center' }}>
-                <LoadingSpinner size={'large'} />
-              </View>
-            ) : (
-              !(
-                selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
-                selection === SchemeActionButtons.ACTIONS
-              ) && (
-                <SelectedProductsList
-                  products={responseSKUs.data ?? []}
-                  inputFormParams={
-                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                      ? productDiscountInputValues
-                      : buyXGetYInputValues
-                  }
-                  setInputFormParams={
-                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                      ? setProductDiscountInputValues
-                      : setBuyXGetYInputValues
-                  }
-                />
-              )
+            {!(
+              selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
+              selection === SchemeActionButtons.ACTIONS
+            ) && (
+              <SelectedProductsList
+                products={responseSKUs.data ?? []}
+                inputFormParams={
+                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                    ? productDiscountInputValues
+                    : buyXGetYInputValues
+                }
+                setInputFormParams={
+                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                    ? setProductDiscountInputValues
+                    : setBuyXGetYInputValues
+                }
+              />
             )}
           </View>
           {!responseSKUs.isLoading &&
@@ -266,7 +260,7 @@ export const CreateSchemesScreen: React.FC = () => {
               selection === SchemeActionButtons.ACTIONS
             ) && (
               <SchemesFloatingNav
-                openProducts={() => setOpenModal(true)}
+                openProducts={() => setOpenModal(!openModal)}
                 isEmpty={isEmpty}
               />
             )}

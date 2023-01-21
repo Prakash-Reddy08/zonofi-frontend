@@ -12,7 +12,7 @@ import {
   SchemeTypes,
   Strings,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ProductsList } from '@zonofi/commerce-products-stack';
 
@@ -30,11 +30,32 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
 }) => {
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
+  const [productIds, setProductIds] = useState<number[]>([]);
 
-  const addItem = (productIds: number[]) => {
+  useEffect(() => {
+    let skus: string[] = [];
     if (selectedScheme === SchemeTypes.BUYXGETY) {
-      let temp: Product[] = [];
-      temp = products?.filter((x) => productIds.includes(x.id)) ?? [];
+      if (selection === SchemeActionButtons.CONDITIONS) {
+        skus = inputFormParams?.SkusX ?? [];
+      } else if (selection === SchemeActionButtons.ACTIONS) {
+        skus = inputFormParams?.SkusY ?? [];
+      }
+    } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+      skus = inputFormParams?.skus ?? [];
+    }
+    setProductIds(
+      products.filter((x) => skus.includes(x.parentSku)).map((x) => x.id)
+    );
+  }, [selectedScheme, selection, products]);
+
+  const deleteItem = (id: number) => {
+    let temp: Product[] = [];
+    temp =
+      products?.filter((x) =>
+        productIds.filter((y) => y !== id).includes(x.id)
+      ) ?? [];
+
+    if (selectedScheme === SchemeTypes.BUYXGETY) {
       if (selection === SchemeActionButtons.CONDITIONS) {
         setInputFormParams({
           ...inputFormParams,
@@ -47,6 +68,12 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
         });
       }
     } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+      if (selection === SchemeActionButtons.CONDITIONS) {
+        setInputFormParams({
+          ...inputFormParams,
+          skus: temp.map((x) => x.parentSku),
+        });
+      }
     }
   };
 
@@ -68,8 +95,10 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
             <ProductsList
               fromSchemes={true}
               response={products}
-              productIds={[]}
+              productIds={productIds}
               setProductIds={(val: number[]) => {}}
+              allowSelection={false}
+              deleteItem={deleteItem}
             />
           )}
         </>

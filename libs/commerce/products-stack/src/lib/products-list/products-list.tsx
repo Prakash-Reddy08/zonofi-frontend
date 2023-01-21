@@ -20,8 +20,10 @@ interface ProductsListProps {
   setAddItems?: (item: addProductsToOrderData[]) => void;
   fromSchemes?: boolean;
   addItems?: (id: number[]) => void;
+  deleteItem?: (id: number) => void;
   productIds: number[];
   setProductIds: (val: number[]) => void;
+  allowSelection?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -30,6 +32,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   fromSchemes = false,
   productIds,
   setProductIds,
+  allowSelection = true,
+  deleteItem,
 }) => {
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
@@ -134,6 +138,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     }
   };
 
+  const onDelete = (id: number) => {
+    setProductIds(productIds.filter((x) => x !== id));
+    deleteItem && deleteItem(id);
+  };
+
   const tableHeader = (headerText: string) => {
     return (
       <div
@@ -188,27 +197,29 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
             }}
           >
-            <img
-              onClick={() => {
-                updateSelection(
-                  data?.id,
-                  minOrderQty,
-                  maxOrderQty,
-                  qtyMultiplier
-                );
-              }}
-              src={
-                productIds.includes(data?.id)
-                  ? SVGS.CheckBoxGreen
-                  : SVGS.CheckBox
-              }
-            />
+            {allowSelection && (
+              <img
+                onClick={() => {
+                  updateSelection(
+                    data?.id,
+                    minOrderQty,
+                    maxOrderQty,
+                    qtyMultiplier
+                  );
+                }}
+                src={
+                  productIds.includes(data?.id)
+                    ? SVGS.CheckBoxGreen
+                    : SVGS.CheckBox
+                }
+              />
+            )}
             <div
               style={{
                 textAlign: 'left',
                 fontSize: '14px',
                 ...fontConfig.default.regular,
-                marginLeft: '20px',
+                marginLeft: allowSelection ? '20px' : 0,
               }}
             >
               {data?.productVariants[0]?.sku ?? '-'}
@@ -648,6 +659,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             >
               {data?.productVariants[0].hsnCode ?? '-'}
             </div>
+            {deleteItem && (
+              <img
+                src={SVGS.Delete}
+                onClick={() => onDelete(data?.id)}
+                style={{ marginRight: '5%' }}
+              />
+            )}
           </div>
         );
       },

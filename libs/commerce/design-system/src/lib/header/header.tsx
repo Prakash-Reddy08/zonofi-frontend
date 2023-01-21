@@ -167,12 +167,11 @@ export const Header: React.FC<HeaderProps> = ({
         ) : (
           <View />
         )}
-        <View style={[styles.row, {}]}>
+        <View style={[styles.row]}>
           {allowDateFilter && !searchActive ? (
             <View
               style={{
                 marginRight: '2%',
-                // zIndex: 99999,
               }}
             >
               {setDateSelectionRange && setIsDateRange && (

@@ -127,7 +127,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
             label={Strings.ENTER_NAME}
             initialValue={name}
             validationRules={[valueRequired]}
-            onChangeText={() => setName('')}
+            onChangeText={(text) => setName(text)}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setInputFormParams({ ...inputFormParams, name: text });
@@ -223,7 +223,12 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
           </View>
         ) : selection === SchemeActionButtons.ACTIONS ? (
           <View style={[styles.width70, styles.rowCenter]}>
-            <DiscountPopUp isPercent={isPercent} setIsPercent={setIsPercent} />
+            <View style={{ width: '11%' }}>
+              <DiscountPopUp
+                isPercent={isPercent}
+                setIsPercent={setIsPercent}
+              />
+            </View>
             <View style={{ width: '30%' }}>
               <IncrementDecrementInput
                 value={Number(inputFormParams?.discountPercentage)}
