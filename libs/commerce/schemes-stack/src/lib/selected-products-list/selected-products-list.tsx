@@ -44,7 +44,9 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
       skus = inputFormParams?.skus ?? [];
     }
     setProductIds(
-      products.filter((x) => skus.includes(x.parentSku)).map((x) => x.id)
+      products
+        .filter((x) => skus.includes(x.parentSku))
+        .map((x) => x.productVariants[0].id)
     );
   }, [selectedScheme, selection, products]);
 
@@ -52,7 +54,7 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
     let temp: Product[] = [];
     temp =
       products?.filter((x) =>
-        productIds.filter((y) => y !== id).includes(x.id)
+        productIds.filter((y) => y !== id).includes(x.productVariants[0].id)
       ) ?? [];
 
     if (selectedScheme === SchemeTypes.BUYXGETY) {

@@ -30,7 +30,7 @@ import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 
-interface OrderDetailsScreenProps {}
+interface OrderDetailsScreenProps { }
 
 export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [searchParams] = useSearchParams();
@@ -121,28 +121,19 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   ]);
 
   React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue) {
+    if (workspaceId && orderId && tokenValue && isRefreshSummary) {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
       });
     }
-  }, [workspaceId, tokenValue]);
+  }, [workspaceId, tokenValue, isRefreshSummary]);
 
-  const navigateToProducts = () => {
-    navigate(ROUTES.PRODUCTS_LIST_SCREEN, {
-      state: {
-        workspaceId: workspaceId,
-      },
-    });
-  };
+
 
   const onSort = (val) => {
     if (orderData.length > 0) {
-      console.log(
-        orderData.slice().sort((a, b) => a.quantity - b.quantity),
-        'radha'
-      );
+
       switch (val) {
         case 'ALL':
           setOrderData(orderData);
@@ -230,6 +221,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     isRefreshSummary && setOrderData(response?.data?.orderLine);
   }, [response?.data?.orderLine]);
 
+
   return (
     <>
       <LinearGradientCard cardStyle={{ flex: 1 }}>
@@ -276,10 +268,18 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
         )}
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
-        ) && <OrdersFloatingNav openProducts={() => setOpenModal(true)} />}
+        ) && (
+            <OrdersFloatingNav
+              openProducts={() => {
+                setOpenModal(true);
+                setIsRefreshSummary(false);
+              }}
+            />
+          )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal
+          setIsRefreshSummary={setIsRefreshSummary}
           openModal={openModal}
           setOpenModal={setOpenModal}
           workspaceId={workspaceId}
