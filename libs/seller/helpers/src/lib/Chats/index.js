@@ -13,3 +13,5 @@ export default {
   getConfigMessageType,
   getMessageTypeVersion,
 };
+
+export * from './MessageVersion';

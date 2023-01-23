@@ -1,4 +1,4 @@
-import { MessageModel } from '@zonofi/seller-rtk-store';
+import { Message } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React from 'react';
 
@@ -7,7 +7,7 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ChatReplyFooterProps {
-  replyingFor: MessageModel;
+  replyingFor: Message;
   resetReplyingFor: () => void;
 }
 
@@ -30,8 +30,7 @@ export const ChatReplyFooter: React.FC<ChatReplyFooterProps> = ({
             style={{
               flexDirection: 'column',
               paddingRight:
-                replyingFor.contentType === 'image' ||
-                replyingFor.contentType === 'document'
+                replyingFor.type === 'image' || replyingFor.type === 'document'
                   ? 50
                   : 25,
               flex: 0.9,
@@ -48,7 +47,7 @@ export const ChatReplyFooter: React.FC<ChatReplyFooterProps> = ({
                 },
               ]}
             >
-              {replyingFor.user?.firstName}
+              {replyingFor.user?.fName}
             </Text>
             <Text
               numberOfLines={1}
@@ -61,10 +60,10 @@ export const ChatReplyFooter: React.FC<ChatReplyFooterProps> = ({
                 },
               ]}
             >
-              {replyingFor.user?.firstName}
+              {replyingFor.user?.fName}
             </Text>
-            {replyingFor.contentType !== 'image' &&
-              replyingFor.contentType !== 'document' &&
+            {replyingFor.type !== 'image' &&
+              replyingFor.type !== 'document' &&
               replyingFor.text.length === 0 && (
                 <Text style={styles.repliedForText} numberOfLines={2}>
                   <Icon
@@ -88,19 +87,21 @@ export const ChatReplyFooter: React.FC<ChatReplyFooterProps> = ({
                 },
               ]}
             >
-              {replyingFor.contentType === 'image'
+              {replyingFor.type === 'image'
                 ? replyingFor.text.length > 0
                   ? replyingFor.text
                   : 'Photo'
-                : replyingFor.contentType === 'document'
+                : replyingFor.type === 'document'
                 ? 'Attachment'
                 : replyingFor.text}
             </Text>
           </View>
-          {replyingFor.contentType === 'image' && (
+          {replyingFor.type === 'image' && (
             <View style={{ position: 'absolute', right: 0 }}>
               <Image
                 style={styles.replyImage}
+                //@ts-ignore
+                //TO-DO
                 source={{ uri: replyingFor.contentUrl }}
               />
             </View>

@@ -48,11 +48,12 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/webpack:dev-server",
+      "executor": "@nrwl/react:module-federation-dev-server",
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": true
+        "hmr": true,
+        "port": 4202
       },
       "configurations": {
         "development": {
@@ -77,6 +78,23 @@
       "options": {
         "jestConfig": "apps/commerce-web-app/jest.config.ts",
         "passWithNoTests": true
+      }
+    },
+    "serve-static": {
+      "executor": "@nrwl/web:file-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "commerce-web-app:build",
+        "port": 4202,
+        "watch": true
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "commerce-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "commerce-web-app:build:production"
+        }
       }
     }
   },

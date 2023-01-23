@@ -1,10 +1,10 @@
 //@ts-nocheck
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { getHierarchySuccess, addHierarchyItem } from './HierarchySlice';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import {
   addCustomerGroups,
   getCustomerChannels,

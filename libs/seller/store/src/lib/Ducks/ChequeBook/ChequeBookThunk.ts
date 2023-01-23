@@ -1,9 +1,9 @@
 //@ts-nocheck
-import { bugsnagService } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
+import { bugsnagService } from '@zonofi/seller-utilities';
+import { AlertMessage } from '@zonofi/shared';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { downloadsOperations } from '../Downloads';
 import { getChequeBookSuccess } from './ChequeBookSlice';
 

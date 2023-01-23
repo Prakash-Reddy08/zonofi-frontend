@@ -1,9 +1,8 @@
 import Config from 'react-native-config';
 import { ToastAndroid } from 'react-native';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { Platform } from 'react-native';
-import { bugsnagService } from '@zonofi/seller-helpers';
-
+import { bugsnagService } from '@zonofi/seller-utilities';
 const VersionNumber = {};
 
 export const sendFcmToServer = (payload) => async (dispatch) => {

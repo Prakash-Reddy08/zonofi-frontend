@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, Platform, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, NavigationService } from '@zonofi/seller-helpers';
-import { dispatch, showToast } from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/seller-utilities';
+//TO-DO
+// import { dispatch, showToast } from '@zonofi/seller-store';
 
 const isWebPlatform = isWeb();
 
@@ -19,14 +20,14 @@ export const AlertMessage = (
   let isSucessOrError = isSuccess ? '#00b778' : warning ? '#DBA800' : '#ce4837';
   let colorCode = notify ? '#34353e' : isSucessOrError;
 
-  dispatch(
-    showToast({
-      canDisplay: true,
-      title: title,
-      message: msg,
-      colorCode: colorCode,
-    })
-  );
+  // dispatch(
+  //   showToast({
+  //     canDisplay: true,
+  //     title: title,
+  //     message: msg,
+  //     colorCode: colorCode,
+  //   })
+  // );
 };
 
 const styles = EStyleSheet.create({

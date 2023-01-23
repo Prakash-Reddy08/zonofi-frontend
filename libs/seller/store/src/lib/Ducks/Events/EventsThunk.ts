@@ -2,10 +2,9 @@ import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import moment from 'moment';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { updateMonthCount } from './EventsSlice';
-import { bugsnagService } from '@zonofi/seller-helpers';
-
+import { bugsnagService } from '@zonofi/seller-utilities';
 export const getEventsFromServer = createAsyncThunk(
   'events/getEvents',
   async (payload) => {

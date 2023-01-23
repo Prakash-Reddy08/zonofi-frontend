@@ -15,7 +15,7 @@ import { importsReducer } from './Imports';
 import { ledgerReducer } from './Ledger';
 import { chequeBookReducer } from './ChequeBook';
 import { persistReducer } from 'redux-persist';
-import { localStorage } from '@zonofi/seller-helpers';
+import { localStorage } from '@zonofi/seller-utilities';
 import { downloadsReducer } from './Downloads';
 import { hierarchyReducer } from './Hierarchy';
 import { groupReducer } from './Groups';

@@ -1,11 +1,10 @@
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../../Middlewares';
 import {
   getRecievedTeamInvitesSuccess,
   getRecievedTeamInvitesFailed,
 } from './RecievedTeamInvitesSlice';
 import { userOperations } from '../../User';
-import { bugsnagService } from '@zonofi/seller-helpers';
-
+import { bugsnagService } from '@zonofi/seller-utilities';
 export const getRecievedTeamInvites = (payload) => async (dispatch) => {
   try {
     const response = await Api.get('teamInvite');

@@ -60,7 +60,11 @@ import {
 } from '../stacks';
 import moment from 'moment-timezone';
 import Icon from 'react-native-easy-icon';
+
+import queryString from 'query-string';
+
 import _ from 'lodash';
+
 
 const env = envConfig.getConfigValue('ENV');
 const WorkspaceListVertical = (props) => {
@@ -536,6 +540,10 @@ const linking = {
           loginOnBehalf: {
             path: 'loginOnBehalf',
           },
+          communication: {
+            path: 'communication',
+          },
+
           invites: {
             path: 'invites',
             screens: {
@@ -938,7 +946,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-            !(workSpacesPresentInStore && !isSuccess) ? (
+              !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1040,7 +1048,7 @@ const renderAppSidebar = (
   isInZonoMoney
 ) => {
   const getPathAndParamsFromLocation = (location) => {
-    const queryString = require('query-string');
+    // const queryString = require('query-string');
     const path = encodeURI(location.pathname.substr(1));
     const params = queryString.parse(location.search);
     return { path, params };
@@ -1061,6 +1069,7 @@ const renderAppSidebar = (
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
+
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
       return (
@@ -1134,7 +1143,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                  path.includes('admin/channels')
+                    path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1145,7 +1154,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                      path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1350,6 +1359,39 @@ const renderAppSidebar = (
               color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
               style={{ alignSelf: 'center' }}
             />
+          )}
+          {prop.path === 'communication' && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <View
+                style={{
+                  paddingBottom: 3,
+                }}
+              >
+                {path.includes('admin/communication/') ? (
+                  <ZonoMoneySelected />
+                ) : (
+                  <ZonoMoneyIcon />
+                )}
+              </View>
+              <Text
+                style={{
+                  marginBottom: 10,
+                  color: path.includes('admin/communication/')
+                    ? '#64e6ba'
+                    : '#a1a3b4',
+                  textAlign: 'center',
+                  fontSize: 12,
+                  fontFamily: '"Fira Sans", sans-serif',
+                }}
+              >
+                Communication
+              </Text>
+            </View>
           )}
         </TouchableOpacity>
       );

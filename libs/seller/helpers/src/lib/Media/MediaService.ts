@@ -1,10 +1,17 @@
-import { userOperations } from '@zonofi/seller-store';
-import UploadToS3Web from '../UploadToS3New';
-import UploadToS3 from '../UploadToS3';
-import InteractionManager from '../InteractionManager';
-import DocumentPickerWeb from '../Documents/DocumentPicker.web';
-import { ResizeImages } from '../ResizeImages/ResizeImages';
-import Api from '../Middlewares/Api';
+import { userOperations, Api } from '@zonofi/seller-store';
+import {
+  UploadToS3New,
+  UploadToS3,
+  InteractionManager,
+  DocumentPickerWeb,
+  ResizeImages,
+} from '../../lib';
+// import UploadToS3New from '../UploadToS3New';
+// import UploadToS3 from '../UploadToS3';
+// import InteractionManager from '../InteractionManager';
+// import DocumentPickerWeb from '../Documents/DocumentPicker.web';
+// import { ResizeImages } from '../ResizeImages/ResizeImages';
+// import Api from '../Middlewares/Api';
 class MediaService {
   uploadMedia = async (mediaItem: any) => {
     console.log('upload media entered', mediaItem);
@@ -132,7 +139,7 @@ class MediaService {
           method: 'put',
           channelId,
         });
-        const isUploaded = await UploadToS3Web(
+        const isUploaded = await UploadToS3New(
           getSignedUrlResponse.data.presignedUrl,
           file
         );
@@ -162,7 +169,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    let user = userOperations.getUser();
+    const user = userOperations.getUser();
 
     filename = `/${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -213,7 +220,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    let user = userOperations.getUser();
+    const user = userOperations.getUser();
 
     filename = `${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -296,7 +303,7 @@ class MediaService {
 
   pickImagesWeb = async () => {
     console.log('in pick image', 1);
-    let result = await DocumentPickerWeb.getDocumentAsync({
+    const result = await DocumentPickerWeb.getDocumentAsync({
       type: 'image/pdf',
       multiple: true,
     });
@@ -305,14 +312,14 @@ class MediaService {
       const { output } = result;
       // setIsModalImage(true);
       console.log('pick image result 1', output);
-      let media = [];
+      const media = [];
 
       for (let index = 0; index < output.length; index++) {
         // output.forEach(async (file) => {
         const file = output[index];
         console.log('pick image result 2', file);
         const resizedPics = await ResizeImages([file]);
-        let data = {
+        const data = {
           path:
             file.file.type === 'application/pdf'
               ? file.uri

@@ -15,6 +15,8 @@ export const OrderCard = (props) => {
   const navigation = useNavigation();
 
   const navigateToOrderDetailsScreen = () => {
+    //@ts-ignore
+    //TO-DO
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
       screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
       params: {

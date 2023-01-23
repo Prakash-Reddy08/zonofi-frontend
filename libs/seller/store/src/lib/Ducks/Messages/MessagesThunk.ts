@@ -4,7 +4,7 @@ import { userOperations } from '../User';
 import { messagesOperations } from '.';
 import _difference from 'lodash/difference';
 import { mediaOperations } from '../Media';
-import { bugsnagService, ThreadTypesEnum } from '@zonofi/seller-helpers';
+import { bugsnagService, ThreadTypesEnum } from '@zonofi/seller-utilities';
 import { threadOperations } from '../Threads';
 import {
   unreadMessegeCountChannel,

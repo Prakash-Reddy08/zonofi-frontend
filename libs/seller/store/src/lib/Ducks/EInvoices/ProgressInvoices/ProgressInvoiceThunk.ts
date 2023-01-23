@@ -1,15 +1,15 @@
 import { userOperations } from '../../User';
 import axios from 'axios';
 import { addProgressInvoices, uploadFileSuccess } from './ProgressInvoiceSlice';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService, envConfig } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService, envConfig } from '@zonofi/seller-utilities';
 import { getAuthorizationToken } from '../Invoices/InvoiceThunk';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 console.log('API_ENDPOINT', API_ENDPOINT);
 
 const getValidatedInvoices = (files) => {
-  let progressInvoices = [];
+  const progressInvoices = [];
   let process = false;
   console.log('files', files);
   files.map((file) => {
@@ -74,7 +74,7 @@ export const uploadInvoices = (payload) => async (dispatch) => {
       const filename = file.name;
       if (file.data) {
         try {
-          let url = `${API_ENDPOINT}invoiceservice/upload/einvoices/batch/${workspaceId}`;
+          const url = `${API_ENDPOINT}invoiceservice/upload/einvoices/batch/${workspaceId}`;
           // const response = await axios.post(url, reqPayload, {headers: headers});
           const response = await axios({
             method: 'post',
@@ -92,7 +92,7 @@ export const uploadInvoices = (payload) => async (dispatch) => {
           console.log('response upload invoice', invoices);
           const modifiedInvoices = invoices.map((invoice, index) => {
             const { result } = invoice;
-            let updatedInv = {
+            const updatedInv = {
               id: `${filename}_${file.data[index].DocDtls.No}`,
               // invoiceNo: result.docNumber,
               // data: result,

@@ -4,7 +4,7 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import { ChequeBookPayload } from './Types';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/seller-utilities';
 
 interface State {
   isLoading: boolean;

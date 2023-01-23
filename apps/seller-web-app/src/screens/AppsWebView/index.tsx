@@ -1,4 +1,5 @@
 export { default as OrdersAppWebView } from './Orders';
 export { default as ClaimsAppWebView } from './Claims';
+export * from './Communication-Web-App/CommunicationWebApp';
 export { default as CommerceOrderAppWebView } from './commerce/orders';
 export { default as CommerceSchemes } from './commerce/schemes';

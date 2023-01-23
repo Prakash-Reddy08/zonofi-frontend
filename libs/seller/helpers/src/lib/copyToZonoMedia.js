@@ -1,6 +1,6 @@
 // import RNFS from 'react-native-fs';
 import moment from 'moment';
-import { convertIntTo4DigitStr } from '../index';
+import { convertIntTo4DigitStr } from '../lib';
 
 let RNFS = {};
 

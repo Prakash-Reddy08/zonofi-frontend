@@ -1,10 +1,12 @@
 //@ts-nocheck
-import NavigationService from '../../NavigationService';
 import SpecialMessageProcessor from './SpecialMessageProcessor';
-import { showNotification } from '../PubnubService';
 import { dispatch } from '@zonofi/seller-store';
 import { messagesOperations, threadOperations } from '@zonofi/seller-store';
-import { ThreadTypesEnum } from '../../enum-types';
+import {
+  ThreadTypesEnum,
+  showNotification,
+  NavigationService,
+} from '../../../lib';
 export default class ChatMessageProcessor {
   constructor(msg, userId, notifyPath, notifyParams) {
     this.msg = msg;
@@ -178,9 +180,9 @@ export default class ChatMessageProcessor {
         this.msg.channelType === ThreadTypesEnum.Thread ||
         this.msg.data.channelType === ThreadTypesEnum.Thread
       ) {
-        let thread = threadOperations.getThreadsById(this.msg.channelID);
+        const thread = threadOperations.getThreadsById(this.msg.channelID);
         if (this.msg._id === thread.latestMessageId && thread) {
-          let obj = {
+          const obj = {
             contentType: this.msg.contentType,
             id: this.msg.channelID,
             textMessage: 'Message deleted',

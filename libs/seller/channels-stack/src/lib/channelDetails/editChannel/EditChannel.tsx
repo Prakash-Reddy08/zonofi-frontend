@@ -58,19 +58,6 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
     // onUpload(media);
   };
 
-  const onUpload = async (media) => {
-    // const mediaItem = {
-    //   contentUrl: `${channelData.id}.${media[0].mime.split('/')[1]}`,
-    //   channelID: channelData.id,
-    //   mimeType: media[0]?.mime,
-    //   localPath: media[0]?.path,
-    // };
-    // const isUploaded =
-    //   await mediaService.uploadMedia(mediaItem);
-
-    console.log('isUploaded', isUploaded);
-  };
-
   const updateChannel = async () => {
     const channelObj = {
       channelName,
@@ -108,6 +95,8 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
             <Image
               style={styles.imageView}
               source={{
+                //TO-DO
+                //@ts-ignore
                 uri: images[0]?.path ?? images[0]?.uri,
               }}
               resizeMode="cover"
@@ -132,7 +121,11 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
                 <Text
                   style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}
                 >
-                  {imageTitle(channelData?.channelName, 1)}
+                  {
+                    //TO-DO
+                    //@ts-ignore
+                    imageTitle(channelData?.channelName, 1)
+                  }
                 </Text>
                 <View style={styles.addImageStyle}>
                   <Icon

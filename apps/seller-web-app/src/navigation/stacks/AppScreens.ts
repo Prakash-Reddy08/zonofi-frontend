@@ -14,6 +14,7 @@ import {
   EInvoiceLayout,
   GSTNReportsLayout,
   ChatsLayout,
+  CommunicationWebAppScreen,
   CommerceOrderAppWebView,
   CommerceSchemes,
 } from '../../screens';
@@ -86,6 +87,14 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: PaymentsNavigator,
     layout: '/admin',
+  },
+  {
+    path: 'communication',
+    name: 'Communication',
+    icon: 'pe-7s-upload',
+    component: CommunicationWebAppScreen,
+    layout: '/admin',
+    // hide: true,
   },
   {
     path: 'chequeBookPartyList',

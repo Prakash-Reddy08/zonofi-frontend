@@ -4,15 +4,15 @@ import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import axios from 'axios';
 import { userOperations } from '../../User';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../../Middlewares';
 import {
   getInvoicesFailed,
   getInvoicesSuccess,
   removeInvoice,
   updateInvoice,
 } from './InvoiceSlice';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService, envConfig } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService, envConfig } from '@zonofi/seller-utilities';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 

@@ -1,5 +1,5 @@
 {
-  "name": "seller-seller-test",
+  "name": "seller-test",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/seller-test/src",
   "projectType": "library",

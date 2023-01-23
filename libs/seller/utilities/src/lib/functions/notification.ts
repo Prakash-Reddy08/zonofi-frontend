@@ -27,7 +27,7 @@ export const NotificationMessages = (msg: any, type = '') => {
 
   if (['WSIS', 'WSMC', 'CLMC'].includes(msg.messageType)) {
     const messageType = msg.messageType;
-    let messageContent = '';
+    let messageContent: any = '';
 
     if (type === 'fcm') {
       messageContent = {
@@ -111,7 +111,7 @@ export const NotificationMessages = (msg: any, type = '') => {
   }
 };
 
-export const NotificationTitle = (msg, type = '') => {
+export const NotificationTitle = (msg: any, type = '') => {
   console.log('NotificationTitle', msg);
   const contact = msg.user;
   let senderName = '';
