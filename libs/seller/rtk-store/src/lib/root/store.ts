@@ -9,6 +9,7 @@ import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
 import { miscellaneousSlice } from '../miscellaneous';
+import { mediaSlice } from '../media';
 
 const persistConfig = {
   key: 'root',
@@ -17,6 +18,7 @@ const persistConfig = {
     userSlice.name,
     workspaceSlice.name,
     channelsSlice.name,
+    mediaSlice.name,
     kycSlice.name,
     inviteSlice.name,
   ],

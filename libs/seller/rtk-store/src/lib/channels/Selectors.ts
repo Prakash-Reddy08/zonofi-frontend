@@ -12,7 +12,7 @@ import {
 import _ from 'lodash';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
-  (state: RootState) => state.channelsData
+  (state: RootState) => state.channels
 );
 
 export const getAllChannels = () => {
@@ -111,7 +111,7 @@ export const getChannelsById = (ids: string[]) => {
 //   store.getState().channels.channelsInfo?.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  const result = Object.values(store.getState().channelsData.entities)?.reduce(
+  const result = Object.values(store.getState().channels.entities)?.reduce(
     (sum, current) => sum + (current?.unreadMessageCount ?? 0),
     0
   );

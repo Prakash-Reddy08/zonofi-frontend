@@ -1,4 +1,5 @@
 import {
+  store,
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -9,9 +10,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 
-interface LoadingScreenProps {}
+interface LoadingScreenProps { }
 
-export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
+export const LoadingScreen: React.FC<LoadingScreenProps> = ({ }) => {
   const navigate = useNavigate();
   const [fetchUser] = useLazyGetUserQuery();
   const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
