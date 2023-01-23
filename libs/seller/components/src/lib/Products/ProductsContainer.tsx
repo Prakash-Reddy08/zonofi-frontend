@@ -104,7 +104,7 @@ const ProductsContainer = (props) => {
         height: '100%',
       }}
     >
-      <View style={styles.header}>
+      <View style={[styles.header, !salesPage && { height: 73, padding: 5 }]}>
         {salesPage ? <SalesHeader onCreate={onCreate} /> : <PrincipalHeader />}
       </View>
       <ProductsHeader
@@ -155,9 +155,9 @@ const ProductsContainer = (props) => {
 
 const styles = EStyleSheet.create({
   header: {
-    height: '7%',
     flexDirection: 'row',
     zIndex: 9999,
+    backgroundColor: '#2D2F39',
   },
 });
 

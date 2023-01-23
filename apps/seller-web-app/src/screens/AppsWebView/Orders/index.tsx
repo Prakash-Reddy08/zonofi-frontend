@@ -312,8 +312,8 @@ const OrdersAppWebView = (props) => {
                 <View
                   style={{
                     zIndex: 999,
-                    height: 73,
-                    padding: 5,
+                    height:salesPage ? 0 : 73,
+                    padding:salesPage ?0 : 5,
                     backgroundColor: '#2D2F39',
                   }}
                 >

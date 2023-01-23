@@ -343,6 +343,18 @@ const linking = {
               commerceApp: {
                 path: 'commerceApp',
               },
+              salesCustomers: {
+                path: 'salesCustomers',
+              },
+              salesLedgers: {
+                path: 'salesLedgers',
+              },
+              salesInvoices: {
+                path: 'salesInvoices',
+              },
+              salesSchemes: {
+                path: 'salesSchemes',
+              },
             },
           },
           app: {

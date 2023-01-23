@@ -100,8 +100,8 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
               <View
                 style={{
                   zIndex: 999,
-                  height: 73,
-                  padding: 5,
+                  height:!route?.params?.salesPage && 73,
+                  padding: !route?.params?.salesPage && 5,
                   backgroundColor: '#2D2F39',
                 }}
               >
