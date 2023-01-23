@@ -25,15 +25,25 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 
-interface OrderDetailsScreenProps { }
+interface OrderDetailsScreenProps {
+  principalWorkspaceId?: string;
+  token?: string;
+  customerInviteId?: string;
+  orderId?: number;
+}
 
-export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
-  const [searchParams] = useSearchParams();
+const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = ({
+  principalWorkspaceId,
+  token,
+  customerInviteId,
+  orderId
+}) => {
+  // const [searchParams] = useSearchParams();
   const [fetchLocation, locationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
@@ -41,12 +51,10 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     getPrincipalWorkspaceDetails
   );
   const workspaceId =
-    searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
-  const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId =
-    principalWorkspaceDetails?.inviteId || searchParams.get('cid');
+    principalWorkspaceId || principalWorkspaceDetails?.sellerId;
+  const inviteId =
+    principalWorkspaceDetails?.inviteId || customerInviteId;
   const navigate = useNavigate();
-  const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
   const [fetchPrincipalLedger, principalLedgerResponse] =
@@ -70,9 +78,9 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
-      inviteId: customerInviteId,
+      inviteId: inviteId,
     });
-  }, [workspaceId, customerInviteId]);
+  }, [workspaceId, inviteId]);
 
   React.useEffect(() => {
     fetchPrincipalLedger({
@@ -288,3 +296,5 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     </>
   );
 };
+
+export default OrderDetailsScreen

@@ -3,11 +3,11 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {
   CreateSchemesScreen,
   EmptyOrderScreen,
-  OrderDetailsScreen,
   OrderScreen,
   ProductsListScreen,
   SchemesScreen,
 } from '../../screens';
+import OrderDetailsScreen from '../../screens/order-stack/order-details-screen/OrderDetailsScreen';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
