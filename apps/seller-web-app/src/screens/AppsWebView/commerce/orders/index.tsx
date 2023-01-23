@@ -17,7 +17,6 @@ import { envConfig } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import { Text } from 'react-native';
 
-
 interface OrderScreenProps {
   workspaceData: any;
   token: string;
@@ -35,7 +34,6 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
   //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
-
 
   const linkedWorkspace =
     //@ts-ignore
@@ -85,11 +83,10 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     height: '100%',
     frameBorder: 0,
   };
-  const storeData = store.getState();
 
-  const CommerceWebApp = React.lazy(() => import('commerce-web-app/Module'));
-  const CommerceWebAppOrderDetails = React.lazy(() => import('commerce-web-app/OrderDetails'));
-
+  const CommerceWebApp = React.lazy(
+    async () => await import('commerce-web-app/Module')
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -125,23 +122,26 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 
               <Suspense fallback={<Text>...LOADING</Text>}>
                 <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
-                  {route?.params?.orderId ?
-                    <CommerceWebAppOrderDetails
-                      token={token}
-                      clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                      transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                      customerInviteId={selectedPrincipal.inviteId}
-                      principalId={selectedPrincipal.id}
-                      principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-                      orderId={route?.params?.orderId}
-                    /> : <CommerceWebApp
-                      token={token}
-                      clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                      transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                      inviteId={selectedPrincipal.inviteId}
-                      principalId={selectedPrincipal.id}
-                      principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-                    />}
+                  <CommerceWebApp
+                    token={token}
+                    buttonVariant={buttonVariant}
+                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
+                    inviteId={selectedPrincipal.inviteId}
+                    principalId={selectedPrincipal.id}
+                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
+                    orderId={route?.params?.orderId}
+                    route={
+                      route?.params?.orderId
+                        ? 'order-details'
+                        : ''
+                    }
+                    queryParams={
+                      route?.params?.orderId
+                        ? `oid=${route?.params?.orderId}`
+                        : ''
+                    }
+                  />
                 </View>
               </Suspense>
             </View>

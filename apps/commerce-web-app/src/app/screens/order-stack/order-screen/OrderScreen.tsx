@@ -3,14 +3,11 @@ import { OrderList } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  getToken,
   useAppSelector,
   useLazyGetUserQuery,
-  dispatch,
-  addToken,
   useLazyListOrdersQuery,
-  updatePrincipalWorkspaceDetails,
   getPrincipalWorkspaceDetails,
+  getAppParams,
 } from '@zonofi/seller-rtk-store';
 import {
   isFetchBaseQueryError,
@@ -20,6 +17,7 @@ import {
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { Header } from '@zonofi/commerce-design-system';
+import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -35,15 +33,13 @@ const Filters = [
 ];
 
 export const OrderScreen: React.FC = () => {
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
-  const [searchParams] = useSearchParams();
+
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
   // const token = searchParams.get('token');
   // const customerWorkspaceId = searchParams.get('cwid');
   // const inviteId = searchParams.get('cid');
@@ -80,14 +76,15 @@ export const OrderScreen: React.FC = () => {
 
   const navigate = useNavigate();
 
+
+
+
+
   React.useEffect(() => {
     if (
       (response?.isError &&
         isFetchBaseQueryError(response.error) &&
-        response.error.status === 401) ||
-      (userResponse.isError &&
-        isFetchBaseQueryError(userResponse.error) &&
-        userResponse.error.status === 401)
+        response.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -98,7 +95,7 @@ export const OrderScreen: React.FC = () => {
         orderListScreen: true,
       });
     }
-  }, [response, userResponse]);
+  }, [response]);
 
   // React.useEffect(() => {
   //   if (token) {
@@ -111,7 +108,7 @@ export const OrderScreen: React.FC = () => {
   // }, [tokenValue]);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
-    let oldSelectedFilter = new Map(selectedFilters);
+    const oldSelectedFilter = new Map(selectedFilters);
     if (oldSelectedFilter.get(`${item.name}`)) {
       oldSelectedFilter.delete(`${item.name}`);
     } else {
@@ -129,6 +126,8 @@ export const OrderScreen: React.FC = () => {
     }
     setFilters(temp);
   }, [selectedFilters]);
+
+
 
   // React.useEffect(() => {
   //   if (sellerWorkspaceId && customerWorkspaceId)

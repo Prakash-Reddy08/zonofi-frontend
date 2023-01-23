@@ -17,6 +17,7 @@ import {
   CommunicationWebAppScreen,
   CommerceOrderAppWebView,
   CommerceSchemes,
+  CommerceEmptyOrderAppWebView,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -165,6 +166,14 @@ export const screens = [
     name: 'SchemesView',
     icon: 'stream',
     component: CommerceSchemes,
+    layout: '/admin',
+    hide: true,
+  },
+  {
+    path: 'emptyOrder',
+    name: 'EmptyOrderView',
+    icon: 'stream',
+    component: CommerceEmptyOrderAppWebView,
     layout: '/admin',
     hide: true,
   },

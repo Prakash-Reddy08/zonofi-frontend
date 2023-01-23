@@ -25,25 +25,17 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
+import { useLinkTo } from '@react-navigation/native';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-interface OrderDetailsScreenProps {
-  principalWorkspaceId?: string;
-  token?: string;
-  customerInviteId?: string;
-  orderId?: number;
-}
 
-const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = ({
-  principalWorkspaceId,
-  token,
-  customerInviteId,
-  orderId
-}) => {
-  // const [searchParams] = useSearchParams();
+const OrderDetailsScreen: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const [fetchLocation, locationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
@@ -51,10 +43,9 @@ const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = ({
     getPrincipalWorkspaceDetails
   );
   const workspaceId =
-    principalWorkspaceId || principalWorkspaceDetails?.sellerId;
+    principalWorkspaceDetails?.sellerId;
   const inviteId =
-    principalWorkspaceDetails?.inviteId || customerInviteId;
-  const navigate = useNavigate();
+    principalWorkspaceDetails?.inviteId;
   const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
   const [fetchPrincipalLedger, principalLedgerResponse] =
@@ -64,16 +55,11 @@ const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = ({
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
   const [openModal, setOpenModal] = useState(false);
+  const orderId = parseInt(searchParams.get('oid') || '0')
 
   const handleShowModal = () => {
     setModalVisible(true);
   };
-
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
 
   React.useEffect(() => {
     fetchLocation({
@@ -240,7 +226,7 @@ const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = ({
             <SummaryHeader
               navigate={() =>
                 navigate(
-                  `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
+                  `${ROUTES.ORDER_LIST}`
                 )
               }
               summaryData={summaryData}
