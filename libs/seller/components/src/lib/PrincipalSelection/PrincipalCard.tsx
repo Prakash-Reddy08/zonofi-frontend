@@ -1,20 +1,19 @@
-//@ts-nocheck
-import Icon from 'react-native-easy-icon';
+
 import _ from 'lodash';
-import React, { ReactChild } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { SVGS } from '../../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-store';
+import {
+  dispatch,
+  updateSelectedPrincipal,
+} from '@zonofi/seller-store';
+import moment from 'moment';
 
-const PrincipalCard = ({ principal, navigateTo }) => {
+const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const imageChar = (name) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
-
-  console.log(principal, 'principal card');
 
   const updateSelectedPrincipalData = () => {
     dispatch(
@@ -58,6 +57,7 @@ const PrincipalCard = ({ principal, navigateTo }) => {
               updateSelectedPrincipalData();
               navigateTo();
             }}
+            //@ts-ignore
             style={{ cursor: 'pointer' }}
           >
             <Text style={styles.headerLeft}>
@@ -68,7 +68,11 @@ const PrincipalCard = ({ principal, navigateTo }) => {
         </View>
         <View style={{ paddingRight: '4%', width: '50%' }}>
           <Text style={[styles.headerRight, styles.title]}>CONNECTED</Text>
-          <Text style={styles.info}>{principal?.lastConnectedDate ?? '-'}</Text>
+          <Text style={styles.info}>
+            {summary?.creationDate
+              ? moment(summary?.creationDate)?.format('DD MMM YYYY')
+              : '-'}
+          </Text>
         </View>
       </View>
     );
@@ -117,24 +121,31 @@ const PrincipalCard = ({ principal, navigateTo }) => {
           height: '80%',
         }}
       >
-        {true ? (
-          <View style={styles.detailsContainer}>
-            <View style={styles.detailsColumn}>
-              {renderInfo(
-                'TOTAL ORDERS - 30 DAYS',
-                principal?.totalOrders ?? 25
-              )}
-              {renderInfo(
-                'ORDERS TO BE DELIVERED',
-                principal?.ordersToDeliver ?? 10
-              )}
-            </View>
-            <View style={styles.detailsColumn}>
-              {renderInfo(
-                'CURRENT OUTSTANDING',
-                `₹ ${principal?.outstanding ?? 50}`
-              )}
-              {renderInfo('TOTAL NO.OF CLAIMS', principal?.totalClaims ?? 30)}
+        {!isLoading ? (
+          <View
+            style={{
+              justifyContent: 'space-between',
+              height: '60%',
+            }}
+          >
+            <View style={styles.detailsContainer}>
+              <View style={styles.detailsColumn}>
+                {renderInfo(
+                  'TOTAL ORDERS - 30 DAYS',
+                  summary?.totalOrders ?? 25
+                )}
+                {renderInfo(
+                  'ORDERS TO BE DELIVERED',
+                  summary?.pendingDeliveryOrders ?? 10
+                )}
+              </View>
+              <View style={styles.detailsColumn}>
+                {renderInfo(
+                  'CURRENT OUTSTANDING',
+                  `₹ ${summary?.outstandingAmt ?? 50}`
+                )}
+                {renderInfo('TOTAL NO.OF CLAIMS', summary?.totalClaims ?? 30)}
+              </View>
             </View>
           </View>
         ) : (
@@ -212,7 +223,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
     paddingVertical: '1%',
     width: '100%',
-    height: '65%',
+    height: '100%',
   },
   detailsColumn: {
     width: '40%',

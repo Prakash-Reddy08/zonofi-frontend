@@ -5,4 +5,5 @@ export const ROUTES = {
   PRODUCTS_LIST_SCREEN: '/products-list',
   ORDER_LIST: '/order-list',
   SCHEMES_SCREEN: '/schemes',
+  CREATE_SCHEMES_SCREEN: '/create-schemes',
 };

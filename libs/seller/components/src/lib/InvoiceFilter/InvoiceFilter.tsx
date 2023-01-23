@@ -1170,7 +1170,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       ),
     },
     {
-      title: 'Ingredients',
+      title: 'Drug',
       type: FilterType.ingredients,
       contents: (
         <>
@@ -1196,7 +1196,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                 }));
               }
             }}
-            placeholder="Search Ingredients"
+            placeholder="Search Drugs"
           />
           <FlatList
             data={

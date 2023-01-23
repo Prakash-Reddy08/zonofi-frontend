@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';

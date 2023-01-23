@@ -14,6 +14,8 @@ import {
   fontConfig,
   Strings,
   Pagination,
+  SchemeTypes,
+  SchemeActionButtons,
 } from '@zonofi/shared';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
@@ -24,22 +26,39 @@ import {
   addProductsToOrderData,
   useAppSelector,
   getActiveOrder,
+  getSelectedScheme,
+  getSelectedTab,
+  Product,
+  CreateSchemeInputs,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 interface ProductsModalProps {
-  navigate: () => void;
+  navigate?: () => void;
+  openModal: boolean;
+  setOpenModal: (val: boolean) => void;
+  workspaceId: string;
+  inputFormParams?: CreateSchemeInputs;
+  setInputFormParams?: (val: CreateSchemeInputs) => void;
+  fromSchemes?: boolean;
+  setIsRefreshSummary?: (val: boolean) => void;
 }
 
-export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
+export const ProductsModal: React.FC<ProductsModalProps> = ({
+  navigate,
+  openModal,
+  setOpenModal,
+  workspaceId,
+  inputFormParams,
+  setInputFormParams,
+  fromSchemes = false,
+  setIsRefreshSummary,
+}) => {
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
-  const location = useLocation();
-  const workspaceId = location.state.workspaceId;
   const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
-  const [modalVisible, setModalVisible] = useState(true);
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 10;
   const [startRecord, setStartRecord] = useState(1);
@@ -47,13 +66,42 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
   const order = useAppSelector(getActiveOrder);
+  const selectedScheme = useAppSelector(getSelectedScheme);
+  const selection = useAppSelector(getSelectedTab);
+  const [productIds, setProductIds] = useState<number[]>([]);
 
-  const onClose = () => {
-    setModalVisible(false);
+  const addItem = (productIds: number[]) => {
+    if (inputFormParams && setInputFormParams) {
+      let temp: Product[] = [];
+      temp =
+        response.data?.products?.filter((x) =>
+          productIds.includes(x.productVariants[0]?.id)
+        ) ?? [];
+      if (selectedScheme === SchemeTypes.BUYXGETY) {
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          setInputFormParams({
+            ...inputFormParams,
+            SkusX: temp.map((x) => x.parentSku),
+          });
+        } else if (selection === SchemeActionButtons.ACTIONS) {
+          setInputFormParams({
+            ...inputFormParams,
+            SkusY: temp.map((x) => x.parentSku),
+          });
+        }
+      } else if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
+        if (selection === SchemeActionButtons.CONDITIONS) {
+          setInputFormParams({
+            ...inputFormParams,
+            skus: temp.map((x) => x.parentSku),
+          });
+        }
+      }
+    }
   };
 
-  const navigateToEmptyOrder = () => {
-    window.history.back();
+  const onClose = () => {
+    setOpenModal(false);
   };
 
   useEffect(() => {
@@ -74,7 +122,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
       body: { orderId: String(order?.id), lines: addItems },
       workspaceId: workspaceId,
     });
-    navigate();
+    onClose();
+    setIsRefreshSummary && setIsRefreshSummary(true);
+    navigate && navigate();
   };
 
   useEffect(() => {
@@ -91,135 +141,153 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({ navigate }) => {
   }, [searchKey]);
 
   return (
-    <View style={{ height: '100vh' }}>
-      <Modal
-        animationType="fade"
-        transparent
-        visible={modalVisible}
-        onDismiss={() => onClose}
-      >
-        <View style={styles.blur} />
-        <View style={styles.productsModalBackground}>
-          <View style={styles.productsListModal}>
-            <TouchableOpacity
-              style={styles.iconView}
-              onPress={() => {
-                navigateToEmptyOrder();
-                onClose();
+    // <View style={{ height: '100vh' }}>
+    <Modal
+      animationType="fade"
+      transparent
+      visible={openModal}
+      onDismiss={onClose}
+    >
+      <View style={styles.blur} />
+      <View style={styles.productsModalBackground}>
+        <View style={styles.productsListModal}>
+          <TouchableOpacity
+            style={styles.iconView}
+            onPress={() => {
+              onClose();
+            }}
+          >
+            <Image
+              style={styles.image}
+              source={{
+                uri: SVGS.CloseIcon,
               }}
-            >
-              <Image
-                style={styles.image}
-                source={{
-                  uri: SVGS.CloseIcon,
-                }}
-              />
-            </TouchableOpacity>
-
-            <ProductSearch
-              placeholder={Strings.SEARCH_PRODUCTS}
-              searchKey={searchKey}
-              setSearchKey={setSearchKey}
             />
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <Text style={styles.tableTitle}>
-                {Strings.FREQUENTLY_ORDERED_SKUS}
-              </Text>
-              {totalRecords !== 0 ? (
-                <Pagination
-                  startRecord={startRecord}
-                  endRecord={endRecord}
-                  totalRecords={totalRecords}
-                  pageNo={pageNo}
-                  lastPage={lastPage}
-                  setPageNo={setPageNo}
-                />
-              ) : (
-                <View />
-              )}
-            </View>
-            {response?.isLoading ? (
-              <LoadingSpinner size={'small'} />
+          </TouchableOpacity>
+
+          <ProductSearch
+            placeholder={Strings.SEARCH_PRODUCTS}
+            searchKey={searchKey}
+            setSearchKey={setSearchKey}
+          />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: 10,
+              justifyContent:
+                searchKey?.length > 0 ? 'space-between' : 'flex-end',
+            }}
+          >
+            {searchKey?.length > 0 && (
+              <View style={styles.tableTitleContainer}>
+                <Text style={styles.tableTitle}>Search results for the </Text>
+                <Text
+                  style={[styles.tableTitle, { color: colors.zonoWhite.color }]}
+                >
+                  {searchKey}
+                </Text>
+              </View>
+            )}
+            {totalRecords !== 0 ? (
+              <Pagination
+                startRecord={startRecord}
+                endRecord={endRecord}
+                totalRecords={totalRecords}
+                pageNo={pageNo}
+                lastPage={lastPage}
+                setPageNo={setPageNo}
+              />
             ) : (
-              <>
-                {response?.isError ? (
-                  <View
+              <View />
+            )}
+          </View>
+          {response?.isLoading ? (
+            <LoadingSpinner size={'small'} />
+          ) : (
+            <>
+              {response?.data?.products?.length === 0 ? (
+                <View
+                  style={[
+                    styles.tableContainer,
+                    {
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    },
+                  ]}
+                >
+                  <Text style={styles.noDataStyle}>
+                    {Strings.PRODUCTS_DATA_NOT_AVIALABLE}
+                  </Text>
+                </View>
+              ) : (
+                <View style={styles.tableContainer}>
+                  <ProductsList
+                    response={response?.data?.products}
+                    setAddItems={setAddItems}
+                    fromSchemes={fromSchemes}
+                    productIds={productIds}
+                    setProductIds={setProductIds}
+                  />
+                </View>
+              )}
+            </>
+          )}
+          <View style={styles.modalButtonContainer}>
+            <LinearGradientCard
+              colors={
+                addItems?.length > 0
+                  ? [
+                      colors.blueGreenLinearGradient.firstColor,
+                      colors.blueGreenLinearGradient.secondColor,
+                    ]
+                  : [colors.onyx.color, colors.onyx.color]
+              }
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0 }}
+              cardStyle={styles.buttonContainer}
+            >
+              <TouchableOpacity
+                onPress={
+                  fromSchemes
+                    ? () => {
+                        addItem(productIds);
+                        onClose();
+                      }
+                    : () => {
+                        addProductsToOrder();
+                      }
+                }
+                style={styles.modalButton}
+                disabled={
+                  addToOrderResponse?.isLoading || addItems?.length === 0
+                }
+              >
+                {addToOrderResponse?.isLoading ? (
+                  <LoadingSpinner size={'small'} />
+                ) : (
+                  <Text
                     style={[
-                      styles.tableContainer,
+                      styles.addOrderButtonLabel,
                       {
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
+                        color:
+                          addItems?.length > 0
+                            ? colors.zonoWhite.color
+                            : colors.manatee.color,
                       },
                     ]}
                   >
-                    <Text style={styles.noDataStyle}>
-                      {Strings.PRODUCTS_DATA_NOT_AVIALABLE}
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={styles.tableContainer}>
-                    <ProductsList
-                      response={response}
-                      setAddItems={setAddItems}
-                    />
-                  </View>
+                    {fromSchemes ? Strings.ADD : Strings.ADD_TO_ORDER}
+                  </Text>
                 )}
-              </>
-            )}
-            <View style={styles.modalButtonContainer}>
-              <LinearGradientCard
-                colors={
-                  addItems?.length > 0
-                    ? [
-                        colors.blueGreenLinearGradient.firstColor,
-                        colors.blueGreenLinearGradient.secondColor,
-                      ]
-                    : [colors.onyx.color, colors.onyx.color]
-                }
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                cardStyle={styles.buttonContainer}
-              >
-                <TouchableOpacity
-                  onPress={async () => {
-                    await addProductsToOrder();
-                  }}
-                  style={styles.modalButton}
-                  disabled={
-                    addToOrderResponse?.isLoading || addItems?.length === 0
-                  }
-                >
-                  {addToOrderResponse?.isLoading ? (
-                    <LoadingSpinner size={'small'} />
-                  ) : (
-                    <Text
-                      style={[
-                        styles.addOrderButtonLabel,
-                        {
-                          color:
-                            addItems?.length > 0
-                              ? colors.zonoWhite.color
-                              : colors.manatee.color,
-                        },
-                      ]}
-                    >
-                      {Strings.ADD_TO_ORDER}
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </LinearGradientCard>
-            </View>
+              </TouchableOpacity>
+            </LinearGradientCard>
           </View>
         </View>
-      </Modal>
-    </View>
+      </View>
+    </Modal>
+    // </View>
   );
 };
 
@@ -271,7 +339,11 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     opacity: 1,
     textAlign: 'left',
-    marginTop: 25,
+  },
+  tableTitleContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   noDataStyle: {
     fontSize: 16,

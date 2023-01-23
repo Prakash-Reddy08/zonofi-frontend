@@ -474,3 +474,12 @@ interface ReminderJobHistory {
   lastSentWhatsappDate: string;
   status: string;
 }
+
+export interface CustomerSummaryResponse {
+ workspaceId: string,
+ outstandingAmt: number,
+ channelId: number,
+ totalOrders: number,
+ pendingDeliveryOrders: number,
+ creationDate: string,
+}

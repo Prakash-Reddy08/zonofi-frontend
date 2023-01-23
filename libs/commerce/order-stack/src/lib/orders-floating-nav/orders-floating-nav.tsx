@@ -1,57 +1,38 @@
-import React, { useState } from 'react';
-import { FloatingAction } from 'react-native-floating-action';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { colors, fontConfig } from '@zonofi/shared';
-import { StyleSheet } from 'react-native';
-
+import React from 'react';
+import { colors } from '@zonofi/shared';
+import { StyleSheet, View, TouchableOpacity } from 'react-native';
+import Icon from 'react-native-easy-icon';
 interface OrderFloatingNavProps {
-  navigateToProducts: () => void;
+  openProducts: () => void;
 }
 
 export const OrdersFloatingNav: React.FC<OrderFloatingNavProps> = ({
-  navigateToProducts,
+  openProducts,
 }) => {
-  const [floatingIcon, setFloatingIcon] = useState(false);
-
-  const actions = [
-    {
-      icon: (
-        <img
-          style={{ width: '24px', height: '24px', color: colors.white.color }}
-          src={SVGS.cartIcon}
-        />
-      ),
-      name: 'addProducts',
-      text: 'Add Products',
-      position: 1,
-      color: colors.manatee.color,
-      buttonSize: 40,
-      textStyle: styles.text,
-      textBackground: colors.charlestonGreen.color,
-    },
-  ];
-
   return (
-    <FloatingAction
-      color={floatingIcon ? colors.quartz.color : colors.venetianRed.color}
-      iconWidth={floatingIcon ? 22 : 20}
-      overlayColor={colors.charlestonGreen.color}
-      onPressBackdrop={() => setFloatingIcon(false)}
-      onPressMain={navigateToProducts}
-      iconHeight={floatingIcon ? 22 : 20}
-      position="right"
-      onPressItem={() => {}}
-      actions={actions}
-    />
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.innerCircle} onPress={openProducts}>
+        <Icon type="feather" name="plus" color={colors.white.color} size={40} />
+      </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  text: {
-    color: colors.white.color,
-    fontSize: 16,
-    ...fontConfig.default.bold,
+  container: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  innerCircle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.venetianRed.color,
+    alignSelf: 'flex-end',
+    bottom: 25,
+    right: 25,
   },
 });
-
 export default OrdersFloatingNav;

@@ -10,7 +10,7 @@ export interface StatusFilterProps {
   statusList: StatusFilters[];
   selectedFilters: Map<string, string[]>;
   onFilterSelection?: (value: StatusFilters) => void;
-  setFilterActive?: (state: boolean) => void;
+  onFilterClose?: () => void;
 }
 
 export interface StatusFilters {
@@ -22,7 +22,7 @@ export const StatusFilter: React.FC<StatusFilterProps> = ({
   statusList,
   selectedFilters,
   onFilterSelection,
-  setFilterActive,
+  onFilterClose,
 }) => {
   return (
     <View style={styles.container}>
@@ -65,9 +65,7 @@ export const StatusFilter: React.FC<StatusFilterProps> = ({
       </View>
       <TouchableOpacity
         style={{ marginHorizontal: 10 }}
-        onPress={() => {
-          setFilterActive && setFilterActive(false);
-        }}
+        onPress={onFilterClose}
       >
         <img src={SVGS.CloseIcon} alt="" height={20} />
       </TouchableOpacity>

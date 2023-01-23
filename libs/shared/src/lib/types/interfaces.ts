@@ -91,3 +91,10 @@ export interface UnpaidItemInvoice {
   date: string;
   days: string;
 }
+
+export interface DropDownOptions {
+  mainText: string;
+  subText?: string;
+  icon?: React.ReactChild;
+  id: string;
+}

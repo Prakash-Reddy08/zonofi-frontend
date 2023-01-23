@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {
+  CreateSchemesScreen,
   EmptyOrderScreen,
   OrderDetailsScreen,
   OrderScreen,
@@ -14,7 +15,6 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path={'*'} element={<OrderScreen />} />
-
         <Route path={ROUTES.ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.ORDER_DETAILS_SCREEN}
@@ -29,6 +29,10 @@ export const AppNavigator = () => {
           element={<ProductsListScreen />}
         />
         <Route path={ROUTES.SCHEMES_SCREEN} element={<SchemesScreen />} />
+        <Route
+          path={ROUTES.CREATE_SCHEMES_SCREEN}
+          element={<CreateSchemesScreen />}
+        />
       </Routes>
     </BrowserRouter>
   );

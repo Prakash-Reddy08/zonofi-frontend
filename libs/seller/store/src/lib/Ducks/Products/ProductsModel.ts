@@ -2,14 +2,21 @@ export interface Products {
   total: number;
   startRecord: number;
   endRecord: number;
-  productVariantsData: ProductVariantsDaum[];
+  products: Product[];
+  facets: Facet[];
 }
 
-export interface ProductVariantsDaum {
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: any;
+export interface Product {
+  parentSku: string;
   enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+}
+
+export interface ProductVariant {
+  facets: Facet[];
+  taxCategory: TaxCategory;
+  price: number;
   sku: string;
   sortOrder: number;
   stockOnHand: number;
@@ -20,23 +27,12 @@ export interface ProductVariantsDaum {
   id: number;
   taxCategoryId: number;
   productId: number;
-  translations: Translation[];
-  productVariantAttribute: variantAttribute;
-  productVariantPrices: ProductVariantPrice[];
-  product: Product;
-  taxCategory: TaxCategory;
-  price: number;
-  priceWithTax: number;
-}
-
-export interface variantAttribute {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
+  name: string;
+  shortName: string;
+  shortDescription: string;
   productVariantId: string;
   ean: string;
   erpId: string;
-  vairantCode: string;
   saleUOM: string;
   hsnCode: string;
   baseUom: string;
@@ -46,32 +42,16 @@ export interface variantAttribute {
   minOrderQty: number;
   maxOrderQty: number;
   qtyMultiplier: number;
+  color?: string;
 }
-export interface Translation {
-  createdAt: string;
-  updatedAt: string;
-  languageCode: string;
+
+export interface Facet {
+  id: number;
   name: string;
-  shortName: string;
-  shortDescription: any;
-  id: number;
-}
-
-export interface ProductVariantPrice {
+  facetCode: string;
   createdAt: string;
   updatedAt: string;
-  price: number;
-  id: number;
-  channelId: number;
-}
-
-export interface Product {
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: any;
-  parentSku: string;
-  enabled: boolean;
-  id: number;
+  values: Value[];
 }
 
 export interface TaxCategory {
@@ -80,4 +60,55 @@ export interface TaxCategory {
   name: string;
   isDefault: boolean;
   id: number;
+}
+
+export interface Facet2 {
+  createdAt: string;
+  updatedAt: string;
+  isPrivate: boolean;
+  code: string;
+  id: number;
+  values: Value[];
+  name: string;
+}
+
+export interface Value {
+  id: number;
+  facetValue: string;
+  facetValueCode: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ProductDetailsResponseList = ProductDetailsResponse[];
+
+export interface ProductDetailsResponse {
+  parentSku: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+}
+
+export interface ProductDetailsRequest {
+  productVariantIds: number[];
+  workspaceId: string;
+}
+
+export interface createProductRequest {
+  parentSku: string;
+  name: string;
+  productVariants: ProductVariant[];
+  facets: any[];
+  customFields: any;
+  productAttributes: ProductAttribute[];
+}
+
+export interface FacetValue {
+  facetValue: string;
+  facetValueCode: string;
+}
+
+export interface ProductAttribute {
+  baseUom: string;
+  packSize: number;
 }

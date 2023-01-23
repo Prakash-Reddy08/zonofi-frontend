@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useEffect, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
@@ -9,20 +8,235 @@ import ProductDetailsItemInfo from './ProductDetailsItemInfo';
 import ProductFeaturesItem from './ProductFeaturesItem';
 import Icon from 'react-native-easy-icon';
 import ProductDetailsHeader from './ProductDetailsHeader';
-import { Divider } from 'react-native-paper';
+import { Divider, TextInput } from 'react-native-paper';
+import ProductDetailsInputItem from './ProductDetailsInputItem';
+import { colors } from '../floating-label-colors';
+import SelectDropDown from '../drop-down';
+import CreateProductHeader from './CreateProductHeader';
+import { connect } from 'react-redux';
+import { Facet, productsOperations } from '@zonofi/seller-store';
+
+interface ProductDetailsInputData {
+  title: string;
+  shortTitle: string;
+  description: string;
+  sku: string;
+  upc: string;
+  hsn: string;
+  price: string;
+  msrp?: number;
+  sortOrder: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  warranty: string;
+  condition: string;
+  baseUom: string;
+  packSize: number;
+  grossWeight: number;
+  netWeight: number;
+  volume: number;
+  taxCategory?: string;
+  facets?: Facet[];
+}
+
+const emptyState = {
+  title: '',
+  shortTitle: '',
+  description: '',
+  sku: '',
+  upc: '',
+  hsn: '',
+  price: '',
+  // msrp: 0,
+  sortOrder: 0,
+  minOrderQty: 0,
+  maxOrderQty: 0,
+  qtyMultiplier: 0,
+  warranty: '',
+  condition: '',
+  baseUom: '',
+  packSize: 0,
+  grossWeight: 0,
+  netWeight: 0,
+  volume: 0,
+  taxCategory: '',
+  facet: [],
+};
+
 const ProductDetailsDrawer = (props) => {
-  const { open, closeDrawer } = props;
+  const {
+    open,
+    closeDrawer,
+    data,
+    enableIcon,
+    postProductDetails,
+    workspaceId,
+    editableView,
+    emptyView,
+  } = props;
   const [selected, setSelected] = useState('Details');
-  const dummyData = [
+  const [focus, setFocus] = useState(false);
+  const [isCreate, setIsCreate] = useState(false);
+  console.log(data, 'products dwaer');
+  const [productDetails, setProductDetails] =
+    useState<ProductDetailsInputData>(emptyState);
+  const inputColor = focus
+    ? colors.linkColor.color
+    : colors.containerColor.color;
+  const [productData, setProductData] =
+    useState<ProductDetailsInputData>(emptyState);
+  console.log(emptyView, 'emptyView');
+  useEffect(() => {
+    if (
+      data &&
+      data[0] &&
+      data[0]?.productVariants &&
+      data[0]?.productVariants[0]
+    ) {
+      setProductDetails({
+        title: data[0]?.productVariants[0]?.name ?? '-',
+        shortTitle: data[0]?.productVariants[0]?.shortName ?? '-',
+        description: data[0]?.productVariants[0]?.shortDescription ?? '-',
+        sku: data[0]?.productVariants[0]?.sku ?? '-',
+        upc: data[0]?.productVariants[0]?.ean ?? '-',
+        hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
+        price: (data[0]?.productVariants[0]?.price / 100).toFixed(2) ?? '-',
+        // msrp: 0,
+        sortOrder: data[0]?.productVariants[0]?.sortOrder ?? '-',
+        minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? '-',
+        maxOrderQty: data[0]?.productVariants[0]?.maxOrderQty ?? '-',
+        qtyMultiplier: data[0]?.productVariants[0]?.qtyMultiplier ?? '-',
+        warranty: data[0]?.productVariants[0]?.warrentyInformation ?? '-',
+        condition: data[0]?.productVariants[0]?.condition ?? '-',
+        baseUom: data[0]?.productVariants[0]?.baseUom ?? '-',
+        packSize: data[0]?.productVariants[0]?.packSize ?? '-',
+        grossWeight: data[0]?.productVariants[0]?.grossWeight ?? '-',
+        netWeight: data[0]?.productVariants[0]?.netWeight ?? '-',
+        volume: data[0]?.productVariants[0]?.volume ?? '-',
+        taxCategory: data[0]?.productVariants[0]?.taxCategory?.name ?? '-',
+        facets: data[0]?.productVariants[0]?.facets ?? [],
+      });
+      setProductData({
+        title: data[0]?.productVariants[0]?.name ?? '-',
+        shortTitle: data[0]?.productVariants[0]?.shortName ?? '-',
+        description: data[0]?.productVariants[0]?.shortDescription ?? '-',
+        sku: data[0]?.productVariants[0]?.sku ?? '-',
+        upc: data[0]?.productVariants[0]?.ean ?? '-',
+        hsn: data[0]?.productVariants[0]?.hsnCode ?? '-',
+        price: (data[0]?.productVariants[0]?.price / 100).toFixed(2) ?? '-',
+        // msrp: 0,
+        sortOrder: data[0]?.productVariants[0]?.sortOrder ?? '-',
+        minOrderQty: data[0]?.productVariants[0]?.minOrderQty ?? '-',
+        maxOrderQty: data[0]?.productVariants[0]?.maxOrderQty ?? '-',
+        qtyMultiplier: data[0]?.productVariants[0]?.qtyMultiplier ?? '-',
+        warranty: data[0]?.productVariants[0]?.warrentyInformation ?? '-',
+        condition: data[0]?.productVariants[0]?.condition ?? '-',
+        baseUom: data[0]?.productVariants[0]?.baseUom ?? '-',
+        packSize: data[0]?.productVariants[0]?.packSize ?? '-',
+        grossWeight: data[0]?.productVariants[0]?.grossWeight ?? '-',
+        netWeight: data[0]?.productVariants[0]?.netWeight ?? '-',
+        volume: data[0]?.productVariants[0]?.volume ?? '-',
+      });
+      setIsCreate(false);
+    } else {
+      setProductData(emptyState);
+      setIsCreate(true);
+    }
+  }, [data]);
+  const getData = async (id: number) => {
+    let obj = {
+      parentSku: productData?.sku,
+      name: productData?.title,
+      productVariants: [
+        {
+          name: productData?.title,
+          sku: productData?.sku,
+          sortOrder: productData?.sortOrder,
+          shortName: productData?.shortTitle,
+          shortDescription: productData?.description,
+          listPrice: Number(productData?.price),
+          // taxCategoryId: productData?.,
+          // erpId: productData?.,
+          // vairantCode: '00037',
+          // saleUOM: 'PCS',
+          ean: productData?.upc,
+          hsnCode: productData?.hsn,
+          baseUom: productData?.baseUom,
+          packSize: productData?.packSize,
+          minOrderQty: productData?.minOrderQty,
+          maxOrderQty: productData?.maxOrderQty,
+          qtyMultiplier: productData?.qtyMultiplier,
+          grossWeight: productData?.grossWeight,
+          netWeight: productData?.netWeight,
+          volume: productData?.volume,
+          warrentyInformation: productData?.warranty,
+          condition: productData?.condition,
+          facets: [
+            {
+              name: 'Brand 15',
+              facetCode: 'Brand 15',
+              facetValues: [
+                {
+                  facetValue: 'Nike 13',
+                  facetValueCode: 'Nike 13',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      facets: [],
+      customFields: {},
+      productAttributes: [
+        {
+          baseUom: '01',
+          packSize: 10,
+        },
+      ],
+    };
+    const res = await postProductDetails(obj, workspaceId);
+  };
+
+  const productCreation = () => {
+    getData(workspaceId);
+    closeDrawer();
+  };
+  const TAX_LIST = [
+    { mainText: 'GST 18%', id: '1' },
+    { mainText: 'Standard Tax', id: '2' },
+    { mainText: 'GST 10%', id: '3' },
+    { mainText: 'GST 7%', id: '4' },
+    { mainText: 'GST 18%', id: '5' },
+    { mainText: 'Standard Tax', id: '6' },
+    { mainText: 'GST 10%', id: '7' },
+    { mainText: 'GST 7%', id: '8' },
+  ];
+
+  const FACET_LIST = [
+    { mainText: 'Brand', id: '1' },
+    { mainText: 'Color', id: '2' },
+    { mainText: 'Drug', id: '3' },
+    { mainText: 'Molecule', id: '4' },
+    { mainText: 'GST 18%', id: '5' },
+    { mainText: 'Fixed Value 3', id: '6' },
+    { mainText: 'Fixed Value 4', id: '7' },
+  ];
+
+  const FACET_VALUES = [
+    { mainText: 'Value 1', id: '1' },
+    { mainText: 'Value 2', id: '2' },
+    { mainText: 'Drug', id: '3' },
+    { mainText: 'Molecule', id: '4' },
+    { mainText: 'GST 18%', id: '5' },
+    { mainText: 'Fixed Value 3', id: '6' },
+    { mainText: 'Fixed Value 4', id: '7' },
+  ];
+
+  const viewData = [
     {
       heading: 'Description',
-      content: (
-        <Text style={styles.text}>
-          Good knight Activ+ Refill is India’s most trusted liquid mosquito
-          repellent refill, it can be used in all electronic mosquito repellent
-          machines but works best when used with Good knight Activ+ Machine.
-        </Text>
-      ),
+      content: <Text style={styles.text}>{productDetails?.description}</Text>,
     },
     {
       heading: 'Identifiers',
@@ -39,27 +253,42 @@ const ProductDetailsDrawer = (props) => {
             paddingVertical: '3%',
           }}
         >
-          <ProductDetailsItemInfo title={'SKU CODE'} value={'834AE36442'} />
-          <ProductDetailsItemInfo title={'MDM CODE'} value={'S001-M001'} />
-          <ProductDetailsItemInfo title={'HSN CODE'} value={'30049039'} />
-          <View
-            style={{
-              height: 24,
-              width: 24,
-              borderRadius: 12,
-              backgroundColor: '#9295A51A',
-              justifyContent: 'center',
-              alignItems: 'center',
-              alignSelf: 'center',
-            }}
-          >
-            <Icon
-              type={'feather'}
-              name={'edit-2'}
-              size={12}
-              color={'#9295A5'}
-            />
-          </View>
+          <ProductDetailsItemInfo
+            title={'SKU CODE'}
+            value={productDetails?.sku}
+          />
+          <ProductDetailsItemInfo title={'UPC'} value={productDetails?.upc} />
+          <ProductDetailsItemInfo
+            title={'HSN CODE'}
+            value={productDetails?.hsn}
+          />
+        </View>
+      ),
+    },
+    {
+      heading: 'Pricing',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'PRICE'}
+            value={`₹${productDetails?.price}`}
+          />
+          <ProductDetailsItemInfo title={'UPC'} value={productDetails?.upc} />
+          <ProductDetailsItemInfo
+            title={'Tax Code'}
+            value={productDetails?.taxCategory}
+          />
         </View>
       ),
     },
@@ -67,13 +296,26 @@ const ProductDetailsDrawer = (props) => {
       heading: 'Features',
       content: (
         <View>
-          <ProductFeaturesItem domain={'Drug'} domainValue={'Glimepiride'} />
-          <ProductFeaturesItem domain={'Molecule'} domainValue={'Metformin'} />
+          {productDetails?.facets?.length > 0 ? (
+            productDetails?.facets?.map((item) => {
+              return (
+                <ProductFeaturesItem
+                  domain={item?.name}
+                  domainValue={item?.values.map((x) => x.facetValueCode).join(', ')}
+                />
+              );
+            })
+          ) : (
+            <ProductFeaturesItem domain={'-'} domainValue={'-'} />
+          )}
         </View>
       ),
     },
+  ];
+
+  const viewListing = [
     {
-      heading: 'Shipping & Sizing',
+      heading: 'Product Attributes',
       content: (
         <View
           style={{
@@ -93,55 +335,435 @@ const ProductDetailsDrawer = (props) => {
           >
             <View style={{ marginBottom: 20 }}>
               <ProductDetailsItemInfo
-                title={'PHYSICAL WEIGHT'}
-                value={'72 g'}
+                title={'Sort Order'}
+                value={productDetails?.sortOrder}
               />
             </View>
-            <ProductDetailsItemInfo title={'LENGTH'} value={'9 cm'} />
+            <ProductDetailsItemInfo
+              title={'Min Order Qty'}
+              value={productDetails?.minOrderQty}
+            />
           </View>
           <View style={{ justifyContent: 'space-between' }}>
-            <ProductDetailsItemInfo title={'BASE UOM'} value={'PCS'} />
-            <ProductDetailsItemInfo title={'BREADTH'} value={'4.5 cm'} />
+            <ProductDetailsItemInfo
+              title={'Max Order Qty'}
+              value={productDetails?.maxOrderQty}
+            />
+            <ProductDetailsItemInfo
+              title={'Qty Multiplier'}
+              value={productDetails?.qtyMultiplier}
+            />
           </View>
           <View style={{ justifyContent: 'space-between' }}>
-            <ProductDetailsItemInfo title={''} value={''} />
-            <ProductDetailsItemInfo title={'HEIGHT'} value={'8.2 cm'} />
-          </View>
-          <View style={{ justifyContent: 'space-between' }}>
-            <View
-              style={{
-                height: 24,
-                width: 24,
-                borderRadius: 12,
-                backgroundColor: '#9295A51A',
-                justifyContent: 'center',
-                alignItems: 'center',
-                alignSelf: 'center',
-              }}
-            >
-              <Icon
-                type={'feather'}
-                name={'edit-2'}
-                size={12}
-                color={'#9295A5'}
-              />
-            </View>
-            <View></View>
+            <ProductDetailsItemInfo
+              title={'Warranty'}
+              value={productDetails?.warranty}
+            />
+            <ProductDetailsItemInfo
+              title={'Condition'}
+              value={productDetails?.condition}
+            />
           </View>
         </View>
       ),
     },
-    // {
-    //   heading: 'Media',
-    //   content: <View></View>,
-    // },
+    {
+      heading: 'Base Unit And Pack Size',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+            paddingRight: '10%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'Base UOM'}
+            value={productDetails?.baseUom}
+          />
+          <ProductDetailsItemInfo
+            title={'Pack Size'}
+            value={productDetails?.packSize}
+          />
+          <ProductDetailsItemInfo title={''} value={''} />
+        </View>
+      ),
+    },
+    {
+      heading: 'Shipping & Sizing',
+      content: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderColor: '#373943',
+            paddingHorizontal: '3%',
+            alignItems: 'center',
+            paddingVertical: '3%',
+          }}
+        >
+          <ProductDetailsItemInfo
+            title={'Gross Weight'}
+            value={productDetails?.grossWeight}
+          />
+          <ProductDetailsItemInfo
+            title={'Net Weight'}
+            value={productDetails?.netWeight}
+          />
+          <ProductDetailsItemInfo
+            title={'Volume'}
+            value={productDetails?.volume}
+          />
+        </View>
+      ),
+    },
+  ];
+  const dummyData = [
+    {
+      heading: 'Product Information',
+      content: (
+        <View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'Title'}
+              initialValue={productData?.title ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, title: text })
+              }
+              disabled={!enableIcon}
+            />
+            <ProductDetailsInputItem
+              label={'Short Title'}
+              initialValue={productData?.shortTitle ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, shortTitle: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+          <View style={styles.MainContainer}>
+            <TextInput
+              style={[
+                styles.TextInputStyleClass,
+                {
+                  borderColor: inputColor,
+                },
+              ]}
+              onFocus={() => setFocus(true)}
+              underlineColorAndroid="transparent"
+              label={<Text style={styles.labelStyle}>Enter Description</Text>}
+              selectionColor={colors.zonoWhite.color}
+              numberOfLines={10}
+              multiline={true}
+              value={productData?.description ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, description: text })
+              }
+              underlineColor="transparent"
+              theme={{
+                colors: {
+                  primary: 'transparent',
+                  text: '#FFFFFF',
+                  accent: 'transparent',
+                  background: 'transparent',
+                  placeholder: 'rgba(255, 255, 255, 0.5)',
+                },
+
+                fonts: {
+                  regular: styles.inputFontStyle,
+                },
+              }}
+              disabled={!enableIcon}
+            />
+          </View>
+        </View>
+      ),
+    },
+    {
+      heading: 'Identifiers',
+      content: (
+        <View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'SKU'}
+              initialValue={productData?.sku ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, sku: text })
+              }
+              disabled={data}
+            />
+            <ProductDetailsInputItem
+              label={'UPC'}
+              initialValue={productData?.upc ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, upc: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+          <ProductDetailsInputItem
+            label={'HSN Code'}
+            initialValue={productData?.hsn ?? '-'}
+            onChangeText={(text) =>
+              setProductData({ ...productData, hsn: text })
+            }
+            disabled={!enableIcon}
+          />
+        </View>
+      ),
+    },
+    {
+      heading: 'Pricing',
+      content: (
+        <View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'Price'}
+              initialValue={productData?.price ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, price: text })
+              }
+              disabled={!enableIcon}
+            />
+            <ProductDetailsInputItem
+              label={'MSRP'}
+              initialValue={productData?.msrp ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, msrp: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+          <View style={{ marginTop: '1%', width: '48%' }}>
+            <SelectDropDown
+              title={'TAX Code'}
+              optionList={TAX_LIST}
+              multiSelect={false}
+            />
+          </View>
+        </View>
+      ),
+    },
+  ];
+
+  const listingData = [
+    {
+      heading: 'Product Attributes',
+      content: (
+        <View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'Sort Order'}
+              initialValue={productData?.sortOrder ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, sortOrder: text })
+              }
+              disabled={!enableIcon}
+            />
+            <ProductDetailsInputItem
+              label={'Min Order Qty'}
+              initialValue={productData?.minOrderQty ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, minOrderQty: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'Max Order Qty'}
+              initialValue={productData?.maxOrderQty ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, maxOrderQty: text })
+              }
+              disabled={!enableIcon}
+            />
+            <ProductDetailsInputItem
+              label={'Qty Multiplier'}
+              initialValue={productData?.qtyMultiplier ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, qtyMultiplier: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'Warranty Information'}
+              initialValue={productData?.warranty ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, warranty: text })
+              }
+              disabled={!enableIcon}
+            />
+            <ProductDetailsInputItem
+              label={'Condition'}
+              initialValue={productData?.msrp ?? '-'}
+              onChangeText={(text) =>
+                setProductData({ ...productData, condition: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+        </View>
+      ),
+    },
+    {
+      heading: 'Base Unit And Pack Size',
+      content: (
+        <View style={styles.rowStyle}>
+          <ProductDetailsInputItem
+            label={'Base UOM'}
+            initialValue={productData?.baseUom}
+            onChangeText={(text) =>
+              setProductData({ ...productData, baseUom: text })
+            }
+            disabled={!enableIcon}
+          />
+          <ProductDetailsInputItem
+            label={'Pack Size'}
+            initialValue={productData?.packSize}
+            onChangeText={(text) =>
+              setProductData({ ...productData, packSize: text })
+            }
+            disabled={!enableIcon}
+          />
+        </View>
+      ),
+    },
+    {
+      heading: 'Shipping & Sizing',
+      content: (
+        <View>
+          <View style={styles.rowStyle}>
+            <ProductDetailsInputItem
+              label={'Gross Weight'}
+              initialValue={productData?.grossWeight}
+              onChangeText={(text) =>
+                setProductData({ ...productData, grossWeight: text })
+              }
+              disabled={!enableIcon}
+            />
+            <ProductDetailsInputItem
+              label={'Net Weight'}
+              initialValue={productData?.netWeight}
+              onChangeText={(text) =>
+                setProductData({ ...productData, netWeight: text })
+              }
+              disabled={!enableIcon}
+            />
+          </View>
+          <ProductDetailsInputItem
+            label={'Volume'}
+            initialValue={productData?.volume}
+            onChangeText={(text) =>
+              setProductData({ ...productData, volume: text })
+            }
+            disabled={!enableIcon}
+          />
+        </View>
+      ),
+    },
+  ];
+
+  const FacetData = [
+    {
+      heading: 'Add Facets',
+      content: (
+        <View>
+          <View style={styles.rowStyle}>
+            <View style={{ marginTop: '1%', width: '46%' }}>
+              <SelectDropDown
+                title={'Name'}
+                optionList={FACET_LIST}
+                multiSelect={false}
+              />
+            </View>
+            <View style={{ marginTop: '1%', width: '46%' }}>
+              <SelectDropDown
+                title={'Value'}
+                optionList={FACET_VALUES}
+                multiSelect={true}
+              />
+            </View>
+            <Icon
+              type={'antdesign'}
+              name={'pluscircle'}
+              color={'#2D2F39'}
+              size={24}
+              style={{ marginTop: '1%' }}
+            />
+          </View>
+        </View>
+      ),
+    },
   ];
   const toggleSwitch = (screen) => {
     switch (screen) {
       case 'Details':
         return (
+          <>
+            {editableView ? (
+              <View>
+                {dummyData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View>
+                {viewData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            )}
+          </>
+        );
+      case 'Listing & Inventory':
+        return (
+          <>
+            {editableView ? (
+              <View>
+                {listingData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View>
+                {viewListing.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            )}
+          </>
+        );
+      case 'Facets':
+        return (
           <View>
-            {dummyData.map((item, key) => (
+            {FacetData.map((item, key) => (
               <ProductDetailsItem
                 key={key}
                 heading={item.heading}
@@ -150,10 +772,6 @@ const ProductDetailsDrawer = (props) => {
             ))}
           </View>
         );
-      case 'Listing':
-        return <View></View>;
-      case 'Inventory':
-        return <View></View>;
 
       default:
         return (
@@ -175,29 +793,29 @@ const ProductDetailsDrawer = (props) => {
       onClose={closeDrawer}
       direction="right"
       className="bla bla bla"
-      style={{ width: '35%', backgroundColor: '#21222B' }}
-      // overlayOpacity={0}
+      style={styles.drawer}
+      overlayOpacity={0.2}
     >
-      <ProductDetailsHeader closeDrawer={closeDrawer} />
+      {editableView ? (
+        <CreateProductHeader
+          enable={enableIcon}
+          create={isCreate}
+          createProduct={productCreation}
+        />
+      ) : (
+        <ProductDetailsHeader closeDrawer={closeDrawer} />
+      )}
       <Divider style={styles.divider} />
-      <View
-        style={{
-          marginLeft: '6.5%',
-          marginRight: '5%',
-          marginBottom: '3%',
-          marginTop: '1.5%',
-        }}
-      >
-        <Text style={styles.regular}>Goodknight Active +Coil (Low Smoke )</Text>
-      </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginLeft: '7%',
-          marginRight: '6%',
-        }}
-      >
+      {!enableIcon ? (
+        <View style={styles.productName}>
+          <Text style={styles.regular}>{productDetails?.title}</Text>
+        </View>
+      ) : (
+        <View style={styles.productName}>
+          <Text style={styles.regular}></Text>
+        </View>
+      )}
+      <View style={styles.tabView}>
         <TouchableOpacity
           onPress={() => {
             setSelected('Details');
@@ -214,30 +832,34 @@ const ProductDetailsDrawer = (props) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            setSelected('Listing');
+            setSelected('Listing & Inventory');
           }}
         >
           <Text
-            style={selected === 'Listing' ? styles.highlight : styles.medium}
+            style={
+              selected === 'Listing & Inventory'
+                ? styles.highlight
+                : styles.medium
+            }
           >
-            Listing
+            Listing & Inventory
           </Text>
-          {selected === 'Listing' && (
-            <View style={[styles.underline, { width: 45 }]}></View>
+          {selected === 'Listing & Inventory' && (
+            <View style={[styles.underline, { width: 120 }]}></View>
           )}
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            setSelected('Inventory');
+            setSelected('Facets');
           }}
         >
           <Text
-            style={selected === 'Inventory' ? styles.highlight : styles.medium}
+            style={selected === 'Facets' ? styles.highlight : styles.medium}
           >
-            Inventory
+            Facets
           </Text>
-          {selected === 'Inventory' && (
-            <View style={[styles.underline, { width: 60 }]}></View>
+          {selected === 'Facets' && (
+            <View style={[styles.underline, { width: 40 }]}></View>
           )}
         </TouchableOpacity>
       </View>
@@ -258,16 +880,6 @@ const styles = EStyleSheet.create({
     fontSize: 13,
     color: '#9295A5',
     lineHeight: 18,
-  },
-  records: {
-    backgroundColor: '#2D2F39',
-    maxHeight: '50%',
-    maxWidth: '13%',
-    borderRadius: 4,
-    marginTop: 10,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
   },
   divider: {
     height: 2,
@@ -295,6 +907,86 @@ const styles = EStyleSheet.create({
     marginTop: '1%',
     borderRadius: 6,
   },
+  identifiers: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: '#373943',
+    paddingHorizontal: '3%',
+    alignItems: 'center',
+    paddingVertical: '3%',
+  },
+  edit: {
+    height: 24,
+    width: 24,
+    borderRadius: 12,
+    backgroundColor: '#9295A51A',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+  },
+  justify: { justifyContent: 'space-between' },
+  shipping: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: '#373943',
+    paddingHorizontal: '3%',
+    paddingVertical: '3%',
+  },
+  drawer: {
+    width: '35%',
+    backgroundColor: '#21222B',
+    zIndex: 999999,
+  },
+  productName: {
+    marginLeft: '6.5%',
+    marginRight: '5%',
+    marginBottom: '3%',
+    marginTop: '1.5%',
+  },
+  tabView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: '7%',
+    marginRight: '6%',
+  },
+  rowStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  MainContainer: {
+    justifyContent: 'flex-start',
+    marginVertical: 10,
+    borderRadius: 10,
+  },
+
+  TextInputStyleClass: {
+    textAlign: 'start',
+    borderWidth: 1,
+    borderRadius: 10,
+    backgroundColor: 'transparent',
+    height: 152,
+  },
+  labelStyle: {
+    color: colors.labelColor.grey,
+    fontSize: 14,
+    textAlignVertical: 'top',
+  },
+  inputFontStyle: {
+    fontFamily: 'Fira Sans, Regular',
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: 'left',
+    color: colors.zonoWhite.color,
+  },
 });
 
-export default ProductDetailsDrawer;
+const mapDispatchToProps = {
+  postProductDetails: productsOperations.postProductDetails,
+};
+
+export default connect(null, mapDispatchToProps)(ProductDetailsDrawer);

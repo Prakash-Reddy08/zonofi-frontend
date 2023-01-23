@@ -25,13 +25,19 @@ import {
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import Icon from 'react-native-easy-icon';
-import { InvoiceFilter } from '../InvoiceFilter';
+import { ProductFilter } from '../Products';
+import { GradiantButton } from '../InvoiceFilter';
 
 const SalesHeader = ({
   linkedWorkSpaces,
   disable,
   workspaceData,
   getLedgerPartyList,
+  onCreate,
+  // isOpen,
+  // setIsOpen,
+  // editableView,
+  // setEditableView,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -42,7 +48,6 @@ const SalesHeader = ({
   const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
   const navigateTo = (screen, params) => {
     // navigation.reset({
     //   routes: [{ name: 'Sales' }],
@@ -208,14 +213,30 @@ const SalesHeader = ({
           )}
         </View>
       </Animated.View>
-      <View style={{ marginRight: '3%' }}>
-        <InvoiceFilter
-          // setSelectedFilters={setSelectedFilters}
-          // workspaceID={workspaceId}
-          // appliedFilters={appliedFilters}
-          screenForFilters={'products'}
-        />
-      </View>
+
+      {products && (
+        <>
+          <View style={{ width: '7%', marginLeft: '80%' }}>
+            <GradiantButton
+              colors={['#49CCA0', '#00AA70']}
+              text={'Create'}
+              // onPress={() => {
+              //   setIsOpen
+              // }}
+              onPress={onCreate}
+            />
+          </View>
+
+          <View style={{ marginRight: '3%' }}>
+            <ProductFilter
+              // setSelectedFilters={setSelectedFilters}
+              // workspaceID={workspaceId}
+              // appliedFilters={appliedFilters}
+              screenForFilters={'products'}
+            />
+          </View>
+        </>
+      )}
     </View>
   );
 };
