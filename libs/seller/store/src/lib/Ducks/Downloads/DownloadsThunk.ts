@@ -1,7 +1,7 @@
 import { addDownload } from './DownloadsSlice';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { bugsnagService } from '@zonofi/seller-utilities';
 
 export const createDownloadTask = (payload) => async (dispatch) => {
   try {

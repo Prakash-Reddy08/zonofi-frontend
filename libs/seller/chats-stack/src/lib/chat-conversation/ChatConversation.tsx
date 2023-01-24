@@ -5,7 +5,7 @@ import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import ImagePicker from 'react-native-image-crop-picker';
+// import ImagePicker from 'react-native-image-crop-picker';
 
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -492,6 +492,8 @@ export const Conversation = (props) => {
           return renderMessage(props);
         }}
         renderAvatar={null}
+        //TO-DO
+        //@ts-ignore
         onSend={onSend}
         user={{
           _id: user.id, // sent messages should have same user.id
@@ -561,6 +563,8 @@ export const Conversation = (props) => {
               if (isWeb()) {
                 pickImage();
               } else {
+                const ImagePicker =
+                  require('react-native-image-crop-picker').default;
                 ImagePicker.openPicker({
                   multiple: true,
                   mediaType: 'photo',
@@ -604,6 +608,8 @@ export const Conversation = (props) => {
           isModalVisible={isActionSheet}
           onPressGallery={() => {
             setIsActionSheet(false);
+            const ImagePicker =
+              require('react-native-image-crop-picker').default;
             ImagePicker.openPicker({
               multiple: true,
               mediaType: 'photo',
@@ -623,6 +629,9 @@ export const Conversation = (props) => {
           }}
           onPressCamera={() => {
             setIsActionSheet(false);
+
+            const ImagePicker =
+              require('react-native-image-crop-picker').default;
             ImagePicker.openCamera({
               useFrontCamera: true,
             })

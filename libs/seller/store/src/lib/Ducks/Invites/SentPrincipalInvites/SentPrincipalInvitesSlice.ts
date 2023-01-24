@@ -3,7 +3,7 @@ import {
   createEntityAdapter,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/seller-utilities';
 import {
   sendPrincipalInvite,
   reInviteCustomer,

@@ -95,6 +95,7 @@ export const ForwardChat: React.FC<ForwardChatProps> = ({
       navigation.goBack();
     } else {
       bootmSheet.close();
+      //@ts-ignore
       navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
         screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
         params: { channelId: Array.from(selectedChannels.keys())[0] },

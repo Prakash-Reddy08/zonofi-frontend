@@ -199,6 +199,8 @@ export const CreateChannelMain = (props) => {
                   : 'My Channels';
 
               if (id !== '') {
+                //TO-DO
+                //@ts-ignore
                 navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
                   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
                   params: { channelId: id, channelName: name },
@@ -227,6 +229,8 @@ export const CreateChannelMain = (props) => {
             style={[styles.loginButton, { backgroundColor: 'grey' }]}
             onPress={() => {
               if (id !== '') {
+                //TO-DO
+                //@ts-ignore
                 navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
                   screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
                   params: { channelId: id },

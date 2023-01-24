@@ -1,10 +1,10 @@
 //@ts-nocheck
 
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '@zonofi/seller-helpers';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import { getEkycFailed, getEkycSuccess } from './EkycSlice';
 import { workspacesOperations } from '../Workspaces';
 
@@ -17,19 +17,19 @@ export const getEkycDetails = (payload) => async (dispatch) => {
         (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
       )
       .join('&');
-    const response = await Api.get(
-      `invoiceservice/kyc?workspaceId=${workspaceId}&${queryParams}`
-    );
-    const kycData = response.data;
-    dispatch(getEkycSuccess({ ekycDetails: kycData }));
-    //@ts-ignore
-    const workspace = workspacesOperations.getWorkspaceById(workspaceId);
-    const updatedWorkspace = {
-      ...workspace,
-      isInZonoMoney: kycData?.kycStatus === 'APPROVED',
-    };
-    dispatch(workspacesOperations.updateWorkspace(workspace));
-    return response;
+    // const response = await Api.get(
+    //   `invoiceservice/kyc?workspaceId=${workspaceId}&${queryParams}`
+    // );
+    // const kycData = response.data;
+    // dispatch(getEkycSuccess({ ekycDetails: kycData }));
+    // //@ts-ignore
+    // const workspace = workspacesOperations.getWorkspaceById(workspaceId);
+    // const updatedWorkspace = {
+    //   ...workspace,
+    //   isInZonoMoney: kycData?.kycStatus === 'APPROVED',
+    // };
+    // dispatch(workspacesOperations.updateWorkspace(workspace));
+    return {};
   } catch (err) {
     if (err?.response?.status !== 401) {
       AlertMessage(

@@ -1,6 +1,6 @@
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { Order, OrderRequest } from './OrdersModel';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 

@@ -1,6 +1,6 @@
 /* eslint-disable */
 export default {
-  displayName: 'seller-seller-test',
+  displayName: 'seller-test',
   preset: '../../../jest.preset.js',
   transform: {
     '^.+\\.[tj]sx?$': 'babel-jest',

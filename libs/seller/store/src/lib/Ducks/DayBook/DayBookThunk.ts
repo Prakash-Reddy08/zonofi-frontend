@@ -1,6 +1,6 @@
-import { Api } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import {
   CollectionByTeamMemberRequest,
   CollectionByTeamMember,
@@ -35,7 +35,7 @@ import { AxiosResponse } from 'axios';
 export const getDueByCustomerSegemnts = (payload) => async () => {
   try {
     const { workspaceId } = payload;
-    let url = `reports/daybook/due-today-by-customer?${getQueryParams(
+    const url = `reports/daybook/due-today-by-customer?${getQueryParams(
       payload
     )}`;
     const response = await Api.get<DueTodayByCustomerSegment[]>(url, {
@@ -67,7 +67,7 @@ export const getDueByCustomerSegemnts = (payload) => async () => {
 export const getCollectionByTeamMembers =
   (payload: CollectionByTeamMemberRequest) => async () => {
     try {
-      let url = `reports/daybook/today-collection-by-member?${getQueryParams(
+      const url = `reports/daybook/today-collection-by-member?${getQueryParams(
         payload
       )}`;
       const response = await Api.get<CollectionByTeamMember>(url, {
@@ -95,7 +95,7 @@ export const getCollectionByTeamMembers =
 export const getDueByRoute = (payload) => async () => {
   try {
     const { workspaceId } = payload;
-    let url = `reports/daybook/due-by-route?${getQueryParams(payload)}`;
+    const url = `reports/daybook/due-by-route?${getQueryParams(payload)}`;
     const response = await Api.get<DueByRoute>(url, {
       headers: {
         module: 'integration',
@@ -124,7 +124,7 @@ export const getDueByRoute = (payload) => async () => {
 
 export const getDueByCustomerReport = (payload) => async () => {
   try {
-    let url = `reports/daybook/due-by-customer-report?${getQueryParams(
+    const url = `reports/daybook/due-by-customer-report?${getQueryParams(
       payload
     )}`;
     const response = await Api.get<DueByCustomerReport>(url, {
@@ -181,7 +181,7 @@ export const getDaybookSummary = (payload) => async () => {
 
 export const getCollectionReport = (payload) => async () => {
   try {
-    let url = `invoiceservice/reports/payments?${getQueryParams(payload)}`;
+    const url = `invoiceservice/reports/payments?${getQueryParams(payload)}`;
     const response = await Api.get(url);
     if (response?.data) {
       dispatch(addCollectionReport(response?.data?.payments));
@@ -202,7 +202,7 @@ export const getCollectionReport = (payload) => async () => {
 
 export const getCollectionReportSummary = (payload) => async () => {
   try {
-    let url = `invoiceservice/reports/payments/summary?${getQueryParams(
+    const url = `invoiceservice/reports/payments/summary?${getQueryParams(
       payload
     )}`;
     const response = await Api.get<CollectionSummaryReport>(url);
@@ -225,7 +225,7 @@ export const getCollectionReportSummary = (payload) => async () => {
 
 export const downloadCollectionByTeamMembers = (payload) => async () => {
   try {
-    let url = `reports/daybook/today-collection-by-member/download?${getQueryParams(
+    const url = `reports/daybook/today-collection-by-member/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, {
@@ -252,7 +252,7 @@ export const downloadCollectionByTeamMembers = (payload) => async () => {
 
 export const downloadTeamMemberCollection = (payload) => async () => {
   try {
-    let url = `invoiceservice/reports/payments/download?${getQueryParams(
+    const url = `invoiceservice/reports/payments/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, { responseType: 'arraybuffer' });
@@ -274,7 +274,7 @@ export const downloadTeamMemberCollection = (payload) => async () => {
 
 export const downloadDueByCustomers = (payload) => async () => {
   try {
-    let url = `reports/daybook/due-by-customer-report/download?${getQueryParams(
+    const url = `reports/daybook/due-by-customer-report/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, {
@@ -301,7 +301,7 @@ export const downloadDueByCustomers = (payload) => async () => {
 
 export const downloadDueByRoutes = (payload) => async () => {
   try {
-    let url = `reports/daybook/due-by-route/download?${getQueryParams(
+    const url = `reports/daybook/due-by-route/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, {
@@ -328,7 +328,7 @@ export const downloadDueByRoutes = (payload) => async () => {
 
 export const downloadCollectionSummary = (payload) => async () => {
   try {
-    let url = `invoiceservice/reports/payments/download?${getQueryParams(
+    const url = `invoiceservice/reports/payments/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, { responseType: 'arraybuffer' });
@@ -350,7 +350,7 @@ export const downloadCollectionSummary = (payload) => async () => {
 
 export const downloadOutstandingSummary = (payload) => async () => {
   try {
-    let url = `invoiceservice/reports/invoices/download?${getQueryParams(
+    const url = `invoiceservice/reports/invoices/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, { responseType: 'arraybuffer' });
@@ -373,7 +373,7 @@ export const downloadOutstandingSummary = (payload) => async () => {
 export const getCustomerLederSummary = (payload) => async () => {
   try {
     const { workspaceId } = payload;
-    let url = `reports/daybook/customer-ledger-summary?${getQueryParams(
+    const url = `reports/daybook/customer-ledger-summary?${getQueryParams(
       payload
     )}`;
     const response = await Api.get<CustomerLederSummary>(url, {
@@ -404,7 +404,7 @@ export const getCustomerLederSummary = (payload) => async () => {
 export const getoutstandingSummaryOfTeamMembers = (payload) => async () => {
   try {
     const { workspaceId } = payload;
-    let url = `reports/daybook/dueOfTeamMember?${getQueryParams(payload)}`;
+    const url = `reports/daybook/dueOfTeamMember?${getQueryParams(payload)}`;
     const response = await Api.get<OutstandingSummaryOfTeamMember>(url, {
       headers: {
         module: 'integration',
@@ -432,7 +432,7 @@ export const getoutstandingSummaryOfTeamMembers = (payload) => async () => {
 export const getOutstandingRouteSummary = (payload) => async () => {
   try {
     const { workspaceId, customerGroupId } = payload;
-    let url = `invoiceservice/reports/invoices?${getQueryParams(payload)}`;
+    const url = `invoiceservice/reports/invoices?${getQueryParams(payload)}`;
     const response = await Api.get<OutstandingRouteSummary>(url);
     if (response?.data) {
       dispatch(addOutstandingRouteSummary(response?.data));
@@ -455,7 +455,7 @@ export const getOutstandingRouteSummary = (payload) => async () => {
 
 export const downloadCustomerLedgerSummary = (payload) => async () => {
   try {
-    let url = `reports/daybook/customer-ledger-summary/download?${getQueryParams(
+    const url = `reports/daybook/customer-ledger-summary/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, {
@@ -482,7 +482,7 @@ export const downloadCustomerLedgerSummary = (payload) => async () => {
 
 export const downloadTemaMemberOutstandingSummary = (payload) => async () => {
   try {
-    let url = `reports/daybook/dueOfTeamMember/download?${getQueryParams(
+    const url = `reports/daybook/dueOfTeamMember/download?${getQueryParams(
       payload
     )}`;
     const response = await Api.get(url, {
@@ -508,7 +508,7 @@ export const downloadTemaMemberOutstandingSummary = (payload) => async () => {
 
 export const getOutstandingByTeamMember = (payload) => async () => {
   try {
-    let url = `invoiceservice/reports/invoices?${getQueryParams(payload)}`;
+    const url = `invoiceservice/reports/invoices?${getQueryParams(payload)}`;
     const response = await Api.get<OutstandingRouteSummary>(url);
     if (response?.data) {
       dispatch(addOutstandingByTeamMember(response?.data));

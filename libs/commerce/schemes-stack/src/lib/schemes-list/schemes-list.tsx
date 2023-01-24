@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import moment from 'moment';
 import _ from 'lodash';
-import { View, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 import {
   areNil,
   colors,
@@ -11,24 +11,16 @@ import {
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
-import SchemesDetailsDrawer from '../schemes-details-drawer/schemes-details-drawer';
 
 interface SchemeListProps {
   schemes: Scheme[];
+  onOpenDrawer: (id: number) => void;
 }
 
-export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
-  const [open, setOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState(0);
-  const onOpenDrawer = (id: number) => {
-    setOpen(true);
-    setSelectedId(id);
-  };
-  const onCloseDrawer = () => {
-    setOpen(false);
-    setSelectedId(0);
-  };
-
+export const SchemesList: React.FC<SchemeListProps> = ({
+  schemes,
+  onOpenDrawer,
+}) => {
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -41,7 +33,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
         case 'Promo type':
           return '20vw';
         case 'Base Qty':
-          return '6vw';
+          return '5vw';
         case 'Min Qty':
           return '6vw';
         case '% Discount':
@@ -49,7 +41,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
         case 'Free Qty':
           return '6vw';
         default:
-          return '6vw';
+          return;
       }
     };
     const marginRight = headerText === 'Description' ? 15 : 0;
@@ -354,23 +346,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({ schemes }) => {
   ];
 
   return (
-    <View
-      style={{ flex: 1, maxHeight: '82.3vh', zIndex: 9999, width: '100vw' }}
-    >
-      <ReactTable
-        columns={columnData}
-        data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
-        isCustomer={false}
-        rowBorder={true}
-        navigation={onOpenDrawer}
-        padding={4}
-      />
-      <SchemesDetailsDrawer
-        open={open}
-        onClose={onCloseDrawer}
-        schemeId={selectedId}
-      />
-    </View>
+    <ReactTable
+      columns={columnData}
+      data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
+      isCustomer={false}
+      rowBorder={true}
+      navigation={onOpenDrawer}
+      padding={4}
+    />
   );
 };
 

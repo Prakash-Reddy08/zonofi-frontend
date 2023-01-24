@@ -42,7 +42,7 @@ export default (props) => {
   const theme = useTheme();
   const { colors, fonts } = theme;
   const linkTo = useLinkTo();
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
 
   //TO-DO
   //This is temporary
@@ -50,12 +50,7 @@ export default (props) => {
 
   function OrderIcon() {
     return (
-      <Svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24.891"
-        height="24.891"
-        viewBox="0 0 24.891 24.891"
-      >
+      <Svg width="24.891" height="24.891" viewBox="0 0 24.891 24.891">
         <Path
           id="Path_812"
           data-name="Path 812"
@@ -141,12 +136,14 @@ export default (props) => {
             marginLeft: '28%',
           }}
           onPress={() => {
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-              params: {
-                channelId: channelID,
-              },
-            });
+            //@ts-ignore
+            //TO-DO
+            // navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+            //   screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+            //   params: {
+            //     channelId: channelID,
+            //   },
+            // });
           }}
         >
           <OrderIcon />
@@ -158,12 +155,14 @@ export default (props) => {
             marginLeft: '28%',
           }}
           onPress={() => {
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-              params: {
-                channelId: channelID,
-              },
-            });
+            //@ts-ignore
+            //TO-DO
+            // navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+            //   screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+            //   params: {
+            //     channelId: channelID,
+            //   },
+            // });
           }}
         >
           <OrderIcon />

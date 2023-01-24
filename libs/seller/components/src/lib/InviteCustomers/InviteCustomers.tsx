@@ -24,7 +24,6 @@ import {
   useAppSelector,
   getCustomerState,
 } from '@zonofi/seller-store';
-import { ProfileImage } from '@zonofi/seller-components';
 
 const Container = (props) => {
   const totalSteps = 3;

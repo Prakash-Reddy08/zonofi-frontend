@@ -1,6 +1,5 @@
 // @ts-nocheck
 import moment from 'moment';
-import * as Utils from '../Utils';
 // import {getMergedAttributes} from '../../State/Utils/MergeAttributes';
 import {
   dispatch,
@@ -13,12 +12,13 @@ import {
   downloadsOperations,
   userOperations,
   threadOperations,
+  Api,
 } from '@zonofi/seller-store';
-import { DocumentDownloader } from '@zonofi/seller-helpers';
+import { DocumentDownloader } from '@zonofi/seller-utilities';
 
-import { AlertMessage } from '@zonofi/seller-components';
+//TO-DO
+// import { AlertMessage } from '@zonofi/seller-components';
 
-import { Api } from '@zonofi/seller-helpers';
 export default class SpecialMessageProcessor {
   constructor(msg, userId) {
     this.msg = msg;
@@ -63,7 +63,8 @@ export default class SpecialMessageProcessor {
         workspaceId: this.msg.data.workspaceId,
       })
     );
-    AlertMessage(`${this.msg.text}`);
+    //TO-DO
+    // AlertMessage(`${this.msg.text}`);
   };
 
   handleCLMC = () => {
@@ -114,6 +115,7 @@ export default class SpecialMessageProcessor {
               fileType
             );
             if (downloadContentType === 'csv') {
+              //TO-DO
               // AlertMessage('Download has started');
             }
             dispatch(
@@ -132,7 +134,8 @@ export default class SpecialMessageProcessor {
         }
       } catch (error) {
         console.log('download Task failed', error);
-        AlertMessage('Error', 'Download has failed');
+        //TO-DO
+        // AlertMessage('Error', 'Download has failed');
         dispatch(
           downloadsOperations.updateDownload({ id: fileId, status: 'F' })
         );
@@ -140,7 +143,8 @@ export default class SpecialMessageProcessor {
         // throw error;
       }
     } else {
-      AlertMessage('Error', 'Download has failed');
+      //TO-DO
+      // AlertMessage('Error', 'Download has failed');
       dispatch(downloadsOperations.updateDownload({ id: fileId, status: 'F' }));
     }
   };
@@ -229,25 +233,27 @@ export default class SpecialMessageProcessor {
         status === 'Completed' &&
         successfulRecords > 0
       ) {
-        AlertMessage(
-          'Invoice Upload',
-          `Imported ${successfulRecords} number of invoices for ${linkCount} customers. Payment links are sent to ${
-            linkCount > 1 ? 'these' : 'this'
-          } customers`,
-          true,
-          4000
-        );
+        //TO-DO
+        // AlertMessage(
+        //   'Invoice Upload',
+        //   `Imported ${successfulRecords} number of invoices for ${linkCount} customers. Payment links are sent to ${
+        //     linkCount > 1 ? 'these' : 'this'
+        //   } customers`,
+        //   true,
+        //   4000
+        // );
       } else if (
         taskType === 'DistributorMaster' &&
         status === 'Completed' &&
         successfulRecords > 0
       ) {
-        AlertMessage(
-          'Customer Upload',
-          `Imported ${successfulRecords} number of Customer from the batch of ${totalRecords} records`,
-          true,
-          4000
-        );
+        //TO-DO
+        // AlertMessage(
+        //   'Customer Upload',
+        //   `Imported ${successfulRecords} number of Customer from the batch of ${totalRecords} records`,
+        //   true,
+        //   4000
+        // );
       }
     } else {
       dispatch(importOperations.addImport(data.batch));
@@ -368,14 +374,15 @@ export default class SpecialMessageProcessor {
           membersCount: { count: 2 },
         };
         const linkThread = `/admin/threads/chat?threadChannelID=${data.channelId}`;
-        AlertMessage(
-          'Information',
-          `New thread ${data.channelName} is created`,
-          false,
-          15000,
-          true,
-          linkThread
-        );
+        //TO-DO
+        // AlertMessage(
+        //   'Information',
+        //   `New thread ${data.channelName} is created`,
+        //   false,
+        //   15000,
+        //   true,
+        //   linkThread
+        // );
         //@ts-ignore
         dispatch(threadOperations.updateThread(thread));
       }

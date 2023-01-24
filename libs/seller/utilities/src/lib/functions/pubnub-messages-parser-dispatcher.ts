@@ -336,7 +336,7 @@ export const parseAndDispatchAddChannelMessages = (
       messages,
     };
   }
-  return;
+  return {};
 };
 
 export const parseAndDispatchDeleteChannelMessages = async (
@@ -349,6 +349,7 @@ export const parseAndDispatchDeleteChannelMessages = async (
     const msg = { ...(value as Message) };
     msg.sSts = 'DEL2';
     msg.status = 'toBeSent';
+    //@ts-ignore
     messagesMap[key] = msg;
   }
   await dispatch(

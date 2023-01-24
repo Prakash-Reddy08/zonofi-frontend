@@ -1,12 +1,11 @@
 //@ts-nocheck
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import { getLedgerSuccess } from './LedgerSlice';
 import { downloadsOperations } from '../Downloads';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
-
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 export const getLedgerPartyList = (payload) => async (dispatch) => {
   const { workspaceId, ...paramObject } = payload;
   const params = _pickBy(paramObject, _identity);

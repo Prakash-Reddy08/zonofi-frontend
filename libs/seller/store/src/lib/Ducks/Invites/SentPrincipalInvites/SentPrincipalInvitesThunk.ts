@@ -1,15 +1,14 @@
 //@ts-nocheck
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { bugsnagService } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
+import { bugsnagService } from '@zonofi/seller-utilities';
+import { AlertMessage } from '@zonofi/shared';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { Api } from '@zonofi/seller-helpers';
 import {
   getCustomerListSuccess,
   updateCustomer,
 } from './SentPrincipalInvitesSlice';
-import { apiConstants } from '@zonofi/seller-helpers';
+import { Api, apiConstants } from '../../../Middlewares';
 
 export const sendPrincipalInvite = createAsyncThunk(
   'invites/sendPrincipalInvite',

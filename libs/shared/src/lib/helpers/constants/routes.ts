@@ -149,3 +149,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   TEAM_SCREEN: 'TeamScreen',
   ADD_TEAM_MEMBER_SCREEN: 'AddTeamMemberScreen',
 };
+
+export const COMMUNICATION_WEB_APP_ROUTES = {};

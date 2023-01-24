@@ -1,5 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import {
   CustomerListResponse,
   CustomerPartyAccount,
@@ -35,7 +35,7 @@ import {
   addFilterCustomerList,
   filterSearchedList,
 } from './customersSlice';
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 

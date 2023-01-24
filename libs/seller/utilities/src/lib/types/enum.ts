@@ -143,3 +143,9 @@ export enum NotificationChannelIds {
   INSIGHTS = 'GRAPHSANDINSIGHTS',
   PROMOTIONAL = 'MARKETINGANDPROMOTIONAL',
 }
+export enum ThreadTypesEnum {
+  Thread = 'TH',
+  IssueThread = 'THT',
+  SingleThread = 'THS',
+  GroupThread = 'THG',
+}

@@ -1,4 +1,4 @@
-import messaging from '@react-native-firebase/messaging';
+// import messaging from '@react-native-firebase/messaging';
 import {
   dispatch,
   getFCMToken,
@@ -13,8 +13,9 @@ export const useFCMService = () => {
   const [updateToken] = useUpdateFCMTokenMutation();
 
   const initializeAndDispatchFCMToken = async (userId: string) => {
-    await messaging().registerDeviceForRemoteMessages();
-    const token = await messaging().getToken();
+    // await messaging().registerDeviceForRemoteMessages();
+    // const token = await messaging().getToken();
+    const token = '';
     if (fcmToken !== token && userId) {
       updateToken({
         appName: AppName.SELLER,

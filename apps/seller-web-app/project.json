@@ -47,10 +47,11 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/webpack:dev-server",
+      "executor": "@nrwl/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "hmr": true
+        "hmr": true,
+        "port": 4200
       },
       "configurations": {
         "production": {
@@ -77,7 +78,24 @@
         "jestConfig": "apps/seller-web-app/jest.config.ts",
         "passWithNoTests": true
       }
+    },
+    "serve-static": {
+      "executor": "@nrwl/web:file-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "seller-web-app:build",
+        "port": 4200
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "seller-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "seller-web-app:build:production"
+        }
+      }
     }
   },
-  "tags": []
+  "tags": [],
+  "implicitDependencies": ["communication-web-app", "commerce-web-app"]
 }

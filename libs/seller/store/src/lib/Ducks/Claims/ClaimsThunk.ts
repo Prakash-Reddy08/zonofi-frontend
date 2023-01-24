@@ -1,8 +1,8 @@
 //@ts-nocheck
 
-import { Api } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import { Claim } from './ClaimsModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';

@@ -1,8 +1,7 @@
 import { createSlice, createEntityAdapter } from '@reduxjs/toolkit';
 import { messagesSlice } from './MessagesSlice';
-import { processMessagesToPubnub } from '@zonofi/seller-helpers';
-//@ts-ignore
-import { queue } from '@zonofi/seller-helpers';
+import { processMessagesToPubnub } from '../../Pubnub/PubnubService';
+import { queue } from '../../Middlewares';
 
 export const queueMessagesAdapter = createEntityAdapter({
   // Keep the "all IDs" array sorted based on book titles

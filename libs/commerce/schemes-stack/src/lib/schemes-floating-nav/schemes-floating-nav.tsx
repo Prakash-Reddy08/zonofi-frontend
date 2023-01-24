@@ -32,14 +32,14 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
       </TouchableOpacity>
     </View>
   ) : (
-    <FloatingAction
-      color={colors.venetianRed.color}
-      iconWidth={20}
-      overlayColor={colors.charlestonGreen.color}
-      onPressMain={openProducts}
-      iconHeight={20}
-      position="right"
-    />
+    <View style={styles.floatingContainer}>
+      <TouchableOpacity
+        style={styles.innerfloatingCircle}
+        onPress={openProducts}
+      >
+        <Icon type="feather" name="plus" color={colors.white.color} size={40} />
+      </TouchableOpacity>
+    </View>
   );
 };
 
@@ -85,6 +85,21 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     backgroundColor: colors.burntSienna.color,
+  },
+  floatingContainer: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  innerfloatingCircle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.venetianRed.color,
+    alignSelf: 'flex-end',
+    bottom: 25,
+    right: 25,
   },
 });
 

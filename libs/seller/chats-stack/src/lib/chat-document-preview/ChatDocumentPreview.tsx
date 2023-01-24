@@ -12,7 +12,7 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from '@react-native-community/blur';
+// import { BlurView } from '@react-native-community/blur';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
@@ -54,7 +54,11 @@ export const DocumentPreview = (props) => {
     Keyboard.addListener('keyboardDidShow', onKeyboardDidShow);
     Keyboard.addListener('keyboardDidHide', onKeyboardDidHide);
     return () => {
+      //@ts-ignore
+      //TO-DO
       Keyboard.removeListener('keyboardDidShow', onKeyboardDidShow);
+      //@ts-ignore
+      //TO-DO
       Keyboard.removeListener('keyboardDidHide', onKeyboardDidHide);
     };
   }, []);
@@ -74,12 +78,16 @@ export const DocumentPreview = (props) => {
       onBackdropPress={onCloseModal}
       onRequestClose={onCloseModal}
     >
-      <BlurView
+      {
+        //TO-DO
+        /* <BlurView
         style={StyleSheet.absoluteFill}
         blurType="dark"
         blurAmount={10}
         reducedTransparencyFallbackColor="white"
-      />
+      /> */
+      }
+      <View />
 
       <View style={styles.container}>
         <View style={styles.modal}>
@@ -93,12 +101,29 @@ export const DocumentPreview = (props) => {
             <Text
               style={[
                 fonts.regular,
+                //@ts-ignore
+                //TO-DO
                 { color: colors.white, fontSize: 18, textAlign: 'center' },
               ]}
             >
-              Send{' '}
-              <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
-                “{selectedImage?.contentUrl ?? ''}“
+              Send
+              <Text
+                style={[
+                  //@ts-ignore
+                  //TO-DO
+                  fonts.bold,
+                  //TO-DO
+                  //@ts-ignore
+                  { color: colors.white, fontSize: 18 },
+                ]}
+              >
+                “
+                {
+                  //@ts-ignore
+                  //TO-DO
+                  selectedImage?.contentUrl ?? ''
+                }
+                “
               </Text>{' '}
               to channel {title}?
             </Text>
@@ -123,8 +148,12 @@ export const DocumentPreview = (props) => {
               >
                 <Text
                   style={[
+                    //@ts-ignore
+                    //TO-DO
                     fonts.semiBold,
                     fontSize.p2,
+                    //@ts-ignore
+                    //TO-DO
                     { color: colors.white, letterSpacing: 0 },
                   ]}
                 >
@@ -135,10 +164,17 @@ export const DocumentPreview = (props) => {
             <TouchableOpacity onPress={onCloseModal}>
               <Text
                 style={[
+                  //@ts-ignore
+                  //TO-DO
                   fonts.semiBold,
                   fontSize.p2,
 
-                  { color: colors.white, letterSpacing: 0 },
+                  {
+                    //@ts-ignore
+                    //TO-DO
+                    color: colors.white,
+                    letterSpacing: 0,
+                  },
                 ]}
               >
                 Cancel

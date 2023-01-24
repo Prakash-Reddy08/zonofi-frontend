@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import localForage from 'localforage';
-import { isWeb } from './config';
+import { Platform } from 'react-native';
+// import { isWeb } from '../lib';
 
 let localStorage;
-if (isWeb()) {
+if (Platform.OS === 'web') {
   //   localForage.setDriver([localForage.WEBSQL, localForage.INDEXEDDB]);
   // localForage.setDriver(localForage.LOCALSTORAGE);
   localStorage = localForage;

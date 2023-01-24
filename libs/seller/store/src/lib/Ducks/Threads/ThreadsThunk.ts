@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { Api } from '@zonofi/seller-helpers';
+import { Api } from '../../Middlewares';
 import {
   getThreadsSuccess,
   getThreadsFailed,
@@ -11,9 +11,9 @@ import {
   createUUID,
   bugsnagService,
   ThreadTypesEnum,
-} from '@zonofi/seller-helpers';
+} from '@zonofi/seller-utilities';
 import { initializeChannel } from '../ChannelsNew/Utils';
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 import { isArray } from 'lodash';
 import { getTotalRecordsThreads, unreadMessegeCountThread } from './Selectors';
 import { threadOperations } from '.';

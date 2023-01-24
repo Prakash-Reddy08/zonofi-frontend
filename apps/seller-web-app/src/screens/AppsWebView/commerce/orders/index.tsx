@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
   dispatch,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
+  store,
   useAppSelector,
   userOperations,
   workspacesOperations,
@@ -14,6 +15,9 @@ import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import { envConfig } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
+import { Text } from 'react-native';
+import { useLocation } from 'react-router-dom';
+
 
 interface OrderScreenProps {
   workspaceData: any;
@@ -32,6 +36,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
   //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
+
 
   const linkedWorkspace =
     //@ts-ignore
@@ -60,31 +65,30 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     }
   };
 
+  console.log(route, 'route?.params');
+
   const attributes = {
     src:
       buttonVariant === 'EmptyOrder' || route?.params?.createOrder
-        ? `${commerceAppUrl}empty-order?token=${token}&wid=${
-            selectedPrincipal.principalWorkspaceId
-          }&cid=${selectedPrincipal.inviteId}&cwid=${
-            linkedWorkspace?.clientWorkspaceId
-          }&type=${route?.params?.salesPage ? 'S' : 'P'}`
+        ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId
+        }&cid=${selectedPrincipal.inviteId}&cwid=${linkedWorkspace?.clientWorkspaceId
+        }&type=${route?.params?.salesPage ? 'S' : 'P'}`
         : route?.params?.orderId
-        ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-        : `${commerceAppUrl}?token=${token}&swid=${
-            route?.params?.salesPage
-              ? workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
-          }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${
-            selectedPrincipal.inviteId
-          }&oid=${route?.params?.orderId}&refid=${
-            selectedPrincipal.referenceNumber
-          }&pid=${selectedPrincipal.id}&type=${
-            route?.params?.salesPage ? 'S' : 'P'
+          ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
+          : `${commerceAppUrl}?token=${token}&swid=${route?.params?.salesPage
+            ? workspaceData?.id
+            : linkedWorkspace?.principalWorkspaceId
+          }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${selectedPrincipal.inviteId
+          }&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber
+          }&pid=${selectedPrincipal.id}&type=${route?.params?.salesPage ? 'S' : 'P'
           }`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
   };
+  const storeData = store.getState();
+
+  const CommerceWebApp = React.lazy(() => import('commerce-web-app/Module'));
 
   return (
     <View style={{ flex: 1 }}>
@@ -118,10 +122,18 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 )}
               </View>
 
-              <IframeComm
-                attributes={attributes}
-                handleReceiveMessage={onReceiveMessage}
-              />
+              <Suspense fallback={<Text>...LOADING</Text>}>
+                <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
+                  <CommerceWebApp
+                    token={token}
+                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
+                    inviteId={selectedPrincipal.inviteId}
+                    principalId={selectedPrincipal.id}
+                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
+                  />
+                </View>
+              </Suspense>
             </View>
           </View>
         </View>

@@ -28,7 +28,8 @@ export const RenderReply = (props) => {
                     flexDirection: 'row',
                     flexWrap: 'wrap',
                     alignItems: 'center',
-                    paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
+
+                    paddingRight: tempMsg.type === 'image' ? 10 : 0,
                   }}
                 >
                   <Icon
@@ -58,10 +59,10 @@ export const RenderReply = (props) => {
                     numberOfLines={1}
                   >
                     {' '}
-                    {tempMsg?.user?.firstName}
+                    {tempMsg?.user?.fName}
                   </Text>
 
-                  {tempMsg.contentType === 'image' ? (
+                  {tempMsg.type === 'image' ? (
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
@@ -100,7 +101,7 @@ export const RenderReply = (props) => {
                         {!tempMsg?.text?.length ? 'Photo' : ''}
                       </Text>
                     </View>
-                  ) : tempMsg.contentType === 'document' ? (
+                  ) : tempMsg.type === 'document' ? (
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
                     >
@@ -159,10 +160,12 @@ export const RenderReply = (props) => {
                     </Text>
                   )}
                 </View>
-                {tempMsg.contentType === 'image' && (
+                {tempMsg.type === 'image' && (
                   <View style={{ position: 'absolute', right: 0 }}>
                     <Image
                       style={styles.replyImage}
+                      //@ts-ignore
+                      //TO-DO
                       source={{ uri: tempMsg.contentUrl }}
                     />
                   </View>

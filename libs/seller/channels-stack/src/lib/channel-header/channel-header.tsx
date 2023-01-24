@@ -1,3 +1,4 @@
+import React from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { Avatar, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';

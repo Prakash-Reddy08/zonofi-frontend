@@ -2,7 +2,7 @@ import { threadsAdapter } from './ThreadsSlice';
 import { store, dispatch } from '../../root/root';
 import _orderBy from 'lodash/orderBy';
 import { threadOperations } from '.';
-import { pubnubService } from '@zonofi/seller-helpers';
+import { pubnubService } from '../../Pubnub/PubnubService';
 import moment from 'moment-timezone';
 
 export const threadsSelectors = threadsAdapter.getSelectors(
@@ -53,10 +53,10 @@ export const getTotalCountThreads = () =>
   store.getState().threadsData.threadsInfo.unreadCount;
 
 export const getThreadSorted = () => {
-  var data = store.getState().threadsData?.threads;
-  var threads = threadsNativeSelectors.selectAll(data);
+  const data = store.getState().threadsData?.threads;
+  const threads = threadsNativeSelectors.selectAll(data);
 
-  let sortedThreads = _orderBy(
+  const sortedThreads = _orderBy(
     threads,
     [
       (channel) => {
@@ -84,8 +84,8 @@ export const getThreadSorted = () => {
 };
 
 export const unreadMessegeCountThread = () => {
-  var result = Object.values(store.getState().threadsData?.threads.entities);
-  var countState = 0;
+  const result = Object.values(store.getState().threadsData?.threads.entities);
+  let countState = 0;
   if (result) {
     result.map((el) => {
       //@ts-ignore

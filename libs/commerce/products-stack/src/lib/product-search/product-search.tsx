@@ -9,16 +9,40 @@ export interface ProductSearchProps {
   searchKey: string;
 }
 
+interface EnterKeyProps {
+  nativeEvent: { key: string };
+}
+
 const ProductSearch: React.FC<ProductSearchProps> = ({
   placeholder,
   setSearchKey,
   searchKey,
 }) => {
   const [showCloseIcon, setShowCloseIcon] = useState(false);
+  const [inputTextValue, setInputTextValue] = useState('');
 
   const searchClose = () => {
     setSearchKey('');
+    setInputTextValue('');
     setShowCloseIcon(false);
+  };
+
+  const handleSearch = () => {
+    setSearchKey(inputTextValue);
+    inputTextValue?.length > 0
+      ? setShowCloseIcon(true)
+      : setShowCloseIcon(false);
+  };
+
+  const handleKeySearch = ({
+    nativeEvent: { key: keyValue },
+  }: EnterKeyProps) => {
+    if (keyValue === 'Enter') {
+      setSearchKey(inputTextValue);
+      inputTextValue?.length > 0
+        ? setShowCloseIcon(true)
+        : setShowCloseIcon(false);
+    }
   };
 
   const getComp = () => {
@@ -27,11 +51,12 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
         <TextInput
           placeholder={placeholder}
           placeholderTextColor={colors.lightGrey.color}
-          value={searchKey}
+          value={inputTextValue}
           onChangeText={(text) => {
-            setSearchKey(text);
+            setInputTextValue(text);
           }}
           style={styles.inputText}
+          onKeyPress={handleKeySearch}
         />
       </View>
     );
@@ -41,11 +66,17 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
     <View style={styles.filterContainer}>
       {getComp()}
       {!showCloseIcon ? (
-        <TouchableOpacity style={styles.searchButton}>
+        <TouchableOpacity
+          onPress={() => handleSearch()}
+          style={styles.searchButton}
+        >
           <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity onPress={searchClose} style={styles.searchButton}>
+        <TouchableOpacity
+          onPress={() => searchClose()}
+          style={styles.searchButton}
+        >
           <img src={SVGS.CloseIcon} />
         </TouchableOpacity>
       )}
@@ -70,7 +101,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     marginLeft: '15px',
     height: '100%',
-    width: '80%',
+    width: '90%',
   },
   inputText: {
     color: colors.zonoWhite.color,

@@ -31,6 +31,8 @@ const AddChannel = (props) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  //TO-DO
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   const [channelName, setChannelName] = useState('');

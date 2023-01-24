@@ -1,6 +1,6 @@
 // import ReactGA from 'react-ga';
 import GA4React from 'ga-4-react';
-import { envConfig } from '../envConfig';
+import { envConfig } from '../../lib';
 // import { firebaseApp } from '../FCM/Firebase';
 
 const ga4react = new GA4React(

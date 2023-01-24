@@ -21,7 +21,7 @@ export const ProductsListScreen: React.FC<ProductsListScreenProps> = () => {
 
   return (
     <LinearGradientCard>
-      <ProductsModal navigate={navigateToDetails} />
+      {/* <ProductsModal navigate={navigateToDetails} /> */}
     </LinearGradientCard>
   );
 };

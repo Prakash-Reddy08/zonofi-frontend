@@ -7,6 +7,7 @@ export const SLICE_FEATURE_KEY = 'miscellaneous';
 
 export const initialMiscellanousState: Miscellaneous = {
   notificationData: { notification: undefined, eventType: undefined },
+  chatsChannelId: '',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -25,12 +26,16 @@ export const miscellaneousSlice = createSlice({
         notification: action.payload.notification,
       };
     },
+    selectChatChannelId(state, action: PayloadAction<string>) {
+      state.chatsChannelId = action.payload;
+    },
   },
 });
 
 export const miscellaneousReducer = miscellaneousSlice.reducer;
 
-export const { storeNotification } = miscellaneousSlice.actions;
+export const { storeNotification, selectChatChannelId } =
+  miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
   rootState: RootState
@@ -39,4 +44,9 @@ export const getMiscellaneousSliceState = (
 export const getNotificationData = createSelector(
   getMiscellaneousSliceState,
   (state) => state.notificationData
+);
+
+export const getSelectedChatChannelId = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.chatsChannelId
 );

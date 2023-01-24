@@ -68,6 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
   setPageNo,
   lastPage = 0,
 }) => {
+  console.log(dateSelectionRange, 'schemes');
   return (
     <View style={styles.container}>
       <View style={styles.rowContainer}>
@@ -166,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
         ) : (
           <View />
         )}
-        <View style={styles.row}>
+        <View style={[styles.row]}>
           {allowDateFilter && !searchActive ? (
             <View
               style={{
@@ -181,9 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
                       : new Date()
                   }
                   endDate={
-                    dateSelectionRange
-                      ? dateSelectionRange.startDate
-                      : new Date()
+                    dateSelectionRange ? dateSelectionRange.endDate : new Date()
                   }
                   setDateSelectionRange={setDateSelectionRange}
                   setDateRange={setIsDateRange}

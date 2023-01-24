@@ -5,7 +5,7 @@ import {
 } from '@reduxjs/toolkit';
 import { UserModel } from './model';
 import { onSendOTP } from './UserThunk';
-import { AlertMessage } from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/shared';
 
 interface UserState {
   isLoading: boolean;

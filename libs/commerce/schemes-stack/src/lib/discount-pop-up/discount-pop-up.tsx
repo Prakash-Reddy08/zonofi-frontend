@@ -40,7 +40,7 @@ export const DiscountPopUp: React.FC<DiscountPopUpProps> = ({
       trigger={
         <View style={styles.container}>
           <Text style={[styles.textWhite, styles.marginR3]}>
-            {Strings.DISCOUNT}
+            {isPercent ? Strings.DISCOUNT_PERCENT : Strings.FIXED_VALUE}
           </Text>
           <img src={SVGS.DropDown} />
         </View>
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     color: colors.manatee.color,
   },
   container: {
-    paddingHorizontal: '3%',
+    paddingHorizontal: '1%',
     paddingVertical: '2%',
     flexDirection: 'row',
     alignItems: 'center',

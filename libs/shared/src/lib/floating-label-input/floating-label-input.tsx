@@ -174,7 +174,11 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             value={value}
             maxLength={maxLength}
             keyboardType={keyboardType}
-            style={isNative() && [styles.textFontStyle, { height: height }]}
+            style={
+              isNative()
+                ? [styles.textFontStyle, { height: height }]
+                : { width: '80%' }
+            }
             onChangeText={(text) => {
               if (!_.isUndefined(onChangeText)) {
                 onChangeText(text);

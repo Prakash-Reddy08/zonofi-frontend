@@ -5,4 +5,5 @@ export interface Miscellaneous {
     notification?: Notification;
     eventType?: EventType;
   };
+  chatsChannelId: string;
 }

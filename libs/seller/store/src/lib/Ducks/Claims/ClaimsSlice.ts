@@ -47,7 +47,7 @@ const claimsSlice = createSlice({
 export const { addClaimsSegments } = claimsSlice.actions;
 
 export const getClaimsState = createSelector(
-  (state: RootState) => state.claimsData.claims,
+  (state: RootState) => state?.claimsData?.claims,
   (claimsState: claimsState) => {
     return claimsState;
   }

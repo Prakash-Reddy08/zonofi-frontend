@@ -36,28 +36,29 @@ import _ from 'lodash';
 
 interface ProductsModalProps {
   navigate?: () => void;
-  openModal?: boolean;
-  setOpenModal?: (val: boolean) => void;
-  workspace?: string;
+  openModal: boolean;
+  setOpenModal: (val: boolean) => void;
+  workspaceId: string;
   inputFormParams?: CreateSchemeInputs;
   setInputFormParams?: (val: CreateSchemeInputs) => void;
+  fromSchemes?: boolean;
+  setIsRefreshSummary?: (val: boolean) => void;
 }
 
 export const ProductsModal: React.FC<ProductsModalProps> = ({
   navigate,
   openModal,
   setOpenModal,
-  workspace,
+  workspaceId,
   inputFormParams,
   setInputFormParams,
+  fromSchemes = false,
+  setIsRefreshSummary,
 }) => {
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [searchKey, setSearchKey] = useState('');
-  const location = useLocation();
-  const workspaceId = workspace || location.state.workspaceId;
   const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
-  const [modalVisible, setModalVisible] = useState(true);
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 10;
   const [startRecord, setStartRecord] = useState(1);
@@ -65,7 +66,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
   const order = useAppSelector(getActiveOrder);
-  const fromSchemes = !_.isUndefined(openModal);
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
   const [productIds, setProductIds] = useState<number[]>([]);
@@ -74,7 +74,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
     if (inputFormParams && setInputFormParams) {
       let temp: Product[] = [];
       temp =
-        response.data?.products?.filter((x) => productIds.includes(x.id)) ?? [];
+        response.data?.products?.filter((x) =>
+          productIds.includes(x.productVariants[0]?.id)
+        ) ?? [];
       if (selectedScheme === SchemeTypes.BUYXGETY) {
         if (selection === SchemeActionButtons.CONDITIONS) {
           setInputFormParams({
@@ -99,12 +101,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   };
 
   const onClose = () => {
-    setModalVisible(false);
-    setOpenModal && setOpenModal(false);
-  };
-
-  const navigateToEmptyOrder = () => {
-    window.history.back();
+    setOpenModal(false);
   };
 
   useEffect(() => {
@@ -125,6 +122,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       body: { orderId: String(order?.id), lines: addItems },
       workspaceId: workspaceId,
     });
+    onClose();
+    setIsRefreshSummary && setIsRefreshSummary(true);
     navigate && navigate();
   };
 
@@ -146,7 +145,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
     <Modal
       animationType="fade"
       transparent
-      visible={openModal ?? modalVisible}
+      visible={openModal}
       onDismiss={onClose}
     >
       <View style={styles.blur} />
@@ -155,7 +154,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
           <TouchableOpacity
             style={styles.iconView}
             onPress={() => {
-              if (!fromSchemes) navigateToEmptyOrder();
               onClose();
             }}
           >
@@ -176,12 +174,21 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              marginTop: 10,
+              justifyContent:
+                searchKey?.length > 0 ? 'space-between' : 'flex-end',
             }}
           >
-            <Text style={styles.tableTitle}>
-              {Strings.FREQUENTLY_ORDERED_SKUS}
-            </Text>
+            {searchKey?.length > 0 && (
+              <View style={styles.tableTitleContainer}>
+                <Text style={styles.tableTitle}>Search results for the </Text>
+                <Text
+                  style={[styles.tableTitle, { color: colors.zonoWhite.color }]}
+                >
+                  {searchKey}
+                </Text>
+              </View>
+            )}
             {totalRecords !== 0 ? (
               <Pagination
                 startRecord={startRecord}
@@ -199,7 +206,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
             <LoadingSpinner size={'small'} />
           ) : (
             <>
-              {response?.isError ? (
+              {response?.data?.products?.length === 0 ? (
                 <View
                   style={[
                     styles.tableContainer,
@@ -332,7 +339,11 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     opacity: 1,
     textAlign: 'left',
-    marginTop: 25,
+  },
+  tableTitleContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   noDataStyle: {
     fontSize: 16,

@@ -1,6 +1,6 @@
-import { Api } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
-import { bugsnagService, createUUID } from '@zonofi/seller-helpers';
+import { Api } from '../../../Middlewares';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService, createUUID } from '@zonofi/seller-utilities';
 import { initializeChannel } from '../../ChannelsNew/Utils';
 import { getCustomerChannelSuccess } from './CustomerChannelSlice';
 import { channelsOperations } from '../../ChannelsNew';
