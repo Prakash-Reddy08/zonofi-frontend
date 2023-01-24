@@ -19,7 +19,6 @@ import {
 } from '@zonofi/shared';
 import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
-import { useLocation } from 'react-router-dom';
 import {
   useGetProductsListMutation,
   useAddItemsToOrderMutation,
@@ -239,9 +238,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
               colors={
                 addItems?.length > 0
                   ? [
-                      colors.blueGreenLinearGradient.firstColor,
-                      colors.blueGreenLinearGradient.secondColor,
-                    ]
+                    colors.blueGreenLinearGradient.firstColor,
+                    colors.blueGreenLinearGradient.secondColor,
+                  ]
                   : [colors.onyx.color, colors.onyx.color]
               }
               start={{ x: 0, y: 1 }}
@@ -252,12 +251,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                 onPress={
                   fromSchemes
                     ? () => {
-                        addItem(productIds);
-                        onClose();
-                      }
+                      addItem(productIds);
+                      onClose();
+                    }
                     : () => {
-                        addProductsToOrder();
-                      }
+                      addProductsToOrder();
+                    }
                 }
                 style={styles.modalButton}
                 disabled={

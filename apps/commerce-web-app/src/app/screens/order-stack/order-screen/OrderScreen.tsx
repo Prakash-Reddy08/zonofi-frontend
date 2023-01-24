@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
 import { OrderList } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  getToken,
   useAppSelector,
-  useLazyGetUserQuery,
-  dispatch,
-  addToken,
   useLazyListOrdersQuery,
-  updatePrincipalWorkspaceDetails,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -35,22 +30,13 @@ const Filters = [
 ];
 
 export const OrderScreen: React.FC = () => {
-  const [fetchUser, userResponse] = useLazyGetUserQuery();
-  const [searchParams] = useSearchParams();
+
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  // const token = searchParams.get('token');
-  // const customerWorkspaceId = searchParams.get('cwid');
-  // const inviteId = searchParams.get('cid');
-  // const principalId = searchParams.get('pid');
-  // const sellerWorkspaceId = searchParams.get('swid');
-  // const transactionType = searchParams.get('type') || 'P';
-  // const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
 
   const [pageNo, setPageNo] = useState(1);
@@ -79,15 +65,11 @@ export const OrderScreen: React.FC = () => {
   };
 
   const navigate = useNavigate();
-
   React.useEffect(() => {
     if (
       (response?.isError &&
         isFetchBaseQueryError(response.error) &&
-        response.error.status === 401) ||
-      (userResponse.isError &&
-        isFetchBaseQueryError(userResponse.error) &&
-        userResponse.error.status === 401)
+        response.error.status === 401)
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -98,20 +80,11 @@ export const OrderScreen: React.FC = () => {
         orderListScreen: true,
       });
     }
-  }, [response, userResponse]);
+  }, [response]);
 
-  // React.useEffect(() => {
-  //   if (token) {
-  //     dispatch(addToken(token));
-  //   }
-  // }, [token]);
-
-  // React.useEffect(() => {
-  //   if (tokenValue) fetchUser();
-  // }, [tokenValue]);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
-    let oldSelectedFilter = new Map(selectedFilters);
+    const oldSelectedFilter = new Map(selectedFilters);
     if (oldSelectedFilter.get(`${item.name}`)) {
       oldSelectedFilter.delete(`${item.name}`);
     } else {
@@ -130,21 +103,10 @@ export const OrderScreen: React.FC = () => {
     setFilters(temp);
   }, [selectedFilters]);
 
-  // React.useEffect(() => {
-  //   if (sellerWorkspaceId && customerWorkspaceId)
-  //     dispatch(
-  //       updatePrincipalWorkspaceDetails({
-  //         sellerId: sellerWorkspaceId,
-  //         customerId: customerWorkspaceId,
-  //         type: transactionType,
-  //         inviteId: inviteId,
-  //         id: principalId,
-  //       })
-  //     );
-  // }, [sellerWorkspaceId, customerWorkspaceId]);
 
   React.useEffect(() => {
-    if (selectedPrincipal.sellerId && selectedPrincipal.customerId) {
+    //Incase of principal login customerWorkspaceId will be empty
+    if (selectedPrincipal.sellerId) {
       fetch({
         customerWorksapceId: selectedPrincipal.customerId,
         sellerWorkspaceId: selectedPrincipal.sellerId,

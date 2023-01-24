@@ -82,17 +82,17 @@ export const getOrdersSliceState = (rootState: RootState): OrderData =>
 
 export const getActiveOrder = createSelector(
   getOrdersSliceState,
-  (state) => state.order
+  (state) => state?.order
 );
 export const getPrincipalWorkspaceDetails = createSelector(
   getOrdersSliceState,
-  (state) => state.principalWorkspaceDetails
+  (state) => state?.principalWorkspaceDetails
 );
 export const getOrderRequest = createSelector(
   getOrdersSliceState,
-  (state) => state.request
+  (state) => state?.request
 );
 export const getFulfillmentLocations = createSelector(
   getOrdersSliceState,
-  (state) => state.fulfillmentLocations
+  (state) => state?.fulfillmentLocations
 );

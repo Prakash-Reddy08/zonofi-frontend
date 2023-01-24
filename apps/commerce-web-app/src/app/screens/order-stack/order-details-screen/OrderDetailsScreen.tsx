@@ -25,15 +25,17 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
+import { useLinkTo } from '@react-navigation/native';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-interface OrderDetailsScreenProps { }
 
-export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
+const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const [fetchLocation, locationResponse] =
     useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
@@ -41,12 +43,9 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     getPrincipalWorkspaceDetails
   );
   const workspaceId =
-    searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
-  const orderId = parseInt(searchParams?.get('oid')) || orderDetails?.id;
-  const customerInviteId =
-    principalWorkspaceDetails?.inviteId || searchParams.get('cid');
-  const navigate = useNavigate();
-  const token = searchParams.get('token');
+    principalWorkspaceDetails?.sellerId;
+  const inviteId =
+    principalWorkspaceDetails?.inviteId;
   const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
   const [fetchPrincipalLedger, principalLedgerResponse] =
@@ -56,23 +55,18 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
   const [openModal, setOpenModal] = useState(false);
+  const orderId = parseInt(searchParams.get('oid') || '0')
 
   const handleShowModal = () => {
     setModalVisible(true);
   };
 
   React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
-
-  React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
-      inviteId: customerInviteId,
+      inviteId: inviteId,
     });
-  }, [workspaceId, customerInviteId]);
+  }, [workspaceId, inviteId]);
 
   React.useEffect(() => {
     fetchPrincipalLedger({
@@ -232,7 +226,7 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
             <SummaryHeader
               navigate={() =>
                 navigate(
-                  `${ROUTES.ORDER_LIST}?swid=${principalWorkspaceDetails?.sellerId}&cwid=${principalWorkspaceDetails.customerId}&type=${principalWorkspaceDetails?.type}&cid=${principalWorkspaceDetails?.inviteId}&pid=${principalWorkspaceDetails?.id}`
+                  `${ROUTES.ORDER_LIST}`
                 )
               }
               summaryData={summaryData}
@@ -288,3 +282,5 @@ export const OrderDetailsScreen: React.FC<OrderDetailsScreenProps> = () => {
     </>
   );
 };
+
+export default OrderDetailsScreen
