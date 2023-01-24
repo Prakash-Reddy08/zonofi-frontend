@@ -38,6 +38,8 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
       // dispatch(getWorkspacesSuccess({ workspaces: workspaces }));
       let i = 0;
       for (i = 0; i < workspaces?.length; i++) {
+        workspaces[i].isInZonoMoney = true;
+        workspaces[i].isPaymentInvoicesAvailable = true;
         // const response1 = await Api.get(
         //   `invoiceservice/kyc?workspaceId=${workspaces[i].id}`
         // );
