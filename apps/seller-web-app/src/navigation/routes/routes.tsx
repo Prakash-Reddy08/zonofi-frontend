@@ -318,6 +318,9 @@ const linking = {
               schemes: {
                 path: 'schemes',
               },
+              emptyOrder: {
+                path: 'emptyOrder'
+              },
               commerceApp: {
                 path: 'commerceApp',
               },

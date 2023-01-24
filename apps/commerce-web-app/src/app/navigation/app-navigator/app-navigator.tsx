@@ -3,18 +3,19 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {
   CreateSchemesScreen,
   EmptyOrderScreen,
-  OrderDetailsScreen,
+  LoadingScreen,
   OrderScreen,
   ProductsListScreen,
   SchemesScreen,
 } from '../../screens';
+import OrderDetailsScreen from '../../screens/order-stack/order-details-screen/OrderDetailsScreen';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={'*'} element={<OrderScreen />} />
+        <Route path={'*'} element={<LoadingScreen />} />
         <Route path={ROUTES.ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.ORDER_DETAILS_SCREEN}

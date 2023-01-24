@@ -26,20 +26,13 @@ import moment from 'moment';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 
-interface EmptyOrderScreenProps {}
+interface EmptyOrderScreenProps { }
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
   const [fetchLocation, fetchLocationResponse] =
     useLazyGetFulfillmentLocationsQuery();
-  const [searchParams] = useSearchParams();
-  const workspaceId = searchParams.get('wid');
-  const principalId = searchParams.get('pid');
-  const customerInviteId = searchParams.get('cid');
-  const customerWorkspaceId = searchParams.get('cwid');
-  const transactionType = searchParams.get('type');
   const navigate = useNavigate();
-  const tokenValue = searchParams.get('token');
   const storeToken = useAppSelector(getToken);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -51,9 +44,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   };
 
   const navigateToOrderScreen = () => {
-    sendMessageToMainApp({
-      emptyOrderGoBack: true,
-    });
+    navigate(`${ROUTES.ORDER_LIST}`);
   };
 
   const navigateToDetails = () => {
@@ -80,30 +71,16 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: response?.originalArgs?.body?.sellerWorkspaceId,
-          customerId: customerWorkspaceId,
-          type: transactionType || 'P',
-          inviteId: customerInviteId,
-          id: principalId,
-        })
-      );
       dispatch(addOrderRequest(response?.originalArgs?.body));
     }
   }, [response]);
 
-  React.useEffect(() => {
-    if (tokenValue) {
-      dispatch(addToken(tokenValue));
-    }
-  }, [storeToken, tokenValue]);
 
   React.useEffect(() => {
     if (storeToken) {
       fetchLocation({
-        principalWorkspaceId: workspaceId,
-        inviteId: customerInviteId,
+        principalWorkspaceId: principalWorkspaceDetails?.sellerId,
+        inviteId: principalWorkspaceDetails?.inviteId,
       });
     }
   }, [storeToken]);
@@ -113,7 +90,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
       post({
         body: {
           documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
-          customerId: customerInviteId,
+          customerId: principalWorkspaceDetails?.inviteId,
           status: OrderStatus.PAYMENT_AUTHORIZED,
           fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find(
             (x) => x.isDefault
@@ -125,16 +102,16 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-              Math.random() * 486
-            )}`,
+                Math.random() * 486
+              )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
           orderLine: [],
-          sellerWorkspaceId: workspaceId,
+          sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
           customerWorkspaceId: principalWorkspaceDetails?.customerId,
         },
-        workspaceId: workspaceId,
+        workspaceId: principalWorkspaceDetails.sellerId,
       });
   }, [fetchLocationResponse]);
 
@@ -169,7 +146,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           navigate={navigateToDetails}
           openModal={openModal}
           setOpenModal={setOpenModal}
-          workspaceId={workspaceId}
+          workspaceId={principalWorkspaceDetails.sellerId}
         />
       )}
     </>

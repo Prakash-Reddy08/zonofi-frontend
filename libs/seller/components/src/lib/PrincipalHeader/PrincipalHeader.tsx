@@ -33,7 +33,7 @@ import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import SmartFilter from '../SmartFilter/SmartFilter';
 
-interface ZonoMoneyHeaderProps {}
+interface ZonoMoneyHeaderProps { }
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -111,6 +111,8 @@ const PrincipalHeader = ({
     });
     navigation.navigate(screen, params);
   };
+
+
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -499,7 +501,7 @@ const PrincipalHeader = ({
       {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
-        buttonVariant !== 'EmptyOrder' && (
+        buttonVariant !== 'CreatingOrder' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -514,7 +516,7 @@ const PrincipalHeader = ({
             onPress={async () => {
               buttonVariant === 'SubmitOrder'
                 ? await handleSubmitOrder()
-                : linkTo(`/admin/principal/commerceApp?createOrder=${true}`);
+                : linkTo('/admin/principal/emptyOrder');
             }}
           >
             {buttonVariant === 'SubmitOrder' ? (
@@ -855,7 +857,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

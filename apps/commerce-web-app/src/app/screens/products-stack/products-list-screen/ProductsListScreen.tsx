@@ -1,15 +1,15 @@
 import { LinearGradientCard } from '@zonofi/shared';
 import React from 'react';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 
-interface ProductsListScreenProps {}
+interface ProductsListScreenProps { }
 
 export const ProductsListScreen: React.FC<ProductsListScreenProps> = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const fromSchemes = location.state.fromSchemes;
+  // const location = useLocation();
+  const fromSchemes = true;
 
   const navigateToDetails = () => {
     if (fromSchemes) {

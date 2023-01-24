@@ -39,29 +39,29 @@ export const getPaymentInvoiceRecords =
       })
       .join('&');
     try {
-      const response: AxiosResponse<PaymentInvoices> = await Api.get(
-        `invoiceservice/invoices/${workspaceId}?${queryParams}`
-      );
-      if (!isNoNeedToDispatch) {
-        await dispatch(
-          getPaymentInvoiceSuccess({
-            invoices: response.data.invoices,
-            pageNo: payload.pageNo,
-            endRecord: response.data.endRecord,
-            startRecord: response.data.startRecord,
-            totalInvoices: response.data.totalInvoices,
-          })
-        );
-      } else if (response.data.totalInvoices > 0) {
-        await dispatch(
-          sessionOperations.writeSessionData({
-            param: 'isPaymentInvoicesAvailable',
-            value: true,
-          })
-        );
-      }
+      // const response: AxiosResponse<PaymentInvoices> = await Api.get(
+      //   `invoiceservice/invoices/${workspaceId}?${queryParams}`
+      // );
+      // if (!isNoNeedToDispatch) {
+      //   await dispatch(
+      //     getPaymentInvoiceSuccess({
+      //       invoices: response.data.invoices,
+      //       pageNo: payload.pageNo,
+      //       endRecord: response.data.endRecord,
+      //       startRecord: response.data.startRecord,
+      //       totalInvoices: response.data.totalInvoices,
+      //     })
+      //   );
+      // } else if (response.data.totalInvoices > 0) {
+      //   await dispatch(
+      //     sessionOperations.writeSessionData({
+      //       param: 'isPaymentInvoicesAvailable',
+      //       value: true,
+      //     })
+      //   );
+      // }
 
-      return response;
+      return new PaymentInvoices();
     } catch (err) {
       if (err && err.response && err.response.status !== 401) {
         console.log(err);

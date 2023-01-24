@@ -16,8 +16,6 @@ import { connect } from 'react-redux';
 import { envConfig } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import { Text } from 'react-native';
-import { useLocation } from 'react-router-dom';
-
 
 interface OrderScreenProps {
   workspaceData: any;
@@ -36,7 +34,6 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
   //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
-
 
   const linkedWorkspace =
     //@ts-ignore
@@ -86,9 +83,10 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     height: '100%',
     frameBorder: 0,
   };
-  const storeData = store.getState();
 
-  const CommerceWebApp = React.lazy(() => import('commerce-web-app/Module'));
+  const CommerceWebApp = React.lazy(
+    async () => await import('commerce-web-app/Module')
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -126,11 +124,24 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
                   <CommerceWebApp
                     token={token}
+                    buttonVariant={buttonVariant}
                     clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal.inviteId}
                     principalId={selectedPrincipal.id}
-                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
+                    principalWorkspaceId={route?.params?.salesPage ? workspaceData?.id
+                      : linkedWorkspace?.principalWorkspaceId}
+                    orderId={route?.params?.orderId}
+                    route={
+                      route?.params?.orderId
+                        ? 'order-details'
+                        : ''
+                    }
+                    queryParams={
+                      route?.params?.orderId
+                        ? `oid=${route?.params?.orderId}`
+                        : ''
+                    }
                   />
                 </View>
               </Suspense>

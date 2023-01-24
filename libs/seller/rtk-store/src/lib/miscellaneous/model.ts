@@ -6,4 +6,10 @@ export interface Miscellaneous {
     eventType?: EventType;
   };
   chatsChannelId: string;
+  appParams: AppParams;
+}
+
+export interface AppParams {
+  route: string;
+  queryParams: string;
 }
