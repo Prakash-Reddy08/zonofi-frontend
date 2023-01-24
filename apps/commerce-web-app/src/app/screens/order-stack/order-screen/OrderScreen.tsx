@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { OrderList } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
-  useLazyGetUserQuery,
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
-  getAppParams,
 } from '@zonofi/seller-rtk-store';
 import {
   isFetchBaseQueryError,
@@ -17,7 +15,6 @@ import {
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { Header } from '@zonofi/commerce-design-system';
-import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -40,13 +37,6 @@ export const OrderScreen: React.FC = () => {
   });
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  // const token = searchParams.get('token');
-  // const customerWorkspaceId = searchParams.get('cwid');
-  // const inviteId = searchParams.get('cid');
-  // const principalId = searchParams.get('pid');
-  // const sellerWorkspaceId = searchParams.get('swid');
-  // const transactionType = searchParams.get('type') || 'P';
-  // const tokenValue = useAppSelector(getToken);
   const [isDateRange, setIsDateRange] = useState(false);
 
   const [pageNo, setPageNo] = useState(1);
@@ -75,11 +65,6 @@ export const OrderScreen: React.FC = () => {
   };
 
   const navigate = useNavigate();
-
-
-
-
-
   React.useEffect(() => {
     if (
       (response?.isError &&
@@ -97,15 +82,6 @@ export const OrderScreen: React.FC = () => {
     }
   }, [response]);
 
-  // React.useEffect(() => {
-  //   if (token) {
-  //     dispatch(addToken(token));
-  //   }
-  // }, [token]);
-
-  // React.useEffect(() => {
-  //   if (tokenValue) fetchUser();
-  // }, [tokenValue]);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     const oldSelectedFilter = new Map(selectedFilters);
@@ -128,22 +104,9 @@ export const OrderScreen: React.FC = () => {
   }, [selectedFilters]);
 
 
-
-  // React.useEffect(() => {
-  //   if (sellerWorkspaceId && customerWorkspaceId)
-  //     dispatch(
-  //       updatePrincipalWorkspaceDetails({
-  //         sellerId: sellerWorkspaceId,
-  //         customerId: customerWorkspaceId,
-  //         type: transactionType,
-  //         inviteId: inviteId,
-  //         id: principalId,
-  //       })
-  //     );
-  // }, [sellerWorkspaceId, customerWorkspaceId]);
-
   React.useEffect(() => {
-    if (selectedPrincipal.sellerId && selectedPrincipal.customerId) {
+    //Incase of principal login customerWorkspaceId will be empty
+    if (selectedPrincipal.sellerId) {
       fetch({
         customerWorksapceId: selectedPrincipal.customerId,
         sellerWorkspaceId: selectedPrincipal.sellerId,
