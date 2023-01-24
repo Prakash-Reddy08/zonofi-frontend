@@ -30,7 +30,6 @@ const Filters = [
 ];
 
 export const OrderScreen: React.FC = () => {
-
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
@@ -67,9 +66,9 @@ export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
   React.useEffect(() => {
     if (
-      (response?.isError &&
-        isFetchBaseQueryError(response.error) &&
-        response.error.status === 401)
+      response?.isError &&
+      isFetchBaseQueryError(response.error) &&
+      response.error.status === 401
     ) {
       sendMessageToMainApp({
         tokenExpired: true,
@@ -81,7 +80,6 @@ export const OrderScreen: React.FC = () => {
       });
     }
   }, [response]);
-
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     const oldSelectedFilter = new Map(selectedFilters);
@@ -102,7 +100,6 @@ export const OrderScreen: React.FC = () => {
     }
     setFilters(temp);
   }, [selectedFilters]);
-
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -125,8 +122,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-              status: filters,
-            })
+                status: filters,
+              })
             : '',
       });
     }

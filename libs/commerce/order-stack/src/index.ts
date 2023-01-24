@@ -1,3 +1,4 @@
+export * from './lib/order-summary-item/order-summary-item';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/summary-header/summary-header';
 export * from './lib/order-details-table/order-details-table';
@@ -8,4 +9,4 @@ export * from './lib/add-order-button/add-order-button';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/orders-floating-nav/orders-floating-nav';
 export * from './lib/fulfillment-select-input/fulfillment-select-input';
-export * from "./lib/order-details-sort/order-details-sort"
+export * from './lib/order-details-sort/order-details-sort';
