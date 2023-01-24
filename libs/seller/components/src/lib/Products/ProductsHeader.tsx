@@ -104,7 +104,6 @@ const ProductsHeader = (props) => {
 
   return (
     <View style={styles.header}>
-      <AppliedSmartFilterView />
       <View>
         <Text style={styles.text}>Product View</Text>
         <View style={styles.records}>

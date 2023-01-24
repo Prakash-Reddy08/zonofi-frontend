@@ -19,31 +19,25 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { colors } from './colors';
 
-
 export const AppliedSmartFilterView: React.FC<any> = () => {
   const [hover, setHover] = useState('');
   const filterInputs = useAppSelector(getAppliedFilters);
 
   const handleItemCancellation = (key: string, id: string) => {
-    const newValue = filterInputs.listInputItem[key].map(
-      (item) => {
-        return {
-          ...item,
-          selected:
-            item.id === id ? false : item.selected,
-        };
-      }
-    );
+    const newValue = filterInputs.listInputItem[key].map((item) => {
+      return {
+        ...item,
+        selected: item.id === id ? false : item.selected,
+      };
+    });
     dispatch(
       updateListInputItem({
         value: newValue,
         key: key,
       })
     );
-    dispatch(updateAppliedFilters())
+    dispatch(updateAppliedFilters());
   };
-
-
 
   const getPopFilter = (listInputItem: ListInputItem) => {
     return (
@@ -52,7 +46,6 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           return (
             listInputItem[key]?.some((x) => x.selected) && (
               <Popup
-
                 trigger={
                   listInputItem[key] && (
                     <View style={styles.filterContainer}>
@@ -142,7 +135,11 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   };
 
   function isListInputItem(
-    value: ArithmeticOperatorInputItem | ListInputItem | StringInputItem | BooleanInputItem
+    value:
+      | ArithmeticOperatorInputItem
+      | ListInputItem
+      | StringInputItem
+      | BooleanInputItem
   ): value is ListInputItem {
     return (
       !_.isEmpty(value) &&
@@ -152,26 +149,31 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   }
 
   const FilterOptions = (
-    filterInputs: ArithmeticOperatorInputItem | ListInputItem | StringInputItem | BooleanInputItem
+    filterInputs:
+      | ArithmeticOperatorInputItem
+      | ListInputItem
+      | StringInputItem
+      | BooleanInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
       return getPopFilter(filterInputs);
     }
     return null;
-
   };
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.regularText}>Applied Filters</Text>
-      {filterInputs &&
-        Object.keys(filterInputs).map((filter) => {
-          const ff = FilterOptions(filterInputs[filter]);
-          return ff;
-        })}
-    </View>
+    <>
+      <View style={styles.container}>
+        <Text style={styles.regularText}>Applied Filters</Text>
+        {filterInputs &&
+          Object.keys(filterInputs).map((filter) => {
+            const ff = FilterOptions(filterInputs[filter]);
+            return ff;
+          })}
+      </View>
+    </>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {

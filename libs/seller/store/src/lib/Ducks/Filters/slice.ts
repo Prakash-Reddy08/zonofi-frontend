@@ -35,15 +35,28 @@ const filtersSlice = createSlice({
   reducers: {
     addListInputItems(
       state,
-      action: PayloadAction<{ inputItems: any[]; key: string }>
+      action: PayloadAction<{
+        inputItems: any[];
+        key: string;
+        parentIdRequired?: boolean;
+      }>
     ) {
       state.filters.listInputItem[action.payload.key] =
         action.payload.inputItems.map((x) => {
-          return {
-            id: x.id,
-            value: x.value,
-            selected: false,
-          };
+          if (action.payload.parentIdRequired) {
+            return {
+              id: x.id,
+              value: x.value,
+              selected: false,
+              parentId: x?.parentId,
+            };
+          } else {
+            return {
+              id: x.id,
+              value: x.value,
+              selected: false,
+            };
+          }
         });
     },
     updateListInputItem(
@@ -127,6 +140,7 @@ const filtersSlice = createSlice({
                 parentId: x.id,
               };
             }),
+            parentIdRequired: true,
           },
           type: 'productsFacets/all/fulfilled',
         });

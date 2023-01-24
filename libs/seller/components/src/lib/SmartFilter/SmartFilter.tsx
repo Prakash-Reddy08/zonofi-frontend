@@ -37,8 +37,8 @@ interface SmartFilterProps {
   listInputItemOptions: ListInputItemOptions[];
   workspaceId?: string;
   customersList?: any;
-  productsFacetsList?: any
-  hierarchyRoutesList?: any
+  productsFacetsList?: any;
+  hierarchyRoutesList?: any;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -46,30 +46,32 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
   customersList,
   productsFacetsList,
-
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
+  const [includePending, setIncludePending] = useState(true);
   useEffect(() => {
-    listInputItemOptions && listInputItemOptions?.forEach((x) => {
-      switch (x) {
-        case ListInputItemOptions.customers:
-          customersList(workspaceId);
-          break;
-        case ListInputItemOptions.routes:
-          hierarchyRoutesList(workspaceId);
-          break;
-        case ListInputItemOptions.productsFacets:
-          productsFacetsList({
-            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-            workspaceId: workspaceId,
-          });
-          break;
-        default:
-          break;
-      }
-    });
+    listInputItemOptions &&
+      listInputItemOptions?.forEach((x) => {
+        switch (x) {
+          case ListInputItemOptions.customers:
+            customersList(workspaceId);
+            break;
+          case ListInputItemOptions.routes:
+            hierarchyRoutesList(workspaceId);
+            break;
+          case ListInputItemOptions.productsFacets:
+            productsFacetsList({
+              sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+              workspaceId: workspaceId,
+              customerWorksapceId: selectedPrincipal?.workspaceId,
+            });
+            setIncludePending(false);
+            break;
+          default:
+            break;
+        }
+      });
   }, []);
 
   // const listInputItemsAPIsStack: {
@@ -186,7 +188,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {showFilter && (
           <View style={styles.container}>
-            {
+            {includePending && (
               <View
                 style={{
                   flexDirection: 'row',
@@ -206,7 +208,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                   value={true}
                 />
               </View>
-            }
+            )}
             <Text style={styles.semiBoldText}>FILTERS</Text>
             <Accordion list={accordionList()} />
             <GradiantButton
@@ -298,7 +300,7 @@ const mapStateToProps = () => {
 const mapDispatchToProps = {
   customersList: customersList,
   productsFacetsList: productsFacetsList,
-  hierarchyRoutesList: hierarchyRoutesList
+  hierarchyRoutesList: hierarchyRoutesList,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);

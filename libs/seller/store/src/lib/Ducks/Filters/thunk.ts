@@ -22,9 +22,11 @@ export const hierarchyRoutesList = createAsyncThunk(
 export const productsFacetsList = createAsyncThunk(
   'productsFacets/all',
   async (payload: any) => {
-    const { sellerWorkspaceId, workspaceId } = payload;
+    const { sellerWorkspaceId, workspaceId, customerWorksapceId } = payload;
     const response = await Api.post(
-      `commerce-v2/products/search/a9f32728-13f6-45f0-a3b1-5e6386c80b4f`,
+      customerWorksapceId
+        ? `commerce-v2/products/search/${sellerWorkspaceId}?customerWorksapceId=${customerWorksapceId}`
+        : `commerce-v2/products/search/${workspaceId}`,
       { searchKey: '', includeFacets: true, facetFilter: null }
     );
     return response.data.facets as ProductsFacets[];
