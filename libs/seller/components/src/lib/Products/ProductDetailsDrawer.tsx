@@ -58,6 +58,15 @@ interface facetDataObj {
   limit: number;
 }
 
+interface facetObj {
+  name: string;
+  facetCode: string;
+  facetValues: {
+    facetValue: string;
+    facetValueCode: string;
+  }[];
+}
+
 const emptyState = {
   title: '',
   shortTitle: '',
@@ -102,7 +111,7 @@ const ProductDetailsDrawer = (props) => {
     []
   );
   const [resetValues, setResetValues] = useState(false);
-
+  const [facets, setFacets] = useState<facetObj[]>();
   const [selected, setSelected] = useState('Details');
   const [focus, setFocus] = useState(false);
   const [isCreate, setIsCreate] = useState(false);
@@ -215,18 +224,7 @@ const ProductDetailsDrawer = (props) => {
           volume: productData?.volume,
           warrentyInformation: productData?.warranty,
           condition: productData?.condition,
-          facets: [
-            {
-              name: 'Brand 15',
-              facetCode: 'Brand 15',
-              facetValues: [
-                {
-                  facetValue: 'Nike 13',
-                  facetValueCode: 'Nike 13',
-                },
-              ],
-            },
-          ],
+          facets: facets,
         },
       ],
       facets: [],
@@ -245,7 +243,7 @@ const ProductDetailsDrawer = (props) => {
     const facetValue = facetValuesList?.filter((x) => x?.id === value)[0]
       ?.mainText;
     const isIncludes = selectedFacetValues?.some((x) => x === facetValue);
-    
+
     if (isIncludes) {
       const newFacetValues = selectedFacetValues?.filter(
         (x) => x !== facetValue
@@ -254,10 +252,7 @@ const ProductDetailsDrawer = (props) => {
     } else if (value) {
       setSelectedFacetValues([...selectedFacetValues, facetValue]);
     }
-    
   };
-
-
 
   const setFacetName = (value) => {
     const facetName = FACET_LIST?.filter((x) => x?.id === value.toString())[0]
@@ -267,7 +262,7 @@ const ProductDetailsDrawer = (props) => {
 
   const setFacetData = () => {
     setResetValues(true);
-    if ( selectedFacetName === '' || selectedFacetValues.length === 0) {
+    if (selectedFacetName === '' || selectedFacetValues.length === 0) {
       return;
     }
     const isIncludedName = selectedFacetData.some(
@@ -294,10 +289,20 @@ const ProductDetailsDrawer = (props) => {
 
       setSelectedFacetData([...selectedFacetData, newFacetObj]);
     }
+    const facetValues = selectedFacetValues.map((x) => {
+      return { facetValue: x, facetValueCode: x };
+    });
+    const facetStructure = [
+      {
+        name: selectedFacetName,
+        facetCode: selectedFacetName,
+        facetValues: facetValues,
+      },
+    ];
+    setFacets(facetStructure);
     setSelectedFacetValues([]);
     setSelectedFacetName('');
   };
-
   const taxCategory = async () => {
     const taxDetails = await getTaxCategory();
     setTaxResponse(
@@ -354,9 +359,9 @@ const ProductDetailsDrawer = (props) => {
     setResetValues(true);
     setFacetName(facet?.id);
     setTimeout(() => {
-      setResetValues(false)
-    }, 1000)
-    setSelectedFacetValues([])
+      setResetValues(false);
+    }, 1000);
+    setSelectedFacetValues([]);
   };
 
   const onSelectFacetValueList = (id: string) => {
@@ -843,9 +848,8 @@ const ProductDetailsDrawer = (props) => {
         <View>
           {selectedFacetData?.map((obj) => {
             const toggleValues = (id) => {
-              const limit = selectedFacetData?.filter(
-                (x) => x.id === id
-              )[0].limit;
+              const limit = selectedFacetData?.filter((x) => x.id === id)[0]
+                .limit;
               if (limit === 2) {
                 const newFacetData = selectedFacetData.map((obj) => {
                   if (obj.id === id) {
@@ -868,18 +872,14 @@ const ProductDetailsDrawer = (props) => {
               let newFacetValues;
               let newFacetData = selectedFacetData.map((obj) => {
                 if (obj.id === id) {
-                  newFacetValues = obj.values?.filter(
-                    (obj) => obj !== value
-                  );
+                  newFacetValues = obj.values?.filter((obj) => obj !== value);
                   setSelectedFacetValues(newFacetValues);
                   return { ...obj, values: newFacetValues };
                 }
                 return obj;
               });
               if (newFacetValues?.length === 0) {
-                newFacetData = selectedFacetData?.filter(
-                  (x) => x.id !== id
-                );
+                newFacetData = selectedFacetData?.filter((x) => x.id !== id);
                 setSelectedFacetData(newFacetData);
               }
               setSelectedFacetData(newFacetData);
