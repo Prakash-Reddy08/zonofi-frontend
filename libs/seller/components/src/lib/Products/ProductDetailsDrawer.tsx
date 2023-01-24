@@ -934,6 +934,50 @@ const ProductDetailsDrawer = (props) => {
                     </View>
                   }
                 </View>
+                <View
+                  style={{ justifyContent: 'space-between', marginLeft: 10 }}
+                >
+                  <View
+                    style={{
+                      height: 24,
+                      width: 24,
+                      borderRadius: 12,
+                      backgroundColor: '#9295A51A',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      alignSelf: 'center',
+                    }}
+                  >
+                    <Icon
+                      type={'feather'}
+                      name={'edit-2'}
+                      size={11}
+                      color={'#FFFFFF'}
+                      onPress={() => {}}
+                      style={{ alignSelf: 'center' }}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      height: 24,
+                      width: 24,
+                      borderRadius: 12,
+                      backgroundColor: '#9295A51A',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      alignSelf: 'center',
+                    }}
+                  >
+                    <Icon
+                      type={'antdesign'}
+                      name={'delete'}
+                      size={11}
+                      color={'#FFFFFF'}
+                      onPress={() => {}}
+                      style={{ alignSelf: 'center' }}
+                    />
+                  </View>
+                </View>
               </View>
             );
           })}
@@ -1030,15 +1074,21 @@ const ProductDetailsDrawer = (props) => {
         );
       case 'Facets':
         return (
-          <View>
-            {FacetData.map((item, key) => (
-              <ProductDetailsItem
-                key={key}
-                heading={item.heading}
-                content={item.content}
-              />
-            ))}
-          </View>
+          <>
+            {editableView ? (
+              <View>
+                {FacetData.map((item, key) => (
+                  <ProductDetailsItem
+                    key={key}
+                    heading={item.heading}
+                    content={item.content}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View></View>
+            )}
+          </>
         );
 
       default:

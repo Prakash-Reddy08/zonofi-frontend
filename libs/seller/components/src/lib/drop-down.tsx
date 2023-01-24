@@ -68,7 +68,11 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       setSelectedItem([]);
     }
   }, [resetValues]);
-
+  const titleTruncate = (title: string, total: number) => {
+    return title && title.length > total
+      ? `${title.substring(0, total - 5)}...`
+      : title;
+  };
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
       DropdownButton?.current?.measure(
@@ -130,7 +134,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           styles.tagContainer,
         ]}
       >
-        <Text style={styles.tagText}>{item.mainText}</Text>
+        <Text style={styles.tagText}>{titleTruncate(item.mainText, 12)}</Text>
         <Divider
           style={{
             width: 1,
@@ -326,7 +330,8 @@ const styles = StyleSheet.create({
   list: {
     maxHeight: hp(10),
     position: 'absolute',
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
+    backgroundColor: '#34353E',
     width: '100%',
     borderColor: colors.manatee.color,
     borderRadius: 6,
@@ -335,6 +340,7 @@ const styles = StyleSheet.create({
     shadowOffset: { height: 4, width: 0 },
     shadowOpacity: 0.5,
     paddingHorizontal: wp(1),
+    marginTop: hp(1),
   },
   overlay: {
     width: '100%',
