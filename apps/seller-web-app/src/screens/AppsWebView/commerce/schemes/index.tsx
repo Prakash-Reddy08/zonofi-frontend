@@ -49,8 +49,8 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({ token, route }) => {
       buttonVariant === 'CreateScheme'
         ? `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
         : buttonVariant === 'CreatingScheme'
-          ? `${commerceAppUrl}create-schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-          : `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`,
+        ? `${commerceAppUrl}create-schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
+        : `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
@@ -62,7 +62,7 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({ token, route }) => {
       <View
         style={{
           zIndex: 999,
-          height: 73,
+          height: '7%',
           padding: 5,
           backgroundColor: '#2D2F39',
         }}

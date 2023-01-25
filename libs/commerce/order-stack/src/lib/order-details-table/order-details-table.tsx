@@ -18,10 +18,9 @@ import Popup from 'reactjs-popup';
 
 interface OrderDetailsTableProps {
   orderStatus: string;
-  orderlineData: OrderLine[];
+  orderLineData: OrderLine[];
   workspaceId: string;
   orderId: number;
-  setIsRefreshSummary: (value: boolean) => void;
 }
 
 interface ProductQnty {
@@ -33,10 +32,9 @@ interface ProductQnty {
 
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderStatus,
-  orderlineData,
+  orderLineData,
   workspaceId,
   orderId,
-  setIsRefreshSummary,
 }) => {
   const [getProductDetails, ProductDetailsResponse] =
     useGetProductsDetailsMutation();
@@ -47,10 +45,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     getPrincipalWorkspaceDetails
   );
   const [fetch] = useLazyGetOrderDetailQuery();
+  const [focusedInputId, setFocusedInputId] = useState<string>();
 
   useEffect(() => {
     setProductQnty(
-      orderlineData?.map((product) => {
+      orderLineData?.map((product) => {
         return {
           id: parseInt(product?.productVariantId),
           quantity: product?.quantity,
@@ -58,24 +57,24 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         };
       })
     );
-    const productVariantIds = orderlineData?.map((product) =>
+    const productVariantIds = orderLineData?.map((product) =>
       parseInt(product?.productVariantId)
     );
     getProductDetails({
       body: { productVariantIds },
       workspaceId: principalWorkspaceDetails?.sellerId,
     });
-  }, [orderlineData]);
+  }, [orderLineData]);
 
   const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? '0' : value),
-              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-            }
+            ...x,
+            quantity: parseInt(value.length === 0 ? '0' : value),
+            update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+          }
           : x;
       })
     );
@@ -87,9 +86,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         productQnty.map((x) => {
           return x.id === parseInt(id)
             ? {
-                ...x,
-                addLoading: true,
-              }
+              ...x,
+              addLoading: true,
+            }
             : x;
         })
       );
@@ -103,7 +102,6 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   };
 
   const addOrder = (pId: string) => {
-    setIsRefreshSummary(false);
     setUpdateQuantityLoading(pId);
     if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
@@ -336,19 +334,19 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
         const minOrderQty =
           _.isUndefined(productVariantAttribute?.minOrderQty) ||
-          productVariantAttribute?.minOrderQty === 0
+            productVariantAttribute?.minOrderQty === 0
             ? 1
             : productVariantAttribute?.minOrderQty ?? 1;
 
         const maxOrderQty =
           _.isUndefined(productVariantAttribute?.maxOrderQty) ||
-          productVariantAttribute?.maxOrderQty === 0
+            productVariantAttribute?.maxOrderQty === 0
             ? 1000
             : productVariantAttribute?.maxOrderQty ?? 1000;
 
         const qtyMultiplier =
           _.isUndefined(productVariantAttribute?.qtyMultiplier) ||
-          productVariantAttribute?.qtyMultiplier === 0
+            productVariantAttribute?.qtyMultiplier === 0
             ? 1
             : productVariantAttribute?.qtyMultiplier ?? 1;
 
@@ -463,8 +461,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   changeQuantity && isAllowedQnty
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
-                    ? 'editInputBoxFailed'
-                    : 'editInputBox'
+                      ? 'editInputBoxFailed'
+                      : 'editInputBox'
                 }
                 onChange={(e) => {
                   updateQuantity(data?.productVariantId, e.target.value);
@@ -485,6 +483,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                 }}
                 onBlur={() => isAllowedQnty && addOrder(data?.productVariantId)}
+                onFocus={() => {
+                  setFocusedInputId(data?.productVariantId);
+                }}
               />
               <div
                 style={{
@@ -497,7 +498,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 {baseUOM}
               </div>
             </div>
-            {(minOrderQty > qnty || qnty > maxOrderQty) && (
+            {focusedInputId === data?.productVariantId && (
               <div
                 style={{
                   fontSize: '12px',
@@ -740,9 +741,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     <View style={{ flex: 1, zIndex: -1 }}>
       <ReactTable
         columns={columns}
-        data={orderlineData ?? []}
+        data={orderLineData ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={10}
       />
     </View>

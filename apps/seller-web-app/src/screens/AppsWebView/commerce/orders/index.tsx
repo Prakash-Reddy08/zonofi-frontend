@@ -6,16 +6,12 @@ import {
   getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
-  store,
   useAppSelector,
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
-import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
-import { envConfig } from '@zonofi/seller-helpers';
-import { useLinkTo } from '@react-navigation/native';
 import { Text } from 'react-native';
 
 interface OrderScreenProps {
@@ -29,39 +25,36 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   token,
   route,
 }) => {
-  const linkTo = useLinkTo();
+  // const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
-  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
-  //const commerceAppUrl = 'http://localhost:4200/';
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
-
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
-  const onReceiveMessage = (event) => {
-    const data = event?.data;
-    if (data?.tokenExpired) {
-      dispatch(userOperations.logout());
-    } else if (data?.orderListScreen) {
-      setButtonVariant('CreateOrder');
-    } else if (data?.commerceWeb) {
-      setButtonVariant(
-        ['WaitingForCNF', 'Billed', 'Confirmed'].includes(
-          data?.commerceWeb?.data?.status
-        ) || data?.commerceWeb?.data?.orderLine?.length === 0
-          ? ''
-          : 'SubmitOrder'
-      );
-      setDetailsData(data?.commerceWeb);
-    } else if (data?.emptyOrderScreen) {
-      setButtonVariant('EmptyOrder');
-    } else if (data?.emptyOrderGoBack) {
-      setButtonVariant('');
-      linkTo('/admin/principal/commerceApp');
-    }
-  };
+  // const onReceiveMessage = (event) => {
+  //   const data = event?.data;
+  //   if (data?.tokenExpired) {
+  //     dispatch(userOperations.logout());
+  //   } else if (data?.orderListScreen) {
+  //     setButtonVariant('CreateOrder');
+  //   } else if (data?.commerceWeb) {
+  //     setButtonVariant(
+  //       ['WaitingForCNF', 'Billed', 'Confirmed'].includes(
+  //         data?.commerceWeb?.data?.status
+  //       ) || data?.commerceWeb?.data?.orderLine?.length === 0
+  //         ? ''
+  //         : 'SubmitOrder'
+  //     );
+  //     setDetailsData(data?.commerceWeb);
+  //   } else if (data?.emptyOrderScreen) {
+  //     setButtonVariant('EmptyOrder');
+  //   } else if (data?.emptyOrderGoBack) {
+  //     setButtonVariant('');
+  //     linkTo('/admin/principal/commerceApp');
+  //   }
+  // };
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -83,7 +76,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
               <View
                 style={{
                   zIndex: 999,
-                  height: 73,
+                  height: '7%',
                   padding: 5,
                   backgroundColor: '#2D2F39',
                 }}
@@ -102,7 +95,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
               </View>
 
               <Suspense fallback={<Text>...LOADING</Text>}>
-                <View style={{ flex: 1, height: 600 }}>
+                <View style={{ flex: 1, backgroundColor: '#000000' }}>
                   <CommerceWebApp
                     token={token}
                     appliedFilters={appliedFilters}

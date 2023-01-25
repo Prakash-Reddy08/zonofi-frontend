@@ -49,7 +49,7 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
               <View
                 style={{
                   zIndex: 999,
-                  height: 73,
+                  height: '7%',
                   padding: 5,
                   backgroundColor: '#2D2F39',
                 }}

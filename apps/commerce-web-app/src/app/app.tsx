@@ -40,10 +40,9 @@ const App = ({
 
   React.useEffect(() => {
     if (appliedFilters) {
-      dispatch(updateSelectedFilters(appliedFilters))
+      dispatch(updateSelectedFilters(appliedFilters));
     }
-  }, [appliedFilters])
-
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (principalWorkspaceId) {
@@ -73,7 +72,7 @@ const App = ({
   }, [tokenValue]);
 
   return (
-    <SafeAreaView style={{ height: '100vh' }}>
+    <SafeAreaView style={{ height: '100%' }}>
       <style type="text/css">{fonts}</style>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
