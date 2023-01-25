@@ -33,3 +33,4 @@ export * from './ChequeBook';
 export * from './Settlements';
 export * from './ReceivePayments';
 export * from './Products';
+export * from './Filters';

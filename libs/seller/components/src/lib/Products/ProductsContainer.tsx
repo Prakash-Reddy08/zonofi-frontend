@@ -5,8 +5,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   getEditState,
-  // getFacetState,
+  getFacetFilterState,
   getProductsState,
+  getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   Products,
@@ -22,7 +23,19 @@ import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
 import { PrincipalHeader } from '../PrincipalHeader';
+import { AppliedSmartFilterView } from '../SmartFilter';
 
+interface facet {
+  id: number;
+  parentId: number;
+  selected: boolean;
+  value: string;
+}
+
+interface facetFilter {
+  facetId: number;
+  facetValueId: number[];
+}
 const ProductsContainer = (props) => {
   const { getProductsListData, uploadProducts, workspaceId } = props;
   const state = useAppSelector(getProductsState);
@@ -36,29 +49,33 @@ const ProductsContainer = (props) => {
   const [editableView, setEditableView] = useState(false);
   const [isOpen, setIsOpen] = React.useState(false);
   const [emptyView, setEmptyView] = useState(false);
+  const [showAppliedFilter, setShowAppliedFilter] = useState(false);
   const pageSize = 20;
   const onCreate = () => {
     setIsOpen(true);
     setEditableView(true);
     setEmptyView(true);
   };
-  const getData = async () => {
+  const getData = async (facetFilter?: facetFilter[]) => {
     const obj = salesPage
       ? {
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        searchKey: searchKey,
-        includeFacets: true,
-      }
+          workspaceId: workspaceId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey: searchKey,
+          includeFacets: true,
+          facetFilter: facetFilter,
+        }
       : {
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerWorksapceId: selectedPrincipal?.workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        searchKey: searchKey,
-        includeFacets: true,
-      };
+          workspaceId: selectedPrincipal?.principalWorkspaceId,
+          customerWorksapceId: selectedPrincipal?.workspaceId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey: searchKey,
+          includeFacets: true,
+          facetFilter: facetFilter,
+        };
+
     const res = await getProductsListData(obj);
     setResponse(res);
   };
@@ -85,10 +102,38 @@ const ProductsContainer = (props) => {
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);
   };
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   useEffect(() => {
-    getData();
-  }, [pageNo, searchKey, workspaceId, selectedPrincipal, editProductDetails]);
+    let temp: facet[] = [];
+    appliedFilters?.listInputItem &&
+      Object.values(appliedFilters?.listInputItem)?.map(
+        (x) => (temp = [...temp, ...x])
+      );
+    const tempArr = temp?.map((x) => {
+      if (x?.selected) {
+        return { facetId: x?.parentId, facetValueId: [x?.id] };
+      } else {
+        return null;
+      }
+    });
+
+    const filterResult = tempArr?.filter((x) => !_.isNull(x));
+    getData(filterResult);
+    if (!_.isEmpty(filterResult)) {
+      setShowAppliedFilter(true);
+    } else {
+      setShowAppliedFilter(false);
+    }
+  }, [
+    pageNo,
+    searchKey,
+    workspaceId,
+    selectedPrincipal,
+    editProductDetails,
+    appliedFilters,
+    showAppliedFilter,
+  ]);
 
   useEffect(() => {
     setPageNo(1);
@@ -119,6 +164,8 @@ const ProductsContainer = (props) => {
         searchKey={searchKey}
         setSearchKey={setSearchKey}
       />
+      {showAppliedFilter && <AppliedSmartFilterView />}
+
       {state?.productLoadingState ? (
         <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
           <ProductsTable
@@ -141,12 +188,12 @@ const ProductsContainer = (props) => {
       )}
       {salesPage
         ? !isOpen && (
-          <div style={{ zIndex: 99999 }}>
-            <UploadSalesFloatingNav
-              handleProductsUpload={handleProductsUpload}
-            />
-          </div>
-        )
+            <div style={{ zIndex: 99999 }}>
+              <UploadSalesFloatingNav
+                handleProductsUpload={handleProductsUpload}
+              />
+            </div>
+          )
         : null}
     </LinearGradient>
   );

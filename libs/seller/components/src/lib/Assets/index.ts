@@ -31,6 +31,7 @@ import CircleColor from './svgs/CircleColor.svg';
 import CircleDown from './svgs/circleDown.svg';
 import CloseIconSVG from './svgs/closeIcon.svg';
 import CopyLink from './svgs/copyLink.svg';
+import CloseDrawer from './svgs/closeDrawer.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import CreditCard from './svgs/credit-card.svg';
 import CustomersIcon from './svgs/customers.svg';
@@ -134,6 +135,7 @@ export const SVGS = {
   CircleColor: CircleColor,
   CircleDown: CircleDown,
   CloseIconSVG: CloseIconSVG,
+  CloseDrawer: CloseDrawer,
   CopyLink: CopyLink,
   CreateIcon: CreateIcon,
   CreditCard: CreditCard,
