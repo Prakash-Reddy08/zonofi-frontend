@@ -56,9 +56,18 @@ interface facetDataObj {
   name: string;
   values: string[];
   limit: number;
+  isDisabled: boolean,
+}
+interface facetObj {
+  name: string;
+  facetCode: string;
+  facetValues: {
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
-const emptyState = {
+export const emptyState = {
   title: '',
   shortTitle: '',
   description: '',
@@ -83,6 +92,16 @@ const emptyState = {
   taxCategoryName: '',
 };
 
+interface Name {
+ name: string,
+ id : number,
+} 
+
+interface Value {
+  facetValue: string,
+  id: number,
+}
+
 const ProductDetailsDrawer = (props) => {
   const {
     open,
@@ -96,8 +115,8 @@ const ProductDetailsDrawer = (props) => {
     getTaxCategory,
   } = props;
 
-  const [selectedFacetName, setSelectedFacetName] = useState('');
-  const [selectedFacetValues, setSelectedFacetValues] = useState([]);
+  const [selectedFacetName, setSelectedFacetName] = useState<Name>();
+  const [selectedFacetValues, setSelectedFacetValues] = useState<Value[]>([]);
   const [selectedFacetData, setSelectedFacetData] = useState<facetDataObj[]>(
     []
   );
@@ -120,6 +139,9 @@ const ProductDetailsDrawer = (props) => {
   const [facetId, setFacetId] = useState(0);
   const [facetValueId, setFacetValueId] = useState(0);
   const [facetValuesList, setFacetValuesList] = useState<Option[]>();
+  const [facets, setFacets] = useState<facetObj[]>([]);
+  const [facetEdit, setFacetEdit] = useState(false)
+
   useEffect(() => {
     if (
       data &&
@@ -173,6 +195,7 @@ const ProductDetailsDrawer = (props) => {
         volume: data[0]?.productVariants[0]?.volume ?? '-',
         taxCategoryName: data[0]?.productVariants[0]?.taxCategory?.name ?? 0,
         taxCategory: data[0]?.productVariants[0]?.taxCategory?.id ?? 0,
+        facets: data[0]?.productVariants[0]?.facets ?? []
       });
       setIsCreate(false);
     } else {
@@ -182,13 +205,58 @@ const ProductDetailsDrawer = (props) => {
   }, [data]);
 
   useEffect(() => {
+    editableView && setTimeout(() => {setFacetEdit(true)}, 1500) 
+    const newFacetData = selectedFacetData?.map((x) => ({...x, isDisabled: true}));
+    setSelectedFacetData(newFacetData)
+  }, [editableView])
+
+  useEffect(() => {
     setIsValid(
       [productData?.title, productData?.sku]?.filter((x) => _.isEmpty(x))
         .length === 0 && productData?.taxCategory !== 0
     );
   }, [productData?.title, productData?.sku, productData?.taxCategory]);
+
+
+  useEffect(() => {
+    let facetDataList = [];
+    let facetList = [];
+    let id = 0;
+    if (facetEdit) {
+      productData?.facets?.forEach(obj =>  {
+        const facetvaluesList =  obj?.values?.map(x => x.facetValue)
+          const newFacetObj: facetDataObj = {
+            id: id.toString(),
+            name: obj?.name,
+            values: facetvaluesList,
+            limit: 2,
+            isDisabled: true,
+          };
+        facetDataList?.push(newFacetObj)
+        
+        const facetValues = obj?.values?.map(x => 
+          ({facetValue: x?.facetValue, facetValueCode: x?.facetValueCode.toString()})
+        )
+        const facetStructure = {
+          name: obj?.name,
+          facetCode: obj.facetCode,
+          facetValues: facetValues,
+        };
+        facetList?.push(facetStructure)
+        id += 1
+      })
+      setSelectedFacetData(facetDataList)
+      setFacets(facetList)
+    } else {
+      setSelectedFacetData([])
+      setFacets([])
+      facetDataList = []
+      facetList = []
+    }
+  }, [facetEdit])
+
   const getData = async (id: number) => {
-    let obj = {
+    const obj = {
       parentSku: productData?.sku,
       name: productData?.title,
       productVariants: [
@@ -215,65 +283,83 @@ const ProductDetailsDrawer = (props) => {
           volume: productData?.volume,
           warrentyInformation: productData?.warranty,
           condition: productData?.condition,
-          facets: [
-            {
-              name: 'Brand 15',
-              facetCode: 'Brand 15',
-              facetValues: [
-                {
-                  facetValue: 'Nike 13',
-                  facetValueCode: 'Nike 13',
-                },
-              ],
-            },
-          ],
+          facets: facets,
         },
       ],
-      // facets: [],
-      // customFields: {},
-      // productAttributes: [
-      //   {
-      //     baseUom: '01',
-      //     packSize: 10,
-      //   },
-      // ],
+      customFields: {},
+      productAttributes: [
+        {
+          baseUom: '01',
+          packSize: 10,
+        },
+      ],
     };
     const res = await postProductDetails(obj, workspaceId);
   };
 
-  const setFacetValues = (value) => {
-    const facetValue = facetValuesList?.filter((val) => val?.id === value)[0]
-      ?.mainText;
-    const isIncludes = selectedFacetValues.some((val) => val === facetValue);
+  const setFacetValues = (value: string) => {
+    const facetValue = facetValuesList?.filter((x) => x?.id === value)[0];
+    const isIncludes = selectedFacetValues?.some((x) => x?.id === Number(facetValue?.id));
+    
     if (isIncludes) {
       const newFacetValues = selectedFacetValues?.filter(
-        (val) => val !== facetValue
+        (x) => x?.id !== Number(facetValue?.id)
       );
       setSelectedFacetValues(newFacetValues);
+    } else if (value) {
+      setSelectedFacetValues([...selectedFacetValues, {facetValue: facetValue?.mainText, id: Number(facetValue?.id)}]);
     }
-    setSelectedFacetValues([...selectedFacetValues, facetValue]);
+    
   };
-  const setFacetName = (value) => {
-    const facetName = FACET_LIST?.filter((val) => val?.id === value)[0]
-      ?.mainText;
-    setSelectedFacetName(facetName);
+  
+
+
+  const setFacetName = (value: string) => {
+    const facet = FACET_LIST?.filter((x) => x?.id === value)[0];
+    setSelectedFacetName({name: facet?.mainText, id: Number(facet?.id)});
   };
+
 
   const setFacetData = () => {
     setResetValues(true);
-    if (
-      (selectedFacetName && selectedFacetName === '') ||
-      (selectedFacetValues && selectedFacetValues.length === 0)
-    ) {
+    if ( selectedFacetName?.name === '' || selectedFacetValues?.length === 0) {
       return;
     }
-    const isIncludedName = selectedFacetData.some(
-      (obj) => obj?.name === selectedFacetName
+    const isIncludedName = selectedFacetData?.some(
+      (x) => x?.name === selectedFacetName?.name
     );
+    const included = facets?.some((x) => x.name === selectedFacetName?.name)
+
+    const valuesList = selectedFacetValues.map((x) => x.id)
+    const facet = facetData?.filter((x) => x.id === selectedFacetName?.id)?.[0]
+      const facetValues = facet?.values?.map(x =>  valuesList?.includes(x.id) &&
+          {facetValue: x.facetValue, facetValueCode: x.facetValueCode.toString()}
+        )
+      const facetValuesList = facetValues?.filter(x => x?.facetValue)
+    if (included) {
+      const newFacets = facets?.map((obj) => {
+        if (obj?.name === selectedFacetName?.name) {
+          return { ...obj, facetValues: facetValuesList };
+        }
+        return obj;
+    });
+    setFacets(newFacets)
+    } else {
+      const facetStructure = 
+        {
+          name: selectedFacetName.name,
+          facetCode: facet?.facetCode.toString(),
+          facetValues: facetValuesList,
+        };
+      setFacets([...facets, facetStructure])
+    }
+    
+    const facetvaluesList = selectedFacetValues.map((x) => x.facetValue)
+
     if (isIncludedName) {
       const newSelectedFacetData = selectedFacetData.map((obj) => {
-        if (obj?.name === selectedFacetName) {
-          const values = [...selectedFacetValues, ...obj?.values]?.filter(
+        if (obj?.name === selectedFacetName?.name) {
+          const values = [...facetvaluesList, ...obj.values]?.filter(
             (each, index, array) => array?.indexOf(each) === index
           );
           return { ...obj, values };
@@ -282,17 +368,19 @@ const ProductDetailsDrawer = (props) => {
       });
       setSelectedFacetData(newSelectedFacetData);
     } else {
+      
       const newFacetObj: facetDataObj = {
         id: (selectedFacetData?.length + 1).toString(),
-        name: selectedFacetName,
-        values: selectedFacetValues,
+        name: selectedFacetName?.name,
+        values: facetvaluesList,
         limit: 2,
+        isDisabled: true,
       };
 
       setSelectedFacetData([...selectedFacetData, newFacetObj]);
     }
     setSelectedFacetValues([]);
-    setSelectedFacetName('');
+    setSelectedFacetName({name: '', id: 0});
   };
 
   const taxCategory = async () => {
@@ -307,6 +395,10 @@ const ProductDetailsDrawer = (props) => {
   useEffect(() => {
     taxCategory();
   }, []);
+  
+  useEffect(() => {
+    editableView && setTimeout(() => {setFacetEdit(true)}, 1500) 
+  }, [editableView])
 
   const productCreation = () => {
     if (isValid) {
@@ -344,22 +436,28 @@ const ProductDetailsDrawer = (props) => {
     setFacetId(Number(id));
     const facet = facetData?.find((x) => x?.id.toString() === id);
     setFacetValuesList(
-      facet.values.map((item) => {
+      facet?.values?.map((item) => {
         return { mainText: item?.facetValue, id: item?.id.toString() };
       })
     );
     setResetValues(true);
-    setFacetName(facet?.name);
-    setResetValues(false);
+    setFacetName(facet?.id.toString());
+    setTimeout(() => {
+      setResetValues(false)
+    }, 1000)
+    setSelectedFacetValues([])
   };
 
   const onSelectFacetValueList = (id: string) => {
     setFacetValueId(Number(id));
     const facetValue = facetValuesList?.find((x) => x?.id.toString() === id);
-    setResetValues(true);
-    setFacetValues(facetValue?.mainText);
-    setResetValues(false);
+    setFacetValues(facetValue?.id);
   };
+
+
+  const facetDataVariable =  facetEdit? selectedFacetData : productData?.facets;
+  
+ 
   // console.log(facetsList, 'FACET_LIST');
 
   // const FACET_VALUES = (id:number) => {
@@ -831,55 +929,90 @@ const ProductDetailsDrawer = (props) => {
       ),
     },
   ];
-
+  
+  
   const FacetData = [
     {
       heading: 'Add Facets',
       content: (
         <View>
-          {selectedFacetData?.map((obj) => {
+          {facetDataVariable?.map((obj) => {
+            const limit = selectedFacetData?.filter(
+              (x) => x.id === obj.id.toString()
+            )[0]?.limit ?? 2;
             const toggleValues = (id) => {
               const limit = selectedFacetData?.filter(
-                (item) => item.id === id && item
+                (x) => x.id === id
               )[0].limit;
               if (limit === 2) {
-                const newFacetData = selectedFacetData.map((item) => {
-                  if (item.id === id) {
-                    return { ...item, limit: obj?.values?.length };
+                const newFacetData = selectedFacetData?.map((obj) => {
+                  if (obj.id === id) {
+                    return { ...obj, limit: obj?.values?.length };
                   }
-                  return item;
+                  return obj;
                 });
                 setSelectedFacetData(newFacetData);
               } else {
-                const newFacetData = selectedFacetData.map((item) => {
-                  if (item.id === id) {
-                    return { ...item, limit: 2 };
+                const newFacetData = selectedFacetData?.map((obj) => {
+                  if (obj.id === id) {
+                    return { ...obj, limit: 2 };
                   }
-                  return item;
+                  return obj;
                 });
                 setSelectedFacetData(newFacetData);
               }
             };
-            const onDeleteFacetValue = (id, value) => {
+            const onDeleteFacetValue = (id, value, name) => {
               let newFacetValues;
-              let newFacetData = selectedFacetData.map((item) => {
-                if (item.id === id) {
-                  newFacetValues = item.values?.filter(
-                    (item) => item !== value
+              let newFacetData = selectedFacetData?.map((obj) => {
+                if (obj.id === id) {
+                  newFacetValues = obj.values?.filter(
+                    (obj) => obj !== value
                   );
                   setSelectedFacetValues(newFacetValues);
-                  return { ...item, values: newFacetValues };
+                  return { ...obj, values: newFacetValues };
                 }
-                return item;
+                return obj;
               });
               if (newFacetValues?.length === 0) {
                 newFacetData = selectedFacetData?.filter(
-                  (item) => item.id !== id
+                  (x) => x.id !== id
                 );
                 setSelectedFacetData(newFacetData);
               }
               setSelectedFacetData(newFacetData);
+              let facetValues;
+              const newFacets = facets?.map((obj) => {
+                if (obj.name === name) {
+                  facetValues = obj.facetValues.filter((x) => x.facetValue !== value)
+                  return {...obj, facetValues}
+                }
+                return obj
+              })
+              setFacets(newFacets)
+              if (facetValues.length === 0) {
+                const newFacets = facets?.filter(i => i.name !== name)
+                setFacets(newFacets)
+              }
+
             };
+            const onDeleteFacet = (id, name) => {
+              const newFacetData = selectedFacetData?.filter(
+                (x) => x.id !== id
+              );
+              setSelectedFacetData(newFacetData);
+              const newFacets = facets?.filter(i => i.name !== name)
+              setFacets(newFacets)
+            }
+            const setVisible = (id) => {
+              const newSelectedFacetData = selectedFacetData?.map((obj) => {
+                if (obj.id === id) {
+                  return { ...obj, isDisabled: false };
+                }
+                return obj;
+              });
+              setSelectedFacetData(newSelectedFacetData)
+            }
 
             return (
               <View style={styles.rowStyle2}>
@@ -898,16 +1031,17 @@ const ProductDetailsDrawer = (props) => {
                         flexWrap: 'wrap',
                       }}
                     >
-                      {obj.values.slice(0, obj.limit).map((item) => (
+                      {obj.values.slice(0, limit).map((item) => (
                         <View style={styles.facetValue}>
                           <Text style={styles.span1}>
                             {'  '}
-                            {item}
+                            {!_.isUndefined(item?.facetValue) ? item?.facetValue : item}
                             {'  '}
                           </Text>
                           <Pressable
                             style={styles.span2}
-                            onPress={() => onDeleteFacetValue(obj.id, item)}
+                            disabled={obj?.isDisabled}
+                            onPress={() => onDeleteFacetValue(obj.id, item, obj.name )}
                           >
                             <Text style={{ color: '#ffffff' }}>✖</Text>
                           </Pressable>
@@ -916,9 +1050,9 @@ const ProductDetailsDrawer = (props) => {
                       {obj?.values?.length > 2 && (
                         <Pressable
                           style={styles.toggleStyle}
-                          onPress={() => toggleValues(obj.id)}
+                          onPress={() => toggleValues(obj?.id)}
                         >
-                          {obj.limit > 2 ? (
+                          {limit > 2 ? (
                             <Text style={{ color: '#ffffff' }}>-</Text>
                           ) : (
                             <Text style={{ color: '#ffffff' }}>
@@ -930,6 +1064,46 @@ const ProductDetailsDrawer = (props) => {
                     </View>
                   }
                 </View>
+                <View style={{ justifyContent: 'space-between', marginLeft: 10 }} > 
+                  <View style={{ 
+                    height: 24, 
+                    width: 24, 
+                    borderRadius: 12, 
+                    backgroundColor: '#9295A51A', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                    alignSelf: 'center', 
+                    }} > 
+                    <Icon 
+                      type={'feather'} 
+                      name={'edit-2'} size={11} 
+                      color={'#FFFFFF'} 
+                      onPress={() => setVisible(obj.id)} 
+                      style={{ alignSelf: 'center' }} 
+                    /> 
+                  </View> 
+                <View 
+                  style={{ 
+                    height: 24, 
+                    width: 24, 
+                    borderRadius: 12, 
+                    backgroundColor: '#9295A51A', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                    alignSelf: 'center' }} 
+                > 
+                  <Icon 
+                    type={'antdesign'} 
+                    name={'delete'} 
+                    size={11} 
+                    color={'#FFFFFF'}
+                    onPress={() => {
+                      setTimeout(() => { onDeleteFacet(obj?.id, obj?.name)}, 500)
+                    }}
+                    style={{ alignSelf: 'center' }} 
+                  /> 
+                  </View>
+               </View>
               </View>
             );
           })}
@@ -940,12 +1114,8 @@ const ProductDetailsDrawer = (props) => {
                 title={'Name'}
                 optionList={FACET_LIST}
                 multiSelect={false}
+                selected={selectedFacetName?.name}
                 resetValues={resetValues}
-                // onSelect={(value) => {
-                //   // setResetValues(true);
-                //   // setFacetName(value);
-                //   // setResetValues(false);
-                // }}
                 onSelect={onSelectFacetList}
               />
             </View>
@@ -955,11 +1125,6 @@ const ProductDetailsDrawer = (props) => {
                 optionList={facetValuesList}
                 multiSelect={true}
                 resetValues={resetValues}
-                // onSelect={(value) => {
-                //   // setResetValues(true);
-                //   setFacetValues(value);
-                //   // setResetValues(false);
-                // }}
                 // setSelectedValues={setSelectedValues}
                 onSelect={onSelectFacetValueList}
               />
@@ -1036,7 +1201,9 @@ const ProductDetailsDrawer = (props) => {
         );
       case 'Facets':
         return (
-          <View>
+          <>
+            {editableView? (
+           <View>
             {FacetData.map((item, key) => (
               <ProductDetailsItem
                 key={key}
@@ -1045,6 +1212,12 @@ const ProductDetailsDrawer = (props) => {
               />
             ))}
           </View>
+          ): (
+            <View />
+          )}
+          </>
+         
+          
         );
 
       default:
@@ -1071,7 +1244,10 @@ const ProductDetailsDrawer = (props) => {
       overlayOpacity={0.2}
     >
       <View style={styles.container}>
-        <Pressable style={styles.closeDrawer} onPress={() => closeDrawer()}>
+        <Pressable style={styles.closeDrawer} onPress={() =>{ 
+          closeDrawer()
+          setFacetEdit(false)
+          }}>
           <Image source={{ uri: SVGS.CloseDrawer }} style={styles.arrowIcon} />
         </Pressable>
         <View style={{ flex: 2 }}>
@@ -1080,9 +1256,12 @@ const ProductDetailsDrawer = (props) => {
               enable={enableIcon}
               create={isCreate}
               createProduct={productCreation}
+              setProductData={setProductData}
+              setFacetEdit={setFacetEdit}
+              isValid={isValid}
             />
           ) : (
-            <ProductDetailsHeader closeDrawer={closeDrawer} />
+            <ProductDetailsHeader closeDrawer={closeDrawer} setFacetEdit={setFacetEdit} />
           )}
           <Divider style={styles.divider} />
           {!enableIcon ? (
@@ -1132,6 +1311,7 @@ const ProductDetailsDrawer = (props) => {
             <TouchableOpacity
               onPress={() => {
                 setSelected('Facets');
+  
               }}
             >
               <Text
@@ -1291,11 +1471,11 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     flex: 1,
     maxWidth: 60,
-    marginLeft: -60,
+    marginLeft: -36,
   },
   arrowIcon: {
-    height: 164,
-    width: 62,
+    width: 36,
+    height: 121,
   },
   borderStyle: {
     border: '1px solid #34353E',
