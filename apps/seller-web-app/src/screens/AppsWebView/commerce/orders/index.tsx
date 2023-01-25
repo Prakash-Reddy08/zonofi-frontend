@@ -121,7 +121,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
               </View>
 
               <Suspense fallback={<Text>...LOADING</Text>}>
-                <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
+                <View style={{ flex: 1, backgroundColor: '#000000', height: 600 }}>
                   <CommerceWebApp
                     token={token}
                     buttonVariant={buttonVariant}

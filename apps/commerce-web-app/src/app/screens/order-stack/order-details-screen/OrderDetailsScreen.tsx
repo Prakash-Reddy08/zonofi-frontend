@@ -15,8 +15,6 @@ import {
   SummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
-  addToken,
-  dispatch,
   getActiveOrder,
   getToken,
   getPrincipalWorkspaceDetails,
@@ -55,7 +53,8 @@ const OrderDetailsScreen: React.FC = () => {
   const [orderData, setOrderData] = useState([]);
   const [isRefreshSummary, setIsRefreshSummary] = useState(true);
   const [openModal, setOpenModal] = useState(false);
-  const orderId = parseInt(searchParams.get('oid') || '0')
+  const activeOrder = useAppSelector(getActiveOrder);
+  const orderId = parseInt(searchParams.get('oid') || activeOrder?.id?.toString())
 
   const handleShowModal = () => {
     setModalVisible(true);
