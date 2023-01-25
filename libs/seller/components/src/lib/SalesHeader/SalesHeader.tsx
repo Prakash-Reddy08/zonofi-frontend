@@ -21,7 +21,8 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
-  ListInputItemOptions
+  ListInputItemOptions,
+  getAppliedFilters
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -48,8 +49,9 @@ const SalesHeader = ({
   const backbutton = route?.params?.channels ?? false;
   const orderAppList = ['commerceApp', 'orders', 'orderApp'];
   const ordersApp = orderAppList?.includes(route.name);
-  const products = route.name === 'products' || route.name === 'products';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const navigateTo = (screen, params) => {
     // navigation.reset({
     //   routes: [{ name: 'Sales' }],
@@ -88,6 +90,9 @@ const SalesHeader = ({
     });
   }, []);
 
+  React.useEffect(() => {
+    console.log(appliedFilters, 'appliedFiltersinweb')
+  }, [appliedFilters])
   return (
     <View
       style={[
@@ -114,51 +119,7 @@ const SalesHeader = ({
               />
             </Pressable>
           )}
-          {disable ? (
-            <View style={[styles.tabView, { width: '50rem' }]}>
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Production Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-            </View>
-          ) : (
+          {
             <View style={styles.tabView}>
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
@@ -197,12 +158,12 @@ const SalesHeader = ({
                     fonts.regular,
                     fontSize.p1,
                     fonts.bold,
-                    products ? styles.selectedTab : styles.tab,
+                    route.name === 'products' ? styles.selectedTab : styles.tab,
                   ]}
                 >
                   Products
                 </Text>
-                {products && (
+                {route.name === 'products' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -212,35 +173,31 @@ const SalesHeader = ({
                 )}
               </TouchableOpacity>
             </View>
-          )}
+          }
         </View>
       </Animated.View>
 
-      {products && (
-        <>
-          <View style={{ width: '8%', marginLeft: '75%' }}>
-            <GradiantButton
-              colors={['#49CCA0', '#00AA70']}
-              text={'Create'}
-              // onPress={() => {
-              //   setIsOpen
-              // }}
-              onPress={onCreate}
-            />
-          </View>
+      {route.name === 'products' ||
+        (route.name === 'commerceApp' && (
+          <>
+            <View style={{ width: '8%', marginLeft: '75%' }}>
+              <GradiantButton
+                colors={['#49CCA0', '#00AA70']}
+                text={'Create'}
+                // onPress={() => {
+                //   setIsOpen
+                // }}
+                onPress={onCreate}
+              />
+            </View>
 
-
-          <View style={{ marginRight: '10%' }}>
-
-            <SmartFilter
-              // setSelectedFilters={setSelectedFilters}
-              // workspaceID={workspaceId}
-              // appliedFilters={appliedFilters}
-              listInputItemOptions={[ListInputItemOptions.productsFacets]}
-            />
-          </View>
-        </>
-      )}
+            <View style={{ marginRight: '10%' }}>
+              <SmartFilter
+                listInputItemOptions={[ListInputItemOptions.productsFacets]}
+              />
+            </View>
+          </>
+        ))}
     </View>
   );
 };

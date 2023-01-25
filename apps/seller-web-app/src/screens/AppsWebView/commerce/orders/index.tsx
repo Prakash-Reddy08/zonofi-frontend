@@ -3,6 +3,7 @@ import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
   dispatch,
+  getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   store,
@@ -62,27 +63,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     }
   };
 
-  console.log(route, 'route?.params');
-
-  const attributes = {
-    src:
-      buttonVariant === 'EmptyOrder' || route?.params?.createOrder
-        ? `${commerceAppUrl}empty-order?token=${token}&wid=${selectedPrincipal.principalWorkspaceId
-        }&cid=${selectedPrincipal.inviteId}&cwid=${linkedWorkspace?.clientWorkspaceId
-        }&type=${route?.params?.salesPage ? 'S' : 'P'}`
-        : route?.params?.orderId
-          ? `${commerceAppUrl}order-details?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-          : `${commerceAppUrl}?token=${token}&swid=${route?.params?.salesPage
-            ? workspaceData?.id
-            : linkedWorkspace?.principalWorkspaceId
-          }&cwid=${linkedWorkspace?.clientWorkspaceId}&cid=${selectedPrincipal.inviteId
-          }&oid=${route?.params?.orderId}&refid=${selectedPrincipal.referenceNumber
-          }&pid=${selectedPrincipal.id}&type=${route?.params?.salesPage ? 'S' : 'P'
-          }`,
-    width: '100%',
-    height: '100%',
-    frameBorder: 0,
-  };
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -124,6 +105,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
                   <CommerceWebApp
                     token={token}
+                    appliedFilters={appliedFilters}
                     buttonVariant={buttonVariant}
                     clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
