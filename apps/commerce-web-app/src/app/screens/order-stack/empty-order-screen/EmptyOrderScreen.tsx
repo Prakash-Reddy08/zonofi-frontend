@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { SummaryHeader } from '@zonofi/commerce-order-stack';
 import {
-  colors,
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
@@ -10,17 +9,15 @@ import {
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
-  addToken,
   dispatch,
   useAppSelector,
   getToken,
   useLazyGetFulfillmentLocationsQuery,
   addOrderRequest,
-  updatePrincipalWorkspaceDetails,
   useCreateOrUpdateOrderMutation,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';

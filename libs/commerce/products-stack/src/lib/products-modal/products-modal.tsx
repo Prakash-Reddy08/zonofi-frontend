@@ -29,6 +29,7 @@ import {
   getSelectedTab,
   Product,
   CreateSchemeInputs,
+  useLazyGetOrderDetailQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -56,6 +57,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
 }) => {
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
+  const [fetchOrder] = useLazyGetOrderDetailQuery();
+
   const [searchKey, setSearchKey] = useState('');
   const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -121,6 +124,10 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       body: { orderId: String(order?.id), lines: addItems },
       workspaceId: workspaceId,
     });
+    fetchOrder({
+      workspaceId: workspaceId,
+      orderId: order?.id,
+    })
     onClose();
     setIsRefreshSummary && setIsRefreshSummary(true);
     navigate && navigate();

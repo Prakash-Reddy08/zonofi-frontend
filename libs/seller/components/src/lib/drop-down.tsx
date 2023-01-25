@@ -16,6 +16,8 @@ import {
 } from 'react-native-responsive-screen';
 import { CheckListItem } from './check-list-item';
 import { colors } from './floating-label-colors';
+import { titleTruncate } from './helpers';
+
 // import { fontConfig } from '../fonts/fonts';
 // import { hash, titleTruncate } from '../helpers';
 
@@ -132,7 +134,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           styles.tagContainer,
         ]}
       >
-        <Text style={styles.tagText}>{item.mainText}</Text>
+        <Text style={styles.tagText}>{titleTruncate(item.mainText, 15)}</Text>
         <Divider
           style={{
             width: 1,
@@ -224,7 +226,13 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               regular: styles.boldText16,
             },
           }}
-          value={!_.isUndefined(selected)? selected : !_.isUndefined(value) ? value[0]?.mainText : ''}
+          value={
+            !_.isUndefined(selected)
+              ? selected
+              : !_.isUndefined(value)
+              ? value[0]?.mainText
+              : ''
+          }
           editable={false}
           style={{ width: '80%' }}
           underlineColor={colors.transparent.color}
