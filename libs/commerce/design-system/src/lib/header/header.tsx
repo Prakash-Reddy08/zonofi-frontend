@@ -93,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
-            width: '40%',
+            width: '50%',
           }}
         >
           {dummyData.map((x) => (

@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -21,12 +22,14 @@ import {
   customersList,
   getFilters,
   ListInputItemOptions,
+  StringInputItemOptions,
   updateListInputItem,
   updateListSearchInputItem,
   hierarchyRoutesList,
   updateAppliedFilters,
   productsFacetsList,
   getSelectedPrincipal,
+  addStringInputItems,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -39,6 +42,9 @@ interface SmartFilterProps {
   customersList?: any;
   productsFacetsList?: any;
   hierarchyRoutesList?: any;
+  stringInputItemOptions: StringInputItemOptions[];
+  title?: string;
+  type?: string;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -46,6 +52,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
   customersList,
   productsFacetsList,
+  stringInputItemOptions,
+  title,
+  type,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
@@ -74,6 +83,31 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       });
   }, []);
 
+  // useEffect(() => {
+  //   stringInputItemOptions &&
+  //     stringInputItemOptions?.forEach((x) => {
+  //       switch (x) {
+  //         case StringInputItemOptions.customerCode:
+  //           dispatch(
+  //             addStringInputItems({
+  //               key: StringInputItemOptions.customerCode,
+  //               value: '',
+  //             })
+  //           );
+  //           break;
+  //         case StringInputItemOptions.paymentId:
+  //           dispatch(
+  //             addStringInputItems({
+  //               key: StringInputItemOptions.paymentId,
+  //               value: '',
+  //             })
+  //           );
+  //           break;
+  //         default:
+  //           break;
+  //       }
+  //     });
+  // });
   // const listInputItemsAPIsStack: {
   //   [K: string]: (message: ListInputItemOptions) => void;
   // } = {
@@ -88,10 +122,16 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   useEffect(() => {
     console.log(showFilter, 'showFiltershowFilter');
   }, [showFilter]);
-
+  console.log(
+    storeFilterInputs?.stringInputItem,
+    'storeFilterInputs?.stringInputItem'
+  );
+  console.log(stringInputItemOptions, 'stringInputItemOptions');
   const accordionList = () => {
+    let listArray;
+    let stringArray;
     if (storeFilterInputs?.listInputItem) {
-      return Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
+      listArray = Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
         return {
           title: key,
           type: key,
@@ -163,7 +203,63 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         };
       });
     }
-    return null;
+    // if (storeFilterInputs?.stringInputItem) {
+    //   return Object.keys(storeFilterInputs?.stringInputItem)?.map((key) => {
+    //     return {
+    //       title: key,
+    //       type: key,
+    //       contents: (
+    //         <>
+    //           <View style={styles.inputBox}>
+    //             <TextInput
+    //               value={type}
+    //               onChangeText={(text) => {}}
+    //               style={styles.lightText}
+    //             />
+    //           </View>
+    //         </>
+    //       ),
+    //       icon: (
+    //         <Icon
+    //           type="font-awesome5"
+    //           name={'at'}
+    //           size={20}
+    //           style={{ paddingHorizontal: 5 }}
+    //         />
+    //       ),
+    //     };
+    //   });
+    // }
+    if (stringInputItemOptions?.length > 0) {
+      stringArray = stringInputItemOptions?.map((key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <>
+              <View style={styles.inputBox}>
+                <TextInput
+                  value={type}
+                  onChangeText={(text) => {}}
+                  style={styles.lightText}
+                />
+              </View>
+            </>
+          ),
+          icon: (
+            <Icon
+              type="font-awesome5"
+              name={'at'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
+            />
+          ),
+        };
+      });
+    }
+    return [...listArray, ...stringArray].length > 0
+      ? [...listArray, ...stringArray]
+      : null;
   };
   return (
     <TouchableOpacity

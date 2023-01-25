@@ -102,7 +102,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
               </View>
 
               <Suspense fallback={<Text>...LOADING</Text>}>
-                <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
+                <View style={{ flex: 1, height: 600 }}>
                   <CommerceWebApp
                     token={token}
                     appliedFilters={appliedFilters}
@@ -111,14 +111,13 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal.inviteId}
                     principalId={selectedPrincipal.id}
-                    principalWorkspaceId={route?.params?.salesPage ? workspaceData?.id
-                      : linkedWorkspace?.principalWorkspaceId}
-                    orderId={route?.params?.orderId}
-                    route={
-                      route?.params?.orderId
-                        ? 'order-details'
-                        : ''
+                    principalWorkspaceId={
+                      route?.params?.salesPage
+                        ? workspaceData?.id
+                        : linkedWorkspace?.principalWorkspaceId
                     }
+                    orderId={route?.params?.orderId}
+                    route={route?.params?.orderId ? 'order-details' : ''}
                     queryParams={
                       route?.params?.orderId
                         ? `oid=${route?.params?.orderId}`

@@ -8,7 +8,7 @@ export enum ListInputItemOptions {
   molecule = 'molecule',
 }
 
-enum StringInputItemOptions {
+export enum StringInputItemOptions {
   paymentId = 'paymentId',
   customerCode = 'customerCode',
   mobileNumber = 'mobileNumber',
@@ -50,7 +50,7 @@ export interface FilterInputs {
   booleanInputItem: BooleanInputItem;
   listInputItem?: ListInputItem | object;
   searchInputItem?: ListSearchInputItem;
-  stringInputItem?: StringInputItem | null;
+  stringInputItem?: StringInputItem | object;
 }
 
 export interface Customers {

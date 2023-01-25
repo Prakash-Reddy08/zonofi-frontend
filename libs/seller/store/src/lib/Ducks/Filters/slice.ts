@@ -1,7 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { RootState } from '../../root/ReduxStore';
-import { FilterInputs, InputItem, ListInputItemOptions } from './model';
+import {
+  FilterInputs,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from './model';
 import {
   customersList,
   hierarchyRoutesList,
@@ -18,7 +23,7 @@ const initialState: FiltersState = {
   filters: {
     arithmeticOperatorInputItem: null,
     listInputItem: {},
-    stringInputItem: null,
+    stringInputItem: {},
     searchInputItem: {
       searchTerm: '',
       listInputItem: {},
@@ -58,6 +63,15 @@ const filtersSlice = createSlice({
             };
           }
         });
+    },
+    addStringInputItems(
+      state,
+      action: PayloadAction<{
+        value: string;
+        key: string;
+      }>
+    ) {
+      state.filters.stringInputItem[action.payload.key] = action.payload.value;
     },
     updateListInputItem(
       state,
@@ -153,6 +167,7 @@ export const {
   updateListInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
+  addStringInputItems,
 } = filtersSlice.actions;
 
 export const getFilters = createSelector(

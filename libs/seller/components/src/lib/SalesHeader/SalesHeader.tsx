@@ -22,7 +22,8 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
-  getAppliedFilters
+  getAppliedFilters,
+  StringInputItemOptions,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -91,8 +92,8 @@ const SalesHeader = ({
   }, []);
 
   React.useEffect(() => {
-    console.log(appliedFilters, 'appliedFiltersinweb')
-  }, [appliedFilters])
+    console.log(appliedFilters, 'appliedFiltersinweb');
+  }, [appliedFilters]);
   return (
     <View
       style={[
@@ -177,27 +178,31 @@ const SalesHeader = ({
         </View>
       </Animated.View>
 
-      {route.name === 'products' ||
-        (route.name === 'commerceApp' && (
-          <>
-            <View style={{ width: '8%', marginLeft: '75%' }}>
-              <GradiantButton
-                colors={['#49CCA0', '#00AA70']}
-                text={'Create'}
-                // onPress={() => {
-                //   setIsOpen
-                // }}
-                onPress={onCreate}
-              />
-            </View>
+      {route.name === 'products' && (
+        <>
+          <View style={{ width: '8%', marginLeft: '75%' }}>
+            <GradiantButton
+              colors={['#49CCA0', '#00AA70']}
+              text={'Create'}
+              onPress={onCreate}
+            />
+          </View>
 
-            <View style={{ marginRight: '10%' }}>
-              <SmartFilter
-                listInputItemOptions={[ListInputItemOptions.productsFacets]}
-              />
-            </View>
-          </>
-        ))}
+          <View style={{ marginRight: '10%' }}>
+            <SmartFilter
+              listInputItemOptions={[ListInputItemOptions.productsFacets]}
+            />
+          </View>
+        </>
+      )}
+      {route.name === 'commerceApp' && (
+        <View style={{ marginRight: '5%' }}>
+          <SmartFilter
+            listInputItemOptions={[ListInputItemOptions.customers]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
+        </View>
+      )}
     </View>
   );
 };
@@ -385,7 +390,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
