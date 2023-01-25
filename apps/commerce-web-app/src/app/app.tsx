@@ -10,6 +10,7 @@ import {
   updateAppParams,
   useAppSelector,
   useLazyGetUserQuery,
+
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';

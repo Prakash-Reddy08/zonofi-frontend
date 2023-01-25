@@ -59,5 +59,5 @@ export const getSelectedChatChannelId = createSelector(
 );
 export const getAppParams = createSelector(
   getMiscellaneousSliceState,
-  (state) => state.appParams
+  (state) => state?.appParams
 );
