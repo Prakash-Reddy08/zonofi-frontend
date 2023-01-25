@@ -45,6 +45,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     getPrincipalWorkspaceDetails
   );
   const [fetch] = useLazyGetOrderDetailQuery();
+  const [focusedInputId, setFocusedInputId] = useState<string>();
 
   useEffect(() => {
     setProductQnty(
@@ -482,6 +483,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                 }}
                 onBlur={() => isAllowedQnty && addOrder(data?.productVariantId)}
+                onFocus={() => {
+                  setFocusedInputId(data?.productVariantId);
+                }}
               />
               <div
                 style={{
@@ -494,7 +498,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 {baseUOM}
               </div>
             </div>
-            {(minOrderQty > qnty || qnty > maxOrderQty) && (
+            {focusedInputId === data?.productVariantId && (
               <div
                 style={{
                   fontSize: '12px',
