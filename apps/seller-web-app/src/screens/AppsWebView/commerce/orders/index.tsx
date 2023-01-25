@@ -2,19 +2,14 @@ import React, { Suspense, useState } from 'react';
 import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
-  dispatch,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
-  store,
   useAppSelector,
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
-import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
-import { envConfig } from '@zonofi/seller-helpers';
-import { useLinkTo } from '@react-navigation/native';
 import { Text } from 'react-native';
 
 interface OrderScreenProps {
@@ -30,15 +25,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
-
   const [buttonVariant, setButtonVariant] = useState('CreateOrder');
-  const [ff, setFF] = useState('');
-
-  React.useEffect(() => {
-    console.log(ff, 'bbbbb')
-  }, [ff])
-
-
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
@@ -88,21 +75,18 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal.inviteId}
                     principalId={selectedPrincipal.id}
-                    principalWorkspaceId={route?.params?.salesPage ? workspaceData?.id
-                      : linkedWorkspace?.principalWorkspaceId}
-                    orderId={route?.params?.orderId}
-                    route={
-                      route?.params?.orderId
-                        ? 'order-details'
-                        : ''
+                    principalWorkspaceId={
+                      route?.params?.salesPage
+                        ? workspaceData?.id
+                        : linkedWorkspace?.principalWorkspaceId
                     }
+                    orderId={route?.params?.orderId}
+                    route={route?.params?.orderId ? 'order-details' : ''}
                     queryParams={
                       route?.params?.orderId
                         ? `oid=${route?.params?.orderId}`
                         : ''
                     }
-                    setButtonVariant={setFF}
-
                   />
                 </View>
               </Suspense>
