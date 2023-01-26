@@ -38,6 +38,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const order = useAppSelector(getActiveOrder);
   const orderLine = order?.orderLine ?? [];
+  const [focusedInputId, setFocusedInputId] = useState<number>();
 
   useEffect(() => {
     response &&
@@ -424,6 +425,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     qtyMultiplier
                   )
                 }
+                onFocus={() => {
+                  setFocusedInputId(data.productVariants[0]?.id);
+                }}
               />
               <div
                 style={{
@@ -436,7 +440,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 {data?.productVariants[0]?.baseUom ?? 'PCS'}
               </div>
             </div>
-            {(minOrderQty > qnty || qnty > maxOrderQty) && (
+            {focusedInputId === data.productVariants[0]?.id && (
               <div
                 style={{
                   fontSize: '12px',
