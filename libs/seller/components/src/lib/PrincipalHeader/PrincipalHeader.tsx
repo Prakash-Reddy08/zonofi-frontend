@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -31,6 +31,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import { ProductFilter } from '../Products/ProductFilter';
+import { DataContext } from '@zonofi/shared/data-context';
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -40,8 +41,8 @@ const PrincipalHeader = ({
   getLedgerPartyList,
   detailsData,
   setDetailsData,
-  buttonVariant,
-  setButtonVariant,
+  // buttonVariant,
+  // setButtonVariant,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -49,13 +50,25 @@ const PrincipalHeader = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'commerceApp', 'orderApp'];
+  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
-  const schemesApp = route.name === 'schemes';
+  const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
+  const [buttonVariant, setButtonVariant] = useState('');
+  const { remoteRoute } = useContext(DataContext);
+
+  useEffect(() => {
+    if (remoteRoute?.includes('order-list')) {
+      setButtonVariant('CreateOrder');
+    } else if (remoteRoute?.includes('order-details')) {
+      setButtonVariant('SubmitOrder');
+    } else if (remoteRoute?.includes('schemes')) {
+      setButtonVariant('CreateScheme');
+    }
+  }, [remoteRoute]);
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
@@ -473,12 +486,7 @@ const PrincipalHeader = ({
       </Animated.View>
       {route.name === 'PrincipalProducts' && (
         <View style={{ marginRight: '3%' }}>
-          <ProductFilter
-            // setSelectedFilters={setSelectedFilters}
-            // workspaceID={workspaceId}
-            // appliedFilters={appliedFilters}
-            screenForFilters={'products'}
-          />
+          <ProductFilter screenForFilters={'products'} />
         </View>
       )}
 

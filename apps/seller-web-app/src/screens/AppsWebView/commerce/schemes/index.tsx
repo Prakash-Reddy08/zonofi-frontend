@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense } from 'react';
 import { PrincipalHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
@@ -11,6 +11,7 @@ import {
 import { View } from 'react-native';
 import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
+import { DataProvider } from '@zonofi/shared/data-context';
 
 interface CommerceSchemesProps {
   workspaceData: any;
@@ -24,7 +25,7 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
   route,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [buttonVariant, setButtonVariant] = useState('CreateScheme');
+  // const [buttonVariant, setButtonVariant] = useState('CreateScheme');
 
   const linkedWorkspace =
     //@ts-ignore
@@ -35,48 +36,50 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
-      <View
-        style={{
-          zIndex: 999,
-          height: '7%',
-          padding: 5,
-          backgroundColor: '#2D2F39',
-        }}
-      >
-        <PrincipalHeader
-          PrincipalTabSearch=""
-          buttonVariant={buttonVariant}
-          setButtonVariant={setButtonVariant}
-        />
-      </View>
-
-      <Suspense
-        fallback={
-          <View style={{ height: '100vh' }}>
-            <LoadingSpinner size={'large'} />
-          </View>
-        }
-      >
-        <View style={{ flex: 1, backgroundColor: '#21222B' }}>
-          <CommerceWebApp
-            token={token}
-            buttonVariant={buttonVariant}
-            clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-            transactionType={route?.params?.salesPage ? 'S' : 'P'}
-            inviteId={selectedPrincipal.inviteId}
-            principalId={selectedPrincipal.id}
-            principalWorkspaceId={
-              route?.params?.salesPage
-                ? workspaceData?.id
-                : linkedWorkspace?.principalWorkspaceId
-            }
-            route={'/schemes'}
-            queryParams={''}
+    <DataProvider>
+      <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+        <View
+          style={{
+            zIndex: 999,
+            height: '7%',
+            padding: 5,
+            backgroundColor: '#2D2F39',
+          }}
+        >
+          <PrincipalHeader
+            PrincipalTabSearch=""
+            // buttonVariant={buttonVariant}
+            // setButtonVariant={setButtonVariant}
           />
         </View>
-      </Suspense>
-    </View>
+
+        <Suspense
+          fallback={
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          }
+        >
+          <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+            <CommerceWebApp
+              token={token}
+              // buttonVariant={buttonVariant}
+              clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+              transactionType={route?.params?.salesPage ? 'S' : 'P'}
+              inviteId={selectedPrincipal.inviteId}
+              principalId={selectedPrincipal.id}
+              principalWorkspaceId={
+                route?.params?.salesPage
+                  ? workspaceData?.id
+                  : linkedWorkspace?.principalWorkspaceId
+              }
+              route={'/schemes'}
+              queryParams={''}
+            />
+          </View>
+        </Suspense>
+      </View>
+    </DataProvider>
   );
 };
 
