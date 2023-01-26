@@ -221,7 +221,12 @@ export const CreateSchemesScreen: React.FC = () => {
           onCreate={createScheme}
           isValid={isValid}
         />
-        <View style={{ flex: 1, justifyContent: 'space-between' }}>
+        <View
+          style={{
+            justifyContent: 'space-between',
+            height: '84vh',
+          }}
+        >
           <View style={styles.container}>
             <CreateSchemeForm
               inputFormParams={

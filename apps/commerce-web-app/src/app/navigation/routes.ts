@@ -6,4 +6,5 @@ export const ROUTES = {
   ORDER_LIST: '/order-list',
   SCHEMES_SCREEN: '/schemes',
   CREATE_SCHEMES_SCREEN: '/create-schemes',
+  LEDGER_SCREEN: '/ledgers',
 };

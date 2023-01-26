@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { Text } from 'react-native';
+import { LoadingSpinner } from '@zonofi/shared';
 
 interface OrderScreenProps {
   workspaceData: any;
@@ -66,7 +66,13 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 )}
               </View>
 
-              <Suspense fallback={<Text>...LOADING</Text>}>
+              <Suspense
+                fallback={
+                  <View style={{ height: '100vh' }}>
+                    <LoadingSpinner size={'large'} />
+                  </View>
+                }
+              >
                 <View style={{ flex: 1, backgroundColor: '#000000' }}>
                   <CommerceWebApp
                     token={token}

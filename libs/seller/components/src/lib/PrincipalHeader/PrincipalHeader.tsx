@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -23,7 +23,7 @@ import {
   dispatch,
   updateSelectedPrincipal,
 } from '@zonofi/seller-store';
-import _, { isUndefined } from 'lodash';
+import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
 import { AlertMessage } from '../AlertMessage';
@@ -31,8 +31,6 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import { ProductFilter } from '../Products/ProductFilter';
-
-interface ZonoMoneyHeaderProps { }
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -61,11 +59,6 @@ const PrincipalHeader = ({
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
-    // navigation.reset({
-    //   routes: [{ name: 'Principal' }],
-    // });
-    // navigation.navigate('commerceApp');
-
     const payload = {
       workspaceId: detailsData?.originalArgs?.workspaceId,
       body: {
@@ -110,8 +103,6 @@ const PrincipalHeader = ({
     });
     navigation.navigate(screen, params);
   };
-
-
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -540,7 +531,7 @@ const PrincipalHeader = ({
             marginRight: '2%',
           }}
           onPress={() => {
-            setButtonVariant('CreatingScheme');
+            linkTo('/admin/principal/createScheme');
           }}
         >
           <Text style={[{ color: 'white', paddingLeft: 8 }]}>
@@ -850,7 +841,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

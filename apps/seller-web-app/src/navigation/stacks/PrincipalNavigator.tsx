@@ -11,7 +11,8 @@ import {
   OrdersAppWebView,
   PartyLedgerDetails,
   PrincipalSelectionLayout,
-  CommerceEmptyOrderAppWebView
+  CommerceEmptyOrderAppWebView,
+  CommerceCreateScheme,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -53,7 +54,7 @@ const PrincipalsNavigator = (props) => {
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           {newOrderAppNeeded && (
             <Principal.Screen
@@ -75,8 +76,6 @@ const PrincipalsNavigator = (props) => {
           <Principal.Screen
             name="PrincipalProducts"
             component={ProductsLayout}
-          // initialParams={{
-          // }}
           />
           {!newOrderAppNeeded ? (
             <Principal.Screen
@@ -113,6 +112,11 @@ const PrincipalsNavigator = (props) => {
           <Principal.Screen
             name="emptyOrder"
             component={CommerceEmptyOrderAppWebView}
+            initialParams={{}}
+          />
+          <Principal.Screen
+            name="createScheme"
+            component={CommerceCreateScheme}
             initialParams={{}}
           />
         </>
