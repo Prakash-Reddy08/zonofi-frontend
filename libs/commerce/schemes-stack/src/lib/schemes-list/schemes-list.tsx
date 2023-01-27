@@ -8,6 +8,7 @@ import {
   fontConfig,
   ReactTable,
   SchemeTypes,
+  titleTruncate,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
@@ -195,7 +196,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {data.name}
+              {data?.name?.includes(' ')
+                ? data?.name
+                : titleTruncate(data?.name, 20)}
             </span>
           </div>
         );

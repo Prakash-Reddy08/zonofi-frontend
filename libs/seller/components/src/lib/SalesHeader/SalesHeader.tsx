@@ -22,6 +22,8 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
+  getAppliedFilters,
+  StringInputItemOptions,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -46,6 +48,8 @@ const SalesHeader = ({
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
   };
@@ -81,6 +85,9 @@ const SalesHeader = ({
     });
   }, []);
 
+  React.useEffect(() => {
+    console.log(appliedFilters, 'appliedFiltersinweb');
+  }, [appliedFilters]);
   const tab = (title, selected, onPress, disabled = false) => {
     return (
       <TouchableOpacity
@@ -129,9 +136,9 @@ const SalesHeader = ({
           )}
           {disable ? (
             <View style={[styles.tabView, { width: '50rem' }]}>
-              {tab('Ledgers', ledger, () => { }, disable)}
-              {tab('Orders', ordersApp, () => { }, disable)}
-              {tab('Products', products, () => { }, disable)}
+              {tab('Ledgers', ledger, () => {}, disable)}
+              {tab('Orders', ordersApp, () => {}, disable)}
+              {tab('Products', products, () => {}, disable)}
             </View>
           ) : (
             <View style={styles.tabView}>
@@ -151,8 +158,6 @@ const SalesHeader = ({
       </Animated.View>
 
       {products && (
-
-
         <View
           style={{
             flexDirection: 'row',
@@ -173,6 +178,14 @@ const SalesHeader = ({
               <Text style={styles.text}>Create</Text>
             </LinearGradient>
           </TouchableOpacity>
+        </View>
+      )}
+      {route.name === 'commerceApp' && (
+        <View style={{ marginRight: '5%' }}>
+          <SmartFilter
+            listInputItemOptions={[ListInputItemOptions.customers]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
         </View>
       )}
     </View>
@@ -233,7 +246,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

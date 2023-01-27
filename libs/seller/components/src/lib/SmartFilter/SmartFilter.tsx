@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -21,16 +22,18 @@ import {
   customersList,
   getFilters,
   ListInputItemOptions,
+  StringInputItemOptions,
   updateListInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
   productsFacetsList,
   updateBooleanInputItem,
-  StringInputItemOptions,
   BooleanInputItemOptions,
   addBooleanInputItem,
   hierarchyRoutesList,
   getSelectedPrincipal,
+  addStringInputItems,
+  updateStringInputItems,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -54,13 +57,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   productsFacetsList,
   booleanInputItemOptions,
   stringInputItemOptions,
-  hierarchyRoutesList
+  hierarchyRoutesList,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   useEffect(() => {
-
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
         switch (x) {
@@ -81,17 +83,27 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             break;
         }
       });
-    booleanInputItemOptions && booleanInputItemOptions.forEach((x) => {
-      dispatch(addBooleanInputItem({
-        key: x,
-        value: false
-      }))
-    })
+    booleanInputItemOptions &&
+      booleanInputItemOptions.forEach((x) => {
+        dispatch(
+          addBooleanInputItem({
+            key: x,
+            value: false,
+          })
+        );
+      });
+    stringInputItemOptions &&
+      stringInputItemOptions?.forEach((x) => {
+        dispatch(
+          addStringInputItems({
+            key: x,
+            value: '',
+          })
+        );
+      });
   }, []);
 
-
   const storeFilterInputs = useAppSelector(getFilters);
-
 
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {
@@ -103,101 +115,141 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             alignItems: 'center',
           }}
         >
-          <Text style={styles.paymentIncludeText}>
-            {`${key}`}
-          </Text>
+          <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
           <Switch
             trackColor={{ false: '#767577', true: '#007AB2' }}
             thumbColor={'#fff'}
             onValueChange={(value) => {
-              dispatch(updateBooleanInputItem({
-                key: key,
-                value: value
-              }))
+              dispatch(
+                updateBooleanInputItem({
+                  key: key,
+                  value: value,
+                })
+              );
             }}
             value={storeFilterInputs.booleanInputItem[key]}
           />
         </View>
-      )
-
+      );
     });
+  };
 
-  }
-  const accordionList = () => {
-    if (storeFilterInputs?.listInputItem) {
-      return Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
-        return {
-          title: key,
-          type: key,
-          contents: (
-            <>
-              <SearchBar
-                placeholder={`Search ${key} Name`}
-                defaultValue={
-                  storeFilterInputs.searchInputItem.listInputItem[key]
-                    ? storeFilterInputs?.searchInputItem.searchTerm
+  const getListInputItem = () => {
+    return Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
+      return {
+        title: key,
+        type: key,
+        contents: (
+          <>
+            <SearchBar
+              placeholder={`Search ${key} Name`}
+              defaultValue={
+                storeFilterInputs.searchInputItem.listInputItem[key]
+                  ? storeFilterInputs?.searchInputItem.searchTerm
+                  : ''
+              }
+              setSearchTerm={(value) => {
+                dispatch(
+                  updateListSearchInputItem({
+                    searchTerm: value,
+                    value: storeFilterInputs?.listInputItem[key]?.filter((x) =>
+                      x?.value?.toLowerCase()?.includes(value?.toLowerCase())
+                    ),
+                    key: key,
+                  })
+                );
+              }}
+            />
+            <FlatList
+              data={
+                storeFilterInputs.searchInputItem.searchTerm !== ''
+                  ? storeFilterInputs?.searchInputItem.listInputItem[key]
+                  : storeFilterInputs?.listInputItem[key]
+              }
+              extraData={storeFilterInputs?.listInputItem[key]}
+              renderItem={({ item }) => (
+                <CheckListItem
+                  setSelectedValue={(id, value, isSelected) => {
+                    const newValue = storeFilterInputs.listInputItem[key].map(
+                      (item) => {
+                        return {
+                          ...item,
+                          selected: item.id === id ? isSelected : item.selected,
+                        };
+                      }
+                    );
+                    dispatch(
+                      updateListInputItem({
+                        value: newValue,
+                        key: key,
+                      })
+                    );
+                  }}
+                  listItem={item}
+                />
+              )}
+              style={styles.listStyle}
+            />
+          </>
+        ),
+        icon: (
+          <Icon
+            type="material-community"
+            name={'account-outline'}
+            size={20}
+            style={{ paddingHorizontal: 5 }}
+          />
+        ),
+      };
+    });
+  };
+
+  const getStringInputItem = () => {
+    return Object.keys(storeFilterInputs?.stringInputItem)?.map((key) => {
+      return {
+        title: key,
+        type: key,
+        contents: (
+          <>
+            <View style={styles.inputBox}>
+              <TextInput
+                value={
+                  storeFilterInputs.stringInputItem[key]
+                    ? storeFilterInputs?.stringInputItem[key].value
                     : ''
                 }
-                setSearchTerm={(value) => {
+                onChangeText={(text) => {
                   dispatch(
-                    updateListSearchInputItem({
-                      searchTerm: value,
-                      value: storeFilterInputs?.listInputItem[key]?.filter(
-                        (x) =>
-                          x?.value
-                            ?.toLowerCase()
-                            ?.includes(value?.toLowerCase())
-                      ),
+                    updateStringInputItems({
                       key: key,
+                      value: text,
                     })
                   );
                 }}
+                style={styles.lightText}
               />
-              <FlatList
-                data={
-                  storeFilterInputs.searchInputItem.searchTerm !== ''
-                    ? storeFilterInputs?.searchInputItem.listInputItem[key]
-                    : storeFilterInputs?.listInputItem[key]
-                }
-                extraData={storeFilterInputs?.listInputItem[key]}
-                renderItem={({ item }) => (
-                  <CheckListItem
-                    setSelectedValue={(id, value, isSelected) => {
-                      const newValue = storeFilterInputs.listInputItem[key].map(
-                        (item) => {
-                          return {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
-                        }
-                      );
-                      dispatch(
-                        updateListInputItem({
-                          value: newValue,
-                          key: key,
-                        })
-                      );
-                    }}
-                    listItem={item}
-                  />
-                )}
-                style={styles.listStyle}
-              />
-            </>
-          ),
-          icon: (
-            <Icon
-              type="material-community"
-              name={'account-outline'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
-          ),
-        };
-      });
-    }
-    return null;
+            </View>
+          </>
+        ),
+        icon: (
+          <Icon
+            type="font-awesome5"
+            name={'at'}
+            size={20}
+            style={{ paddingHorizontal: 5 }}
+          />
+        ),
+      };
+    });
+  };
+  const accordionList = () => {
+    let listArray;
+    let stringArray;
+    listArray = getListInputItem();
+    stringArray = getStringInputItem();
+    return [...listArray, ...stringArray].length > 0
+      ? [...listArray, ...stringArray]
+      : null;
   };
   return (
     <TouchableOpacity
@@ -222,7 +274,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {showFilter && (
           <View style={styles.container}>
-            {!_.isEmpty(storeFilterInputs?.booleanInputItem) && getBooleanInputItem()}
+            {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
+              getBooleanInputItem()}
             <Text style={styles.semiBoldText}>FILTERS</Text>
             <Accordion list={accordionList()} />
             <GradiantButton

@@ -10,6 +10,7 @@ import {
   updateAppParams,
   useAppSelector,
   useLazyGetUserQuery,
+  updateSelectedFilters,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
@@ -23,6 +24,7 @@ const App = ({
   transactionType,
   inviteId,
   principalId,
+  appliedFilters,
   principalWorkspaceId,
   route,
   queryParams,
@@ -35,6 +37,12 @@ const App = ({
       dispatch(addToken(token));
     }
   }, [token]);
+
+  React.useEffect(() => {
+    if (appliedFilters) {
+      dispatch(updateSelectedFilters(appliedFilters));
+    }
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (principalWorkspaceId) {

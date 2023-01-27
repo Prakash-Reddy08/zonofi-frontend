@@ -621,5 +621,7 @@
   "DISCOUNT_PERCENT": "Discount %",
   "FIXED_VALUE": "Fixed Value",
   "MINIMUM_QTY": "Minimum Qty",
-  "SCHEME_DETAILS": "Scheme Details"
+  "SCHEME_DETAILS": "Scheme Details",
+  "TOTAL_ORDERS": "Total Orders",
+  "TOTAL_AMOUNT_SAVED": "Total Amount Saved"
 }

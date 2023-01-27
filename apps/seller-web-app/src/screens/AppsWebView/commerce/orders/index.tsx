@@ -2,6 +2,8 @@ import React, { Suspense, useState } from 'react';
 import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
+  dispatch,
+  getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   useAppSelector,
@@ -24,12 +26,38 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   token,
   route,
 }) => {
+  // const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
   // const [buttonVariant, setButtonVariant] = useState('CreateOrder');
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+
+  // const onReceiveMessage = (event) => {
+  //   const data = event?.data;
+  //   if (data?.tokenExpired) {
+  //     dispatch(userOperations.logout());
+  //   } else if (data?.orderListScreen) {
+  //     setButtonVariant('CreateOrder');
+  //   } else if (data?.commerceWeb) {
+  //     setButtonVariant(
+  //       ['WaitingForCNF', 'Billed', 'Confirmed'].includes(
+  //         data?.commerceWeb?.data?.status
+  //       ) || data?.commerceWeb?.data?.orderLine?.length === 0
+  //         ? ''
+  //         : 'SubmitOrder'
+  //     );
+  //     setDetailsData(data?.commerceWeb);
+  //   } else if (data?.emptyOrderScreen) {
+  //     setButtonVariant('EmptyOrder');
+  //   } else if (data?.emptyOrderGoBack) {
+  //     setButtonVariant('');
+  //     linkTo('/admin/principal/commerceApp');
+  //   }
+  // };
+
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')

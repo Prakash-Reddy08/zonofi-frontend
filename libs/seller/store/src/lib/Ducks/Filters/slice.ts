@@ -1,7 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { RootState } from '../../root/ReduxStore';
-import { FilterInputs, InputItem, ListInputItemOptions } from './model';
+import {
+  FilterInputs,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from './model';
 import {
   customersList,
   hierarchyRoutesList,
@@ -59,6 +64,15 @@ const filtersSlice = createSlice({
           }
         });
     },
+    addStringInputItems(
+      state,
+      action: PayloadAction<{
+        value: string;
+        key: string;
+      }>
+    ) {
+      state.filters.stringInputItem[action.payload.key] = action.payload.value;
+    },
     updateListInputItem(
       state,
       action: PayloadAction<{ value: InputItem[]; key: string }>
@@ -87,6 +101,21 @@ const filtersSlice = createSlice({
             ...state.filters.searchInputItem.listInputItem,
             [action.payload.key]: action.payload.value,
           },
+        },
+      };
+    },
+    updateStringInputItems(
+      state,
+      action: PayloadAction<{
+        value: string;
+        key: string;
+      }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        stringInputItem: {
+          ...state.filters.stringInputItem,
+          [action.payload.key]: action.payload.value,
         },
       };
     },
@@ -171,6 +200,8 @@ export const {
   updateListInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
+  addStringInputItems,
+  updateStringInputItems,
   addBooleanInputItem,
   updateBooleanInputItem,
 } = filtersSlice.actions;

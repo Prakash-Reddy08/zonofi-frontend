@@ -40,7 +40,7 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
       <View style={{ flex: 1, backgroundColor: '#21222B' }}>
         <View
           style={{
-            zIndex: 999,
+            // zIndex: 999,
             height: '7%',
             padding: 5,
             backgroundColor: '#2D2F39',
