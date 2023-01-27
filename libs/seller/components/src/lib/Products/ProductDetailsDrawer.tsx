@@ -807,7 +807,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Sort Order'}
-              initialValue={productData?.sortOrder ?? '-'}
+              initialValue={productData?.sortOrder.toString() ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, sortOrder: text })
               }
@@ -815,7 +815,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Min Order Qty'}
-              initialValue={productData?.minOrderQty ?? '-'}
+              initialValue={productData?.minOrderQty.toString() ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, minOrderQty: text })
               }
@@ -825,7 +825,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Max Order Qty'}
-              initialValue={productData?.maxOrderQty ?? '-'}
+              initialValue={productData?.maxOrderQty.toString() ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, maxOrderQty: text })
               }
@@ -833,7 +833,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Qty Multiplier'}
-              initialValue={productData?.qtyMultiplier ?? '-'}
+              initialValue={productData?.qtyMultiplier.toString() ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, qtyMultiplier: text })
               }
@@ -867,7 +867,7 @@ const ProductDetailsDrawer = (props) => {
         <View style={styles.rowStyle}>
           <ProductDetailsInputItem
             label={'Base UOM'}
-            initialValue={productData?.baseUom}
+            initialValue={productData?.baseUom ?? '-'}
             onChangeText={(text) =>
               setProductData({ ...productData, baseUom: text })
             }
@@ -875,7 +875,7 @@ const ProductDetailsDrawer = (props) => {
           />
           <ProductDetailsInputItem
             label={'Pack Size'}
-            initialValue={productData?.packSize}
+            initialValue={productData?.packSize.toString() ?? '-'}
             onChangeText={(text) =>
               setProductData({ ...productData, packSize: text })
             }
