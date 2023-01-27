@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import {
   RenderSystemMessage,
@@ -67,20 +67,23 @@ export const ChatMessage = (props) => {
     const { currentMessage } = props;
     console.log('cm in webaction 1234PP', currentMessage);
     return (
-      <WebAction
-        handleSelectedMessages={() => {
-          handleSelectedMessage(currentMessage);
-        }}
-        currentMessage={currentMessage}
-        onDeleteMessage={() => onDeleteMessage(currentMessage)}
-        onForwardMessage={() => onForwardMessage(currentMessage)}
-        handleReply={() => {
-          console.log('cm in webaction current', currentMessage);
-          handleReply(currentMessage);
-        }}
-        renderReply={renderReply}
-        user={user}
-      />
+      <View>
+        <Text style={{ color: 'red', fontSize: 22 }}>KOKOKOKO</Text>
+        <WebAction
+          handleSelectedMessages={() => {
+            handleSelectedMessage(currentMessage);
+          }}
+          currentMessage={currentMessage}
+          onDeleteMessage={() => onDeleteMessage(currentMessage)}
+          onForwardMessage={() => onForwardMessage(currentMessage)}
+          handleReply={() => {
+            console.log('cm in webaction current', currentMessage);
+            handleReply(currentMessage);
+          }}
+          renderReply={renderReply}
+          user={user}
+        />
+      </View>
     );
   };
 
@@ -99,7 +102,7 @@ export const ChatMessage = (props) => {
   };
 
   const renderMessageText = (props) => {
-    const textFontSize = fontSize.p2;
+    const textFontSize = isWeb() ? fontSize.p1 : fontSize.p2;
     return (
       <MessageText
         {...props}

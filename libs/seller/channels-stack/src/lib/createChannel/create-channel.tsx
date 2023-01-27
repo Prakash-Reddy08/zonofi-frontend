@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import React, { useState, useEffect } from 'react';
 import {
   getCustomerGroupItems,
   getWorkspaceId,
@@ -7,7 +7,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import React, { useState, useEffect } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -20,10 +19,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import { HeaderCreateChannel } from '.';
 import CustomerGroupItem from './customerGroupItem';
+import { isWeb } from '@zonofi/shared';
 
 export const CreateChannelMain = (props) => {
+  const { navigation } = props;
   const theme = useTheme() as any;
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const { colors, fonts, fontSize } = theme;
   const [showList, setShowList] = useState(false);
   const [id, setId] = useState('');
@@ -50,7 +51,34 @@ export const CreateChannelMain = (props) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <HeaderCreateChannel />
+      {!isWeb() ? (
+        <HeaderCreateChannel />
+      ) : (
+        <View
+          style={{ alignSelf: 'center', marginTop: 25, flexDirection: 'row' }}
+        >
+          <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
+            Create new channel
+          </Text>
+          <TouchableOpacity
+           onPress={()=> props.setOpenChannelModal(false)}
+            style={{
+              position: 'relative',
+              backgroundColor: 'rgb(52, 53, 62)',
+              width: 32,
+              height: 32,
+              left: '42%',
+              borderRadius:20,
+              justifyContent:"center",
+              alignItems:"center"
+
+            }}
+          >
+            <Text style={{color: "rgb(74, 76, 87)",
+            fontWeight:"500",fontSize:18}}>X</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView
         style={styles.container}
@@ -200,11 +228,15 @@ export const CreateChannelMain = (props) => {
 
               if (id !== '') {
                 //TO-DO
-                //@ts-ignore
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
-                  params: { channelId: id, channelName: name },
-                });
+                isWeb()
+                  ? navigation(id, name)
+                  : navigation.navigate(
+                      SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                      {
+                        screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
+                        params: { channelId: id, channelName: name },
+                      }
+                    );
               }
             }}
           >
@@ -230,11 +262,12 @@ export const CreateChannelMain = (props) => {
             onPress={() => {
               if (id !== '') {
                 //TO-DO
-                //@ts-ignore
-                navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-                  screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
-                  params: { channelId: id },
-                });
+                isWeb()
+                  ? navigation(id)
+                  : navigation(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                      screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
+                      params: { channelId: id },
+                    });
               }
             }}
           >

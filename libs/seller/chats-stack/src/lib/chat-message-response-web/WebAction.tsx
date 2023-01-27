@@ -94,11 +94,11 @@ export const WebAction = (props) => {
     }
   };
   return (
-    //@ts-ignore
-    <TouchableOpacity onMouseEnter={props.handleSelectedMessages}>
+    <TouchableOpacity>
+      <Text style={{ color: 'red' }}>ajaja</Text>
       <Popup
         trigger={
-          <View>
+          <View style={{ borderColor: 'red', borderWidth: 2 }}>
             <Icon
               type="material-community"
               name="dots-vertical"

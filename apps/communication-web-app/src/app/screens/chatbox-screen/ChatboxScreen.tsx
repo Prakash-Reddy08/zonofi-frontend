@@ -1,30 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { useIsFocused, useLinkTo, useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   addChannelMessages,
   dispatch,
   getChannelById,
   getMessagesByFilteringChannelId,
-  getSelectedChatChannelId,
   getUserData,
-  store,
   updateChannel,
   useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
   BackHandler,
-  Dimensions,
   InteractionManager,
   View,
   ActivityIndicator,
 } from 'react-native';
 import _ from 'lodash';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { useNavigate, useNavigation, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 interface ChatBoxScreenProps {}
@@ -242,7 +236,7 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
-        flex: 1,
+        flex: 1,  
       }}
     >
       {!(isPreviewImageModalActive || isImagesModalActive) && (
@@ -297,7 +291,7 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
           <ActivityIndicator size={50} color="#9295A5" />
         </View>
       ) : (
-        !_.isEmpty(messages) && (
+          (
           <Conversation
             messages={messages}
             user={user}

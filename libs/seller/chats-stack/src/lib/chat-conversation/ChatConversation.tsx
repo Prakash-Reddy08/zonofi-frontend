@@ -69,7 +69,6 @@ export const Conversation = (props) => {
     handleReply,
     replyingFor,
     resetReplyingFor,
-
     onShowOverlay,
     isModalImage,
     onShowPreviewImage,
@@ -176,9 +175,10 @@ export const Conversation = (props) => {
       const fileExt =
         image?.contentUrl?.substr(lastIndex + 1) ||
         image?.path?.substr(lastIndex + 1);
-      let contentUrl = `${image?.contentUrl?.substr(0, lastIndex) ||
+      let contentUrl = `${
+        image?.contentUrl?.substr(0, lastIndex) ||
         image?.path?.substr(0, lastIndex)
-        }.${fileExt}`;
+      }.${fileExt}`;
       if (image?.mime?.startsWith('image')) {
         const imageIndex = convertIntTo2DigitStr(index + 1);
         contentUrl = `${imageIndex}.${fileExt}`;
@@ -459,14 +459,14 @@ export const Conversation = (props) => {
     viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
     ...(!isWeb() &&
-      (selectedMessage.contentType === 'text' ||
-        selectedMessage.data?.items?.length < 2)
+    (selectedMessage.contentType === 'text' ||
+      selectedMessage.data?.items?.length < 2)
       ? [
-        {
-          title: 'Share',
-          type: 'share',
-        },
-      ]
+          {
+            title: 'Share',
+            type: 'share',
+          },
+        ]
       : []),
     ,
     validateDelete && { title: 'Delete Message', type: 'delete' },
@@ -479,6 +479,7 @@ export const Conversation = (props) => {
       className="tooltipBoundary"
       style={{
         flex: 1,
+      
       }}
     >
       <GiftedChat
@@ -545,6 +546,7 @@ export const Conversation = (props) => {
           }}
         >
           <ImageModal
+            media={previewImages}
             images={selectedImages}
             storeAndSendImages={storeAndSendImages}
             storeAndSendWebImages={storeAndSendImages}
@@ -689,7 +691,7 @@ export const Conversation = (props) => {
         <ForwardChatBottomSheetModal
           ref={bottomSheetModalRef}
           selectedMessage={selectedMessage}
-          navigate={() => { }}
+          navigate={() => {}}
           handleCloseModal={handleCloseModal}
         />
       )}

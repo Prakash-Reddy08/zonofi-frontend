@@ -1,3 +1,4 @@
+import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { Text, Pressable, View, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';

@@ -1,7 +1,8 @@
+import React from "react"
 import { Text, Pressable, View, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import { heightPercentageToDPBoundsViewPort as hvp, isWeb } from '@zonofi/shared';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
@@ -44,7 +45,7 @@ export default (props) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#020203',
+    backgroundColor:isWeb() ? '#21222b' : '#020203',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
