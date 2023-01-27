@@ -83,26 +83,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   useEffect(() => {
     stringInputItemOptions &&
       stringInputItemOptions?.forEach((x) => {
-        switch (x) {
-          case StringInputItemOptions.customerCode:
-            dispatch(
-              addStringInputItems({
-                key: StringInputItemOptions.customerCode,
-                value: '',
-              })
-            );
-            break;
-          case StringInputItemOptions.paymentId:
-            dispatch(
-              addStringInputItems({
-                key: StringInputItemOptions.paymentId,
-                value: '',
-              })
-            );
-            break;
-          default:
-            break;
-        }
+        dispatch(
+          addStringInputItems({
+            key: x,
+            value: '',
+          })
+        );
       });
   }, []);
   // const listInputItemsAPIsStack: {
@@ -236,33 +222,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         }
       );
     }
-    // if (stringInputItemOptions?.length > 0) {
-    //   stringArray = stringInputItemOptions?.map((key) => {
-    //     return {
-    //       title: key,
-    //       type: key,
-    //       contents: (
-    //         <>
-    //           <View style={styles.inputBox}>
-    //             <TextInput
-    //               value={type}
-    //               onChangeText={(text) => {}}
-    //               style={styles.lightText}
-    //             />
-    //           </View>
-    //         </>
-    //       ),
-    //       icon: (
-    //         <Icon
-    //           type="font-awesome5"
-    //           name={'at'}
-    //           size={20}
-    //           style={{ paddingHorizontal: 5 }}
-    //         />
-    //       ),
-    //     };
-    //   });
-    // }
+
     return [...listArray, ...stringArray].length > 0
       ? [...listArray, ...stringArray]
       : null;
