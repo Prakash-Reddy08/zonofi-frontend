@@ -21,14 +21,14 @@ export interface FiltersState {
 
 const initialState: FiltersState = {
   filters: {
-    arithmeticOperatorInputItem: null,
+    arithmeticOperatorInputItem: {},
     listInputItem: {},
     stringInputItem: {},
     searchInputItem: {
       searchTerm: '',
       listInputItem: {},
     },
-    booleanInputItem: null,
+    booleanInputItem: {},
   },
   appliedFilters: {},
   error: null,
@@ -122,6 +122,24 @@ const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
+    addBooleanInputItem(
+      state,
+      action: PayloadAction<{ key: string; value: boolean }>
+    ) {
+      state.filters.booleanInputItem[action.payload.key] = action.payload.value;
+    },
+    updateBooleanInputItem(
+      state,
+      action: PayloadAction<{ key: string; value: boolean }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        booleanInputItem: {
+          ...state.filters.booleanInputItem,
+          [action.payload.key]: action.payload.value,
+        },
+      };
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(customersList.fulfilled, (state, action) => {
@@ -184,6 +202,8 @@ export const {
   updateAppliedFilters,
   addStringInputItems,
   updateStringInputItems,
+  addBooleanInputItem,
+  updateBooleanInputItem,
 } = filtersSlice.actions;
 
 export const getFilters = createSelector(
