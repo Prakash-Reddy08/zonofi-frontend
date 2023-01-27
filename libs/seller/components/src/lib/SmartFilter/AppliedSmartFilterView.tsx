@@ -21,11 +21,15 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const [hover, setHover] = useState('');
   const filterInputs = useAppSelector(getAppliedFilters);
 
-  const handleItemCancellation = (key: string, id: string) => {
-    const newValue = filterInputs.listInputItem[key].map((item) => {
+  const handleItemCancellation = (key: string, id?: string) => {
+    const newValue = filterInputs.listInputItem[key]?.map((item) => {
       return {
         ...item,
-        selected: item.id === id ? false : item.selected,
+        selected: !_.isUndefined(id)
+          ? item.id === id
+            ? false
+            : item.selected
+          : false,
       };
     });
     dispatch(
@@ -57,7 +61,9 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                           ]}
                         >
                           <Text style={styles.regularText}>
-                            {_.size(listInputItem[key].filter((x) => x.selected))}
+                            {_.size(
+                              listInputItem[key].filter((x) => x.selected)
+                            )}
                           </Text>
                         </View>
                         <Text style={styles.regularText}>{key}</Text>
@@ -77,7 +83,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                               type="entypo"
                               name="cross"
                               onPress={() => {
-                                //handleItemsCancellation(filter.key);
+                                handleItemCancellation(key);
                               }}
                               size={15}
                               color={hover === key ? colors.onyx : colors.white}
@@ -128,8 +134,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 </Popup>
               )
             );
-          }
-          catch (ex) {
+          } catch (ex) {
             return null;
           }
         })}
@@ -138,17 +143,19 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   };
 
   const getSelectedListItemFilters = () => {
-    const selectedValues = Object.keys(filterInputs.listInputItem)?.map(
-      (y) => { return filterInputs.listInputItem[y].filter((z) => z.selected) }
-    )?.filter((x) => x?.length > 0);
+    const selectedValues = Object.keys(filterInputs.listInputItem)
+      ?.map((y) => {
+        return filterInputs.listInputItem[y].filter((z) => z.selected);
+      })
+      ?.filter((x) => x?.length > 0);
     return selectedValues;
-  }
+  };
 
   const canDisplayView = () => {
     let appliedListInputItems = [];
     Object.keys(filterInputs).forEach((input) => {
       if (filterInputs.listInputItem && isListInputItem(filterInputs[input])) {
-        appliedListInputItems = getSelectedListItemFilters()
+        appliedListInputItems = getSelectedListItemFilters();
       }
     });
     return appliedListInputItems?.length > 0;
