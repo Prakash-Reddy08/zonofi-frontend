@@ -37,12 +37,12 @@ export const EmptyOrderScreen: React.FC = () => {
 
   const navigateToOrderScreen = () => {
     navigate(`${ROUTES.ORDER_LIST}`);
-    setRemoteRoute(ROUTES.ORDER_LIST);
+    setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
   };
 
   const navigateToDetails = () => {
     navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
-    setRemoteRoute(ROUTES.ORDER_DETAILS_SCREEN);
+    setRemoteRoute && setRemoteRoute(ROUTES.ORDER_DETAILS_SCREEN);
   };
 
   React.useEffect(() => {
@@ -77,8 +77,8 @@ export const EmptyOrderScreen: React.FC = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-              Math.random() * 486
-            )}`,
+                Math.random() * 486
+              )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },

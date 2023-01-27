@@ -313,10 +313,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? colors.mediumJungleGreen.color
                     : data?.status === 'Cancelled'
-                    ? colors.blackCoffee.color
-                    : data?.status === 'PaymentAuthorized'
-                    ? colors.jade.color
-                    : colors.gunMetal.primary,
+                      ? colors.blackCoffee.color
+                      : data?.status === 'PaymentAuthorized'
+                        ? colors.jade.color
+                        : colors.gunMetal.primary,
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -328,10 +328,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? colors.munsellGreen.color
                       : data?.status === 'Cancelled'
-                      ? colors.venetianRed.color
-                      : data.status === 'PaymentAuthorized'
-                      ? colors.white.color
-                      : colors.manatee.color,
+                        ? colors.venetianRed.color
+                        : data.status === 'PaymentAuthorized'
+                          ? colors.white.color
+                          : colors.manatee.color,
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -400,7 +400,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   const { setRemoteRoute } = useContext(DataContext);
   const handleNavigate = (id: number) => {
     navigate(`/order-details?oid=${id}`);
-    setRemoteRoute(`/order-details`);
+    setRemoteRoute && setRemoteRoute(`/order-details`);
   };
 
   return (
