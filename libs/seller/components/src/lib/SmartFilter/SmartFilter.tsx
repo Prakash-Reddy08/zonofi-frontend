@@ -30,6 +30,7 @@ import {
   productsFacetsList,
   getSelectedPrincipal,
   addStringInputItems,
+  updateStringInputItems,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -103,7 +104,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             break;
         }
       });
-  });
+  }, []);
   // const listInputItemsAPIsStack: {
   //   [K: string]: (message: ListInputItemOptions) => void;
   // } = {
@@ -210,7 +211,14 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                         ? storeFilterInputs?.stringInputItem[key].value
                         : ''
                     }
-                    onChangeText={(text) => {}}
+                    onChangeText={(text) => {
+                      dispatch(
+                        updateStringInputItems({
+                          key: key,
+                          value: text,
+                        })
+                      );
+                    }}
                     style={styles.lightText}
                   />
                 </View>

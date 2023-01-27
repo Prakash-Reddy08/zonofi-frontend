@@ -104,6 +104,21 @@ const filtersSlice = createSlice({
         },
       };
     },
+    updateStringInputItems(
+      state,
+      action: PayloadAction<{
+        value: string;
+        key: string;
+      }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        stringInputItem: {
+          ...state.filters.stringInputItem,
+          [action.payload.key]: action.payload.value,
+        },
+      };
+    },
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
@@ -168,6 +183,7 @@ export const {
   updateListSearchInputItem,
   updateAppliedFilters,
   addStringInputItems,
+  updateStringInputItems,
 } = filtersSlice.actions;
 
 export const getFilters = createSelector(
