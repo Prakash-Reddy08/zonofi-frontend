@@ -2,6 +2,7 @@
   "version": 2,
   "projects": {
     "commerce-design-system": "libs/commerce/design-system",
+    "commerce-ledger-stack": "libs/commerce/ledger-stack",
     "commerce-order-stack": "libs/commerce/order-stack",
     "commerce-products-stack": "libs/commerce/products-stack",
     "commerce-schemes-stack": "libs/commerce/schemes-stack",
@@ -46,6 +47,7 @@
     "seller-web-app": "apps/seller-web-app",
     "seller-web-app-e2e": "apps/seller-web-app-e2e",
     "shared": "libs/shared",
+    "shared-data-context": "libs/shared/data-context",
     "web-app": "apps/web-app",
     "web-app-e2e": "apps/web-app-e2e",
     "zono-money": "libs/zono-money",

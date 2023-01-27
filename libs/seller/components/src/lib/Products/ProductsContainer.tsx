@@ -167,7 +167,7 @@ const ProductsContainer = (props) => {
       {showAppliedFilter && <AppliedSmartFilterView />}
 
       {state?.productLoadingState ? (
-        <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
+        <div style={{ height: '80%' }}>
           <ProductsTable
             workspaceId={
               salesPage ? workspaceId : selectedPrincipal?.principalWorkspaceId

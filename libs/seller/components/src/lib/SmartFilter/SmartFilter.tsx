@@ -122,11 +122,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   useEffect(() => {
     console.log(showFilter, 'showFiltershowFilter');
   }, [showFilter]);
-  console.log(
-    storeFilterInputs?.stringInputItem,
-    'storeFilterInputs?.stringInputItem'
-  );
-  console.log(stringInputItemOptions, 'stringInputItemOptions');
+
   const accordionList = () => {
     let listArray;
     let stringArray;

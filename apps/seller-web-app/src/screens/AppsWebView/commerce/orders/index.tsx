@@ -12,7 +12,8 @@ import {
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { Text } from 'react-native';
+import { LoadingSpinner } from '@zonofi/shared';
+import { DataProvider } from '@zonofi/shared/data-context';
 
 interface OrderScreenProps {
   workspaceData: any;
@@ -28,7 +29,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   // const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
-  const [buttonVariant, setButtonVariant] = useState('CreateOrder');
+  // const [buttonVariant, setButtonVariant] = useState('CreateOrder');
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
@@ -63,67 +64,76 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
   );
 
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', flex: 1 }}>
-        <View style={{ flex: 1 }}>
-          <View style={{ flex: 1, flexDirection: 'row' }}>
-            <View
-              style={{
-                flex: 1,
-                backgroundColor: '#21222b',
-              }}
-            >
+    <DataProvider>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, flexDirection: 'row' }}>
               <View
                 style={{
-                  zIndex: 999,
-                  height: '7%',
-                  padding: 5,
-                  backgroundColor: '#2D2F39',
+                  flex: 1,
+                  backgroundColor: '#21222b',
                 }}
               >
-                {!route?.params?.salesPage ? (
-                  <PrincipalHeader
-                    PrincipalTabSearch=""
-                    detailsData={detailsData}
-                    setDetailsData={setDetailsData}
-                    buttonVariant={buttonVariant}
-                    setButtonVariant={setButtonVariant}
-                  />
-                ) : (
-                  <SalesHeader PrincipalTabSearch="" />
-                )}
-              </View>
-
-              <Suspense fallback={<Text>...LOADING</Text>}>
-                <View style={{ flex: 1, backgroundColor: '#000000' }}>
-                  <CommerceWebApp
-                    token={token}
-                    appliedFilters={appliedFilters}
-                    buttonVariant={buttonVariant}
-                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                    inviteId={selectedPrincipal.inviteId}
-                    principalId={selectedPrincipal.id}
-                    principalWorkspaceId={
-                      route?.params?.salesPage
-                        ? workspaceData?.id
-                        : linkedWorkspace?.principalWorkspaceId
-                    }
-                    orderId={route?.params?.orderId}
-                    route={route?.params?.orderId ? 'order-details' : ''}
-                    queryParams={
-                      route?.params?.orderId
-                        ? `oid=${route?.params?.orderId}`
-                        : ''
-                    }
-                  />
+                <View
+                  style={{
+                    zIndex: 999,
+                    height: '7%',
+                    padding: 5,
+                    backgroundColor: '#2D2F39',
+                  }}
+                >
+                  {!route?.params?.salesPage ? (
+                    <PrincipalHeader
+                      PrincipalTabSearch=""
+                      detailsData={detailsData}
+                      setDetailsData={setDetailsData}
+                      // buttonVariant={buttonVariant}
+                      // setButtonVariant={setButtonVariant}
+                    />
+                  ) : (
+                    <SalesHeader PrincipalTabSearch="" />
+                  )}
                 </View>
-              </Suspense>
+
+                <Suspense
+                  fallback={
+                    <View style={{ height: '100vh' }}>
+                      <LoadingSpinner size={'large'} />
+                    </View>
+                  }
+                >
+                  <View style={{ flex: 1, backgroundColor: '#000000' }}>
+                    <CommerceWebApp
+                      token={token}
+                      // buttonVariant={buttonVariant}
+                      clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                      transactionType={route?.params?.salesPage ? 'S' : 'P'}
+                      inviteId={selectedPrincipal.inviteId}
+                      principalId={selectedPrincipal.id}
+                      principalWorkspaceId={
+                        route?.params?.salesPage
+                          ? workspaceData?.id
+                          : linkedWorkspace?.principalWorkspaceId
+                      }
+                      orderId={route?.params?.orderId}
+                      route={
+                        route?.params?.orderId ? 'order-details' : 'order-list'
+                      }
+                      queryParams={
+                        route?.params?.orderId
+                          ? `oid=${route?.params?.orderId}`
+                          : ''
+                      }
+                    />
+                  </View>
+                </Suspense>
+              </View>
             </View>
           </View>
         </View>
       </View>
-    </View>
+    </DataProvider>
   );
 };
 

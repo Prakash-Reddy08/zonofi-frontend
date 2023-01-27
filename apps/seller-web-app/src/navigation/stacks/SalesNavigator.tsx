@@ -1,11 +1,9 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
-import { CommerceOrderAppWebView } from '../../screens';
+import { CommerceLedger, CommerceOrderAppWebView } from '../../screens';
 import { connect } from 'react-redux';
-import {
-  channelsOperations,
-} from '@zonofi/seller-store';
+import { channelsOperations } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
 const Sales = createStackNavigator();
 
@@ -14,12 +12,18 @@ const SalesNavigator = (props) => {
 
   return (
     <Sales.Navigator
-      initialRouteName={'commerceApp'}
       screenOptions={{
         headerShown: false,
         title: 'Sales',
       }}
     >
+      <Sales.Screen
+        name="ledger"
+        component={CommerceLedger}
+        initialParams={{
+          salesPage: true,
+        }}
+      />
       <Sales.Screen
         name="commerceApp"
         component={CommerceOrderAppWebView}
@@ -29,7 +33,6 @@ const SalesNavigator = (props) => {
           salesPage: true,
         }}
       />
-
       <Sales.Screen
         name="products"
         component={ProductsLayout}
@@ -49,7 +52,6 @@ const mapStateToProps = () => {
   return {
     orderId,
   };
-
 };
 
 export default connect(mapStateToProps, null)(SalesNavigator);

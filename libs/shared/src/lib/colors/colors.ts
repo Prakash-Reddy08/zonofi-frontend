@@ -38,6 +38,7 @@ export const colors = {
   },
   metallicSilver: {
     color: '#A1A3B4',
+    opacity20: '#A1A3B433',
     primaryShade: '#A1A3B3',
   },
   containerColor: {
@@ -232,7 +233,5 @@ export const colors = {
   darkCharcoal: { color: '#2D2D34', opacity67: '#2D2D34AB' },
   cola: { color: '#392926' },
   eucalyptus: { color: '#49CCA0' },
-  persianOrange: {
-    color: '#D59351',
-  },
+  persianOrange: { color: '#D59351' },
 };
