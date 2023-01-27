@@ -27,9 +27,8 @@ export const LedgerScreen: React.FC = () => {
     },
   ];
 
-  const [customerList, setCustomerList] = useState<
-    { name: string; code: string }[]
-  >([]);
+  const [customerList, setCustomerList] =
+    useState<{ name: string; code: string }[]>(customers);
 
   const onAddCustomers = (ids: string[]) => {
     setCustomerList(customers.filter((x) => ids.includes(x.code)));
