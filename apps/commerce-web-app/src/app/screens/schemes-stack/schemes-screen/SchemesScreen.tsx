@@ -11,15 +11,12 @@ import {
 } from '@zonofi/shared';
 import { Header } from '@zonofi/commerce-design-system';
 import {
-  addToken,
-  dispatch,
+  getPrincipalWorkspaceDetails,
   getToken,
-  updatePrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetAllSchemesQuery,
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 
 const Filters = [
@@ -28,13 +25,10 @@ const Filters = [
 ];
 
 export const SchemesScreen: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
-  const customerWorkspaceId = searchParams.get('cwid');
-  const inviteId = searchParams.get('cid');
-  const principalId = searchParams.get('pid');
-  const sellerWorkspaceId = searchParams.get('swid');
   const tokenValue = useAppSelector(getToken);
+  const sellerWorkspaceId = useAppSelector(
+    getPrincipalWorkspaceDetails
+  )?.sellerId;
   const [fetchUser] = useLazyGetUserQuery();
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [pageNo, setPageNo] = useState(1);
@@ -66,23 +60,6 @@ export const SchemesScreen: React.FC = () => {
     setSelectedFilters(temp);
   };
 
-  React.useEffect(() => {
-    if (sellerWorkspaceId && customerWorkspaceId) {
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: sellerWorkspaceId,
-          customerId: customerWorkspaceId,
-          inviteId: inviteId,
-          id: principalId,
-        })
-      );
-    }
-  }, [sellerWorkspaceId, customerWorkspaceId]);
-
-  const sendMessageToMainApp = (data: string | object) => {
-    window.parent.postMessage(data, '*');
-  };
-
   useEffect(() => {
     let temp = '';
     if (selectedFilters.size > 0) {
@@ -90,16 +67,6 @@ export const SchemesScreen: React.FC = () => {
     }
     setFilter(temp);
   }, [selectedFilters]);
-
-  useEffect(() => {
-    sendMessageToMainApp({ schemesList: true });
-  }, []);
-
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
 
   React.useEffect(() => {
     if (tokenValue) {
