@@ -68,7 +68,6 @@ export const ChatMessage = (props) => {
     console.log('cm in webaction 1234PP', currentMessage);
     return (
       <View>
-        <Text style={{ color: 'red', fontSize: 22 }}>KOKOKOKO</Text>
         <WebAction
           handleSelectedMessages={() => {
             handleSelectedMessage(currentMessage);
