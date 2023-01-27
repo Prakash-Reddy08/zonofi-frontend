@@ -66,7 +66,7 @@ const App = ({
   const { setRemoteRoute } = React.useContext(DataContext);
 
   React.useEffect(() => {
-    setRemoteRoute(route);
+    setRemoteRoute && setRemoteRoute(route);
   }, [route]);
 
   return (

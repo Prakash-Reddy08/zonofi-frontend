@@ -21,7 +21,7 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
-  ListInputItemOptions
+  ListInputItemOptions,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -29,7 +29,6 @@ import { GradiantButton } from '../InvoiceFilter';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { AppliedSmartFilterView } from '../SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
-
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -152,41 +151,29 @@ const SalesHeader = ({
       </Animated.View>
 
       {products && (
-        <><>
-          <View style={{ width: '8%', marginLeft: '75%' }}>
-            <GradiantButton
-              colors={['#49CCA0', '#00AA70']}
-              text={'Create'}
-
-              onPress={onCreate} />
-          </View>
 
 
-          <View style={{ marginRight: '10%' }}>
-
-            <SmartFilter
-
-              listInputItemOptions={[ListInputItemOptions.productsFacets]} />
-          </View>
-        </><View
+        <View
           style={{
             flexDirection: 'row',
             marginHorizontal: '3%',
             alignItems: 'center',
           }}
         >
-            <TouchableOpacity onPress={onCreate}>
-              <LinearGradient
-                colors={['#49CCA0', '#00AA70']}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.container}
-              >
-                <Text style={styles.text}>Create</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-
-          </View></>
+          <SmartFilter
+            listInputItemOptions={[ListInputItemOptions.productsFacets]}
+          />
+          <TouchableOpacity onPress={onCreate}>
+            <LinearGradient
+              colors={['#49CCA0', '#00AA70']}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.container}
+            >
+              <Text style={styles.text}>Create</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
       )}
     </View>
   );

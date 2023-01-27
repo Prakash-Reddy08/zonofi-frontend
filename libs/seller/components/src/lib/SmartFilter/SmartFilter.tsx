@@ -23,9 +23,13 @@ import {
   ListInputItemOptions,
   updateListInputItem,
   updateListSearchInputItem,
-  hierarchyRoutesList,
   updateAppliedFilters,
   productsFacetsList,
+  updateBooleanInputItem,
+  StringInputItemOptions,
+  BooleanInputItemOptions,
+  addBooleanInputItem,
+  hierarchyRoutesList,
   getSelectedPrincipal,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
@@ -34,7 +38,9 @@ import { CheckListItem } from './CheckListItem';
 import { connect } from 'react-redux';
 
 interface SmartFilterProps {
-  listInputItemOptions: ListInputItemOptions[];
+  listInputItemOptions?: ListInputItemOptions[];
+  stringInputItemOptions?: StringInputItemOptions[];
+  booleanInputItemOptions?: BooleanInputItemOptions[];
   workspaceId?: string;
   customersList?: any;
   productsFacetsList?: any;
@@ -46,11 +52,15 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
   customersList,
   productsFacetsList,
+  booleanInputItemOptions,
+  stringInputItemOptions,
+  hierarchyRoutesList
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [includePending, setIncludePending] = useState(true);
+
   useEffect(() => {
+
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
         switch (x) {
@@ -66,29 +76,53 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               workspaceId: workspaceId,
               customerWorksapceId: selectedPrincipal?.workspaceId,
             });
-            setIncludePending(false);
             break;
           default:
             break;
         }
       });
+    booleanInputItemOptions && booleanInputItemOptions.forEach((x) => {
+      dispatch(addBooleanInputItem({
+        key: x,
+        value: false
+      }))
+    })
   }, []);
 
-  // const listInputItemsAPIsStack: {
-  //   [K: string]: (message: ListInputItemOptions) => void;
-  // } = {
-  //   [ListInputItemOptions.customers]: customersList(workspaceId),
-  //   [ListInputItemOptions.routes]: hierarchyRoutesList(workspaceId),
-  //   [ListInputItemOptions.productsFacets]: productsFacetsList(workspaceId),
-
-  // };
 
   const storeFilterInputs = useAppSelector(getFilters);
 
-  useEffect(() => {
-    console.log(showFilter, 'showFiltershowFilter');
-  }, [showFilter]);
 
+  const getBooleanInputItem = () => {
+    return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {
+      return (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={styles.paymentIncludeText}>
+            {`${key}`}
+          </Text>
+          <Switch
+            trackColor={{ false: '#767577', true: '#007AB2' }}
+            thumbColor={'#fff'}
+            onValueChange={(value) => {
+              dispatch(updateBooleanInputItem({
+                key: key,
+                value: value
+              }))
+            }}
+            value={storeFilterInputs.booleanInputItem[key]}
+          />
+        </View>
+      )
+
+    });
+
+  }
   const accordionList = () => {
     if (storeFilterInputs?.listInputItem) {
       return Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
@@ -188,27 +222,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {showFilter && (
           <View style={styles.container}>
-            {includePending && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <Text style={styles.paymentIncludeText}>
-                  Include pending payments
-                </Text>
-                <Switch
-                  trackColor={{ false: '#767577', true: '#007AB2' }}
-                  thumbColor={'#fff'}
-                  onValueChange={(value) => {
-                    // toggleChange(value);
-                  }}
-                  value={true}
-                />
-              </View>
-            )}
+            {!_.isEmpty(storeFilterInputs?.booleanInputItem) && getBooleanInputItem()}
             <Text style={styles.semiBoldText}>FILTERS</Text>
             <Accordion list={accordionList()} />
             <GradiantButton

@@ -4,16 +4,15 @@ export enum ListInputItemOptions {
   routes = 'routes',
   productsFacets = 'productsFacets',
   teamMembers = 'teamMembers',
-  ingredients = 'ingredients',
-  molecule = 'molecule',
 }
 
-enum StringInputItemOptions {
+export enum StringInputItemOptions {
   paymentId = 'paymentId',
   customerCode = 'customerCode',
   mobileNumber = 'mobileNumber',
-  sku = 'sku',
-  mdmCode = 'mdmCode',
+}
+export enum BooleanInputItemOptions {
+  PendingPayment = 'Include Pending Payment',
 }
 
 export type ListInputItem = {
@@ -46,11 +45,11 @@ export interface ArithmeticOperator {
   value: number;
 }
 export interface FilterInputs {
-  arithmeticOperatorInputItem: ArithmeticOperatorInputItem;
-  booleanInputItem: BooleanInputItem;
+  arithmeticOperatorInputItem: ArithmeticOperatorInputItem | object;
+  booleanInputItem: BooleanInputItem | object;
   listInputItem?: ListInputItem | object;
   searchInputItem?: ListSearchInputItem;
-  stringInputItem?: StringInputItem | null;
+  stringInputItem?: StringInputItem | object;
 }
 
 export interface Customers {

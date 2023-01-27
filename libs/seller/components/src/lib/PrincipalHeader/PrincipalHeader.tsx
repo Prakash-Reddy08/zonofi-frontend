@@ -23,6 +23,7 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
+  BooleanInputItemOptions
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -490,7 +491,7 @@ const PrincipalHeader = ({
       {route.name === 'PrincipalProducts' && (
         <View style={{ marginRight: '3%' }}>
           <SmartFilter
-         
+            //booleanInputItemOptions={[BooleanInputItemOptions.PendingPayment]}
             listInputItemOptions={[ListInputItemOptions.productsFacets]}
           />
         </View>
@@ -855,7 +856,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
