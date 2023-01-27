@@ -10,12 +10,11 @@ import {
   updateAppParams,
   useAppSelector,
   useLazyGetUserQuery,
-
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
-
+import { DataContext } from '@zonofi/shared/data-context';
 import { SafeAreaView } from 'react-native';
 
 const App = ({
@@ -63,6 +62,12 @@ const App = ({
   React.useEffect(() => {
     if (tokenValue) fetchUser();
   }, [tokenValue]);
+
+  const { setRemoteRoute } = React.useContext(DataContext);
+
+  React.useEffect(() => {
+    setRemoteRoute(route);
+  }, [route]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

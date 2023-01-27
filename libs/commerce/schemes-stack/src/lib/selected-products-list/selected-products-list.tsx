@@ -80,7 +80,7 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
   };
 
   return (
-    <View style={{ maxHeight: '38vh' }}>
+    <View style={{ maxHeight: '32vh' }}>
       {selection === SchemeActionButtons.RULEINFO ? (
         <View />
       ) : (
