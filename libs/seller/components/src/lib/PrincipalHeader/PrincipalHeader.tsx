@@ -22,6 +22,7 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
+  ListInputItemOptions,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -30,7 +31,9 @@ import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
-import { ProductFilter } from '../Products/ProductFilter';
+import SmartFilter from '../SmartFilter/SmartFilter';
+
+
 import { DataContext } from '@zonofi/shared/data-context';
 
 const PrincipalHeader = ({
@@ -486,7 +489,10 @@ const PrincipalHeader = ({
       </Animated.View>
       {route.name === 'PrincipalProducts' && (
         <View style={{ marginRight: '3%' }}>
-          <ProductFilter screenForFilters={'products'} />
+          <SmartFilter
+         
+            listInputItemOptions={[ListInputItemOptions.productsFacets]}
+          />
         </View>
       )}
 

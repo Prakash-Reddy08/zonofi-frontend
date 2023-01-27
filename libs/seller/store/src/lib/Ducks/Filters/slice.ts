@@ -1,0 +1,171 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import _ from 'lodash';
+import { RootState } from '../../root/ReduxStore';
+import { FilterInputs, InputItem, ListInputItemOptions } from './model';
+import {
+  customersList,
+  hierarchyRoutesList,
+  productsFacetsList,
+} from './thunk';
+
+export interface FiltersState {
+  filters: FilterInputs;
+  appliedFilters: FilterInputs | object;
+  error: string;
+}
+
+const initialState: FiltersState = {
+  filters: {
+    arithmeticOperatorInputItem: null,
+    listInputItem: {},
+    stringInputItem: null,
+    searchInputItem: {
+      searchTerm: '',
+      listInputItem: {},
+    },
+    booleanInputItem: null,
+  },
+  appliedFilters: {},
+  error: null,
+};
+
+const filtersSlice = createSlice({
+  name: 'filters',
+  initialState,
+  reducers: {
+    addListInputItems(
+      state,
+      action: PayloadAction<{
+        inputItems: any[];
+        key: string;
+        parentIdRequired?: boolean;
+      }>
+    ) {
+      state.filters.listInputItem[action.payload.key] =
+        action.payload.inputItems.map((x) => {
+          if (action.payload.parentIdRequired) {
+            return {
+              id: x.id,
+              value: x.value,
+              selected: false,
+              parentId: x?.parentId,
+            };
+          } else {
+            return {
+              id: x.id,
+              value: x.value,
+              selected: false,
+            };
+          }
+        });
+    },
+    updateListInputItem(
+      state,
+      action: PayloadAction<{ value: InputItem[]; key: string }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        listInputItem: {
+          ...state.filters.listInputItem,
+          [action.payload.key]: action.payload.value,
+        },
+      };
+    },
+    updateListSearchInputItem(
+      state,
+      action: PayloadAction<{
+        searchTerm: string;
+        value: InputItem[];
+        key: string;
+      }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        searchInputItem: {
+          searchTerm: action?.payload?.searchTerm,
+          listInputItem: {
+            ...state.filters.searchInputItem.listInputItem,
+            [action.payload.key]: action.payload.value,
+          },
+        },
+      };
+    },
+    updateAppliedFilters(state) {
+      state.appliedFilters = state.filters;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(customersList.fulfilled, (state, action) => {
+      const inputItems: InputItem[] = action.payload.map((x) => {
+        return {
+          id: x.id,
+          value: x.companyName,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: ListInputItemOptions.customers,
+          inputItems: inputItems,
+        },
+        type: 'customers/all/fulfilled',
+      });
+    });
+    builder.addCase(hierarchyRoutesList.fulfilled, (state, action) => {
+      const inputItems: InputItem[] = action.payload.map((x) => {
+        return {
+          id: x.customerGroupId,
+          value: x.customerGroupName,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: ListInputItemOptions.routes,
+          inputItems: inputItems,
+        },
+        type: 'routes/all/fulfilled',
+      });
+    });
+    builder.addCase(productsFacetsList.fulfilled, (state, action) => {
+      action.payload.forEach((x) => {
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: x.facetCode,
+            inputItems: x.values.map((y) => {
+              return {
+                id: y.id,
+                value: y.facetValueCode,
+                selected: false,
+                parentId: x.id,
+              };
+            }),
+            parentIdRequired: true,
+          },
+          type: 'productsFacets/all/fulfilled',
+        });
+      });
+    });
+  },
+});
+
+export const {
+  updateListInputItem,
+  updateListSearchInputItem,
+  updateAppliedFilters,
+} = filtersSlice.actions;
+
+export const getFilters = createSelector(
+  (state: RootState): FilterInputs => state.filtersData.filters,
+  (routes) => {
+    return routes;
+  }
+);
+export const getAppliedFilters = createSelector(
+  (state: RootState): FilterInputs => state.filtersData.appliedFilters,
+  (routes) => {
+    return routes;
+  }
+);
+
+export const filtersReducer = filtersSlice.reducer;

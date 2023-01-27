@@ -21,11 +21,15 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
+  ListInputItemOptions
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { ProductFilter } from '../Products';
+import { GradiantButton } from '../InvoiceFilter';
+import SmartFilter from '../SmartFilter/SmartFilter';
+import { AppliedSmartFilterView } from '../SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
+
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -148,6 +152,25 @@ const SalesHeader = ({
       </Animated.View>
 
       {products && (
+        <>
+          <View style={{ width: '8%', marginLeft: '75%' }}>
+            <GradiantButton
+              colors={['#49CCA0', '#00AA70']}
+              text={'Create'}
+  
+              onPress={onCreate}
+            />
+          </View>
+
+
+          <View style={{ marginRight: '10%' }}>
+
+            <SmartFilter
+            
+              listInputItemOptions={[ListInputItemOptions.productsFacets]}
+            />
+          </View>
+        </>
         <View
           style={{
             flexDirection: 'row',
@@ -165,7 +188,7 @@ const SalesHeader = ({
               <Text style={styles.text}>Create</Text>
             </LinearGradient>
           </TouchableOpacity>
-          <ProductFilter screenForFilters={'products'} />
+        
         </View>
       )}
     </View>
@@ -226,7 +249,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
