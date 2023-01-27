@@ -204,6 +204,7 @@ const ProductDetailsDrawer = (props) => {
       setIsCreate(true);
     }
   }, [data]);
+  
 
   useEffect(() => {
     editableView &&
@@ -266,8 +267,10 @@ const ProductDetailsDrawer = (props) => {
     const obj = {
       parentSku: productData?.sku,
       name: productData?.title,
+      enabled: true,
       productVariants: [
         {
+          enabled: true,
           name: productData?.title,
           sku: productData?.sku,
           sortOrder: productData?.sortOrder,
@@ -1480,7 +1483,8 @@ const styles = EStyleSheet.create({
     border: '1px solid #34353E',
     borderRadius: 4,
     width: 144,
-    height: 50,
+    minHeight: 50,
+    height: 'auto',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
@@ -1497,6 +1501,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     padding: 6,
+    flexWrap: 'wrap',
   },
   text2: {
     color: '#FFFFFF',
@@ -1505,6 +1510,7 @@ const styles = EStyleSheet.create({
   },
   facetValue: {
     width: 'auto',
+    maxWidth: '100%',
     height: 19,
     borderRadius: 3,
     backgroundColor: '#2D7D9A',
