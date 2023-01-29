@@ -954,7 +954,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-            !(workSpacesPresentInStore && !isSuccess) ? (
+              !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1151,7 +1151,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                  path.includes('admin/channels')
+                    path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1162,7 +1162,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                      path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1368,7 +1368,7 @@ const renderAppSidebar = (
               style={{ alignSelf: 'center' }}
             />
           )}
-          {prop.path === 'communication' && (
+          {/* {prop.path === 'communication' && (
             <View
               style={{
                 alignItems: 'center',
@@ -1400,7 +1400,7 @@ const renderAppSidebar = (
                 Communication
               </Text>
             </View>
-          )}
+          )} */}
         </TouchableOpacity>
       );
     } else {
