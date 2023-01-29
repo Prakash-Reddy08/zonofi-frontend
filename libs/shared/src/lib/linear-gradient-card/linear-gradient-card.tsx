@@ -37,7 +37,7 @@ export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
       end={!_.isUndefined(end) ? end : { x: 1, y: 1 }}
       style={[
         {
-          borderRadius: 16,
+          // borderRadius: 16,
           shadowColor: designColors.zonoBlack.color,
           shadowOffset: { width: 0, height: 4 },
           shadowRadius: 28,

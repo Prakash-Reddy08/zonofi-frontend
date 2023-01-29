@@ -9,6 +9,7 @@ interface AccordionProps {
     title: string;
     icon?: React.ReactChild;
     contents: React.ReactNode;
+    onPress?: () => {};
   }[];
 }
 
@@ -62,6 +63,7 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
                   size={30}
                 />
               )}
+              onPress={item.onPress}
             >
               <View
                 style={[

@@ -1,13 +1,14 @@
 import React from 'react';
 import moment from 'moment';
 import _ from 'lodash';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import {
   areNil,
   colors,
   fontConfig,
   ReactTable,
   SchemeTypes,
+  titleTruncate,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
@@ -25,13 +26,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const renderWidth = () => {
       switch (headerText) {
         case 'Promotion Code':
-          return '12vw';
+          return '8vw';
         case 'Active Dates':
-          return '12vw';
+          return '8vw';
         case 'SKU':
-          return '11.94vw';
+          return '8vw';
+        case 'Name':
+          return '12vw';
         case 'Promo type':
-          return '20vw';
+          return '15vw';
         case 'Base Qty':
           return '5vw';
         case 'Min Qty':
@@ -92,7 +95,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           fontSize: '14px',
           ...fontConfig.default.regular,
           marginLeft: 3,
-          width: '11.88vw',
+          width: '8vw',
         }}
       >
         {value}
@@ -112,7 +115,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             style={{
               ...fontConfig.default.regular,
               paddingLeft: 10,
-              width: '12vw',
+              width: '8vw',
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
@@ -156,7 +159,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             style={{
               fontSize: '14px',
               ...fontConfig.default.regular,
-              width: '12vw',
+              width: '8vw',
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
@@ -167,6 +170,36 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? data?.sku.join(', ')
               : '-'}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Name',
+      Header: () => {
+        return tableHeader('Name');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              width: '12vw',
+            }}
+          >
+            <span
+              style={{
+                fontSize: '14px',
+                marginRight: '3px',
+                ...fontConfig.default.regular,
+              }}
+            >
+              {data?.name?.includes(' ')
+                ? data?.name
+                : titleTruncate(data?.name, 20)}
+            </span>
           </div>
         );
       },
@@ -183,7 +216,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              width: '20vw',
+              width: '15vw',
             }}
           >
             <span
@@ -346,14 +379,16 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   ];
 
   return (
-    <ReactTable
-      columns={columnData}
-      data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
-      isCustomer={false}
-      rowBorder={true}
-      navigation={onOpenDrawer}
-      padding={4}
-    />
+    <View style={{ flex: 1, maxHeight: '77vh' }}>
+      <ReactTable
+        columns={columnData}
+        data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
+        isCustomer={false}
+        rowBorder={true}
+        navigation={onOpenDrawer}
+        padding={4}
+      />
+    </View>
   );
 };
 

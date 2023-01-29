@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   colors,
   currencyFormat,
   LinearGradientCard,
   LoadingSpinner,
-  isFetchBaseQueryError,
   Strings,
 } from '@zonofi/shared';
 import {
@@ -23,13 +22,12 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
-  dispatch,
-  updateAppParams,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { DataContext } from '@zonofi/shared/data-context';
 
 const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -53,6 +51,7 @@ const OrderDetailsScreen: React.FC = () => {
   const orderId = parseInt(
     searchParams.get('oid') || activeOrder?.id?.toString()
   );
+  const { setRemoteRoute } = useContext(DataContext);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -182,7 +181,10 @@ const OrderDetailsScreen: React.FC = () => {
         ) : (
           <>
             <OrderSummaryHeader
-              navigate={() => navigate(`${ROUTES.ORDER_LIST}`)}
+              navigate={() => {
+                navigate(`${ROUTES.ORDER_LIST}`);
+                setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
+              }}
               summaryData={summaryData}
             />
             <OrderDetailsSummary

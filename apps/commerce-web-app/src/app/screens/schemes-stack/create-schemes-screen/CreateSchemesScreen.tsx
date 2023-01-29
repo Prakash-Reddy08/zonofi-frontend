@@ -6,9 +6,7 @@ import {
   CreateSchemeHeader,
 } from '@zonofi/commerce-schemes-stack';
 import {
-  addToken,
   CreateSchemeInputs,
-  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedScheme,
   getSelectedTab,
@@ -20,19 +18,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
-  LoadingSpinner,
   SchemeActionButtons,
   SchemeTypes,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
+import { DataContext } from '@zonofi/shared/data-context';
 
 export const CreateSchemesScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const [buyXGetYInputValues, setBuyXGetYInputValues] =
     useState<CreateSchemeInputs>({
       name: '',
@@ -61,19 +58,12 @@ export const CreateSchemesScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const workspaceId =
-    searchParams?.get('swid') || principalWorkspaceDetails?.sellerId;
+  const workspaceId = principalWorkspaceDetails?.sellerId;
   const [openModal, setOpenModal] = useState(false);
   const [isValid, setIsValid] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
-  const token = searchParams.get('token');
   const tokenValue = useAppSelector(getToken);
-
-  React.useEffect(() => {
-    if (token) {
-      dispatch(addToken(token));
-    }
-  }, [token]);
+  const { setRemoteRoute } = useContext(DataContext);
 
   const createScheme = () => {
     if (tokenValue) {
@@ -118,8 +108,8 @@ export const CreateSchemesScreen: React.FC = () => {
           buyXGetYInputValues.qtyX,
           buyXGetYInputValues.qtyY,
         ].filter((x) => _.isEmpty(x)).length === 0 &&
-          Number(buyXGetYInputValues.qtyX) !== 0 &&
-          Number(buyXGetYInputValues.qtyY) !== 0
+        Number(buyXGetYInputValues.qtyX) !== 0 &&
+        Number(buyXGetYInputValues.qtyY) !== 0
       );
     }
     if (
@@ -132,8 +122,8 @@ export const CreateSchemesScreen: React.FC = () => {
           productDiscountInputValues.minimumQty,
           productDiscountInputValues.skus,
         ].filter((x) => _.isEmpty(x)).length === 0 &&
-          productDiscountInputValues.discountPercentage !== 0 &&
-          Number(productDiscountInputValues.minimumQty) !== 0
+        productDiscountInputValues.discountPercentage !== 0 &&
+        Number(productDiscountInputValues.minimumQty) !== 0
       );
     }
   }, [productDiscountInputValues, buyXGetYInputValues, selectedScheme]);
@@ -144,13 +134,13 @@ export const CreateSchemesScreen: React.FC = () => {
         ? selection === SchemeActionButtons.CONDITIONS
           ? buyXGetYInputValues?.SkusX ?? []
           : selection === SchemeActionButtons.ACTIONS
-          ? buyXGetYInputValues?.SkusY ?? []
-          : []
+            ? buyXGetYInputValues?.SkusY ?? []
+            : []
         : selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-        ? selection === SchemeActionButtons.CONDITIONS
-          ? productDiscountInputValues.skus ?? []
-          : []
-        : [];
+          ? selection === SchemeActionButtons.CONDITIONS
+            ? productDiscountInputValues.skus ?? []
+            : []
+          : [];
     if (tokenValue) {
       fetchSKUs({
         body: {
@@ -211,6 +201,7 @@ export const CreateSchemesScreen: React.FC = () => {
 
   const goBack = () => {
     navigate(`${ROUTES.SCHEMES_SCREEN}`);
+    setRemoteRoute && setRemoteRoute(ROUTES.SCHEMES_SCREEN);
   };
 
   return (
@@ -221,7 +212,12 @@ export const CreateSchemesScreen: React.FC = () => {
           onCreate={createScheme}
           isValid={isValid}
         />
-        <View style={{ flex: 1, justifyContent: 'space-between' }}>
+        <View
+          style={{
+            justifyContent: 'space-between',
+            height: '84vh',
+          }}
+        >
           <View style={styles.container}>
             <CreateSchemeForm
               inputFormParams={
@@ -239,20 +235,20 @@ export const CreateSchemesScreen: React.FC = () => {
               selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
               selection === SchemeActionButtons.ACTIONS
             ) && (
-              <SelectedProductsList
-                products={responseSKUs.data ?? []}
-                inputFormParams={
-                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                    ? productDiscountInputValues
-                    : buyXGetYInputValues
-                }
-                setInputFormParams={
-                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                    ? setProductDiscountInputValues
-                    : setBuyXGetYInputValues
-                }
-              />
-            )}
+                <SelectedProductsList
+                  products={responseSKUs.data ?? []}
+                  inputFormParams={
+                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                      ? productDiscountInputValues
+                      : buyXGetYInputValues
+                  }
+                  setInputFormParams={
+                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                      ? setProductDiscountInputValues
+                      : setBuyXGetYInputValues
+                  }
+                />
+              )}
           </View>
           {!responseSKUs.isLoading &&
             !(

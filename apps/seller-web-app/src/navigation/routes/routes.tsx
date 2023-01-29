@@ -65,7 +65,6 @@ import queryString from 'query-string';
 
 import _ from 'lodash';
 
-
 const env = envConfig.getConfigValue('ENV');
 const WorkspaceListVertical = (props) => {
   const { workspaces, workspaceId } = props;
@@ -319,7 +318,10 @@ const linking = {
                 path: 'schemes',
               },
               emptyOrder: {
-                path: 'emptyOrder'
+                path: 'emptyOrder',
+              },
+              createScheme: {
+                path: 'createScheme',
               },
               commerceApp: {
                 path: 'commerceApp',
@@ -349,6 +351,9 @@ const linking = {
               },
               commerceApp: {
                 path: 'commerceApp',
+              },
+              ledger: {
+                path: 'ledger',
               },
             },
           },
@@ -949,7 +954,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1146,7 +1151,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                  path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1157,7 +1162,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                      path.includes('admin/channels')
+                    path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',

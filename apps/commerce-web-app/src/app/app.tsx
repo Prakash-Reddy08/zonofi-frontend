@@ -10,12 +10,12 @@ import {
   updateAppParams,
   useAppSelector,
   useLazyGetUserQuery,
-
+  updateSelectedFilters,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
-
+import { DataContext } from '@zonofi/shared/data-context';
 import { SafeAreaView } from 'react-native';
 
 const App = ({
@@ -24,6 +24,7 @@ const App = ({
   transactionType,
   inviteId,
   principalId,
+  appliedFilters,
   principalWorkspaceId,
   route,
   queryParams,
@@ -36,6 +37,12 @@ const App = ({
       dispatch(addToken(token));
     }
   }, [token]);
+
+  React.useEffect(() => {
+    if (appliedFilters) {
+      dispatch(updateSelectedFilters(appliedFilters));
+    }
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (principalWorkspaceId) {
@@ -63,6 +70,12 @@ const App = ({
   React.useEffect(() => {
     if (tokenValue) fetchUser();
   }, [tokenValue]);
+
+  const { setRemoteRoute } = React.useContext(DataContext);
+
+  React.useEffect(() => {
+    setRemoteRoute && setRemoteRoute(route);
+  }, [route]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

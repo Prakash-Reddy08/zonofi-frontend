@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense } from 'react';
 import { PrincipalHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
@@ -6,79 +6,80 @@ import {
   linkedWorkspacesOperations,
   useAppSelector,
   userOperations,
-  dispatch,
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
-import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
-import { envConfig } from '@zonofi/seller-helpers';
-import { useLinkTo } from '@react-navigation/native';
+import { LoadingSpinner } from '@zonofi/shared';
+import { DataProvider } from '@zonofi/shared/data-context';
 
 interface CommerceSchemesProps {
+  workspaceData: any;
   token: string;
   route: any;
 }
 
-const CommerceSchemes: React.FC<CommerceSchemesProps> = ({ token, route }) => {
-  const linkTo = useLinkTo();
+const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
+  workspaceData,
+  token,
+  route,
+}) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const commerceAppUrl = envConfig.getConfigValue('COMMERCE_ENDPOINT');
-  const [buttonVariant, setButtonVariant] = useState('CreateScheme');
+  // const [buttonVariant, setButtonVariant] = useState('CreateScheme');
 
-  //const commerceAppUrl = 'http://localhost:4200/';
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
-  const onReceiveMessage = (event) => {
-    const data = event?.data;
-    if (data?.tokenExpired) {
-      dispatch(userOperations.logout());
-    } else if (data?.schemesList) {
-      setButtonVariant('CreateScheme');
-    } else if (data?.createScheme) {
-      setButtonVariant('CreatingScheme');
-    } else {
-      //setButtonVariant('');
-    }
-  };
+  const CommerceWebApp = React.lazy(
+    async () => await import('commerce-web-app/Module')
+  );
 
-  const attributes = {
-    src:
-      buttonVariant === 'CreateScheme'
-        ? `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-        : buttonVariant === 'CreatingScheme'
-        ? `${commerceAppUrl}create-schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`
-        : `${commerceAppUrl}schemes?token=${token}&swid=${linkedWorkspace?.principalWorkspaceId}&cwid=${linkedWorkspace?.clientWorkspaceId}&refid=${selectedPrincipal.referenceNumber}&cid=${selectedPrincipal.inviteId}&pid=${selectedPrincipal.id}`,
-    width: '100%',
-    height: '100%',
-    frameBorder: 0,
-  };
-
-  console.log(buttonVariant, attributes.src, 'schemes');
   return (
-    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
-      <View
-        style={{
-          zIndex: 999,
-          height: '7%',
-          padding: 5,
-          backgroundColor: '#2D2F39',
-        }}
-      >
-        <PrincipalHeader
-          PrincipalTabSearch=""
-          buttonVariant={buttonVariant}
-          setButtonVariant={setButtonVariant}
-        />
-      </View>
+    <DataProvider>
+      <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+        <View
+          style={{
+            // zIndex: 999,
+            height: '7%',
+            padding: 5,
+            backgroundColor: '#2D2F39',
+          }}
+        >
+          <PrincipalHeader
+            PrincipalTabSearch=""
+            // buttonVariant={buttonVariant}
+            // setButtonVariant={setButtonVariant}
+          />
+        </View>
 
-      <IframeComm
-        attributes={attributes}
-        handleReceiveMessage={onReceiveMessage}
-      />
-    </View>
+        <Suspense
+          fallback={
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          }
+        >
+          <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+            <CommerceWebApp
+              token={token}
+              // buttonVariant={buttonVariant}
+              clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+              transactionType={route?.params?.salesPage ? 'S' : 'P'}
+              inviteId={selectedPrincipal.inviteId}
+              principalId={selectedPrincipal.id}
+              principalWorkspaceId={
+                route?.params?.salesPage
+                  ? workspaceData?.id
+                  : linkedWorkspace?.principalWorkspaceId
+              }
+              route={'/schemes'}
+              queryParams={''}
+            />
+          </View>
+        </Suspense>
+      </View>
+    </DataProvider>
   );
 };
 

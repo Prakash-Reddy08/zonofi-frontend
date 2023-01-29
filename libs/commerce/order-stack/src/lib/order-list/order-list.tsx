@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -9,6 +9,7 @@ import {
   OrderData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { DataContext } from '@zonofi/shared/data-context';
 
 interface OrderListProps {
   handleSortBy: (value: string, type: string) => void;
@@ -396,10 +397,10 @@ export const OrderList: React.FC<OrderListProps> = ({
 
   const columns = useMemo(() => columnData, []);
 
+  const { setRemoteRoute } = useContext(DataContext);
   const handleNavigate = (id: number) => {
-    navigate(
-      `/order-details?oid=${id}`
-    );
+    navigate(`/order-details?oid=${id}`);
+    setRemoteRoute && setRemoteRoute(`/order-details`);
   };
 
   return (

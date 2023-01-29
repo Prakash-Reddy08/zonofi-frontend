@@ -98,8 +98,8 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: colors.venetianRed.color,
     alignSelf: 'flex-end',
-    bottom: 25,
-    right: 25,
+    bottom: 50,
+    right: 30,
   },
 });
 
