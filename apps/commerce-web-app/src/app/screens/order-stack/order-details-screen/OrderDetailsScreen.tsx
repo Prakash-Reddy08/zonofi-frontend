@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   colors,
   currencyFormat,
   LinearGradientCard,
   LoadingSpinner,
-  isFetchBaseQueryError,
   Strings,
 } from '@zonofi/shared';
 import {
@@ -12,11 +11,9 @@ import {
   OrderDetailsSummary,
   OrderDetailsTable,
   OrdersFloatingNav,
-  SummaryHeader,
+  OrderSummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
-  addToken,
-  dispatch,
   getActiveOrder,
   getToken,
   getPrincipalWorkspaceDetails,
@@ -24,38 +21,37 @@ import {
   useLazyGetOrderDetailQuery,
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
+  OrderLine,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
-import { useLinkTo } from '@react-navigation/native';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
+import { DataContext } from '@zonofi/shared/data-context';
 
 const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const linkTo = useLinkTo();
   const navigate = useNavigate();
-  const [fetchLocation, locationResponse] =
-    useLazyGetFulfillmentLocationsQuery();
+  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const workspaceId =
-    principalWorkspaceDetails?.sellerId;
-  const inviteId =
-    principalWorkspaceDetails?.inviteId;
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const inviteId = principalWorkspaceDetails?.inviteId;
   const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
   const [fetchPrincipalLedger, principalLedgerResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
   const [modalVisible, setModalVisible] = useState(false);
   const [filterType, setFilterType] = useState('ALL');
-  const [orderData, setOrderData] = useState([]);
-  const [isRefreshSummary, setIsRefreshSummary] = useState(true);
+  const [orderData, setOrderData] = useState<OrderLine[]>([]);
   const [openModal, setOpenModal] = useState(false);
-  const orderId = parseInt(searchParams.get('oid') || '0')
+  const activeOrder = useAppSelector(getActiveOrder);
+  const orderId = parseInt(
+    searchParams.get('oid') || activeOrder?.id?.toString()
+  );
+  const { setRemoteRoute } = useContext(DataContext);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -79,55 +75,17 @@ const OrderDetailsScreen: React.FC = () => {
     });
   }, [principalWorkspaceDetails]);
 
-  const sendMessageToMainApp = (data: string | object) => {
-    window.parent.postMessage(data, '*');
-  };
-
   React.useEffect(() => {
-    if (
-      (response?.isError &&
-        isFetchBaseQueryError(response.error) &&
-        response.error.status === 401) ||
-      (principalLedgerResponse.isError &&
-        isFetchBaseQueryError(principalLedgerResponse.error) &&
-        principalLedgerResponse.error.status === 401) ||
-      (locationResponse.isError &&
-        isFetchBaseQueryError(locationResponse.error) &&
-        locationResponse.error.status === 401)
-    ) {
-      sendMessageToMainApp({
-        tokenExpired: true,
-      });
-    }
-    if (response?.isSuccess) {
-      sendMessageToMainApp({
-        commerceWeb: {
-          ...response,
-          customerId: principalWorkspaceDetails?.customerId,
-        },
-      });
-    }
-  }, [
-    response,
-    principalWorkspaceDetails,
-    principalLedgerResponse,
-    locationResponse,
-  ]);
-
-  React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue && isRefreshSummary) {
+    if (workspaceId && orderId && tokenValue) {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
       });
     }
-  }, [workspaceId, tokenValue, isRefreshSummary]);
-
-
+  }, [workspaceId, tokenValue]);
 
   const onSort = (val) => {
     if (orderData.length > 0) {
-
       switch (val) {
         case 'ALL':
           setOrderData(orderData);
@@ -212,27 +170,25 @@ const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    isRefreshSummary && setOrderData(response?.data?.orderLine);
-  }, [response?.data?.orderLine]);
-
+    if (activeOrder) setOrderData(activeOrder?.orderLine);
+  }, [activeOrder]);
 
   return (
     <>
       <LinearGradientCard cardStyle={{ flex: 1 }}>
-        {isRefreshSummary && response.isFetching ? (
+        {response.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (
           <>
-            <SummaryHeader
-              navigate={() =>
-                navigate(
-                  `${ROUTES.ORDER_LIST}`
-                )
-              }
+            <OrderSummaryHeader
+              navigate={() => {
+                navigate(`${ROUTES.ORDER_LIST}`);
+                setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
+              }}
               summaryData={summaryData}
             />
             <OrderDetailsSummary
-              orderDetails={response?.data}
+              orderDetails={activeOrder}
               outstandingAmount={Math.abs(
                 principalLedgerResponse.data?.closingBalance ?? 0
               )}
@@ -241,10 +197,9 @@ const OrderDetailsScreen: React.FC = () => {
             />
             <OrderDetailsTable
               orderStatus={response.data?.status}
-              orderlineData={orderData}
+              orderLineData={activeOrder?.orderLine}
               workspaceId={workspaceId}
               orderId={orderId}
-              setIsRefreshSummary={setIsRefreshSummary}
             />
             <View>
               {modalVisible && (
@@ -263,17 +218,15 @@ const OrderDetailsScreen: React.FC = () => {
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
         ) && (
-            <OrdersFloatingNav
-              openProducts={() => {
-                setOpenModal(true);
-                setIsRefreshSummary(false);
-              }}
-            />
-          )}
+          <OrdersFloatingNav
+            openProducts={() => {
+              setOpenModal(true);
+            }}
+          />
+        )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal
-          setIsRefreshSummary={setIsRefreshSummary}
           openModal={openModal}
           setOpenModal={setOpenModal}
           workspaceId={workspaceId}
@@ -283,4 +236,4 @@ const OrderDetailsScreen: React.FC = () => {
   );
 };
 
-export default OrderDetailsScreen
+export default OrderDetailsScreen;

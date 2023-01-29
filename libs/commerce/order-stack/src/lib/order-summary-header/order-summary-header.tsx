@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
-interface SummaryHeaderProps {
+interface OrderSummaryHeaderProps {
   navigate: () => void;
   summaryData: {
     label: string;
@@ -15,7 +15,7 @@ interface SummaryHeaderProps {
   }[];
 }
 
-export const SummaryHeader: React.FC<SummaryHeaderProps> = ({
+export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   navigate,
   summaryData,
 }) => {
@@ -271,4 +271,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SummaryHeader;
+export default OrderSummaryHeader;

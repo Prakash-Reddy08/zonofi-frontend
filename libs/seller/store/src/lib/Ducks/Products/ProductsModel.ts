@@ -78,6 +78,7 @@ export interface Value {
   facetValueCode: string;
   createdAt: string;
   updatedAt: string;
+  parentId?: number;
 }
 
 export type ProductDetailsResponseList = ProductDetailsResponse[];
@@ -111,4 +112,9 @@ export interface FacetValue {
 export interface ProductAttribute {
   baseUom: string;
   packSize: number;
+}
+
+export interface FacetData {
+  facetId: number;
+  facetValueId: number[];
 }

@@ -3,6 +3,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
+import { AppliedSmartFilterView } from '../SmartFilter';
+import ProductSummaryItem from './ProductSummaryItem';
 const ProductsHeader = (props) => {
   const {
     records,
@@ -19,6 +21,23 @@ const ProductsHeader = (props) => {
   } = props;
   const [text, setText] = useState(searchKey);
 
+  const dummyData = [
+    {
+      text: 'Total Inactive',
+      value: '25,000',
+      color: '#E85B49',
+    },
+    {
+      text: 'Total Inactive',
+      value: '10,250,00',
+      color: '#1EC17F',
+    },
+    {
+      text: 'Total Under Schemes',
+      value: '10,000',
+      color: '#D59351',
+    },
+  ];
   const renderPagination = () => {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -103,8 +122,14 @@ const ProductsHeader = (props) => {
 
   return (
     <View style={styles.header}>
-      <View>
-        <Text style={styles.text}>Product View</Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          width: '50%',
+          justifyContent: 'space-between',
+        }}
+      >
+        {/* <Text style={styles.text}>Product View</Text>
         <View style={styles.records}>
           <Text
             style={{
@@ -129,9 +154,16 @@ const ProductsHeader = (props) => {
           </TouchableOpacity>
         ) : (
           renderSearch()
-        )}
-        {renderPagination()}
+        )} */}
+        {dummyData.map((item) => (
+          <ProductSummaryItem
+            text={item?.text}
+            value={item?.value}
+            color={item?.color}
+          />
+        ))}
       </View>
+      {renderPagination()}
     </View>
   );
 };
@@ -139,7 +171,7 @@ const ProductsHeader = (props) => {
 const styles = EStyleSheet.create({
   header: {
     height: '10%',
-    backgroundColor: '#232630',
+    // backgroundColor: '#232630',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 30,

@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import SummaryHeader from './summary-header';
+import LedgerDropDown from './ledger-drop-down';
 
-describe('SummaryHeader', () => {
+describe('LedgerDropDown', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<SummaryHeader />);
+    const { baseElement } = render(<LedgerDropDown />);
     expect(baseElement).toBeTruthy();
   });
 });

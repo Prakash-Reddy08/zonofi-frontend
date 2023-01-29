@@ -11,6 +11,7 @@ import {
 import { View } from 'react-native';
 import { connect } from 'react-redux';
 import { Text } from 'react-native';
+import { DataProvider } from '@zonofi/shared/data-context';
 
 interface EmptyOrderScreenProps {
   workspaceData: any;
@@ -25,7 +26,7 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [detailsData, setDetailsData] = useState();
-  const [buttonVariant, setButtonVariant] = useState('CreatingOrder');
+  // const [buttonVariant, setButtonVariant] = useState('CreatingOrder');
 
   const linkedWorkspace =
     //@ts-ignore
@@ -36,58 +37,64 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
   );
 
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', flex: 1 }}>
-        <View style={{ flex: 1 }}>
-          <View style={{ flex: 1, flexDirection: 'row' }}>
-            <View
-              style={{
-                flex: 1,
-                backgroundColor: '#21222b',
-              }}
-            >
+    <DataProvider>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, flexDirection: 'row' }}>
               <View
                 style={{
-                  zIndex: 999,
-                  height: 73,
-                  padding: 5,
-                  backgroundColor: '#2D2F39',
+                  flex: 1,
+                  backgroundColor: '#21222b',
                 }}
               >
-                {!route?.params?.salesPage ? (
-                  <PrincipalHeader
-                    PrincipalTabSearch=""
-                    detailsData={detailsData}
-                    setDetailsData={setDetailsData}
-                    buttonVariant={buttonVariant}
-                    setButtonVariant={setButtonVariant}
-                  />
-                ) : (
-                  <SalesHeader PrincipalTabSearch="" />
-                )}
-              </View>
-
-              <Suspense fallback={<Text>...LOADING</Text>}>
-                <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
-                  <CommerceWebApp
-                    token={token}
-                    buttonVariant={buttonVariant}
-                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                    inviteId={selectedPrincipal.inviteId}
-                    principalId={selectedPrincipal.id}
-                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-                    orderId={route?.params?.orderId}
-                    route={'/empty-order'}
-                    queryParams={''}
-                  />
+                <View
+                  style={{
+                    zIndex: 999,
+                    height: '7%',
+                    padding: 5,
+                    backgroundColor: '#2D2F39',
+                  }}
+                >
+                  {!route?.params?.salesPage ? (
+                    <PrincipalHeader
+                      PrincipalTabSearch=""
+                      detailsData={detailsData}
+                      setDetailsData={setDetailsData}
+                      // buttonVariant={buttonVariant}
+                      // setButtonVariant={setButtonVariant}
+                    />
+                  ) : (
+                    <SalesHeader PrincipalTabSearch="" />
+                  )}
                 </View>
-              </Suspense>
+
+                <Suspense fallback={<Text>...LOADING</Text>}>
+                  <View
+                    style={{ flex: 1, backgroundColor: 'red', height: 600 }}
+                  >
+                    <CommerceWebApp
+                      token={token}
+                      // buttonVariant={buttonVariant}
+                      clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                      transactionType={route?.params?.salesPage ? 'S' : 'P'}
+                      inviteId={selectedPrincipal.inviteId}
+                      principalId={selectedPrincipal.id}
+                      principalWorkspaceId={
+                        linkedWorkspace?.principalWorkspaceId
+                      }
+                      orderId={route?.params?.orderId}
+                      route={'/empty-order'}
+                      queryParams={''}
+                    />
+                  </View>
+                </Suspense>
+              </View>
             </View>
           </View>
         </View>
       </View>
-    </View>
+    </DataProvider>
   );
 };
 

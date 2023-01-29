@@ -18,7 +18,10 @@ const ProductDetailsHeader = (props) => {
           name={'close'}
           color={'#9295A5'}
           size={20}
-          onPress={props.closeDrawer}
+          onPress={() => {
+            props.closeDrawer()
+            props.setFacetEdit(false)
+          }}
         />
       </View>
     </View>

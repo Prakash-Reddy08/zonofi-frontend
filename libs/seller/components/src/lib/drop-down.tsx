@@ -16,10 +16,12 @@ import {
 } from 'react-native-responsive-screen';
 import { CheckListItem } from './check-list-item';
 import { colors } from './floating-label-colors';
+import { titleTruncate } from './helpers';
+
 // import { fontConfig } from '../fonts/fonts';
 // import { hash, titleTruncate } from '../helpers';
 
-interface Option {
+export interface Option {
   mainText: string;
   subText?: string;
   icon?: React.ReactChild;
@@ -32,8 +34,10 @@ export interface SelectDropDownProps {
   onSelect?: (value: string) => void;
   optionList: Option[];
   multiSelect?: boolean;
-  // setSelectedName?: any;
-  // setSelectedValues?: any;
+  disabled?: boolean;
+  initialValue?: Option[];
+  resetValues?: any;
+  selected?: string;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -41,19 +45,33 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   onSelect,
   optionList,
   multiSelect = false,
-  // setSelectedName,
-  // setSelectedValues,
+  disabled = false,
+  initialValue,
+  resetValues,
+  selected,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<Option[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
-
+  useEffect(() => {
+    if (initialValue) {
+      setValue(initialValue);
+      setSelectedItem(initialValue.map((x) => x?.id));
+    }
+  }, [initialValue]);
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
 
   const toggleDropdown = (): void => {
     focus ? setFocus(false) : openDropdown();
   };
+
+  React.useEffect(() => {
+    if (resetValues) {
+      setValue([]);
+      setSelectedItem([]);
+    }
+  }, [resetValues]);
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
@@ -82,20 +100,15 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       }
     } else {
       setSelectedItem([id]);
-      // setSelectedValues([id]);
     }
     if (onSelect) {
       onSelect(id);
-      // setSelectedName(id);
     }
     setFocus(false);
   };
 
   useEffect(() => {
-    console.log(selectedItem, 'drop down selected');
-    // setSelectedName(selectedItem);
-    // setSelectedValues(selectedItem);
-    setValue(optionList.filter((x) => selectedItem.includes(x.id)));
+    setValue(optionList?.filter((x) => selectedItem.includes(x?.id)));
   }, [selectedItem]);
 
   const backGrounds = [
@@ -121,7 +134,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           styles.tagContainer,
         ]}
       >
-        <Text style={styles.tagText}>{item.mainText}</Text>
+        <Text style={styles.tagText}>{titleTruncate(item.mainText, 15)}</Text>
         <Divider
           style={{
             width: 1,
@@ -213,7 +226,13 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               regular: styles.boldText16,
             },
           }}
-          value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          value={
+            !_.isUndefined(selected)
+              ? selected
+              : !_.isUndefined(value)
+              ? value[0]?.mainText
+              : ''
+          }
           editable={false}
           style={{ width: '80%' }}
           underlineColor={colors.transparent.color}
@@ -315,7 +334,7 @@ const styles = StyleSheet.create({
     lineHeight: 25,
   },
   list: {
-    maxHeight: hp(30),
+    maxHeight: hp(10),
     position: 'absolute',
     backgroundColor: colors.darkGunmetal.color,
     width: '100%',

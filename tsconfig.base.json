@@ -21,6 +21,9 @@
       "@zonofi/commerce-design-system": [
         "libs/commerce/design-system/src/index.ts"
       ],
+      "@zonofi/commerce-ledger-stack": [
+        "libs/commerce/ledger-stack/src/index.ts"
+      ],
       "@zonofi/commerce-order-stack": [
         "libs/commerce/order-stack/src/index.ts"
       ],
@@ -87,6 +90,7 @@
       ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
+      "@zonofi/shared/data-context": ["libs/shared/data-context/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
         "libs/zono-money/auth-stack/src/index.ts"

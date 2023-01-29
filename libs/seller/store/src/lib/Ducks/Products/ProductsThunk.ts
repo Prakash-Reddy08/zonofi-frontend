@@ -6,17 +6,22 @@ import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
 import {
   addFacetData,
+  addFacetValueData,
   addProducts,
   editProductDetailsData,
+  getFacetState,
 } from './ProductsSlice';
 import {
   createProductRequest,
+  Facet,
   ProductDetailsRequest,
   ProductDetailsResponseList,
   Products,
   ProductVariant,
+  Value,
 } from './ProductsModel';
 import { userOperations } from '../User';
+// import { useAppSelector } from '../../root/useReduxHook';
 
 export const getProducts = (payload) => async () => {
   try {
@@ -27,21 +32,36 @@ export const getProducts = (payload) => async () => {
       pageSize,
       searchKey,
       includeFacets,
+      facetFilter,
     } = payload;
     const queryParams = { customerWorksapceId, pageNo, pageSize };
-    const body = { searchKey, includeFacets };
+    const body = {
+      searchKey,
+      includeFacets,
+      facetFilter,
+    };
     const url = `commerce-v2/products/search/${workspaceId}?${getQueryParams(
       queryParams
     )}`;
     const response = await Api.post<Products>(url, body);
     let temp: ProductVariant[] = [];
+    let tempFacets: Value[] = [];
+    // const facets = useAppSelector(getFacetState);
     if (response?.data) {
       response?.data?.products?.map((item) => {
         temp = [...temp, ...item.productVariants];
       });
       const productVariantData = temp;
+      response.data.facets.map((x) => {
+        x.values.map((y) => {
+          tempFacets = [...tempFacets, { ...y, parentId: x.id }];
+        });
+      });
+      dispatch(addFacetValueData(tempFacets));
       dispatch(addProducts(productVariantData));
+      // if (facets === null) {
       dispatch(addFacetData(response?.data?.facets));
+      // }
       return response?.data;
     }
   } catch (err) {
@@ -141,6 +161,26 @@ export const postProductDetails =
     }
     return null;
   };
+
+export const getTaxCategory = () => async () => {
+  try {
+    const response = await Api.get(`commerce-v2/taxation/category`);
+    return response?.data;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      console.log(err);
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in getting payments and customer data',
+      });
+    }
+  }
+  return null;
+};
+
 const getQueryParams = (payload: any) => {
   const params = _pickBy(payload, _identity);
   return Object.keys(params)

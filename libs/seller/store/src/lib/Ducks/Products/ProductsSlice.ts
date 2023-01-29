@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../../root/ReduxStore';
-import { Facet, ProductVariant } from './ProductsModel';
+import { Facet, FacetData, ProductVariant, Value } from './ProductsModel';
 
 const PRODUCT_STATE_KEY = 'productReports';
 
@@ -9,6 +9,8 @@ export interface ProductState {
   productLoadingState: boolean;
   facetData: Facet[];
   edit: boolean;
+  facetValue: Value[];
+  productFilter: FacetData[];
 }
 
 const initialState: ProductState = {
@@ -16,6 +18,12 @@ const initialState: ProductState = {
   productLoadingState: false,
   facetData: null,
   edit: false,
+  facetValue: null,
+  // productFilter: {
+  //   facetId: 0,
+  //   facetValueId:[],
+  // },
+  productFilter: null,
 };
 
 const productsSlice = createSlice({
@@ -32,11 +40,22 @@ const productsSlice = createSlice({
     editProductDetailsData(state, action: PayloadAction<boolean>) {
       state.edit = action.payload;
     },
+    addFacetValueData(state, action: PayloadAction<Value[]>) {
+      state.facetValue = action.payload;
+    },
+    getFacetFilter(state, action: PayloadAction<FacetData[]>) {
+      state.productFilter = action.payload;
+    },
   },
 });
 
-export const { addProducts, addFacetData, editProductDetailsData } =
-  productsSlice.actions;
+export const {
+  addProducts,
+  addFacetData,
+  editProductDetailsData,
+  addFacetValueData,
+  getFacetFilter,
+} = productsSlice.actions;
 
 export const getProductsState = createSelector(
   (state: RootState) => state.productData.products,
@@ -58,4 +77,19 @@ export const getEditState = createSelector(
     return productState.edit;
   }
 );
+
+export const getFacetValueState = createSelector(
+  (state: RootState) => state.productData.products,
+  (productState: ProductState) => {
+    return productState.facetValue;
+  }
+);
+
+export const getFacetFilterState = createSelector(
+  (state: RootState) => state.productData.products,
+  (productState: ProductState) => {
+    return productState.productFilter;
+  }
+);
+
 export default productsSlice.reducer;
