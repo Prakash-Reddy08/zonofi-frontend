@@ -11,7 +11,7 @@ import {
   OrderDetailsSummary,
   OrderDetailsTable,
   OrdersFloatingNav,
-  SummaryHeader,
+  OrderSummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
   getActiveOrder,
@@ -180,7 +180,7 @@ const OrderDetailsScreen: React.FC = () => {
           <LoadingSpinner size={'large'} />
         ) : (
           <>
-            <SummaryHeader
+            <OrderSummaryHeader
               navigate={() => {
                 navigate(`${ROUTES.ORDER_LIST}`);
                 setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
@@ -218,12 +218,12 @@ const OrderDetailsScreen: React.FC = () => {
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
         ) && (
-            <OrdersFloatingNav
-              openProducts={() => {
-                setOpenModal(true);
-              }}
-            />
-          )}
+          <OrdersFloatingNav
+            openProducts={() => {
+              setOpenModal(true);
+            }}
+          />
+        )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal

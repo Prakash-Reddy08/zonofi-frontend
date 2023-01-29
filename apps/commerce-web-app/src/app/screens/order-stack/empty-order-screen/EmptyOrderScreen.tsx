@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { SummaryHeader } from '@zonofi/commerce-order-stack';
+import { OrderSummaryHeader } from '@zonofi/commerce-order-stack';
 import {
   LinearGradientCard,
   LoadingSpinner,
@@ -77,8 +77,8 @@ export const EmptyOrderScreen: React.FC = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+              Math.random() * 486
+            )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
@@ -108,7 +108,7 @@ export const EmptyOrderScreen: React.FC = () => {
           </View>
         ) : (
           <>
-            <SummaryHeader
+            <OrderSummaryHeader
               navigate={navigateToOrderScreen}
               summaryData={summaryData}
             />

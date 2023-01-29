@@ -1,6 +1,6 @@
 export * from './lib/order-summary-item/order-summary-item';
 export * from './lib/render-order-action-items/render-order-action-items';
-export * from './lib/summary-header/summary-header';
+export * from './lib/order-summary-header/order-summary-header';
 export * from './lib/order-details-table/order-details-table';
 export * from './lib/order-details-summary/order-details-summary';
 export * from './lib/commerce-order-stack';
