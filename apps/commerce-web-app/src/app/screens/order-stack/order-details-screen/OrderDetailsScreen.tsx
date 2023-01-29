@@ -12,7 +12,7 @@ import {
   OrderDetailsSummary,
   OrderDetailsTable,
   OrdersFloatingNav,
-  SummaryHeader,
+  OrderSummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
   getActiveOrder,
@@ -34,8 +34,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [fetchLocation] =
-    useLazyGetFulfillmentLocationsQuery();
+  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -76,7 +75,6 @@ const OrderDetailsScreen: React.FC = () => {
       },
     });
   }, [principalWorkspaceDetails]);
-
 
   React.useEffect(() => {
     if (workspaceId && orderId && tokenValue) {
@@ -183,7 +181,7 @@ const OrderDetailsScreen: React.FC = () => {
           <LoadingSpinner size={'large'} />
         ) : (
           <>
-            <SummaryHeader
+            <OrderSummaryHeader
               navigate={() => navigate(`${ROUTES.ORDER_LIST}`)}
               summaryData={summaryData}
             />
@@ -218,12 +216,12 @@ const OrderDetailsScreen: React.FC = () => {
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
         ) && (
-            <OrdersFloatingNav
-              openProducts={() => {
-                setOpenModal(true);
-              }}
-            />
-          )}
+          <OrdersFloatingNav
+            openProducts={() => {
+              setOpenModal(true);
+            }}
+          />
+        )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal

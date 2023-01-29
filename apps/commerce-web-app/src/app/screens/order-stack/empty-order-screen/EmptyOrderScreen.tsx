@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SummaryHeader } from '@zonofi/commerce-order-stack';
+import { OrderSummaryHeader } from '@zonofi/commerce-order-stack';
 import {
   isFetchBaseQueryError,
   LinearGradientCard,
@@ -23,7 +23,7 @@ import moment from 'moment';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 
-interface EmptyOrderScreenProps { }
+interface EmptyOrderScreenProps {}
 
 export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
@@ -72,7 +72,6 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
     }
   }, [response]);
 
-
   React.useEffect(() => {
     if (storeToken) {
       fetchLocation({
@@ -99,8 +98,8 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
             erpOrderNumber: `${moment()
               .format('MMM')
               .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+              Math.random() * 486
+            )}`,
             erpOrderDate: moment().format('YYYY-MM-DD'),
             generationType: 'S',
           },
@@ -130,7 +129,7 @@ export const EmptyOrderScreen: React.FC<EmptyOrderScreenProps> = () => {
           </View>
         ) : (
           <>
-            <SummaryHeader
+            <OrderSummaryHeader
               navigate={navigateToOrderScreen}
               summaryData={summaryData}
             />

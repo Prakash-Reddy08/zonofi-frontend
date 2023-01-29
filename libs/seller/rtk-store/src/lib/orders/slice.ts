@@ -16,6 +16,7 @@ interface OrderData {
   request: CreateOrderRequest | null;
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
   fulfillmentLocations: FulfillmentLocation[] | null;
+  editedProductIds: string[];
 }
 
 export const initialOrderState: OrderData = {
@@ -28,6 +29,7 @@ export const initialOrderState: OrderData = {
     id: '',
   },
   fulfillmentLocations: null,
+  editedProductIds: [],
 };
 
 export const ordersSlice = createSlice({
@@ -48,6 +50,9 @@ export const ordersSlice = createSlice({
       action: PayloadAction<PrincipalWorkspaceDetails>
     ) {
       state.principalWorkspaceDetails = action.payload;
+    },
+    updateEditedProductIds(state, action: PayloadAction<string[]>) {
+      state.editedProductIds = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -74,8 +79,12 @@ export const ordersSlice = createSlice({
 
 export const ordersReducer = ordersSlice.reducer;
 
-export const { addOrder, updatePrincipalWorkspaceDetails, addOrderRequest } =
-  ordersSlice.actions;
+export const {
+  addOrder,
+  updatePrincipalWorkspaceDetails,
+  addOrderRequest,
+  updateEditedProductIds,
+} = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
   rootState[SLICE_FEATURE_KEY];
@@ -95,4 +104,8 @@ export const getOrderRequest = createSelector(
 export const getFulfillmentLocations = createSelector(
   getOrdersSliceState,
   (state) => state?.fulfillmentLocations
+);
+export const getEditedProductIds = createSelector(
+  getOrdersSliceState,
+  (state) => state?.editedProductIds
 );

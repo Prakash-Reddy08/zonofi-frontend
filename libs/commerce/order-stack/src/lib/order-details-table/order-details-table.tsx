@@ -6,6 +6,9 @@ import {
   useGetProductsDetailsMutation,
   useAppSelector,
   useLazyGetOrderDetailQuery,
+  getEditedProductIds,
+  updateEditedProductIds,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
@@ -46,6 +49,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   );
   const [fetch] = useLazyGetOrderDetailQuery();
   const [focusedInputId, setFocusedInputId] = useState<string>();
+  const editedProductIds = useAppSelector(getEditedProductIds);
+  const [editedId, setEditedId] = useState('');
 
   useEffect(() => {
     setProductQnty(
@@ -71,10 +76,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === parseInt(productId)
           ? {
-            ...x,
-            quantity: parseInt(value.length === 0 ? '0' : value),
-            update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-          }
+              ...x,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+            }
           : x;
       })
     );
@@ -86,9 +91,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         productQnty.map((x) => {
           return x.id === parseInt(id)
             ? {
-              ...x,
-              addLoading: true,
-            }
+                ...x,
+                addLoading: true,
+              }
             : x;
         })
       );
@@ -103,6 +108,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   const addOrder = (pId: string) => {
     setUpdateQuantityLoading(pId);
+    setEditedId(pId);
     if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
         body: {
@@ -122,6 +128,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   useEffect(() => {
     if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
+      const isProductIdExist = !editedProductIds.includes(editedId);
+      isProductIdExist &&
+        dispatch(updateEditedProductIds([...editedProductIds, editedId]));
       if (workspaceId && orderId) {
         fetch({
           workspaceId: workspaceId,
@@ -257,7 +266,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               marginLeft: '5.4%',
             }}
           >
-            {false ? (
+            {data?.discountedLinePriceWithTax ? (
               <div
                 style={{
                   flexDirection: 'row',
@@ -282,7 +291,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                     color: colors.white.color,
                   }}
                 >
-                  {0}
+                  ₹{data?.discountedLinePriceWithTax}
                 </div>
               </div>
             ) : (
@@ -334,19 +343,19 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
         const minOrderQty =
           _.isUndefined(productVariantAttribute?.minOrderQty) ||
-            productVariantAttribute?.minOrderQty === 0
+          productVariantAttribute?.minOrderQty === 0
             ? 1
             : productVariantAttribute?.minOrderQty ?? 1;
 
         const maxOrderQty =
           _.isUndefined(productVariantAttribute?.maxOrderQty) ||
-            productVariantAttribute?.maxOrderQty === 0
+          productVariantAttribute?.maxOrderQty === 0
             ? 1000
             : productVariantAttribute?.maxOrderQty ?? 1000;
 
         const qtyMultiplier =
           _.isUndefined(productVariantAttribute?.qtyMultiplier) ||
-            productVariantAttribute?.qtyMultiplier === 0
+          productVariantAttribute?.qtyMultiplier === 0
             ? 1
             : productVariantAttribute?.qtyMultiplier ?? 1;
 
@@ -438,31 +447,34 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               )}
               {changeQuantity &&
                 isAllowedQnty &&
-                (!_.isUndefined(updateQuantityLoading) ? (
-                  updateQuantityLoading ? (
-                    <ActivityIndicator
-                      color={colors.white.color}
-                      size={20}
-                      style={{ marginLeft: -20 }}
-                    />
-                  ) : (
-                    <Icon
-                      type="material"
-                      name="check-circle"
-                      color={colors.munsellGreen.color}
-                      size={20}
-                      style={{ marginLeft: -20 }}
-                    />
-                  )
-                ) : null)}
-
+                (!_.isUndefined(updateQuantityLoading)
+                  ? updateQuantityLoading && (
+                      <ActivityIndicator
+                        color={colors.white.color}
+                        size={20}
+                        style={{ marginLeft: -20 }}
+                      />
+                    )
+                  : null)}
+              {editedProductIds.includes(data?.productVariantId) &&
+                isAllowedQnty && (
+                  <Icon
+                    type="material"
+                    name="check-circle"
+                    color={colors.munsellGreen.color}
+                    size={20}
+                    style={{ marginLeft: -20 }}
+                  />
+                )}
               <input
                 className={
-                  changeQuantity && isAllowedQnty
+                  (changeQuantity && isAllowedQnty) ||
+                  (editedProductIds.includes(data?.productVariantId) &&
+                    isAllowedQnty)
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
-                      ? 'editInputBoxFailed'
-                      : 'editInputBox'
+                    ? 'editInputBoxFailed'
+                    : 'editInputBox'
                 }
                 onChange={(e) => {
                   updateQuantity(data?.productVariantId, e.target.value);
@@ -590,7 +602,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 color: colors.zonoWhite.color,
               }}
             >
-              ₹{(qnty * Number(data?.unitPrice)).toFixed(2)}
+              ₹
+              {(
+                qnty *
+                Number(data?.discountedLinePriceWithTax ?? data?.unitPrice)
+              ).toFixed(2)}
             </div>
             {/* <Icon
               name="arrow-right-circle-outline"
@@ -743,7 +759,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderLineData ?? []}
         isCustomer={false}
-        navigation={() => { }}
+        navigation={() => {}}
         padding={10}
       />
     </View>
