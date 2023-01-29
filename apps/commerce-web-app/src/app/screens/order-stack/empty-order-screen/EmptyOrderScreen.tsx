@@ -5,6 +5,7 @@ import {
   LoadingSpinner,
   OrderStatus,
   Strings,
+  SharedDataContext
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -21,7 +22,6 @@ import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
-import { DataContext } from '@zonofi/shared/data-context';
 
 export const EmptyOrderScreen: React.FC = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
@@ -33,16 +33,16 @@ export const EmptyOrderScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
-  const { setRemoteRoute } = useContext(DataContext);
+  const { setSharedContext } = useContext(SharedDataContext);
 
   const navigateToOrderScreen = () => {
     navigate(`${ROUTES.ORDER_LIST}`);
-    setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
+    setSharedContext && setSharedContext(ROUTES.ORDER_LIST);
   };
 
   const navigateToDetails = () => {
     navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
-    setRemoteRoute && setRemoteRoute(ROUTES.ORDER_DETAILS_SCREEN);
+    setSharedContext && setSharedContext(ROUTES.ORDER_DETAILS_SCREEN);
   };
 
   React.useEffect(() => {

@@ -15,7 +15,7 @@ import {
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
-import { DataContext } from '@zonofi/shared/data-context';
+import { SharedDataContext } from '@zonofi/shared';
 import { SafeAreaView } from 'react-native';
 
 const App = ({
@@ -58,6 +58,9 @@ const App = ({
     }
   }, [principalWorkspaceId]);
 
+  const { setSharedContext } = React.useContext(SharedDataContext);
+
+
   React.useEffect(() => {
     dispatch(
       updateAppParams({
@@ -71,10 +74,9 @@ const App = ({
     if (tokenValue) fetchUser();
   }, [tokenValue]);
 
-  const { setRemoteRoute } = React.useContext(DataContext);
 
   React.useEffect(() => {
-    setRemoteRoute && setRemoteRoute(route);
+    setSharedContext && setSharedContext(route);
   }, [route]);
 
   return (

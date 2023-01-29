@@ -10,8 +10,7 @@ import {
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { LoadingSpinner } from '@zonofi/shared';
-import { DataProvider } from '@zonofi/shared/data-context';
+import { LoadingSpinner, SharedDataProvider } from '@zonofi/shared';
 
 interface CreateSchemeScreenProps {
   workspaceData: any;
@@ -37,7 +36,7 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
   );
 
   return (
-    <DataProvider>
+    <SharedDataProvider>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', flex: 1 }}>
           <View style={{ flex: 1 }}>
@@ -61,8 +60,8 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
                       PrincipalTabSearch=""
                       detailsData={detailsData}
                       setDetailsData={setDetailsData}
-                      // buttonVariant={buttonVariant}
-                      // setButtonVariant={setButtonVariant}
+                    // buttonVariant={buttonVariant}
+                    // setButtonVariant={setButtonVariant}
                     />
                   ) : (
                     <SalesHeader PrincipalTabSearch="" />
@@ -100,7 +99,7 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
           </View>
         </View>
       </View>
-    </DataProvider>
+    </SharedDataProvider>
   );
 };
 

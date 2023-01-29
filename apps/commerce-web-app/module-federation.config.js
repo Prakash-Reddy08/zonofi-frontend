@@ -5,4 +5,11 @@ module.exports = {
     './OrderDetails':
       './src/app/screens/order-stack/order-details-screen/OrderDetailsScreen.tsx',
   },
+  shared: (libraryName, libraryConfig) => {
+    if (['@zonofi/shared'].includes(libraryName)) {
+      return { ...libraryConfig, eager: true };
+    } else {
+      return { ...libraryConfig, eager: true };
+    }
+  },
 };

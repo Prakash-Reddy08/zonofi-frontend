@@ -20,13 +20,13 @@ import {
   LinearGradientCard,
   SchemeActionButtons,
   SchemeTypes,
+  SharedDataContext
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
-import { DataContext } from '@zonofi/shared/data-context';
 
 export const CreateSchemesScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -63,7 +63,7 @@ export const CreateSchemesScreen: React.FC = () => {
   const [isValid, setIsValid] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
   const tokenValue = useAppSelector(getToken);
-  const { setRemoteRoute } = useContext(DataContext);
+  const { setSharedContext } = useContext(SharedDataContext);
 
   const createScheme = () => {
     if (tokenValue) {
@@ -201,7 +201,7 @@ export const CreateSchemesScreen: React.FC = () => {
 
   const goBack = () => {
     navigate(`${ROUTES.SCHEMES_SCREEN}`);
-    setRemoteRoute && setRemoteRoute(ROUTES.SCHEMES_SCREEN);
+    setSharedContext && setSharedContext(ROUTES.SCHEMES_SCREEN);
   };
 
   return (
