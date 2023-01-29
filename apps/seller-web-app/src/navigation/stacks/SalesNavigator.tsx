@@ -3,14 +3,44 @@ import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import { CommerceOrderAppWebView } from '../../screens';
 import { connect } from 'react-redux';
-import {
-  channelsOperations,
-} from '@zonofi/seller-store';
+import { channelsOperations } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
+import { InvoiceDetailsLayout } from '../../screens';
 const Sales = createStackNavigator();
+const SalesInovicesStack = createStackNavigator();
 
 const SalesNavigator = (props) => {
   const { orderId } = props;
+
+  function SalesInvoicesStackScreen() {
+    return (
+      <SalesInovicesStack.Navigator
+        initialRouteName="all"
+        screenOptions={{
+          headerShown: false,
+          title: 'Sales Invoices',
+        }}
+      >
+        {/* here we need to pass the key in the props for status and
+        change the component to payment invoice */}
+        <SalesInovicesStack.Screen name="all" component={SalesInvoiceLayout} />
+        <SalesInovicesStack.Screen
+          name="overDue"
+          component={SalesInvoiceLayout}
+        />
+        <SalesInovicesStack.Screen
+          name="unPaid"
+          component={SalesInvoiceLayout}
+        />
+        <SalesInovicesStack.Screen name="paid" component={SalesInvoiceLayout} />
+        <SalesInovicesStack.Screen
+          name="details"
+          component={InvoiceDetailsLayout}
+        />
+      </SalesInovicesStack.Navigator>
+    );
+  }
 
   return (
     <Sales.Navigator
@@ -39,6 +69,14 @@ const SalesNavigator = (props) => {
           salesView: true,
         }}
       />
+
+      <Sales.Screen
+        name="salesInvoices"
+        component={SalesInvoicesStackScreen}
+        initialParams={{
+          salesView: true,
+        }}
+      />
     </Sales.Navigator>
   );
 };
@@ -49,7 +87,6 @@ const mapStateToProps = () => {
   return {
     orderId,
   };
-
 };
 
 export default connect(mapStateToProps, null)(SalesNavigator);

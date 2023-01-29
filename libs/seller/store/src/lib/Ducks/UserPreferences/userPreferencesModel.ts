@@ -29,6 +29,7 @@ export enum SelectedDateFilterType {
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
   TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
   RECEIVE_PAYMENTS = 'receivePaymentsFilters',
+  SALES_INVOICE = 'salesInvoiceFilters',
 }
 
 export interface SettlementInputs {
@@ -44,7 +45,7 @@ export interface SelectedPrincipal {
   principalWorkspaceId?: string;
   spaceName?: string;
   workspaceId: string;
-  referenceNumber?:number;
+  referenceNumber?: number;
 }
 
 export interface PaymentPreferences {

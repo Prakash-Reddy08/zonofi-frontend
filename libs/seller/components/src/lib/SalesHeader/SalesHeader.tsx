@@ -185,7 +185,7 @@ const SalesHeader = ({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={{ marginLeft: '60%' }}
+                style={{ marginLeft: '40%' }}
                 onPress={() => {
                   navigateTo('products');
                 }}
@@ -209,14 +209,49 @@ const SalesHeader = ({
                   />
                 )}
               </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{ marginLeft: '40%' }}
+                onPress={() => {
+                  navigateTo('salesInvoices');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    ['all', 'paid', 'unPaid', 'overDue'].includes(route.name)
+                      ? styles.selectedTab
+                      : styles.tab,
+                  ]}
+                >
+                  Invoices
+                </Text>
+                {['all', 'paid', 'unPaid', 'overDue'].includes(route.name) && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
             </View>
           )}
         </View>
       </Animated.View>
 
       {products && (
-        <>
-          <View style={{ width: '7%', marginLeft: '80%' }}>
+        <View
+          style={{
+            width: '35%',
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+          }}
+        >
+          <View style={{ width: '20%' }}>
             <GradiantButton
               colors={['#49CCA0', '#00AA70']}
               text={'Create'}
@@ -235,7 +270,7 @@ const SalesHeader = ({
               screenForFilters={'products'}
             />
           </View>
-        </>
+        </View>
       )}
     </View>
   );
