@@ -149,8 +149,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [pageLimit, setPageLimit] = useState(20);
   const [isUploaded, setIsUploaded] = useState(false);
-  const tBodyRef = useRef(null);
-  const [currentFY, setCurrentFY] = useState({});
 
   const navigateToInvoiceImports = () => {
     //@ts-ignore
@@ -169,26 +167,10 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
       })
     );
   };
-
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [data, setData] = useState([]);
-  const [customerCode, setCustomerCode] = useState([]);
-  const [customerIds, setCustomerIds] = useState([]);
-  const [customerGroupId, setCustomerGroupId] = useState([]);
-  const [pendingAmount, setPendingAmount] = useState('');
-  const [pendingAmountOperation, setPendingAmountOperation] = useState('');
-  const [selectState, setSelectState] = useState<SelectState[]>([]);
-  const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(false);
-  const [smsState, setSMSState] = useState({
-    loading: false,
-    disabled: true,
-  });
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
-
-  console.log(data, 'sms');
 
   // useEffect(() => {
   //   setData(invoiceDetails);
@@ -263,7 +245,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
-
       pageNo: pageNo,
       pageSize: 20,
       sortBy: sortValue.sortBy,
@@ -406,47 +387,47 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
   //   }
   // };
 
-  // const handlePaymentInvoiceUpload = async () => {
-  //   const fileUploadResult = await pickPaymentInvoiceDocuments();
-  //   const notAllowedStatuses = ['PRPD', 'PAID'];
-  //   if (fileUploadResult.type !== 'fail') {
-  //     if (
-  //       fileUploadResult.output.some((file: { data: any[] }) =>
-  //         file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
-  //       )
-  //     ) {
-  //       AlertMessage(
-  //         'Invoice Upload Issue',
-  //         'Please upload invoices which are not paid yet'
-  //       );
-  //     } else {
-  //       await uploadInvoices(
-  //         {
-  //           files: fileUploadResult.output,
-  //           onSuccess: onSuccess,
-  //         },
-  //         'Invoice'
-  //       );
-  //     }
-  //   } else {
-  //     AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
-  //   }
-  // };
+  const handlePaymentInvoiceUpload = async () => {
+    const fileUploadResult = await pickPaymentInvoiceDocuments();
+    const notAllowedStatuses = ['PRPD', 'PAID'];
+    if (fileUploadResult.type !== 'fail') {
+      if (
+        fileUploadResult.output.some((file: { data: any[] }) =>
+          file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
+        )
+      ) {
+        AlertMessage(
+          'Invoice Upload Issue',
+          'Please upload invoices which are not paid yet'
+        );
+      } else {
+        await uploadInvoices(
+          {
+            files: fileUploadResult.output,
+            onSuccess: onSuccess,
+          },
+          'Invoice'
+        );
+      }
+    } else {
+      AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
+    }
+  };
 
-  // const onSuccess = () => {
-  //   buildUploadInvoiceData();
-  //   AlertMessage('Invoice Upload', 'Upload Started', true);
-  // };
+  const onSuccess = () => {
+    buildUploadInvoiceData();
+    AlertMessage('Invoice Upload', 'Upload Started', true);
+  };
 
-  // const pickPaymentInvoiceDocuments = async () => {
-  //   let result = await DocumentPicker.getCSVDocumentAsync({
-  //     type: 'text/csv',
-  //     multiple: false,
-  //     convertHeaderToCamelCase: true,
-  //     mapper: UploadInvoiceKeyMapper,
-  //   });
-  //   return result;
-  // };
+  const pickPaymentInvoiceDocuments = async () => {
+    const result = await DocumentPicker.getCSVDocumentAsync({
+      type: 'text/csv',
+      multiple: false,
+      convertHeaderToCamelCase: true,
+      mapper: UploadInvoiceKeyMapper,
+    });
+    return result;
+  };
 
   // useEffect(() => {
   //   if (latestInvoice?.totalRecords > latestInvoice?.processedRecords) {
@@ -495,44 +476,44 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
   //   );
   // };
 
-  // const buildUploadInvoiceData = async () => {
-  //   setIsUploaded(!isUploaded);
-  //   const payloadObj: any = {
-  //     workspaceId: workspaceId,
-  //     taskType: 'InvoiceMaster',
-  //   };
-  //   const data = await getUploadInvoiceHistory(payloadObj);
-  //   const finalData = [];
-  //   let i = 0;
-  //   if (data) {
-  //     const groupByData = data.reduce((rv, x) => {
-  //       (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
-  //         rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
-  //       return rv;
-  //     }, {});
+  const buildUploadInvoiceData = async () => {
+    setIsUploaded(!isUploaded);
+    const payloadObj: any = {
+      workspaceId: workspaceId,
+      taskType: 'InvoiceMaster',
+    };
+    const data = await getUploadInvoiceHistory(payloadObj);
+    const finalData = [];
+    let i = 0;
+    if (data) {
+      const groupByData = data.reduce((rv, x) => {
+        (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
+          rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
+        return rv;
+      }, {});
 
-  //     Object.keys(groupByData).map((d) => {
-  //       let j = groupByData[d]?.length ?? 0;
-  //       groupByData[d].map((gd) => {
-  //         gd.batch = 'Batch ' + j--;
-  //         gd.no = ++i;
-  //         finalData.push(gd);
-  //       });
-  //     });
-  //   }
+      Object.keys(groupByData).map((d) => {
+        let j = groupByData[d]?.length ?? 0;
+        groupByData[d].map((gd) => {
+          gd.batch = 'Batch ' + j--;
+          gd.no = ++i;
+          finalData.push(gd);
+        });
+      });
+    }
 
-  //   setUploadInvoiceHistory(finalData);
-  //   const latestItem = finalData.sort(function (a: any, b: any) {
-  //     // Sort by count
-  //     const dStatus = a.status - b.status;
-  //     if (dStatus) return dStatus;
+    setUploadInvoiceHistory(finalData);
+    const latestItem = finalData.sort(function (a: any, b: any) {
+      // Sort by count
+      const dStatus = a.status - b.status;
+      if (dStatus) return dStatus;
 
-  //     // If there is a tie, sort by year
-  //     const dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
-  //     return dLastUpdatedTime;
-  //   });
-  //   setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
-  // };
+      // If there is a tie, sort by year
+      const dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
+      return dLastUpdatedTime;
+    });
+    setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
+  };
 
   const downloadBatchLogCsv = async (batchId) => {
     const response = await getBatchLogs({ batchId: batchId });
@@ -578,29 +559,29 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     navigation.navigate('payments', { screen: 'invoiceHelp' });
   };
 
-  const getCommunicationMessageData = async () => {
-    setIsTemplateLoading(true);
-    const invoiceIds = selectState
-      .filter((item) => {
-        if (item.selected === true) {
-          return item;
-        } else {
-          return null;
-        }
-      })
-      ?.map((x) => x.value);
-    const payloadObj = {
-      workspaceId: workspaceId,
-      invoiceId: invoiceIds[0],
-      communicationType: 'SMS',
-      communicationEvent: 'REMINDER',
-    };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
-      setTemplatebody(response.data?.body ?? '');
-      setIsTemplateLoading(false);
-    }
-  };
+  // const getCommunicationMessageData = async () => {
+  //   setIsTemplateLoading(true);
+  //   const invoiceIds = selectState
+  //     .filter((item) => {
+  //       if (item.selected === true) {
+  //         return item;
+  //       } else {
+  //         return null;
+  //       }
+  //     })
+  //     ?.map((x) => x.value);
+  //   const payloadObj = {
+  //     workspaceId: workspaceId,
+  //     invoiceId: invoiceIds[0],
+  //     communicationType: 'SMS',
+  //     communicationEvent: 'REMINDER',
+  //   };
+  //   const response = await getCommunicationTemplateData(payloadObj);
+  //   if (response?.status === 200) {
+  //     setTemplatebody(response.data?.body ?? '');
+  //     setIsTemplateLoading(false);
+  //   }
+  // };
 
   const moreOptionsEventHandler = (eventName: string, customerData) => {
     // if (eventName === STRINGS.SHARE) {
@@ -632,28 +613,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     >
       <View style={styles.invoiceHeader}>
         <SalesHeader />
-        {/* <ZonoMoneyHeader />
-        <InvoiceHeader
-          getDateSelectedId={(dateSelectedId) => {
-            setPageNo(1);
-            getSelectedDate(
-              dateSelectedId,
-              setOpenDateRangePickerModal,
-              updateInvoiceFilterInfo,
-              openDateRangePickerModal,
-              currentFY
-            );
-          }}
-          dateRange={getDateRangeString()}
-          selectedId={date.type}
-          latestInvoice={latestInvoice}
-          setShowUploadInvoicesModal={setShowUploadInvoicesModal}
-          setSelectedFilters={setSelectedFilters}
-          workspaceId={workspaceId}
-          appliedFilters={appliedFilters}
-          smsState={smsState}
-          setShowTemplateModal={setShowTemplateModal}
-        /> */}
       </View>
       <View style={styles.summaryCard}>
         <SummaryCardGroup
@@ -736,48 +695,12 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
             />
           </View>
         )}
-        {/* <TabledInvoice
-          tBodyRef={tBodyRef}
-          loadingStatus={fetchInvoiceRecordsLoading}
-          tableData={data}
-          refreshSearchText={refreshSearchText}
-          openCalendarSearch={() => setOpenCalendarSearch(!openCalendarSearch)}
-          getSortingDirection={(sortingDirection, columnId) =>
-            setSortValue({ sortDirection: sortingDirection, sortBy: columnId })
-          }
-          searchDate={searchDate}
-          setSearchDate={setSearchDate}
-          onSearchPress={(inputText, type) => {
-            if (type === InvoiceColumnTypes.InvoiceNumber) {
-              setSearchDocText({
-                text: inputText,
-                type: type,
-              });
-            } else if (type === InvoiceColumnTypes.CustomerName) {
-              setSearchCustomerText({
-                text: inputText,
-                type: type,
-              });
-            }
-          }}
-          uploadInvoice={handlePaymentInvoiceUpload}
-          getCommunicationTemplateData={getCommunicationTemplateData}
-          triggerShareEvent={triggerShareEvent}
-          selectAllCheckBoxState={selectAllCheckBoxState}
-          setSelectState={setSelectState}
-          getAllIds={getAllIds}
-          selected={allSelected}
-          setSelected={setAllSelected}
-          getInviteLink={getInviteLink}
-          updatePhone={updatePhone}
-          getCustomerDetails={getCustomerDetails}
-        /> */}
       </View>
-      {/* <UploadInvoicesFloatingNav
+      <UploadInvoicesFloatingNav
         navigationToImports={navigateToInvoiceImports}
         handlePaymentInvoiceUpload={handlePaymentInvoiceUpload}
         navigateToInvoiceHelpSection={navigateToInvoiceHelpSection}
-      /> */}
+      />
       {/* {openDateRangePickerModal && (
         <DateRangePickerModal
           openDialog={openDateRangePickerModal}

@@ -47,6 +47,9 @@ const SalesHeader = ({
   const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
+  const salesInvoices = ['all', 'overDue', 'paid', 'unPaid'].includes(
+    route.name
+  );
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -138,6 +141,7 @@ const SalesHeader = ({
             <View style={[styles.tabView, { width: '50rem' }]}>
               {tab('Ledgers', ledger, () => {}, disable)}
               {tab('Orders', ordersApp, () => {}, disable)}
+              {tab('Invoices', salesInvoices, () => {}, disable)}
               {tab('Products', products, () => {}, disable)}
             </View>
           ) : (
@@ -148,6 +152,10 @@ const SalesHeader = ({
               })}
               {tab('Orders', ordersApp, () => {
                 navigateTo('commerceApp');
+              })}
+              {tab('Invoices', salesInvoices, () => {
+                navigateTo('salesInvoices');
+                console.log('salesInvoices');
               })}
               {tab('Products', products, () => {
                 navigateTo('products');
@@ -188,6 +196,14 @@ const SalesHeader = ({
           />
         </View>
       )}
+      {/* {salesInvoices && (
+        <View style={{ marginRight: '5%' }}>
+          <SmartFilter
+            listInputItemOptions={[ListInputItemOptions.customers, ListInputItemOptions.routes]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
+        </View>
+      )} */}
     </View>
   );
 };

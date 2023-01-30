@@ -24,19 +24,40 @@ const SalesNavigator = (props) => {
       >
         {/* here we need to pass the key in the props for status and
         change the component to payment invoice */}
-        <SalesInovicesStack.Screen name="all" component={SalesInvoiceLayout} />
+        <SalesInovicesStack.Screen
+          name="all"
+          component={SalesInvoiceLayout}
+          initialParams={{
+            salesView: true,
+          }}
+        />
         <SalesInovicesStack.Screen
           name="overDue"
           component={SalesInvoiceLayout}
+          initialParams={{
+            salesView: true,
+          }}
         />
         <SalesInovicesStack.Screen
           name="unPaid"
           component={SalesInvoiceLayout}
+          initialParams={{
+            salesView: true,
+          }}
         />
-        <SalesInovicesStack.Screen name="paid" component={SalesInvoiceLayout} />
+        <SalesInovicesStack.Screen
+          name="paid"
+          component={SalesInvoiceLayout}
+          initialParams={{
+            salesView: true,
+          }}
+        />
         <SalesInovicesStack.Screen
           name="details"
           component={InvoiceDetailsLayout}
+          initialParams={{
+            salesView: true,
+          }}
         />
       </SalesInovicesStack.Navigator>
     );
@@ -75,13 +96,7 @@ const SalesNavigator = (props) => {
         }}
       />
 
-      <Sales.Screen
-        name="salesInvoices"
-        component={SalesInvoicesStackScreen}
-        initialParams={{
-          salesView: true,
-        }}
-      />
+      <Sales.Screen name="salesInvoices" component={SalesInvoicesStackScreen} />
     </Sales.Navigator>
   );
 };
