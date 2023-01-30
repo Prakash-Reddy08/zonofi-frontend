@@ -95,10 +95,9 @@ export const WebAction = (props) => {
   };
   return (
     <TouchableOpacity>
-      <Text style={{ color: 'red' }}>ajaja</Text>
       <Popup
         trigger={
-          <View style={{ borderColor: 'red', borderWidth: 2 }}>
+          <View>
             <Icon
               type="material-community"
               name="dots-vertical"

@@ -79,6 +79,7 @@ export const Conversation = (props) => {
     modeType,
     threadsData,
     hideInput,
+    setForwardModal,
   } = props;
 
   // React.useEffect(() => {
@@ -242,10 +243,9 @@ export const Conversation = (props) => {
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
-      const url = `/forward?messageID=${selectedMsgId}`;
-      props.openForwardModal({
-        param: 'rootModal',
-        value: { visible: true, url },
+      setForwardModal({
+        state: true,
+        selectedMsgId: selectedMsgId,
       });
     }
   };
@@ -328,7 +328,7 @@ export const Conversation = (props) => {
           const resizedPics = await ResizeImages([file]);
           //@ts-ignore
           data = {
-            path: resizedPics[0].path,
+            path: resizedPics[0].path ?? resizedPics[0].uri,
             mime: file.file.type,
             contentUrl: file.file.name,
           };
@@ -479,7 +479,6 @@ export const Conversation = (props) => {
       className="tooltipBoundary"
       style={{
         flex: 1,
-      
       }}
     >
       <GiftedChat

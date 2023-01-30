@@ -21,8 +21,10 @@ import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
-interface ChatBoxScreenProps {}
-export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
+interface ChatBoxScreenProps {
+  setForwardModal:any
+}
+export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({setForwardModal}) => {
   const navigation = useNavigate();
   const [queryParameters] = useSearchParams();
   const channelID = queryParameters.get('channelId');
@@ -322,6 +324,7 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({}) => {
             modeType={modeType}
             threadsData={threadsData}
             hideInput={hideInput}
+            setForwardModal={setForwardModal}
           />
         )
       )}

@@ -6,18 +6,20 @@ import {
   ChannelsContainer,
   CreateChannelMain,
 } from '@zonofi/seller-channels-stack';
-import { useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
+import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
 
 export const ChannelsScreen = ({}) => {
+  const navigate = useNavigate();
   const [query, setQuery] = useState({
     id: '',
     name: '',
   });
-
-  const nil = useParams();
-
-  console.log('q63872', nil);
+  const [forwardModal, setForwardModal] = useState({
+    state: false,
+    selectedMsgId: null,
+  });
 
   const navigateToScreen = (id, name) => {
     setQuery({
@@ -59,7 +61,7 @@ export const ChannelsScreen = ({}) => {
                 flex: 1,
               }}
             >
-              <ChatBoxScreen />
+              <ChatBoxScreen setForwardModal={setForwardModal} />
             </View>
           </View>
         </View>
@@ -91,6 +93,29 @@ export const ChannelsScreen = ({}) => {
                   setOpenChannelModal={setOpenChannelModal}
                 />
               )}
+            </View>
+          </>
+        )}
+        {!openChannelModal && forwardModal.state && (
+          <>
+            <View style={styles.blur} />
+            <View
+              style={{
+                width: 547,
+                height: '80%',
+                backgroundColor: 'rgb(33, 34, 43)',
+                zIndex: 99999,
+                margin: 'auto',
+                marginRight: '30%',
+                borderRadius: 12,
+              }}
+            >
+              <ForwardChatWeb
+                selectedMessage={{}}
+                setForwardModal={setForwardModal}
+                selectedMessageId={forwardModal.selectedMsgId}
+                navigation={navigate}
+              />
             </View>
           </>
         )}

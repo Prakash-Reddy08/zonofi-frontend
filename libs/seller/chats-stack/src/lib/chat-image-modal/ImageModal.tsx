@@ -21,6 +21,12 @@ const width = Dimensions.get('window').width;
 const height = Dimensions.get('window').height;
 const isWebPlatform = isWeb();
 
+interface StateProps {
+  path: string;
+  mime: string;
+  contentUrl: string;
+}
+
 export const ImageModal = (props) => {
   const theme = useTheme();
   const {
@@ -37,7 +43,11 @@ export const ImageModal = (props) => {
     avatar,
     handleDeleteImage,
   } = props;
-  const [selectedImage, setIsSelectedImage] = useState('');
+  const [selectedImage, setIsSelectedImage] = useState<StateProps>({
+    path: '',
+    mime: '',
+    contentUrl: '',
+  });
   const [deletImage, setDeleteImage] = useState();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   //@ts-ignore
@@ -63,8 +73,11 @@ export const ImageModal = (props) => {
   }, []);
 
   useEffect(() => {
+    console.log(images, '123333');
     setIsSelectedImage(images[0]);
   }, [images]);
+
+  console.log(selectedImage, selectedImage, 'kokokok89');
 
   const renderInnerView = () => {
     return (
@@ -168,11 +181,13 @@ export const ImageModal = (props) => {
           </TouchableOpacity>
         </View>
         <View style={isWeb() ? styles.imageWebView : styles.imageView}>
-          <PreviewImageWrapper
-            style={styles.image}
-            //@ts-ignore
-            uri={selectedImage?.path ?? selectedImage?.uri}
-          />
+          {selectedImage?.path && (
+            <PreviewImageWrapper
+              style={styles.image}
+              //@ts-ignore
+              uri={selectedImage?.path}
+            />
+          )}
         </View>
         <KeyboardAvoidingView style={styles.bottomView} behavior={'height'}>
           <View style={[styles.inputView]}>
