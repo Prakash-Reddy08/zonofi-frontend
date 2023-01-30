@@ -74,3 +74,4 @@ export * from './lib/Toast';
 export * from './lib/Products';
 export * from './lib/PrincipalSelection';
 export * from './lib/helpers';
+export * from './lib/Customers';
