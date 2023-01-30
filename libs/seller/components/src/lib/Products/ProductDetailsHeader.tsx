@@ -21,6 +21,7 @@ const ProductDetailsHeader = (props) => {
           onPress={() => {
             props.closeDrawer()
             props.setFacetEdit(false)
+            props.setSelectedFacetName({ name: '', id: 0 })
           }}
         />
       </View>
