@@ -9,11 +9,12 @@ export interface Products {
 export interface Facets {
   createdAt: string;
   updatedAt: string;
-  isPrivate: boolean;
-  code: string;
+  isPrivate?: boolean;
+  code?: string;
   id: number;
   values: Value[];
   name: string;
+  facetCode?: string;
 }
 
 export interface Value {
@@ -33,7 +34,8 @@ export interface Product {
 }
 
 export interface ProductSKUsRequest {
-  skuCodes: string[];
+  skuCodes?: string[];
+  productVariantIds?: number[];
 }
 
 export interface ProductVariants {
@@ -78,4 +80,177 @@ export interface ProductsTaxCategory {
 export interface ProductsRequestParams {
   includeFacets: boolean;
   searchKey?: string;
+}
+
+export interface CreateProductRequest {
+  parentSku: string;
+  name: string;
+  productVariants: ProductVariantList[];
+  customFields: CustomFields;
+  productAttributes: ProductAttribute[];
+}
+
+export interface ProductVariantList {
+  name: string;
+  sku: string;
+  sortOrder: number;
+  shortName: string;
+  shortDescription: string;
+  listPrice: number;
+  taxCategoryId: number;
+  ean: string;
+  hsnCode: string;
+  baseUom: string;
+  packSize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  grossWeight: number;
+  netWeight: number;
+  volume: number;
+  warrentyInformation: string;
+  condition: string;
+  facets: FacetList[];
+}
+
+export interface FacetList {
+  name: string;
+  facetCode: string;
+  facetValues: FacetValueList[];
+}
+
+export interface FacetValueList {
+  facetValue: string;
+  facetValueCode: string;
+}
+
+export interface CustomFields {}
+
+export interface ProductAttribute {
+  baseUom: string;
+  packSize: number;
+}
+
+export interface CreateProductResponse {
+  name: string;
+  description: string;
+  id: number;
+  variants: Variant[];
+  facetValues: any[];
+}
+
+export interface Variant {
+  id: number;
+  name: string;
+  sku: string;
+  sortOrder: number;
+  price: number;
+  facetValues: FacetValues[];
+  taxCategory: TaxCategoryList;
+  variantAttributes: VariantAttributes;
+}
+
+export interface FacetValues {
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  id: number;
+  facet: FacetList;
+  translations: Translation2[];
+  languageCode: string;
+  name: string;
+}
+
+export interface FacetList {
+  createdAt: string;
+  updatedAt: string;
+  isPrivate: boolean;
+  code: string;
+  id: number;
+  translations: Translations[];
+  languageCode: string;
+  name: string;
+}
+
+export interface Translations {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  id: number;
+}
+
+export interface Translation2 {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  id: number;
+}
+export interface VariantAttributes {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  productVariantId: string;
+  ean: string;
+  erpId: string;
+  vairantCode: string;
+  saleUOM: string;
+  hsnCode: string;
+  baseUom: string;
+  warrentyInformation: string;
+  condition: string;
+  packSize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  grossWeight: number;
+  netWeight: number;
+  volume: number;
+}
+
+export type TaxCategoryResponse = TaxCategoryList[];
+
+export interface TaxCategoryList {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  isDefault: boolean;
+  id: number;
+  taxRates?: TaxRate[];
+}
+
+export interface TaxRate {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  enabled: boolean;
+  value: number;
+  id: number;
+  categoryId: number;
+}
+
+export interface ProductDetailsInputData {
+  title: string;
+  shortTitle: string;
+  description: string;
+  sku: string;
+  upc: string;
+  hsn: string;
+  price: string;
+  msrp?: number;
+  sortOrder: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  warranty: string;
+  condition: string;
+  baseUom: string;
+  packSize: number;
+  grossWeight: number;
+  netWeight: number;
+  volume: number;
+  taxCategory?: number;
+  facets?: Facets[];
+  taxCategoryName: string;
 }

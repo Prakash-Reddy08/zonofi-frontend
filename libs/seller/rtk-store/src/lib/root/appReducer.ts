@@ -23,6 +23,7 @@ import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
 import { ordersSlice } from '../orders';
 import { schemesSlice } from '../schemes';
+import { productsSlice } from '../products';
 // import { addCustomerSlice } from '../add-customer';
 
 const messagesPersistConfig = {
@@ -57,6 +58,7 @@ const appReducer = combineReducers({
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [ordersSlice.name]: ordersSlice.reducer,
   [schemesSlice.name]: schemesSlice.reducer,
+  [productsSlice.name]: productsSlice.reducer,
 });
 
 export default appReducer;

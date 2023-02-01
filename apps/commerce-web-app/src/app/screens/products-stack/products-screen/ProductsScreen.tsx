@@ -1,0 +1,111 @@
+import { LinearGradientCard } from '@zonofi/shared';
+import React, { useEffect, useState } from 'react';
+import {
+  ProductsDisplayList,
+  ProductsHeader,
+} from '@zonofi/commerce-products-stack';
+import _ from 'lodash';
+import {
+  Facets,
+  getPrincipalWorkspaceDetails,
+  ProductVariants,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+
+interface ProductsScreenProps {}
+
+export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
+  const [post, submitResponse] = useGetProductsListMutation();
+  const [searchKey, setSearchKey] = useState('');
+  const [pageNo, setPageNo] = useState(1);
+  const pageSize = 20;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [data, setData] = useState<ProductVariants[]>([]);
+  const [facets, setFacets] = useState<Facets[]>([]);
+  const getData = () => {
+    post({
+      workspaceId: selectedPrincipal.sellerId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      body: { searchKey: searchKey, includeFacets: true },
+    });
+    if (submitResponse?.data && submitResponse?.data?.products) {
+      let temp: ProductVariants[] = [];
+      submitResponse?.data?.products.map((item) => {
+        temp = [...temp, ...item.productVariants];
+      });
+      const productVariantData = temp;
+      const stateList = _.isArray(submitResponse?.data?.products)
+        ? productVariantData
+        : [];
+
+      const data = stateList?.map((object) => {
+        return { ...object, id: object.id };
+      });
+      setData(data);
+    }
+    if (submitResponse?.data && submitResponse?.data?.facets) {
+      setFacets(submitResponse?.data?.facets);
+    }
+  };
+
+  useEffect(() => {
+    getData();
+  }, [
+    selectedPrincipal,
+    searchKey,
+    pageNo,
+    submitResponse?.data,
+    submitResponse?.data?.products,
+    submitResponse?.data?.facets,
+  ]);
+
+  const resp = data?.map((item) => {
+    const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
+    return !_.isUndefined(facet1)
+      ? {
+          ...item,
+          facet1: facet1.values
+            .map((x: { facetValueCode: any }) => {
+              return x.facetValueCode;
+            })
+            .join(', '),
+        }
+      : { ...item, facet1: '-' };
+  });
+  const molecule = resp?.map((item) => {
+    const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
+    return !_.isUndefined(facet2)
+      ? {
+          ...item,
+          facet2: facet2.values
+            .map((x: { facetValueCode: any }) => {
+              return x.facetValueCode;
+            })
+            .join(','),
+        }
+      : { ...item, facet2: '-' };
+  });
+
+  return (
+    <LinearGradientCard
+      cardStyle={{
+        width: '100%',
+        height: '100%',
+      }}
+    >
+      <ProductsHeader
+        startRecord={submitResponse?.data?.startRecord ?? 0}
+        endRecord={submitResponse?.data?.endRecord ?? 0}
+        totalRecords={submitResponse?.data?.total ?? 0}
+        setPageNo={setPageNo}
+        pageNo={pageNo}
+        lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+      />
+      <div style={{ height: '80%' }}>
+        <ProductsDisplayList facets={facets} data={molecule ?? []} />
+      </div>
+    </LinearGradientCard>
+  );
+};

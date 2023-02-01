@@ -30,6 +30,9 @@ export const LoadingScreen: React.FC = () => {
       case ROUTES.LEDGER_SCREEN:
         navigate(`${ROUTES.LEDGER_SCREEN}`);
         break;
+      case ROUTES.PRODUCTS_SCREEN:
+        navigate(`${ROUTES.PRODUCTS_SCREEN}`);
+        break;
       default:
         navigate(`${ROUTES.ORDER_LIST}`);
     }

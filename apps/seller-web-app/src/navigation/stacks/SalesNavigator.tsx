@@ -1,10 +1,14 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
-import { CommerceLedger, CommerceOrderAppWebView } from '../../screens';
+import {
+  CommerceLedger,
+  CommerceOrderAppWebView,
+  CommerceProducts,
+} from '../../screens';
 import { connect } from 'react-redux';
 import { channelsOperations } from '@zonofi/seller-store';
-import ProductsLayout from '../../screens/Sales/ProductsLayout';
+// import ProductsLayout from '../../screens/Sales/ProductsLayout';
 const Sales = createStackNavigator();
 
 const SalesNavigator = (props) => {
@@ -35,11 +39,12 @@ const SalesNavigator = (props) => {
       />
       <Sales.Screen
         name="products"
-        component={ProductsLayout}
+        // component={ProductsLayout}
+        component={CommerceProducts}
         initialParams={{
           appId: 'ORDAPP01',
           id: orderId[0]?.id,
-          salesView: true,
+          salesPage: true,
         }}
       />
     </Sales.Navigator>

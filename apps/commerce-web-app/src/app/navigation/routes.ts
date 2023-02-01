@@ -7,4 +7,5 @@ export const ROUTES = {
   SCHEMES_SCREEN: '/schemes',
   CREATE_SCHEMES_SCREEN: '/create-scheme',
   LEDGER_SCREEN: '/ledgers',
+  PRODUCTS_SCREEN: '/products',
 };

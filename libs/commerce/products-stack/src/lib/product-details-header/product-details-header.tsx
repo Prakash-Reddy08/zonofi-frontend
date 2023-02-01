@@ -1,0 +1,61 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import Icon from 'react-native-easy-icon';
+
+/* eslint-disable-next-line */
+export interface ProductDetailsHeaderProps {
+  closeDrawer: () => void;
+}
+
+export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
+  closeDrawer,
+}) => {
+  return (
+    <View style={styles.header}>
+      <View>
+        <Text style={styles.title}>Product Details</Text>
+      </View>
+      <View style={styles.rightAlign}>
+        <Icon type={'feather'} name={'share-2'} color={'#9295A5'} size={20} />
+        <Icon type={'feather'} name={'download'} color={'#9295A5'} size={20} />
+        <Icon
+          type={'antdesign'}
+          name={'close'}
+          color={'#9295A5'}
+          size={20}
+          onPress={
+            closeDrawer
+            // () => {
+            // props.closeDrawer();
+            // props.setFacetEdit(false);
+            // }
+          }
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  header: {
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: '6.5%',
+    marginRight: '5%',
+    marginTop: '4%',
+    marginBottom: '3%',
+  },
+  title: {
+    fontFamily: 'Fira Sans,Regular',
+    fontSize: 22,
+    color: '#FFFFFF',
+  },
+  rightAlign: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '20%',
+  },
+});
+export default ProductDetailsHeader;

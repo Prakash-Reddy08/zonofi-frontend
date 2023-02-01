@@ -13,6 +13,7 @@ import {
   PrincipalSelectionLayout,
   CommerceEmptyOrderAppWebView,
   CommerceCreateScheme,
+  CommerceProducts,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -75,7 +76,8 @@ const PrincipalsNavigator = (props) => {
           />
           <Principal.Screen
             name="PrincipalProducts"
-            component={ProductsLayout}
+            // component={ProductsLayout}
+            component={CommerceProducts}
           />
           {!newOrderAppNeeded ? (
             <Principal.Screen

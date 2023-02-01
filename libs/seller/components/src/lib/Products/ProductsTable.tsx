@@ -96,7 +96,6 @@ const ProductsTable = (props) => {
     setData(temp);
   }, [selectedId, isOpen]);
 
-  console.log(response, 'product details response');
   const columns = [
     {
       id: 'sku-code',
