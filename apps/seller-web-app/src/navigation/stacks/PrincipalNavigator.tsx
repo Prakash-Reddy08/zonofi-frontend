@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import { View, Text } from 'react-native';
@@ -12,7 +12,6 @@ import {
   PartyLedgerDetails,
   PrincipalSelectionLayout,
   CommerceEmptyOrderAppWebView,
-  CommerceCreateScheme,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -31,7 +30,7 @@ import {
 } from '@zonofi/seller-store';
 import { envConfig } from '@zonofi/seller-helpers';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
-import { SharedDataContext } from '@zonofi/shared';
+
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
@@ -50,7 +49,6 @@ const PrincipalsNavigator = (props) => {
       initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
         title: 'Principal',
-        header: () => <PrincipalHeader />,
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
@@ -66,6 +64,9 @@ const PrincipalsNavigator = (props) => {
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
           <Principal.Screen
             name="checkBook"
@@ -73,10 +74,17 @@ const PrincipalsNavigator = (props) => {
             initialParams={{
               principal: true,
             }}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
           <Principal.Screen
             name="PrincipalProducts"
             component={ProductsLayout}
+            options={{
+              // header: () => <PrincipalHeader />,
+              headerShown: false,
+            }}
           />
           {!newOrderAppNeeded ? (
             <Principal.Screen
@@ -85,6 +93,9 @@ const PrincipalsNavigator = (props) => {
               initialParams={{
                 appId: 'ORDAPP01',
                 id: orderId[0]?.id,
+              }}
+              options={{
+                header: () => <PrincipalHeader />,
               }}
             />
           ) : (
@@ -95,6 +106,9 @@ const PrincipalsNavigator = (props) => {
                 appId: 'ORDAPP01',
                 id: orderId[0]?.id,
               }}
+              options={{
+                header: () => <PrincipalHeader />,
+              }}
             />
           )}
           <Principal.Screen
@@ -104,11 +118,24 @@ const PrincipalsNavigator = (props) => {
               appId: 'CLMAPP01',
               id: claimId[0]?.id,
             }}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
-          <Principal.Screen name="schemes" component={CommerceSchemes} />
+          <Principal.Screen
+            name="schemes"
+            component={CommerceSchemes}
+            options={{
+              // header: () => <PrincipalHeader />,
+              headerShown: false,
+            }}
+          />
           <Principal.Screen
             name="emptyOrder"
             component={CommerceEmptyOrderAppWebView}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
         </>
       ) : (

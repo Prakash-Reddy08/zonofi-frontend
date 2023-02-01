@@ -14,6 +14,7 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export const LedgerScreen: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
@@ -26,6 +27,10 @@ export const LedgerScreen: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
   const [fetch, response] = useGetCustomerLedgerMutation();
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+  });
 
   useEffect(() => {
     fetchCustomers({
@@ -56,11 +61,11 @@ export const LedgerScreen: React.FC = () => {
       fetch({
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         inviteId: selectedCustomer?.id,
-        startDate: '2022-04-01',
-        endDate: '2023-03-31',
+        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
       });
     }
-  }, [selectedCustomer]);
+  }, [selectedCustomer, dateSelectionRange]);
 
   return (
     <LinearGradientCard
@@ -73,6 +78,8 @@ export const LedgerScreen: React.FC = () => {
           <LedgerHeader
             setOpenModal={setOpenModal}
             selectedCustomer={selectedCustomer}
+            dateSelectionRange={dateSelectionRange}
+            setDateSelectionRange={setDateSelectionRange}
           />
           {response.isLoading ? (
             <LoadingSpinner size={'large'} />

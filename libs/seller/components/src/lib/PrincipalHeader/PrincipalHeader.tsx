@@ -23,6 +23,7 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
+  changeOrderDetailsStatus,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -30,7 +31,6 @@ import PrincipalDropDown from './PrincipalDropdown';
 import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
-import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import SmartFilter from '../SmartFilter/SmartFilter';
 
 import { SharedDataContext } from '@zonofi/shared';
@@ -55,7 +55,7 @@ const PrincipalHeader = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
   const [buttonVariant, setButtonVariant] = useState('');
-  const { sharedContext } = useContext(SharedDataContext);
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   useEffect(() => {
     if (sharedContext?.route?.includes('order-list')) {
@@ -80,12 +80,13 @@ const PrincipalHeader = ({
   }, [route]);
 
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.match(/\d/g)?.join('');
+    const orderId = sharedContext?.orderId?.match(/\d/g)?.join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
       //bad Patch
       orderId: orderId,
+      status: 'WaitingForCNF',
     };
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {

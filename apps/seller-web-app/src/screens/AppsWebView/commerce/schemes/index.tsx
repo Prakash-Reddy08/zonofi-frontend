@@ -10,6 +10,7 @@ import {
 import { View } from 'react-native';
 import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
+import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 
 interface CommerceSchemesProps {
   workspaceData: any;
@@ -41,10 +42,15 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
           </View>
         }
       >
+        <View style={{ backgroundColor: '#2D2F39' }}>
+          {route?.params?.salesPage ? <SalesHeader /> : <PrincipalHeader />}
+        </View>
         <View style={{ flex: 1, backgroundColor: '#21222B' }}>
           <CommerceWebApp
             token={token}
-            clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+            clientWorkspaceId={
+              route?.params?.salesPage ? '' : linkedWorkspace?.clientWorkspaceId
+            }
             transactionType={route?.params?.salesPage ? 'S' : 'P'}
             inviteId={selectedPrincipal.inviteId}
             principalId={selectedPrincipal.id}

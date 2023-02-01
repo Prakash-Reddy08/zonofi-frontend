@@ -40,7 +40,7 @@ const ProductsContainer = (props) => {
   const { getProductsListData, uploadProducts, workspaceId } = props;
   const state = useAppSelector(getProductsState);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const salesPage = props?.route?.params?.salesView;
+  const salesPage = props?.route?.params?.salesPage;
   const [response, setResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
   const [searchKey, setSearchKey] = useState('');
@@ -148,6 +148,9 @@ const ProductsContainer = (props) => {
         height: '100%',
       }}
     >
+      <View style={styles.header}>
+        {salesPage ? <SalesHeader onCreate={onCreate} /> : <PrincipalHeader />}
+      </View>
       <ProductsHeader
         records={state?.product?.length}
         pageNo={pageNo}
@@ -198,8 +201,6 @@ const ProductsContainer = (props) => {
 
 const styles = EStyleSheet.create({
   header: {
-    height: '7%',
-    flexDirection: 'row',
     zIndex: 9999,
   },
 });

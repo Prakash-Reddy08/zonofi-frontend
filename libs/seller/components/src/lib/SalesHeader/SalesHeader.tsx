@@ -8,7 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme } from 'react-native-paper';
+import { useTheme, ActivityIndicator } from 'react-native-paper';
 import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
@@ -22,12 +22,14 @@ import {
   updateSelectedPrincipal,
   ListInputItemOptions,
   StringInputItemOptions,
+  changeOrderDetailsStatus,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
 import { SharedDataContext } from '@zonofi/shared';
+import { AlertMessage } from '../AlertMessage';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -41,26 +43,47 @@ const SalesHeader = ({
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const orderAppList = ['commerceApp', 'orders', 'orderApp'];
-  const ordersApp = orderAppList?.includes(route.name);
+  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
+  const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
   const customers = route.name === 'customers';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [buttonVariant, setButtonVariant] = useState('');
-  const { sharedContext } = useContext(SharedDataContext);
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  const [submitloading, setSubmitLoading] = useState(false);
 
   useEffect(() => {
-    console.log(sharedContext, route.name, 'sharedContext');
-
-    if (sharedContext?.includes('schemes')) {
+    if (sharedContext?.route?.includes('order-details')) {
+      setButtonVariant('Submit');
+    } else if (sharedContext?.route?.includes('schemes')) {
       setButtonVariant('CreateScheme');
-      linkTo('/admin/sales/schemes');
     } else {
       setButtonVariant('');
     }
   }, [sharedContext]);
+  console.log(route?.name, sharedContext, 'sharedContext');
+
+  useEffect(() => {
+    if (route.name) {
+      sharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: getCommerceAppScreen(route?.name),
+          orderId: route?.params?.orderId ?? 0,
+          orderUpdated: false,
+        });
+    }
+  }, [route]);
+
+  const getCommerceAppScreen = (screen: string) => {
+    if (screen === 'commerceApp')
+      return route?.params?.orderId ? '/order-details' : '/order-list';
+    else if (screen === 'schemes') return '/schemes';
+    else if (screen === 'createScheme') return '/create-scheme';
+    else if (screen === 'ledger') return '/ledgers';
+  };
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
@@ -96,6 +119,26 @@ const SalesHeader = ({
       routes: [{ name: 'Sales' }],
     });
   }, []);
+
+  const handleSubmitOrder = async () => {
+    const orderId = sharedContext?.orderId?.toString().match(/\d/g).join('');
+    setSubmitLoading(true);
+    const payload = {
+      workspaceId: workspaceData?.id,
+      //bad Patch
+      orderId: orderId,
+      status: 'Confirmed',
+    };
+    const res = await dispatch(changeOrderDetailsStatus(payload));
+    if (res) {
+      setSharedContext({
+        ...sharedContext,
+        orderUpdated: true,
+      });
+    }
+    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+    setSubmitLoading(false);
+  };
 
   const tab = (title, selected, onPress, disabled = false) => {
     return (
@@ -155,11 +198,9 @@ const SalesHeader = ({
             <View style={styles.tabView}>
               {tab('Customers', customers, () => {
                 navigateTo('customers');
-                console.log('customers');
               })}
               {tab('Ledgers', ledger, () => {
                 navigateTo('ledger');
-                console.log('ledger');
               })}
               {tab('Orders', ordersApp, () => {
                 navigateTo('commerceApp');
@@ -205,6 +246,28 @@ const SalesHeader = ({
             stringInputItemOptions={[StringInputItemOptions.customerCode]}
           />
         </View>
+      )}
+      {ordersApp && buttonVariant === 'Submit' && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+          }}
+          onPress={async () => {
+            await handleSubmitOrder();
+          }}
+        >
+          {submitloading ? (
+            <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+          ) : (
+            <Text style={[{ color: 'white', paddingLeft: 8 }]}>Submit</Text>
+          )}
+        </TouchableOpacity>
       )}
       {schemesApp && buttonVariant === 'CreateScheme' && (
         <TouchableOpacity

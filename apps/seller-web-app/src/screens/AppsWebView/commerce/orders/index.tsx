@@ -52,7 +52,11 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                 <View style={{ flex: 1, backgroundColor: '#000000' }}>
                   <CommerceWebApp
                     token={token}
-                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    clientWorkspaceId={
+                      route?.params?.salesPage
+                        ? ''
+                        : linkedWorkspace?.clientWorkspaceId
+                    }
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal.inviteId}
                     principalId={selectedPrincipal.id}

@@ -21,7 +21,6 @@ const SalesNavigator = (props) => {
     <Sales.Navigator
       screenOptions={{
         title: 'Sales',
-        header: () => <SalesHeader />,
       }}
     >
       <Sales.Screen
@@ -30,12 +29,18 @@ const SalesNavigator = (props) => {
         initialParams={{
           salesPage: true,
         }}
+        options={{
+          header: () => <SalesHeader />,
+        }}
       />
       <Sales.Screen
         name="ledger"
         component={CommerceLedger}
         initialParams={{
           salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
         }}
       />
       <Sales.Screen
@@ -46,6 +51,9 @@ const SalesNavigator = (props) => {
           id: orderId[0]?.id,
           salesPage: true,
         }}
+        options={{
+          header: () => <SalesHeader />,
+        }}
       />
       <Sales.Screen
         name="products"
@@ -55,6 +63,10 @@ const SalesNavigator = (props) => {
           id: orderId[0]?.id,
           salesPage: true,
         }}
+        options={{
+          // header: () => <SalesHeader />,
+          headerShown: false,
+        }}
       />
       <Sales.Screen
         name="schemes"
@@ -62,12 +74,19 @@ const SalesNavigator = (props) => {
         initialParams={{
           salesPage: true,
         }}
+        options={{
+          // header: () => <SalesHeader />,
+          headerShown: false,
+        }}
       />
       <Sales.Screen
         name="createScheme"
         component={CommerceCreateScheme}
         initialParams={{
           salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
         }}
       />
     </Sales.Navigator>

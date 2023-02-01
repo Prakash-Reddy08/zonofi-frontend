@@ -53,12 +53,19 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
                 <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
                   <CommerceWebApp
                     token={token}
-                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    clientWorkspaceId={
+                      route?.params?.salesPage
+                        ? ''
+                        : linkedWorkspace?.clientWorkspaceId
+                    }
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal.inviteId}
                     principalId={selectedPrincipal.id}
-                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-                    orderId={route?.params?.orderId}
+                    principalWorkspaceId={
+                      route?.params?.salesPage
+                        ? workspaceData?.id
+                        : linkedWorkspace?.principalWorkspaceId
+                    }
                   />
                 </View>
               </Suspense>
