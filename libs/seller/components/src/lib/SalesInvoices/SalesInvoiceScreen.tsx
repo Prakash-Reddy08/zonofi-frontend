@@ -471,9 +471,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
         height: '100%',
       }}
     >
-      <View style={styles.invoiceHeader}>
-        <SalesHeader />
-      </View>
       <View style={styles.summaryCard}>
         <SummaryCardGroup
           getSelectedStatusId={(selectedStatusId) => {
@@ -532,7 +529,7 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
         style={[
           styles.invoiceTable,
           {
-            height: '79.173%',
+            height: '87%',
           },
         ]}
       >

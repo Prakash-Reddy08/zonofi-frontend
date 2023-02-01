@@ -109,7 +109,6 @@ export const ledgerApi = Api.injectEndpoints({
 });
 
 export const {
-  // useLazyGetCustomerLedgerQuery,
   useGetCustomerLedgerMutation,
   useLazyGetPartyLedgerQuery,
   useLazyGetLedgerTransactionsQuery,

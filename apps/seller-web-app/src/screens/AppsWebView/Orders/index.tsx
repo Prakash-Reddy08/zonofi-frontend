@@ -308,22 +308,6 @@ const OrdersAppWebView = (props) => {
                 backgroundColor: '#21222b',
               }}
             >
-              {show && (
-                <View
-                  style={{
-                    zIndex: 999,
-                    height: 73,
-                    padding: 5,
-                    backgroundColor: '#2D2F39',
-                  }}
-                >
-                  {salesPage ? (
-                    <SalesHeader PrincipalTabSearch="" />
-                  ) : (
-                    <PrincipalHeader PrincipalTabSearch="" />
-                  )}
-                </View>
-              )}
               <IframeComm
                 attributes={attributes}
                 postMessageData={postMessageData}
@@ -334,22 +318,6 @@ const OrdersAppWebView = (props) => {
             </View>
           </View>
         </View>
-        {/* {isOpenModal && (
-          <View style={styles.modal}>
-            <TouchableOpacity style={{flex: 1}} />
-            <View
-              style={{
-                flex: 0.6,
-              }}>
-              <IframeComm
-                attributes={orderDetailsAttributes}
-                // postMessageData={postMessageData}
-                // handleReady={onReady}
-                handleReceiveMessage={onReceiveMessage}
-              />
-            </View>
-          </View>
-        )} */}
       </View>
     </View>
   );
@@ -370,7 +338,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.id ?? '';
   let getPendingOrderDownloadTasks =
     downloadsOperations.getPendingOrderDownloadTasks(id);

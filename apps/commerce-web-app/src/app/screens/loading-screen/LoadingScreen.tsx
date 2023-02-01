@@ -1,25 +1,28 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
-import React from 'react';
+import {
+  LinearGradientCard,
+  LoadingSpinner,
+  SharedDataContext,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { View } from 'react-native';
 import { ROUTES } from '../../navigation';
-import { getAppParams, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const LoadingScreen: React.FC = () => {
   const navigate = useNavigate();
-  const appParams = useAppSelector(getAppParams);
+  const { sharedContext } = useContext(SharedDataContext);
 
   React.useEffect(() => {
-    navigateToRoute(appParams?.route, appParams.queryParams);
-  }, [appParams]);
+    navigateToRoute(sharedContext?.route);
+  }, [sharedContext]);
 
-  const navigateToRoute = (route: string, queryParams) => {
+  const navigateToRoute = (route: string) => {
     switch (route) {
       case ROUTES.ORDER_DETAILS_SCREEN:
-        navigate(`${ROUTES.ORDER_DETAILS_SCREEN}?${queryParams}`);
+        navigate(`${ROUTES.ORDER_DETAILS_SCREEN}?${sharedContext?.orderId}`);
         break;
       case ROUTES.EMPTY_ORDERS_SCREEN:
-        navigate(`${ROUTES.EMPTY_ORDERS_SCREEN}?${queryParams}`);
+        navigate(`${ROUTES.EMPTY_ORDERS_SCREEN}`);
         break;
       case ROUTES.SCHEMES_SCREEN:
         navigate(`${ROUTES.SCHEMES_SCREEN}`);

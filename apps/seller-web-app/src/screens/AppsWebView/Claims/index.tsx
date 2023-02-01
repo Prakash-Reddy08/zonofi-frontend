@@ -2,7 +2,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useIsFocused, useLinkTo, useNavigation } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useLinkTo,
+  useNavigation,
+} from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
@@ -14,7 +18,7 @@ import {
   linkedWorkspacesOperations,
   userOperations,
   useAppSelector,
-  getSelectedPrincipal
+  getSelectedPrincipal,
 } from '@zonofi/seller-store';
 import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
@@ -200,20 +204,6 @@ const ClaimsAppWebView = (props) => {
                 backgroundColor: '#21222b',
               }}
             >
-              {show && (
-                <View
-                  style={{
-                    zIndex: 999,
-                    height: 73,
-                    // borderColor:"red",
-                    // borderWidth:1,
-                    padding: 5,
-                    backgroundColor: '#2D2F39',
-                  }}
-                >
-                  <PrincipalHeader PrincipalTabSearch="" />
-                </View>
-              )}
               <IframeComm
                 attributes={attributes}
                 key={index}

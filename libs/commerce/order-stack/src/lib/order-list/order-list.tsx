@@ -397,10 +397,8 @@ export const OrderList: React.FC<OrderListProps> = ({
 
   const columns = useMemo(() => columnData, []);
 
-  const { setSharedContext } = useContext(SharedDataContext);
   const handleNavigate = (id: number) => {
     navigate(`/order-details?oid=${id}`);
-    setSharedContext && setSharedContext(`/order-details?oid=${id}`);
   };
 
   return (

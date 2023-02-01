@@ -1,90 +1,50 @@
+import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable, Strings } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 /* eslint-disable-next-line */
-export interface LedgerListProps {}
-
-interface MockInteface {
-  id: string;
-  date: string;
-  docNo: string;
-  narration: string;
-  docType: string;
-  credit?: number;
-  debit?: number;
-  balance?: number;
+export interface LedgerListProps {
+  ledgers: PartyAccountBook[];
 }
 
-const MOCK_DATA: MockInteface[] = [
-  {
-    id: '1',
-    date: moment().format('Do MMMM, YYYY'),
-    docNo: '11228899',
-    narration: 'Wave Claim settlement Aug 18th',
-    docType: 'PART PAYMENT DUE CREDIT',
-    credit: 5000,
-    balance: 5000,
-  },
-  {
-    id: '2',
-    date: moment().format('Do MMMM, YYYY'),
-    docNo: '11228899',
-    narration: 'Wave Claim settlement Aug 18th',
-    docType: 'PART PAYMENT DUE DEBIT',
-    debit: 12000,
-    balance: 12000,
-  },
-  {
-    id: '3',
-    date: moment().format('Do MMMM, YYYY'),
-    docNo: '11228899',
-    narration: 'Wave Claim settlement Aug 18th',
-    docType: 'DEBIT NOTE',
-    credit: 1000,
-    balance: 1000,
-  },
-  {
-    id: '4',
-    date: moment().format('Do MMMM, YYYY'),
-    docNo: '11228899',
-    narration: 'Wave Claim settlement Aug 18th',
-    docType: 'CREDIT NOTE',
-  },
-  {
-    id: '5',
-    date: moment().format('Do MMMM, YYYY'),
-    docNo: '11228899',
-    narration: 'Wave Claim settlement Aug 18th',
-    docType: 'PURCHASE INVOICE',
-  },
-  {
-    id: '6',
-    date: moment().format('Do MMMM, YYYY'),
-    docNo: '11228899',
-    narration: 'Wave Claim settlement Aug 18th',
-    docType: 'PAYMENT DONE',
-  },
-];
+export const LedgerList: React.FC<LedgerListProps> = ({ ledgers }) => {
+  const getDocType = (type: string) => {
+    switch (type) {
+      case 'INV':
+        return 'Invoice';
+      case 'PYMNT':
+        return 'Payment Transaction';
+      case 'CN':
+        return 'Credit Note';
+      case 'DN':
+        return 'Debit Note';
+      case 'COB':
+        return 'Credit Opening Balance';
+      case 'DOB':
+        return 'Debit Opening Balance';
+      default:
+        return '';
+    }
+  };
 
-export const LedgerList: React.FC<LedgerListProps> = () => {
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
         case 'Date':
-          return '8vw';
+          return '9vw';
         case 'Document No':
-          return '8vw';
+          return '9vw';
         case 'Doc Type':
-          return '12vw';
+          return '9vw';
         case 'Narration':
-          return '15vw';
+          return '9vw';
         case 'Credit':
-          return '6vw';
+          return '9vw';
         case 'Debit':
-          return '6vw';
+          return '9vw';
         case 'Balance':
-          return '6vw';
+          return '9vw';
         default:
           return;
       }
@@ -118,9 +78,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'date',
       Header: () => tableHeader('Date'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
-          <div style={{ width: '8vw' }}>
+          <div style={{ width: '12vw', paddingLeft: 10 }}>
             <p
               style={{
                 ...fontConfig.default.condensedRegular,
@@ -128,7 +88,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
                 color: colors.white.color,
               }}
             >
-              {data.date}
+              {moment(data?.transactionDate).format('Do MMMM, YYYY')}
             </p>
           </div>
         );
@@ -137,9 +97,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'docNo',
       Header: () => tableHeader('Document No'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
-          <div style={{ width: '8vw' }}>
+          <div style={{ width: '12vw' }}>
             <p
               style={{
                 ...fontConfig.default.condensedRegular,
@@ -147,7 +107,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
                 color: colors.white.color,
               }}
             >
-              {data.docNo}
+              {data?.docNumber}
             </p>
           </div>
         );
@@ -156,7 +116,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'docType',
       Header: () => tableHeader('Doc Type'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
           <div style={{ width: '12vw' }}>
             <div
@@ -173,9 +133,10 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
                   fontSize: 10,
                   color: colors.manatee.color,
                   letterSpacing: 1,
+                  textTransform: 'uppercase',
                 }}
               >
-                {data.docType}
+                {getDocType(data?.transactionType)}
               </div>
             </div>
           </div>
@@ -185,9 +146,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'narration',
       Header: () => tableHeader('Narration'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
-          <div style={{ width: '15vw' }}>
+          <div style={{ width: '12vw' }}>
             <p
               style={{
                 ...fontConfig.default.condensedRegular,
@@ -195,7 +156,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
                 color: colors.white.color,
               }}
             >
-              {data.narration}
+              {data?.narration}
             </p>
           </div>
         );
@@ -204,9 +165,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'credit',
       Header: () => tableHeader('Credit'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
-          <div style={{ width: '6vw' }}>
+          <div style={{ width: '12vw' }}>
             <p
               style={{
                 ...fontConfig.default.condensedRegular,
@@ -214,10 +175,10 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
                 color: colors.crayolaGreen.color,
               }}
             >
-              {data?.credit
+              {data?.creditAmount !== 0
                 ? Strings.AMOUNT_RUPPES.replace(
                     'X',
-                    data?.credit.toLocaleString()
+                    data?.creditAmount.toLocaleString()
                   )
                 : '-'}
             </p>
@@ -228,9 +189,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'debit',
       Header: () => tableHeader('Debit'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
-          <div style={{ width: '6vw' }}>
+          <div style={{ width: '12vw' }}>
             <p
               style={{
                 ...fontConfig.default.condensedRegular,
@@ -238,10 +199,10 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
                 color: colors.venetianRed.color,
               }}
             >
-              {data?.debit
+              {data?.debitAmount !== 0
                 ? Strings.AMOUNT_RUPPES.replace(
                     'X',
-                    data?.debit.toLocaleString()
+                    data?.debitAmount.toLocaleString()
                   )
                 : '-'}
             </p>
@@ -252,9 +213,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     {
       id: 'balance',
       Header: () => tableHeader('Balance'),
-      accessor: (data: MockInteface) => {
+      accessor: (data: PartyAccountBook) => {
         return (
-          <div style={{ width: '6vw' }}>
+          <div style={{ width: '12vw' }}>
             <p
               style={{
                 ...fontConfig.default.condensedRegular,
@@ -278,7 +239,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
   return (
     <ReactTable
       columns={columns}
-      data={MOCK_DATA}
+      data={ledgers ?? []}
       isCustomer={false}
       rowBorder={false}
       navigation={() => {}}
