@@ -114,7 +114,6 @@ const PrincipalHeader = ({
       return route?.params?.orderId ? '/order-details' : '/order-list';
     else if (screen === 'schemes') return '/schemes';
     else if (screen === 'emptyOrder') return '/empty-order';
-    else if (screen === 'createScheme') return '/create-scheme';
   };
 
   React.useEffect(() => {
@@ -480,7 +479,7 @@ const PrincipalHeader = ({
       {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
-        buttonVariant !== 'CreatingOrder' && (
+        !sharedContext?.emptyOrder && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
