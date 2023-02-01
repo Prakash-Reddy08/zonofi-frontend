@@ -31,6 +31,7 @@ import { GradiantButton } from '../InvoiceFilter';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { AppliedSmartFilterView } from '../SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
+import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -200,25 +201,23 @@ const SalesHeader = ({
           />
         </View>
       )}
-      {/* {invoices && (
-        <View style={{ marginRight: '5%' }}>
-          <SmartFilter
-            listInputItemOptions={[ListInputItemOptions.customers, ListInputItemOptions.routes]}
-            stringInputItemOptions={[StringInputItemOptions.customerCode]}
-          />
-        </View>
-      )} */}
       {invoices && (
         <View
           style={{
-            flex: 1,
-            flexDirection: 'column',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            width: '55%',
-            zIndex: 9999,
+            flexDirection: 'row',
+            width: '25%',
+            justifyContent: 'space-between',
           }}
-        ></View>
+        >
+          <SmartFilter
+            listInputItemOptions={[
+              ListInputItemOptions.customers,
+              ListInputItemOptions.routes,
+            ]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
+          <SalesInvoiceDateFilter />
+        </View>
       )}
     </View>
   );

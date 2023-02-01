@@ -1,15 +1,136 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View } from 'react-native';
 import Popup from 'reactjs-popup';
-import DateRangePicker from '../Home/DateFilter/DateRangePicker/index';
-import DateFilterPickerModal from '../Home/DateFilter/DateFilterPickerModal/index';
-import { HomeDateFilterOption } from '../Home/types/enum';
-const SalesInvoiceDateFilter = ({
-  getDateSelectedId,
-  selectedId,
-  selectedDay,
-}) => {
-  const [showDropdown, setShowDropdown] = React.useState(false);
+import DateRangePicker from '../Invoices/DateRangePicker/index';
+import DateRangePickerModal from '../Invoices/DateRangePickerModal';
+import DateFilterPickerModal from '../Invoices/DateFilterPickerModal/index';
+import { InvoicesDateFilterOption } from '../Invoices/types/enum';
+import {
+  getUserPreferencesState,
+  updateFilterInfo,
+  useAppSelector,
+  SelectedDateFilterType,
+  dispatch,
+} from '@zonofi/seller-store';
+import moment from 'moment-timezone';
+import _ from 'lodash';
+
+const SalesInvoiceDateFilter = () => {
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date =
+    userPreferencesData?.selectedDateFilters[
+      SelectedDateFilterType.SALES_INVOICE
+    ];
+  const [currentFY, setCurrentFY] = useState({
+    startYear: null,
+    endYear: null,
+  });
+
+  useEffect(() => {
+    let thisFiscalStart = '';
+    let thisFiscalEnd = '';
+    if (moment().quarter() >= 2) {
+      thisFiscalStart = moment().month('April').startOf('month').format('YYYY');
+      thisFiscalEnd = moment()
+        .add(1, 'year')
+        .month('March')
+        .endOf('month')
+        .format('YYYY');
+    } else {
+      thisFiscalStart = moment()
+        .subtract(1, 'year')
+        .month('April')
+        .startOf('month')
+        .format('YYYY');
+      thisFiscalEnd = moment().month('March').endOf('month').format('YYYY');
+    }
+    setCurrentFY({
+      startYear: thisFiscalStart,
+      endYear: thisFiscalEnd,
+    });
+  }, []);
+
+  const getDateRangeString = () => {
+    if (!_.isUndefined(date)) {
+      return `${date.startDate} - ${date.endDate}`;
+    } else {
+      return '';
+    }
+  };
+
+  const updateSalesInvoiceFilterInfo = (startDate, endDate, selectedId) => {
+    dispatch(
+      updateFilterInfo({
+        segment: SelectedDateFilterType.SALES_INVOICE,
+        startDate: startDate,
+        endDate: endDate,
+        type: selectedId,
+      })
+    );
+  };
+
+  const getSelectedDate = (selectedDateId: string) => {
+    switch (selectedDateId) {
+      case InvoicesDateFilterOption.Date_Range:
+        setOpenDateRangePickerModal(!openDateRangePickerModal);
+        break;
+      case InvoicesDateFilterOption.This_Month:
+        updateSalesInvoiceFilterInfo(
+          moment().startOf('month').format('DD/MM/YYYY').toString(),
+          moment().endOf('month').format('DD/MM/YYYY').toString(),
+          selectedDateId
+        );
+        break;
+      case InvoicesDateFilterOption.This_Quarter:
+        updateSalesInvoiceFilterInfo(
+          moment().startOf('quarter').format('DD/MM/YYYY').toString(),
+          moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+          selectedDateId
+        );
+        break;
+      case InvoicesDateFilterOption.This_Year:
+        updateSalesInvoiceFilterInfo(
+          moment()
+            .set({ year: currentFY.startYear, month: 3 })
+            .startOf('month')
+            .format('DD/MM/YYYY')
+            .toString(),
+          moment()
+            .set({ year: currentFY.endYear, month: 2 })
+            .endOf('month')
+            .format('DD/MM/YYYY')
+            .toString(),
+          selectedDateId
+        );
+        break;
+      case InvoicesDateFilterOption.This_Week:
+        updateSalesInvoiceFilterInfo(
+          moment().startOf('week').format('DD/MM/YYYY').toString(),
+          moment().endOf('week').format('DD/MM/YYYY').toString(),
+          selectedDateId
+        );
+        break;
+      case InvoicesDateFilterOption.Yesterday:
+        updateSalesInvoiceFilterInfo(
+          moment().subtract(1, 'days').format('DD/MM/YYYY'),
+          moment().subtract(1, 'days').format('DD/MM/YYYY'),
+          selectedDateId
+        );
+        break;
+      case InvoicesDateFilterOption.Today:
+        updateSalesInvoiceFilterInfo(
+          moment().format('DD/MM/YYYY'),
+          moment().format('DD/MM/YYYY'),
+          selectedDateId
+        );
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <View
       style={{
@@ -17,45 +138,48 @@ const SalesInvoiceDateFilter = ({
         flexDirection: 'column',
         alignItems: 'flex-end',
         justifyContent: 'center',
-        width: '55%',
         zIndex: 9999,
+        width:
+          date.type === InvoicesDateFilterOption.Date_Range ? '40%' : '25%',
+        marginLeft: 40,
       }}
     >
-      <Pressable
-        style={{
-          height: 40,
-          width: selectedId === HomeDateFilterOption.Date_Range ? '35%' : '25%',
-          marginRight: 20,
-          position: 'relative',
-        }}
-        onPress={() => {
-          setShowDropdown(!showDropdown);
-        }}
+      <Popup
+        trigger={
+          <View
+            style={{
+              height: 40,
+              marginRight: 20,
+              position: 'relative',
+              width: '100%',
+            }}
+          >
+            {date.type === InvoicesDateFilterOption.Date_Range ? (
+              <DateRangePicker
+                placeholder={getDateRangeString()}
+                selectedId={InvoicesDateFilterOption.Date_Range}
+              />
+            ) : (
+              <DateRangePicker placeholder={date.type} selectedId={date.type} />
+            )}
+          </View>
+        }
       >
-        {selectedId === HomeDateFilterOption.Date_Range ? (
-          <DateRangePicker
-            placeholder={selectedDay}
-            selectedId={HomeDateFilterOption.Date_Range}
-            getDateSelectedId={(dateSelectedId) => {
-              getDateSelectedId(dateSelectedId);
-            }}
-          />
-        ) : (
-          <DateRangePicker
-            placeholder={selectedId}
-            selectedId={selectedId}
-            getDateSelectedId={(dateSelectedId) => {
-              getDateSelectedId(dateSelectedId);
-            }}
-          />
-        )}
-      </Pressable>
-      {showDropdown && (
         <DateFilterPickerModal
           getDateSelectedId={(dateSelectedId) => {
-            getDateSelectedId(dateSelectedId);
+            getSelectedDate(dateSelectedId);
           }}
-          selectedId={selectedId}
+          selectedId={date.type}
+        />
+      </Popup>
+      {openDateRangePickerModal && (
+        <DateRangePickerModal
+          openDialog={openDateRangePickerModal}
+          route="invoices"
+          closeDialog={() => setOpenDateRangePickerModal(false)}
+          getRangeDates={(fromDate, toDate) => {
+            updateSalesInvoiceFilterInfo(fromDate, toDate, 'Date Range');
+          }}
         />
       )}
     </View>

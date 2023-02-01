@@ -3,7 +3,6 @@ import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../Invoices/colors';
 import { connect } from 'react-redux';
-import DateRangePickerModal from '../Invoices/DateRangePickerModal';
 import SummaryCardGroup from '../Invoices/SummaryCardGroup';
 import {
   InvoiceAsyncStateStatus,
@@ -49,7 +48,6 @@ import { UploadInvoiceKeyMapper } from '../Invoices/types/constants';
 import { InvoiceColumnTypes } from '../Invoices/types/enum';
 import { AlertMessage } from '../AlertMessage';
 import _isUndefined from 'lodash/isUndefined';
-import { BlurView } from '../BlurView';
 import { SalesInvoiceTableColumns } from './SalesInvoiceTable';
 import ReactTable from '../ReactTable';
 import { EmptyStateView } from '../ZonoMoneyCustomers/EmptyStateView';
@@ -182,7 +180,7 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     linkTo(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
   };
 
-  const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
+  const updateSalesInvoiceFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
         segment: SelectedDateFilterType.SALES_INVOICE,
@@ -192,40 +190,8 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
       })
     );
   };
-  const [data, setData] = useState([]);
-  const [showTemplateModal, setShowTemplateModal] = useState(false);
-  const [isTemplateLoading, setIsTemplateLoading] = useState(false);
-  const [templateBody, setTemplatebody] = useState('');
 
-  // useEffect(() => {
-  //   setData(invoiceDetails);
-  // }, [invoiceDetails]);
-
-  // useEffect(() => {
-  //   let thisFiscalStart = '';
-  //   let thisFiscalEnd = '';
-  //   if (moment().quarter() >= 2) {
-  //     thisFiscalStart = moment().month('April').startOf('month').format('YYYY');
-  //     thisFiscalEnd = moment()
-  //       .add(1, 'year')
-  //       .month('March')
-  //       .endOf('month')
-  //       .format('YYYY');
-  //   } else {
-  //     thisFiscalStart = moment()
-  //       .subtract(1, 'year')
-  //       .month('April')
-  //       .startOf('month')
-  //       .format('YYYY');
-  //     thisFiscalEnd = moment().month('March').endOf('month').format('YYYY');
-  //   }
-  //   setCurrentFY({
-  //     startYear: thisFiscalStart,
-  //     endYear: thisFiscalEnd,
-  //   });
-  // }, []);
-
-  const { getInvoiceRecords, getSelectedDate } = useSalesInvoicePage(
+  const { getInvoiceRecords } = useSalesInvoicePage(
     date,
     sortValue,
     searchDocText,
@@ -318,31 +284,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     }, 200);
   }, [date.type]);
 
-  // useEffect(() => {
-  //   setSelectedStatusId(mapInitialIdToSummaryStatus(route.name));
-  // }, [route]);
-
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     if (!_.isUndefined(date)) {
-  //       navigateToFilterPathName(
-  //         selectedStatusId,
-  //         date.startDate,
-  //         date.endDate,
-  //         date.type
-  //       );
-  //     }
-  //   }, 100);
-  // }, [date.type, selectedStatusId]);
-
-  // const getDateRangeString = () => {
-  //   if (!_.isUndefined(date)) {
-  //     return `${date.startDate} - ${date.endDate}`;
-  //   } else {
-  //     return '';
-  //   }
-  // };
-
   const handlePaymentInvoiceUpload = async () => {
     const fileUploadResult = await pickPaymentInvoiceDocuments();
     const notAllowedStatuses = ['PRPD', 'PAID'];
@@ -384,25 +325,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     });
     return result;
   };
-
-  // useEffect(() => {
-  //   if (latestInvoice?.totalRecords > latestInvoice?.processedRecords) {
-  //     setTimeout(() => {
-  //       buildUploadInvoiceData();
-  //     }, 10000);
-  //   } else {
-  //     if (!_.isUndefined(date)) {
-  //       getInvoiceRecords(
-  //         setRecordRanges,
-  //         setFetchInvoiceRecordsLoading,
-  //         selectedStatusId,
-  //         setTableData,
-  //         getPaymentInvoiceRecords
-  //       );
-  //       getPaymentAggregationResultsFromServer();
-  //     }
-  //   }
-  // }, [latestInvoice]);
 
   const buildUploadInvoiceData = async () => {
     setIsUploaded(!isUploaded);
@@ -645,25 +567,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
         handlePaymentInvoiceUpload={handlePaymentInvoiceUpload}
         navigateToInvoiceHelpSection={navigateToInvoiceHelpSection}
       />
-      {/* {openDateRangePickerModal && (
-        <DateRangePickerModal
-          openDialog={openDateRangePickerModal}
-          route="invoice"
-          closeDialog={() => setOpenDateRangePickerModal(false)}
-          getRangeDates={(fromDate, toDate) => {
-            console.log(fromDate, toDate, 'date');
-            updateInvoiceFilterInfo(fromDate, toDate, 'Date Range');
-          }}
-        />
-      )}
-      {openCalendarSearch && (
-        <InvoiceDateCalendarModal
-          getSelectedDate={(date) => {
-            setSearchDate(date);
-          }}
-          setOpenCalendarSearch={setOpenCalendarSearch}
-        />
-      )} */}
       {showModal && (
         <ShareModal
           customerDetails={customerDetails}
