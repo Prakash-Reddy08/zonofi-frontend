@@ -38,25 +38,28 @@ import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import InvoiceDateCalendarModal from '../Invoices/InvoiceDateCalendarModal';
 import { SVGS } from '../Assets';
-import useInvoicePage from '../Invoices/custom-hooks/getInvoiceScreen';
+import useSalesInvoicePage from './custom-hooks/getSalesInvoiceScreen';
 import UploadInvoicesFloatingNav from '../Invoices/UploadInvoicesFloatingNav';
 import {
   DocumentPickerWeb as DocumentPicker,
   DocumentDownloader as DocumentDownloaderWeb,
 } from '@zonofi/seller-helpers';
-import { TabledUploadHistory } from '../UploadHistoryTable';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from '../Invoices/types/constants';
 import { InvoiceColumnTypes } from '../Invoices/types/enum';
 import { AlertMessage } from '../AlertMessage';
-import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import { BlurView } from '../BlurView';
-import { SendTemplateModal } from '../ZonoMoneyCustomers/Reminders';
 import { SalesInvoiceTableColumns } from './SalesInvoiceTable';
 import ReactTable from '../ReactTable';
 import { EmptyStateView } from '../ZonoMoneyCustomers/EmptyStateView';
 import SalesHeader from '../SalesHeader/SalesHeader';
+import {
+  CustomerData,
+  ProvideContactModal,
+} from '../Invoices/ProvideContactModal';
+import ShareModal from '../Invoices/ShareModal';
+import { STRINGS } from '../Invoices/strings';
 
 interface SelectState {
   value: string;
@@ -149,12 +152,34 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [pageLimit, setPageLimit] = useState(20);
   const [isUploaded, setIsUploaded] = useState(false);
+  const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =
+    useState(false);
+  const [sortInvoiceAmountTableHeader, setSortInvoiceAmountTableHeader] =
+    useState(false);
+  const [sortCreatedDateTableHeader, setSortCreatedDateTableHeader] =
+    useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
+  const [isShare, setIsShare] = useState(true);
+  const [invoiceId, setInvoiceId] = useState('');
+  const [communicationType, setCommunicationType] = useState('EMAIL');
+  const [communicationEvent, setCommunicationEvent] = useState('');
+  const [subjectText, setSubjectText] = useState('');
+  const [bodyText, setBodyText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [hoveredItemId, setHoveredItemId] = useState('');
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
 
   const navigateToInvoiceImports = () => {
     //@ts-ignore
     navigation.navigate('imports', {
       taskType: 'InvoiceMaster',
     });
+  };
+
+  const navigateDetailPage = (id: string) => {
+    const inviteId = invoiceDetails.find((x) => x.id === id).inviteId ?? '';
+    linkTo(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
   };
 
   const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
@@ -200,84 +225,34 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
   //   });
   // }, []);
 
-  // const { getInvoiceRecords, getSelectedDate } = useInvoicePage(
-  //   date,
-  //   route,
-  //   sortValue,
-  //   searchDocText,
-  //   searchCustomerText,
-  //   searchDate,
-  //   pageNo,
-  //   workspaceId,
-  //   pageLimit,
-  //   customerCode,
-  //   customerIds,
-  //   customerGroupId,
-  //   pendingAmount,
-  //   pendingAmountOperation
-  // );
+  const { getInvoiceRecords, getSelectedDate } = useSalesInvoicePage(
+    date,
+    sortValue,
+    searchDocText,
+    searchCustomerText,
+    searchDate,
+    pageNo,
+    workspaceId
+  );
 
   useEffect(() => {
-    getInvoiceRecords();
-  }, [date, date.type, route, sortValue, pageNo, selectedStatusId]);
-
-  const routeNameToCode = (routeName: string) => {
-    switch (routeName) {
-      case 'all':
-        return '';
-      case 'paid':
-        return 'PD';
-      case 'unPaid':
-        return 'UD';
-      case 'overDue':
-        return 'OD';
-      default:
-        return '';
-    }
-  };
-
-  const getInvoiceRecords = async () => {
-    const routeName = mapSummaryStatusToInitialIdInvoice(selectedStatusId);
-    const requestObject: PaymentInvoicesPayloadProps = {
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: sortValue.sortBy,
-      sortDirection: sortValue.sortDirection,
-      workspaceId: workspaceId,
-    };
-
-    if (routeNameToCode(routeName)) {
-      requestObject.invoiceStatus = routeNameToCode(routeName);
-    }
-
-    const response = await getPaymentInvoiceRecords(requestObject);
-
-    if (response) {
-      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
-        setRecordRanges({
-          endRecord: response.data.endRecord,
-          startRecord: response.data.startRecord,
-          totalRecords: response.data.totalInvoices,
-        });
-      } else {
-        setFetchInvoiceRecordsLoading({
-          error: 'We are facing some problem to fetch your data',
-          loading: false,
-        });
-      }
-    } else {
-      setFetchInvoiceRecordsLoading({
-        loading: false,
-        error: 'There seems to  be some problem',
-      });
-    }
-  };
+    getInvoiceRecords(
+      setRecordRanges,
+      setFetchInvoiceRecordsLoading,
+      selectedStatusId,
+      setTableData,
+      getPaymentInvoiceRecords
+    );
+  }, [
+    date,
+    date.type,
+    sortValue,
+    searchDocText,
+    searchCustomerText,
+    searchDate,
+    pageNo,
+    selectedStatusId,
+  ]);
 
   const getPaymentAggregationResultsFromServer = async () => {
     const response = await getPaymentAggregationResults({
@@ -343,28 +318,9 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     }, 200);
   }, [date.type]);
 
-  useEffect(() => {
-    setSelectedStatusId(mapInitialIdToSummaryStatus(route.name));
-  }, [route]);
-
-  const navigateToFilterPathName = (
-    paymentStatus: string,
-    startDate: string,
-    endDate: string,
-    selectedId: string
-  ) => {
-    const dateString = `?startDate=${moment(startDate, 'DD/MM/YYYY').format(
-      'DDMMYYYY'
-    )}&endDate=${moment(endDate, 'DD/MM/YYYY').format(
-      'DDMMYYYY'
-    )}&labelId=${selectedId}`;
-    const initialId = mapSummaryStatusToInitialIdInvoice(paymentStatus);
-    window.history.pushState(
-      {},
-      '',
-      `/admin/sales/salesInvoices/${initialId}${dateString}`
-    );
-  };
+  // useEffect(() => {
+  //   setSelectedStatusId(mapInitialIdToSummaryStatus(route.name));
+  // }, [route]);
 
   // useEffect(() => {
   //   setTimeout(() => {
@@ -447,34 +403,6 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
   //     }
   //   }
   // }, [latestInvoice]);
-
-  // const renderUploadInvoicesHistoryModal = () => {
-  //   return (
-  //     <Modal
-  //       animationType="fade"
-  //       transparent
-  //       visible={showUploadInvoicesModal}
-  //       onRequestClose={() => {
-  //         setShowUploadInvoicesModal(false);
-  //       }}
-  //     >
-  //       <BlurView />
-  //       <View style={styles.modalUploadHistory}>
-  //         <TabledUploadHistory
-  //           label={'Invoice Upload Log'}
-  //           taskType={'InvoiceMaster'}
-  //           onClose={setShowUploadInvoicesModal}
-  //           handleUpload={handlePaymentInvoiceUpload}
-  //           downloadBatchLogCsv={downloadBatchLogCsv}
-  //           workspaceId={workspaceId}
-  //           getUploadHistory={getUploadInvoiceHistory}
-  //           buttonText={'Upload Invoice'}
-  //           isUploaded={isUploaded}
-  //         />
-  //       </View>
-  //     </Modal>
-  //   );
-  // };
 
   const buildUploadInvoiceData = async () => {
     setIsUploaded(!isUploaded);
@@ -559,45 +487,55 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     navigation.navigate('payments', { screen: 'invoiceHelp' });
   };
 
-  // const getCommunicationMessageData = async () => {
-  //   setIsTemplateLoading(true);
-  //   const invoiceIds = selectState
-  //     .filter((item) => {
-  //       if (item.selected === true) {
-  //         return item;
-  //       } else {
-  //         return null;
-  //       }
-  //     })
-  //     ?.map((x) => x.value);
-  //   const payloadObj = {
-  //     workspaceId: workspaceId,
-  //     invoiceId: invoiceIds[0],
-  //     communicationType: 'SMS',
-  //     communicationEvent: 'REMINDER',
-  //   };
-  //   const response = await getCommunicationTemplateData(payloadObj);
-  //   if (response?.status === 200) {
-  //     setTemplatebody(response.data?.body ?? '');
-  //     setIsTemplateLoading(false);
-  //   }
-  // };
-
   const moreOptionsEventHandler = (eventName: string, customerData) => {
-    // if (eventName === STRINGS.SHARE) {
-    //   setIsShare(true);
-    //   setCommunicationEvent('SHARE');
-    // } else {
-    //   setIsShare(false);
-    //   setCommunicationEvent('REMINDER');
-    // }
-    // setInvoiceId(customerData.id);
-    // setCustomerDetails({
-    //   name: customerData.customerName,
-    //   inviteId: customerData.inviteId,
-    //   workspaceId: customerData.workspaceId,
-    // });
-    // setShowModal(true);
+    if (eventName === STRINGS.SHARE) {
+      setIsShare(true);
+      setCommunicationEvent('SHARE');
+    } else {
+      setIsShare(false);
+      setCommunicationEvent('REMINDER');
+    }
+    setInvoiceId(customerData.id);
+    setCustomerDetails({
+      name: customerData.customerName,
+      inviteId: customerData.inviteId,
+      workspaceId: customerData.workspaceId,
+    });
+    setShowModal(true);
+  };
+
+  const getCommunicationMessageData = async () => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: customerDetails.workspaceId,
+      invoiceId: invoiceId,
+      communicationType: communicationType,
+      communicationEvent: communicationEvent,
+    };
+    const response = await getCommunicationTemplateData(payloadObj);
+    if (response?.status === 200) {
+      setSubjectText(response.data?.subject ?? '');
+      setBodyText(response.data?.body ?? '');
+      setIsLoading(false);
+    }
+  };
+
+  const handleShareClick = async (canSend = true) => {
+    if (canSend) {
+      const payloadObj = {
+        invoiceIds: [invoiceId],
+        communicationType: communicationType,
+        communicationEvent: communicationEvent,
+        workspaceId: customerDetails.workspaceId,
+      };
+
+      const response = await triggerShareEvent(payloadObj);
+      if (response?.status === 200) {
+        setShowModal(false);
+        setCommunicationType('EMAIL');
+        AlertMessage('Success', 'Message sent successfully', true);
+      }
+    }
   };
 
   return (
@@ -680,11 +618,17 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
           <ReactTable
             columns={SalesInvoiceTableColumns(
               moreOptionsEventHandler,
-              setSortValue
+              setSortValue,
+              sortInvoiceDateTableHeader,
+              setSortInvoiceDateTableHeader,
+              sortInvoiceAmountTableHeader,
+              setSortInvoiceAmountTableHeader,
+              sortCreatedDateTableHeader,
+              setSortCreatedDateTableHeader
             )}
             data={invoiceDetails ?? []}
             isCustomer={false}
-            navigation={() => {}}
+            navigation={navigateDetailPage}
             padding={15}
           />
         ) : (
@@ -720,17 +664,33 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setOpenCalendarSearch={setOpenCalendarSearch}
         />
       )} */}
-      {/* {showUploadInvoicesModal && renderUploadInvoicesHistoryModal()}
-      {showTemplateModal && (
-        <SendTemplateModal
-          showTemplateModal={showTemplateModal}
-          setShowTemplateModal={setShowTemplateModal}
-          sendSMS={sendSMS}
-          getSMSTemplate={getCommunicationMessageData}
-          isTemplateLoading={isTemplateLoading}
-          body={templateBody}
+      {showModal && (
+        <ShareModal
+          customerDetails={customerDetails}
+          setCommunicationType={setCommunicationType}
+          communicationType={communicationType}
+          getCommunicationMessageData={getCommunicationMessageData}
+          handleShareClick={handleShareClick}
+          showShareModal={showModal}
+          setShowShareModal={setShowModal}
+          isShare={isShare}
+          subjectText={subjectText}
+          bodyText={bodyText}
+          isLoading={isLoading}
+          getInviteLink={getInviteLink}
+          setShowAddNumberModal={setShowAddNumberModal}
+          getCustomerDetails={getCustomerDetails}
         />
-      )} */}
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
+          handleShareClick={handleShareClick}
+          customerData={customerDetails}
+          updatePhone={updatePhone}
+        />
+      )}
     </LinearGradient>
   );
 };

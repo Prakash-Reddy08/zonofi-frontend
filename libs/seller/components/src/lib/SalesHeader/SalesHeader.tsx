@@ -47,9 +47,7 @@ const SalesHeader = ({
   const ordersApp = orderAppList?.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
-  const salesInvoices = ['all', 'overDue', 'paid', 'unPaid'].includes(
-    route.name
-  );
+  const invoices = route.name === 'invoices';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -141,7 +139,7 @@ const SalesHeader = ({
             <View style={[styles.tabView, { width: '50rem' }]}>
               {tab('Ledgers', ledger, () => {}, disable)}
               {tab('Orders', ordersApp, () => {}, disable)}
-              {tab('Invoices', salesInvoices, () => {}, disable)}
+              {tab('Invoices', invoices, () => {}, disable)}
               {tab('Products', products, () => {}, disable)}
             </View>
           ) : (
@@ -153,9 +151,9 @@ const SalesHeader = ({
               {tab('Orders', ordersApp, () => {
                 navigateTo('commerceApp');
               })}
-              {tab('Invoices', salesInvoices, () => {
-                navigateTo('salesInvoices');
-                console.log('salesInvoices');
+              {tab('Invoices', invoices, () => {
+                navigateTo('invoices');
+                console.log('invoices');
               })}
               {tab('Products', products, () => {
                 navigateTo('products');
@@ -196,7 +194,7 @@ const SalesHeader = ({
           />
         </View>
       )}
-      {/* {salesInvoices && (
+      {/* {invoices && (
         <View style={{ marginRight: '5%' }}>
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.customers, ListInputItemOptions.routes]}
@@ -204,6 +202,18 @@ const SalesHeader = ({
           />
         </View>
       )} */}
+      {invoices && (
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            width: '55%',
+            zIndex: 9999,
+          }}
+        ></View>
+      )}
     </View>
   );
 };

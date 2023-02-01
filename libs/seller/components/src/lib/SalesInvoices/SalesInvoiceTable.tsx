@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Colors } from '../Invoices/colors';
 import { STRINGS } from '../Invoices/strings';
 import {
@@ -22,14 +22,14 @@ import { SVGS } from '../Assets';
  * */
 export const SalesInvoiceTableColumns = (
   moreOptionsEventHandler,
-  setSortValue
+  setSortValue,
+  sortInvoiceDateTableHeader,
+  setSortInvoiceDateTableHeader,
+  sortInvoiceAmountTableHeader,
+  setSortInvoiceAmountTableHeader,
+  sortCreatedDateTableHeader,
+  setSortCreatedDateTableHeader
 ) => {
-  const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =
-    useState(false);
-  const [sortInvoiceAmountTableHeader, setSortInvoiceAmountTableHeader] =
-    useState(false);
-  const [sortCreatedDateTableHeader, setSortCreatedDateTableHeader] =
-    useState(false);
   const navigation = useNavigation();
 
   const getSvgComponent = (flip: boolean) => {
@@ -52,6 +52,29 @@ export const SalesInvoiceTableColumns = (
     }
   };
 
+  const sortDate = () => {
+    setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
+    setSortValue({
+      sortDirection: getSortDirectionValue(sortCreatedDateTableHeader),
+      sortBy: 'createdDate',
+    });
+  };
+
+  const sortDueDate = () => {
+    setSortInvoiceDateTableHeader(!sortInvoiceDateTableHeader);
+    setSortValue({
+      sortDirection: getSortDirectionValue(sortInvoiceDateTableHeader),
+      sortBy: 'dueDate',
+    });
+  };
+
+  const sortAmount = () => {
+    setSortInvoiceAmountTableHeader(!sortInvoiceAmountTableHeader);
+    setSortValue({
+      sortDirection: getSortDirectionValue(sortInvoiceAmountTableHeader),
+      sortBy: 'invoiceAmount',
+    });
+  };
   return [
     {
       id: 'createdDate',
@@ -73,15 +96,7 @@ export const SalesInvoiceTableColumns = (
               style={{
                 cursor: 'pointer',
               }}
-              onClick={() => {
-                setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
-                setSortValue({
-                  sortDirection: getSortDirectionValue(
-                    sortCreatedDateTableHeader
-                  ),
-                  sortBy: 'createdDate',
-                });
-              }}
+              onClick={sortDate}
             >
               {getSvgComponent(sortCreatedDateTableHeader)}
             </div>
@@ -165,15 +180,7 @@ export const SalesInvoiceTableColumns = (
               style={{
                 cursor: 'pointer',
               }}
-              onClick={() => {
-                setSortInvoiceDateTableHeader(!sortInvoiceDateTableHeader);
-                setSortValue({
-                  sortDirection: getSortDirectionValue(
-                    sortInvoiceDateTableHeader
-                  ),
-                  sortBy: 'dueDate',
-                });
-              }}
+              onClick={sortDueDate}
             >
               {getSvgComponent(sortInvoiceDateTableHeader)}
             </div>
@@ -221,15 +228,7 @@ export const SalesInvoiceTableColumns = (
               style={{
                 cursor: 'pointer',
               }}
-              onClick={() => {
-                setSortInvoiceAmountTableHeader(!sortInvoiceAmountTableHeader);
-                setSortValue({
-                  sortDirection: getSortDirectionValue(
-                    sortInvoiceAmountTableHeader
-                  ),
-                  sortBy: 'invoiceAmount',
-                });
-              }}
+              onClick={sortAmount}
             >
               {getSvgComponent(sortInvoiceAmountTableHeader)}
             </div>

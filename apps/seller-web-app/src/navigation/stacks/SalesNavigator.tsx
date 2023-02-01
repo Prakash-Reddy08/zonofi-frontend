@@ -6,62 +6,10 @@ import { connect } from 'react-redux';
 import { channelsOperations } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
 import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
-import { InvoiceDetailsLayout } from '../../screens';
 const Sales = createStackNavigator();
-const SalesInovicesStack = createStackNavigator();
 
 const SalesNavigator = (props) => {
   const { orderId } = props;
-
-  function SalesInvoicesStackScreen() {
-    return (
-      <SalesInovicesStack.Navigator
-        initialRouteName="all"
-        screenOptions={{
-          headerShown: false,
-          title: 'Sales Invoices',
-        }}
-      >
-        {/* here we need to pass the key in the props for status and
-        change the component to payment invoice */}
-        <SalesInovicesStack.Screen
-          name="all"
-          component={SalesInvoiceLayout}
-          initialParams={{
-            salesView: true,
-          }}
-        />
-        <SalesInovicesStack.Screen
-          name="overDue"
-          component={SalesInvoiceLayout}
-          initialParams={{
-            salesView: true,
-          }}
-        />
-        <SalesInovicesStack.Screen
-          name="unPaid"
-          component={SalesInvoiceLayout}
-          initialParams={{
-            salesView: true,
-          }}
-        />
-        <SalesInovicesStack.Screen
-          name="paid"
-          component={SalesInvoiceLayout}
-          initialParams={{
-            salesView: true,
-          }}
-        />
-        <SalesInovicesStack.Screen
-          name="details"
-          component={InvoiceDetailsLayout}
-          initialParams={{
-            salesView: true,
-          }}
-        />
-      </SalesInovicesStack.Navigator>
-    );
-  }
 
   return (
     <Sales.Navigator
@@ -96,7 +44,13 @@ const SalesNavigator = (props) => {
         }}
       />
 
-      <Sales.Screen name="salesInvoices" component={SalesInvoicesStackScreen} />
+      <Sales.Screen
+        name="invoices"
+        component={SalesInvoiceLayout}
+        initialParams={{
+          salesPage: true,
+        }}
+      />
     </Sales.Navigator>
   );
 };

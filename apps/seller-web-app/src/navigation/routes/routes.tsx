@@ -353,24 +353,7 @@ const linking = {
                 path: 'commerceApp',
               },
               invoices: {
-                path: 'salesInvoices',
-                screens: {
-                  all: {
-                    path: 'all',
-                  },
-                  overDue: {
-                    path: 'overDue',
-                  },
-                  paid: {
-                    path: 'paid',
-                  },
-                  unPaid: {
-                    path: 'unPaid',
-                  },
-                  details: {
-                    path: 'details',
-                  },
-                },
+                path: 'invoices',
               },
               ledger: {
                 path: 'ledger',
