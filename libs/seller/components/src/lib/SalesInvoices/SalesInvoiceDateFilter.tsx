@@ -140,7 +140,7 @@ const SalesInvoiceDateFilter = () => {
         justifyContent: 'center',
         zIndex: 9999,
         width:
-          date.type === InvoicesDateFilterOption.Date_Range ? '40%' : '25%',
+          date?.type === InvoicesDateFilterOption.Date_Range ? '40%' : '25%',
         marginLeft: 40,
       }}
     >
@@ -154,13 +154,16 @@ const SalesInvoiceDateFilter = () => {
               width: '100%',
             }}
           >
-            {date.type === InvoicesDateFilterOption.Date_Range ? (
+            {date?.type === InvoicesDateFilterOption.Date_Range ? (
               <DateRangePicker
                 placeholder={getDateRangeString()}
                 selectedId={InvoicesDateFilterOption.Date_Range}
               />
             ) : (
-              <DateRangePicker placeholder={date.type} selectedId={date.type} />
+              <DateRangePicker
+                placeholder={date?.type}
+                selectedId={date?.type}
+              />
             )}
           </View>
         }
@@ -169,7 +172,7 @@ const SalesInvoiceDateFilter = () => {
           getDateSelectedId={(dateSelectedId) => {
             getSelectedDate(dateSelectedId);
           }}
-          selectedId={date.type}
+          selectedId={date?.type}
         />
       </Popup>
       {openDateRangePickerModal && (

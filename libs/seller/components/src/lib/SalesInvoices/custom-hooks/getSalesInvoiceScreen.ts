@@ -79,10 +79,10 @@ const useSalesInvoicePage = (
     const searchCustomerObject =
       splitStrToKeyValuePairInvoice(searchCustomerString);
     let requestObject: PaymentInvoicesPayloadProps = {
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
+      endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
+      startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
 

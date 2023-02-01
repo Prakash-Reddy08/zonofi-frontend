@@ -211,7 +211,7 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
     );
   }, [
     date,
-    date.type,
+    date?.type,
     sortValue,
     searchDocText,
     searchCustomerText,
@@ -282,7 +282,7 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
         getPaymentAggregationResultsFromServer();
       }
     }, 200);
-  }, [date.type]);
+  }, [date?.type]);
 
   const handlePaymentInvoiceUpload = async () => {
     const fileUploadResult = await pickPaymentInvoiceDocuments();
