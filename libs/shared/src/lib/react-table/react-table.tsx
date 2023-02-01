@@ -20,7 +20,11 @@ export const ReactTable = (props: any) => {
       borderless
       {...getTableProps()}
     >
-      <thead>
+      <thead
+        style={{
+          width: '98%',
+        }}
+      >
         {headerGroups.map((headerGroup) => (
           <tr {...headerGroup.getHeaderGroupProps()}>
             {headerGroup.headers.map((column) => (
@@ -37,6 +41,7 @@ export const ReactTable = (props: any) => {
           alignItems: 'center',
           overflowY: 'scroll',
           overflowX: 'hidden',
+          width: '98%',
         }}
         {...getTableBodyProps()}
       >
@@ -58,7 +63,7 @@ export const ReactTable = (props: any) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 cursor: 'pointer',
-                width: '98%',
+                // width: '98%',
                 borderRadius: '6px',
                 border:
                   hoveredBorderItemId === rowId

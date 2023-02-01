@@ -68,43 +68,10 @@ export const Header: React.FC<HeaderProps> = ({
   setPageNo,
   lastPage = 0,
 }) => {
-  console.log(dateSelectionRange, 'schemes');
-  const dummyData = [
-    {
-      text: Strings.TOTAL_ORDER_VALUE,
-      value: '₹ 50,847,450',
-      color: colors.white.color,
-    },
-    {
-      text: Strings.TOTAL_ORDERS,
-      value: '1025',
-      color: colors.persianOrange.color,
-    },
-    {
-      text: Strings.TOTAL_AMOUNT_SAVED,
-      value: '₹ 5,847,450',
-      color: colors.crayolaGreen.color,
-    },
-  ];
   return (
     <View style={styles.container}>
       <View style={styles.rowContainer}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            width: '50%',
-          }}
-        >
-          {dummyData.map((x) => (
-            <OrderSummaryItem
-              text={x?.text}
-              value={x?.value}
-              color={x?.color}
-            />
-          ))}
-        </View>
-        {/* <View style={styles.row}>
+        <View style={styles.row}>
           <Text style={styles.headingText}>{title}</Text>
           {totalRecords ? (
             <View style={styles.recordsTagContainer}>
@@ -198,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
           </Text>
         ) : (
           <View />
-        )} */}
+        )}
         <View style={[styles.row]}>
           {allowDateFilter && !searchActive ? (
             <View
@@ -240,8 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: colors.darkGunmetal.color,
-    backgroundColor: 'transparent',
+    backgroundColor: colors.darkGunmetal.color,
     paddingHorizontal: '1%',
     paddingVertical: '1%',
     zIndex: 9999,
@@ -254,8 +220,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '30%',
-    justifyContent: 'flex-end',
   },
   headingText: {
     ...fontConfig.default.regular,

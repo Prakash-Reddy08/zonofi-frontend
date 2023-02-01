@@ -460,11 +460,11 @@ export interface CustomerGroupsEntity {
 }
 
 export interface CustomerSearchRecordsRequest {
-  includeWorkspaceMembers: number;
-  includeCustomerGroupAssignments: number;
-  pageNo: number;
-  pageSize: number;
-  searchKey: string | undefined;
+  includeWorkspaceMembers?: number;
+  includeCustomerGroupAssignments?: number;
+  pageNo?: number;
+  pageSize?: number;
+  searchKey?: string;
   workspaceId: string;
 }
 

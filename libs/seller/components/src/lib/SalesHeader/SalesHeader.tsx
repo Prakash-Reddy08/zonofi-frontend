@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -8,9 +8,8 @@ import {
   Pressable,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -22,15 +21,13 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
-  getAppliedFilters,
   StringInputItemOptions,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { GradiantButton } from '../InvoiceFilter';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { AppliedSmartFilterView } from '../SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
+import { SharedDataContext } from '@zonofi/shared';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -41,6 +38,7 @@ const SalesHeader = ({
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
+  const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
   const orderAppList = ['commerceApp', 'orders', 'orderApp'];
@@ -49,7 +47,20 @@ const SalesHeader = ({
   const ledger = route.name === 'ledger';
   const customers = route.name === 'customers';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
+  const [buttonVariant, setButtonVariant] = useState('');
+  const { sharedContext } = useContext(SharedDataContext);
+
+  useEffect(() => {
+    console.log(sharedContext, route.name, 'sharedContext');
+
+    if (sharedContext?.includes('schemes')) {
+      setButtonVariant('CreateScheme');
+      linkTo('/admin/sales/schemes');
+    } else {
+      setButtonVariant('');
+    }
+  }, [sharedContext]);
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
@@ -86,9 +97,6 @@ const SalesHeader = ({
     });
   }, []);
 
-  React.useEffect(() => {
-    console.log(appliedFilters, 'appliedFiltersinweb');
-  }, [appliedFilters]);
   const tab = (title, selected, onPress, disabled = false) => {
     return (
       <TouchableOpacity
@@ -141,6 +149,7 @@ const SalesHeader = ({
               {tab('Ledgers', ledger, () => {}, disable)}
               {tab('Orders', ordersApp, () => {}, disable)}
               {tab('Products', products, () => {}, disable)}
+              {tab('Schemes', schemesApp, () => {}, disable)}
             </View>
           ) : (
             <View style={styles.tabView}>
@@ -157,6 +166,9 @@ const SalesHeader = ({
               })}
               {tab('Products', products, () => {
                 navigateTo('products');
+              })}
+              {tab('Schemes', schemesApp, () => {
+                navigateTo('schemes');
               })}
             </View>
           )}
@@ -194,6 +206,27 @@ const SalesHeader = ({
           />
         </View>
       )}
+      {schemesApp && buttonVariant === 'CreateScheme' && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            marginRight: '2%',
+          }}
+          onPress={() => {
+            linkTo('/admin/sales/createScheme');
+          }}
+        >
+          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+            Create Scheme
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -204,6 +237,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
+    height: '8vh',
   },
   tabView: {
     flexDirection: 'row',

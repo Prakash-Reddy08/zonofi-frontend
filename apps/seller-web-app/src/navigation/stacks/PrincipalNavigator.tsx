@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import { View, Text } from 'react-native';
@@ -31,6 +31,7 @@ import {
 } from '@zonofi/seller-store';
 import { envConfig } from '@zonofi/seller-helpers';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+import { SharedDataContext } from '@zonofi/shared';
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
@@ -44,13 +45,12 @@ const PrincipalsNavigator = (props) => {
   const newOrderAppNeeded = newAppPrincipalIds?.includes(
     selectedPrincipal?.principalWorkspaceId
   );
-
   return (
     <Principal.Navigator
       initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
-        headerShown: false,
         title: 'Principal',
+        header: () => <PrincipalHeader />,
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
@@ -60,6 +60,7 @@ const PrincipalsNavigator = (props) => {
             <Principal.Screen
               name="selectPrincipal"
               component={PrincipalSelectionLayout}
+              options={{ headerShown: false }}
             />
           )}
           <Principal.Screen
@@ -104,24 +105,20 @@ const PrincipalsNavigator = (props) => {
               id: claimId[0]?.id,
             }}
           />
-          <Principal.Screen
-            name="schemes"
-            component={CommerceSchemes}
-            initialParams={{}}
-          />
+          <Principal.Screen name="schemes" component={CommerceSchemes} />
           <Principal.Screen
             name="emptyOrder"
             component={CommerceEmptyOrderAppWebView}
-            initialParams={{}}
-          />
-          <Principal.Screen
-            name="createScheme"
-            component={CommerceCreateScheme}
-            initialParams={{}}
           />
         </>
       ) : (
-        <Principal.Screen name="NoPrincipal" component={noState} />
+        <Principal.Screen
+          name="NoPrincipal"
+          component={noState}
+          options={{
+            header: () => <PrincipalHeader disable={true} />,
+          }}
+        />
       )}
     </Principal.Navigator>
   );
@@ -133,16 +130,6 @@ const noState = () => {
       style={styles.linearGradientStyle}
       colors={['#21222B', '#000000']}
     >
-      <View
-        style={[
-          styles.container,
-          {
-            height: '6.6%',
-          },
-        ]}
-      >
-        <PrincipalHeader disable={true} />
-      </View>
       <View
         style={{
           display: 'flex',

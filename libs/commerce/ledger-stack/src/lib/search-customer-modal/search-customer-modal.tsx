@@ -1,4 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
 import {
   Button,
   CheckListItem,
@@ -6,6 +7,7 @@ import {
   fontConfig,
   SearchBar,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -23,35 +25,27 @@ import Icon from 'react-native-easy-icon';
 export interface SearchCustomerModalProps {
   openModal: boolean;
   onClose: () => void;
-  customerList: { name: string; code: string }[];
-  onAddCustomers: (ids: string[]) => void;
+  customerList: CustomerRecordsEntity[];
+  onSelectCustomer: (ids: string) => void;
+  searchKey: string;
+  setSearchKey: (val: string) => void;
 }
 
 export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
   openModal,
   onClose,
   customerList,
-  onAddCustomers,
+  onSelectCustomer,
+  searchKey,
+  setSearchKey,
 }) => {
-  const [searchKey, setSearchKey] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [data, setData] = useState(customerList);
-  useEffect(() => {
-    if (searchKey.length > 2) {
-      const temp = data.filter((x) =>
-        x.name.toLowerCase().includes(searchKey.toLowerCase())
-      );
-      setData(temp);
-    } else {
-      setData(customerList);
-    }
-  }, [searchKey]);
 
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((x) => x !== id));
+      setSelectedIds(['']);
     } else {
-      setSelectedIds([...selectedIds, id]);
+      setSelectedIds([id]);
     }
   };
 
@@ -140,12 +134,12 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                 />
               </View>
               <FlatList
-                data={data ?? []}
+                data={customerList ?? []}
                 renderItem={({ item }) => (
                   <CheckListItem
                     listItem={{
-                      id: item?.code,
-                      value: item?.name,
+                      id: item?.id,
+                      value: item?.companyName ?? '',
                     }}
                     onPress={onItemPress}
                     selectedIds={selectedIds}
@@ -170,7 +164,7 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                 fontSize: 16,
                 color: colors.white.color,
               }}
-              onPress={() => onAddCustomers(selectedIds)}
+              onPress={() => onSelectCustomer(selectedIds.join(''))}
             />
           </View>
         </View>

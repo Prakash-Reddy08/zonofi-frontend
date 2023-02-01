@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { OrderList } from '@zonofi/commerce-order-stack';
+import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -12,10 +12,8 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   SharedDataContext,
-  Strings,
 } from '@zonofi/shared';
 import { View } from 'react-native';
-import { Header } from '@zonofi/commerce-design-system';
 import { ROUTES } from '../../../navigation';
 
 const Filters = [
@@ -127,8 +125,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-              status: filters,
-            })
+                status: filters,
+              })
             : '',
       });
     }
@@ -150,20 +148,8 @@ export const OrderScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <Header
-            title={Strings.ORDER_VIEW}
+          <OrderSummary
             totalRecords={response?.data?.totalRecords ?? 0}
-            searchActive={isSearchActive}
-            setSearchActive={setIsSearchActive}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            searchPlaceholder={Strings.SEARCH_ORDER}
-            filterActive={isFilterSelected}
-            setFilterActive={setIsFilterSelected}
-            filterList={Filters}
-            onFilterSelection={onFilterSelection}
-            selectedFilters={selectedFilters}
-            setSelectedFilters={setSelectedFilters}
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
             isDateRange={isDateRange}

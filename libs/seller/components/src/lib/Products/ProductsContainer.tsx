@@ -148,9 +148,6 @@ const ProductsContainer = (props) => {
         height: '100%',
       }}
     >
-      <View style={styles.header}>
-        {salesPage ? <SalesHeader onCreate={onCreate} /> : <PrincipalHeader />}
-      </View>
       <ProductsHeader
         records={state?.product?.length}
         pageNo={pageNo}
