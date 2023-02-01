@@ -80,7 +80,6 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
                   >
                     <CommerceWebApp
                       token={token}
-                      // buttonVariant={buttonVariant}
                       clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
                       transactionType={route?.params?.salesPage ? 'S' : 'P'}
                       inviteId={selectedPrincipal.inviteId}
@@ -89,8 +88,7 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
                         linkedWorkspace?.principalWorkspaceId
                       }
                       orderId={route?.params?.orderId}
-                      route={'/create-scheme'}
-                      queryParams={''}
+
                     />
                   </View>
                 </Suspense>

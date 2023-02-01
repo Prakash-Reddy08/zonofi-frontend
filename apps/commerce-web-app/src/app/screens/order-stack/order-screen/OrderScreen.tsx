@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { OrderList } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -11,10 +11,12 @@ import {
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
+  SharedDataContext,
   Strings,
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { Header } from '@zonofi/commerce-design-system';
+import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -59,9 +61,7 @@ export const OrderScreen: React.FC = () => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
 
-  const sendMessageToMainApp = (data: string | object) => {
-    window.parent.postMessage(data, '*');
-  };
+  const { setSharedContext, sharedContext } = useContext(SharedDataContext);
 
   const navigate = useNavigate();
   React.useEffect(() => {
@@ -70,14 +70,19 @@ export const OrderScreen: React.FC = () => {
       isFetchBaseQueryError(response.error) &&
       response.error.status === 401
     ) {
-      sendMessageToMainApp({
-        tokenExpired: true,
-      });
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          tokenExpired: true,
+        });
     }
     if (!response?.isFetching) {
-      sendMessageToMainApp({
-        orderListScreen: true,
-      });
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: ROUTES.ORDER_LIST,
+          orderUpdated: false,
+        });
     }
   }, [response]);
 
@@ -122,8 +127,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }

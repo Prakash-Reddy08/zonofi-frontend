@@ -15,7 +15,6 @@ import {
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
-import { SharedDataContext } from '@zonofi/shared';
 import { SafeAreaView } from 'react-native';
 
 const App = ({
@@ -26,8 +25,6 @@ const App = ({
   principalId,
   appliedFilters,
   principalWorkspaceId,
-  route,
-  queryParams,
 }) => {
   const [fetchUser] = useLazyGetUserQuery();
   const tokenValue = useAppSelector(getToken);
@@ -58,26 +55,11 @@ const App = ({
     }
   }, [principalWorkspaceId]);
 
-  const { setSharedContext } = React.useContext(SharedDataContext);
-
-
-  React.useEffect(() => {
-    dispatch(
-      updateAppParams({
-        route: route,
-        queryParams: queryParams,
-      })
-    );
-  }, [route, queryParams]);
 
   React.useEffect(() => {
     if (tokenValue) fetchUser();
   }, [tokenValue]);
 
-
-  React.useEffect(() => {
-    setSharedContext && setSharedContext(route);
-  }, [route]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

@@ -2,8 +2,6 @@ import React, { Suspense, useContext, useState } from 'react';
 import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 import {
   authenticationTokenOperations,
-  dispatch,
-  getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   useAppSelector,
@@ -32,7 +30,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  const { sharedContext } = useContext(SharedDataContext);
 
 
   const CommerceWebApp = React.lazy(
@@ -79,7 +77,6 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                     <CommerceWebApp
                       token={token}
                       sharedContext={sharedContext}
-                      // buttonVariant={buttonVariant}
                       clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
                       transactionType={route?.params?.salesPage ? 'S' : 'P'}
                       inviteId={selectedPrincipal.inviteId}
@@ -89,15 +86,7 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                           ? workspaceData?.id
                           : linkedWorkspace?.principalWorkspaceId
                       }
-                      orderId={route?.params?.orderId}
-                      route={
-                        route?.params?.orderId ? 'order-details' : 'order-list'
-                      }
-                      queryParams={
-                        route?.params?.orderId
-                          ? `oid=${route?.params?.orderId}`
-                          : ''
-                      }
+
                     />
                   </View>
                 </Suspense>

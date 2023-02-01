@@ -90,8 +90,6 @@ const CommerceLedger: React.FC<LedgerScreenProps> = ({
                           ? workspaceData?.id
                           : linkedWorkspace?.principalWorkspaceId
                       }
-                      route={'/ledgers'}
-                      queryParams={Math.random()}
                     />
                   </View>
                 </Suspense>

@@ -23,7 +23,6 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
-  BooleanInputItemOptions
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -34,19 +33,14 @@ import { envConfig } from '@zonofi/seller-helpers';
 import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import SmartFilter from '../SmartFilter/SmartFilter';
 
-
 import { SharedDataContext } from '@zonofi/shared';
 
 const PrincipalHeader = ({
-  PrincipalTabSearch,
   linkedWorkSpaces,
   disable,
   workspaceData,
   getLedgerPartyList,
-  detailsData,
-  setDetailsData,
-  // buttonVariant,
-  // setButtonVariant,
+
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -65,33 +59,44 @@ const PrincipalHeader = ({
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   useEffect(() => {
-    if (sharedContext?.includes('order-list')) {
+    if (sharedContext?.route?.includes('order-list')) {
       setButtonVariant('CreateOrder');
-    } else if (sharedContext?.includes('order-details')) {
+    } else if (sharedContext?.route?.includes('order-details')) {
       setButtonVariant('SubmitOrder');
-    } else if (sharedContext?.includes('schemes')) {
+    } else if (sharedContext?.route?.includes('schemes')) {
       setButtonVariant('CreateScheme');
+    } else {
+      setButtonVariant('');
     }
   }, [sharedContext]);
 
+  useEffect(() => {
+    if (route.name) {
+      sharedContext && setSharedContext({
+        ...sharedContext,
+        route: getCommerceAppScreen(route?.name),
+        orderId: route?.params?.orderId ?? 0,
+        orderUpdated: false
+      })
+    }
+  }, [route])
+
+
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.match(/\d/g)?.join("")
+    const orderId = sharedContext?.orderId;
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
-      //bad Patch
-      orderId: orderId
+      orderId: orderId,
     };
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
-      linkTo(`/admin/principal/commerceApp`);
-      setSharedContext('order-list');
+      setSharedContext({
+        ...sharedContext,
+        orderUpdated: true,
+      });
     }
-    AlertMessage(
-      'Success',
-      `Order ${orderId} updated successfully`,
-      true
-    );
+    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -99,12 +104,27 @@ const PrincipalHeader = ({
     ?.split(',');
 
   const navigateTo = (screen, params) => {
+
     navigation.reset({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
   };
 
+  const getCommerceAppScreen = (screen: string) => {
+    if (screen === 'commerceApp')
+      return route?.params?.orderId ? '/order-details' : '/order-list';
+    else if (screen === 'schemes')
+      return '/schemes';
+    else if (screen === 'emptyOrder')
+      return '/empty-order';
+    else if (screen === 'createScheme')
+      return '/create-scheme';
+  }
+
+  const navigateToEmptyOrderAndSetContext = () => {
+    linkTo('/admin/principal/emptyOrder');
+  }
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
       dispatch(

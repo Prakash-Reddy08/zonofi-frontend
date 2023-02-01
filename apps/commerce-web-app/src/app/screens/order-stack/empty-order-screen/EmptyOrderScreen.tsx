@@ -5,7 +5,7 @@ import {
   LoadingSpinner,
   OrderStatus,
   Strings,
-  SharedDataContext
+  SharedDataContext,
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -25,24 +25,20 @@ import { ProductsModal } from '@zonofi/commerce-products-stack';
 
 export const EmptyOrderScreen: React.FC = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
-  const [fetchLocation] =
-    useLazyGetFulfillmentLocationsQuery();
+  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const navigate = useNavigate();
   const storeToken = useAppSelector(getToken);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
-  const { setSharedContext } = useContext(SharedDataContext);
 
   const navigateToOrderScreen = () => {
     navigate(`${ROUTES.ORDER_LIST}`);
-    setSharedContext && setSharedContext(ROUTES.ORDER_LIST);
   };
 
   const navigateToDetails = () => {
     navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
-    setSharedContext && setSharedContext(ROUTES.ORDER_DETAILS_SCREEN);
   };
 
   React.useEffect(() => {
@@ -51,21 +47,20 @@ export const EmptyOrderScreen: React.FC = () => {
     }
   }, [response]);
 
-
   const fetchFulfillmentAndCreateOrder = async () => {
     await fetchLocation({
       principalWorkspaceId: principalWorkspaceDetails?.sellerId,
       inviteId: principalWorkspaceDetails?.inviteId,
-    }).unwrap()
+    })
+      .unwrap()
       .then((val) => {
         post({
           body: {
             documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
             customerId: principalWorkspaceDetails?.inviteId,
             status: OrderStatus.PAYMENT_AUTHORIZED,
-            fullFillmentLocationId: val?.locations?.find(
-              (x) => x.isDefault
-            )?.id,
+            fullFillmentLocationId: val?.locations?.find((x) => x.isDefault)
+              ?.id,
             orderMetaData: {
               refOrderNumber:
                 'testingEmptyOrder' + Math.floor(Math.random() * 486),
@@ -93,8 +88,6 @@ export const EmptyOrderScreen: React.FC = () => {
       fetchFulfillmentAndCreateOrder();
     }
   }, [storeToken]);
-
-
 
   const summaryData = [
     { label: Strings.TOTAL_ITEMS_COUNT, value: 0 },

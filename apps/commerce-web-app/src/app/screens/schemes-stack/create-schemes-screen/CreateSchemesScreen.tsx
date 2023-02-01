@@ -63,7 +63,14 @@ export const CreateSchemesScreen: React.FC = () => {
   const [isValid, setIsValid] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
   const tokenValue = useAppSelector(getToken);
-  const { setSharedContext } = useContext(SharedDataContext);
+
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  useEffect(() => {
+    setSharedContext && setSharedContext({
+      ...sharedContext,
+      route: ROUTES.CREATE_SCHEMES_SCREEN,
+    });
+  }, [])
 
   const createScheme = () => {
     if (tokenValue) {
@@ -129,7 +136,7 @@ export const CreateSchemesScreen: React.FC = () => {
   }, [productDiscountInputValues, buyXGetYInputValues, selectedScheme]);
 
   useEffect(() => {
-    let skuCodes =
+    const skuCodes =
       selectedScheme === SchemeTypes.BUYXGETY
         ? selection === SchemeActionButtons.CONDITIONS
           ? buyXGetYInputValues?.SkusX ?? []
@@ -191,17 +198,10 @@ export const CreateSchemesScreen: React.FC = () => {
     productDiscountInputValues.skus,
   ]);
 
-  const sendMessageToMainApp = (data: string | object) => {
-    window.parent.postMessage(data, '*');
-  };
 
-  useEffect(() => {
-    sendMessageToMainApp({ createScheme: true });
-  }, []);
 
   const goBack = () => {
     navigate(`${ROUTES.SCHEMES_SCREEN}`);
-    setSharedContext && setSharedContext(ROUTES.SCHEMES_SCREEN);
   };
 
   return (

@@ -72,8 +72,7 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
                   ? workspaceData?.id
                   : linkedWorkspace?.principalWorkspaceId
               }
-              route={'/schemes'}
-              queryParams={''}
+
             />
           </View>
         </Suspense>

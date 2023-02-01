@@ -85,7 +85,7 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
                       }
                       orderId={route?.params?.orderId}
                       route={'/empty-order'}
-                      queryParams={''}
+                      queryParams={Math.random()}
                     />
                   </View>
                 </Suspense>

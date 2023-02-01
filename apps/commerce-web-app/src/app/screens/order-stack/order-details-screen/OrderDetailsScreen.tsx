@@ -5,7 +5,8 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   Strings,
-  SharedDataContext
+  SharedDataContext,
+  OrderStatus,
 } from '@zonofi/shared';
 import {
   OrderDetailSort,
@@ -51,11 +52,27 @@ const OrderDetailsScreen: React.FC = () => {
   const orderId = parseInt(
     searchParams.get('oid') || activeOrder?.id?.toString()
   );
-  const { setSharedContext } = useContext(SharedDataContext);
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   const handleShowModal = () => {
     setModalVisible(true);
   };
+
+  useEffect(() => {
+    setSharedContext &&
+      setSharedContext({
+        orderId: activeOrder?.id,
+        route: activeOrder?.status === OrderStatus.WAITING_FOR_CONFIRMATION ? '' : ROUTES.ORDER_DETAILS_SCREEN,
+      });
+  }, [activeOrder])
+
+  useEffect(() => {
+    if (sharedContext?.orderUpdated) {
+      navigate(ROUTES.ORDER_LIST);
+    }
+  }, [sharedContext])
+
+
 
   React.useEffect(() => {
     fetchLocation({
@@ -183,7 +200,6 @@ const OrderDetailsScreen: React.FC = () => {
             <OrderSummaryHeader
               navigate={() => {
                 navigate(`${ROUTES.ORDER_LIST}`);
-                setSharedContext && setSharedContext(ROUTES.ORDER_LIST);
               }}
               summaryData={summaryData}
             />
@@ -218,12 +234,12 @@ const OrderDetailsScreen: React.FC = () => {
         {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
           response?.data?.status
         ) && (
-          <OrdersFloatingNav
-            openProducts={() => {
-              setOpenModal(true);
-            }}
-          />
-        )}
+            <OrdersFloatingNav
+              openProducts={() => {
+                setOpenModal(true);
+              }}
+            />
+          )}
       </LinearGradientCard>
       {openModal && (
         <ProductsModal
