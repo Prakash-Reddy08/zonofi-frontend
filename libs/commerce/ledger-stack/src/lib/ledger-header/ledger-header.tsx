@@ -1,6 +1,6 @@
 import { Calendar } from '@zonofi/commerce-design-system';
+import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
 import { colors, Strings } from '@zonofi/shared';
-import moment from 'moment';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import LedgerDropDown from '../ledger-drop-down/ledger-drop-down';
@@ -8,15 +8,18 @@ import LedgerSummaryCard from '../ledger-summary-card/ledger-summary-card';
 
 /* eslint-disable-next-line */
 export interface LedgerHeaderProps {
-  customerList: { name: string; code: string }[];
+  setOpenModal: (state: boolean) => void;
+  selectedCustomer: CustomerRecordsEntity;
+  dateSelectionRange: { startDate: Date; endDate: Date };
+  setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
 }
 
-export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ customerList }) => {
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
-  });
-
+export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
+  setOpenModal,
+  selectedCustomer,
+  dateSelectionRange,
+  setDateSelectionRange,
+}) => {
   const [isDateRange, setIsDateRange] = useState(false);
   const summaryData = [
     {
@@ -57,7 +60,10 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ customerList }) => {
         flexDirection: 'row',
       }}
     >
-      <LedgerDropDown customerList={customerList} />
+      <LedgerDropDown
+        selectedCustomer={selectedCustomer}
+        setOpenModal={setOpenModal}
+      />
       <LedgerSummaryCard data={summaryData} />
       <Calendar
         startDate={dateSelectionRange.startDate}

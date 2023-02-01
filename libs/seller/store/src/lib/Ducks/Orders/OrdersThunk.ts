@@ -24,14 +24,14 @@ const getQueryParams = (payload: any) => {
 };
 
 export const changeOrderDetailsStatus = (payload) => async () => {
-  const { workspaceId, orderId } = payload;
+  const { workspaceId, orderId, status } = payload;
   try {
     const orderResponse = await Api.get(
       `commerce-v2/orders/${workspaceId}/${orderId}}`
     );
     const body = {
       documentDate: orderResponse?.data?.documentDate,
-      status: 'WaitingForCNF',
+      status: status,
       orderMetaData: { ...orderResponse?.data?.orderMetaData },
       orderLine: [],
     };

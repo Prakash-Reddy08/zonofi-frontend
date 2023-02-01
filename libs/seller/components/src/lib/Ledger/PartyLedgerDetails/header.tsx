@@ -101,41 +101,30 @@ export default (props) => {
   };
 
   return (
-    <>
-      <View
-        style={{
-          zIndex: 999,
-          height: 73,
-          padding: 5,
-          backgroundColor: '#2D2F39',
-        }}
-      >
-        <PrincipalHeader PrincipalTabSearch="" />
-      </View>
+    <View
+      style={{
+        backgroundColor: '#21222b',
+        borderLeftWidth: 1,
+        borderLeftColor: '#34353e',
+      }}
+    >
       <View
         style={{
           backgroundColor: '#21222b',
-          borderLeftWidth: 1,
-          borderLeftColor: '#34353e',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginTop: '1%',
         }}
       >
         <View
           style={{
-            backgroundColor: '#21222b',
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: '1%',
+            justifyContent: 'center',
           }}
         >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {/* <Pressable onPress={goBack}>
+          {/* <Pressable onPress={goBack}>
             <Ionicons
               name="chevron-back"
               color={theme.colors.white}
@@ -144,384 +133,373 @@ export default (props) => {
             />
           </Pressable> */}
 
-            <View style={{ paddingLeft: 20 }}>
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p0,
-                  { color: '#a1a3b4', lineHeight: 16 },
-                ]}
-              >
-                {date}
-              </Text>
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p2,
-                  { color: colors.white, lineHeight: 26 },
-                ]}
-              >
-                Transaction Details
-              </Text>
-            </View>
+          <View style={{ paddingLeft: 20 }}>
+            <Text
+              style={[
+                fonts.regular,
+                fontSize.p0,
+                { color: '#a1a3b4', lineHeight: 16 },
+              ]}
+            >
+              {date}
+            </Text>
+            <Text
+              style={[
+                fonts.regular,
+                fontSize.p2,
+                { color: colors.white, lineHeight: 26 },
+              ]}
+            >
+              Transaction Details
+            </Text>
           </View>
-          {!isSearchOpen ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {!isFilterOpen && (
-                <View
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 4,
-                    backgroundColor: '#34353e',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginRight: 10,
-                  }}
-                >
-                  <TouchableOpacity
-                    onPress={() => {
-                      setIsSearchOpen(true);
-                      AnalyticsService.logEvent({
-                        category: 'Ledger',
-                        action: 'ledger_search_opened',
-                      });
-                    }}
-                  >
-                    <Icon
-                      type="feather"
-                      name="search"
-                      size={18}
-                      color="#9295a5"
-                    />
-                  </TouchableOpacity>
-                </View>
-              )}
-              <RenderFilterOption
-                filterData={filterData}
-                selectedFilter={selectedFilter}
-                onFilterSelection={onFilterSelection}
-                setIsFilterOpen={setIsFilterOpen}
-              />
-              {isFilterOpen && (
-                <TouchableOpacity
-                  style={{ marginRight: 10 }}
-                  onPress={() => {
-                    setSelectedFilter(new Map());
-                    setIsFilterOpen(false);
-                  }}
-                >
-                  <Icon
-                    type="ionicon"
-                    name="ios-close"
-                    size={28}
-                    color="#9295a5"
-                  />
-                </TouchableOpacity>
-              )}
-              {isDownload && !isFilterOpen ? (
-                <ActivityIndicator
-                  size="large"
-                  color="#fff"
-                  style={styles.loadingStyle}
-                />
-              ) : (
-                !isFilterOpen && (
-                  <Popup
-                    position={'bottom right'}
-                    trigger={
-                      <View style={styles.downloadButtonView}>
-                        <Icon
-                          type="feather"
-                          name="download"
-                          size={18}
-                          color={'#9295a5'}
-                          // style={{marginEnd: 5}}
-                          // style={styles.iconStyle}
-                        />
-                      </View>
-                    }
-                  >
-                    <View style={styles.popOverView}>
-                      <Text style={[fonts.regular, styles.popOverTitle]}>
-                        MORE OPTIONS
-                      </Text>
-                      {downloadButton('Download as PDF', handlePDF)}
-                      {downloadButton('Download as CSV', handleCSV)}
-                    </View>
-                  </Popup>
-                )
-              )}
-            </View>
-          ) : (
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginRight: 20,
-              }}
-            >
-              <View style={styles.inputView}>
-                <TextInput
-                  value={text}
-                  onChangeText={setText}
-                  placeholder="Search ledger…"
-                  placeholderTextColor="#9295a5"
-                  autoFocus
-                  // returnKeyType="search"
-                  style={[
-                    fontSize.p1,
-                    fonts.regular,
-                    { color: colors.white, paddingVertical: 0 },
-                  ]}
-                  onKeyPress={handleKeyDown}
-                />
-                <Icon
-                  type="entypo"
-                  onPress={() => setText('')}
-                  name="cross"
-                  color="#9295a5"
-                  size={20}
-                />
-              </View>
+        </View>
+        {!isSearchOpen ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {!isFilterOpen && (
               <View
                 style={{
-                  flexDirection: 'row',
+                  width: 34,
+                  height: 34,
+                  borderRadius: 4,
+                  backgroundColor: '#34353e',
                   justifyContent: 'center',
-                  alignSelf: 'center',
+                  alignItems: 'center',
+                  marginRight: 10,
                 }}
               >
                 <TouchableOpacity
                   onPress={() => {
-                    setSearchText(text);
+                    setIsSearchOpen(true);
                     AnalyticsService.logEvent({
                       category: 'Ledger',
-                      action: 'ledger_search_go_clicked',
+                      action: 'ledger_search_opened',
                     });
                   }}
                 >
-                  <Text
-                    style={[
-                      fontSize.semiBold,
-                      {
-                        color: '#a1a3b4',
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                        paddingRight: 10,
-                      },
-                    ]}
-                  >
-                    GO
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  onPress={() => {
-                    onSearchCancel();
-                  }}
-                >
-                  <Text
-                    style={[
-                      fontSize.semiBold,
-                      {
-                        color: '#a1a3b4',
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                        paddingRight: 10,
-                      },
-                    ]}
-                  >
-                    CANCEL
-                  </Text>{' '}
+                  <Icon
+                    type="feather"
+                    name="search"
+                    size={18}
+                    color="#9295a5"
+                  />
                 </TouchableOpacity>
               </View>
-            </View>
-          )}
-        </View>
-        <View
-          style={{
-            backgroundColor: '#21222b',
-            flexDirection: 'row',
-            alignItems: 'center',
-            borderLeftWidth: 1,
-            borderLeftColor: '#34353e',
-          }}
-        >
-          {!isShowTransaction && (
-            <View style={styles.topContainer}>
-              <View style={styles.childView}>
-                <Text
-                  style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}
+            )}
+            <RenderFilterOption
+              filterData={filterData}
+              selectedFilter={selectedFilter}
+              onFilterSelection={onFilterSelection}
+              setIsFilterOpen={setIsFilterOpen}
+            />
+            {isFilterOpen && (
+              <TouchableOpacity
+                style={{ marginRight: 10 }}
+                onPress={() => {
+                  setSelectedFilter(new Map());
+                  setIsFilterOpen(false);
+                }}
+              >
+                <Icon
+                  type="ionicon"
+                  name="ios-close"
+                  size={28}
+                  color="#9295a5"
+                />
+              </TouchableOpacity>
+            )}
+            {isDownload && !isFilterOpen ? (
+              <ActivityIndicator
+                size="large"
+                color="#fff"
+                style={styles.loadingStyle}
+              />
+            ) : (
+              !isFilterOpen && (
+                <Popup
+                  position={'bottom right'}
+                  trigger={
+                    <View style={styles.downloadButtonView}>
+                      <Icon
+                        type="feather"
+                        name="download"
+                        size={18}
+                        color={'#9295a5'}
+                        // style={{marginEnd: 5}}
+                        // style={styles.iconStyle}
+                      />
+                    </View>
+                  }
                 >
-                  Opening Balance
-                </Text>
-                <Text
-                  style={[
-                    fontSize.p3,
-                    fonts.regular,
-                    {
-                      color: isOpeningBalancePostive ? '#1ec17f' : '#e85b49',
-                      lineHeight: 24,
-                    },
-                  ]}
-                >
-                  ₹
-                  {(balanceData?.openingBalance ?? 0)
-                    .toFixed(2)
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
-                </Text>
-                <View style={styles.dividerLine} />
-              </View>
-              <View style={styles.childView}>
-                <Text
-                  style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}
-                >
-                  Credited
-                </Text>
-                <Text
-                  style={[
-                    fontSize.p3,
-                    fonts.regular,
-                    { color: '#1ec17f', lineHeight: 24 },
-                  ]}
-                >
-                  ₹
-                  {(balanceData?.creditAmount ?? 0)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
-                </Text>
-                <View style={styles.dividerLine} />
-              </View>
-              <View style={styles.childView}>
-                <Text
-                  style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}
-                >
-                  Debited
-                </Text>
-                <Text
-                  style={[
-                    fontSize.p3,
-                    fonts.regular,
-                    { color: '#e85b49', lineHeight: 24 },
-                  ]}
-                >
-                  ₹
-                  {(balanceData?.debitAmount ?? 0)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
-                </Text>
-                <View style={styles.dividerLine} />
-              </View>
-              <View style={styles.childView}>
-                <Text
-                  style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}
-                >
-                  {!isClosingBalance ? 'To Pay' : 'To Receive'}
-                </Text>
-                <Text
-                  style={[
-                    fontSize.p3,
-                    fonts.regular,
-                    {
-                      color: isClosingBalance ? '#1ec17f' : '#e85b49',
-                      lineHeight: 24,
-                    },
-                  ]}
-                >
-                  ₹
-                  {Math.abs(balanceData?.closingBalance ?? 0)
-                    .toFixed(2)
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
-                </Text>
-              </View>
-            </View>
-          )}
+                  <View style={styles.popOverView}>
+                    <Text style={[fonts.regular, styles.popOverTitle]}>
+                      MORE OPTIONS
+                    </Text>
+                    {downloadButton('Download as PDF', handlePDF)}
+                    {downloadButton('Download as CSV', handleCSV)}
+                  </View>
+                </Popup>
+              )
+            )}
+          </View>
+        ) : (
           <View
             style={{
-              flex: 0.5,
-              alignItems: 'flex-end',
-              justifyContent: 'flex-end',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: 20,
             }}
           >
+            <View style={styles.inputView}>
+              <TextInput
+                value={text}
+                onChangeText={setText}
+                placeholder="Search ledger…"
+                placeholderTextColor="#9295a5"
+                autoFocus
+                // returnKeyType="search"
+                style={[
+                  fontSize.p1,
+                  fonts.regular,
+                  { color: colors.white, paddingVertical: 0 },
+                ]}
+                onKeyPress={handleKeyDown}
+              />
+              <Icon
+                type="entypo"
+                onPress={() => setText('')}
+                name="cross"
+                color="#9295a5"
+                size={20}
+              />
+            </View>
             <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'center',
-                alignItems: 'center',
+                alignSelf: 'center',
               }}
             >
-              {startDate && endDate && (
-                <Calendar
-                  startDate={startDate}
-                  endDate={endDate}
-                  setStartDate={onStartDateChange}
-                  setEndDate={onEndDateChange}
-                />
-              )}
-              <View
-                style={{
-                  paddingLeft: 15,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  // marginTop: 5,
+              <TouchableOpacity
+                onPress={() => {
+                  setSearchText(text);
+                  AnalyticsService.logEvent({
+                    category: 'Ledger',
+                    action: 'ledger_search_go_clicked',
+                  });
                 }}
               >
                 <Text
                   style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    { color: colors.white, paddingRight: 4 },
+                    fontSize.semiBold,
+                    {
+                      color: '#a1a3b4',
+                      fontSize: 12,
+                      letterSpacing: 1.2,
+                      paddingRight: 10,
+                    },
                   ]}
                 >
-                  {startRecord}-{endRecord} of {totalRecords}
-                  {/* {`${startRecord}-${endRecord} of ${totalInvoices}`} */}
+                  GO
                 </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (pageNo > 1) {
-                      onPreviousPage();
-                    }
-                  }}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                onPress={() => {
+                  onSearchCancel();
+                }}
+              >
+                <Text
+                  style={[
+                    fontSize.semiBold,
+                    {
+                      color: '#a1a3b4',
+                      fontSize: 12,
+                      letterSpacing: 1.2,
+                      paddingRight: 10,
+                    },
+                  ]}
                 >
-                  <Icon
-                    type="entypo"
-                    name="chevron-left"
-                    size={24}
-                    color={pageNo > 1 ? '#9295a5' : '#34353e'}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (pageNo < isNextPageDisable) {
-                      onNextPage();
-                    }
-                  }}
-                >
-                  <Icon
-                    type="entypo"
-                    name="chevron-right"
-                    size={24}
-                    color={pageNo < isNextPageDisable ? '#9295a5' : '#34353e'}
-                  />
-                </TouchableOpacity>
-              </View>
+                  CANCEL
+                </Text>{' '}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      </View>
+      <View
+        style={{
+          backgroundColor: '#21222b',
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderLeftWidth: 1,
+          borderLeftColor: '#34353e',
+        }}
+      >
+        {!isShowTransaction && (
+          <View style={styles.topContainer}>
+            <View style={styles.childView}>
+              <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
+                Opening Balance
+              </Text>
+              <Text
+                style={[
+                  fontSize.p3,
+                  fonts.regular,
+                  {
+                    color: isOpeningBalancePostive ? '#1ec17f' : '#e85b49',
+                    lineHeight: 24,
+                  },
+                ]}
+              >
+                ₹
+                {(balanceData?.openingBalance ?? 0)
+                  .toFixed(2)
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
+              </Text>
+              <View style={styles.dividerLine} />
+            </View>
+            <View style={styles.childView}>
+              <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
+                Credited
+              </Text>
+              <Text
+                style={[
+                  fontSize.p3,
+                  fonts.regular,
+                  { color: '#1ec17f', lineHeight: 24 },
+                ]}
+              >
+                ₹
+                {(balanceData?.creditAmount ?? 0)
+                  .toFixed(2)
+                  .toString()
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
+              </Text>
+              <View style={styles.dividerLine} />
+            </View>
+            <View style={styles.childView}>
+              <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
+                Debited
+              </Text>
+              <Text
+                style={[
+                  fontSize.p3,
+                  fonts.regular,
+                  { color: '#e85b49', lineHeight: 24 },
+                ]}
+              >
+                ₹
+                {(balanceData?.debitAmount ?? 0)
+                  .toFixed(2)
+                  .toString()
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
+              </Text>
+              <View style={styles.dividerLine} />
+            </View>
+            <View style={styles.childView}>
+              <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
+                {!isClosingBalance ? 'To Pay' : 'To Receive'}
+              </Text>
+              <Text
+                style={[
+                  fontSize.p3,
+                  fonts.regular,
+                  {
+                    color: isClosingBalance ? '#1ec17f' : '#e85b49',
+                    lineHeight: 24,
+                  },
+                ]}
+              >
+                ₹
+                {Math.abs(balanceData?.closingBalance ?? 0)
+                  .toFixed(2)
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
+              </Text>
+            </View>
+          </View>
+        )}
+        <View
+          style={{
+            flex: 0.5,
+            alignItems: 'flex-end',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            {startDate && endDate && (
+              <Calendar
+                startDate={startDate}
+                endDate={endDate}
+                setStartDate={onStartDateChange}
+                setEndDate={onEndDateChange}
+              />
+            )}
+            <View
+              style={{
+                paddingLeft: 15,
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  { color: colors.white, paddingRight: 4 },
+                ]}
+              >
+                {startRecord}-{endRecord} of {totalRecords}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (pageNo > 1) {
+                    onPreviousPage();
+                  }
+                }}
+              >
+                <Icon
+                  type="entypo"
+                  name="chevron-left"
+                  size={24}
+                  color={pageNo > 1 ? '#9295a5' : '#34353e'}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  if (pageNo < isNextPageDisable) {
+                    onNextPage();
+                  }
+                }}
+              >
+                <Icon
+                  type="entypo"
+                  name="chevron-right"
+                  size={24}
+                  color={pageNo < isNextPageDisable ? '#9295a5' : '#34353e'}
+                />
+              </TouchableOpacity>
             </View>
           </View>
         </View>
       </View>
-    </>
+    </View>
   );
 };
 

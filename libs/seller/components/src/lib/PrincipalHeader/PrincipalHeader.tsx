@@ -23,6 +23,7 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
+  changeOrderDetailsStatus,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -30,7 +31,6 @@ import PrincipalDropDown from './PrincipalDropdown';
 import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
-import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import SmartFilter from '../SmartFilter/SmartFilter';
 
 import { SharedDataContext } from '@zonofi/shared';
@@ -40,7 +40,6 @@ const PrincipalHeader = ({
   disable,
   workspaceData,
   getLedgerPartyList,
-
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -63,8 +62,6 @@ const PrincipalHeader = ({
       setButtonVariant('CreateOrder');
     } else if (sharedContext?.route?.includes('order-details')) {
       setButtonVariant('SubmitOrder');
-    } else if (sharedContext?.route?.includes('schemes')) {
-      setButtonVariant('CreateScheme');
     } else {
       setButtonVariant('');
     }
@@ -72,22 +69,24 @@ const PrincipalHeader = ({
 
   useEffect(() => {
     if (route.name) {
-      sharedContext && setSharedContext({
-        ...sharedContext,
-        route: getCommerceAppScreen(route?.name),
-        orderId: route?.params?.orderId ?? 0,
-        orderUpdated: false
-      })
+      sharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: getCommerceAppScreen(route?.name),
+          orderId: route?.params?.orderId ?? 0,
+          orderUpdated: false,
+        });
     }
-  }, [route])
-
+  }, [route]);
 
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.orderId;
+    const orderId = sharedContext?.orderId?.match(/\d/g)?.join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
+      //bad Patch
       orderId: orderId,
+      status: 'WaitingForCNF',
     };
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
@@ -104,7 +103,6 @@ const PrincipalHeader = ({
     ?.split(',');
 
   const navigateTo = (screen, params) => {
-
     navigation.reset({
       routes: [{ name: 'Principal' }],
     });
@@ -114,17 +112,11 @@ const PrincipalHeader = ({
   const getCommerceAppScreen = (screen: string) => {
     if (screen === 'commerceApp')
       return route?.params?.orderId ? '/order-details' : '/order-list';
-    else if (screen === 'schemes')
-      return '/schemes';
-    else if (screen === 'emptyOrder')
-      return '/empty-order';
-    else if (screen === 'createScheme')
-      return '/create-scheme';
-  }
+    else if (screen === 'schemes') return '/schemes';
+    else if (screen === 'emptyOrder') return '/empty-order';
+    else if (screen === 'createScheme') return '/create-scheme';
+  };
 
-  const navigateToEmptyOrderAndSetContext = () => {
-    linkTo('/admin/principal/emptyOrder');
-  }
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
       dispatch(
@@ -157,16 +149,7 @@ const PrincipalHeader = ({
   }, []);
 
   return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
-    <View
-      style={[
-        styles.mainView,
-        {
-          height: '100%',
-          alignSelf: 'flex-start',
-          width: '100%',
-        },
-      ]}
-    >
+    <View style={[styles.mainView]}>
       <Animated.View>
         <View style={[styles.animatedMainView]}>
           {backbutton && (
@@ -185,14 +168,7 @@ const PrincipalHeader = ({
             </Pressable>
           )}
           {route.name !== 'principalLedger' && (
-            <View
-              style={
-                {
-                  // borderColor: 'red',
-                  // borderWidth: 1,
-                }
-              }
-            >
+            <View>
               <PrincipalDropDown
                 selectedLinkedWorkSpace={selectedPrincipal}
                 linkedWorkSpaces={linkedWorkSpaces ?? []}
@@ -560,14 +536,7 @@ const PrincipalHeader = ({
       )}
     </View>
   ) : (
-    <View
-      style={[
-        styles.mainView,
-        {
-          height: '100%',
-        },
-      ]}
-    >
+    <View style={[styles.mainView]}>
       <Animated.View>
         <View style={[styles.animatedMainView]}>
           {backbutton && (
@@ -586,14 +555,7 @@ const PrincipalHeader = ({
             </Pressable>
           )}
           {route.name !== 'principalLedger' && (
-            <View
-              style={
-                {
-                  // borderColor: 'red',
-                  // borderWidth: 1,
-                }
-              }
-            >
+            <View>
               <CustomersDropDown
                 disable={
                   selectedPrincipal?.customerName === 'All' &&
@@ -705,10 +667,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    //height: '8.75%',
-    // marginTop: '0.1%',
-    // paddingTop: '11px',
-    // paddingBottom: '18px',
+    height: '8vh',
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {
@@ -860,7 +819,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

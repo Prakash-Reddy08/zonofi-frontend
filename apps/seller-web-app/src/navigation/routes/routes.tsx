@@ -320,9 +320,6 @@ const linking = {
               emptyOrder: {
                 path: 'emptyOrder',
               },
-              createScheme: {
-                path: 'createScheme',
-              },
               commerceApp: {
                 path: 'commerceApp',
               },
@@ -357,6 +354,12 @@ const linking = {
               },
               customers: {
                 path: 'customers',
+              },
+              schemes: {
+                path: 'schemes',
+              },
+              createScheme: {
+                path: 'createScheme',
               },
             },
           },

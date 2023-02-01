@@ -7,7 +7,6 @@ import {
   persistor,
   store,
   updatePrincipalWorkspaceDetails,
-  updateAppParams,
   useAppSelector,
   useLazyGetUserQuery,
   updateSelectedFilters,
@@ -55,11 +54,9 @@ const App = ({
     }
   }, [principalWorkspaceId]);
 
-
   React.useEffect(() => {
     if (tokenValue) fetchUser();
   }, [tokenValue]);
-
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

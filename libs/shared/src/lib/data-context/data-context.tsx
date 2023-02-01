@@ -6,8 +6,9 @@ export interface DataContextProps {
 
 const initialState: SharedContext = {
   route: '',
-  orderId: 0
-}
+  orderId: 0,
+};
+
 export const SharedDataContext = createContext<Record<string, any>>({});
 export function SharedDataProvider({ children }: DataContextProps) {
   const [sharedContext, setSharedContext] = useState(initialState);

@@ -2,22 +2,24 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import {
+  CommerceCreateScheme,
   CommerceLedger,
   CommerceOrderAppWebView,
+  CommerceSchemes,
   CustomersScreen,
 } from '../../screens';
 import { connect } from 'react-redux';
 import { channelsOperations } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+import { SalesHeader } from '@zonofi/seller-components';
+
 const Sales = createStackNavigator();
 
 const SalesNavigator = (props) => {
   const { orderId } = props;
-
   return (
     <Sales.Navigator
       screenOptions={{
-        headerShown: false,
         title: 'Sales',
       }}
     >
@@ -25,7 +27,10 @@ const SalesNavigator = (props) => {
         name="customers"
         component={CustomersScreen}
         initialParams={{
-          salesView: true,
+          salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
         }}
       />
       <Sales.Screen
@@ -33,6 +38,9 @@ const SalesNavigator = (props) => {
         component={CommerceLedger}
         initialParams={{
           salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
         }}
       />
       <Sales.Screen
@@ -43,6 +51,9 @@ const SalesNavigator = (props) => {
           id: orderId[0]?.id,
           salesPage: true,
         }}
+        options={{
+          header: () => <SalesHeader />,
+        }}
       />
       <Sales.Screen
         name="products"
@@ -50,7 +61,32 @@ const SalesNavigator = (props) => {
         initialParams={{
           appId: 'ORDAPP01',
           id: orderId[0]?.id,
-          salesView: true,
+          salesPage: true,
+        }}
+        options={{
+          // header: () => <SalesHeader />,
+          headerShown: false,
+        }}
+      />
+      <Sales.Screen
+        name="schemes"
+        component={CommerceSchemes}
+        initialParams={{
+          salesPage: true,
+        }}
+        options={{
+          // header: () => <SalesHeader />,
+          headerShown: false,
+        }}
+      />
+      <Sales.Screen
+        name="createScheme"
+        component={CommerceCreateScheme}
+        initialParams={{
+          salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
         }}
       />
     </Sales.Navigator>

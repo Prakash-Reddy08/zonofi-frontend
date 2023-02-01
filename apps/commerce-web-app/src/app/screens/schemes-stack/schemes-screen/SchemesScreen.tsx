@@ -72,14 +72,13 @@ export const SchemesScreen: React.FC = () => {
 
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
-
   useEffect(() => {
-    setSharedContext && setSharedContext({
-      ...sharedContext,
-      route: ROUTES.SCHEMES_SCREEN,
-    });
-  }, [])
-
+    setSharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        route: ROUTES.SCHEMES_SCREEN,
+      });
+  }, []);
 
   React.useEffect(() => {
     if (tokenValue) {
