@@ -145,6 +145,7 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
+                style={{ height: '65vh' }}
               />
             </View>
             <Button

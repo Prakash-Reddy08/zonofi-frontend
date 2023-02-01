@@ -62,17 +62,18 @@ const OrderDetailsScreen: React.FC = () => {
     setSharedContext &&
       setSharedContext({
         orderId: activeOrder?.id,
-        route: activeOrder?.status === OrderStatus.WAITING_FOR_CONFIRMATION ? '' : ROUTES.ORDER_DETAILS_SCREEN,
+        route:
+          activeOrder?.status === OrderStatus.WAITING_FOR_CONFIRMATION
+            ? ''
+            : ROUTES.ORDER_DETAILS_SCREEN,
       });
-  }, [activeOrder])
+  }, [activeOrder]);
 
   useEffect(() => {
     if (sharedContext?.orderUpdated) {
       navigate(ROUTES.ORDER_LIST);
     }
-  }, [sharedContext])
-
-
+  }, [sharedContext]);
 
   React.useEffect(() => {
     fetchLocation({
@@ -231,9 +232,10 @@ const OrderDetailsScreen: React.FC = () => {
             </View>
           </>
         )}
-        {!['Billed', 'Confirmed', 'WaitingForCNF'].includes(
-          response?.data?.status
-        ) && (
+        {principalWorkspaceDetails?.type !== 'S' &&
+          !['Billed', 'Confirmed', 'WaitingForCNF'].includes(
+            response?.data?.status
+          ) && (
             <OrdersFloatingNav
               openProducts={() => {
                 setOpenModal(true);

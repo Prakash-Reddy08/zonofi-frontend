@@ -239,14 +239,14 @@ const SalesHeader = ({
           </TouchableOpacity>
         </View>
       )}
-      {route.name === 'commerceApp' && (
+      {/* {route.name === 'commerceApp' && sharedContext?.orderId && (
         <View style={{ marginRight: '5%' }}>
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.customers]}
             stringInputItemOptions={[StringInputItemOptions.customerCode]}
           />
         </View>
-      )}
+      )} */}
       {ordersApp && buttonVariant === 'Submit' && (
         <TouchableOpacity
           style={{
@@ -265,7 +265,7 @@ const SalesHeader = ({
           {submitloading ? (
             <ActivityIndicator size={'small'} color={'#FFFFFF'} />
           ) : (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>Submit</Text>
+            <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
           )}
         </TouchableOpacity>
       )}

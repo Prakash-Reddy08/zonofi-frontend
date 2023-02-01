@@ -80,7 +80,7 @@ const PrincipalHeader = ({
   }, [route]);
 
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.orderId?.match(/\d/g)?.join('');
+    const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
