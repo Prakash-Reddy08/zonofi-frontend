@@ -239,3 +239,24 @@ export enum CheckOutType {
   ONLINE = 'ONLINE',
   OFFLINE = 'OFFLINE',
 }
+
+export enum OrderStatus {
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  MODIFYING = 'Modifying',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
+export enum SchemeActionButtons {
+  RULEINFO = 'rule info',
+  CONDITIONS = 'conditions',
+  ACTIONS = 'actions',
+  CONTENT = 'content',
+}
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
+}

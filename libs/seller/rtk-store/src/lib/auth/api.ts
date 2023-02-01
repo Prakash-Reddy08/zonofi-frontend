@@ -47,6 +47,7 @@ export const userApi = Api.injectEndpoints({
       },
     }),
   }),
+
   overrideExisting: true,
 });
 

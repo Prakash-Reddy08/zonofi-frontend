@@ -39,6 +39,7 @@ import {
   ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
+  SalesIcon,
 } from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
@@ -59,7 +60,10 @@ import {
 } from '../stacks';
 import moment from 'moment-timezone';
 import Icon from 'react-native-easy-icon';
+
 import queryString from 'query-string';
+
+import _ from 'lodash';
 
 const env = envConfig.getConfigValue('ENV');
 const WorkspaceListVertical = (props) => {
@@ -304,8 +308,23 @@ const linking = {
           principal: {
             path: 'principal',
             screens: {
+              selectPrincipal: {
+                path: 'selectPrincipal',
+              },
               order: {
                 path: 'order',
+              },
+              schemes: {
+                path: 'schemes',
+              },
+              emptyOrder: {
+                path: 'emptyOrder',
+              },
+              createScheme: {
+                path: 'createScheme',
+              },
+              commerceApp: {
+                path: 'commerceApp',
               },
               claims: {
                 path: 'claims',
@@ -315,6 +334,9 @@ const linking = {
               },
               ledgerDetails: {
                 path: 'ledgerDetails',
+              },
+              PrincipalProducts: {
+                path: 'PrincipalProducts',
               },
             },
           },
@@ -326,6 +348,15 @@ const linking = {
               },
               products: {
                 path: 'products',
+              },
+              commerceApp: {
+                path: 'commerceApp',
+              },
+              ledger: {
+                path: 'ledger',
+              },
+              customers: {
+                path: 'customers',
               },
             },
           },
@@ -339,6 +370,17 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
+          commerceApp: {
+            path: 'commerce',
+            screens: {
+              order: {
+                path: 'order',
+              },
+              schemes: {
+                path: 'schemes',
+              },
+            },
+          },
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
@@ -512,6 +554,7 @@ const linking = {
           communication: {
             path: 'communication',
           },
+
           invites: {
             path: 'invites',
             screens: {
@@ -1026,8 +1069,11 @@ const renderAppSidebar = (
 
   let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds =
-    envConfig.getConfigValue('SALES_WORKSPACE_IDs')?.split(',') ?? [];
+  const salesWorkspaceIds = !_.isEmpty(
+    envConfig.getConfigValue('SALES_WORKSPACE_IDs')
+  )
+    ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',')
+    : [];
 
   const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
@@ -1146,8 +1192,9 @@ const renderAppSidebar = (
               )}
             </View>
           )}
-          {!_isEmpty(salesWorkspaceIds) &&
-            salesWorkspaceIds.includes(workspaceId) &&
+          {
+            // !_isEmpty(salesWorkspaceIds) &&
+            // salesWorkspaceIds.includes(workspaceId) &&
             prop.path === 'sales' && (
               <View
                 style={{
@@ -1160,7 +1207,7 @@ const renderAppSidebar = (
                     paddingBottom: 3,
                   }}
                 >
-                  <PrincipalIcon
+                  <SalesIcon
                     color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
                     width={24}
                     height={24}
@@ -1178,7 +1225,8 @@ const renderAppSidebar = (
                   Sales
                 </Text>
               </View>
-            )}
+            )
+          }
           {prop.path === 'principal' && (
             <View
               style={{
@@ -1323,7 +1371,7 @@ const renderAppSidebar = (
               style={{ alignSelf: 'center' }}
             />
           )}
-          {prop.path === 'communication' && (
+          {/* {prop.path === 'communication' && (
             <View
               style={{
                 alignItems: 'center',
@@ -1355,7 +1403,7 @@ const renderAppSidebar = (
                 Communication
               </Text>
             </View>
-          )}
+          )} */}
         </TouchableOpacity>
       );
     } else {

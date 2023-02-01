@@ -1,6 +1,7 @@
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
+    opacity20: '#64E6BA33',
     opacity30: '#64E6BA4D',
   },
   redVioletLinearGradient: {
@@ -37,10 +38,12 @@ export const colors = {
   },
   metallicSilver: {
     color: '#A1A3B4',
+    opacity20: '#A1A3B433',
     primaryShade: '#A1A3B3',
   },
   containerColor: {
     color: '#3A3A3A',
+    secondary: '#36282e',
   },
   cardBackgrounds: {
     black: '#000000',
@@ -61,6 +64,8 @@ export const colors = {
     tertiary: '#24252F',
     quaternary: '#20212A',
     color: '#21222B',
+    secondColor: '#2d2b27',
+    tertiaryColor: '#d5bc51',
   },
   backgroundLinearGradient: {
     firstColor: '#21222B',
@@ -77,6 +82,7 @@ export const colors = {
     color: '#9295A5',
     opacity20: '#9295A533',
     opacity10: 'rgba(146, 149, 165, 0.1)',
+    opacity50: '#9295A580',
   },
   mediumSeaGreen: {
     color: '#34AA54',
@@ -84,7 +90,12 @@ export const colors = {
   lightGrey: {
     color: '#9295A5',
   },
-  chalestonGreen: { primary: '#272D31', secondary: '#292933' },
+  charlestonGreen: {
+    primary: '#272D31',
+    secondary: '#292933',
+    tertiary: '#282A33',
+    color: '#252630',
+  },
   cadetGrey: { color: '#98A5AC' },
   blueGreenLinearGradient: {
     firstColor: '#50c9ff',
@@ -100,7 +111,7 @@ export const colors = {
   },
   burntSienna: { color: '#EB7554' },
   venetianRed: { color: '#E85B49', opacity10: '#E85B491A' },
-  crayolaGreen: { color: '#1EC17F' },
+  crayolaGreen: { color: '#1EC17F', secondary: '#1e3334' },
   munsellGreen: {
     primary: '#00C17F',
     opacity10: '#00C17F1A',
@@ -111,7 +122,9 @@ export const colors = {
   gunMetal: {
     color: '#2D2F39B3',
     opacity50: '#2D2F3980',
+    primary: '#2d2e38',
     secondary: '#252d38',
+    teritiary: '#2D2F39',
   },
   maximumBlue: {
     color: '#4CA6D0',
@@ -166,6 +179,7 @@ export const colors = {
   },
   eerieBlack: {
     color: '#1A1B23',
+    primary: '#1A1A21',
     secondary: '#181920',
   },
   chineseBlack: {
@@ -203,5 +217,21 @@ export const colors = {
     firstColor: '#1C1D25',
     secondColor: '#1C1D2500',
   },
-  independence: { color: '#565767' },
+  blackLinearGradient: {
+    firstcolor: '#21222B',
+    secondcolor: '#000000',
+  },
+  zonoBlack: { color: '#000000' },
+  backButtonBorder: { color: '#535353' },
+  independence: { color: '#565767', primary: '#282A33', secondary: '#4a4c57' },
+  yellow: {
+    color: '#A39B36',
+  },
+  mediumJungleGreen: { color: '#1e3334' },
+  blackCoffee: { color: '#36282e', primary: '#24252ee3' },
+  raisinBlack: { color: '#202027' },
+  darkCharcoal: { color: '#2D2D34', opacity67: '#2D2D34AB' },
+  cola: { color: '#392926' },
+  eucalyptus: { color: '#49CCA0' },
+  persianOrange: { color: '#D59351' },
 };

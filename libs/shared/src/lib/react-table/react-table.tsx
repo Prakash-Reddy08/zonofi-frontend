@@ -5,17 +5,18 @@ import { Table } from 'react-bootstrap';
 export const ReactTable = (props: any) => {
   const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
+  const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
       columns,
       data,
     });
-
+  // Table Degine: 'SPECIAL'
   // Render the UI for your table
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20 }}
+      style={{ marginTop: 20, marginLeft: '0.9%' }}
       borderless
       {...getTableProps()}
     >
@@ -51,7 +52,7 @@ export const ReactTable = (props: any) => {
                   hoveredItemId === rowId
                     ? '#1b1c24'
                     : evenRow
-                    ? null
+                    ? 'transparent'
                     : 'rgb(33, 34, 43)',
                 // : '#21222B',
                 justifyContent: 'center',
@@ -59,6 +60,10 @@ export const ReactTable = (props: any) => {
                 cursor: 'pointer',
                 width: '98%',
                 borderRadius: '6px',
+                border:
+                  hoveredBorderItemId === rowId
+                    ? '1px solid #00C17F'
+                    : '1px solid rgba(0, 0, 0, 0)',
               }}
               {...row.getRowProps()}
               onClick={() =>
@@ -70,12 +75,19 @@ export const ReactTable = (props: any) => {
               }
               onMouseEnter={() => {
                 //@ts-ignore
-                setHoveredItemId(row.original.id);
+                const id = row.original.id;
+                props.rowBorder && setHoveredItemId(id);
+                props.rowBorder && setHoveredBorderItemId(id);
               }}
               onMouseLeave={() => {
                 //@ts-ignore
-                if (hoveredItemId === row.original.id) {
+
+                const id = row.original.id;
+                if (hoveredItemId === id) {
                   setHoveredItemId('');
+                }
+                if (hoveredBorderItemId === id) {
+                  props.rowBorder && setHoveredBorderItemId('');
                 }
               }}
             >

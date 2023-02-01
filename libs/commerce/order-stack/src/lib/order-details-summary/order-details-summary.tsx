@@ -1,101 +1,124 @@
-import { currencyFormat } from '@zonofi/shared';
+import { currencyFormat, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
-import { FlexAlignType, StyleSheet, Text, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { Divider } from 'react-native-paper';
+import moment from 'moment';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 interface OrderDetailsSummaryProps {
-  orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderDetails: CreateOrderResponse;
+  outstandingAmount: number;
+  handleShowModal: () => void;
+  filterType?: string;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
-  orderStatus,
+  orderDetails,
+  outstandingAmount,
+  handleShowModal,
+  filterType,
 }) => {
-  const getTag = () => {
-    return (
-      <View style={styles.tagContainer}>
-        <Text style={styles.tagText}>{_.startCase(orderStatus)}</Text>
-      </View>
-    );
+  const renderSortValue = (sortValue: string) => {
+    switch (sortValue) {
+      case 'ALL':
+        return sortValue;
+      case 'QASC':
+        return 'Quantity ↑';
+      case 'QDESC':
+        return 'Quantity ↓';
+      case 'VASC':
+        return 'Value ↑';
+      case 'VDESC':
+        return 'Value ↓';
+      default:
+        return 'ALL';
+    }
   };
-
-  const displayInfo = (
-    header: string,
-    value: string | number,
-    color?: string,
-    alignment?: FlexAlignType
-  ) => {
-    return (
-      <View style={{ alignItems: alignment ?? 'center' }}>
-        <Text style={styles.regularText12Grey}>{header}</Text>
-        <Text
-          style={[
-            styles.regularText16,
-            {
-              color: color ?? colors.white.color,
-            },
-          ]}
-        >
-          {value}
-        </Text>
-      </View>
-    );
-  };
-
   return (
-    <View style={styles.container}>
-      <View style={styles.row}>
-        <Icon
-          name="chevron-left"
-          type="material"
-          color={colors.white.color}
-          size={30}
-        />
-        {orderStatus === 'draft' || orderStatus === 'billed' ? (
-          <View style={styles.statusContainer}>
-            <Text style={styles.regularText}>20180-248U23</Text>
-            {getTag()}
-          </View>
-        ) : orderStatus === 'submitted' || orderStatus === 'confirmed' ? (
-          <View style={styles.statusContainer}>
-            <Text style={styles.regularText}>Sridhar Agencies</Text>
-            <View style={styles.rowCenter}>
-              {getTag()}
-              <Text style={styles.regularText14Grey}>20180-248U23</Text>
-            </View>
-          </View>
-        ) : null}
+    <View style={[styles.mainContainer]}>
+      <Divider style={styles.divider} />
+      <View style={styles.bottomContainer}>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_DATE}</Text>
+          <Text style={styles.fontWhite14}>
+            {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_AMOUNT}</Text>
+          <Text style={styles.fontWhite14}>
+            {currencyFormat.format(outstandingAmount)}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
+          <Text style={styles.fontWhite14}>
+            {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', width: '15%' }}>
+          <Divider
+            style={[
+              styles.divider,
+              {
+                backgroundColor: 'gray',
+                width: 2,
+                height: 22,
+                marginRight: '9%',
+                marginTop: -3,
+              },
+            ]}
+          />
+          <Pressable
+            onPress={() => handleShowModal()}
+            style={{ width: '100%', display: 'flex', flexDirection: 'row' }}
+          >
+            <Text style={[styles.fontGrey14]}>{Strings.SORT_BY}</Text>
+            <Text style={[styles.fontWhite14]}>
+              {renderSortValue(filterType)}
+              <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
+            </Text>
+          </Pressable>
+        </View>
       </View>
-      {displayInfo('Total SKU Count', 680, '#FFFFFF', 'flex-start')}
-      <View style={styles.vDivider} />
-      {displayInfo('Order Value', currencyFormat.format(695409))}
-      <View style={styles.vDivider} />
-      {displayInfo('Discount', currencyFormat.format(5409), '#9295A5')}
-      <View style={styles.vDivider} />
-      {displayInfo('Total Order Value', currencyFormat.format(690000))}
-      <View style={styles.vDivider} />
-      {displayInfo('TAX', currencyFormat.format(3200))}
-      <View style={styles.vDivider} />
-      {displayInfo(
-        'Net Order Value',
-        currencyFormat.format(693200),
-        colors.mediumAquamarine.color
-      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  iconStyle: {
+    color: colors.manatee.color,
+    fontSize: 16,
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  mainContainer: {
     backgroundColor: colors.darkGunmetal.color,
-    paddingVertical: '2%',
+    paddingVertical: '1%',
+    zIndex: -1,
+  },
+  container: {
     paddingLeft: '2%',
     paddingRight: '4%',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingBottom: '0.5%',
+    zIndex: -1,
   },
-  row: { flexDirection: 'row' },
+  fontGrey14: {
+    color: colors.metallicSilver.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
+  },
+  fontWhite14: {
+    color: colors.white.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
+  },
+  row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },
   regularText: {
     ...fontConfig.default.regular,
@@ -111,10 +134,13 @@ const styles = StyleSheet.create({
   vDivider: {
     backgroundColor: colors.independence.color,
     width: 1,
-    height: '100%',
+    height: '70%',
+    alignSelf: 'center',
+    zIndex: -1,
   },
   regularText16: {
     ...fontConfig.default.regular,
+    marginTop: 4,
     fontSize: 16,
     lineHeight: 19,
   },
@@ -122,7 +148,6 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     color: colors.metallicSilver.color,
     fontSize: 12,
-    lineHeight: 14,
   },
   tagText: {
     color: colors.mediumAquamarine.color,
@@ -135,7 +160,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 3,
+  },
+  bottomContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingLeft: '2%',
+    paddingRight: '4%',
+    zIndex: -1,
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 2,
+    marginBottom: '1%',
+    zIndex: -1,
+  },
+  dateText: {
+    color: colors.manatee.color,
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    marginBottom: '3%',
+  },
+  cfaText: {
+    color: colors.metallicSilver.color,
+    fontSize: 12,
+    textTransform: 'capitalize',
+    opacity: 0.46,
+  },
+  cfaSelectedView: {
+    marginLeft: '10%',
   },
 });
 

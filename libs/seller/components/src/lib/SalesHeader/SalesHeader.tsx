@@ -11,7 +11,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -22,29 +21,37 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
+  ListInputItemOptions,
+  getAppliedFilters,
+  StringInputItemOptions,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
-import { Colors } from '../Invoices/colors';
+import Icon from 'react-native-easy-icon';
+import { GradiantButton } from '../InvoiceFilter';
+import SmartFilter from '../SmartFilter/SmartFilter';
+import { AppliedSmartFilterView } from '../SmartFilter';
+import LinearGradient from 'react-native-linear-gradient';
 
 const SalesHeader = ({
   linkedWorkSpaces,
   disable,
   workspaceData,
-  getLedgerPartyList,
+  onCreate,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'orders' || route.name === 'orderApp';
-  const products = route.name === 'products' || route.name === 'products';
+  const orderAppList = ['commerceApp', 'orders', 'orderApp'];
+  const ordersApp = orderAppList?.includes(route.name);
+  const products = route.name === 'products';
+  const ledger = route.name === 'ledger';
+  const customers = route.name === 'customers';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const navigateTo = (screen, params) => {
-    // navigation.reset({
-    //   routes: [{ name: 'Sales' }],
-    // });
     navigation.navigate(screen, params);
   };
 
@@ -79,15 +86,37 @@ const SalesHeader = ({
     });
   }, []);
 
+  React.useEffect(() => {
+    console.log(appliedFilters, 'appliedFiltersinweb');
+  }, [appliedFilters]);
+  const tab = (title, selected, onPress, disabled = false) => {
+    return (
+      <TouchableOpacity
+        style={{ marginLeft: '26%' }}
+        onPress={onPress}
+        disabled={disabled}
+      >
+        <Text
+          style={[
+            fonts.regular,
+            fontSize.p1,
+            fonts.bold,
+            selected ? styles.selectedTab : styles.tab,
+          ]}
+        >
+          {title}
+        </Text>
+        {selected && (
+          <View
+            style={[styles.selectedTabHighlighter, styles.marginLeftTwenty]}
+          />
+        )}
+      </TouchableOpacity>
+    );
+  };
+
   return (
-    <View
-      style={[
-        styles.mainView,
-        {
-          height: '100%',
-        },
-      ]}
-    >
+    <View style={styles.mainView}>
       <Animated.View>
         <View style={[styles.animatedMainView]}>
           {backbutton && (
@@ -99,7 +128,8 @@ const SalesHeader = ({
             >
               <Icon
                 name="chevron-back"
-                color={colors.zonoWhite}
+                type="ionicon"
+                color={'#ffffff'}
                 size={32}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
               />
@@ -107,105 +137,63 @@ const SalesHeader = ({
           )}
           {disable ? (
             <View style={[styles.tabView, { width: '50rem' }]}>
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Production Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
+              {tab('Customers', customers, () => {}, disable)}
+              {tab('Ledgers', ledger, () => {}, disable)}
+              {tab('Orders', ordersApp, () => {}, disable)}
+              {tab('Products', products, () => {}, disable)}
             </View>
           ) : (
             <View style={styles.tabView}>
-              <TouchableOpacity
-                style={{ marginLeft: '26%' }}
-                onPress={() => {
-                  navigateTo('orders');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={{ marginLeft: '60%' }}
-                onPress={() => {
-                  navigateTo('products');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    products ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Products
-                </Text>
-                {products && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
+              {tab('Customers', customers, () => {
+                navigateTo('customers');
+                console.log('customers');
+              })}
+              {tab('Ledgers', ledger, () => {
+                navigateTo('ledger');
+                console.log('ledger');
+              })}
+              {tab('Orders', ordersApp, () => {
+                navigateTo('commerceApp');
+              })}
+              {tab('Products', products, () => {
+                navigateTo('products');
+              })}
             </View>
           )}
         </View>
       </Animated.View>
+
+      {products && (
+        <View
+          style={{
+            flexDirection: 'row',
+            marginHorizontal: '3%',
+            alignItems: 'center',
+          }}
+        >
+          <SmartFilter
+            listInputItemOptions={[ListInputItemOptions.productsFacets]}
+          />
+          <TouchableOpacity onPress={onCreate}>
+            <LinearGradient
+              colors={['#49CCA0', '#00AA70']}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.container}
+            >
+              <Text style={styles.text}>Create</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      )}
+      {route.name === 'commerceApp' && (
+        <View style={{ marginRight: '5%' }}>
+          <SmartFilter
+            listInputItemOptions={[ListInputItemOptions.customers]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
+        </View>
+      )}
     </View>
   );
 };
@@ -215,6 +203,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 0,
+    width: '100%',
   },
   tabView: {
     flexDirection: 'row',
@@ -242,154 +231,24 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-  },
-  leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
-  headerLeftText: {
-    fontFamily: 'Fira Sans',
-    fontSize: RFPercentage(1.55),
-    color: Colors.zonoWhite,
-    marginLeft: 15,
-  },
-  rightView: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     height: '100%',
-    width: '35%',
   },
-  rightViewMarginRightDateRange: {
-    marginRight: '3%',
-  },
-  rightViewMarginRight: {
-    marginRight: '-1%',
-  },
-  searchIconTouchable: {
-    width: '10%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchIconView: {
-    width: '80%',
-    height: '56%',
-    borderRadius: 4,
-    backgroundColor: '#34353e',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dateRangePickerView: {
-    height: '56%',
-  },
-  dateRangePickerViewDateRange: {
-    width: '58%',
-  },
-  dateRangePickerViewDateOther: {
-    width: '30%',
-  },
-  recordPaymentPresseble: {
-    width: '35%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: '1%',
-  },
-  recordPaymentLinearGradient: {
-    marginLeft: '2%',
-    width: '100%',
-    borderRadius: 6,
-    justifyContent: 'center',
-    height: '55%',
-    alignItems: 'center',
-  },
-  inputView: {
-    width: '30vw',
-    borderColor: '#292933', // #34353e
-    borderWidth: 3,
-    borderRadius: 6,
-    color: '#fff',
+  text: {
     fontSize: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 11,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginRight: '1vw',
-  },
-  buttonStyle: {
-    borderRadius: '6rem',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
-    width: '100%',
-  },
-  recordPaymentText: {
-    fontSize: RFPercentage(1),
+    textAlign: 'center',
+    color: '#ffffff',
     fontFamily: 'Fira Sans',
     fontWeight: '600',
-    letterSpacing: 0,
-    color: '#FFFFFF',
-    textTransform: 'capitalize',
-    opacity: 1,
   },
-  moreVertIcon: {
-    width: '10%',
-    height: '55%',
-    marginLeft: '0.5rem',
-    marginRight: '1.2rem',
-  },
-  moreOptionsView: {
-    flex: 1,
-    flexDirection: 'column',
-    height: 120,
-    width: 190,
-    backgroundColor: Colors.zonoMidnightSkyBackground,
-    padding: 12,
-    borderRadius: 10,
-  },
-  moreOptionLabel: {
-    fontFamily: 'Fira Sans',
-    fontSize: 10,
-    color: Colors.zonoDarkGrey,
-    marginBottom: 15,
-  },
-  moreOptionTouchable: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  moreOptionText: {
-    fontFamily: 'Fira Sans',
-    fontSize: 14,
-    color: Colors.zonoWhite,
-  },
-  searchBarView: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: '19%',
-  },
-  searchBarActionView: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignSelf: 'center',
-  },
-  searchBarGo: {
-    color: '#a1a3b4',
-    fontSize: 12,
-    letterSpacing: 1.2,
-    paddingRight: 10,
-  },
-  searchBarTouchableCancel: {
+  container: {
+    paddingVertical: 8,
+    borderRadius: 6,
+    marginHorizontal: 20,
+    marginVertical: 10,
+    height: 42,
+    width: 99,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  searchBarCancelText: {
-    color: '#a1a3b4',
-    fontSize: 12,
-    letterSpacing: 1.2,
-    paddingRight: 10,
   },
 });
 

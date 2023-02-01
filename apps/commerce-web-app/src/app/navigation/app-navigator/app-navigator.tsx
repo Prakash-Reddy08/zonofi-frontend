@@ -1,18 +1,41 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { OrderDetailsScreen, OrderScreen } from '../../screens';
+import {
+  CreateSchemesScreen,
+  EmptyOrderScreen,
+  LoadingScreen,
+  OrderScreen,
+  ProductsListScreen,
+  SchemesScreen,
+  LedgerScreen,
+} from '../../screens';
+import OrderDetailsScreen from '../../screens/order-stack/order-details-screen/OrderDetailsScreen';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={'*'} element={<OrderScreen />} />
-        <Route path={ROUTES.ORDER_SCREEN} element={<OrderScreen />} />
+        <Route path={'*'} element={<LoadingScreen />} />
+        <Route path={ROUTES.ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.ORDER_DETAILS_SCREEN}
           element={<OrderDetailsScreen />}
         />
+        <Route
+          path={ROUTES.EMPTY_ORDERS_SCREEN}
+          element={<EmptyOrderScreen />}
+        />
+        <Route
+          path={ROUTES.PRODUCTS_LIST_SCREEN}
+          element={<ProductsListScreen />}
+        />
+        <Route path={ROUTES.SCHEMES_SCREEN} element={<SchemesScreen />} />
+        <Route
+          path={ROUTES.CREATE_SCHEMES_SCREEN}
+          element={<CreateSchemesScreen />}
+        />
+        <Route path={ROUTES.LEDGER_SCREEN} element={<LedgerScreen />} />
       </Routes>
     </BrowserRouter>
   );

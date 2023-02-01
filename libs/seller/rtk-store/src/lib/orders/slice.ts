@@ -1,37 +1,111 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ActiveOrder } from './model';
+import { ordersApi } from './api';
+import {
+  CreateOrderRequest,
+  CreateOrderResponse,
+  FulfillmentLocation,
+  FulfillmentLocationResponse,
+  PrincipalWorkspaceDetails,
+} from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
 interface OrderData {
-  order: ActiveOrder;
+  order: CreateOrderResponse | null;
+  request: CreateOrderRequest | null;
+  principalWorkspaceDetails: PrincipalWorkspaceDetails;
+  fulfillmentLocations: FulfillmentLocation[] | null;
+  editedProductIds: string[];
 }
 
 export const initialOrderState: OrderData = {
-  order: {
+  order: null,
+  request: null,
+  principalWorkspaceDetails: {
+    sellerId: '',
+    customerId: '',
+    inviteId: '',
     id: '',
   },
+  fulfillmentLocations: null,
+  editedProductIds: [],
 };
 
 export const ordersSlice = createSlice({
   name: SLICE_FEATURE_KEY,
   initialState: initialOrderState,
   reducers: {
-    addOrder(state, action: PayloadAction<ActiveOrder>) {
+    addOrder(state, action: PayloadAction<CreateOrderResponse>) {
       state.order = action.payload;
     },
+    addFulfillments(state, action: PayloadAction<FulfillmentLocationResponse>) {
+      state.fulfillmentLocations = action.payload.locations;
+    },
+    addOrderRequest(state, action: PayloadAction<CreateOrderRequest>) {
+      state.request = action.payload;
+    },
+    updatePrincipalWorkspaceDetails(
+      state,
+      action: PayloadAction<PrincipalWorkspaceDetails>
+    ) {
+      state.principalWorkspaceDetails = action.payload;
+    },
+    updateEditedProductIds(state, action: PayloadAction<string[]>) {
+      state.editedProductIds = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      ordersApi.endpoints.createOrUpdateOrder.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.addOrder(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.getOrderDetail.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.addOrder(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.getFulfillmentLocations.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.addFulfillments(state, action);
+      }
+    );
   },
 });
 
 export const ordersReducer = ordersSlice.reducer;
 
-export const { addOrder } = ordersSlice.actions;
+export const {
+  addOrder,
+  updatePrincipalWorkspaceDetails,
+  addOrderRequest,
+  updateEditedProductIds,
+} = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
   rootState[SLICE_FEATURE_KEY];
 
 export const getActiveOrder = createSelector(
   getOrdersSliceState,
-  (state) => state.order
+  (state) => state?.order
+);
+export const getPrincipalWorkspaceDetails = createSelector(
+  getOrdersSliceState,
+  (state) => state?.principalWorkspaceDetails
+);
+export const getOrderRequest = createSelector(
+  getOrdersSliceState,
+  (state) => state?.request
+);
+export const getFulfillmentLocations = createSelector(
+  getOrdersSliceState,
+  (state) => state?.fulfillmentLocations
+);
+export const getEditedProductIds = createSelector(
+  getOrdersSliceState,
+  (state) => state?.editedProductIds
 );

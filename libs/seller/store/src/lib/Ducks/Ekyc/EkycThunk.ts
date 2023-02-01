@@ -24,10 +24,7 @@ export const getEkycDetails = (payload) => async (dispatch) => {
     dispatch(getEkycSuccess({ ekycDetails: kycData }));
     //@ts-ignore
     const workspace = workspacesOperations.getWorkspaceById(workspaceId);
-    const updatedWorkspace = {
-      ...workspace,
-      isInZonoMoney: kycData?.kycStatus === 'APPROVED',
-    };
+
     dispatch(workspacesOperations.updateWorkspace(workspace));
     return response;
   } catch (err) {

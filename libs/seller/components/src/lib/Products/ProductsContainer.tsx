@@ -1,11 +1,16 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ActivityIndicator, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
+  getEditState,
+  getFacetFilterState,
   getProductsState,
+  getAppliedFilters,
   getSelectedPrincipal,
+  linkedWorkspacesOperations,
+  Products,
   productsOperations,
   useAppSelector,
   userOperations,
@@ -17,23 +22,65 @@ import ProductsHeader from './ProductsHeader';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
+import { PrincipalHeader } from '../PrincipalHeader';
+import { AppliedSmartFilterView } from '../SmartFilter';
 
+interface facet {
+  id: number;
+  parentId: number;
+  selected: boolean;
+  value: string;
+}
+
+interface facetFilter {
+  facetId: number;
+  facetValueId: number[];
+}
 const ProductsContainer = (props) => {
-  const { getProductsListData, uploadProducts } = props;
+  const { getProductsListData, uploadProducts, workspaceId } = props;
   const state = useAppSelector(getProductsState);
-  const selectedLinkedWorkSpace =
-    useAppSelector(getSelectedPrincipal)?.principalWorkspaceId;
-
-  const getData = async () => {
-    let obj = {
-      workspaceId: selectedLinkedWorkSpace,
-      // workspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-    };
-    await getProductsListData(obj);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const salesPage = props?.route?.params?.salesView;
+  const [response, setResponse] = useState<Products>();
+  const [pageNo, setPageNo] = useState(1);
+  const [searchKey, setSearchKey] = useState('');
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const editProductDetails = useAppSelector(getEditState);
+  const [editableView, setEditableView] = useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [emptyView, setEmptyView] = useState(false);
+  const [showAppliedFilter, setShowAppliedFilter] = useState(false);
+  const pageSize = 20;
+  const onCreate = () => {
+    setIsOpen(true);
+    setEditableView(true);
+    setEmptyView(true);
   };
+  const getData = async (facetFilter?: facetFilter[]) => {
+    const obj = salesPage
+      ? {
+          workspaceId: workspaceId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey: searchKey,
+          includeFacets: true,
+          facetFilter: facetFilter,
+        }
+      : {
+          workspaceId: selectedPrincipal?.principalWorkspaceId,
+          customerWorksapceId: selectedPrincipal?.workspaceId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          searchKey: searchKey,
+          includeFacets: true,
+          facetFilter: facetFilter,
+        };
 
+    const res = await getProductsListData(obj);
+    setResponse(res);
+  };
   const pickDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
       mapper: [],
     });
@@ -55,13 +102,42 @@ const ProductsContainer = (props) => {
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);
   };
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   useEffect(() => {
-    if (!_.isEmpty(selectedLinkedWorkSpace)) {
-      getData();
-    }
-  }, [selectedLinkedWorkSpace]);
+    let temp: facet[] = [];
+    appliedFilters?.listInputItem &&
+      Object.values(appliedFilters?.listInputItem)?.map(
+        (x) => (temp = [...temp, ...x])
+      );
+    const tempArr = temp?.map((x) => {
+      if (x?.selected) {
+        return { facetId: x?.parentId, facetValueId: [x?.id] };
+      } else {
+        return null;
+      }
+    });
 
+    const filterResult = tempArr?.filter((x) => !_.isNull(x));
+    getData(filterResult);
+    if (!_.isEmpty(filterResult)) {
+      setShowAppliedFilter(true);
+    } else {
+      setShowAppliedFilter(false);
+    }
+  }, [
+    pageNo,
+    searchKey,
+    workspaceId,
+    selectedPrincipal,
+    editProductDetails,
+    appliedFilters,
+    showAppliedFilter,
+  ]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey]);
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}
@@ -73,19 +149,52 @@ const ProductsContainer = (props) => {
       }}
     >
       <View style={styles.header}>
-        <SalesHeader />
+        {salesPage ? <SalesHeader onCreate={onCreate} /> : <PrincipalHeader />}
       </View>
-      <ProductsHeader records={state?.product?.length} />
+      <ProductsHeader
+        records={state?.product?.length}
+        pageNo={pageNo}
+        setPageNo={setPageNo}
+        startRecord={response?.startRecord ?? 0}
+        endRecord={response?.endRecord ?? 0}
+        totalRecords={response?.total ?? 0}
+        lastPage={Math.ceil(response?.total / pageSize)}
+        isSearchActive={isSearchActive}
+        setIsSearchActive={setIsSearchActive}
+        searchKey={searchKey}
+        setSearchKey={setSearchKey}
+      />
+      {showAppliedFilter && <AppliedSmartFilterView />}
+
       {state?.productLoadingState ? (
-        <div style={{ overflowY: 'scroll', overflowX: 'hidden' }}>
-          <ProductsTable />
+        <div style={{ height: '80%' }}>
+          <ProductsTable
+            workspaceId={
+              salesPage ? workspaceId : selectedPrincipal?.principalWorkspaceId
+            }
+            editIcon={salesPage}
+            isOpen={isOpen}
+            setIsOpen={setIsOpen}
+            editableView={editableView}
+            setEditableView={setEditableView}
+            emptyView={emptyView}
+            setEmptyView={setEmptyView}
+          />
         </div>
       ) : (
         <View style={{ marginTop: '21%' }}>
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>
       )}
-      <UploadSalesFloatingNav handleProductsUpload={handleProductsUpload} />
+      {salesPage
+        ? !isOpen && (
+            <div style={{ zIndex: 99999 }}>
+              <UploadSalesFloatingNav
+                handleProductsUpload={handleProductsUpload}
+              />
+            </div>
+          )
+        : null}
     </LinearGradient>
   );
 };
@@ -94,6 +203,7 @@ const styles = EStyleSheet.create({
   header: {
     height: '7%',
     flexDirection: 'row',
+    zIndex: 9999,
   },
 });
 

@@ -7,6 +7,7 @@ import {
   DocumentDownloader,
 } from '@zonofi/seller-helpers';
 import { SVGS } from '../Assets';
+DocumentDownloader;
 
 const UploadSalesFloatingNav = (props) => {
   const { handleProductsUpload } = props;
@@ -15,16 +16,16 @@ const UploadSalesFloatingNav = (props) => {
   const { colors, fonts } = theme;
 
   const actions = [
-    // {
-    //   icon: <img src={SVGS.UploadInvoiceHistory} />,
-    //   name: 'sampleUploadRecord',
-    //   text: 'Sample Upload Record',
-    //   position: 1,
-    //   color: '#9295a5',
-    //   buttonSize: 40,
-    //   textStyle: [{ color: colors.white }, fonts.semiBold],
-    //   textBackground: '#252630',
-    // },
+    {
+      icon: <img src={SVGS.UploadInvoiceHistory} />,
+      name: 'sampleProductUpload',
+      text: 'Sample Product Upload',
+      position: 1,
+      color: '#9295a5',
+      buttonSize: 40,
+      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textBackground: '#252630',
+    },
     {
       icon: <img src={SVGS.UploadInvoice} />,
       name: 'uploadProducts',
@@ -40,15 +41,15 @@ const UploadSalesFloatingNav = (props) => {
   const onPressItem = (type) => {
     setFloatingIcon(!floatingIcon);
     switch (type) {
-      case 'sampleUploadRecord':
+      case 'sampleProductUpload':
         AnalyticsService.logEvent({
-          category: 'Payment',
+          category: 'Product',
           action: 'sample_import_file_tab_clicked',
         });
         const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
         DocumentDownloader.downloadFile(
-          `${publicLink}${'assets/templates/SamplePaymentUploadFile.csv'}`,
-          'SamplePaymentUploadFile.csv'
+          `${publicLink}${'assets/templates/productUpload.csv'}`,
+          'productUpload.csv'
         );
         break;
       case 'uploadProducts':

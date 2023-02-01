@@ -62,7 +62,7 @@ const PrincipalDropDown = (props) => {
             backgroundColor: '#3A3D4A',
             zIndex: 1000,
             borderRadius: 6,
-            marginTop: show ? '11rem' : '0%',
+            marginTop: show ? '8rem' : '0%',
             paddingLeft: 2,
             paddingRight: 2,
           }}
@@ -100,7 +100,7 @@ const PrincipalDropDown = (props) => {
           {show && (
             <ScrollView
               style={{
-                height: 170,
+                height: 130,
               }}
             >
               {linkedWorkSpaces?.map((el) => {

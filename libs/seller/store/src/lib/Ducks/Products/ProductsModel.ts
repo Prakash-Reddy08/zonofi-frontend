@@ -1,73 +1,120 @@
-export type Products = Product[];
+export interface Products {
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  products: Product[];
+  facets: Facet[];
+}
 
 export interface Product {
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: any;
-  enabled: boolean;
-  id: number;
-  customFields: CustomFields;
-  assets: any[];
-  channel: Channel;
-  facetValues: any[];
-  variants: Variant[];
-  translations: Translation[];
-}
-
-export interface CustomFields {
   parentSku: string;
-}
-
-export interface Channel {
-  token: string;
-  createdAt: string;
-  updatedAt: string;
-  code: string;
-  defaultLanguageCode: string;
-  currencyCode: string;
-  pricesIncludeTax: boolean;
-  id: number;
-  customFields: CustomFields2;
-}
-
-export interface CustomFields2 {
-  workspaceName: string;
-}
-
-export interface Variant {
-  priceIncludesTax: boolean;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: any;
   enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+}
+
+export interface ProductVariant {
+  facets: Facet[];
+  taxCategory: TaxCategory;
+  price: number;
   sku: string;
+  sortOrder: number;
   stockOnHand: number;
   stockAllocated: number;
   outOfStockThreshold: number;
   useGlobalOutOfStockThreshold: boolean;
   trackInventory: string;
   id: number;
+  taxCategoryId: number;
   productId: number;
-  productVariantPrices: ProductVariantPrice[];
-  price: number;
-  priceWithTax: number;
-}
-
-export interface ProductVariantPrice {
-  createdAt: string;
-  updatedAt: string;
-  price: number;
-  id: number;
-  channelId: number;
-}
-
-export interface Translation {
-  createdAt: string;
-  updatedAt: string;
-  languageCode: string;
   name: string;
-  slug: string;
-  description: string;
-  shortDescription: any;
+  shortName: string;
+  shortDescription: string;
+  productVariantId: string;
+  ean: string;
+  erpId: string;
+  saleUOM: string;
+  hsnCode: string;
+  baseUom: string;
+  warrentyInformation: string;
+  condition: string;
+  packSize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  color?: string;
+}
+
+export interface Facet {
   id: number;
+  name: string;
+  facetCode: string;
+  createdAt: string;
+  updatedAt: string;
+  values: Value[];
+}
+
+export interface TaxCategory {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface Facet2 {
+  createdAt: string;
+  updatedAt: string;
+  isPrivate: boolean;
+  code: string;
+  id: number;
+  values: Value[];
+  name: string;
+}
+
+export interface Value {
+  id: number;
+  facetValue: string;
+  facetValueCode: string;
+  createdAt: string;
+  updatedAt: string;
+  parentId?: number;
+}
+
+export type ProductDetailsResponseList = ProductDetailsResponse[];
+
+export interface ProductDetailsResponse {
+  parentSku: string;
+  enabled: boolean;
+  id: number;
+  productVariants: ProductVariant[];
+}
+
+export interface ProductDetailsRequest {
+  productVariantIds: number[];
+  workspaceId: string;
+}
+
+export interface createProductRequest {
+  parentSku: string;
+  name: string;
+  productVariants: ProductVariant[];
+  facets: any[];
+  customFields: any;
+  productAttributes: ProductAttribute[];
+}
+
+export interface FacetValue {
+  facetValue: string;
+  facetValueCode: string;
+}
+
+export interface ProductAttribute {
+  baseUom: string;
+  packSize: number;
+}
+
+export interface FacetData {
+  facetId: number;
+  facetValueId: number[];
 }

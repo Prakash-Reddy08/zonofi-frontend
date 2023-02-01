@@ -1,0 +1,301 @@
+import _ from 'lodash';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  FlatList,
+  Modal,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { TextInput } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { CheckListItem } from '../check-list-item/check-list-item';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+import { hash, titleTruncate } from '../helpers';
+import { DropDownOptions } from '../types';
+
+/* eslint-disable-next-line */
+export interface SelectDropDownProps {
+  title?: string;
+  onSelect?: (value: string) => void;
+  optionList: DropDownOptions[];
+  multiSelect?: boolean;
+  disabled?: boolean;
+  initialValue?: DropDownOptions[];
+}
+
+export const SelectDropDown: React.FC<SelectDropDownProps> = ({
+  title,
+  onSelect,
+  optionList,
+  multiSelect = false,
+  disabled = false,
+  initialValue,
+}) => {
+  const DropdownButton = useRef(undefined);
+  const [focus, setFocus] = useState(false);
+  const [value, setValue] = useState<DropDownOptions[]>([]);
+  const [selectedItem, setSelectedItem] = useState<string[]>([]);
+  useEffect(() => {
+    if (initialValue) {
+      setValue(initialValue);
+      setSelectedItem(initialValue.map((x) => x?.id));
+    }
+  }, [initialValue]);
+
+  const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
+
+  const toggleDropdown = (): void => {
+    focus ? setFocus(false) : openDropdown();
+  };
+
+  const openDropdown = (): void => {
+    if (DropdownButton && DropdownButton.current) {
+      DropdownButton?.current?.measure(
+        (
+          _fx: number,
+          _fy: number,
+          w: number,
+          h: number,
+          px: number,
+          py: number
+        ) => {
+          setDropdown({ top: py + h, left: px, width: w });
+        }
+      );
+    }
+    setFocus(true);
+  };
+
+  const onItemPress = (id: string) => {
+    if (multiSelect) {
+      if (selectedItem.includes(id)) {
+        setSelectedItem(selectedItem.filter((x) => x !== id));
+      } else {
+        setSelectedItem([...selectedItem, id]);
+      }
+    } else {
+      setSelectedItem([id]);
+    }
+    if (onSelect) {
+      onSelect(id);
+    }
+    setFocus(false);
+  };
+
+  useEffect(() => {
+    setValue(optionList.filter((x) => selectedItem.includes(x.id)));
+  }, [selectedItem]);
+
+  const backGrounds = [
+    colors.pastelRed.color,
+    colors.chineseGold.color,
+    colors.middleBlue.color,
+    colors.acidGreen.color,
+    colors.titaniumYellow.color,
+    colors.munsellGreen.color,
+    colors.vividOrchid.color,
+    colors.blue.color,
+    colors.byzontine.color,
+    colors.uclaBlue.color,
+  ];
+
+  const getTag = (item: DropDownOptions) => {
+    const bgColor = backGrounds[hash(item.mainText, backGrounds.length)];
+    return (
+      <View
+        style={[
+          { backgroundColor: bgColor, borderColor: bgColor },
+          styles.tagContainer,
+        ]}
+      >
+        <Text style={styles.tagText}>{titleTruncate(item.mainText, 12)}</Text>
+        {!disabled && (
+          <Icon
+            type="entypo"
+            name="cross"
+            size={15}
+            color={colors.white.color}
+            onPress={() => onItemPress(item.id)}
+          />
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <TouchableOpacity
+      ref={DropdownButton}
+      style={[
+        styles.container,
+        { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+      ]}
+      onPress={toggleDropdown}
+      disabled={disabled}
+    >
+      {multiSelect && !_.isEmpty(value) ? (
+        <View style={{ width: '95%' }}>
+          <Text style={styles.regularText14Grey}>{title}</Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ flexDirection: 'row' }}>
+              {value.map((item) => getTag(item))}
+            </View>
+            {!disabled && (
+              <Icon
+                type="entypo"
+                name="cross"
+                size={15}
+                color={colors.white.color}
+                onPress={() => setSelectedItem([])}
+              />
+            )}
+          </View>
+        </View>
+      ) : (
+        <TextInput
+          label={<Text style={styles.regularText14Grey}>{title}</Text>}
+          theme={{
+            colors: {
+              primary: colors.transparent.color,
+              text: colors.white.color,
+              accent: colors.transparent.color,
+              background: colors.transparent.color,
+            },
+            fonts: {
+              regular: styles.boldText16,
+            },
+          }}
+          value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          editable={false}
+          style={{ width: '80%' }}
+          underlineColor={colors.transparent.color}
+        />
+      )}
+      {!disabled &&
+        (focus ? (
+          <Icon
+            type={'antdesign'}
+            name={'caretup'}
+            size={15}
+            color={colors.manatee.color}
+            onPress={toggleDropdown}
+          />
+        ) : (
+          <Icon
+            type={'antdesign'}
+            name={'caretdown'}
+            size={15}
+            color={colors.manatee.color}
+            onPress={toggleDropdown}
+          />
+        ))}
+      {focus && (
+        <Modal visible={focus} transparent animationType="none">
+          <TouchableOpacity
+            style={styles.overlay}
+            onPress={() => setFocus(false)}
+          >
+            <View
+              style={[
+                styles.list,
+                {
+                  top: dropdown.top,
+                  left: dropdown.left,
+                  width: dropdown.width,
+                },
+              ]}
+            >
+              <FlatList
+                data={optionList}
+                renderItem={({ item }) => (
+                  <CheckListItem
+                    listItem={{
+                      id: item.id,
+                      value: item.mainText,
+                    }}
+                    onPress={onItemPress}
+                    selectedIds={selectedItem}
+                  />
+                )}
+                scrollEnabled={true}
+                nestedScrollEnabled={true}
+              />
+            </View>
+          </TouchableOpacity>
+        </Modal>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingRight: wp(2),
+    paddingLeft: wp(1),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderColor: colors.onyx.color,
+    marginVertical: hp(1),
+  },
+  regularText14Grey: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.manatee.color,
+  },
+  boldText16: {
+    ...fontConfig.default.semiBold,
+    fontSize: 16,
+    color: colors.white.color,
+  },
+  tagContainer: {
+    borderWidth: 0.5,
+    borderRadius: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 3,
+    marginVertical: 3,
+    alignItems: 'center',
+  },
+  tagText: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+    lineHeight: 25,
+  },
+  list: {
+    maxHeight: hp(30),
+    position: 'absolute',
+    backgroundColor: colors.darkGunmetal.color,
+    width: '100%',
+    borderColor: colors.manatee.color,
+    borderRadius: 6,
+    shadowColor: '#000000',
+    shadowRadius: 4,
+    shadowOffset: { height: 4, width: 0 },
+    shadowOpacity: 0.5,
+    paddingHorizontal: wp(1),
+  },
+  overlay: {
+    width: '100%',
+    height: '100%',
+  },
+});
+
+export default SelectDropDown;

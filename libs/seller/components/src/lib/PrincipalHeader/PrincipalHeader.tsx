@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useTheme } from 'react-native-paper';
+import { ActivityIndicator, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
@@ -22,14 +22,20 @@ import {
   workspacesOperations,
   dispatch,
   updateSelectedPrincipal,
+  ListInputItemOptions,
+  BooleanInputItemOptions
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
-
+import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
+import { envConfig } from '@zonofi/seller-helpers';
+import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
+import SmartFilter from '../SmartFilter/SmartFilter';
 
-interface ZonoMoneyHeaderProps {}
+
+import { SharedDataContext } from '@zonofi/shared';
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -37,6 +43,10 @@ const PrincipalHeader = ({
   disable,
   workspaceData,
   getLedgerPartyList,
+  detailsData,
+  setDetailsData,
+  // buttonVariant,
+  // setButtonVariant,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -44,10 +54,49 @@ const PrincipalHeader = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
-  const ordersApp = route.name === 'order' || route.name === 'orderApp';
+  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
+  const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
+  const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [submitloading, setSubmitLoading] = useState(false);
+  const [buttonVariant, setButtonVariant] = useState('');
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+
+  useEffect(() => {
+    if (sharedContext?.includes('order-list')) {
+      setButtonVariant('CreateOrder');
+    } else if (sharedContext?.includes('order-details')) {
+      setButtonVariant('SubmitOrder');
+    } else if (sharedContext?.includes('schemes')) {
+      setButtonVariant('CreateScheme');
+    }
+  }, [sharedContext]);
+
+  const handleSubmitOrder = async () => {
+    const orderId = sharedContext?.match(/\d/g)?.join("")
+    setSubmitLoading(true);
+    const payload = {
+      workspaceId: selectedPrincipal.principalWorkspaceId,
+      //bad Patch
+      orderId: orderId
+    };
+    const res = await dispatch(changeOrderDetailsStatus(payload));
+    if (res) {
+      linkTo(`/admin/principal/commerceApp`);
+      setSharedContext('order-list');
+    }
+    AlertMessage(
+      'Success',
+      `Order ${orderId} updated successfully`,
+      true
+    );
+    setSubmitLoading(false);
+  };
+  const NewAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
+    ?.split(',');
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -133,6 +182,7 @@ const PrincipalHeader = ({
               />
             </View>
           )}
+
           {disable ? (
             <View style={[styles.tabView]}>
               <View
@@ -226,6 +276,26 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
+              <View style={{ marginLeft: '26%' }}>
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    claimsApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'PrincipalProducts' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </View>
             </View>
           ) : (
             <View style={styles.tabView}>
@@ -293,7 +363,11 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('order');
+                  NewAppPrincipalIds?.includes(
+                    selectedPrincipal?.principalWorkspaceId
+                  )
+                    ? navigateTo('commerceApp')
+                    : navigateTo('order');
                 }}
               >
                 <Text
@@ -340,10 +414,130 @@ const PrincipalHeader = ({
                   />
                 )}
               </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('PrincipalProducts', '');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+
+                    fonts.bold,
+                    route.name === 'PrincipalProducts'
+                      ? styles.selectedTab
+                      : styles.tab,
+                    styles.paddingLeftTwenty,
+                  ]}
+                >
+                  Products
+                </Text>
+                {route.name === 'PrincipalProducts' && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ marginLeft: '26%' }}
+                onPress={() => {
+                  navigateTo('schemes');
+                }}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    schemesApp ? styles.selectedTab : styles.tab,
+                  ]}
+                >
+                  Schemes
+                </Text>
+                {schemesApp && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
+              </TouchableOpacity>
             </View>
           )}
         </View>
       </Animated.View>
+      {route.name === 'PrincipalProducts' && (
+        <View style={{ marginRight: '3%' }}>
+          <SmartFilter
+            //booleanInputItemOptions={[BooleanInputItemOptions.PendingPayment]}
+            listInputItemOptions={[ListInputItemOptions.productsFacets]}
+          />
+        </View>
+      )}
+
+      {ordersApp &&
+        NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
+        buttonVariant !== '' &&
+        buttonVariant !== 'CreatingOrder' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
+            }}
+            onPress={async () => {
+              buttonVariant === 'SubmitOrder'
+                ? await handleSubmitOrder()
+                : linkTo('/admin/principal/emptyOrder');
+            }}
+          >
+            {buttonVariant === 'SubmitOrder' ? (
+              submitloading ? (
+                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+              ) : (
+                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                  Submit Order
+                </Text>
+              )
+            ) : (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                Create Order
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
+      {schemesApp && buttonVariant === 'CreateScheme' && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            marginRight: '2%',
+          }}
+          onPress={() => {
+            linkTo('/admin/principal/createScheme');
+          }}
+        >
+          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+            Create Scheme
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   ) : (
     <View
@@ -431,7 +625,7 @@ const PrincipalHeader = ({
             <TouchableOpacity
               style={{ marginLeft: '50%' }}
               onPress={() => {
-                navigateTo('order');
+                navigateTo('commerceApp');
               }}
             >
               <Text
@@ -646,7 +840,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

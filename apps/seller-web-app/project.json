@@ -97,5 +97,5 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["communication-web-app"]
+  "implicitDependencies": ["communication-web-app", "commerce-web-app"]
 }

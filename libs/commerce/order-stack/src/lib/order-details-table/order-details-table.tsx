@@ -1,299 +1,386 @@
-import { currencyFormat, ReactTable } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import {
+  getActiveOrder,
+  getPrincipalWorkspaceDetails,
+  OrderLine,
+  useAddItemsToOrderMutation,
+  useGetProductsDetailsMutation,
+  useAppSelector,
+  useLazyGetOrderDetailQuery,
+  getEditedProductIds,
+  updateEditedProductIds,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
+import { colors, fontConfig, ReactTable } from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { ActivityIndicator } from 'react-native-paper';
+import { SVGS } from '@zonofi/commerce-design-system';
+import Popup from 'reactjs-popup';
 
 interface OrderDetailsTableProps {
-  orderStatus: 'draft' | 'submitted' | 'confirmed' | 'billed';
+  orderStatus: string;
+  orderLineData: OrderLine[];
+  workspaceId: string;
+  orderId: number;
 }
 
-interface orderData {
-  sku: string;
-  title: string;
-  price: number;
-  offerPrice?: number;
+interface ProductQnty {
+  id: number;
   quantity: number;
-  unit: string;
-  value: number;
+  update: boolean;
+  addLoading?: boolean;
 }
-
-const MOCK_DATA = [
-  {
-    sku: '834AE36442',
-    title: 'Goodknight Active +Coil (Low Smoke )',
-    price: 200,
-    offerPrice: 175,
-    quantity: 46,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36443',
-    title: 'Goodknight Cool Gel',
-    price: 175,
-    quantity: 34,
-    unit: 'CSE',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36444',
-    title: 'Goodknight Fabric Roll -on',
-    price: 175,
-    quantity: 67,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36445',
-    title: 'Goodknight Fast Card',
-    price: 200,
-    offerPrice: 175,
-    quantity: 12,
-    unit: 'CSE',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36446',
-    title: 'Goodknight Gold Flash',
-    price: 175,
-    quantity: 34,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36447',
-    title: 'Goodknight Green Shakti Coil',
-    price: 175,
-    quantity: 57,
-    unit: 'CSE',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36448',
-    title: 'Goodknight Jumbo /Mini -Jumbo Coil',
-    price: 175,
-    quantity: 89,
-    unit: 'DZ',
-    value: 1137740,
-  },
-  {
-    sku: '834AE36449',
-    title: 'Goodknight Mosquito Repellant Cream',
-    price: 200,
-    offerPrice: 175,
-    quantity: 89,
-    unit: 'CSE',
-    value: 1137740,
-  },
-];
 
 export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   orderStatus,
+  orderLineData,
+  workspaceId,
+  orderId,
 }) => {
-  const [data, setData] = useState(MOCK_DATA);
+  const [getProductDetails, ProductDetailsResponse] =
+    useGetProductsDetailsMutation();
+  const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
+  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
+  const getOrderDetails = useAppSelector(getActiveOrder);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const [fetch] = useLazyGetOrderDetailQuery();
+  const [focusedInputId, setFocusedInputId] = useState<string>();
+  const editedProductIds = useAppSelector(getEditedProductIds);
+  const [editedId, setEditedId] = useState('');
 
   useEffect(() => {
-    const data = MOCK_DATA.map((object) => {
-      return { ...object, id: object.sku };
+    setProductQnty(
+      orderLineData?.map((product) => {
+        return {
+          id: parseInt(product?.productVariantId),
+          quantity: product?.quantity,
+          update: false,
+        };
+      })
+    );
+    const productVariantIds = orderLineData?.map((product) =>
+      parseInt(product?.productVariantId)
+    );
+    getProductDetails({
+      body: { productVariantIds },
+      workspaceId: principalWorkspaceDetails?.sellerId,
     });
-    setData(data);
-  }, [MOCK_DATA]);
+  }, [orderLineData]);
 
-  const columns = useMemo(
-    () => [
-      {
-        id: 'sku',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
+  const updateQuantity = (productId: string, value: string) => {
+    setProductQnty(
+      productQnty.map((x) => {
+        return x.id === parseInt(productId)
+          ? {
+              ...x,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+            }
+          : x;
+      })
+    );
+  };
 
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
-                fontFamily: 'Fira Sans',
-                fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
-                paddingLeft: 17,
-              }}
-            >
-              SKU
-            </div>
-          );
+  const setUpdateQuantityLoading = (id?: string) => {
+    if (id) {
+      setProductQnty(
+        productQnty.map((x) => {
+          return x.id === parseInt(id)
+            ? {
+                ...x,
+                addLoading: true,
+              }
+            : x;
+        })
+      );
+    } else {
+      setProductQnty(
+        productQnty.map((x) => {
+          return x.addLoading ? { ...x, addLoading: false } : x;
+        })
+      );
+    }
+  };
+
+  const addOrder = (pId: string) => {
+    setUpdateQuantityLoading(pId);
+    setEditedId(pId);
+    if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
+      addToOrder({
+        body: {
+          orderId: getOrderDetails.id.toString(),
+          lines: [
+            {
+              productVariantId: pId,
+              quantity:
+                productQnty.find((x) => x.id === parseInt(pId))?.quantity ?? 0,
+            },
+          ],
         },
-        accessor: (data: orderData) => {
-          return (
-            <div
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                color: '#FFFFFF',
-                paddingLeft: 17,
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              {data.sku}
-            </div>
-          );
-        },
+        workspaceId: principalWorkspaceDetails?.sellerId,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
+      const isProductIdExist = !editedProductIds.includes(editedId);
+      isProductIdExist &&
+        dispatch(updateEditedProductIds([...editedProductIds, editedId]));
+      if (workspaceId && orderId) {
+        fetch({
+          workspaceId: workspaceId,
+          orderId: orderId,
+        });
+      }
+      setUpdateQuantityLoading();
+    }
+  }, [addToOrderResponse, workspaceId, orderId]);
+
+  const columns = [
+    {
+      id: 'sku',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 2,
+              borderBottomColor: colors.charlestonGreen.secondary,
+
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              ...fontConfig.default.regular,
+
+              fontSize: 12,
+              color: colors.manatee.color,
+              paddingLeft: 17,
+            }}
+          >
+            SKU
+          </div>
+        );
       },
-      {
-        id: 'title',
-        Header: () => {
-          return (
+      accessor: (data: OrderLine) => {
+        return (
+          <div
+            style={{
+              ...fontConfig.default.regular,
+              fontSize: 14,
+              color: colors.white.color,
+              paddingLeft: 17,
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {data?.sku ?? '-'}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'title',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 2,
+              borderBottomColor: colors.charlestonGreen.secondary,
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              ...fontConfig.default.regular,
+
+              fontSize: 12,
+              color: colors.manatee.color,
+            }}
+          >
+            Title
+          </div>
+        );
+      },
+      accessor: (data: OrderLine) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'left',
+              width: '82%',
+              marginLeft: '2.8%',
+            }}
+          >
             <div
               style={{
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
                 justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
-                fontFamily: 'Fira Sans',
-                fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
               }}
             >
-              Title
+              {data?.skuName ?? '-'}
             </div>
-          );
-        },
-        accessor: (data: orderData) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'left',
-              }}
-            >
+            {/* {true ? (
+              <img src={SVGS.offerIcon} style={{ marginLeft: 10 }} />
+            ) : (
+              <img src={SVGS.primaryIcon} style={{ marginLeft: 10 }} />
+            )} */}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'price',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 2,
+              borderBottomColor: colors?.charlestonGreen?.secondary,
+              display: 'flex',
+              alignItems: 'center',
+              ...fontConfig.default.regular,
+              fontSize: 12,
+              color: colors.manatee.color,
+              width: '87%',
+            }}
+          >
+            Price
+          </div>
+        );
+      },
+      accessor: (data: OrderLine) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '5.4%',
+            }}
+          >
+            {data?.discountedLinePriceWithTax ? (
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  color: '#FFFFFF',
-                  justifyContent: 'left',
+                  flexDirection: 'row',
                   display: 'flex',
-                  alignItems: 'center',
                 }}
               >
-                {data.title}
-              </div>
-              {data.offerPrice && (
-                <Icon
-                  name="brightness-percent"
-                  type="material-community"
-                  color="#A39B36"
-                  size={20}
-                />
-              )}
-            </div>
-          );
-        },
-      },
-      {
-        id: 'price',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'right',
-                display: 'flex',
-                alignItems: 'center',
-                fontFamily: 'Fira Sans',
-                fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
-                paddingRight: '10%',
-              }}
-            >
-              Price
-            </div>
-          );
-        },
-        accessor: (data: orderData) => {
-          return (
-            <div
-              style={{
-                justifyContent: 'right',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              {data.offerPrice ? (
                 <div
                   style={{
-                    flexDirection: 'row',
-                    display: 'flex',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: 'Fira Sans',
-                      fontSize: 14,
-                      color: '#9295A5',
-                      textDecoration: 'line-through',
-                      marginRight: 20,
-                    }}
-                  >
-                    {currencyFormat.format(data.price)}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: 'Fira Sans',
-                      fontSize: 14,
-                      color: '#FFFFFF',
-                    }}
-                  >
-                    {currencyFormat.format(data.offerPrice)}
-                  </div>
-                </div>
-              ) : (
-                <div
-                  style={{
-                    fontFamily: 'Fira Sans',
+                    ...fontConfig.default.regular,
                     fontSize: 14,
-                    color: '#FFFFFF',
+                    color: colors.manatee.color,
+                    textDecoration: 'line-through',
+                    marginRight: 20,
                   }}
                 >
-                  {currencyFormat.format(data.price)}
+                  ₹{data?.unitPrice}
                 </div>
-              )}
-            </div>
-          );
-        },
+                <div
+                  style={{
+                    ...fontConfig.default.regular,
+                    fontSize: 14,
+                    color: colors.white.color,
+                  }}
+                >
+                  ₹{data?.discountedLinePriceWithTax}
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  ...fontConfig.default.regular,
+                  fontSize: 14,
+                  color: colors.white.color,
+                }}
+              >
+                ₹{data?.unitPrice}
+              </div>
+            )}
+          </div>
+        );
       },
-      {
-        id: 'quantity',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-                fontFamily: 'Fira Sans',
-                fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
-              }}
-            >
-              Quantity
-            </div>
-          );
-        },
-        accessor: (data: orderData) => {
-          return orderStatus === 'draft' || orderStatus === 'submitted' ? (
+    },
+    {
+      id: 'quantity',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 2,
+              borderBottomColor: colors.charlestonGreen.secondary,
+              justifyContent: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              ...fontConfig.default.regular,
+
+              fontSize: 12,
+              color: colors.manatee.color,
+            }}
+          >
+            Quantity
+          </div>
+        );
+      },
+      accessor: (data: OrderLine) => {
+        const selectedOrder = productQnty?.find(
+          (x) => x.id === parseInt(data?.productVariantId)
+        );
+        const qnty = selectedOrder?.quantity ?? 0;
+        const changeQuantity = selectedOrder?.update ?? false;
+        const updateQuantityLoading = selectedOrder?.addLoading;
+        const productVariantAttribute = ProductDetailsResponse?.data?.find(
+          (x) => x.id === parseInt(data?.productVariantId)
+        )?.productVariantAttribute;
+
+        const minOrderQty =
+          _.isUndefined(productVariantAttribute?.minOrderQty) ||
+          productVariantAttribute?.minOrderQty === 0
+            ? 1
+            : productVariantAttribute?.minOrderQty ?? 1;
+
+        const maxOrderQty =
+          _.isUndefined(productVariantAttribute?.maxOrderQty) ||
+          productVariantAttribute?.maxOrderQty === 0
+            ? 1000
+            : productVariantAttribute?.maxOrderQty ?? 1000;
+
+        const qtyMultiplier =
+          _.isUndefined(productVariantAttribute?.qtyMultiplier) ||
+          productVariantAttribute?.qtyMultiplier === 0
+            ? 1
+            : productVariantAttribute?.qtyMultiplier ?? 1;
+
+        const baseUOM = productVariantAttribute?.baseUom ?? 'PCS';
+
+        const isAllowedQnty =
+          minOrderQty <= qnty &&
+          qnty <= maxOrderQty &&
+          qnty % qtyMultiplier === 0;
+
+        const isAllowedMultiplier =
+          minOrderQty > qnty ||
+          qnty > maxOrderQty ||
+          qnty % qtyMultiplier !== 0;
+
+        return orderStatus === 'PaymentAuthorized' ? (
+          <div
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              display: 'flex',
+              alignItems: 'flex-start',
+              paddingLeft: '45%',
+            }}
+          >
             <div
               style={{
                 flexDirection: 'row',
@@ -302,131 +389,378 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 alignItems: 'center',
               }}
             >
+              {isAllowedMultiplier && (
+                <div style={{ marginLeft: -20 }}>
+                  <Popup
+                    trigger={
+                      <img
+                        src={SVGS.infoOutlineIcon}
+                        style={{
+                          cursor: 'pointer',
+                          zIndex: 9999,
+                        }}
+                      />
+                    }
+                    on={['click']}
+                    position={['bottom center', 'top center']}
+                    closeOnDocumentClick
+                    contentStyle={{ zIndex: 1500 }}
+                    arrowStyle={{ color: '#34353e' }}
+                  >
+                    <div
+                      style={{
+                        backgroundColor: '#34353e',
+                        padding: '15px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#9295a5',
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '1px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        INCORRECT Quantity
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#fff',
+                          fontSize: '14px',
+                          paddingTop: '6px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        {qnty % qtyMultiplier !== 0
+                          ? `Please enter a quantity in multipliers of 
+                        ${qtyMultiplier}`
+                          : `Please enter a quantity between the range ${minOrderQty}
+                        - ${maxOrderQty}`}
+                      </p>
+                    </div>
+                  </Popup>
+                </div>
+              )}
+              {changeQuantity &&
+                isAllowedQnty &&
+                (!_.isUndefined(updateQuantityLoading)
+                  ? updateQuantityLoading && (
+                      <ActivityIndicator
+                        color={colors.white.color}
+                        size={20}
+                        style={{ marginLeft: -20 }}
+                      />
+                    )
+                  : null)}
+              {editedProductIds.includes(data?.productVariantId) &&
+                isAllowedQnty && (
+                  <Icon
+                    type="material"
+                    name="check-circle"
+                    color={colors.munsellGreen.color}
+                    size={20}
+                    style={{ marginLeft: -20 }}
+                  />
+                )}
               <input
-                type={'number'}
-                name="quantity"
-                value={data.quantity}
-                min="0"
+                className={
+                  (changeQuantity && isAllowedQnty) ||
+                  (editedProductIds.includes(data?.productVariantId) &&
+                    isAllowedQnty)
+                    ? 'editInputBoxSuccess'
+                    : isAllowedMultiplier
+                    ? 'editInputBoxFailed'
+                    : 'editInputBox'
+                }
+                onChange={(e) => {
+                  updateQuantity(data?.productVariantId, e.target.value);
+                }}
+                value={qnty}
                 style={{
-                  width: '15%',
+                  width: 47,
+                  height: 30,
                   display: 'inline-block',
-                  backgroundColor: 'transparent',
+                  padding: 3,
+                  borderWidth: 2,
+                  borderRadius: 8,
+                  color: '#FFFFFF',
+                  backgroundColor: colors.eerieBlack.primary,
+                  borderStyle: 'solid',
+                  textAlign: 'center',
+                  alignSelf: 'center',
+                  marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
+                }}
+                onBlur={() => isAllowedQnty && addOrder(data?.productVariantId)}
+                onFocus={() => {
+                  setFocusedInputId(data?.productVariantId);
+                }}
+              />
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  color: '#9295A5',
+                  marginLeft: 5,
+                }}
+              >
+                {baseUOM}
+              </div>
+            </div>
+            {focusedInputId === data?.productVariantId && (
+              <div
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: colors.lightGrey.color,
+                  fontFamily: 'Fira Sans',
+                  marginTop: 6,
+                  paddingLeft: 5,
+                  marginLeft: 5,
+                  fontStyle: 'italic',
+                }}
+              >
+                Limit • {minOrderQty} - {maxOrderQty}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+                marginRight: '2%',
+                marginLeft: '10%',
+              }}
+            >
+              {data?.quantity}
+            </div>
+            <div
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.manatee.color,
+              }}
+            >
+              {baseUOM}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'value',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 2,
+              borderBottomColor: colors.charlestonGreen.secondary,
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              ...fontConfig.default.regular,
+              fontSize: 12,
+              color: colors.manatee.color,
+              width: '34%',
+            }}
+          >
+            Value (₹)
+          </div>
+        );
+      },
+      accessor: (data: OrderLine) => {
+        const qnty =
+          productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
+            ?.quantity ?? 0;
+        return (
+          <div
+            style={{
+              justifyContent: 'space-between',
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '10%',
+              width: '80%',
+            }}
+          >
+            <div
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.zonoWhite.color,
+              }}
+            >
+              ₹
+              {(
+                qnty *
+                Number(data?.discountedLinePriceWithTax ?? data?.unitPrice)
+              ).toFixed(2)}
+            </div>
+            {/* <Icon
+              name="arrow-right-circle-outline"
+              type="material-community"
+              color={colors.manatee.color}
+              size={25}
+              style={{ paddingRight: '2%' }}
+            /> */}
+            <Popup
+              trigger={
+                <img
+                  src={SVGS.DownloadCircle}
+                  style={{
+                    cursor: 'pointer',
+                    zIndex: 9999,
+                    marginRight: '30px',
+                  }}
+                />
+              }
+              position={'bottom right'}
+              on={'click'}
+              closeOnDocumentClick
+              contentStyle={{ zIndex: 99999 }}
+            >
+              <div
+                style={{
+                  backgroundColor: colors.blackLinearGradient.firstcolor,
+                  borderRadius: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 520,
+                  height: 120,
                   padding: 10,
-                  paddingRight: 0,
-                  borderColor: '#9295A580',
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  color: '#FFFFFF',
-                  marginRight: '1%',
-                  marginLeft: '45%',
-                }}
-              />
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  color: '#9295A5',
+                  boxShadow: '0px 0px 10px #00000040',
                 }}
               >
-                {data.unit}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    backgroundColor: colors.gunMetal.teritiary,
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 480,
+                    height: 80,
+                    padding: 20,
+                  }}
+                >
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      fontSize: '12px',
+                      lineHeight: '18px',
+                      ...fontConfig.default.bold,
+                      color: colors.yellow.color,
+                    }}
+                  >
+                    Get 4 quantity free with 50
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      width: '100%',
+                      height: '100%',
+                    }}
+                  >
+                    <div
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '40%',
+                        height: '100%',
+                        display: 'flex',
+                      }}
+                    >
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          ...fontConfig.default.regular,
+                          color: colors.metallicSilver.color,
+                        }}
+                      >
+                        Average Sales
+                      </span>
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          ...fontConfig.default.regular,
+                          color: colors.zonoWhite.color,
+                        }}
+                      >
+                        10
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '40%',
+                        height: '100%',
+                        display: 'flex',
+                      }}
+                    >
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          ...fontConfig.default.regular,
+                          color: colors.metallicSilver.color,
+                        }}
+                      >
+                        Closing Stock
+                      </span>
+                      <span
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '12px',
+                          lineHeight: '18px',
+                          ...fontConfig.default.regular,
+                          color: colors.zonoWhite.color,
+                        }}
+                      >
+                        50
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  color: '#FFFFFF',
-                  marginRight: '10%',
-                  marginLeft: '10%',
-                }}
-              >
-                {data.quantity}
-              </div>
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  color: '#9295A5',
-                }}
-              >
-                {data.unit}
-              </div>
-            </div>
-          );
-        },
+            </Popup>
+          </div>
+        );
       },
-      {
-        id: 'value',
-        Header: () => {
-          return (
-            <div
-              style={{
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
-                fontFamily: 'Fira Sans',
-                fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
-              }}
-            >
-              Value (₹)
-            </div>
-          );
-        },
-        accessor: (data: orderData) => {
-          return (
-            <div
-              style={{
-                justifyContent: 'space-between',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  color: '#FFFFFF',
-                  paddingLeft: '5%',
-                }}
-              >
-                {currencyFormat.format(data.value)}
-              </div>
-              <Icon
-                name="arrow-right-circle-outline"
-                type="material-community"
-                color="#9295A5"
-                size={25}
-                style={{ paddingRight: '2%' }}
-              />
-            </div>
-          );
-        },
-      },
-    ],
-    []
-  );
+    },
+  ];
 
   return (
-    <View style={{ flex: 1, paddingRight: '3%' }}>
+    <View style={{ flex: 1, zIndex: -1 }}>
       <ReactTable
         columns={columns}
-        data={data}
+        data={orderLineData ?? []}
         isCustomer={false}
         navigation={() => {}}
-        padding={15}
+        padding={10}
       />
     </View>
   );

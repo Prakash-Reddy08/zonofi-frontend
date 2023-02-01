@@ -65,6 +65,10 @@ export const userSlice = createSlice({
     updateLastMessageTimeToken(state, action: PayloadAction<number>) {
       state.lastMessageTimeToken = action?.payload;
     },
+
+    addToken(state, action: PayloadAction<string>) {
+      state.token = action?.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -99,6 +103,7 @@ export const {
   updateLastMessageTimeToken,
   storeFCMToken,
   updateToken,
+  addToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -106,7 +111,7 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 
 export const getToken = createSelector(
   getUserAuthState,
-  (state) => state.token
+  (state) => state?.token
 );
 
 export const getRefreshToken = createSelector(

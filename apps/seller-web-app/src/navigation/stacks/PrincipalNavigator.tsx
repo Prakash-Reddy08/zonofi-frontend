@@ -6,8 +6,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
+  CommerceOrderAppWebView,
+  CommerceSchemes,
   OrdersAppWebView,
   PartyLedgerDetails,
+  PrincipalSelectionLayout,
+  CommerceEmptyOrderAppWebView,
+  CommerceCreateScheme,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -17,19 +22,32 @@ import {
 } from '@zonofi/seller-components';
 import {
   channelsOperations,
+  getSelectedPrincipal,
   ledgerOperations,
   linkedWorkspacesOperations,
+  useAppSelector,
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import { envConfig } from '@zonofi/seller-helpers';
+import ProductsLayout from '../../screens/Sales/ProductsLayout';
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  const newAppPrincipalIds: string[] = envConfig
+    .getConfigValue('NEW_COMMERCE_APP_PIDs')
+    ?.split(',');
+
   const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
+  const newOrderAppNeeded = newAppPrincipalIds?.includes(
+    selectedPrincipal?.principalWorkspaceId
+  );
 
   return (
     <Principal.Navigator
-      initialRouteName={'ledgerDetails'}
+      initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
         headerShown: false,
         title: 'Principal',
@@ -38,6 +56,12 @@ const PrincipalsNavigator = (props) => {
       {!_.isEmpty(linkedWorkSpaces) ||
       workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
+          {newOrderAppNeeded && (
+            <Principal.Screen
+              name="selectPrincipal"
+              component={PrincipalSelectionLayout}
+            />
+          )}
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}
@@ -50,13 +74,28 @@ const PrincipalsNavigator = (props) => {
             }}
           />
           <Principal.Screen
-            name="order"
-            component={OrdersAppWebView}
-            initialParams={{
-              appId: 'ORDAPP01',
-              id: orderId[0]?.id,
-            }}
+            name="PrincipalProducts"
+            component={ProductsLayout}
           />
+          {!newOrderAppNeeded ? (
+            <Principal.Screen
+              name="order"
+              component={OrdersAppWebView}
+              initialParams={{
+                appId: 'ORDAPP01',
+                id: orderId[0]?.id,
+              }}
+            />
+          ) : (
+            <Principal.Screen
+              name="commerceApp"
+              component={CommerceOrderAppWebView}
+              initialParams={{
+                appId: 'ORDAPP01',
+                id: orderId[0]?.id,
+              }}
+            />
+          )}
           <Principal.Screen
             name="claims"
             component={ClaimsAppWebView}
@@ -64,6 +103,21 @@ const PrincipalsNavigator = (props) => {
               appId: 'CLMAPP01',
               id: claimId[0]?.id,
             }}
+          />
+          <Principal.Screen
+            name="schemes"
+            component={CommerceSchemes}
+            initialParams={{}}
+          />
+          <Principal.Screen
+            name="emptyOrder"
+            component={CommerceEmptyOrderAppWebView}
+            initialParams={{}}
+          />
+          <Principal.Screen
+            name="createScheme"
+            component={CommerceCreateScheme}
+            initialParams={{}}
           />
         </>
       ) : (
