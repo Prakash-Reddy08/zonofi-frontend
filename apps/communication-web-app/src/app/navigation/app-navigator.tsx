@@ -22,7 +22,7 @@ export const AppNavigator = () => {
         />
         <Route
           path={`${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`}
-          element={<ChannelDetailsScreen />}
+          element={<ChannelsScreen />}
         />
       </Routes>
     </BrowserRouter>

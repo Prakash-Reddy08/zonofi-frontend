@@ -5,8 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Pressable,
 } from 'react-native';
-import { useTheme } from 'react-native-paper';
+import { Avatar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { Header } from './header';
 import Icon from 'react-native-easy-icon';
@@ -30,12 +31,17 @@ import {
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { fontConfig } from '@zonofi/shared';
+import { fontConfig, imageTitle, isWeb } from '@zonofi/shared';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
+import RenderWebAction from './RenderWebActions';
+import RenderWebOptions from './RenderWebOptions';
 
 export interface ChannelDetailsProps {
   channelId: string;
+  onCloseChannelDetails?: any;
+  onNext: any;
+  onEdit: any;
 }
 
 export interface itemProps {
@@ -53,6 +59,9 @@ const NAV_BAR_HEIGHT = HEADER_HEIGHT - STATUS_BAR_HEIGHT;
 
 export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   channelId,
+  onNext,
+  onCloseChannelDetails,
+  onEdit,
 }) => {
   const navigation = useNavigation();
   const theme = useTheme();
@@ -164,8 +173,103 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   }
 
   const renderHeader = () => {
+    let name = channelDetails?.channelName ?? 'unknown';
+
     return (
       <View>
+        {isWeb() && (
+          <View>
+            <View>
+              <Avatar.Text
+                size={36}
+                style={[styles.imageStyleMain]}
+                label={name ? imageTitle(name) : 'U'}
+              />
+            </View>
+
+            <View style={styles.mainHeaderForNameMember}>
+              <View style={[styles.subMainHeaderForNameMember]}>
+                <View
+                  style={[
+                    {
+                      flexDirection: 'row',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      styles.channelNameTextStyle,
+                      { fontSize: 20 },
+                    ]}
+                  >
+                    {name}
+                  </Text>
+                  <View style={[styles.subMainHeaderForNameMember]}>
+                    {channelDetails?.accessType === 'PVT' && (
+                      <View style={styles.channelPrivateStyle}>
+                        <Icon
+                          type="material"
+                          name="lock"
+                          size={12}
+                          color="#fff"
+                        />
+                        <Text style={[styles.channelPrivateText]}>PRIVATE</Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+
+                {channelDetails?.accessType === 'PVT' && (
+                  <Text style={[styles.channelMemberCountStyle]}>
+                    {membersCountChannel} TEAM MEMBERS
+                  </Text>
+                )}
+              </View>
+
+              <Text style={styles.editChannelStyle}>
+                {role === 'admin' && !isMemberNotPresent && (
+                  <TouchableOpacity
+                    style={{
+                      marginTop: 9,
+                    }}
+                    onPress={() => {
+                      if (!isWeb()) {
+                        // linkTo(
+                        //   `/admin/channels/editChannel?channelID=${channelDetails.id}`
+                        // );
+                      } else {
+                        onEdit();
+                      }
+                    }}
+                  >
+                    <Icon
+                      type="material"
+                      name="mode-edit"
+                      size={24}
+                      color="#a1a3b4"
+                    />
+                  </TouchableOpacity>
+                )}
+
+                {!channelDetails?.isDefault && !isMemberNotPresent && (
+                  <Pressable
+                    style={{
+                      marginTop: 9,
+                    }}
+                  >
+                    <RenderWebOptions
+                      changeChannelType={changeChannelType}
+                      leaveChannel={leaveChannel}
+                      channelType={channelDetails?.accessType}
+                      isLinkedWorkspace={channelDetails?.linkedWorkspaceId}
+                    />
+                  </Pressable>
+                )}
+              </Text>
+            </View>
+          </View>
+        )}
         <View style={{ marginTop: 5 }}>
           <View
             style={{
@@ -210,18 +314,22 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                 </Text>
                 <TouchableOpacity
                   onPress={() => {
-                    navigation.navigate(
-                      //TO-DO
-                      //@ts-ignore
-                      SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
-                      {
-                        screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
-                        params: {
-                          channelId: channelDetails?.id,
-                          channelName: channelDetails?.channelName,
-                        },
-                      }
-                    );
+                    if (!isWeb()) {
+                      navigation.navigate(
+                        //TO-DO
+                        //@ts-ignore
+                        SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                        {
+                          screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+                          params: {
+                            channelId: channelDetails?.id,
+                            channelName: channelDetails?.channelName,
+                          },
+                        }
+                      );
+                    } else {
+                      onEdit();
+                    }
                   }}
                   disabled={!isMemberNotPresent ? false : true}
                 >
@@ -258,14 +366,20 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
               <TouchableOpacity
                 style={styles.addmemberView}
                 onPress={() => {
-                  //TO-DO
-                  //@ts-ignore
-                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-                    screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
-                    params: {
-                      channelId: channelDetails?.id,
-                    },
-                  });
+                  if (!isWeb()) {
+                    navigation.navigate(
+                      //@ts-ignore
+                      SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                      {
+                        screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
+                        params: {
+                          channelId: channelDetails?.id,
+                        },
+                      }
+                    );
+                  } else {
+                    onNext();
+                  }
                 }}
               >
                 <Icon
@@ -320,6 +434,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
             channelDetails?.members && channelDetails?.members?.length > 2
               ? 400
               : 0,
+          padding: 20,
         }}
       >
         {renderHeader()}
@@ -330,6 +445,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
               key={index}
               item={item}
               onClickActions={onClickActions}
+              renderWebActions={renderWebActions}
               userId={workspaceData.userId}
               userRole={role}
             />
@@ -397,6 +513,19 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
     }
   };
 
+  const renderWebActions = (item) => {
+    return (
+      <RenderWebAction
+        makeAdmin={makeAdmin}
+        removeMember={removeMember}
+        item={item}
+        onClickActions={() => setSelectedItem(item)}
+        role={role}
+        user={user}
+      />
+    );
+  };
+
   return (
     <View style={{ flex: 1 }}>
       <Header
@@ -407,14 +536,18 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
         goBack={() => navigation.goBack()}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
-          //@ts-ignore
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
-            params: {
-              channelId: channelDetails?.id,
-              channelName: channelDetails?.channelName,
-            },
-          });
+          if (!isWeb()) {
+            //@ts-ignore
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+              screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+              params: {
+                channelId: channelDetails?.id,
+                channelName: channelDetails?.channelName,
+              },
+            });
+          } else {
+            onEdit();
+          }
         }}
         // profilePic={profilePic}
         isDefaultChannel={!channelDetails?.isDefault}
@@ -422,6 +555,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
         role={role}
         channelId={channelId}
         isMemberNotPresent={isMemberNotPresent}
+        onCloseChannelDetails={() => onCloseChannelDetails()}
       />
       <ScrollView>{renderContent()}</ScrollView>
       {selectedItem?.user?.id !== workspaceData.userId &&
@@ -511,6 +645,17 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     backgroundColor: '#9295a5',
   },
+  imageStyleMain: {
+    width: 112,
+    height: 112,
+    borderRadius: 66,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    borderColor: '#21222b',
+    borderWidth: 4,
+    backgroundColor: '#9295a5',
+  },
   navContainer: {
     height: HEADER_HEIGHT,
     marginHorizontal: 10,
@@ -566,6 +711,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     marginTop: 3,
     marginLeft: '3%',
+    width: '35%',
   },
   channelMemberCountStyle: {
     color: 'white',

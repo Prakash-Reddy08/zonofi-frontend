@@ -16,6 +16,7 @@ import {
   View,
   TextInput as Input,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Button, useTheme } from 'react-native-paper';
@@ -23,10 +24,11 @@ import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useCreateChannelMutation } from '@zonofi/seller-rtk-store';
+import { isWeb } from '@zonofi/shared';
 
 const AddChannel = (props) => {
   const theme = useTheme();
-  const { route } = props;
+  const { route, goBackOnModal } = props;
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceData = useAppSelector(getWorkspace);
@@ -46,8 +48,9 @@ const AddChannel = (props) => {
   const title =
     workspaceData?.businessDetails?.companyName ??
     workspaceData?.businessDetails?.legalName;
-  const id = route?.params?.channelId ?? '';
-  const name = route?.params?.channelName ?? '';
+
+  let id = isWeb() ? props.id : route?.params?.channelId;
+  let name = isWeb() ? props.name : route?.params?.channelName;
   const [addChannel, addChannelResponse] = useCreateChannelMutation();
   const [createCustomerChannel] = useCreateCustomerChannelMutation();
 
@@ -61,7 +64,7 @@ const AddChannel = (props) => {
 
   const addChannelToChannels = async () => {
     let accessType = isSwitchOn ? 'PVT' : 'ALL';
-    const id = route?.params?.channelId ?? '';
+    const id = isWeb() ? props.id : route?.params?.channelId ?? '';
     if (id !== workspaceId) {
       accessType = 'PVT';
     }
@@ -92,22 +95,88 @@ const AddChannel = (props) => {
       };
       createCustomerChannel(channelObj);
     }
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-      params: { channelId: id, channelName: name },
-    });
+
+    isWeb()
+      ? goBackOnModal()
+      : //@ts-ignore
+        navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+          params: { channelId: id, channelName: name },
+        });
   };
 
   return (
     <View style={{ flex: 1 }}>
-      <Header
-        goBack={() =>
-          //@ts-ignore
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN)
-        }
-        title={title ?? ' '}
-      />
+      {!isWeb() ? (
+        <Header
+          goBack={() =>
+            //@ts-ignore
+            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN)
+          }
+          title={title ?? ' '}
+        />
+      ) : (
+        <View style={{ marginTop: 25, flexDirection: 'row' }}>
+          <Pressable
+            style={{ position: 'relative', top: -2 }}
+            onPress={() => goBackOnModal()}
+          >
+            <Icon
+              type="ionicon"
+              name="chevron-back-outline"
+              style={styles.cameraIconStyle}
+              onPress={() => goBackOnModal()}
+            />
+          </Pressable>
+          <View
+            style={{
+              alignItems: 'center',
+              paddingHorizontal: 30,
+              flexDirection: 'row',
+            }}
+          >
+            <Text
+              style={[
+                fonts.regular,
+                fontSize.h1,
+                {
+                  color: 'white',
+                  flexWrap: 'wrap',
+                  position: 'relative',
+                  left: '41%',
+                },
+              ]}
+            >
+              {title}
+            </Text>
+            {isWeb() && (
+              <TouchableOpacity
+                onPress={() => props.setOpenChannelModal(false)}
+                style={{
+                  position: 'relative',
+                  backgroundColor: 'rgb(52, 53, 62)',
+                  width: 32,
+                  height: 32,
+                  left: '81%',
+                  borderRadius: 20,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: 'rgb(74, 76, 87)',
+                    fontWeight: '500',
+                    fontSize: 18,
+                  }}
+                >
+                  X
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      )}
 
       <ScrollView
         style={styles.container}
@@ -188,6 +257,7 @@ const AddChannel = (props) => {
               borderWidth: 1,
               borderRadius: 5,
               paddingLeft: 15,
+              height: isWeb() && 53,
             },
           ]}
           placeholder="Enter channel name"

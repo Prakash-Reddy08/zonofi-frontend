@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { Avatar } from 'react-native-paper';
-import { imageTitle } from '@zonofi/shared';
+import { imageTitle, isWeb } from '@zonofi/shared';
 import { CustomAvatar } from '@zonofi/seller-chats-stack';
 
 export interface ChannelMemberItemProps {
@@ -12,6 +11,7 @@ export interface ChannelMemberItemProps {
   userRole: string;
   isMemberNotPresent?: boolean;
   userId: string;
+  renderWebActions?: any;
 }
 
 const ChannelMemberItem: React.FC<ChannelMemberItemProps> = ({
@@ -20,6 +20,7 @@ const ChannelMemberItem: React.FC<ChannelMemberItemProps> = ({
   userRole,
   isMemberNotPresent,
   userId,
+  renderWebActions,
 }) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -27,6 +28,12 @@ const ChannelMemberItem: React.FC<ChannelMemberItemProps> = ({
   const mobile = item?.user?.mobile;
   const role = item?.role;
 
+  const renderActions = () => {
+    if (renderWebActions) {
+      return renderWebActions(item);
+    }
+    return null;
+  };
   return (
     !(item?.isRemoved || item?.hasLeft) && (
       <TouchableOpacity
@@ -60,13 +67,18 @@ const ChannelMemberItem: React.FC<ChannelMemberItemProps> = ({
             </Text>
           </View>
         </View>
-        {item?.user?.id !== userId && userRole === 'admin' && (
-          <Icon
-            type="material-community"
-            name="dots-vertical"
-            size={30}
-            color="#a1a3b4"
-          />
+        {isWeb() ? (
+          <View>{!isMemberNotPresent ? renderActions() : ''}</View>
+        ) : (
+          item?.user?.id !== userId &&
+          userRole === 'admin' && (
+            <Icon
+              type="material-community"
+              name="dots-vertical"
+              size={30}
+              color="#a1a3b4"
+            />
+          )
         )}
       </TouchableOpacity>
     )

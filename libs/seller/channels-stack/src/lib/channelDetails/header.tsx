@@ -1,9 +1,15 @@
-import React, { useEffect } from 'react';
-import { Text, Pressable, View, Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import {
+  Text,
+  Pressable,
+  View,
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { colors, imageTitle, titleTruncate } from '@zonofi/shared';
-import { Avatar } from 'react-native-paper';
+import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import { getChannelById } from '@zonofi/seller-rtk-store';
 import { CustomAvatar } from '@zonofi/seller-chats-stack';
 
@@ -18,6 +24,7 @@ export interface HeaderProps {
   role: string;
   isMemberNotPresent?: boolean;
   channelId: string;
+  onCloseChannelDetails?: () => void;
 }
 export const Header: React.FC<HeaderProps> = ({
   goBack,
@@ -30,6 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
   role,
   isMemberNotPresent,
   channelId,
+  onCloseChannelDetails,
 }) => {
   // Style definition
   const channelDetails = getChannelById(channelId);
@@ -41,107 +49,148 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <View>
-      <View
-        style={{
-          backgroundColor: '#020203',
-          height: 80,
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingTop: 20,
-        }}
-      >
-        <Pressable onPress={goBack}>
-          <Icon
-            type="ionicon"
-            name="chevron-back"
-            color={colors.white}
-            size={32}
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          />
-        </Pressable>
-
-        <CustomAvatar
-          style={[styles.imageStyle]}
-          userName={title}
-          title={imageTitle(title)}
-          // source={avatar}
-          channelID={channelId}
-          // contentType={contentType}
-        />
-
-        <Pressable
+      {!isWeb() ? (
+        <View
           style={{
-            width: '62%',
+            backgroundColor: isWeb() ? '#21222b' : '#020203',
+            height: 80,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingTop: 20,
           }}
         >
-          <View style={{ flexDirection: 'row' }}>
-            <Text
-              style={[
-                fonts.regular,
-                // h3,
-                styles.marginLeftStyles,
-                { color: colors.white, fontSize: 20 },
-              ]}
-            >
-              {titleTruncate(title, 20)}
-            </Text>
-            {accessType === 'PVT' && (
-              <Icon
-                type="material"
-                name="lock"
-                size={18}
-                color="#fff"
-                style={styles.iconstyle}
-              />
-            )}
-          </View>
-          {accessType === 'PVT' && (
-            <Text
-              style={[
-                fonts.semiBold,
-                styles.subTitleTextStyle,
-                fontSize.p10,
-                { color: '#9295a5', letterSpacing: 1.2 },
-              ]}
-            >
-              {membersCount} TEAM MEMBERS
-            </Text>
-          )}
-        </Pressable>
+          <Pressable onPress={goBack}>
+            <Icon
+              type="ionicon"
+              name="chevron-back"
+              color={colors.white}
+              size={32}
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            />
+          </Pressable>
 
-        {!isMemberNotPresent && (
-          <View
+          <CustomAvatar
+            style={[styles.imageStyle]}
+            userName={title}
+            title={imageTitle(title)}
+            // source={avatar}
+            channelID={channelId}
+            // contentType={contentType}
+          />
+
+          <Pressable
             style={{
-              flexDirection: 'row',
-              width: '13.2%',
+              width: '62%',
             }}
           >
-            <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
-              {role === 'admin' && (
-                <Icon type="material" name="mode-edit" size={24} color="#fff" />
-              )}
-            </Pressable>
-            {isDefaultChannel && (
-              <Pressable
-                onPress={onShowChannelDetailsModal}
-                style={styles.verticalDotStyle}
+            <View style={{ flexDirection: 'row' }}>
+              <Text
+                style={[
+                  fonts.regular,
+                  // h3,
+                  styles.marginLeftStyles,
+                  { color: colors.white, fontSize: 20 },
+                ]}
               >
+                {titleTruncate(title, 20)}
+              </Text>
+              {accessType === 'PVT' && (
                 <Icon
-                  type="material-community"
-                  name="dots-vertical"
-                  size={24}
+                  type="material"
+                  name="lock"
+                  size={18}
                   color="#fff"
+                  style={styles.iconstyle}
                 />
-              </Pressable>
+              )}
+            </View>
+            {accessType === 'PVT' && (
+              <Text
+                style={[
+                  fonts.semiBold,
+                  styles.subTitleTextStyle,
+                  fontSize.p10,
+                  { color: '#9295a5', letterSpacing: 1.2 },
+                ]}
+              >
+                {membersCount} TEAM MEMBERS
+              </Text>
             )}
-          </View>
-        )}
+          </Pressable>
 
-        <Appbar.Content title="" />
-      </View>
+          {!isMemberNotPresent && (
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '13.2%',
+              }}
+            >
+              <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
+                {role === 'admin' && (
+                  <Icon
+                    type="material"
+                    name="mode-edit"
+                    size={24}
+                    color="#fff"
+                  />
+                )}
+              </Pressable>
+              {isDefaultChannel && (
+                <Pressable
+                  onPress={onShowChannelDetailsModal}
+                  style={styles.verticalDotStyle}
+                >
+                  <Icon
+                    type="material-community"
+                    name="dots-vertical"
+                    size={24}
+                    color="#fff"
+                  />
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          <Appbar.Content title="" />
+        </View>
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingHorizontal: 20,
+            height: 65,
+            backgroundColor: '#21222b',
+          }}
+        >
+          <Text
+            style={[
+              fonts.semiBold,
+              fontSize.p1,
+              { color: '#9295a5', letterSpacing: 2.1 },
+            ]}
+          >
+            CHANNEL INFORMATION
+          </Text>
+          <TouchableOpacity onPress={onCloseChannelDetails}>
+            <Icon
+              type="ionicon"
+              name="close"
+              color="#9295a5"
+              size={26}
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginLeft: -5,
+              }}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

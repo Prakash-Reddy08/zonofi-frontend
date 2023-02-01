@@ -175,7 +175,7 @@ export const Bubble = (props) => {
       ]}
     >
       {renderCustomView()}
-      <View style={{ flexDirection: 'row', width: wp(86) }}>
+      <View style={{ flexDirection: 'row',width:"99%"}}>
         <CustomAvatar
           style={[styles.left.imageStyle]}
           userName={userName}

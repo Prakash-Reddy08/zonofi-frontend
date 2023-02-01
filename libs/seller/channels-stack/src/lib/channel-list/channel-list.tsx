@@ -58,7 +58,6 @@ export const ChannelList = (props: any) => {
         style={styles.itemStyle}
         onPress={() => {
           //TO-DO
-
           Platform.OS === 'web'
             ? setSearchParams({ channelId: channel.id })
             : appNavigation(
@@ -83,12 +82,13 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
+            paddingLeft:10
           }}
         >
           <Text
             style={{
               color: bgColor,
-              paddingRight: wp(4),
+              paddingRight: wp(0.7),
               ...fontConfig.default.bold,
               fontSize: 18,
             }}
@@ -138,21 +138,6 @@ export const ChannelList = (props: any) => {
           />
         </TouchableOpacity> */}
       </TouchableOpacity>
-      {/* {isOpenModal && (
-        <MobileActionModal
-          isModalVisible={isOpenModal}
-          onModalClose={() => {
-            setIsOpenModal(false);
-          }}
-          leaveChannel={leaveChannel}
-          onPinChannel={() => console.log('hi')}
-          isTitle={true}
-          title={channelName ?? 'unknown'}
-          subTitle={channel?.membersCount}
-          channelType={channel?.accessType}
-          actionButton={channelActions}
-        />
-      )} */}
     </View>
   );
 };

@@ -32,7 +32,7 @@ export const ProgressiveImage = (props) => {
     await getDownloadUrlAndHeaders(
       mediaItem,
       messageData?.cId,
-      messageData._id,
+      messageData?._id,
       onSuccess,
       onError
     );
@@ -44,8 +44,8 @@ export const ProgressiveImage = (props) => {
       if (_.isUndefined(media?.content && mediaItem?.sSts === 'P')) {
         const response = await getSignedUrl(
           mediaItem,
-          mediaItem.cId,
-          messageData._id
+          mediaItem?.cId,
+          messageData?._id
         );
         updateMedia(response);
       }
@@ -55,7 +55,7 @@ export const ProgressiveImage = (props) => {
   const updateMedia = (response) => {
     const updateData = { ...messageData };
     const mediaData = updateData?.media.map((x) => {
-      if (x._id === mediaID) {
+      if (x?._id === mediaID) {
         return { ...x, sSts: response ? 'D' : 'N' };
       }
     });
@@ -63,7 +63,7 @@ export const ProgressiveImage = (props) => {
     dispatch(
       updateMessages({
         messages: [updateData],
-        channelID: updateData.cId,
+        channelID: updateData?.cId,
       })
     );
     setUri(response);
@@ -94,7 +94,7 @@ export const ProgressiveImage = (props) => {
     dispatch(
       updateMediaItem({
         id: mediaItem?._id,
-        content: data.uri,
+        content: data?.uri,
       })
     );
   };
