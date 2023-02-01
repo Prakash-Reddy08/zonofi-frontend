@@ -11,6 +11,7 @@ import {
 import { connect } from 'react-redux';
 import { channelsOperations } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
 
 const Sales = createStackNavigator();
@@ -82,6 +83,17 @@ const SalesNavigator = (props) => {
       <Sales.Screen
         name="createScheme"
         component={CommerceCreateScheme}
+        initialParams={{
+          salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
+        }}
+      />
+
+      <Sales.Screen
+        name="invoices"
+        component={SalesInvoiceLayout}
         initialParams={{
           salesPage: true,
         }}

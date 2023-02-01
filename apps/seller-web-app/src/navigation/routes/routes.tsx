@@ -349,6 +349,9 @@ const linking = {
               commerceApp: {
                 path: 'commerceApp',
               },
+              invoices: {
+                path: 'invoices',
+              },
               ledger: {
                 path: 'ledger',
               },

@@ -28,6 +28,7 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
+import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { SharedDataContext } from '@zonofi/shared';
 import { AlertMessage } from '../AlertMessage';
 
@@ -47,6 +48,7 @@ const SalesHeader = ({
   const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
+  const invoices = route.name === 'invoices';
   const customers = route.name === 'customers';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
@@ -191,6 +193,7 @@ const SalesHeader = ({
               {tab('Customers', customers, () => {}, disable)}
               {tab('Ledgers', ledger, () => {}, disable)}
               {tab('Orders', ordersApp, () => {}, disable)}
+              {tab('Invoices', invoices, () => {}, disable)}
               {tab('Products', products, () => {}, disable)}
               {tab('Schemes', schemesApp, () => {}, disable)}
             </View>
@@ -204,6 +207,10 @@ const SalesHeader = ({
               })}
               {tab('Orders', ordersApp, () => {
                 navigateTo('commerceApp');
+              })}
+              {tab('Invoices', invoices, () => {
+                navigateTo('invoices');
+                console.log('invoices');
               })}
               {tab('Products', products, () => {
                 navigateTo('products');
@@ -289,6 +296,24 @@ const SalesHeader = ({
             Create Scheme
           </Text>
         </TouchableOpacity>
+      )}
+      {invoices && (
+        <View
+          style={{
+            flexDirection: 'row',
+            width: '25%',
+            justifyContent: 'space-between',
+          }}
+        >
+          <SmartFilter
+            listInputItemOptions={[
+              ListInputItemOptions.customers,
+              ListInputItemOptions.routes,
+            ]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
+          <SalesInvoiceDateFilter />
+        </View>
       )}
     </View>
   );

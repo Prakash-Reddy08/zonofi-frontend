@@ -1,0 +1,759 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { Colors } from '../Invoices/colors';
+import { connect } from 'react-redux';
+import SummaryCardGroup from '../Invoices/SummaryCardGroup';
+import {
+  InvoiceAsyncStateStatus,
+  InvoicePaymentSummaryStatus,
+  InvoiceSummaryCardGroupType,
+} from '../Invoices/types/enum';
+import {
+  AggregationResultPayloadProps,
+  AggregationResultResponse,
+  InvoicesEntity,
+  PaymentInvoices,
+  PaymentInvoicesPayloadProps,
+  getUserPreferencesState,
+  updateFilterInfo,
+  useAppSelector,
+  SelectedDateFilterType,
+  dispatch,
+  customerOperations,
+  importOperations,
+  invitesOperations,
+  paymentInvoiceOperations,
+  userOperations,
+} from '@zonofi/seller-store';
+import { AxiosResponse } from 'axios';
+import {
+  mapInitialIdToSummaryStatus,
+  mapSummaryStatusToInitialIdInvoice,
+} from '../Invoices/helpers/helpers';
+//todo
+import moment from 'moment-timezone';
+import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
+import _ from 'lodash';
+import InvoiceDateCalendarModal from '../Invoices/InvoiceDateCalendarModal';
+import { SVGS } from '../Assets';
+import useSalesInvoicePage from './custom-hooks/getSalesInvoiceScreen';
+import UploadInvoicesFloatingNav from '../Invoices/UploadInvoicesFloatingNav';
+import {
+  DocumentPickerWeb as DocumentPicker,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { UploadInvoiceKeyMapper } from '../Invoices/types/constants';
+import { InvoiceColumnTypes } from '../Invoices/types/enum';
+import { AlertMessage } from '../AlertMessage';
+import _isUndefined from 'lodash/isUndefined';
+import { SalesInvoiceTableColumns } from './SalesInvoiceTable';
+import ReactTable from '../ReactTable';
+import { EmptyStateView } from '../ZonoMoneyCustomers/EmptyStateView';
+import SalesHeader from '../SalesHeader/SalesHeader';
+import {
+  CustomerData,
+  ProvideContactModal,
+} from '../Invoices/ProvideContactModal';
+import ShareModal from '../Invoices/ShareModal';
+import { STRINGS } from '../Invoices/strings';
+
+interface SelectState {
+  value: string;
+  selected: boolean;
+}
+interface InvoiceScreenProps {
+  getPaymentInvoiceRecords: (
+    payload: PaymentInvoicesPayloadProps
+  ) => Promise<AxiosResponse<PaymentInvoices>>;
+  workspaceId: string;
+  invoiceDetails: InvoicesEntity[];
+  userName: string;
+  getPaymentAggregationResults: (
+    payload: AggregationResultPayloadProps
+  ) => Promise<AxiosResponse<AggregationResultResponse>>;
+  getUploadInvoiceHistory: any;
+  uploadInvoices: any;
+  getBatchLogs: any;
+  getCommunicationTemplateData: any;
+  triggerShareEvent: any;
+  triggerSMS: any;
+  getInviteLink: any;
+  updatePhone: any;
+  getCustomerDetails: any;
+}
+
+const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
+  getPaymentInvoiceRecords,
+  workspaceId,
+  getPaymentAggregationResults,
+  getUploadInvoiceHistory,
+  invoiceDetails,
+  uploadInvoices,
+  getBatchLogs,
+  getCommunicationTemplateData,
+  triggerShareEvent,
+  triggerSMS,
+  getInviteLink,
+  updatePhone,
+  getCustomerDetails,
+}) => {
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date =
+    userPreferencesData?.selectedDateFilters[
+      SelectedDateFilterType.SALES_INVOICE
+    ];
+  const linkTo = useLinkTo();
+  const route = useRoute();
+  const navigation = useNavigation();
+
+  const [tableData, setTableData] = useState<InvoicesEntity[]>([]);
+  const [summaryCardGroupData, setSummaryCardGroupData] =
+    useState<InvoiceSummaryCardGroupType>();
+  const [selectedStatusId, setSelectedStatusId] = useState('Total');
+  const [paymentAggregationGroupLoading, setPaymentAggregationGroupLoading] =
+    useState({
+      loading: false,
+      error: '',
+    });
+  const [fetchInvoiceRecordsLoading, setFetchInvoiceRecordsLoading] = useState({
+    loading: false,
+    error: '',
+  });
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
+  const [openCalendarSearch, setOpenCalendarSearch] = useState(false);
+  const [showUploadInvoicesModal, setShowUploadInvoicesModal] = useState(false);
+  const [uploadInvoiceHistory, setUploadInvoiceHistory] = useState<any[]>([]);
+  const [latestInvoice, setLatestInvoice] = useState<any>(null);
+
+  const [sortValue, setSortValue] = useState({
+    sortDirection: 'DESC',
+    sortBy: 'invoiceDate',
+  });
+
+  const [searchDate, setSearchDate] = useState('');
+  const [searchDocText, setSearchDocText] = useState({
+    text: '',
+    type: '',
+  });
+  const [searchCustomerText, setSearchCustomerText] = useState({
+    text: '',
+    type: '',
+  });
+  const [recordRanges, setRecordRanges] = useState({
+    startRecord: 0,
+    endRecord: 0,
+    totalRecords: 0,
+  });
+  const [pageNo, setPageNo] = useState(1);
+  const [pageLimit, setPageLimit] = useState(20);
+  const [isUploaded, setIsUploaded] = useState(false);
+  const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =
+    useState(false);
+  const [sortInvoiceAmountTableHeader, setSortInvoiceAmountTableHeader] =
+    useState(false);
+  const [sortCreatedDateTableHeader, setSortCreatedDateTableHeader] =
+    useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
+  const [isShare, setIsShare] = useState(true);
+  const [invoiceId, setInvoiceId] = useState('');
+  const [communicationType, setCommunicationType] = useState('EMAIL');
+  const [communicationEvent, setCommunicationEvent] = useState('');
+  const [subjectText, setSubjectText] = useState('');
+  const [bodyText, setBodyText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [hoveredItemId, setHoveredItemId] = useState('');
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
+
+  const navigateToInvoiceImports = () => {
+    //@ts-ignore
+    navigation.navigate('imports', {
+      taskType: 'InvoiceMaster',
+    });
+  };
+
+  const navigateDetailPage = (id: string) => {
+    const inviteId = invoiceDetails.find((x) => x.id === id).inviteId ?? '';
+    linkTo(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
+  };
+
+  const updateSalesInvoiceFilterInfo = (startDate, endDate, selectedId) => {
+    dispatch(
+      updateFilterInfo({
+        segment: SelectedDateFilterType.SALES_INVOICE,
+        startDate: startDate,
+        endDate: endDate,
+        type: selectedId,
+      })
+    );
+  };
+
+  const { getInvoiceRecords } = useSalesInvoicePage(
+    date,
+    sortValue,
+    searchDocText,
+    searchCustomerText,
+    searchDate,
+    pageNo,
+    workspaceId
+  );
+
+  useEffect(() => {
+    getInvoiceRecords(
+      setRecordRanges,
+      setFetchInvoiceRecordsLoading,
+      selectedStatusId,
+      setTableData,
+      getPaymentInvoiceRecords
+    );
+  }, [
+    date,
+    date?.type,
+    sortValue,
+    searchDocText,
+    searchCustomerText,
+    searchDate,
+    pageNo,
+    selectedStatusId,
+  ]);
+
+  const getPaymentAggregationResultsFromServer = async () => {
+    const response = await getPaymentAggregationResults({
+      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      workspaceId: workspaceId,
+    });
+    if (response) {
+      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
+        if (response.data) {
+          setSummaryCardGroupData({
+            summaryCard: [
+              {
+                id: InvoicePaymentSummaryStatus.All_Payments,
+                amount: response.data.total?.toString(),
+              },
+              {
+                id: InvoicePaymentSummaryStatus.Paid,
+                amount: response.data.paid.toString(),
+              },
+              {
+                id: InvoicePaymentSummaryStatus.UnPaid,
+                amount: response.data.unpaid.toString(),
+              },
+              {
+                id: InvoicePaymentSummaryStatus.OverDue,
+                amount: response.data.overdue.toString(),
+              },
+            ],
+          });
+          setPaymentAggregationGroupLoading({
+            error: '',
+            loading: false,
+          });
+        }
+      } else {
+        setPaymentAggregationGroupLoading({
+          error: 'We are facing some problem to fetch some data',
+          loading: false,
+        });
+      }
+    } else {
+      setPaymentAggregationGroupLoading({
+        loading: false,
+        error: 'There seems to  be some problem',
+      });
+    }
+  };
+
+  useEffect(() => {
+    setPaymentAggregationGroupLoading({
+      error: '',
+      loading: true,
+    });
+    setTimeout(() => {
+      if (!_.isUndefined(date)) {
+        getPaymentAggregationResultsFromServer();
+      }
+    }, 200);
+  }, [date?.type]);
+
+  const handlePaymentInvoiceUpload = async () => {
+    const fileUploadResult = await pickPaymentInvoiceDocuments();
+    const notAllowedStatuses = ['PRPD', 'PAID'];
+    if (fileUploadResult.type !== 'fail') {
+      if (
+        fileUploadResult.output.some((file: { data: any[] }) =>
+          file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
+        )
+      ) {
+        AlertMessage(
+          'Invoice Upload Issue',
+          'Please upload invoices which are not paid yet'
+        );
+      } else {
+        await uploadInvoices(
+          {
+            files: fileUploadResult.output,
+            onSuccess: onSuccess,
+          },
+          'Invoice'
+        );
+      }
+    } else {
+      AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
+    }
+  };
+
+  const onSuccess = () => {
+    buildUploadInvoiceData();
+    AlertMessage('Invoice Upload', 'Upload Started', true);
+  };
+
+  const pickPaymentInvoiceDocuments = async () => {
+    const result = await DocumentPicker.getCSVDocumentAsync({
+      type: 'text/csv',
+      multiple: false,
+      convertHeaderToCamelCase: true,
+      mapper: UploadInvoiceKeyMapper,
+    });
+    return result;
+  };
+
+  const buildUploadInvoiceData = async () => {
+    setIsUploaded(!isUploaded);
+    const payloadObj: any = {
+      workspaceId: workspaceId,
+      taskType: 'InvoiceMaster',
+    };
+    const data = await getUploadInvoiceHistory(payloadObj);
+    const finalData = [];
+    let i = 0;
+    if (data) {
+      const groupByData = data.reduce((rv, x) => {
+        (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
+          rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
+        return rv;
+      }, {});
+
+      Object.keys(groupByData).map((d) => {
+        let j = groupByData[d]?.length ?? 0;
+        groupByData[d].map((gd) => {
+          gd.batch = 'Batch ' + j--;
+          gd.no = ++i;
+          finalData.push(gd);
+        });
+      });
+    }
+
+    setUploadInvoiceHistory(finalData);
+    const latestItem = finalData.sort(function (a: any, b: any) {
+      // Sort by count
+      const dStatus = a.status - b.status;
+      if (dStatus) return dStatus;
+
+      // If there is a tie, sort by year
+      const dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
+      return dLastUpdatedTime;
+    });
+    setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
+  };
+
+  const downloadBatchLogCsv = async (batchId) => {
+    const response = await getBatchLogs({ batchId: batchId });
+    const logs = Object.keys(response).map((r) => response[r]);
+    const csvData = await convertToCsv([].concat(...logs));
+    DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
+  };
+
+  const convertToCsv = async (json: any) => {
+    const heading = Object.keys(json[0]).join(',');
+    const body = json
+      .map((j) =>
+        Object.values(j)
+          .map((d) =>
+            typeof d === 'string'
+              ? `"${d.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}"`
+              : d
+          )
+          .join(',')
+      )
+      .join('\n');
+    return `${heading}\n${body}`;
+  };
+
+  const previosPage = () => {
+    if (pageNo > 1) {
+      setPageNo(pageNo - 1);
+    }
+  };
+
+  const nextPage = () => {
+    if (pageNo < recordRanges.totalRecords / pageLimit) {
+      setPageNo(pageNo + 1);
+    }
+  };
+
+  const navigateToInvoiceHelpSection = () => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('payments', { screen: 'invoiceHelp' });
+  };
+
+  const moreOptionsEventHandler = (eventName: string, customerData) => {
+    if (eventName === STRINGS.SHARE) {
+      setIsShare(true);
+      setCommunicationEvent('SHARE');
+    } else {
+      setIsShare(false);
+      setCommunicationEvent('REMINDER');
+    }
+    setInvoiceId(customerData.id);
+    setCustomerDetails({
+      name: customerData.customerName,
+      inviteId: customerData.inviteId,
+      workspaceId: customerData.workspaceId,
+    });
+    setShowModal(true);
+  };
+
+  const getCommunicationMessageData = async () => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: customerDetails.workspaceId,
+      invoiceId: invoiceId,
+      communicationType: communicationType,
+      communicationEvent: communicationEvent,
+    };
+    const response = await getCommunicationTemplateData(payloadObj);
+    if (response?.status === 200) {
+      setSubjectText(response.data?.subject ?? '');
+      setBodyText(response.data?.body ?? '');
+      setIsLoading(false);
+    }
+  };
+
+  const handleShareClick = async (canSend = true) => {
+    if (canSend) {
+      const payloadObj = {
+        invoiceIds: [invoiceId],
+        communicationType: communicationType,
+        communicationEvent: communicationEvent,
+        workspaceId: customerDetails.workspaceId,
+      };
+
+      const response = await triggerShareEvent(payloadObj);
+      if (response?.status === 200) {
+        setShowModal(false);
+        setCommunicationType('EMAIL');
+        AlertMessage('Success', 'Message sent successfully', true);
+      }
+    }
+  };
+
+  return (
+    <LinearGradient
+      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        height: '100%',
+      }}
+    >
+      <View style={styles.summaryCard}>
+        <SummaryCardGroup
+          getSelectedStatusId={(selectedStatusId) => {
+            setSelectedStatusId(selectedStatusId);
+          }}
+          selectedStatusId={selectedStatusId}
+          initialSelectedId={route.name}
+          LoadingStatus={paymentAggregationGroupLoading}
+          SummaryCards={summaryCardGroupData}
+        />
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              color: Colors.zonoWhite,
+              marginRight: 10,
+              marginBottom: 2,
+            }}
+          >
+            {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
+            {recordRanges.totalRecords}
+          </Text>
+
+          <TouchableOpacity onPress={previosPage}>
+            <img
+              src={
+                pageNo > 1
+                  ? SVGS.LeftArrowCircleIconActive
+                  : SVGS.LeftArrowCircleIcon
+              }
+              style={{ marginRight: '0.3rem', width: '90%' }}
+              alt=""
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={nextPage}>
+            <img
+              src={
+                pageNo < recordRanges.totalRecords / pageLimit
+                  ? SVGS.RightArrowCircleIconActive
+                  : SVGS.RightArrowCircleIcon
+              }
+              style={{ marginRight: '0.3rem', width: '90%' }}
+              alt=""
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+      <View
+        style={[
+          styles.invoiceTable,
+          {
+            height: '87%',
+          },
+        ]}
+      >
+        {invoiceDetails?.length > 0 ? (
+          <ReactTable
+            columns={SalesInvoiceTableColumns(
+              moreOptionsEventHandler,
+              setSortValue,
+              sortInvoiceDateTableHeader,
+              setSortInvoiceDateTableHeader,
+              sortInvoiceAmountTableHeader,
+              setSortInvoiceAmountTableHeader,
+              sortCreatedDateTableHeader,
+              setSortCreatedDateTableHeader
+            )}
+            data={invoiceDetails ?? []}
+            isCustomer={false}
+            navigation={navigateDetailPage}
+            padding={15}
+          />
+        ) : (
+          <View style={{ marginTop: '10%' }}>
+            <EmptyStateView
+              link={SVGS.WarningSymbol}
+              title={'At the moment, there are no invoices.'}
+            />
+          </View>
+        )}
+      </View>
+      <UploadInvoicesFloatingNav
+        navigationToImports={navigateToInvoiceImports}
+        handlePaymentInvoiceUpload={handlePaymentInvoiceUpload}
+        navigateToInvoiceHelpSection={navigateToInvoiceHelpSection}
+      />
+      {showModal && (
+        <ShareModal
+          customerDetails={customerDetails}
+          setCommunicationType={setCommunicationType}
+          communicationType={communicationType}
+          getCommunicationMessageData={getCommunicationMessageData}
+          handleShareClick={handleShareClick}
+          showShareModal={showModal}
+          setShowShareModal={setShowModal}
+          isShare={isShare}
+          subjectText={subjectText}
+          bodyText={bodyText}
+          isLoading={isLoading}
+          getInviteLink={getInviteLink}
+          setShowAddNumberModal={setShowAddNumberModal}
+          getCustomerDetails={getCustomerDetails}
+        />
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
+          handleShareClick={handleShareClick}
+          customerData={customerDetails}
+          updatePhone={updatePhone}
+        />
+      )}
+    </LinearGradient>
+  );
+};
+
+const styles = EStyleSheet.create({
+  iconView: {
+    width: '52rem',
+    height: '52rem',
+    borderRadius: '26rem',
+    backgroundColor: '#eb7554',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+    bottom: '25rem',
+    right: '15rem',
+    zIndex: 9999,
+  },
+  iconStyle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#fff',
+    fontSize: '36rem',
+  },
+  wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#ce4837',
+    bottom: 22,
+    left: 24,
+    borderRadius: 4,
+    width: '452rem',
+    height: '79rem',
+    position: 'absolute',
+  },
+  textView: {
+    flexBasis: '65%',
+  },
+  title: {
+    marginLeft: 10,
+    marginTop: 12,
+    color: 'white',
+    fontSize: 12,
+    fontFamily: Platform.select({
+      ios: 'FiraSans-SemiBold',
+      android: 'FiraSans-SemiBold',
+      web: 'Fira Sans, sans-serif',
+    }),
+    fontWeight: Platform.select({
+      web: '600',
+    }),
+  },
+  message: {
+    fontSize: 14,
+    marginTop: 5,
+    color: 'white',
+    marginLeft: 10,
+    marginBottom: 11,
+    fontFamily: Platform.select({
+      ios: 'FiraSans-Regular',
+      android: 'FiraSans-Regular',
+      web: 'Fira Sans, sans-serif',
+    }),
+    fontWeight: Platform.select({
+      web: '500',
+    }),
+  },
+  dismissView: {
+    marginLeft: 'auto',
+    marginRight: 14,
+    justifyContent: 'center',
+    flexBasis: '20%',
+  },
+  dismissText: {
+    color: 'white',
+    textAlign: 'center',
+    fontFamily: Platform.select({
+      ios: 'FiraSans-SemiBold',
+      android: 'FiraSans-SemiBold',
+      web: 'Fira Sans, sans-serif',
+    }),
+    fontWeight: Platform.select({
+      web: '600',
+    }),
+  },
+  modalBackground: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#24252ee3',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modal: {
+    width: '412px',
+    margin: 'auto',
+    borderRadius: 12,
+    backgroundColor: '#21222b',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  loginButton: {
+    width: '280rem',
+    height: '56rem',
+    borderRadius: '6rem',
+    border: 'none',
+    marginHorizontal: '15rem',
+    marginVertical: '25rem',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  linearGradient: {
+    borderRadius: '5rem',
+    marginTop: '62rem',
+  },
+  modalUploadHistory: {
+    width: '80%',
+    height: '90%',
+    borderRadius: 12,
+    backgroundColor: '#21222b',
+  },
+  invoiceHeader: {
+    height: '8.75%',
+    flexDirection: 'row',
+  },
+  summaryCard: {
+    maxHeight: '14.25vh',
+    padding: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  invoiceTable: {
+    backgroundColor: Colors.zonoBlackishShade,
+    overflow: 'scroll',
+  },
+});
+
+const mapStateToProps = (props) => {
+  const user = userOperations.getUser();
+  const workspaceId = user?.workspaceId ?? '';
+  const userName = user?.name ?? '';
+  const invoiceDetails = paymentInvoiceOperations.getInvoiceRecords();
+  return {
+    workspaceId: workspaceId,
+    invoiceDetails: invoiceDetails,
+    userName: userName,
+  };
+};
+
+const mapDispatchToProps = {
+  getPaymentInvoiceRecords: paymentInvoiceOperations.getPaymentInvoiceRecords,
+  getPaymentAggregationResults:
+    paymentInvoiceOperations.getPaymentInvoiceAggregationResults,
+  getUploadInvoiceHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
+  uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
+  getBatchLogs: importOperations.getBatchLogs,
+  getCommunicationTemplateData:
+    paymentInvoiceOperations.getCommunicationTemplateData,
+  triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
+  triggerSMS: paymentInvoiceOperations.sendSMS,
+  getInviteLink: invitesOperations.getInviteLink,
+  updatePhone: customerOperations.updateMobileNumber,
+  getCustomerDetails: customerOperations.getCustomerById,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(SalesInvoiceScreen);

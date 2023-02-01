@@ -119,6 +119,11 @@ const initialState: UserPreferencesState = {
       startDate: moment().startOf('month').format('DD/MM/YYYY'),
       type: 'This Month',
     },
+    [SelectedDateFilterType.SALES_INVOICE]: {
+      endDate: moment().endOf('week').format('DD/MM/YYYY'),
+      startDate: moment().startOf('week').format('DD/MM/YYYY'),
+      type: 'This Week',
+    },
   },
   dayBookLastRefreshedDateTime: null,
   homePageLastRefreshedDateTime: null,
@@ -131,7 +136,7 @@ const initialState: UserPreferencesState = {
     principalWorkspaceId: '',
     spaceName: '',
     workspaceId: '',
-    referenceNumber:0
+    referenceNumber: 0,
   },
   selectedPreferences: {
     activeTab: 'COMMUNICATION',
