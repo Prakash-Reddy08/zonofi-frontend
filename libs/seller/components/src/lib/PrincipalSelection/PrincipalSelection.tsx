@@ -88,9 +88,14 @@ const PrincipalSelectionScreen = ({
             return (
               <PrincipalCard
                 principal={principal}
-                summary={principalData?.find(
-                  (x) => x?.workspaceId === principal?.principalWorkspaceId
-                )}
+                summary={
+                  principalData?.length > 0
+                    ? principalData?.find(
+                        (x) =>
+                          x?.workspaceId === principal?.principalWorkspaceId
+                      )
+                    : undefined
+                }
                 isLoading={isLoading}
                 navigateTo={navigateTo}
               />
@@ -153,7 +158,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
