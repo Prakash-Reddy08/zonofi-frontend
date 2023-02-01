@@ -11,7 +11,7 @@ import {
 import { View } from 'react-native';
 import { connect } from 'react-redux';
 import { Text } from 'react-native';
-import { DataProvider } from '@zonofi/shared/data-context';
+import { SharedDataProvider } from '@zonofi/shared';
 
 interface EmptyOrderScreenProps {
   workspaceData: any;
@@ -37,7 +37,7 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
   );
 
   return (
-    <DataProvider>
+    <SharedDataProvider>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', flex: 1 }}>
           <View style={{ flex: 1 }}>
@@ -61,8 +61,8 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
                       PrincipalTabSearch=""
                       detailsData={detailsData}
                       setDetailsData={setDetailsData}
-                      // buttonVariant={buttonVariant}
-                      // setButtonVariant={setButtonVariant}
+                    // buttonVariant={buttonVariant}
+                    // setButtonVariant={setButtonVariant}
                     />
                   ) : (
                     <SalesHeader PrincipalTabSearch="" />
@@ -94,7 +94,7 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
           </View>
         </View>
       </View>
-    </DataProvider>
+    </SharedDataProvider>
   );
 };
 

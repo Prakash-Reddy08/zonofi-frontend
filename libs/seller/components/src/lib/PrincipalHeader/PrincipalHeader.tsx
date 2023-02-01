@@ -35,7 +35,7 @@ import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders
 import SmartFilter from '../SmartFilter/SmartFilter';
 
 
-import { DataContext } from '@zonofi/shared/data-context';
+import { SharedDataContext } from '@zonofi/shared';
 
 const PrincipalHeader = ({
   PrincipalTabSearch,
@@ -62,50 +62,34 @@ const PrincipalHeader = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
   const [buttonVariant, setButtonVariant] = useState('');
-  const { remoteRoute } = useContext(DataContext);
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   useEffect(() => {
-    if (remoteRoute?.includes('order-list')) {
+    if (sharedContext?.includes('order-list')) {
       setButtonVariant('CreateOrder');
-    } else if (remoteRoute?.includes('order-details')) {
+    } else if (sharedContext?.includes('order-details')) {
       setButtonVariant('SubmitOrder');
-    } else if (remoteRoute?.includes('schemes')) {
+    } else if (sharedContext?.includes('schemes')) {
       setButtonVariant('CreateScheme');
     }
-  }, [remoteRoute]);
+  }, [sharedContext]);
 
   const handleSubmitOrder = async () => {
+    const orderId = sharedContext?.match(/\d/g)?.join("")
     setSubmitLoading(true);
     const payload = {
-      workspaceId: detailsData?.originalArgs?.workspaceId,
-      body: {
-        documentDate: detailsData?.data?.documentDate,
-        status: 'WaitingForCNF',
-        orderMetaData: { ...detailsData?.data?.orderMetaData },
-        orderLine: [],
-      },
+      workspaceId: selectedPrincipal.principalWorkspaceId,
+      //bad Patch
+      orderId: orderId
     };
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
       linkTo(`/admin/principal/commerceApp`);
-      setButtonVariant('OrderUpdated');
-      setDetailsData(undefined);
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: selectedPrincipal.spaceName,
-          id: selectedPrincipal.id,
-          inviteId: selectedPrincipal.inviteId,
-          principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-          spaceName: selectedPrincipal.spaceName,
-          workspaceId: selectedPrincipal.clientWorkspaceId,
-          referenceNumber: Math.floor(Math.random() * 486),
-        })
-      );
+      setSharedContext('order-list');
     }
-
     AlertMessage(
       'Success',
-      `Order ${detailsData?.originalArgs?.orderId} updated sucessfully`,
+      `Order ${orderId} updated successfully`,
       true
     );
     setSubmitLoading(false);

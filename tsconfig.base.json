@@ -90,7 +90,6 @@
       ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
-      "@zonofi/shared/data-context": ["libs/shared/data-context/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
         "libs/zono-money/auth-stack/src/index.ts"

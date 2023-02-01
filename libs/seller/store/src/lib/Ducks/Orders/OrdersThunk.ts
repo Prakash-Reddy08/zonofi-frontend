@@ -24,16 +24,25 @@ const getQueryParams = (payload: any) => {
 };
 
 export const changeOrderDetailsStatus = (payload) => async () => {
-  const { workspaceId, body } = payload;
+  const { workspaceId, orderId } = payload;
   try {
+    const orderResponse = await Api.get(
+      `commerce-v2/orders/${workspaceId}/${orderId}}`
+    );
+    const body = {
+      documentDate: orderResponse?.data?.documentDate,
+      status: 'WaitingForCNF',
+      orderMetaData: { ...orderResponse?.data?.orderMetaData },
+      orderLine: [],
+    };
     const response = await Api.post(`commerce-v2/orders/${workspaceId}`, body);
-    console.log('response8787', response);
+
     if (response) {
       return response;
     }
-    return ""
+    return '';
   } catch (error) {
-    return ""
+    return '';
     // AlertMessage('ERROR', 'Something went wrong, Please try after some time.');
 
     console.log(error);

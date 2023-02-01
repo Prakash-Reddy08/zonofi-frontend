@@ -358,6 +358,9 @@ const linking = {
               ledger: {
                 path: 'ledger',
               },
+              customers: {
+                path: 'customers',
+              },
             },
           },
           app: {
@@ -1371,7 +1374,7 @@ const renderAppSidebar = (
               style={{ alignSelf: 'center' }}
             />
           )}
-          {prop.path === 'communication' && (
+          {/* {prop.path === 'communication' && (
             <View
               style={{
                 alignItems: 'center',
@@ -1403,7 +1406,7 @@ const renderAppSidebar = (
                 Communication
               </Text>
             </View>
-          )}
+          )} */}
         </TouchableOpacity>
       );
     } else {

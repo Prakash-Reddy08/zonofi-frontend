@@ -5,6 +5,7 @@ import {
   LoadingSpinner,
   OrderStatus,
   Strings,
+  SharedDataContext
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -21,11 +22,10 @@ import { ROUTES } from '../../../navigation/routes';
 import moment from 'moment';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
-import { DataContext } from '@zonofi/shared/data-context';
 
 export const EmptyOrderScreen: React.FC = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
-  const [fetchLocation, fetchLocationResponse] =
+  const [fetchLocation] =
     useLazyGetFulfillmentLocationsQuery();
   const navigate = useNavigate();
   const storeToken = useAppSelector(getToken);
@@ -33,16 +33,16 @@ export const EmptyOrderScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
-  const { setRemoteRoute } = useContext(DataContext);
+  const { setSharedContext } = useContext(SharedDataContext);
 
   const navigateToOrderScreen = () => {
     navigate(`${ROUTES.ORDER_LIST}`);
-    setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
+    setSharedContext && setSharedContext(ROUTES.ORDER_LIST);
   };
 
   const navigateToDetails = () => {
     navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
-    setRemoteRoute && setRemoteRoute(ROUTES.ORDER_DETAILS_SCREEN);
+    setSharedContext && setSharedContext(ROUTES.ORDER_DETAILS_SCREEN);
   };
 
   React.useEffect(() => {
@@ -51,44 +51,50 @@ export const EmptyOrderScreen: React.FC = () => {
     }
   }, [response]);
 
+
+  const fetchFulfillmentAndCreateOrder = async () => {
+    await fetchLocation({
+      principalWorkspaceId: principalWorkspaceDetails?.sellerId,
+      inviteId: principalWorkspaceDetails?.inviteId,
+    }).unwrap()
+      .then((val) => {
+        post({
+          body: {
+            documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
+            customerId: principalWorkspaceDetails?.inviteId,
+            status: OrderStatus.PAYMENT_AUTHORIZED,
+            fullFillmentLocationId: val?.locations?.find(
+              (x) => x.isDefault
+            )?.id,
+            orderMetaData: {
+              refOrderNumber:
+                'testingEmptyOrder' + Math.floor(Math.random() * 486),
+              suggestedOrderNumber: 'testingBilledSug001',
+              erpOrderNumber: `${moment()
+                .format('MMM')
+                .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
+                  Math.random() * 486
+                )}`,
+              erpOrderDate: moment().format('YYYY-MM-DD'),
+              generationType: 'S',
+            },
+            orderLine: [],
+            sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+            customerWorkspaceId: principalWorkspaceDetails?.customerId,
+          },
+          workspaceId: principalWorkspaceDetails.sellerId,
+        });
+      })
+      .catch((err) => console.log(err, 'error'));
+  };
+
   React.useEffect(() => {
     if (storeToken) {
-      fetchLocation({
-        principalWorkspaceId: principalWorkspaceDetails?.sellerId,
-        inviteId: principalWorkspaceDetails?.inviteId,
-      });
+      fetchFulfillmentAndCreateOrder();
     }
   }, [storeToken]);
 
-  React.useEffect(() => {
-    if (fetchLocationResponse?.isSuccess)
-      post({
-        body: {
-          documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
-          customerId: principalWorkspaceDetails?.inviteId,
-          status: OrderStatus.PAYMENT_AUTHORIZED,
-          fullFillmentLocationId: fetchLocationResponse?.data?.locations?.find(
-            (x) => x.isDefault
-          )?.id,
-          orderMetaData: {
-            refOrderNumber:
-              'testingEmptyOrder' + Math.floor(Math.random() * 486),
-            suggestedOrderNumber: 'testingBilledSug001',
-            erpOrderNumber: `${moment()
-              .format('MMM')
-              .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-              Math.random() * 486
-            )}`,
-            erpOrderDate: moment().format('YYYY-MM-DD'),
-            generationType: 'S',
-          },
-          orderLine: [],
-          sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-          customerWorkspaceId: principalWorkspaceDetails?.customerId,
-        },
-        workspaceId: principalWorkspaceDetails.sellerId,
-      });
-  }, [fetchLocationResponse]);
+
 
   const summaryData = [
     { label: Strings.TOTAL_ITEMS_COUNT, value: 0 },
@@ -102,7 +108,7 @@ export const EmptyOrderScreen: React.FC = () => {
   return (
     <>
       <LinearGradientCard>
-        {response.isLoading && fetchLocationResponse.isSuccess ? (
+        {response.isLoading ? (
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
           </View>

@@ -5,6 +5,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   Strings,
+  SharedDataContext
 } from '@zonofi/shared';
 import {
   OrderDetailSort,
@@ -27,7 +28,6 @@ import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { DataContext } from '@zonofi/shared/data-context';
 
 const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -51,7 +51,7 @@ const OrderDetailsScreen: React.FC = () => {
   const orderId = parseInt(
     searchParams.get('oid') || activeOrder?.id?.toString()
   );
-  const { setRemoteRoute } = useContext(DataContext);
+  const { setSharedContext } = useContext(SharedDataContext);
 
   const handleShowModal = () => {
     setModalVisible(true);
@@ -183,7 +183,7 @@ const OrderDetailsScreen: React.FC = () => {
             <OrderSummaryHeader
               navigate={() => {
                 navigate(`${ROUTES.ORDER_LIST}`);
-                setRemoteRoute && setRemoteRoute(ROUTES.ORDER_LIST);
+                setSharedContext && setSharedContext(ROUTES.ORDER_LIST);
               }}
               summaryData={summaryData}
             />

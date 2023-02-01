@@ -32,7 +32,6 @@ module.exports = {
         '@zonofi/seller-utilities',
         'lodash',
         'moment',
-        '@zonofi/shared/data-context',
       ].includes(libraryName)
     ) {
       return { ...libraryConfig, eager: true };

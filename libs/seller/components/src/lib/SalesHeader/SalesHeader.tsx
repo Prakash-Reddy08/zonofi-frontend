@@ -48,6 +48,7 @@ const SalesHeader = ({
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
   const invoices = route.name === 'invoices';
+  const customers = route.name === 'customers';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -137,6 +138,7 @@ const SalesHeader = ({
           )}
           {disable ? (
             <View style={[styles.tabView, { width: '50rem' }]}>
+              {tab('Customers', customers, () => {}, disable)}
               {tab('Ledgers', ledger, () => {}, disable)}
               {tab('Orders', ordersApp, () => {}, disable)}
               {tab('Invoices', invoices, () => {}, disable)}
@@ -144,6 +146,10 @@ const SalesHeader = ({
             </View>
           ) : (
             <View style={styles.tabView}>
+              {tab('Customers', customers, () => {
+                navigateTo('customers');
+                console.log('customers');
+              })}
               {tab('Ledgers', ledger, () => {
                 navigateTo('ledger');
                 console.log('ledger');

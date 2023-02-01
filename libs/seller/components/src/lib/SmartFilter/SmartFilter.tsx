@@ -210,26 +210,24 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         title: key,
         type: key,
         contents: (
-          <>
-            <View style={styles.inputBox}>
-              <TextInput
-                value={
-                  storeFilterInputs.stringInputItem[key]
-                    ? storeFilterInputs?.stringInputItem[key].value
-                    : ''
-                }
-                onChangeText={(text) => {
-                  dispatch(
-                    updateStringInputItems({
-                      key: key,
-                      value: text,
-                    })
-                  );
-                }}
-                style={styles.lightText}
-              />
-            </View>
-          </>
+          <View style={styles.inputBox}>
+            <TextInput
+              value={
+                storeFilterInputs.stringInputItem[key]
+                  ? storeFilterInputs?.stringInputItem[key].value
+                  : ''
+              }
+              onChangeText={(text) => {
+                dispatch(
+                  updateStringInputItems({
+                    key: key,
+                    value: text,
+                  })
+                );
+              }}
+              style={styles.lightText}
+            />
+          </View>
         ),
         icon: (
           <Icon
@@ -243,10 +241,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
     });
   };
   const accordionList = () => {
-    let listArray;
-    let stringArray;
-    listArray = getListInputItem();
-    stringArray = getStringInputItem();
+    const listArray = getListInputItem();
+    const stringArray = getStringInputItem();
     return [...listArray, ...stringArray].length > 0
       ? [...listArray, ...stringArray]
       : null;

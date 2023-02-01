@@ -10,8 +10,7 @@ import {
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { LoadingSpinner } from '@zonofi/shared';
-import { DataProvider } from '@zonofi/shared/data-context';
+import { LoadingSpinner, SharedDataProvider } from '@zonofi/shared';
 
 interface CommerceSchemesProps {
   workspaceData: any;
@@ -36,7 +35,7 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
   );
 
   return (
-    <DataProvider>
+    <SharedDataProvider>
       <View style={{ flex: 1, backgroundColor: '#21222B' }}>
         <View
           style={{
@@ -48,8 +47,8 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
         >
           <PrincipalHeader
             PrincipalTabSearch=""
-            // buttonVariant={buttonVariant}
-            // setButtonVariant={setButtonVariant}
+          // buttonVariant={buttonVariant}
+          // setButtonVariant={setButtonVariant}
           />
         </View>
 
@@ -79,7 +78,7 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
           </View>
         </Suspense>
       </View>
-    </DataProvider>
+    </SharedDataProvider>
   );
 };
 

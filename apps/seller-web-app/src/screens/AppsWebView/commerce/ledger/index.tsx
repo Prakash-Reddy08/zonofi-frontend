@@ -10,8 +10,7 @@ import {
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { LoadingSpinner } from '@zonofi/shared';
-import { DataProvider } from '@zonofi/shared/data-context';
+import { LoadingSpinner, SharedDataProvider } from '@zonofi/shared';
 
 interface LedgerScreenProps {
   workspaceData: any;
@@ -37,7 +36,7 @@ const CommerceLedger: React.FC<LedgerScreenProps> = ({
   );
 
   return (
-    <DataProvider>
+    <SharedDataProvider>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', flex: 1 }}>
           <View style={{ flex: 1 }}>
@@ -61,8 +60,8 @@ const CommerceLedger: React.FC<LedgerScreenProps> = ({
                       PrincipalTabSearch=""
                       detailsData={detailsData}
                       setDetailsData={setDetailsData}
-                      // buttonVariant={buttonVariant}
-                      // setButtonVariant={setButtonVariant}
+                    // buttonVariant={buttonVariant}
+                    // setButtonVariant={setButtonVariant}
                     />
                   ) : (
                     <SalesHeader PrincipalTabSearch="" />
@@ -92,7 +91,7 @@ const CommerceLedger: React.FC<LedgerScreenProps> = ({
                           : linkedWorkspace?.principalWorkspaceId
                       }
                       route={'/ledgers'}
-                      queryParams={''}
+                      queryParams={Math.random()}
                     />
                   </View>
                 </Suspense>
@@ -101,7 +100,7 @@ const CommerceLedger: React.FC<LedgerScreenProps> = ({
           </View>
         </View>
       </View>
-    </DataProvider>
+    </SharedDataProvider>
   );
 };
 
