@@ -1,4 +1,4 @@
-import React, {useState} from 'react'
+import React, {useState, useEffect} from 'react'
 import LinearGradient from 'react-native-linear-gradient';
 import { 
   SalesHeader, 
@@ -21,28 +21,28 @@ import { AppliedSmartFilterView } from 'libs/seller/components/src/lib/SmartFilt
 interface CustomersScreenProps  {
  workspaceId: string,
  getCustomerList: any,
+ getCustomerSearchList: any,
 }
 
 
-const Customers: React.FC<CustomersScreenProps> = ({workspaceId, getCustomerList}) => {
+const Customers: React.FC<CustomersScreenProps> = ({
+  workspaceId, 
+  getCustomerList,
+  getCustomerSearchList,
+}) => {
 
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
+  const [filteredCustomersList, setFilteredCustomersList] = useState<any>()
 
-  // const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
-  // console.log(appliedFilters, 'appliedFilters')
-  
 
   const customerState = useAppSelector(getCustomerState);
-  // const searchList =
-  //   customerState.searchedCustomer &&
-  //   Object.values(customerState?.searchedCustomer);
   
-
   const data = Object.values(customerState?.data)
 
   const customerList = data.slice(
@@ -50,6 +50,28 @@ const Customers: React.FC<CustomersScreenProps> = ({workspaceId, getCustomerList
     Math.ceil(endRecord / 20) * 20
   );
 
+
+  const buildSearchData = async () => {
+    setIsLoading(true);
+    const customerIds = appliedFilters?.listInputItem?.['customers'].map((x) => x.id)
+    if (customerIds?.length > 0) {
+      const payloadObj = {workspaceId: workspaceId, inviteIds: customerIds };
+      const response = await getCustomerSearchList(payloadObj);
+      if (response) {
+        setIsLoading(false);
+        setFilteredCustomersList(response?.payload?.records)
+      }
+    } else {
+      setIsLoading(false);
+      setFilteredCustomersList(undefined)
+    }
+  }
+
+  useEffect(() => {
+    if (appliedFilters) {
+      buildSearchData()
+    }
+  },[appliedFilters])
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -109,7 +131,7 @@ const Customers: React.FC<CustomersScreenProps> = ({workspaceId, getCustomerList
         </View>
       ) : (
         <>
-         {/* <AppliedSmartFilterView/> */}
+         <AppliedSmartFilterView/>
           <View
             style={{
               display: 'flex', 
@@ -117,7 +139,8 @@ const Customers: React.FC<CustomersScreenProps> = ({workspaceId, getCustomerList
               height:  '95%',
             }}
           >
-            <CustomersData customersList={customerList}/>
+            <CustomersData customersList={
+              filteredCustomersList ? filteredCustomersList : customerList}/>
           </View>
           
         </>
@@ -136,6 +159,7 @@ const mapStateToProps = () => {
 
 const mapDispatchToProps = {
   getCustomerList: customerOperations.getCustomerList,
+  getCustomerSearchList: customerOperations.getCustomerSearchList,
 };
 
 export const CustomersScreen =  connect(mapStateToProps, mapDispatchToProps)(Customers);

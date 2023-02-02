@@ -82,9 +82,9 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = (
       }}
   >
     
-    {/* <SmartFilter 
+    <SmartFilter 
       listInputItemOptions={[ListInputItemOptions.customers]}
-      /> */}
+      />
     {getPagination()}
   </View>
   )
