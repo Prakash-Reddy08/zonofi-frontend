@@ -11,6 +11,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
+import { SharedDataProvider } from '@zonofi/shared';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -27,23 +28,25 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 
 export default () => {
   return (
-    <Suspense fallback={null}>
-      <SafeAreaView
-        style={{
-          height: isWeb() ? '100vh' : '100%',
-        }}
-      >
-        <style type="text/css">{fonts}</style>
+    <SharedDataProvider>
+      <Suspense fallback={null}>
+        <SafeAreaView
+          style={{
+            height: isWeb() ? '100vh' : '100%',
+          }}
+        >
+          <style type="text/css">{fonts}</style>
 
-        <ReduxProvider store={store}>
-          <PersistGate loading={null} persistor={persistor}>
-            <PaperProvider theme={ZonoDarkTheme}>
-              <Routes />
-            </PaperProvider>
-            <ToastComponent />
-          </PersistGate>
-        </ReduxProvider>
-      </SafeAreaView>
-    </Suspense>
+          <ReduxProvider store={store}>
+            <PersistGate loading={null} persistor={persistor}>
+              <PaperProvider theme={ZonoDarkTheme}>
+                <Routes />
+              </PaperProvider>
+              <ToastComponent />
+            </PersistGate>
+          </ReduxProvider>
+        </SafeAreaView>
+      </Suspense>
+    </SharedDataProvider>
   );
 };

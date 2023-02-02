@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -8,9 +8,8 @@ import {
   Pressable,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useTheme, ActivityIndicator } from 'react-native-paper';
+import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -22,15 +21,16 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
-  getAppliedFilters,
   StringInputItemOptions,
+  changeOrderDetailsStatus,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { GradiantButton } from '../InvoiceFilter';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { AppliedSmartFilterView } from '../SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
+import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
+import { SharedDataContext } from '@zonofi/shared';
+import { AlertMessage } from '../AlertMessage';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -41,14 +41,52 @@ const SalesHeader = ({
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
+  const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const orderAppList = ['commerceApp', 'orders', 'orderApp'];
-  const ordersApp = orderAppList?.includes(route.name);
+  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
+  const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
+  const invoices = route.name === 'invoices';
+  const customers = route.name === 'customers';
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
+  const [buttonVariant, setButtonVariant] = useState('');
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  const [submitloading, setSubmitLoading] = useState(false);
+
+  useEffect(() => {
+    if (sharedContext?.route?.includes('order-details')) {
+      setButtonVariant('Submit');
+    } else if (sharedContext?.route?.includes('schemes')) {
+      setButtonVariant('CreateScheme');
+    } else {
+      setButtonVariant('');
+    }
+  }, [sharedContext]);
+  console.log(route?.name, sharedContext, 'sharedContext');
+
+  useEffect(() => {
+    if (route.name) {
+      sharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: getCommerceAppScreen(route?.name),
+          orderId: route?.params?.orderId ?? 0,
+          orderUpdated: false,
+        });
+    }
+  }, [route]);
+
+  const getCommerceAppScreen = (screen: string) => {
+    if (screen === 'commerceApp')
+      return route?.params?.orderId ? '/order-details' : '/order-list';
+    else if (screen === 'schemes') return '/schemes';
+    else if (screen === 'createScheme') return '/create-scheme';
+    else if (screen === 'ledger') return '/ledgers';
+    else if (screen === 'products') return '/products';
+  };
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
@@ -85,9 +123,26 @@ const SalesHeader = ({
     });
   }, []);
 
-  React.useEffect(() => {
-    console.log(appliedFilters, 'appliedFiltersinweb');
-  }, [appliedFilters]);
+  const handleSubmitOrder = async () => {
+    const orderId = sharedContext?.orderId?.toString().match(/\d/g).join('');
+    setSubmitLoading(true);
+    const payload = {
+      workspaceId: workspaceData?.id,
+      //bad Patch
+      orderId: orderId,
+      status: 'Confirmed',
+    };
+    const res = await dispatch(changeOrderDetailsStatus(payload));
+    if (res) {
+      setSharedContext({
+        ...sharedContext,
+        orderUpdated: true,
+      });
+    }
+    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+    setSubmitLoading(false);
+  };
+
   const tab = (title, selected, onPress, disabled = false) => {
     return (
       <TouchableOpacity
@@ -136,21 +191,33 @@ const SalesHeader = ({
           )}
           {disable ? (
             <View style={[styles.tabView, { width: '50rem' }]}>
+              {tab('Customers', customers, () => {}, disable)}
               {tab('Ledgers', ledger, () => {}, disable)}
               {tab('Orders', ordersApp, () => {}, disable)}
+              {tab('Invoices', invoices, () => {}, disable)}
               {tab('Products', products, () => {}, disable)}
+              {tab('Schemes', schemesApp, () => {}, disable)}
             </View>
           ) : (
             <View style={styles.tabView}>
+              {tab('Customers', customers, () => {
+                navigateTo('customers');
+              })}
               {tab('Ledgers', ledger, () => {
                 navigateTo('ledger');
-                console.log('ledger');
               })}
               {tab('Orders', ordersApp, () => {
                 navigateTo('commerceApp');
               })}
+              {tab('Invoices', invoices, () => {
+                navigateTo('invoices');
+                console.log('invoices');
+              })}
               {tab('Products', products, () => {
                 navigateTo('products');
+              })}
+              {tab('Schemes', schemesApp, () => {
+                navigateTo('schemes');
               })}
             </View>
           )}
@@ -180,12 +247,73 @@ const SalesHeader = ({
           </TouchableOpacity>
         </View>
       )}
-      {route.name === 'commerceApp' && (
+      {/* {route.name === 'commerceApp' && sharedContext?.orderId && (
         <View style={{ marginRight: '5%' }}>
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.customers]}
             stringInputItemOptions={[StringInputItemOptions.customerCode]}
           />
+        </View>
+      )} */}
+      {ordersApp && buttonVariant === 'Submit' && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+          }}
+          onPress={async () => {
+            await handleSubmitOrder();
+          }}
+        >
+          {submitloading ? (
+            <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+          ) : (
+            <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
+          )}
+        </TouchableOpacity>
+      )}
+      {schemesApp && buttonVariant === 'CreateScheme' && (
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#5BBE84',
+            width: 141,
+            height: 34,
+            borderRadius: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            marginRight: '2%',
+          }}
+          onPress={() => {
+            linkTo('/admin/sales/createScheme');
+          }}
+        >
+          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+            Create Scheme
+          </Text>
+        </TouchableOpacity>
+      )}
+      {invoices && (
+        <View
+          style={{
+            flexDirection: 'row',
+            width: '25%',
+            justifyContent: 'space-between',
+          }}
+        >
+          <SmartFilter
+            listInputItemOptions={[
+              ListInputItemOptions.customers,
+              ListInputItemOptions.routes,
+            ]}
+            stringInputItemOptions={[StringInputItemOptions.customerCode]}
+          />
+          <SalesInvoiceDateFilter />
         </View>
       )}
     </View>
@@ -198,6 +326,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
+    height: '8vh',
   },
   tabView: {
     flexDirection: 'row',

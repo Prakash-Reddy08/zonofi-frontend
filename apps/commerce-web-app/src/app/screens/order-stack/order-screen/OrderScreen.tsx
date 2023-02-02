@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { OrderList } from '@zonofi/commerce-order-stack';
+import React, { useContext, useState } from 'react';
+import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -11,10 +11,10 @@ import {
   isFetchBaseQueryError,
   LinearGradientCard,
   LoadingSpinner,
-  Strings,
+  SharedDataContext,
 } from '@zonofi/shared';
 import { View } from 'react-native';
-import { Header } from '@zonofi/commerce-design-system';
+import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -59,9 +59,7 @@ export const OrderScreen: React.FC = () => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
 
-  const sendMessageToMainApp = (data: string | object) => {
-    window.parent.postMessage(data, '*');
-  };
+  const { setSharedContext, sharedContext } = useContext(SharedDataContext);
 
   const navigate = useNavigate();
   React.useEffect(() => {
@@ -70,14 +68,19 @@ export const OrderScreen: React.FC = () => {
       isFetchBaseQueryError(response.error) &&
       response.error.status === 401
     ) {
-      sendMessageToMainApp({
-        tokenExpired: true,
-      });
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          tokenExpired: true,
+        });
     }
     if (!response?.isFetching) {
-      sendMessageToMainApp({
-        orderListScreen: true,
-      });
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: ROUTES.ORDER_LIST,
+          orderUpdated: false,
+        });
     }
   }, [response]);
 
@@ -145,20 +148,8 @@ export const OrderScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <Header
-            title={Strings.ORDER_VIEW}
+          <OrderSummary
             totalRecords={response?.data?.totalRecords ?? 0}
-            searchActive={isSearchActive}
-            setSearchActive={setIsSearchActive}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            searchPlaceholder={Strings.SEARCH_ORDER}
-            filterActive={isFilterSelected}
-            setFilterActive={setIsFilterSelected}
-            filterList={Filters}
-            onFilterSelection={onFilterSelection}
-            selectedFilters={selectedFilters}
-            setSelectedFilters={setSelectedFilters}
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
             isDateRange={isDateRange}

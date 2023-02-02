@@ -291,62 +291,47 @@ const ChequeBookDetails = (props) => {
   };
 
   return (
-    <>
-      {principalCheckbook && (
-        <View
-          style={{
-            marginTop: -2,
-            height: 73,
-            padding: 5,
-            backgroundColor: '#2D2F39',
-            zIndex: 999,
-          }}
-        >
-          <PrincipalHeader />
-        </View>
-      )}
-      <View style={{ flex: 1 }}>
-        {
-          <HeaderWeb
-            linkedWorkSpaceData={linkedWorkSpaceData}
-            goBack={() => window.history.back()}
-            isSearchOpen={isSearchOpen}
-            onChangeText={onChangeText}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            setIsSearchOpen={setIsSearchOpen}
-            onSearch={onSearch}
-            onStartDateChange={onStartDateChange}
-            onEndDateChange={onEndDateChange}
-            startDate={startDate}
-            endDate={endDate}
-            onNextPage={onNextPage}
-            onPreviousPage={onPreviousPage}
-            isDownload={isDownload}
-            handleCSV={handleCSV}
-            filterData={statuses}
-            onFilterSelection={onFilterSelection}
-            selectedFilter={selectedFilter}
-            setSelectedFilter={setSelectedFilter}
-            isFilterOpen={isFilterOpen}
-            setIsFilterOpen={setIsFilterOpen}
-            totalRecords={totalRecords}
-            endRecord={endRecord}
-            startRecord={startRecord}
-            pageNo={pageNo}
-            customerName={customerName}
-            resetSearch={resetSearch}
-            principalCheckbook={principalCheckbook}
-          />
-        }
-        {
-          <ChequeBookDetailsListView
-            chequeItems={chequeGroupItems[0]}
-            isFilterOpen={isFilterOpen}
-          />
-        }
-      </View>
-    </>
+    <View style={{ flex: 1 }}>
+      {
+        <HeaderWeb
+          linkedWorkSpaceData={linkedWorkSpaceData}
+          goBack={() => window.history.back()}
+          isSearchOpen={isSearchOpen}
+          onChangeText={onChangeText}
+          searchText={searchText}
+          setSearchText={setSearchText}
+          setIsSearchOpen={setIsSearchOpen}
+          onSearch={onSearch}
+          onStartDateChange={onStartDateChange}
+          onEndDateChange={onEndDateChange}
+          startDate={startDate}
+          endDate={endDate}
+          onNextPage={onNextPage}
+          onPreviousPage={onPreviousPage}
+          isDownload={isDownload}
+          handleCSV={handleCSV}
+          filterData={statuses}
+          onFilterSelection={onFilterSelection}
+          selectedFilter={selectedFilter}
+          setSelectedFilter={setSelectedFilter}
+          isFilterOpen={isFilterOpen}
+          setIsFilterOpen={setIsFilterOpen}
+          totalRecords={totalRecords}
+          endRecord={endRecord}
+          startRecord={startRecord}
+          pageNo={pageNo}
+          customerName={customerName}
+          resetSearch={resetSearch}
+          principalCheckbook={principalCheckbook}
+        />
+      }
+      {
+        <ChequeBookDetailsListView
+          chequeItems={chequeGroupItems[0]}
+          isFilterOpen={isFilterOpen}
+        />
+      }
+    </View>
   );
 };
 

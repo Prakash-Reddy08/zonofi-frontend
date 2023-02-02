@@ -6,15 +6,12 @@ import SearchCustomerModal from '../search-customer-modal/search-customer-modal'
 
 /* eslint-disable-next-line */
 export interface LedgerEmptyElementProps {
-  customersList: { name: string; code: string }[];
-  onAddCustomers: (ids: string[]) => void;
+  setOpenModal: (state: boolean) => void;
 }
 
 export const LedgerEmptyElement: React.FC<LedgerEmptyElementProps> = ({
-  customersList,
-  onAddCustomers,
+  setOpenModal,
 }) => {
-  const [openModal, setOpenModal] = useState(false);
   return (
     <View
       style={{
@@ -61,12 +58,6 @@ export const LedgerEmptyElement: React.FC<LedgerEmptyElementProps> = ({
           onPress={() => setOpenModal(true)}
         />
       </View>
-      <SearchCustomerModal
-        openModal={openModal}
-        onClose={() => setOpenModal(false)}
-        customerList={customersList}
-        onAddCustomers={onAddCustomers}
-      />
     </View>
   );
 };

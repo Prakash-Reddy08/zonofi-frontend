@@ -1,0 +1,152 @@
+import { Calendar } from '@zonofi/commerce-design-system';
+import { colors, fontConfig, Pagination, Strings } from '@zonofi/shared';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import OrderSummaryItem from '../order-summary-item/order-summary-item';
+
+interface Dates {
+  startDate: Date;
+  endDate: Date;
+}
+
+/* eslint-disable-next-line */
+export interface OrderSummaryProps {
+  totalRecords?: number;
+  dateSelectionRange?: Dates;
+  setDateSelectionRange?: (value: Dates) => void;
+  isDateRange?: boolean;
+  setIsDateRange?: (state: boolean) => void;
+  startRecord?: number;
+  endRecord?: number;
+  pageNo?: number;
+  setPageNo?: (value: number) => void;
+  lastPage?: number;
+}
+
+export const OrderSummary: React.FC<OrderSummaryProps> = ({
+  totalRecords,
+  dateSelectionRange,
+  setDateSelectionRange,
+  setIsDateRange,
+  startRecord = 0,
+  endRecord = 0,
+  pageNo = 0,
+  setPageNo,
+  lastPage = 0,
+}) => {
+  const dummyData = [
+    {
+      text: Strings.TOTAL_ORDER_VALUE,
+      value: '₹ 50,847,450',
+      color: colors.white.color,
+    },
+    {
+      text: Strings.TOTAL_ORDERS,
+      value: '1025',
+      color: colors.persianOrange.color,
+    },
+    {
+      text: Strings.TOTAL_AMOUNT_SAVED,
+      value: '₹ 5,847,450',
+      color: colors.crayolaGreen.color,
+    },
+  ];
+  return (
+    <View style={styles.container}>
+      <View style={styles.rowContainer}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '50%',
+          }}
+        >
+          {dummyData.map((x) => (
+            <OrderSummaryItem
+              text={x?.text}
+              value={x?.value}
+              color={x?.color}
+            />
+          ))}
+        </View>
+        <View style={[styles.row]}>
+          <View
+            style={{
+              marginRight: '2%',
+            }}
+          >
+            {setDateSelectionRange && setIsDateRange && (
+              <Calendar
+                startDate={
+                  dateSelectionRange ? dateSelectionRange.startDate : new Date()
+                }
+                endDate={
+                  dateSelectionRange ? dateSelectionRange.endDate : new Date()
+                }
+                setDateSelectionRange={setDateSelectionRange}
+                setDateRange={setIsDateRange}
+              />
+            )}
+          </View>
+          {totalRecords && totalRecords != 0 ? (
+            <Pagination
+              startRecord={startRecord}
+              endRecord={endRecord}
+              totalRecords={totalRecords}
+              pageNo={pageNo}
+              setPageNo={setPageNo}
+              lastPage={lastPage}
+            />
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: 'transparent',
+    paddingHorizontal: '1%',
+    paddingVertical: '1%',
+    zIndex: 9999,
+  },
+  rowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '30%',
+    justifyContent: 'flex-end',
+  },
+  headingText: {
+    ...fontConfig.default.regular,
+    fontSize: 22,
+    color: colors.white.color,
+  },
+  recordsTagContainer: {
+    backgroundColor: colors.charlestonGreen.tertiary,
+    flexDirection: 'row',
+    marginLeft: 14,
+    borderRadius: 4,
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  regularText: {
+    color: colors.metallicSilver.primaryShade,
+    fontSize: 12,
+    ...fontConfig.default.regular,
+    lineHeight: 28,
+  },
+  boldText: {
+    color: colors.white.color,
+    fontSize: 12,
+    ...fontConfig.default.semiBold,
+    lineHeight: 28,
+  },
+  actionButton: { marginHorizontal: 10 },
+});
+export default OrderSummary;

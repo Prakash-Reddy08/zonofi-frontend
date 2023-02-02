@@ -32,6 +32,7 @@ import {
 } from '@zonofi/seller-store';
 import { envConfig } from '@zonofi/seller-helpers';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+
 const Principal = createStackNavigator();
 
 const PrincipalsNavigator = (props) => {
@@ -45,12 +46,10 @@ const PrincipalsNavigator = (props) => {
   const newOrderAppNeeded = newAppPrincipalIds?.includes(
     selectedPrincipal?.principalWorkspaceId
   );
-
   return (
     <Principal.Navigator
       initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
       screenOptions={{
-        headerShown: false,
         title: 'Principal',
       }}
     >
@@ -61,11 +60,15 @@ const PrincipalsNavigator = (props) => {
             <Principal.Screen
               name="selectPrincipal"
               component={PrincipalSelectionLayout}
+              options={{ headerShown: false }}
             />
           )}
           <Principal.Screen
             name="ledgerDetails"
             component={PartyLedgerDetails}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
           <Principal.Screen
             name="checkBook"
@@ -73,11 +76,18 @@ const PrincipalsNavigator = (props) => {
             initialParams={{
               principal: true,
             }}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
           <Principal.Screen
             name="PrincipalProducts"
             // component={ProductsLayout}
             component={CommerceProducts}
+            options={{
+              // header: () => <PrincipalHeader />,
+              headerShown: false,
+            }}
           />
           {!newOrderAppNeeded ? (
             <Principal.Screen
@@ -86,6 +96,9 @@ const PrincipalsNavigator = (props) => {
               initialParams={{
                 appId: 'ORDAPP01',
                 id: orderId[0]?.id,
+              }}
+              options={{
+                header: () => <PrincipalHeader />,
               }}
             />
           ) : (
@@ -96,6 +109,9 @@ const PrincipalsNavigator = (props) => {
                 appId: 'ORDAPP01',
                 id: orderId[0]?.id,
               }}
+              options={{
+                header: () => <PrincipalHeader />,
+              }}
             />
           )}
           <Principal.Screen
@@ -105,25 +121,34 @@ const PrincipalsNavigator = (props) => {
               appId: 'CLMAPP01',
               id: claimId[0]?.id,
             }}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
           <Principal.Screen
             name="schemes"
             component={CommerceSchemes}
-            initialParams={{}}
+            options={{
+              // header: () => <PrincipalHeader />,
+              headerShown: false,
+            }}
           />
           <Principal.Screen
             name="emptyOrder"
             component={CommerceEmptyOrderAppWebView}
-            initialParams={{}}
-          />
-          <Principal.Screen
-            name="createScheme"
-            component={CommerceCreateScheme}
-            initialParams={{}}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
           />
         </>
       ) : (
-        <Principal.Screen name="NoPrincipal" component={noState} />
+        <Principal.Screen
+          name="NoPrincipal"
+          component={noState}
+          options={{
+            header: () => <PrincipalHeader disable={true} />,
+          }}
+        />
       )}
     </Principal.Navigator>
   );
@@ -135,16 +160,6 @@ const noState = () => {
       style={styles.linearGradientStyle}
       colors={['#21222B', '#000000']}
     >
-      <View
-        style={[
-          styles.container,
-          {
-            height: '6.6%',
-          },
-        ]}
-      >
-        <PrincipalHeader disable={true} />
-      </View>
       <View
         style={{
           display: 'flex',

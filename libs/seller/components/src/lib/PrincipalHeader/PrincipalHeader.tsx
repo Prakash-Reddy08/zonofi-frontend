@@ -23,7 +23,7 @@ import {
   dispatch,
   updateSelectedPrincipal,
   ListInputItemOptions,
-  BooleanInputItemOptions
+  changeOrderDetailsStatus,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -31,22 +31,15 @@ import PrincipalDropDown from './PrincipalDropdown';
 import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
-import { changeOrderDetailsStatus } from 'libs/seller/store/src/lib/Ducks/Orders/OrdersThunk';
 import SmartFilter from '../SmartFilter/SmartFilter';
-
 
 import { SharedDataContext } from '@zonofi/shared';
 
 const PrincipalHeader = ({
-  PrincipalTabSearch,
   linkedWorkSpaces,
   disable,
   workspaceData,
   getLedgerPartyList,
-  detailsData,
-  setDetailsData,
-  // buttonVariant,
-  // setButtonVariant,
 }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -65,33 +58,44 @@ const PrincipalHeader = ({
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   useEffect(() => {
-    if (sharedContext?.includes('order-list')) {
+    if (sharedContext?.route?.includes('order-list')) {
       setButtonVariant('CreateOrder');
-    } else if (sharedContext?.includes('order-details')) {
+    } else if (sharedContext?.route?.includes('order-details')) {
       setButtonVariant('SubmitOrder');
-    } else if (sharedContext?.includes('schemes')) {
-      setButtonVariant('CreateScheme');
+    } else {
+      setButtonVariant('');
     }
   }, [sharedContext]);
 
+  useEffect(() => {
+    if (route.name) {
+      sharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: getCommerceAppScreen(route?.name),
+          orderId: route?.params?.orderId ?? 0,
+          orderUpdated: false,
+        });
+    }
+  }, [route]);
+
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.match(/\d/g)?.join("")
+    const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
       //bad Patch
-      orderId: orderId
+      orderId: orderId,
+      status: 'WaitingForCNF',
     };
     const res = await dispatch(changeOrderDetailsStatus(payload));
     if (res) {
-      linkTo(`/admin/principal/commerceApp`);
-      setSharedContext('order-list');
+      setSharedContext({
+        ...sharedContext,
+        orderUpdated: true,
+      });
     }
-    AlertMessage(
-      'Success',
-      `Order ${orderId} updated successfully`,
-      true
-    );
+    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -103,6 +107,13 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
+  };
+
+  const getCommerceAppScreen = (screen: string) => {
+    if (screen === 'commerceApp')
+      return route?.params?.orderId ? '/order-details' : '/order-list';
+    else if (screen === 'schemes') return '/schemes';
+    else if (screen === 'emptyOrder') return '/empty-order';
   };
 
   React.useEffect(() => {
@@ -137,16 +148,7 @@ const PrincipalHeader = ({
   }, []);
 
   return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
-    <View
-      style={[
-        styles.mainView,
-        {
-          height: '100%',
-          alignSelf: 'flex-start',
-          width: '100%',
-        },
-      ]}
-    >
+    <View style={[styles.mainView]}>
       <Animated.View>
         <View style={[styles.animatedMainView]}>
           {backbutton && (
@@ -165,14 +167,7 @@ const PrincipalHeader = ({
             </Pressable>
           )}
           {route.name !== 'principalLedger' && (
-            <View
-              style={
-                {
-                  // borderColor: 'red',
-                  // borderWidth: 1,
-                }
-              }
-            >
+            <View>
               <PrincipalDropDown
                 selectedLinkedWorkSpace={selectedPrincipal}
                 linkedWorkSpaces={linkedWorkSpaces ?? []}
@@ -484,7 +479,7 @@ const PrincipalHeader = ({
       {ordersApp &&
         NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
         buttonVariant !== '' &&
-        buttonVariant !== 'CreatingOrder' && (
+        !sharedContext?.emptyOrder && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -540,14 +535,7 @@ const PrincipalHeader = ({
       )}
     </View>
   ) : (
-    <View
-      style={[
-        styles.mainView,
-        {
-          height: '100%',
-        },
-      ]}
-    >
+    <View style={[styles.mainView]}>
       <Animated.View>
         <View style={[styles.animatedMainView]}>
           {backbutton && (
@@ -566,14 +554,7 @@ const PrincipalHeader = ({
             </Pressable>
           )}
           {route.name !== 'principalLedger' && (
-            <View
-              style={
-                {
-                  // borderColor: 'red',
-                  // borderWidth: 1,
-                }
-              }
-            >
+            <View>
               <CustomersDropDown
                 disable={
                   selectedPrincipal?.customerName === 'All' &&
@@ -685,10 +666,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    //height: '8.75%',
-    // marginTop: '0.1%',
-    // paddingTop: '11px',
-    // paddingBottom: '18px',
+    height: '8vh',
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {
@@ -840,7 +818,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

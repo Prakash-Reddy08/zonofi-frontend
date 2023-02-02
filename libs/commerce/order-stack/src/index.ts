@@ -1,3 +1,5 @@
+export * from './lib/order-summary/order-summary';
+export * from './lib/order-summary/order-summary';
 export * from './lib/order-summary-item/order-summary-item';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/order-summary-header/order-summary-header';

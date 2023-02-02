@@ -11,6 +11,11 @@ export interface InputValueResult {
   result: ValidationResult[];
   value: string;
 }
+
+export interface SharedContext {
+  route: string;
+  orderId: number;
+}
 export interface Font {
   fontFamily: string;
   fontWeight:
