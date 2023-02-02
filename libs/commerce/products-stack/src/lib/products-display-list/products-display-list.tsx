@@ -27,6 +27,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isOpen, setIsOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [editableView, setEditableView] = useState(false);
+
   const getData = (id: number) => {
     post({
       workspaceId: selectedPrincipal.sellerId,
@@ -394,7 +396,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           </>
         );
       },
-      accessor: () => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -423,8 +425,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   size={20}
                   color={'#FFFFFF'}
                   onPress={() => {
-                    // setIsOpen(true);
-                    // setEditableView(true);
+                    setIsOpen(true);
+                    setEditableView(true);
                     getData(data?.id);
                     // setEmptyView(false);
                     // setSelectedId(data?.id);
@@ -508,13 +510,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         closeDrawer={() => {
           setIsOpen(false);
           setSelectedId(0);
-          // setEditableView(false);
+          setEditableView(false);
           // setResponse(undefined);
         }}
         data={submitResponse?.data}
         // enableIcon={editIcon}
         // workspaceId={workspaceId}
-        // editableView={editableView}
+        editableView={editableView}
         // emptyView={emptyView}
       />
     </View>

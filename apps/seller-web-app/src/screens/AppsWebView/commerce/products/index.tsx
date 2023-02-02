@@ -95,11 +95,11 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
                       //     route?.params?.orderId ? 'order-details' : 'order-list'
                       //   }
                       route={'/products'}
-                      queryParams={
-                        route?.params?.orderId
-                          ? `oid=${route?.params?.orderId}`
-                          : ''
-                      }
+                      // queryParams={
+                      //   route?.params?.orderId
+                      //     ? `oid=${route?.params?.orderId}`
+                      //     : ''
+                      // }
                     />
                   </View>
                 </Suspense>

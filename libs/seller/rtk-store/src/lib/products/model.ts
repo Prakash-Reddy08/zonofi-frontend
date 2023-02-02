@@ -24,6 +24,8 @@ export interface Value {
   id: number;
   productVariantsCount: number;
   name: string;
+  facetValue?: string;
+  facetValueCode?: string;
 }
 
 export interface Product {
@@ -250,7 +252,7 @@ export interface ProductDetailsInputData {
   grossWeight: number;
   netWeight: number;
   volume: number;
-  taxCategory?: number;
+  taxCategory: number;
   facets?: Facets[];
-  taxCategoryName: string;
+  taxCategoryName: string | undefined;
 }
