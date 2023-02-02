@@ -142,24 +142,16 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     );
   };
 
-  const getSelectedListItemFilters = () => {
-    const selectedValues = Object.keys(filterInputs.listInputItem)
-      ?.map((y) => {
-        return filterInputs.listInputItem[y].filter((z) => z.selected);
-      })
-      ?.filter((x) => x?.length > 0);
-    return selectedValues;
-  };
-
   const canDisplayView = () => {
     let appliedListInputItems = [];
     Object.keys(filterInputs).forEach((input) => {
       if (filterInputs.listInputItem && isListInputItem(filterInputs[input])) {
-        appliedListInputItems = getSelectedListItemFilters();
+        appliedListInputItems = filterInputs.listInputItem?.['customers'];
       }
     });
     return appliedListInputItems?.length > 0;
   };
+  
   const FilterOptions = (
     filterInputs:
       | ArithmeticOperatorInputItem
