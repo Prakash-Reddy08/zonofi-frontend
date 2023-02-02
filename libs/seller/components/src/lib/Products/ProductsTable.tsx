@@ -399,30 +399,16 @@ const ProductsTable = (props) => {
       Header: (dynamicColumn: any) => {
         return (
           <div
-            style={
-              editIcon
-                ? {
-                    display: 'flex',
-                    flexDirection: 'row',
-                    marginLeft: -60,
-                    textAlign: 'start',
-                    width: 60,
-                    // width: '55%',
-                    color: '#9295A5',
-                    justifyContent: 'flex-start',
-                    font: 'normal normal normal 12px/15px Fira Sans',
-                  }
-                : {
-                    display: 'flex',
-                    flexDirection: 'row',
-                    textAlign: 'start',
-                    width: 60,
-                    // width: '55%',
-                    color: '#9295A5',
-                    justifyContent: 'flex-start',
-                    font: 'normal normal normal 12px/15px Fira Sans',
-                  }
-            }
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              textAlign: 'start',
+              width: 60,
+              // width: '55%',
+              color: '#9295A5',
+              justifyContent: 'flex-start',
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
           >
             {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
               ? dynamicHeadingState[1]?.name
@@ -435,7 +421,7 @@ const ProductsTable = (props) => {
           <div
             style={{
               alignItems: 'center',
-              width: '55%',
+              width: '60%',
               display: 'flex',
               textAlign: 'start',
               flexDirection: 'row',
@@ -447,9 +433,56 @@ const ProductsTable = (props) => {
             }}
           >
             {data?.facet2}
-
+          </div>
+        );
+      },
+    },
+    {
+      id: 'edit',
+      Header: () => {
+        return (
+          <>
             {editIcon && (
-              <div style={{ marginLeft: '100%', textAlign: 'end' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  // marginLeft: -60,
+                  textAlign: 'start',
+                  width: 60,
+                  // width: '55%',
+                  color: '#9295A5',
+                  justifyContent: 'flex-start',
+                  font: 'normal normal normal 12px/15px Fira Sans',
+                }}
+              ></div>
+            )}
+          </>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              // width: '5%',
+              display: 'flex',
+              textAlign: 'start',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              // marginLeft: '17%',
+              justifyContent: 'center',
+              color: data.color,
+            }}
+          >
+            {editIcon && (
+              <div
+                style={{
+                  marginLeft: '5%',
+                  textAlign: 'start',
+                }}
+              >
                 <Icon
                   type={'feather'}
                   name={'edit-2'}
@@ -471,6 +504,33 @@ const ProductsTable = (props) => {
     },
   ];
 
+  const requiredColumns = editIcon
+    ? columns.filter((x) =>
+        [
+          'sku-code',
+          'product-title',
+          'upc',
+          'base-uom',
+          'mrp',
+          'hsn-code',
+          'drug',
+          'molecule',
+          'edit',
+        ].includes(x.id)
+      )
+    : columns.filter((x) =>
+        [
+          'sku-code',
+          'product-title',
+          'upc',
+          'base-uom',
+          'mrp',
+          'hsn-code',
+          'drug',
+          'molecule',
+        ].includes(x.id)
+      );
+
   return (
     <View
       style={{
@@ -481,7 +541,7 @@ const ProductsTable = (props) => {
       <br />
       {data?.length > 0 ? (
         <ReactTable
-          columns={columns}
+          columns={requiredColumns}
           padding={5}
           data={molecule ?? []}
           isloading={state?.productLoadingState}
