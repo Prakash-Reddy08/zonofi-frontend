@@ -1,11 +1,14 @@
-import { LinearGradientCard } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import { LinearGradientCard, SharedDataContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  ProductDetailsDrawer,
   ProductsDisplayList,
   ProductsHeader,
 } from '@zonofi/commerce-products-stack';
 import _ from 'lodash';
 import {
+  addFacetData,
+  dispatch,
   Facets,
   getPrincipalWorkspaceDetails,
   ProductVariants,
@@ -23,6 +26,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [data, setData] = useState<ProductVariants[]>([]);
   const [facets, setFacets] = useState<Facets[]>([]);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [editableView, setEditableView] = useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+
   const getData = () => {
     post({
       workspaceId: selectedPrincipal.sellerId,
@@ -47,6 +55,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     }
     if (submitResponse?.data && submitResponse?.data?.facets) {
       setFacets(submitResponse?.data?.facets);
+      dispatch(addFacetData(submitResponse?.data?.facets));
     }
   };
 
@@ -87,25 +96,56 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         }
       : { ...item, facet2: '-' };
   });
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
+  useEffect(() => {
+    if (sharedContext?.createProduct) {
+      setIsOpen(true);
+      setEditableView(true);
+      setSelectedId(0);
+    }
+  }, [sharedContext]);
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
-    >
-      <ProductsHeader
-        startRecord={submitResponse?.data?.startRecord ?? 0}
-        endRecord={submitResponse?.data?.endRecord ?? 0}
-        totalRecords={submitResponse?.data?.total ?? 0}
-        setPageNo={setPageNo}
-        pageNo={pageNo}
-        lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+    <>
+      <LinearGradientCard
+        cardStyle={{
+          width: '100%',
+          height: '100%',
+        }}
+      >
+        <ProductsHeader
+          startRecord={submitResponse?.data?.startRecord ?? 0}
+          endRecord={submitResponse?.data?.endRecord ?? 0}
+          totalRecords={submitResponse?.data?.total ?? 0}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+        />
+        <div style={{ height: '80%' }}>
+          <ProductsDisplayList
+            facets={facets}
+            data={molecule ?? []}
+            setEditableView={setEditableView}
+            setIsOpen={setIsOpen}
+            setSelectedId={setSelectedId}
+          />
+        </div>
+      </LinearGradientCard>
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedId(0);
+          setEditableView(false);
+          // setResponse(undefined);
+        }}
+        selectedId={selectedId}
+        // data={submitResponse?.data}
+        enableIcon={editIcon}
+        // workspaceId={workspaceId}
+        editableView={editableView}
+        // emptyView={emptyView}
       />
-      <div style={{ height: '80%' }}>
-        <ProductsDisplayList facets={facets} data={molecule ?? []} />
-      </div>
-    </LinearGradientCard>
+    </>
   );
 };

@@ -234,4 +234,7 @@ export const colors = {
   cola: { color: '#392926' },
   eucalyptus: { color: '#49CCA0' },
   persianOrange: { color: '#D59351' },
+  cornFlower: {
+    opacity10: '#96CFF61A',
+  },
 };

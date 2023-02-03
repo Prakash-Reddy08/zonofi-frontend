@@ -2,41 +2,30 @@
 import {
   Facets,
   getPrincipalWorkspaceDetails,
-  ProductVariants,
   useAppSelector,
-  useGetProductsBySKUIdsMutation,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ReactTable, titleTruncate } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 export interface ProductsDisplayListProps {
   facets: Facets[];
   data: any;
+  setIsOpen: (state: boolean) => void;
+  setEditableView: (state: boolean) => void;
+  setSelectedId: (id: number) => void;
 }
 
 export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   facets,
   data,
+  setIsOpen,
+  setEditableView,
+  setSelectedId,
 }) => {
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-  const [selectedId, setSelectedId] = useState(0);
-  const [post, submitResponse] = useGetProductsBySKUIdsMutation();
-  const [isOpen, setIsOpen] = React.useState(false);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [editableView, setEditableView] = useState(false);
 
-  const getData = (id: number) => {
-    post({
-      workspaceId: selectedPrincipal.sellerId,
-      body: {
-        productVariantIds: [id],
-      },
-    });
-  };
   const columns = [
     {
       id: 'sku-code',
@@ -233,7 +222,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <span
             style={{
               alignItems: 'center',
-              width: '30%',
+              width: '22%',
               display: 'flex',
               justifyContent: 'flex-end',
               flexDirection: 'row',
@@ -281,7 +270,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               fontSize: 14,
               fontFamily: 'Fira Sans',
               textAlign: 'start',
-              marginLeft: '12%',
+              // marginLeft: '12%',
               color: data.color,
             }}
           >
@@ -301,9 +290,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               flexDirection: 'row',
               textAlign: 'start',
               // marginLeft: 2,
-              width: 60,
+              width: '40%',
               color: '#9295A5',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
@@ -316,14 +305,14 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <div
             style={{
               alignItems: 'center',
-              width: '50%',
+              width: '40%',
               display: 'flex',
-              textAlign: 'center',
+              textAlign: 'start',
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
               // marginLeft: '17%',
-              justifyContent: 'center',
+              justifyContent: 'flex-end',
               color: data.color,
             }}
           >
@@ -340,11 +329,11 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              textAlign: 'start',
-              width: 60,
-              // width: '55%',
+              textAlign: 'end',
+              // width: 100,
+              width: '55%',
               color: '#9295A5',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
@@ -364,7 +353,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               fontSize: 14,
               fontFamily: 'Fira Sans',
               // marginLeft: '17%',
-              justifyContent: 'center',
+              justifyContent: 'flex-end',
               color: data.color,
             }}
           >
@@ -427,7 +416,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   onPress={() => {
                     setIsOpen(true);
                     setEditableView(true);
-                    getData(data?.id);
+                    setSelectedId(data?.id);
                     // setEmptyView(false);
                     // setSelectedId(data?.id);
                   }}
@@ -470,7 +459,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     <View
       style={{
         height: '100%',
-        // zIndex: 9999,
       }}
     >
       <br />
@@ -484,7 +472,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         isCustomer={false}
         navigation={(id: number) => {
           setIsOpen(true);
-          getData(id);
+          // getData(id);
           setSelectedId(id);
         }}
       />
@@ -505,20 +493,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           </Text>
         </View>
       )} */}
-      <ProductDetailsDrawer
-        open={isOpen}
-        closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
-          setEditableView(false);
-          // setResponse(undefined);
-        }}
-        data={submitResponse?.data}
-        // enableIcon={editIcon}
-        // workspaceId={workspaceId}
-        editableView={editableView}
-        // emptyView={emptyView}
-      />
     </View>
   );
 };

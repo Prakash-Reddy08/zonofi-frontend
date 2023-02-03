@@ -1,4 +1,4 @@
-import { fontConfig } from '@zonofi/shared';
+import { colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 export interface ProductDetailsItemInfoProps {
@@ -24,14 +24,14 @@ const styles = StyleSheet.create({
   title: {
     ...fontConfig.default.medium,
     fontSize: 10,
-    color: '#A1A3B3',
+    color: colors.metallicSilver.primaryShade,
     letterSpacing: 1,
     paddingBottom: 6,
   },
   value: {
     ...fontConfig.default.regular,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: colors.white.color,
   },
 });
 

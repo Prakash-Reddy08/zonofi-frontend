@@ -1,3 +1,4 @@
+import { colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -16,12 +17,22 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
         <Text style={styles.title}>Product Details</Text>
       </View>
       <View style={styles.rightAlign}>
-        <Icon type={'feather'} name={'share-2'} color={'#9295A5'} size={20} />
-        <Icon type={'feather'} name={'download'} color={'#9295A5'} size={20} />
+        <Icon
+          type={'feather'}
+          name={'share-2'}
+          color={colors.manatee.color}
+          size={20}
+        />
+        <Icon
+          type={'feather'}
+          name={'download'}
+          color={colors.manatee.color}
+          size={20}
+        />
         <Icon
           type={'antdesign'}
           name={'close'}
-          color={'#9295A5'}
+          color={colors.manatee.color}
           size={20}
           onPress={
             closeDrawer
@@ -47,9 +58,9 @@ const styles = StyleSheet.create({
     marginBottom: '3%',
   },
   title: {
-    fontFamily: 'Fira Sans,Regular',
+    ...fontConfig.default.regular,
     fontSize: 22,
-    color: '#FFFFFF',
+    color: colors.white.color,
   },
   rightAlign: {
     flexDirection: 'row',

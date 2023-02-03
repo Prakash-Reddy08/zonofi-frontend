@@ -47,13 +47,7 @@ export const ProductsHeader: React.FC<ProductsHeaderProps> = ({
   ];
   return (
     <View style={styles.header}>
-      <View
-        style={{
-          flexDirection: 'row',
-          width: '50%',
-          justifyContent: 'space-between',
-        }}
-      >
+      <View style={styles.container}>
         {dummyData.map((item) => (
           <ProductSummaryItem
             text={item?.text}
@@ -83,6 +77,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     flexDirection: 'row',
     position: 'relative',
+  },
+  container: {
+    flexDirection: 'row',
+    width: '50%',
+    justifyContent: 'space-between',
   },
 });
 export default ProductsHeader;

@@ -69,6 +69,9 @@ export interface ProductVariants {
   minOrderQty: number;
   maxOrderQty: number;
   qtyMultiplier: number;
+  grossWeight: number;
+  netWeight: number;
+  volume: number;
 }
 
 export interface ProductsTaxCategory {
@@ -255,4 +258,30 @@ export interface ProductDetailsInputData {
   taxCategory: number;
   facets?: Facets[];
   taxCategoryName: string | undefined;
+}
+
+export interface facetDataObj {
+  id: string;
+  name: string;
+  values: string[];
+  limit: number;
+  isDisabled: boolean;
+}
+export interface facetObj {
+  name: string;
+  facetCode: string;
+  facetValues: {
+    facetValue: string;
+    facetValueCode: string;
+  }[];
+}
+
+export interface FacetName {
+  name: string;
+  id: number;
+}
+
+export interface ProductsFacetValue {
+  facetValue: string;
+  id: number;
 }

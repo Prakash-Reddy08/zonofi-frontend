@@ -235,7 +235,11 @@ const SalesHeader = ({
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.productsFacets]}
           />
-          <TouchableOpacity onPress={onCreate}>
+          <TouchableOpacity
+            onPress={() => {
+              setSharedContext({ ...sharedContext, createProduct: true });
+            }}
+          >
             <LinearGradient
               colors={['#49CCA0', '#00AA70']}
               start={{ x: 0, y: 0.5 }}

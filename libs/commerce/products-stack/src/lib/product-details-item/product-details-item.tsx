@@ -1,3 +1,4 @@
+import { colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 
@@ -25,12 +26,12 @@ const styles = StyleSheet.create({
     marginTop: '3%',
   },
   text: {
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 12,
-    color: '#A1A3B3',
+    color: colors.metallicSilver.primaryShade,
   },
   heading: {
-    backgroundColor: '#96CFF61A',
+    backgroundColor: colors.cornFlower.opacity10,
     borderRadius: 4,
     marginLeft: '6.5%',
     marginRight: '5%',

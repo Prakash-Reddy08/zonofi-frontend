@@ -114,6 +114,7 @@ const PrincipalHeader = ({
       return route?.params?.orderId ? '/order-details' : '/order-list';
     else if (screen === 'schemes') return '/schemes';
     else if (screen === 'emptyOrder') return '/empty-order';
+    else if (screen === 'PrincipalProducts') return '/products';
   };
 
   React.useEffect(() => {

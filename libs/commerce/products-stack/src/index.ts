@@ -1,3 +1,4 @@
+export * from './lib/create-product-header/create-product-header';
 export * from './lib/product-details-input-item/product-details-input-item';
 export * from './lib/product-details-header/product-details-header';
 export * from './lib/product-features-item/product-features-item';
