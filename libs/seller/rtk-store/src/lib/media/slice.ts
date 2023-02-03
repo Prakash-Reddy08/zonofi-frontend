@@ -6,17 +6,17 @@ import {
 import { MediaItem } from './model';
 
 export const mediaAdapter = createEntityAdapter<MediaItem>({
-  selectId: (media) => media.id,
+  selectId: (media) => media?.id,
 });
 
 export const mediaSlice = createSlice({
-  name: 'mediaData',
+  name: 'media',
   initialState: mediaAdapter.getInitialState(),
   reducers: {
     addMediaItem: mediaAdapter.addOne,
     addMediaItems: mediaAdapter.addMany,
     updateMediaItem: mediaAdapter.upsertOne,
-    updateMediaItems: mediaAdapter.upsertMany,
+    updateMediaItems: mediaAdapter.addMany,
     replaceMediaItems: mediaAdapter.setAll,
     getMediaSuccess(state, action: PayloadAction<any>) {
       mediaAdapter.upsertMany(state, action.payload.media);

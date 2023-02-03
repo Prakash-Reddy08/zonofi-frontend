@@ -292,10 +292,10 @@ export default class SpecialMessageProcessor {
     //@ts-ignore
     const { data } = this.msg;
     //@ts-ignore
-    const channelData = channelsOperations.getChannelById(data.channelId);
-    const members = channelData.members;
-    const elementsIndex = members.findIndex(
-      (member) => member.user.id === data.userId
+    const channelData = channelsOperations.getChannelById(data?.channelId);
+    const members = channelData?.members;
+    const elementsIndex = members?.findIndex(
+      (member) => member?.user?.id === data?.userId
     );
     const modifiedMembers = [...members];
     modifiedMembers[elementsIndex] = {
@@ -303,11 +303,11 @@ export default class SpecialMessageProcessor {
       role: 'admin',
     };
     const channel = {
-      id: channelData.id,
+      id: channelData?.id,
       members: modifiedMembers,
     };
     //@ts-ignore
-    const threadData = threadOperations.getThreadsById(channelData.id);
+    const threadData = threadOperations.getThreadsById(channelData?.id);
 
     if (threadData) {
       //@ts-ignore

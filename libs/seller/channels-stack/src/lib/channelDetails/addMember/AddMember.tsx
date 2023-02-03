@@ -12,15 +12,18 @@ import {
   useAddChannelMembersMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLazyGetChannelMembersSentInviteQuery } from '@zonofi/seller-rtk-store';
+import { isWeb } from '@zonofi/shared';
 
 export interface AddMemberProps {
-  navigation: any;
+  navigation?: any;
   route: any;
+  onClose?: any;
 }
 const AddMember: React.FC<AddMemberProps> = (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const workspaceData = useAppSelector(getWorkspace);
+  const id = isWeb() ? props.route : props.route?.params?.channelId;
 
   const [fetchSentmember] = useLazyGetChannelMembersSentInviteQuery();
   const [addChannelMembers] = useAddChannelMembersMutation();
@@ -48,22 +51,30 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
   const onSelect = () => {
     const channelMembers = Array.from(selectMember.values());
 
-    if (props.route?.params?.channelId && channelMembers) {
+    if (id && channelMembers) {
       const channelObj = {
-        channelId: props.route?.params?.channelId,
+        channelId: id,
         channelMembers,
       };
       addChannelMembers(channelObj);
     }
 
-    props.navigation.goBack();
+    if (isWeb()) {
+      props.onClose(false);
+    } else {
+      props.navigation.goBack();
+    }
   };
 
   return (
     <View style={{ flex: 1 }}>
       <Header
         goBack={() => {
-          props.navigation.goBack();
+          if (isWeb()) {
+            props.onClose(false);
+          } else {
+            props.navigation.goBack();
+          }
         }}
       />
       {addMembersList?.length ? (

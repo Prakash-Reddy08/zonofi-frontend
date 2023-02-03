@@ -1,80 +1,76 @@
-import { retry } from '@reduxjs/toolkit/dist/query';
 import {
-  dispatch,
-  getToken,
-  updateToken,
+  store,
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+import { usePubNubService } from '@zonofi/seller-utilities';
 import { GradientView, LoadingSpinner } from '@zonofi/shared';
 import React from 'react';
-import { Button, Text, View } from 'react-native';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { store as sellerStore } from '@zonofi/seller-store';
+import { StyleSheet, Text, View } from 'react-native';
+import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
 
-interface LoadingScreenProps {}
+interface LoadingScreenProps { }
 
-export const LoadingScreen: React.FC<LoadingScreenProps> = ({}) => {
-  // const params = useParams();
-  // const params112 = useSearchParams();
+export const LoadingScreen: React.FC<LoadingScreenProps> = ({ }) => {
   const navigate = useNavigate();
-  const appToken = useAppSelector(getToken);
   const [fetchUser] = useLazyGetUserQuery();
   const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
   const { addListenersAndSubscribers } = usePubNubService();
-
   const [loading, setLoading] = React.useState(true);
 
-  // const { token } = params;
-  const token =
-    sellerStore.getState()?.authenticationTokenData?.authenticationToken.token;
-
-  console.log(token, sellerStore.getState(), 'SELLER-STORE-COMMAPP');
-  // React.useEffect(() => {
-  //   if (token) {
-  //     addListenersAndSubscribers();
-
-  //     dispatch(updateToken(token));
-  //   }
-  // }, []);
-
   const fetchUserAndWorkspace = async () => {
-    const response = await fetchUser().unwrap();
-    console.log('user', response, 'heooo');
-    fetchWorkspace()
-      .unwrap()
-      .then((val) => {
+    const user = await fetchUser().unwrap();
+    if (user && user.token) {
+      const workspaces = await fetchWorkspace().unwrap();
+      if (!_.isEmpty(workspaces)) {
+        const selectedWorkspace = workspaces[0];
+        if (selectedWorkspace && !_.isEmpty(selectedWorkspace?.channels)) {
+          const channels = selectedWorkspace?.channels;
+          const generalChannel = channels.find(
+            (val) => val.channelName === 'General'
+          );
+          let channelId: String;
+          if (!_.isUndefined(generalChannel)) {
+            channelId = generalChannel.id;
+            setTimeout(() => {
+              setLoading(false);
+              navigate(`/admin/communication/channels?channelId=${channelId}`);
+            }, 200);
+          } else {
+            channelId = channels[0].id;
+            setTimeout(() => {
+              setLoading(false);
+              navigate(`/admin/communication/channels?channelId=${channelId}`);
+            }, 200);
+          }
+        }
+      } else {
         setLoading(false);
-        navigate('/channels');
-      })
-      .catch((err) => console.log(err, 'error'));
+      }
+    }
   };
 
   React.useEffect(() => {
-    console.log(appToken, 'APPTOKEN');
-    if (appToken) {
-      fetchUserAndWorkspace();
-    }
-  }, [appToken]);
+    addListenersAndSubscribers();
+    fetchUserAndWorkspace();
+  }, []);
 
   return (
     <GradientView>
       {loading ? (
-        <View>
-          {/* <LoadingSpinner size={'large'} /> */}
-          <Button
-            title="PRESS"
-            onPress={() => {
-              navigate('/sample');
-            }}
-          />
+        <View style={styles.loading}>
+          <LoadingSpinner size={'large'} />
         </View>
       ) : (
         <View>
-          <Text>THE</Text>
+          <Text>There's seems to be some problem.</Text>
         </View>
       )}
     </GradientView>
   );
 };
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+});

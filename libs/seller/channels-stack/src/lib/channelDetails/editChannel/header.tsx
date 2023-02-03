@@ -1,3 +1,4 @@
+import { isWeb } from '@zonofi/shared';
 import React from 'react';
 import {  Pressable, View, StatusBar, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
@@ -15,7 +16,7 @@ export default (props) => {
     <View>
       <StatusBar backgroundColor="#020203" />
       <Appbar.Header
-        style={{ backgroundColor: '#020203', height: 65 }}
+        style={{ backgroundColor: isWeb() ? '#21222b' : '#020203', height: 65 }}
       >
         <Pressable onPress={goBack}>
           <Icon

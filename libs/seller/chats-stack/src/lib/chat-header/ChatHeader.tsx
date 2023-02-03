@@ -214,11 +214,10 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   container: {
-    backgroundColor: '#020203',
+    backgroundColor: 'rgb(32, 33, 42)',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: hvp(80),
-    paddingTop: hvp(20),
+    height: 64,
   },
 });
