@@ -1,2 +1,2 @@
 export { writeAuthenticationTokenData } from './AuthenticationTokenSlice';
-export { getAllTokens } from './Selectors';
+export { getAllTokens, getTokens } from './Selectors';

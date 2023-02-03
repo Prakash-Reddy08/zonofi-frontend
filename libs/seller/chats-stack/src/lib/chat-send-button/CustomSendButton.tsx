@@ -1,4 +1,4 @@
-import { Z_SVGS } from '@zonofi/seller-design-system';
+// import { Z_SVGS } from '@zonofi/seller-design-system';
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -48,11 +48,12 @@ export const CustomSendButton = ({
           justifyContent: 'center',
         }}
       >
-        {keyboardState || msgEntered ? (
+        {/* {keyboardState || msgEntered ? (
           <Icon type="ionicon" name="md-send" size={20} color="#87E2BD" />
         ) : (
           <Z_SVGS.Microphone />
-        )}
+        )} */}
+        <Icon type="ionicon" name="md-send" size={20} color="#87E2BD" />
       </View>
     </TouchableOpacity>
   );

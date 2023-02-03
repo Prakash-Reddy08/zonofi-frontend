@@ -2,7 +2,7 @@ import { mediaAdapter } from './slice';
 import { RootState, store } from '../root';
 
 export const mediaNativeSelectors = mediaAdapter.getSelectors(
-  (state: RootState) => state.mediaData
+  (state: RootState) => state.media
 );
 
 export const getAllMediaItems = () => {

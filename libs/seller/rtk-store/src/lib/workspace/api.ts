@@ -22,9 +22,9 @@ export const workspaceApi = Api.injectEndpoints({
             }
             //principalChannels
             if (workspace?.principal) {
-              workspace?.principal.map(async (principal) => {
+              workspace?.principal.map((principal) => {
                 if (principal?.channels) {
-                  await dispatch(updateChannels(principal.channels));
+                  dispatch(updateChannels(principal.channels));
                 }
               });
             }

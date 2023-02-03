@@ -16,7 +16,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 // import { Styles } from '../../InviteCustomers/index.styles';
 import Header from './header';
-import { imageTitle } from '@zonofi/shared';
+import { imageTitle, isWeb } from '@zonofi/shared';
 import {
   getChannelById,
   useEditChannelMutation,
@@ -25,13 +25,18 @@ import {
 
 export interface EditChannelProps {
   route: any;
-  navigation: any;
+  navigation?: any;
+  onClose?: any;
 }
 
-const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
+const EditChannel: React.FC<EditChannelProps> = ({
+  route,
+  navigation,
+  onClose,
+}) => {
   const theme = useTheme() as any;
   const [updateChannelDetails, fetchUpdatedChannel] = useEditChannelMutation();
-  const channelId = route?.params?.channelId ?? ' ';
+  const channelId = isWeb() ? route : route?.params?.channelId ?? ' ';
   const channelData = getChannelById(channelId);
   const { colors, fonts, fontSize } = theme;
   const [channelName, setChannelName] = useState(
@@ -66,7 +71,12 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
       channelId: channelData?.id ? channelData?.id : channelId,
     };
     updateChannelDetails(channelObj);
-    navigation.goBack();
+
+    if (isWeb()) {
+      onClose(false);
+    } else {
+      navigation.goBack();
+    }
   };
 
   useEffect(() => {
@@ -78,7 +88,11 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
     <View style={{ flex: 1 }}>
       <Header
         goBack={() => {
-          navigation.goBack();
+          if (isWeb()) {
+            onClose(false);
+          } else {
+            navigation.goBack();
+          }
         }}
       />
       <ScrollView
@@ -171,6 +185,7 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
                 borderWidth: 1,
                 borderRadius: 5,
                 paddingLeft: 15,
+                height: isWeb() && 66,
               },
             ]}
             placeholder="Enter channel name"
@@ -249,7 +264,11 @@ const EditChannel: React.FC<EditChannelProps> = ({ route, navigation }) => {
       <TouchableOpacity
         style={styles.cancelButton}
         onPress={() => {
-          navigation.goBack();
+          if (isWeb()) {
+            onClose(false);
+          } else {
+            navigation.goBack();
+          }
         }}
       >
         <Text style={[fonts.semiBold, fontSize.p2, { color: colors.white }]}>

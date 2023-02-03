@@ -8,6 +8,9 @@ export const SLICE_FEATURE_KEY = 'miscellaneous';
 export const initialMiscellaneousState: Miscellaneous = {
   notificationData: { notification: undefined, eventType: undefined },
   chatsChannelId: '',
+  sellerStoreData: {
+    tokens: { refreshToken: '', role: '', token: '' },
+  },
   appParams: {
     route: '',
     queryParams: '',
@@ -33,6 +36,18 @@ export const miscellaneousSlice = createSlice({
     selectChatChannelId(state, action: PayloadAction<string>) {
       state.chatsChannelId = action.payload;
     },
+    updateSellerWebAppTokens(
+      state,
+      action: PayloadAction<{
+        tokens: {
+          token: string;
+          refreshToken: string;
+          role: string;
+        };
+      }>
+    ) {
+      state.sellerStoreData.tokens = action.payload.tokens;
+    },
     updateAppParams(state, action: PayloadAction<AppParams>) {
       state.appParams = action.payload;
     },
@@ -47,6 +62,7 @@ export const miscellaneousReducer = miscellaneousSlice.reducer;
 export const {
   storeNotification,
   selectChatChannelId,
+  updateSellerWebAppTokens,
   updateAppParams,
   updateSelectedFilters,
 } = miscellaneousSlice.actions;
@@ -64,6 +80,12 @@ export const getSelectedChatChannelId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.chatsChannelId
 );
+
+export const getSellerWebAppTokens = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.sellerStoreData.tokens
+);
+
 export const getAppParams = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.appParams

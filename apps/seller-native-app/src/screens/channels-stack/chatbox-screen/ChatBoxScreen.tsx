@@ -25,6 +25,7 @@ import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { isWeb } from '@zonofi/shared';
 
 export const ChatBoxScreen: React.FC<
   ChannelsStackNavProps<'ChatBoxScreen'>
@@ -297,13 +298,19 @@ export const ChatBoxScreen: React.FC<
             //TO-Do
           }}
           navigateToChannelDetailsScreen={() => {
-            //@ts-ignore
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
-              params: {
-                channelId: channel?.id,
-              },
-            });
+            if (!isWeb()) {
+              //@ts-ignore
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                screen: SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN,
+                params: {
+                  channelId: channel?.id,
+                },
+              });
+            } else {
+              // linkTo(
+              //   `/admin/communication/channels/details?channelID=${channel.id}`
+              // );
+            }
           }}
         />
       )}
