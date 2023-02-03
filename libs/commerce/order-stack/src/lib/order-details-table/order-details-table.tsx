@@ -6,8 +6,8 @@ import {
   useGetProductsDetailsMutation,
   useAppSelector,
   useLazyGetOrderDetailQuery,
-  getEditedProductIds,
-  updateEditedProductIds,
+  getModifiedProductIds,
+  updateModifiedProductIds,
   dispatch,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
@@ -49,8 +49,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   );
   const [fetch] = useLazyGetOrderDetailQuery();
   const [focusedInputId, setFocusedInputId] = useState<string>();
-  const editedProductIds = useAppSelector(getEditedProductIds);
+  const modifiedProductIds = useAppSelector(getModifiedProductIds);
   const [editedId, setEditedId] = useState('');
+  const [isModified, setIsModified] = useState(false);
 
   useEffect(() => {
     setProductQnty(
@@ -83,6 +84,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           : x;
       })
     );
+    setIsModified(true);
   };
 
   const setUpdateQuantityLoading = (id?: string) => {
@@ -109,6 +111,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   const addOrder = (pId: string) => {
     setUpdateQuantityLoading(pId);
     setEditedId(pId);
+    setIsModified(false);
     if (principalWorkspaceDetails.sellerId && getOrderDetails?.id) {
       addToOrder({
         body: {
@@ -128,9 +131,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   useEffect(() => {
     if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
-      const isProductIdExist = !editedProductIds.includes(editedId);
+      const isProductIdExist = !modifiedProductIds.includes(editedId);
       isProductIdExist &&
-        dispatch(updateEditedProductIds([...editedProductIds, editedId]));
+        dispatch(updateModifiedProductIds([...modifiedProductIds, editedId]));
       if (workspaceId && orderId) {
         fetch({
           workspaceId: workspaceId,
@@ -456,7 +459,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                       />
                     )
                   : null)}
-              {editedProductIds.includes(data?.productVariantId) &&
+              {modifiedProductIds.includes(data?.productVariantId) &&
                 isAllowedQnty && (
                   <Icon
                     type="material"
@@ -469,7 +472,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               <input
                 className={
                   (changeQuantity && isAllowedQnty) ||
-                  (editedProductIds.includes(data?.productVariantId) &&
+                  (modifiedProductIds.includes(data?.productVariantId) &&
                     isAllowedQnty)
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
@@ -494,7 +497,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   alignSelf: 'center',
                   marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                 }}
-                onBlur={() => isAllowedQnty && addOrder(data?.productVariantId)}
+                onBlur={() =>
+                  isAllowedQnty &&
+                  isModified &&
+                  addOrder(data?.productVariantId)
+                }
                 onFocus={() => {
                   setFocusedInputId(data?.productVariantId);
                 }}
