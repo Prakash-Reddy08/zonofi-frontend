@@ -14,6 +14,8 @@ import {
   productsOperations,
   useAppSelector,
   userOperations,
+  editProductDetailsData,
+  dispatch,
 } from '@zonofi/seller-store';
 import SalesHeader from '../SalesHeader/SalesHeader';
 import ProductsTable from './ProductsTable';

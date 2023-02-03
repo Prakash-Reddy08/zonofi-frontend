@@ -11,16 +11,16 @@ const ProductDetailsHeader = (props) => {
         <Text style={styles.title}>Product Details</Text>
       </View>
       <View style={styles.rightAlign}>
-        <Icon type={'feather'} name={'share-2'} color={'#9295A5'} size={20} />
-        <Icon type={'feather'} name={'download'} color={'#9295A5'} size={20} />
+        {/* <Icon type={'feather'} name={'share-2'} color={'#9295A5'} size={20} />
+        <Icon type={'feather'} name={'download'} color={'#9295A5'} size={20} /> */}
         <Icon
           type={'antdesign'}
           name={'close'}
           color={'#9295A5'}
           size={20}
           onPress={() => {
-            props.closeDrawer()
-            props.setFacetEdit(false)
+            props.closeDrawer();
+            props.setFacetEdit(false);
           }}
         />
       </View>
@@ -47,7 +47,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '20%',
+    // width: '20%',
   },
   divider: {
     height: 2,
