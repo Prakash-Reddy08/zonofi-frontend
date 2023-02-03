@@ -54,17 +54,23 @@ const Customers: React.FC<CustomersScreenProps> = ({
   const buildSearchData = async () => {
     setIsLoading(true);
     const customerIds = appliedFilters?.listInputItem?.['customers'].map((x) => x.id)
+    const customerCode = appliedFilters?.stringInputItem?.['customerCode']
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+    };
+
     if (customerIds?.length > 0) {
-      const payloadObj = {workspaceId: workspaceId, inviteIds: customerIds };
-      const response = await getCustomerSearchList(payloadObj);
+      payloadObj = {...payloadObj, inviteIds: customerIds };
+    }
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+
+    const response = await getCustomerSearchList(payloadObj);
       if (response) {
         setIsLoading(false);
         setFilteredCustomersList(response?.payload?.records)
       }
-    } else {
-      setIsLoading(false);
-      setFilteredCustomersList(undefined)
-    }
   }
 
   useEffect(() => {

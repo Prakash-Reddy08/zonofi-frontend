@@ -5,6 +5,7 @@ import {
   useAppSelector,
   dispatch,
   updateListInputItem,
+  updateStringInputItems,
   getAppliedFilters,
   updateAppliedFilters,
   BooleanInputItem,
@@ -142,25 +143,93 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     );
   };
 
+  enum getValue {
+    customerCode = 'customer code is',
+  }
+
+  const getTextFilter = (filter: StringInputItem) => {
+    const onRemoveItem = (key) => {
+      dispatch(
+        updateStringInputItems({
+          value: '',
+          key: key,
+        })
+      );
+      dispatch(updateAppliedFilters());
+    }
+    return (
+      <>
+        {Object.keys(filter).map(key => (
+          <View style={styles.filterContainer}>
+          <Text style={styles.regularText}>
+            {getValue[key]}{' '}{filter[key]}
+          </Text>
+          <div
+            onMouseEnter={() => setHover(key)}
+            onMouseLeave={() => setHover('')}
+          >
+            <TouchableOpacity
+              style={[
+                styles.circle,
+                {
+                  backgroundColor: colors.manatee,
+                },
+              ]}
+            >
+              <Icon
+                type="entypo"
+                name="cross"
+                onPress={() => {
+                  onRemoveItem(key);
+                }}
+                size={15}
+                color={hover == key ? colors.onyx : colors.white}
+              />
+            </TouchableOpacity>
+          </div>
+        </View>
+        ))}
+      </>
+    );
+    
+  };
+
   const canDisplayView = () => {
     let appliedListInputItems = [];
+    let appliedStringInputItem = [];
+    if (filterInputs.stringInputItem) {
+      appliedStringInputItem = Object.keys(filterInputs.stringInputItem).map((y) => filterInputs.stringInputItem[y])
+    }
     Object.keys(filterInputs).forEach((input) => {
       if (filterInputs.listInputItem && isListInputItem(filterInputs[input])) {
-        appliedListInputItems = filterInputs.listInputItem?.['customers'];
+        appliedListInputItems = Object.keys(filterInputs.listInputItem).map((y) => filterInputs.listInputItem[y]);
       }
     });
-    return appliedListInputItems?.length > 0;
+    return appliedListInputItems?.length > 0 || appliedStringInputItem?.length > 0;
   };
   
   const FilterOptions = (
-    filterInputs:
+    filters:
       | ArithmeticOperatorInputItem
       | ListInputItem
       | StringInputItem
       | BooleanInputItem
   ) => {
-    if (filterInputs && isListInputItem(filterInputs)) {
-      return getPopFilter(filterInputs);
+    if (filters && isStringInputItem(filters)) {
+      return (
+        <>
+        { Object.keys(filters).map((y) => {
+            if (filters[y] !== '') {
+              return getTextFilter(filters)
+            }
+            return null; 
+          })
+        }
+        </>
+      )
+    }
+    if (filters && isListInputItem(filters)) {
+      return getPopFilter(filters);
     }
     return null;
   };
@@ -255,6 +324,8 @@ export function isStringInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-): value is ListInputItem {
-  return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
+): value is StringInputItem {
+  const stringInputItem =   ['paymentId', 'customerCode', 'mobileNumber']
+  const isUndefined =  Object.keys(value).some((y) => stringInputItem.includes(y) && !_.isUndefined(value[y]))  
+  return !_.isEmpty(value) && (value as StringInputItem) !==  undefined && isUndefined;
 }
