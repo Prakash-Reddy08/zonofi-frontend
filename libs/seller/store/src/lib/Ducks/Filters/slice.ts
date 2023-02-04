@@ -115,7 +115,10 @@ const filtersSlice = createSlice({
       };
     },
     updateAppliedFilters(state) {
-      state.appliedFilters = state.filters;
+      const selectedValues = Object.keys(state.filters?.listInputItem)
+      ?.map((y) => ({[y]: state.filters?.listInputItem?.[y].filter((z) => z.selected)}))
+      const value = !_.isUndefined(selectedValues[0]) ? selectedValues[0] : []
+      state.appliedFilters = {...state.filters, listInputItem: value}
     },
     addBooleanInputItem(
       state,

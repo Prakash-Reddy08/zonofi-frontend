@@ -4,7 +4,7 @@ import React from 'react'
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import {ListInputItemOptions} from '@zonofi/seller-store'
+import {ListInputItemOptions, StringInputItemOptions} from '@zonofi/seller-store'
 import SmartFilter from '../../SmartFilter/SmartFilter'
 interface CustomerFiltersProps {
   startRecord: number,
@@ -82,9 +82,10 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = (
       }}
   >
     
-    {/* <SmartFilter 
+    <SmartFilter 
       listInputItemOptions={[ListInputItemOptions.customers]}
-      /> */}
+      stringInputItemOptions={[StringInputItemOptions.customerCode]}
+      />
     {getPagination()}
   </View>
   )
