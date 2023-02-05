@@ -51,6 +51,11 @@ import {
   chatUtils,
   AnalyticsService,
 } from '@zonofi/seller-helpers';
+import {
+  NavigationService as Navigations,
+} from '@zonofi/seller-utilities';
+
+
 import BugsnagPluginReact from '@bugsnag/plugin-react';
 import {
   CreateLoginStackNavigator,
@@ -790,6 +795,7 @@ function Routes({
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);
+    Navigations.setTopLevelNavigator(navigatorRef);
   }, []);
 
   useEffect(() => {
