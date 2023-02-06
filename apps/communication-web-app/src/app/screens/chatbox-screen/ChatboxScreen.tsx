@@ -22,9 +22,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 interface ChatBoxScreenProps {
-  setForwardModal:any
+  setForwardModal: any;
+  setOpenDetails: (state: boolean) => void;
 }
-export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({setForwardModal}) => {
+export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({
+  setForwardModal,
+  setOpenDetails,
+}) => {
   const navigation = useNavigate();
   const [queryParameters] = useSearchParams();
   const channelID = queryParameters.get('channelId');
@@ -238,7 +242,7 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({setForwardModal}) =
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
-        flex: 1,  
+        flex: 1,
       }}
     >
       {!(isPreviewImageModalActive || isImagesModalActive) && (
@@ -276,6 +280,7 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({setForwardModal}) =
                 `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channel?.id}`
               );
             }
+            setOpenDetails(true);
           }}
         />
       )}
@@ -293,40 +298,38 @@ export const ChatBoxScreen: React.FC<ChatBoxScreenProps> = ({setForwardModal}) =
           <ActivityIndicator size={50} color="#9295A5" />
         </View>
       ) : (
-          (
-          <Conversation
-            messages={messages}
-            user={user}
-            channelItem={channel}
-            addChannelMessages={addChannelMessages}
-            handleSelectedMessage={handleSelectedMessage}
-            selectedMessage={selectedMessage}
-            handleReply={handleReply}
-            replyingFor={replyingFor}
-            onShowPreviewImage={onShowPreviewImage}
-            isPreviewImageModalActive={isPreviewImageModalActive}
-            resetReplyingFor={resetReplyingFor}
-            loadEarlierMessages={() => {
-              getMessagesFromPubnub(channel);
-            }}
-            showLoadEarlier={!dontShowLoadEarlier[channelID]}
-            isModalImage={isImagesModalActive}
-            setIsImagesModalActive={setIsImagesModalActive}
-            setIsDocumentModalActive={setIsDocumentModalActive}
-            onShowPreviewDocuments={onShowPreviewDocuments}
-            isPreviewDocuments={isDocumentModalActive}
-            onShowOverlay={onShowOverlay}
-            isLoadingEarlier={isLoadingEarlier[channelID] || false}
-            openForwardModal={() => {
-              //openForwardModal
-              //TO-DO
-            }}
-            modeType={modeType}
-            threadsData={threadsData}
-            hideInput={hideInput}
-            setForwardModal={setForwardModal}
-          />
-        )
+        <Conversation
+          messages={messages}
+          user={user}
+          channelItem={channel}
+          addChannelMessages={addChannelMessages}
+          handleSelectedMessage={handleSelectedMessage}
+          selectedMessage={selectedMessage}
+          handleReply={handleReply}
+          replyingFor={replyingFor}
+          onShowPreviewImage={onShowPreviewImage}
+          isPreviewImageModalActive={isPreviewImageModalActive}
+          resetReplyingFor={resetReplyingFor}
+          loadEarlierMessages={() => {
+            getMessagesFromPubnub(channel);
+          }}
+          showLoadEarlier={!dontShowLoadEarlier[channelID]}
+          isModalImage={isImagesModalActive}
+          setIsImagesModalActive={setIsImagesModalActive}
+          setIsDocumentModalActive={setIsDocumentModalActive}
+          onShowPreviewDocuments={onShowPreviewDocuments}
+          isPreviewDocuments={isDocumentModalActive}
+          onShowOverlay={onShowOverlay}
+          isLoadingEarlier={isLoadingEarlier[channelID] || false}
+          openForwardModal={() => {
+            //openForwardModal
+            //TO-DO
+          }}
+          modeType={modeType}
+          threadsData={threadsData}
+          hideInput={hideInput}
+          setForwardModal={setForwardModal}
+        />
       )}
     </LinearGradient>
   );

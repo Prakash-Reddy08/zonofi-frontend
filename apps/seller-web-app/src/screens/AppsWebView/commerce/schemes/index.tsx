@@ -35,6 +35,9 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
 
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+      <View style={{ backgroundColor: '#2D2F39' }}>
+        {route?.params?.salesPage ? <SalesHeader /> : <PrincipalHeader />}
+      </View>
       <Suspense
         fallback={
           <View style={{ height: '100vh' }}>
@@ -42,9 +45,6 @@ const CommerceSchemes: React.FC<CommerceSchemesProps> = ({
           </View>
         }
       >
-        <View style={{ backgroundColor: '#2D2F39' }}>
-          {route?.params?.salesPage ? <SalesHeader /> : <PrincipalHeader />}
-        </View>
         <View style={{ flex: 1, backgroundColor: '#21222B' }}>
           <CommerceWebApp
             token={token}

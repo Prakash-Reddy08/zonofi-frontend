@@ -1,14 +1,15 @@
 import { TimeLine } from '@zonofi/seller-components';
 import {
   eventsOperations,
-  store,
   useAppSelector,
   userOperations,
 } from '@zonofi/seller-store';
 import { authenticationTokenOperations } from '@zonofi/seller-store';
 import React, { Suspense } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { connect } from 'react-redux';
+import { LoadingSpinner } from '@zonofi/shared';
+
 const CommunicationWebApp = React.lazy(
   () => import('communication-web-app/Module')
 );
@@ -26,11 +27,27 @@ export const CommunicationWebAppScreen: React.FC<CommunicationWebAppScreen> = ({
 }) => {
   const tokens = useAppSelector(authenticationTokenOperations.getTokens);
   return (
-    <Suspense fallback={<Text>...LOADING</Text>}>
-      <View style={{ flex: 1, backgroundColor: 'black', height: 600 }}>
-        <CommunicationWebApp passedValue={234} tokens={tokens} />
-      </View>
-    </Suspense>
+    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+      <Suspense
+        fallback={
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        }
+      >
+        <View style={{ flexDirection: 'row', height: '100vh' }}>
+          <View style={{ width: '60vw', zIndex: 999 }}>
+            <CommunicationWebApp passedValue={234} tokens={tokens} />
+          </View>
+          <TimeLine
+            getEvents={getEvents}
+            workSpaceId={workspace?.id}
+            events={events}
+            workspaceObject={workspace}
+          />
+        </View>
+      </Suspense>
+    </View>
   );
 };
 
