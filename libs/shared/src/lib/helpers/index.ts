@@ -13,4 +13,5 @@ export * from './resize-images';
 export * from './document-downloader';
 export * from './shift-function';
 export * from './currency-formatter';
+export * from './constants/routes';
 export * from './fiscal-year';

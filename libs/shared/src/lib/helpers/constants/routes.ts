@@ -150,4 +150,9 @@ export const SELLER_NATIVE_APP_ROUTES = {
   ADD_TEAM_MEMBER_SCREEN: 'AddTeamMemberScreen',
 };
 
-export const COMMUNICATION_WEB_APP_ROUTES = {};
+export const COMMUNICATION_WEB_APP_ROUTES = {
+  BASE_PATH: '/admin/communication',
+  CONVERSATION_SCREEN: '/admin/communication/channels',
+  CHANNELS_DETAILS_SCREEN: '/admin/communication/channels/channelDetails',
+  CREATE_CHANNEL_SCREEN:'/admin/communication/create-channel'
+};
