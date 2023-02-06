@@ -56,13 +56,13 @@ const styles = StyleSheet.create({
   regularText: {
     fontFamily: 'Fira Sans, Regular',
     fontSize: 15,
-    color: colors.borderGray.secondary,
+    color: colors.white.color,
     marginLeft: 10,
   },
   regularText10: {
     fontFamily: 'Fira Sans, Regular',
     fontSize: 10,
-    color: colors.manatee.color,
+    color: colors.white.color,
   },
   container: {
     flexDirection: 'row',

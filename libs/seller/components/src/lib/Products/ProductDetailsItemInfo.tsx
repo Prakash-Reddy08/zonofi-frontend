@@ -7,7 +7,9 @@ const ProductDetailsItemInfo = (props) => {
   return (
     <View style={styles.header}>
       <Text style={styles.title}>{title}</Text>
-      <Text style={styles.value}>{value}</Text>
+      <Text style={styles.value} numberOfLines={2} ellipsizeMode="tail">
+        {value}
+      </Text>
     </View>
   );
 };
@@ -15,6 +17,7 @@ const ProductDetailsItemInfo = (props) => {
 const styles = EStyleSheet.create({
   header: {
     justifyContent: 'center',
+    width: '30%',
   },
   title: {
     fontFamily: 'Fira Sans,Medium',

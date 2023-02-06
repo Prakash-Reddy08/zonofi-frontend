@@ -65,6 +65,7 @@ export interface ProductDetailsDrawerProps {
   editableView: boolean;
   selectedId: number;
   enableIcon: boolean;
+  createProduct: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -73,6 +74,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   editableView,
   selectedId,
   enableIcon,
+  createProduct,
 }) => {
   const [selected, setSelected] = useState('Details');
   const [productDetails, setProductDetails] =
@@ -123,7 +125,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             sortOrder: productData?.sortOrder,
             shortName: productData?.shortTitle,
             shortDescription: productData?.description,
-            listPrice: Number(productData?.price),
+            listPrice: Number(productData?.price) * 100,
             taxCategoryId: productData?.taxCategory,
             // erpId: productData?.,
             // vairantCode: '00037',
@@ -158,7 +160,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const productCreation = () => {
     if (isValid) {
       postProductData(selectedPrincipal.sellerId);
-      closeDrawer();
+      // closeDrawer();
     } else {
       dispatch(
         showToast({
@@ -170,6 +172,32 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       );
     }
   };
+
+  useEffect(() => {
+    if (submitPostProduct?.isSuccess) {
+      if (createProduct) {
+        dispatch(
+          showToast({
+            message: 'Product Edited Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            message: 'Product Created Successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }
+      closeDrawer();
+      isValid && setProductData(emptyState);
+    }
+  }, [submitPostProduct?.isSuccess]);
 
   useEffect(() => {
     editableView &&

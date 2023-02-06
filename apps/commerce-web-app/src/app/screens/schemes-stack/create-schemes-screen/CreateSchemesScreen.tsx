@@ -210,6 +210,13 @@ export const CreateSchemesScreen: React.FC = () => {
           goBack={goBack}
           onCreate={createScheme}
           isValid={isValid}
+          loading={
+            selectedScheme === SchemeTypes.BUYXGETY
+              ? buyXGetYResponse.isLoading
+              : SchemeTypes.PRODUCTDISCOUNT
+              ? productDiscountRespone.isLoading
+              : false
+          }
         />
         <View
           style={{

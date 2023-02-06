@@ -254,7 +254,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                           return (
                             <DrawerListItem
                               name={x.productVariants[0].name}
-                              price={x.productVariants[0].price}
+                              price={x.productVariants[0].price / 100}
                               skuCode={x.productVariants[0].sku}
                               mdmCode={x.productVariants[0].hsnCode ?? ''}
                               upcCode={x.productVariants[0].hsnCode ?? ''}
@@ -294,7 +294,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                           return (
                             <DrawerListItem
                               name={x.productVariants[0].name}
-                              price={x.productVariants[0].price}
+                              price={x.productVariants[0].price / 100}
                               skuCode={x.productVariants[0].sku}
                               mdmCode={x.productVariants[0].hsnCode ?? ''}
                               upcCode={x.productVariants[0].hsnCode ?? ''}
@@ -404,7 +404,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                       return (
                         <DrawerListItem
                           name={x.productVariants[0].name}
-                          price={x.productVariants[0].price}
+                          price={x.productVariants[0].price / 100}
                           skuCode={x.productVariants[0].sku}
                           mdmCode={x.productVariants[0].hsnCode ?? ''}
                           upcCode={x.productVariants[0].hsnCode ?? ''}

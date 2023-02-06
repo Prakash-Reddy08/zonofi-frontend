@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { ChatBoxScreen } from '../chatbox-screen/ChatboxScreen';
 import {
   AddChannel,
@@ -9,6 +9,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
+import Drawer from 'react-modern-drawer';
+import 'react-modern-drawer/dist/index.css';
 
 export const ChannelsScreen = ({}) => {
   const navigate = useNavigate();
@@ -29,98 +31,94 @@ export const ChannelsScreen = ({}) => {
     });
   };
   const [openChannelModal, setOpenChannelModal] = useState(false);
-  const [showEvents, setShowEvents] = useState(true);
+  const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
 
-  const renderLayout = () => {
-    if (true) {
-      return (
-        <View style={{ flex: 0.7 }}>
-          <ChannelDetailsScreen />
-        </View>
-      );
-    }
-  };
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', flex: 1 }}>
-        <View
-          style={{
-            backgroundColor: '#21222b',
-            minWidth: 260,
-          }}
-        >
-          <ChannelsContainer
-            navigation={navigateToScreen}
-            setOpenChannelModal={setOpenChannelModal}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <View style={{ flex: 1, flexDirection: 'row' }}>
-            <View
-              style={{
-                flex: 1,
-              }}
-            >
-              <ChatBoxScreen setForwardModal={setForwardModal} />
+    <>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          <View
+            style={{
+              backgroundColor: '#21222b',
+              minWidth: 260,
+            }}
+          >
+            <ChannelsContainer
+              navigation={navigateToScreen}
+              setOpenChannelModal={setOpenChannelModal}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, flexDirection: 'row' }}>
+              <View
+                style={{
+                  flex: 1,
+                }}
+              >
+                <ChatBoxScreen
+                  setForwardModal={setForwardModal}
+                  setOpenDetails={setOpenDetailsDrawer}
+                />
+              </View>
             </View>
           </View>
         </View>
-        {renderLayout()}
-        {openChannelModal && (
-          <>
-            <View style={styles.blur} />
-            <View
-              style={{
-                width: 547,
-                height: '80%',
-                backgroundColor: 'rgb(33, 34, 43)',
-                zIndex: 99999,
-                margin: 'auto',
-                marginRight: '30%',
-                borderRadius: 12,
-              }}
-            >
-              {!query?.id ? (
-                <CreateChannelMain
-                  navigation={navigateToScreen}
-                  setOpenChannelModal={setOpenChannelModal}
-                />
-              ) : (
-                <AddChannel
-                  id={query.id}
-                  name={query.name}
-                  goBackOnModal={() => setQuery({ id: null, name: '' })}
-                  setOpenChannelModal={setOpenChannelModal}
-                />
-              )}
-            </View>
-          </>
-        )}
-        {!openChannelModal && forwardModal.state && (
-          <>
-            <View style={styles.blur} />
-            <View
-              style={{
-                width: 547,
-                height: '80%',
-                backgroundColor: 'rgb(33, 34, 43)',
-                zIndex: 99999,
-                margin: 'auto',
-                marginRight: '30%',
-                borderRadius: 12,
-              }}
-            >
-              <ForwardChatWeb
-                selectedMessage={{}}
-                setForwardModal={setForwardModal}
-                selectedMessageId={forwardModal.selectedMsgId}
-                navigation={navigate}
-              />
-            </View>
-          </>
-        )}
       </View>
-    </View>
+      <Modal transparent visible={openChannelModal}>
+        <View style={styles.blur} />
+        <View
+          style={{
+            width: 547,
+            height: '80%',
+            alignSelf: 'center',
+            marginVertical: '5%',
+            backgroundColor: 'rgb(33, 34, 43)',
+            borderRadius: 12,
+          }}
+        >
+          {!query?.id ? (
+            <CreateChannelMain
+              navigation={navigateToScreen}
+              setOpenChannelModal={setOpenChannelModal}
+            />
+          ) : (
+            <AddChannel
+              id={query.id}
+              name={query.name}
+              goBackOnModal={() => setQuery({ id: null, name: '' })}
+              setOpenChannelModal={setOpenChannelModal}
+            />
+          )}
+        </View>
+      </Modal>
+      <Modal transparent visible={!openChannelModal && forwardModal.state}>
+        <View style={styles.blur} />
+        <View
+          style={{
+            width: 547,
+            height: '80%',
+            backgroundColor: 'rgb(33, 34, 43)',
+            borderRadius: 12,
+          }}
+        >
+          <ForwardChatWeb
+            selectedMessage={{}}
+            setForwardModal={setForwardModal}
+            selectedMessageId={forwardModal.selectedMsgId}
+            navigation={navigate}
+          />
+        </View>
+      </Modal>
+      <Drawer
+        open={openDetailsDrawer}
+        onClose={() => setOpenDetailsDrawer(false)}
+        direction="right"
+        style={styles.drawer}
+        overlayOpacity={0.2}
+      >
+        <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
+      </Drawer>
+    </>
   );
 };
 
@@ -133,7 +131,9 @@ const styles = StyleSheet.create({
     right: 0,
     backdropFilter: 'saturate(180%) blur(12px)',
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    zIndex: 99999,
-    height: '100%',
+  },
+  drawer: {
+    width: '34vw',
+    backgroundColor: 'rgb(27, 28, 35)',
   },
 });

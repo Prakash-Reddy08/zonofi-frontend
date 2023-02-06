@@ -43,7 +43,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     getData();
-  }, [selectedPrincipal, searchKey, pageNo]);
+  }, [selectedPrincipal, searchKey, pageNo, isOpen]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
@@ -60,41 +60,46 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         return { ...object, id: object.id };
       });
       setData(data);
+      const resp = data?.map((item) => {
+        const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
+        return !_.isUndefined(facet1)
+          ? {
+              ...item,
+              facet1: facet1.values
+                .map((x: { facetValueCode: any }) => {
+                  return x.facetValueCode;
+                })
+                .join(', '),
+            }
+          : { ...item, facet1: '-' };
+      });
+      const molecule = resp?.map((item) => {
+        const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
+        return !_.isUndefined(facet2)
+          ? {
+              ...item,
+              facet2: facet2.values
+                .map((x: { facetValueCode: any }) => {
+                  return x.facetValueCode;
+                })
+                .join(','),
+            }
+          : { ...item, facet2: '-' };
+      });
+      setMolecule(molecule);
     }
     if (submitResponse?.data && submitResponse?.data?.facets) {
       setFacets(submitResponse?.data?.facets);
       dispatch(addFacetData(submitResponse?.data?.facets));
     }
+  }, [
+    submitResponse,
+    submitResponse?.data,
+    submitResponse?.data?.facets,
+    submitResponse?.data?.products,
+  ]);
 
-    const resp = data?.map((item) => {
-      const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
-      return !_.isUndefined(facet1)
-        ? {
-            ...item,
-            facet1: facet1.values
-              .map((x: { facetValueCode: any }) => {
-                return x.facetValueCode;
-              })
-              .join(', '),
-          }
-        : { ...item, facet1: '-' };
-    });
-    const molecule = resp?.map((item) => {
-      const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
-      return !_.isUndefined(facet2)
-        ? {
-            ...item,
-            facet2: facet2.values
-              .map((x: { facetValueCode: any }) => {
-                return x.facetValueCode;
-              })
-              .join(','),
-          }
-        : { ...item, facet2: '-' };
-    });
-    setMolecule(molecule);
-  }, [submitResponse, submitResponse?.data]);
-
+  console.log(molecule, 'molecule');
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   useEffect(() => {
     setSharedContext &&
@@ -131,7 +136,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           <ProductsDisplayList
             facets={facets}
             data={molecule ?? []}
-            // data={data ?? []}
             setEditableView={setEditableView}
             setIsOpen={setIsOpen}
             setSelectedId={setSelectedId}
@@ -152,6 +156,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         // workspaceId={workspaceId}
         editableView={editableView}
         // emptyView={emptyView}
+        createProduct={sharedContext?.createProduct}
       />
     </>
   );

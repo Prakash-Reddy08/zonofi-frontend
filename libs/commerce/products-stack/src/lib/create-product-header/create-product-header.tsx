@@ -37,7 +37,7 @@ export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
           text={'Save'}
           onPress={() => {
             createProduct();
-            isValid && setProductData(emptyState);
+            // isValid && setProductData(emptyState);
             // setFacetEdit(false);
           }}
         />

@@ -139,11 +139,25 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         return tableHeader('Active Dates');
       },
       accessor: (data: Scheme) => {
+        const sameYear =
+          moment(data?.startsAt).format('Y') ===
+          moment(data?.endsAt).format('Y');
+        const sameMonth =
+          moment(data?.startsAt).format('M') ===
+          moment(data?.endsAt).format('M');
         return renderRow(
           !areNil([data?.startsAt, data?.endsAt])
-            ? `${moment(data?.startsAt).format('Do')}-${moment(
-                data?.endsAt
-              ).format('Do MMM[,] YYYY')}`
+            ? sameYear
+              ? sameMonth
+                ? `${moment(data?.startsAt).format('Do')}-${moment(
+                    data?.endsAt
+                  ).format('Do MMM[,] YYYY')}`
+                : `${moment(data?.startsAt).format('Do MMM')}-${moment(
+                    data?.endsAt
+                  ).format('Do MMM[,] YYYY')}`
+              : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
+                  data?.endsAt
+                ).format('Do MMM, YYYY')}`
             : '-'
         );
       },

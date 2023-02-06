@@ -303,7 +303,7 @@ const ProductsTable = (props) => {
             }}
           >
             <sup>₹</sup>
-            {(data?.price ?? 0).toFixed(2)}
+            {(data?.price / 100 ?? 0).toFixed(2)}
           </span>
         );
       },

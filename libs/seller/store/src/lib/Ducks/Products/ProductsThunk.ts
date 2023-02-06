@@ -143,7 +143,6 @@ export const postProductDetails =
       const url = `commerce-v2/products/${workspaceId}`;
       const response = await Api.post<ProductDetailsResponseList>(url, payload);
       if (response && response.status === 201 && response?.data) {
-        AlertMessage('Product Created', 'Product Created Successfully', true);
         dispatch(editProductDetailsData(true));
         return response?.data;
       }
