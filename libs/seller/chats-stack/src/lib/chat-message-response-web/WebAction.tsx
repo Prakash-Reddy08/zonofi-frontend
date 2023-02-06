@@ -94,8 +94,7 @@ export const WebAction = (props) => {
     }
   };
   return (
-    //@ts-ignore
-    <TouchableOpacity onMouseEnter={props.handleSelectedMessages}>
+    <TouchableOpacity>
       <Popup
         trigger={
           <View>

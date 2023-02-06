@@ -9,7 +9,7 @@ export const CreateChannelScreen: React.FC<
 > = ({ navigation }) => {
   return (
     <GradientView>
-      <CreateChannelMain />
+      <CreateChannelMain navigation={navigation} />
     </GradientView>
   );
 };

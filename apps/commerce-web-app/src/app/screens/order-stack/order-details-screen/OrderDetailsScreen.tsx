@@ -71,6 +71,11 @@ const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (sharedContext?.orderUpdated) {
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: ROUTES.ORDER_LIST,
+        });
       navigate(ROUTES.ORDER_LIST);
     }
   }, [sharedContext]);

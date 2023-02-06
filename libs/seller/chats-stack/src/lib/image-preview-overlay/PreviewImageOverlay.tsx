@@ -46,7 +46,7 @@ export const PreviewImageOverlay = (props) => {
 
   const renderInnerView = () => {
     return (
-      <View style={styles.modalContainer}>
+      <View style={[styles.modalContainer]}>
         <View
           style={{
             backgroundColor: '#020203',

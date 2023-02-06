@@ -9,6 +9,7 @@ import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
 import { miscellaneousSlice } from '../miscellaneous';
+import { mediaSlice } from '../media';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 
 const persistConfig = {
@@ -18,6 +19,7 @@ const persistConfig = {
     userSlice.name,
     workspaceSlice.name,
     channelsSlice.name,
+    mediaSlice.name,
     kycSlice.name,
     inviteSlice.name,
   ],

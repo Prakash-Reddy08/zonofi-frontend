@@ -1,12 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { RootState } from '../../root/ReduxStore';
-import {
-  FilterInputs,
-  InputItem,
-  ListInputItemOptions,
-  StringInputItemOptions,
-} from './model';
+import { FilterInputs, InputItem, ListInputItemOptions } from './model';
 import {
   customersList,
   hierarchyRoutesList,

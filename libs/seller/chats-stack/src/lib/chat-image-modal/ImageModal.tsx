@@ -14,11 +14,18 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import { imageTitle, titleTruncate } from '@zonofi/shared';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import { CustomAvatar, PreviewImageWrapper } from '../../lib';
 
 const width = Dimensions.get('window').width;
 const height = Dimensions.get('window').height;
+const isWebPlatform = isWeb();
+
+interface StateProps {
+  path: string;
+  mime: string;
+  contentUrl: string;
+}
 
 export const ImageModal = (props) => {
   const theme = useTheme();
@@ -36,7 +43,11 @@ export const ImageModal = (props) => {
     avatar,
     handleDeleteImage,
   } = props;
-  const [selectedImage, setIsSelectedImage] = useState('');
+  const [selectedImage, setIsSelectedImage] = useState<StateProps>({
+    path: '',
+    mime: '',
+    contentUrl: '',
+  });
   const [deletImage, setDeleteImage] = useState();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   //@ts-ignore
@@ -62,19 +73,22 @@ export const ImageModal = (props) => {
   }, []);
 
   useEffect(() => {
+    console.log(images, '123333');
     setIsSelectedImage(images[0]);
   }, [images]);
+
+  console.log(selectedImage, selectedImage, 'kokokok89');
 
   const renderInnerView = () => {
     return (
       <View style={styles.modalContainer}>
         <View
           style={{
-            backgroundColor: '#020203',
+            backgroundColor: isWeb() ? '#21222b' : '#020203',
             height: 65,
             flexDirection: 'row',
             alignItems: 'center',
-            marginTop: keyboardHeight > 0 ? keyboardHeight + 20 : null,
+            marginTop: !isWeb() ? keyboardHeight + 20 : null,
             ...Platform.select({
               web: {
                 borderLeftColor: '#34353e',
@@ -116,7 +130,7 @@ export const ImageModal = (props) => {
                   { color: colors.white },
                 ]}
               >
-                {titleTruncate(title, 18)}
+                {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
                 <Icon
@@ -147,18 +161,33 @@ export const ImageModal = (props) => {
           <TouchableOpacity
             style={{ position: 'absolute', right: 20, top: 20 }}
             onPress={() => {
-              handleDeleteImage(selectedImage);
+              if (isWeb()) {
+                onCloseModal();
+              } else {
+                handleDeleteImage(selectedImage);
+              }
             }}
           >
-            <Icon type="ionicon" name="trash" size={30} color="red" />
+            {isWeb() ? (
+              <Icon type="ionicon" name="trash" size={30} color="red" />
+            ) : (
+              <Icon
+                type="antdesign"
+                name="closecircleo"
+                size={26}
+                color="#9295a5"
+              />
+            )}
           </TouchableOpacity>
         </View>
-        <View style={[styles.imageView]}>
-          <PreviewImageWrapper
-            style={styles.image}
-            //@ts-ignore
-            uri={selectedImage?.path ?? selectedImage?.uri}
-          />
+        <View style={isWeb() ? styles.imageWebView : styles.imageView}>
+          {selectedImage?.path && (
+            <PreviewImageWrapper
+              style={styles.image}
+              //@ts-ignore
+              uri={selectedImage?.path}
+            />
+          )}
         </View>
         <KeyboardAvoidingView style={styles.bottomView} behavior={'height'}>
           <View style={[styles.inputView]}>
@@ -177,7 +206,11 @@ export const ImageModal = (props) => {
             />
             <TouchableOpacity
               onPress={() => {
-                storeAndSendWebImages();
+                if (!isWeb()) {
+                  storeAndSendImages();
+                } else {
+                  storeAndSendWebImages();
+                }
               }}
             >
               <Icon
@@ -236,6 +269,25 @@ export const ImageModal = (props) => {
                           uri: image?.path ?? '',
                         }}
                       />
+                      {deletImage === image && isWeb() && (
+                        <TouchableOpacity
+                          style={{
+                            position: 'absolute',
+                            right: -2,
+                            top: -12,
+                            marginRight: 5,
+                          }}
+                          onPress={() => {
+                            handleDeleteImage(image);
+                          }}
+                        >
+                          {/* <AntDesign
+                            name="closecircle"
+                            size={20}
+                            color="#9295a5"
+                          /> */}
+                        </TouchableOpacity>
+                      )}
                     </TouchableOpacity>
                   );
                 })}
@@ -265,14 +317,34 @@ export const ImageModal = (props) => {
     );
   };
 
-  return <View>{renderInnerView()}</View>;
+  return (
+    <View>
+      {isWeb() ? (
+        <>
+          <View style={styles.blur} />
+          {renderInnerView()}
+        </>
+      ) : (
+        <View style={styles.modalContainer}>{renderInnerView()}</View>
+      )}
+    </View>
+  );
 };
 const styles = StyleSheet.create({
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'saturate(180%) blur(12px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
   modalContainer: {
     flex: 1,
     height: height,
     // justifyContent: 'center',
-    backgroundColor: '#2d2f39',
+    backgroundColor: !isWeb() ? '#2d2f39' : 'transparent',
   },
   headerView: {
     backgroundColor: '#020203',
@@ -290,7 +362,9 @@ const styles = StyleSheet.create({
   },
   subTitleTextStyle: {
     marginLeft: 12,
-    marginTop: 4,
+    marginTop: Platform.select({
+      android: '-4rem',
+    }),
   },
   avtarStyle: {
     width: 40,
@@ -307,6 +381,10 @@ const styles = StyleSheet.create({
   imageView: {
     justifyContent: 'center',
     flex: 1,
+  },
+  imageWebView: {
+    justifyContent: 'center',
+    height: '35rem',
   },
   bottomView: {
     height: 165,
@@ -327,11 +405,13 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   image: {
+    marginHorizontal: isWebPlatform ? '50rem' : undefined,
     borderRadius: 12,
     alignItems: 'center',
     overflow: 'hidden',
     justifyContent: 'center',
-    height: '100%',
+    height: isWebPlatform ? height - 280 : '100%',
+    marginVertical: isWebPlatform ? '20rem' : undefined,
   },
   imageStyles: {
     width: 70,
@@ -339,14 +419,5 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignSelf: 'center',
     marginTop: -6,
-  },
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    backdropFilter: 'saturate(180%) blur(12px)',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
 });

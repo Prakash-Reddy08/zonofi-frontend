@@ -69,7 +69,6 @@ export const Conversation = (props) => {
     handleReply,
     replyingFor,
     resetReplyingFor,
-
     onShowOverlay,
     isModalImage,
     onShowPreviewImage,
@@ -80,6 +79,7 @@ export const Conversation = (props) => {
     modeType,
     threadsData,
     hideInput,
+    setForwardModal,
   } = props;
 
   // React.useEffect(() => {
@@ -243,10 +243,9 @@ export const Conversation = (props) => {
       setIsModalVisible(false);
       setIsHovered(false);
     } else {
-      const url = `/forward?messageID=${selectedMsgId}`;
-      props.openForwardModal({
-        param: 'rootModal',
-        value: { visible: true, url },
+      setForwardModal({
+        state: true,
+        selectedMsgId: selectedMsgId,
       });
     }
   };
@@ -329,7 +328,7 @@ export const Conversation = (props) => {
           const resizedPics = await ResizeImages([file]);
           //@ts-ignore
           data = {
-            path: resizedPics[0].path,
+            path: resizedPics[0].path ?? resizedPics[0].uri,
             mime: file.file.type,
             contentUrl: file.file.name,
           };
@@ -546,6 +545,7 @@ export const Conversation = (props) => {
           }}
         >
           <ImageModal
+            media={previewImages}
             images={selectedImages}
             storeAndSendImages={storeAndSendImages}
             storeAndSendWebImages={storeAndSendImages}
@@ -686,12 +686,14 @@ export const Conversation = (props) => {
           title={channelItem?.channelName ?? 'unknown'}
         />
       )}
-      <ForwardChatBottomSheetModal
-        ref={bottomSheetModalRef}
-        selectedMessage={selectedMessage}
-        navigate={() => {}}
-        handleCloseModal={handleCloseModal}
-      />
+      {!isWeb() && (
+        <ForwardChatBottomSheetModal
+          ref={bottomSheetModalRef}
+          selectedMessage={selectedMessage}
+          navigate={() => {}}
+          handleCloseModal={handleCloseModal}
+        />
+      )}
     </View>
   );
 };

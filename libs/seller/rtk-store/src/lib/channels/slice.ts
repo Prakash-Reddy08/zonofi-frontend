@@ -16,7 +16,7 @@ export const channelsAdapter = createEntityAdapter<Channel>({
 const initialState = channelsAdapter.getInitialState();
 
 export const channelsSlice = createSlice({
-  name: 'channelsData',
+  name: 'channels',
   initialState: initialState,
   reducers: {
     addChannel: channelsAdapter.addOne,
@@ -26,11 +26,16 @@ export const channelsSlice = createSlice({
     updateChannels(state, action: PayloadAction<Channel[]>) {
       const channels: Channel[] = [];
       action?.payload.forEach((item) => {
+        // console.log(item.id, 'ITEM-ID-CHANNEL');
         const oldChannel = state.entities[item.id];
         const channel = channelParser(item, oldChannel);
         channels.push(channel);
       });
-      channelsAdapter.upsertMany(state, channels);
+      try {
+        channelsAdapter.upsertMany(state, channels);
+      } catch (ex) {
+        console.log(ex, 'exxxxxx');
+      }
     },
     removeChannel: channelsAdapter.removeOne,
     replaceChannels: channelsAdapter.setAll,

@@ -6,16 +6,24 @@ import {
   unreadMessegeObjectDecreaseInTree,
 } from '@zonofi/seller-rtk-store';
 import { hash } from '@zonofi/seller-utilities';
-import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  titleTruncate,
+  useAppNavigation,
+} from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { useSearchParams } from 'react-router-dom';
 
 export const ChannelList = (props: any) => {
   const theme = useTheme();
   // const navigation = useNavigation();
+  const { appNavigation } = useAppNavigation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { channel, key } = props;
 
   const channelName = channel?.channelName;
@@ -50,11 +58,15 @@ export const ChannelList = (props: any) => {
         style={styles.itemStyle}
         onPress={() => {
           //TO-DO
-          //@ts-ignore
-          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-          //   screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-          //   params: { channelId: channel?.id },
-          // });
+          Platform.OS === 'web'
+            ? setSearchParams({ channelId: channel.id })
+            : appNavigation(
+                (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
+                {
+                  screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+                  params: { channelId: channel?.id },
+                })
+              );
           dispatch(selectChatChannelId(channel?.id));
           if (channel.channelType === 'C') {
             const payload = {
@@ -70,12 +82,13 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
+            paddingLeft:10
           }}
         >
           <Text
             style={{
               color: bgColor,
-              paddingRight: wp(4),
+              paddingRight: wp(0.7),
               ...fontConfig.default.bold,
               fontSize: 18,
             }}
@@ -125,21 +138,6 @@ export const ChannelList = (props: any) => {
           />
         </TouchableOpacity> */}
       </TouchableOpacity>
-      {/* {isOpenModal && (
-        <MobileActionModal
-          isModalVisible={isOpenModal}
-          onModalClose={() => {
-            setIsOpenModal(false);
-          }}
-          leaveChannel={leaveChannel}
-          onPinChannel={() => console.log('hi')}
-          isTitle={true}
-          title={channelName ?? 'unknown'}
-          subTitle={channel?.membersCount}
-          channelType={channel?.accessType}
-          actionButton={channelActions}
-        />
-      )} */}
     </View>
   );
 };

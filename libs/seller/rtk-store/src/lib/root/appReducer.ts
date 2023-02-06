@@ -17,11 +17,12 @@ import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
 import { onboardingSlice } from '../onboarding';
 import { linkedWorkspacesReducer } from '../linked-workspaces';
-import { mediaSlice } from '../media';
 import { sentTeamInvitesSlice } from '../sent-team-invites';
 import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
 import { ordersSlice } from '../orders';
+import { mediaSlice } from '../media';
+
 import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
 // import { addCustomerSlice } from '../add-customer';

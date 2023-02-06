@@ -6,8 +6,8 @@ import {
   useGetProductsDetailsMutation,
   useAppSelector,
   useLazyGetOrderDetailQuery,
-  getEditedProductIds,
-  updateEditedProductIds,
+  getModifiedProductIds,
+  updateModifiedProductIds,
   dispatch,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
@@ -49,7 +49,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
   );
   const [fetch] = useLazyGetOrderDetailQuery();
   const [focusedInputId, setFocusedInputId] = useState<string>();
-  const editedProductIds = useAppSelector(getEditedProductIds);
+  const modifiedProductIds = useAppSelector(getModifiedProductIds);
   const [editedId, setEditedId] = useState('');
 
   useEffect(() => {
@@ -128,9 +128,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
   useEffect(() => {
     if (addToOrderResponse.isSuccess && addToOrderResponse.data) {
-      const isProductIdExist = !editedProductIds.includes(editedId);
+      const isProductIdExist = !modifiedProductIds.includes(editedId);
       isProductIdExist &&
-        dispatch(updateEditedProductIds([...editedProductIds, editedId]));
+        dispatch(updateModifiedProductIds([...modifiedProductIds, editedId]));
       if (workspaceId && orderId) {
         fetch({
           workspaceId: workspaceId,
@@ -456,7 +456,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                       />
                     )
                   : null)}
-              {editedProductIds.includes(data?.productVariantId) &&
+              {modifiedProductIds.includes(data?.productVariantId) &&
                 isAllowedQnty && (
                   <Icon
                     type="material"
@@ -469,7 +469,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               <input
                 className={
                   (changeQuantity && isAllowedQnty) ||
-                  (editedProductIds.includes(data?.productVariantId) &&
+                  (modifiedProductIds.includes(data?.productVariantId) &&
                     isAllowedQnty)
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
