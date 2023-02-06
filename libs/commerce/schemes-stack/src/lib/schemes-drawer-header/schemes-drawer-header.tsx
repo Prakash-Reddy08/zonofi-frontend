@@ -16,8 +16,8 @@ export const SchemesDrawerHeader: React.FC<SchemesDrawerHeaderProps> = ({
       <View>
         <Text style={styles.title}>{Strings.SCHEME_DETAILS}</Text>
       </View>
-      <View style={styles.rightAlign}>
-        <Icon
+      {/* <View style={styles.rightAlign}> */}
+      {/* <Icon
           type={'feather'}
           name={'share-2'}
           color={colors.manatee.color}
@@ -28,15 +28,15 @@ export const SchemesDrawerHeader: React.FC<SchemesDrawerHeaderProps> = ({
           name={'download'}
           color={colors.manatee.color}
           size={20}
-        />
-        <Icon
-          type={'antdesign'}
-          name={'close'}
-          color={colors.manatee.color}
-          size={20}
-          onPress={closeDrawer}
-        />
-      </View>
+        /> */}
+      <Icon
+        type={'antdesign'}
+        name={'close'}
+        color={colors.manatee.color}
+        size={20}
+        onPress={closeDrawer}
+      />
+      {/* </View> */}
     </View>
   );
 };
@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: '4%',
+    width: '100%',
   },
   title: {
     fontSize: 22,
@@ -55,9 +56,10 @@ const styles = StyleSheet.create({
   },
   rightAlign: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     width: '20%',
+    alignSelf: 'flex-end',
   },
   divider: {
     height: 2,

@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
-import { AddMember, ChannelDetails, EditChannel } from '@zonofi/seller-channels-stack';
+import {
+  AddMember,
+  ChannelDetails,
+  EditChannel,
+} from '@zonofi/seller-channels-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { View } from 'react-native';
 
-export const ChannelDetailsScreen: React.FC = () => {
+interface ChannelDetailsScreenProps {
+  setOpenDetails: (state: boolean) => void;
+}
+
+export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
+  setOpenDetails,
+}) => {
   const [queryParameters] = useSearchParams();
   const channelId = queryParameters.get('channelId');
   const navigate = useNavigate();
@@ -12,6 +22,7 @@ export const ChannelDetailsScreen: React.FC = () => {
 
   const onCloseChannelDetails = () => {
     navigate(`/admin/communication/channels?channelId=${channelId}`);
+    setOpenDetails(false);
   };
   return (
     <View
@@ -23,10 +34,10 @@ export const ChannelDetailsScreen: React.FC = () => {
       {showMembers && (
         <AddMember route={channelId} onClose={() => setShowMembers(false)} />
       )}
-      
+
       {showEdit && (
         <EditChannel route={channelId} onClose={() => setShowEdit(false)} />
-      )} 
+      )}
       {!showMembers && !showEdit && (
         <ChannelDetails
           channelId={channelId}

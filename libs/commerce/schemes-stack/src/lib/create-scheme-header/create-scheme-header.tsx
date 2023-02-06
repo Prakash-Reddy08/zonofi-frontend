@@ -1,4 +1,4 @@
-import { colors, fontConfig, Strings } from '@zonofi/shared';
+import { colors, fontConfig, LoadingSpinner, Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -9,12 +9,14 @@ export interface CreateSchemeHeaderProps {
   goBack: () => void;
   onCreate: () => void;
   isValid: boolean;
+  loading: boolean;
 }
 
 export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
   goBack,
   onCreate,
   isValid,
+  loading,
 }) => {
   return (
     <View style={styles.container}>
@@ -41,7 +43,11 @@ export const CreateSchemeHeader: React.FC<CreateSchemeHeaderProps> = ({
           }
           style={styles.button}
         >
-          <Text style={styles.boldText}>{Strings.CREATE}</Text>
+          {loading ? (
+            <LoadingSpinner size={'small'} />
+          ) : (
+            <Text style={styles.boldText}>{Strings.CREATE}</Text>
+          )}
         </LinearGradient>
       </TouchableOpacity>
     </View>

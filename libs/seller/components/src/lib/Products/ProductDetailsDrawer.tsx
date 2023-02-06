@@ -16,6 +16,7 @@ import CreateProductHeader from './CreateProductHeader';
 import { connect } from 'react-redux';
 import {
   Facet,
+  getEditState,
   getFacetState,
   productsOperations,
   useAppSelector,
@@ -122,7 +123,6 @@ const ProductDetailsDrawer = (props) => {
     []
   );
   const [resetValues, setResetValues] = useState(false);
-
   const [selected, setSelected] = useState('Details');
   const [focus, setFocus] = useState(false);
   const [isCreate, setIsCreate] = useState(false);
@@ -142,6 +142,7 @@ const ProductDetailsDrawer = (props) => {
   const [facetValuesList, setFacetValuesList] = useState<Option[]>();
   const [facets, setFacets] = useState<facetObj[]>([]);
   const [facetEdit, setFacetEdit] = useState(false);
+  const editProductDetails = useAppSelector(getEditState);
 
   useEffect(() => {
     if (
@@ -273,7 +274,7 @@ const ProductDetailsDrawer = (props) => {
           sortOrder: productData?.sortOrder,
           shortName: productData?.shortTitle,
           shortDescription: productData?.description,
-          listPrice: Number(productData?.price),
+          listPrice: Number(productData?.price) * 100,
           taxCategoryId: productData?.taxCategory,
           // erpId: productData?.,
           // vairantCode: '00037',
@@ -302,6 +303,12 @@ const ProductDetailsDrawer = (props) => {
       ],
     };
     const res = await postProductDetails(obj, workspaceId);
+    console.log(editProductDetails, 'editProductDetails');
+    if (res && editProductDetails) {
+      AlertMessage('Product Edited', 'Product Edited Successfully', true);
+    } else {
+      AlertMessage('Product Created', 'Product Created Successfully', true);
+    }
   };
 
   const setFacetValues = (value: string) => {
@@ -414,11 +421,13 @@ const ProductDetailsDrawer = (props) => {
   }, [editableView]);
 
   const productCreation = () => {
+    console.log(isValid, 'isValid');
     if (isValid) {
       getData(workspaceId);
       closeDrawer();
     } else {
       AlertMessage('ERROR', 'Please fill the mandatory fields');
+      console.log('alert message');
     }
   };
 
@@ -557,45 +566,34 @@ const ProductDetailsDrawer = (props) => {
       content: (
         <View
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
             borderWidth: 1,
             borderRadius: 6,
             borderColor: '#373943',
-            paddingHorizontal: '3%',
-            paddingVertical: '3%',
           }}
         >
-          <View
-            style={{
-              justifyContent: 'space-between',
-            }}
-          >
-            <View style={{ marginBottom: 20 }}>
-              <ProductDetailsItemInfo
-                title={'Sort Order'}
-                value={productDetails?.sortOrder}
-              />
-            </View>
+          <View style={styles.attributes}>
             <ProductDetailsItemInfo
-              title={'Min Order Qty'}
-              value={productDetails?.minOrderQty}
+              title={'Sort Order'}
+              value={productDetails?.sortOrder}
             />
-          </View>
-          <View style={{ justifyContent: 'space-between' }}>
             <ProductDetailsItemInfo
               title={'Max Order Qty'}
               value={productDetails?.maxOrderQty}
             />
             <ProductDetailsItemInfo
-              title={'Qty Multiplier'}
-              value={productDetails?.qtyMultiplier}
-            />
-          </View>
-          <View style={{ justifyContent: 'space-between' }}>
-            <ProductDetailsItemInfo
               title={'Warranty'}
               value={productDetails?.warranty}
+            />
+          </View>
+          <View style={styles.attributes}>
+            <ProductDetailsItemInfo
+              title={'Min Order Qty'}
+              value={productDetails?.minOrderQty}
+            />
+
+            <ProductDetailsItemInfo
+              title={'Qty Multiplier'}
+              value={productDetails?.qtyMultiplier}
             />
             <ProductDetailsItemInfo
               title={'Condition'}
@@ -775,7 +773,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'MSRP'}
-              initialValue={productData?.msrp ?? '-'}
+              initialValue={productData?.msrp?.toString() ?? '-'}
               onChangeText={(text) =>
                 setProductData({ ...productData, msrp: text })
               }
@@ -891,7 +889,7 @@ const ProductDetailsDrawer = (props) => {
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'Gross Weight'}
-              initialValue={productData?.grossWeight}
+              initialValue={productData?.grossWeight?.toString()}
               onChangeText={(text) =>
                 setProductData({ ...productData, grossWeight: text })
               }
@@ -899,7 +897,7 @@ const ProductDetailsDrawer = (props) => {
             />
             <ProductDetailsInputItem
               label={'Net Weight'}
-              initialValue={productData?.netWeight}
+              initialValue={productData?.netWeight?.toString()}
               onChangeText={(text) =>
                 setProductData({ ...productData, netWeight: text })
               }
@@ -908,7 +906,7 @@ const ProductDetailsDrawer = (props) => {
           </View>
           <ProductDetailsInputItem
             label={'Volume'}
-            initialValue={productData?.volume}
+            initialValue={productData?.volume?.toString()}
             onChangeText={(text) =>
               setProductData({ ...productData, volume: text })
             }
@@ -1538,6 +1536,13 @@ const styles = EStyleSheet.create({
     color: '#ffffff',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  attributes: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: '3%',
+    paddingVertical: '3%',
+    alignItems: 'flex-start',
   },
 });
 
