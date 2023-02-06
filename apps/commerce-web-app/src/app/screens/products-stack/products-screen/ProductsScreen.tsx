@@ -15,6 +15,7 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
+import { ROUTES } from '../../../navigation';
 
 interface ProductsScreenProps {}
 
@@ -30,7 +31,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-
+  const [molecule, setMolecule] = useState([]);
   const getData = () => {
     post({
       workspaceId: selectedPrincipal.sellerId,
@@ -38,6 +39,13 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       pageSize: pageSize,
       body: { searchKey: searchKey, includeFacets: true },
     });
+  };
+
+  useEffect(() => {
+    getData();
+  }, [selectedPrincipal, searchKey, pageNo]);
+
+  useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
       let temp: ProductVariants[] = [];
       submitResponse?.data?.products.map((item) => {
@@ -57,46 +65,44 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       setFacets(submitResponse?.data?.facets);
       dispatch(addFacetData(submitResponse?.data?.facets));
     }
-  };
 
-  useEffect(() => {
-    getData();
-  }, [
-    selectedPrincipal,
-    searchKey,
-    pageNo,
-    submitResponse?.data,
-    submitResponse?.data?.products,
-    submitResponse?.data?.facets,
-  ]);
+    const resp = data?.map((item) => {
+      const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
+      return !_.isUndefined(facet1)
+        ? {
+            ...item,
+            facet1: facet1.values
+              .map((x: { facetValueCode: any }) => {
+                return x.facetValueCode;
+              })
+              .join(', '),
+          }
+        : { ...item, facet1: '-' };
+    });
+    const molecule = resp?.map((item) => {
+      const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
+      return !_.isUndefined(facet2)
+        ? {
+            ...item,
+            facet2: facet2.values
+              .map((x: { facetValueCode: any }) => {
+                return x.facetValueCode;
+              })
+              .join(','),
+          }
+        : { ...item, facet2: '-' };
+    });
+    setMolecule(molecule);
+  }, [submitResponse, submitResponse?.data]);
 
-  const resp = data?.map((item) => {
-    const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
-    return !_.isUndefined(facet1)
-      ? {
-          ...item,
-          facet1: facet1.values
-            .map((x: { facetValueCode: any }) => {
-              return x.facetValueCode;
-            })
-            .join(', '),
-        }
-      : { ...item, facet1: '-' };
-  });
-  const molecule = resp?.map((item) => {
-    const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
-    return !_.isUndefined(facet2)
-      ? {
-          ...item,
-          facet2: facet2.values
-            .map((x: { facetValueCode: any }) => {
-              return x.facetValueCode;
-            })
-            .join(','),
-        }
-      : { ...item, facet2: '-' };
-  });
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  useEffect(() => {
+    setSharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        route: ROUTES.PRODUCTS_SCREEN,
+      });
+  }, []);
 
   useEffect(() => {
     if (sharedContext?.createProduct) {
@@ -125,6 +131,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           <ProductsDisplayList
             facets={facets}
             data={molecule ?? []}
+            // data={data ?? []}
             setEditableView={setEditableView}
             setIsOpen={setIsOpen}
             setSelectedId={setSelectedId}
