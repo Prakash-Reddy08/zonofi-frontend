@@ -124,7 +124,7 @@ const PrincipalHeader = ({
         ...sharedContext,
         route: '/empty-order',
       });
-    linkTo(`/admin/principal/CreateEmptyOrder`)
+    linkTo(`/admin/principal/emptyOrder`)
   }
 
   React.useEffect(() => {
