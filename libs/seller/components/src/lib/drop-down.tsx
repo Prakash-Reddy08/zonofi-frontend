@@ -38,6 +38,7 @@ export interface SelectDropDownProps {
   initialValue?: Option[];
   resetValues?: any;
   selected?: string;
+  isSearch?: boolean;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -49,11 +50,15 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   initialValue,
   resetValues,
   selected,
+  isSearch,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<Option[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
+  const [option, setOption] = useState(optionList)
+  const [name, setName] = useState(selected)
+
   useEffect(() => {
     if (initialValue) {
       setValue(initialValue);
@@ -69,9 +74,16 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   React.useEffect(() => {
     if (resetValues) {
       setValue([]);
-      setSelectedItem([]);
+      setFocus(false);
+      !selected && setSelectedItem([]);
     }
   }, [resetValues]);
+
+
+  useEffect(() => {
+    setName(selected)
+  }, [selected])
+
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
@@ -99,6 +111,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         setSelectedItem([...selectedItem, id]);
       }
     } else {
+      selected !== name && setName(selected)
       setSelectedItem([id]);
     }
     if (onSelect) {
@@ -154,7 +167,46 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     );
   };
 
+
+  const renderOptions = () => {
+    const postions = !_.isUndefined(isSearch) ? {} : {
+      top: dropdown.top,
+      left: dropdown.left,
+      width: dropdown.width,
+    }
+    return (
+      <TouchableOpacity
+        style={styles.overlay}
+        onPress={() => setFocus(false)}
+      >
+        <View
+          style={[
+            styles.list,
+            postions,
+          ]}
+        >
+          <FlatList
+            data={!_.isUndefined(isSearch) ? option : optionList}
+            renderItem={({ item }) => (
+              <CheckListItem
+                listItem={{
+                  id: item.id,
+                  value: item.mainText,
+                }}
+                onPress={onItemPress}
+                selectedIds={selectedItem}
+              />
+            )}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+          />
+      </View>
+    </TouchableOpacity>
+    )
+  }
+
   return (
+    <>
     <TouchableOpacity
       ref={DropdownButton}
       style={[
@@ -228,12 +280,18 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           }}
           value={
             !_.isUndefined(selected)
-              ? selected
+              ? name
               : !_.isUndefined(value)
               ? value[0]?.mainText
               : ''
           }
-          editable={false}
+          onKeyPress={(e) => e.nativeEvent.key === 'Enter' &&  setFocus(true)}
+          onChangeText={(text) =>{
+            setName(text)
+            setOption(optionList.filter(x => x.mainText.toLowerCase().includes(text) || x.mainText.includes(text)))
+          }}
+
+          editable={!_.isUndefined(isSearch) ? true : false}
           style={{ width: '80%' }}
           underlineColor={colors.transparent.color}
         />
@@ -255,42 +313,21 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           onPress={() => setFocus(!focus)}
         />
       )}
-      {focus && (
+    </TouchableOpacity>
+    {focus && (
+      <View>
+      {!_.isUndefined(isSearch) ? (
+        <View>
+          {renderOptions()}
+        </View>
+      ) : (
         <Modal visible={focus} transparent animationType="none">
-          <TouchableOpacity
-            style={styles.overlay}
-            onPress={() => setFocus(false)}
-          >
-            <View
-              style={[
-                styles.list,
-                {
-                  top: dropdown.top,
-                  left: dropdown.left,
-                  width: dropdown.width,
-                },
-              ]}
-            >
-              <FlatList
-                data={optionList}
-                renderItem={({ item }) => (
-                  <CheckListItem
-                    listItem={{
-                      id: item.id,
-                      value: item.mainText,
-                    }}
-                    onPress={onItemPress}
-                    selectedIds={selectedItem}
-                  />
-                )}
-                scrollEnabled={true}
-                nestedScrollEnabled={true}
-              />
-            </View>
-          </TouchableOpacity>
+          {renderOptions()} 
         </Modal>
       )}
-    </TouchableOpacity>
+      </View>
+    )}
+    </>
   );
 };
 

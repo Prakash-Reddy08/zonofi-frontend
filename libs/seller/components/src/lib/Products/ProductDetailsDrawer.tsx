@@ -263,6 +263,7 @@ const ProductDetailsDrawer = (props) => {
     }
   }, [facetEdit]);
 
+
   const getData = async (id: number) => {
     const obj = {
       parentSku: productData?.sku,
@@ -335,6 +336,8 @@ const ProductDetailsDrawer = (props) => {
     setSelectedFacetName({ name: facet?.mainText, id: Number(facet?.id) });
   };
 
+
+  console.log('facets', selectedFacetName)
   const setFacetData = () => {
     setResetValues(true);
     if (selectedFacetName?.name === '' || selectedFacetValues?.length === 0) {
@@ -347,6 +350,7 @@ const ProductDetailsDrawer = (props) => {
 
     const valuesList = selectedFacetValues.map((x) => x.id);
     const facet = facetData?.filter((x) => x.id === selectedFacetName?.id)?.[0];
+    console.log('facetss', valuesList)
     const facetValues = facet?.values?.map(
       (x) =>
         valuesList?.includes(x.id) && {
@@ -358,7 +362,7 @@ const ProductDetailsDrawer = (props) => {
     if (included) {
       const newFacets = facets?.map((obj) => {
         if (obj?.name === selectedFacetName?.name) {
-          return { ...obj, facetValues: facetValuesList };
+          return { ...obj, facetValues: [...obj.facetValues, ...facetValuesList] };
         }
         return obj;
       });
@@ -1022,7 +1026,7 @@ const ProductDetailsDrawer = (props) => {
                               : item}
                             {'  '}
                           </Text>
-                          <Pressable
+                          <TouchableOpacity
                             style={styles.span2}
                             disabled={obj?.isDisabled}
                             onPress={() =>
@@ -1030,11 +1034,11 @@ const ProductDetailsDrawer = (props) => {
                             }
                           >
                             <Text style={{ color: '#ffffff' }}>✖</Text>
-                          </Pressable>
+                          </TouchableOpacity>
                         </View>
                       ))}
                       {obj?.values?.length > 2 && (
-                        <Pressable
+                        <TouchableOpacity
                           style={styles.toggleStyle}
                           onPress={() => toggleValues(obj?.id)}
                         >
@@ -1045,7 +1049,7 @@ const ProductDetailsDrawer = (props) => {
                               +{obj.values.length - 2}
                             </Text>
                           )}
-                        </Pressable>
+                        </TouchableOpacity>
                       )}
                     </View>
                   }
@@ -1108,6 +1112,7 @@ const ProductDetailsDrawer = (props) => {
                 title={'Name'}
                 optionList={FACET_LIST}
                 multiSelect={false}
+                isSearch={true}
                 selected={selectedFacetName?.name}
                 resetValues={resetValues}
                 onSelect={onSelectFacetList}
@@ -1119,21 +1124,21 @@ const ProductDetailsDrawer = (props) => {
                 optionList={facetValuesList}
                 multiSelect={true}
                 resetValues={resetValues}
+                // selected={
+                //   selectedFacetValues.map((x) => ({mainText: x.facetValue, id: x.id.toString()}))
+                // }
                 // setSelectedValues={setSelectedValues}
                 onSelect={onSelectFacetValueList}
               />
             </View>
-            <Pressable onPress={setFacetData} style={{ alignSelf: 'center' }}>
+            <TouchableOpacity activeOpacity={.7} onPress={setFacetData} style={{ alignSelf: 'center' }}>
               <Icon
                 type={'antdesign'}
                 name={'pluscircle'}
                 color={'#2D2F39'}
                 size={24}
-                // style={{ marginTop: '1%', }}
-                // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
-                // onPress={addProduct}
               />
-            </Pressable>
+            </TouchableOpacity>
           </View>
         </View>
       ),
@@ -1236,15 +1241,16 @@ const ProductDetailsDrawer = (props) => {
       overlayOpacity={0.2}
     >
       <View style={styles.container}>
-        <Pressable
+        <TouchableOpacity
           style={styles.closeDrawer}
           onPress={() => {
             closeDrawer();
             setFacetEdit(false);
+            setSelectedFacetName({ name: '', id: 0 })
           }}
         >
           <Image source={{ uri: SVGS.CloseDrawer }} style={styles.arrowIcon} />
-        </Pressable>
+        </TouchableOpacity>
         <View style={{ flex: 2 }}>
           {editableView ? (
             <CreateProductHeader
@@ -1259,6 +1265,7 @@ const ProductDetailsDrawer = (props) => {
             <ProductDetailsHeader
               closeDrawer={closeDrawer}
               setFacetEdit={setFacetEdit}
+              setSelectedFacetName={setSelectedFacetName}
             />
           )}
           <Divider style={styles.divider} />
@@ -1478,7 +1485,8 @@ const styles = EStyleSheet.create({
     border: '1px solid #34353E',
     borderRadius: 4,
     width: 144,
-    height: 50,
+    height: 'auto',
+    minHeight: 50,
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
@@ -1495,6 +1503,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     padding: 6,
+    flexWrap: 'wrap',
   },
   text2: {
     color: '#FFFFFF',
@@ -1503,6 +1512,7 @@ const styles = EStyleSheet.create({
   },
   facetValue: {
     width: 'auto',
+    maxWidth: '100%',
     height: 19,
     borderRadius: 3,
     backgroundColor: '#2D7D9A',
