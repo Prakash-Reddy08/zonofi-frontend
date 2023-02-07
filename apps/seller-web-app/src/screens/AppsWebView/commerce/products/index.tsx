@@ -29,9 +29,7 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
   token,
   route,
 }) => {
-  // const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  // const [buttonVariant, setButtonVariant] = useState('CreateOrder');
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
