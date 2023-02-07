@@ -6,10 +6,14 @@ import Icon from 'react-native-easy-icon';
 /* eslint-disable-next-line */
 export interface ProductDetailsHeaderProps {
   closeDrawer: () => void;
+  setFacetEdit: (state: boolean) => void;
+  setSelectedFacetName: (emptyState: { name: string; id: number }) => void;
 }
 
 export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
   closeDrawer,
+  setFacetEdit,
+  setSelectedFacetName,
 }) => {
   return (
     <View style={styles.header}>
@@ -35,7 +39,11 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
           color={colors.manatee.color}
           size={20}
           onPress={
-            closeDrawer
+            () => {
+              closeDrawer;
+              setFacetEdit(false);
+              setSelectedFacetName({ name: '', id: 0 });
+            }
             // () => {
             // props.closeDrawer();
             // props.setFacetEdit(false);

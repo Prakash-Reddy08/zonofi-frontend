@@ -67,7 +67,8 @@ const SalesNavigator = (props) => {
           salesPage: true,
         }}
         options={{
-          header: () => <SalesHeader />,
+          // header: () => <SalesHeader />,
+          headerShown:false
         }}
       />
       <Sales.Screen

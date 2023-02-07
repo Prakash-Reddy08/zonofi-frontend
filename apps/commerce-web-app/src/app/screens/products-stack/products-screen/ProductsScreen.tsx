@@ -148,14 +148,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           setIsOpen(false);
           setSelectedId(0);
           setEditableView(false);
-          // setResponse(undefined);
         }}
         selectedId={selectedId}
-        // data={submitResponse?.data}
         enableIcon={editIcon}
-        // workspaceId={workspaceId}
         editableView={editableView}
-        // emptyView={emptyView}
         createProduct={sharedContext?.createProduct}
       />
     </>

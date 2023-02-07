@@ -11,6 +11,7 @@ export interface CreateProductHeaderProps {
   isValid?: boolean;
   setProductData: (emptyState: ProductDetailsInputData) => void;
   createProduct: () => void;
+  setFacetEdit: (state: boolean) => void;
 }
 
 export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
@@ -19,6 +20,7 @@ export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
   isValid,
   setProductData,
   createProduct,
+  setFacetEdit,
 }) => {
   return (
     <View style={styles.header}>
@@ -38,7 +40,7 @@ export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
           onPress={() => {
             createProduct();
             // isValid && setProductData(emptyState);
-            // setFacetEdit(false);
+            setFacetEdit(false);
           }}
         />
       </View>
