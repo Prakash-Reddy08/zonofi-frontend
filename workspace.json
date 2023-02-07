@@ -43,6 +43,7 @@
     "seller-styles": "libs/seller/styles",
     "seller-team-member-stack": "libs/seller/team-member-stack",
     "seller-test": "libs/seller/seller-test",
+    "seller-threads-stack": "libs/seller/threads-stack",
     "seller-utilities": "libs/seller/utilities",
     "seller-web-app": "apps/seller-web-app",
     "seller-web-app-e2e": "apps/seller-web-app-e2e",

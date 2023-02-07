@@ -26,13 +26,7 @@ import { AlertMessage, LoadingSpinner, Strings } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
-import {
-  SceneMap,
-  TabBar,
-  TabBarIndicator,
-  TabBarItem,
-  TabView,
-} from 'react-native-tab-view';
+import { SceneMap } from 'react-native-tab-view';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 import ChannelHeader from '../channel-header/channel-header';
 
@@ -43,8 +37,12 @@ enum ChannelType {
   NONE = '',
 }
 
-export const ChannelsContainer = ({ navigation, setOpenChannelModal }) => {
-  // const navigation = useNavigation();
+export const ChannelsContainer = ({
+  toggleUi,
+  navigation,
+  setOpenChannelModal,
+  setToggleUi,
+}) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
   const { fonts } = theme;
@@ -365,139 +363,12 @@ export const ChannelsContainer = ({ navigation, setOpenChannelModal }) => {
     }
   }, [customerGroupResponse, customerGroupChannels]);
 
-  const toggleSwitch = (screen) => {
-    // switch (screen) {
-    //   case 'channels':
-    //     //@ts-ignore
-    //     navigation.navigate('channels');
-    //     break;
-    //   case 'thread':
-    //   default:
-    //     //@ts-ignore
-    //     navigation.navigate('threads');
-    //     break;
-    // }
-  };
-
   return (
     <>
       {!customerGroupResponse.isFetching ? (
         <View style={{ flex: 1 }}>
-          {isWeb && (
-            <View style={styles.viewSwitcher}>
-              <TouchableOpacity
-                onPress={() => {
-                  toggleSwitch('channels');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    {
-                      color: '#e85b49',
-                      textTransform: 'capitalize',
-                      paddingBottom: 6,
-                    },
-                  ]}
-                >
-                  Channels
-                </Text>
-                {
-                  <View
-                    style={{
-                      width: '100%',
-                      height: 3,
-                      backgroundColor: '#e85b49',
-                      borderRadius: 3,
-                    }}
-                  />
-                }
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  toggleSwitch('thread');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    {
-                      color: 'white',
-                      textTransform: 'capitalize',
-                    },
-                  ]}
-                >
-                  Threads
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
           {isWeb && renderAddChannelForWeb()}
           {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
-          {/* <TabView
-            navigationState={{ index, routes }}
-            renderScene={renderScene}
-            onIndexChange={setIndex}
-            renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-              <TabBar
-                jumpTo={jumpTo}
-                layout={layout}
-                navigationState={navigationState}
-                position={position}
-                indicatorStyle={styles.indicatorStyle}
-                renderIndicator={(props) => {
-                  const width = props.getTabWidth(navigationState.index) - 10;
-                  return <TabBarIndicator {...props} width={width} />;
-                }}
-                renderTabBarItem={(props) => (
-                  <TabBarItem
-                    {...props}
-                    renderLabel={({ focused, route }) => (
-                      <Text
-                        style={[
-                          styles.label,
-                          {
-                            fontWeight: focused
-                              ? fontConfig.default.semiBold.fontWeight
-                              : fontConfig.default.regular.fontWeight,
-                            color: focused
-                              ? colors.mediumAquamarine.color
-                              : colors.white.color,
-                          },
-                        ]}
-                        key={route.title}
-                      >
-                        {route.title}
-                        {route.title === 'My Channels' && (
-                          <Text>
-                            {getUnReadMessageCount(ChannelType.MyChannels)}
-                          </Text>
-                        )}
-                        {route.title === 'Principal' && (
-                          <Text>
-                            {getUnReadMessageCount(
-                              ChannelType.PrincipalChannels
-                            )}
-                          </Text>
-                        )}
-                        {route.title === 'Customer' && (
-                          <Text>
-                            {getUnReadMessageCount(
-                              ChannelType.CustomerChannels
-                            )}
-                          </Text>
-                        )}
-                      </Text>
-                    )}
-                  />
-                )}
-                scrollEnabled={true}
-                style={styles.tabBarStyle}
-                gap={30}
-                tabStyle={styles.tabStyle}
-              />
-            )}
-          /> */}
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
@@ -668,24 +539,6 @@ const styles = StyleSheet.create({
     width: '85%',
     marginLeft: '7%',
     backgroundColor: '#34353e',
-  },
-  viewSwitcher: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    width: '100%',
-    height: '8%',
-    backgroundColor: '#2D2F39',
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 'auto',
-  },
-  viewSwitcherIcon: {
-    borderRadius: 6,
-    width: '50%',
-    height: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    color: '#FFFFFF',
   },
   customerChannelParentName: {
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import { default as messagesData } from './MessagesSlice';
+import { default as messagesData } from './slice';
 import { combineReducers } from '@reduxjs/toolkit';
 export {
   addMessages,
@@ -7,14 +7,7 @@ export {
   updateMessagesWithoutChannelID,
   upsertMessages,
   replaceAllMessages,
-} from './MessagesSlice';
-
-export {
-  removeChannelMessages,
-  addChannelMessages,
-  deleteChannelMessagesFromUI,
-  resetMessageCount,
-} from './MessagesThunk';
+} from './slice';
 
 export * from './Selectors';
 export * from './model';
