@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Text, TouchableOpacity, View, Pressable, Image } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  Pressable,
+  Image,
+  Modal,
+} from 'react-native';
 import ProductDetailsItem from './ProductDetailsItem';
 import ProductDetailsItemInfo from './ProductDetailsItemInfo';
 import ProductFeaturesItem from './ProductFeaturesItem';
@@ -1227,114 +1234,121 @@ const ProductDetailsDrawer = (props) => {
     }
   };
   return (
-    <Drawer
-      open={open}
-      onClose={closeDrawer}
-      direction="right"
-      className="bla bla bla"
-      style={styles.drawer}
-      overlayOpacity={0.2}
-    >
-      <View style={styles.container}>
-        <Pressable
-          style={styles.closeDrawer}
-          onPress={() => {
-            closeDrawer();
-            setFacetEdit(false);
-          }}
-        >
-          <Image source={{ uri: SVGS.CloseDrawer }} style={styles.arrowIcon} />
-        </Pressable>
-        <View style={{ flex: 2 }}>
-          {editableView ? (
-            <CreateProductHeader
-              enable={enableIcon}
-              create={isCreate}
-              createProduct={productCreation}
-              setProductData={setProductData}
-              setFacetEdit={setFacetEdit}
-              isValid={isValid}
-            />
-          ) : (
-            <ProductDetailsHeader
-              closeDrawer={closeDrawer}
-              setFacetEdit={setFacetEdit}
-            />
-          )}
-          <Divider style={styles.divider} />
-          {!enableIcon ? (
-            <View style={styles.productName}>
-              <Text style={styles.regular}>{productDetails?.title}</Text>
-            </View>
-          ) : (
-            <View style={styles.productName}>
-              <Text style={styles.regular}></Text>
-            </View>
-          )}
-          <View style={styles.tabView}>
-            <TouchableOpacity
-              onPress={() => {
-                setSelected('Details');
-              }}
-            >
-              <Text
-                style={
-                  selected === 'Details' ? styles.highlight : styles.medium
-                }
-              >
-                Details
-              </Text>
-              {selected === 'Details' && (
-                <View style={[styles.underline, { width: 43 }]}></View>
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                setSelected('Listing & Inventory');
-              }}
-            >
-              <Text
-                style={
-                  selected === 'Listing & Inventory'
-                    ? styles.highlight
-                    : styles.medium
-                }
-              >
-                Listing & Inventory
-              </Text>
-              {selected === 'Listing & Inventory' && (
-                <View style={[styles.underline, { width: 120 }]}></View>
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                setSelected('Facets');
-              }}
-            >
-              <Text
-                style={selected === 'Facets' ? styles.highlight : styles.medium}
-              >
-                Facets
-              </Text>
-              {selected === 'Facets' && (
-                <View style={[styles.underline, { width: 40 }]}></View>
-              )}
-            </TouchableOpacity>
-          </View>
-          <div
-            style={{
-              overflowY: 'scroll',
-              overflowX: 'hidden',
-              height: '88vh',
+    <Modal visible={open} transparent animationType="fade">
+      <Drawer
+        open={open}
+        onClose={closeDrawer}
+        direction="right"
+        className="bla bla bla"
+        style={styles.drawer}
+        overlayOpacity={0.2}
+      >
+        <View style={styles.container}>
+          <Pressable
+            style={styles.closeDrawer}
+            onPress={() => {
+              closeDrawer();
+              setFacetEdit(false);
             }}
           >
-            <View style={{ paddingBottom: 265, height: 'auto' }}>
-              {toggleSwitch(selected)}
+            <Image
+              source={{ uri: SVGS.CloseDrawer }}
+              style={styles.arrowIcon}
+            />
+          </Pressable>
+          <View style={{ flex: 2 }}>
+            {editableView ? (
+              <CreateProductHeader
+                enable={enableIcon}
+                create={isCreate}
+                createProduct={productCreation}
+                setProductData={setProductData}
+                setFacetEdit={setFacetEdit}
+                isValid={isValid}
+              />
+            ) : (
+              <ProductDetailsHeader
+                closeDrawer={closeDrawer}
+                setFacetEdit={setFacetEdit}
+              />
+            )}
+            <Divider style={styles.divider} />
+            {!enableIcon ? (
+              <View style={styles.productName}>
+                <Text style={styles.regular}>{productDetails?.title}</Text>
+              </View>
+            ) : (
+              <View style={styles.productName}>
+                <Text style={styles.regular}></Text>
+              </View>
+            )}
+            <View style={styles.tabView}>
+              <TouchableOpacity
+                onPress={() => {
+                  setSelected('Details');
+                }}
+              >
+                <Text
+                  style={
+                    selected === 'Details' ? styles.highlight : styles.medium
+                  }
+                >
+                  Details
+                </Text>
+                {selected === 'Details' && (
+                  <View style={[styles.underline, { width: 43 }]}></View>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setSelected('Listing & Inventory');
+                }}
+              >
+                <Text
+                  style={
+                    selected === 'Listing & Inventory'
+                      ? styles.highlight
+                      : styles.medium
+                  }
+                >
+                  Listing & Inventory
+                </Text>
+                {selected === 'Listing & Inventory' && (
+                  <View style={[styles.underline, { width: 120 }]}></View>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setSelected('Facets');
+                }}
+              >
+                <Text
+                  style={
+                    selected === 'Facets' ? styles.highlight : styles.medium
+                  }
+                >
+                  Facets
+                </Text>
+                {selected === 'Facets' && (
+                  <View style={[styles.underline, { width: 40 }]}></View>
+                )}
+              </TouchableOpacity>
             </View>
-          </div>
+            <div
+              style={{
+                overflowY: 'scroll',
+                overflowX: 'hidden',
+                height: '88vh',
+              }}
+            >
+              <View style={{ paddingBottom: 265, height: 'auto' }}>
+                {toggleSwitch(selected)}
+              </View>
+            </div>
+          </View>
         </View>
-      </View>
-    </Drawer>
+      </Drawer>
+    </Modal>
   );
 };
 

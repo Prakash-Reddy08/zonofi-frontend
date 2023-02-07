@@ -85,8 +85,7 @@ const PrincipalsNavigator = (props) => {
             // component={ProductsLayout}
             component={CommerceProducts}
             options={{
-              // header: () => <PrincipalHeader />,
-              headerShown: false,
+              header: () => <PrincipalHeader />,
             }}
           />
           {!newOrderAppNeeded ? (
@@ -129,8 +128,7 @@ const PrincipalsNavigator = (props) => {
             name="schemes"
             component={CommerceSchemes}
             options={{
-              // header: () => <PrincipalHeader />,
-              headerShown: false,
+              header: () => <PrincipalHeader />,
             }}
           />
           <Principal.Screen
