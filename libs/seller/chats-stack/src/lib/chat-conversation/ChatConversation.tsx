@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { View, Platform, Text } from 'react-native';
+import {
+  View,
+  Platform,
+  Text,
+  InteractionManager,
+  ActivityIndicator,
+} from 'react-native';
 import moment from 'moment';
 import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -19,8 +25,7 @@ import {
   ImageModal,
   PreviewImageOverlay,
 } from '../../lib';
-import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
+
 import {
   getMediaItemById,
   getMessageById,
@@ -28,6 +33,8 @@ import {
   Message,
   UserData,
   MessageContentType,
+  useAppSelector,
+  getMessagesByFilteringChannelId,
 } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
@@ -46,9 +53,9 @@ import { ForwardChatBottomSheetModal } from '../../lib';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {
-  const theme = useTheme();
-  const linkTo = useLinkTo();
-  const { addChannelMessages, deleteChannelMessages } = usePubNubService();
+  const { addChannelMessages, deleteChannelMessages, getHistoryMessages } =
+    usePubNubService();
+  const MESSAGE_COUNT = 20;
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -56,16 +63,15 @@ export const Conversation = (props) => {
   const handleCloseModal = React.useCallback(() => {
     bottomSheetModalRef.current?.close();
   }, []);
-  //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const [lastMsgFetchedTimeToken, setLastMsgFetchedTimeToken] = useState({});
+  const [showLoadEarlier, setShowLoadEarlier] = useState({});
+  const [selectedMessage, setSelectedMessage] = useState<Message>();
+  const [hideInput, setHideInput] = useState(false);
 
   const {
-    messages,
     user,
     navigation,
     channelItem,
-    handleSelectedMessage,
-    selectedMessage,
     handleReply,
     replyingFor,
     resetReplyingFor,
@@ -74,42 +80,121 @@ export const Conversation = (props) => {
     onShowPreviewImage,
     isPreviewImageModalActive,
     onShowPreviewDocuments,
-    setIsDocumentModalActive,
     isPreviewDocuments,
     modeType,
     threadsData,
-    hideInput,
     setForwardModal,
   } = props;
 
-  // React.useEffect(() => {
-  //   InteractionManager.runAfterInteractions(() => {
-  //     if (!_.isEmpty(channelItem)) {
-  //       getHistoryMessages(channelItem);
-  //     }
-  //   });
-  // }, [channelItem]);
+  const messages = useAppSelector((state) => {
+    return getMessagesByFilteringChannelId(state, channelItem?.id);
+  });
+
+  const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
+
+  React.useEffect(() => {
+
+    InteractionManager.runAfterInteractions(() => {
+      if (!_.isEmpty(channelItem)) {
+        setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: false });
+        getHistoryMessagesFromPubNub();
+      }
+    });
+    if (channelItem?.accessType === 'ALL') {
+      setHideInput(false);
+    } else {
+      channelItem &&
+        channelItem.members &&
+        channelItem.members.map((el) => {
+          if (user.id === el.user.id) {
+            if (el.isRemoved === true || el.hasLeft === true) {
+              setHideInput(true);
+            } else {
+              setHideInput(false);
+            }
+          }
+        });
+    }
+
+
+  }, [channelItem?.id]);
+
+  const updateHistoryStates = async (response) => {
+    setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: false });
+    if (response && !_.isEmpty(response.channels)) {
+      const messagesList = response.channels[channelItem?.id];
+      let lastMsgTimeToken = lastMsgFetchedTimeToken;
+      for (let i = 0; i < messagesList.length; i++) {
+        const timeToken = messagesList[i].timetoken;
+        const pMessage = { ...messagesList[i].message };
+        if (pMessage) {
+          if (!lastMsgTimeToken || timeToken < lastMsgTimeToken) {
+            lastMsgTimeToken = timeToken;
+          }
+        }
+      }
+
+      setLastMsgFetchedTimeToken({
+        ...lastMsgFetchedTimeToken,
+        [channelItem?.id]: lastMsgTimeToken,
+      });
+
+      setShowLoadEarlier({
+        ...showLoadEarlier,
+        [channelItem?.id]: messagesList.length < MESSAGE_COUNT,
+      });
+
+
+    }
+
+  };
+
+  const getHistoryMessagesFromPubNub = async () => {
+    setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: true });
+
+    const channelDetails = channelItem;
+    let subscriptionDate;
+    let unSubscriptionDate;
+
+    channelDetails &&
+      channelDetails.members &&
+      channelDetails.members.map((el) => {
+        if (el?.user?.id === user?.id) {
+          subscriptionDate =
+            el.subscriptionDate && Date.parse(el?.subscriptionDate);
+          unSubscriptionDate =
+            el.unSubscriptionDate && Date.parse(el?.unSubscriptionDate);
+        }
+      });
+
+    const payload: any = {
+      channels: [channelItem?.id],
+      count: MESSAGE_COUNT,
+    };
+    if (!lastMsgFetchedTimeToken[channelItem?.id] && unSubscriptionDate) {
+      payload.start = unSubscriptionDate;
+    }
+    // to set a end.
+    if (subscriptionDate) {
+      payload.end = subscriptionDate;
+    }
+    if (lastMsgFetchedTimeToken[channelItem?.id] > subscriptionDate) {
+      payload.start = lastMsgFetchedTimeToken[channelItem?.id];
+    }
+    if (user) {
+      await getHistoryMessages(channelItem, payload, updateHistoryStates);
+    }
+  };
 
   const [isHovered, setIsHovered] = useState(false);
-  const [selectedMsgId, setSelectedMsgId] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const [imageText, setImageText] = useState('');
   const [previewImages, setPreviewImages] = useState([]);
   const [isActionSheet, setIsActionSheet] = useState(false);
 
-  let viewThread;
-  const validateDelete =
-    selectedMessage?.user?.mbl === user?.mobile ? true : false;
-  if (selectedMessage?.data?.channelType === 'TH') {
-    viewThread = true;
-  } else {
-    if (selectedMessage?.data?.threadId) {
-      viewThread = false;
-    } else {
-      viewThread = true;
-    }
-  }
+
+
   const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
     const userToContactData: UserData = {
@@ -140,7 +225,7 @@ export const Conversation = (props) => {
       newMessage.media = message?.media;
     }
     addChannelMessages({
-      channelID: props?.channelItem?.id,
+      channelID: channelItem?.id,
       messages: [newMessage],
       updateCount: false,
       userId: user.id,
@@ -148,6 +233,9 @@ export const Conversation = (props) => {
     if (replyingFor) {
       resetReplyingFor();
     }
+  };
+  const handleSelectedMessage = (msg) => {
+    setSelectedMessage(msg);
   };
   const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
@@ -176,10 +264,9 @@ export const Conversation = (props) => {
       const fileExt =
         image?.contentUrl?.substr(lastIndex + 1) ||
         image?.path?.substr(lastIndex + 1);
-      let contentUrl = `${
-        image?.contentUrl?.substr(0, lastIndex) ||
+      let contentUrl = `${image?.contentUrl?.substr(0, lastIndex) ||
         image?.path?.substr(0, lastIndex)
-      }.${fileExt}`;
+        }.${fileExt}`;
       if (image?.mime?.startsWith('image')) {
         const imageIndex = convertIntTo2DigitStr(index + 1);
         contentUrl = `${imageIndex}.${fileExt}`;
@@ -351,6 +438,8 @@ export const Conversation = (props) => {
   const renderChatFooter = () => {
     return <ChatFooter {...props}></ChatFooter>;
   };
+
+
   const renderMessage = (props: MessageProps<IMessage>) => {
     return (
       <View>
@@ -361,7 +450,7 @@ export const Conversation = (props) => {
           setIsModalVisible={setIsModalVisible}
           setPreviewImages={setPreviewImages}
           isHovered={isHovered}
-          selectedMsgId={selectedMsgId}
+          selectedMsgId={selectedMessage?._id}
           setIsHovered={setIsHovered}
           handleSelectedMessage={handleSelectedMessage}
           handleReply={handleReply}
@@ -422,9 +511,9 @@ export const Conversation = (props) => {
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={props.isLoadingEarlier}
-          loadEarlierMessages={props.loadEarlierMessages}
-          showLoadEalier={props.showLoadEarlier}
+          isLoading={isLoadingEarlier[channelItem?.id]}
+          loadEarlierMessages={getHistoryMessagesFromPubNub}
+          showLoadEalier={showLoadEarlier[channelItem?.id]}
         />
       );
     }
@@ -456,24 +545,24 @@ export const Conversation = (props) => {
 
   // eslint-disable-next-line no-sparse-arrays
   const messageActionButtons = [
-    viewThread && { title: 'Reply Message', type: 'reply' },
+    // viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
     ...(!isWeb() &&
-    (selectedMessage.contentType === 'text' ||
-      selectedMessage.data?.items?.length < 2)
+      (selectedMessage?.type === 'text' ||
+        selectedMessage?.media?.length < 2)
       ? [
-          {
-            title: 'Share',
-            type: 'share',
-          },
-        ]
+        {
+          title: 'Share',
+          type: 'share',
+        },
+      ]
       : []),
     ,
-    validateDelete && { title: 'Delete Message', type: 'delete' },
+    selectedMessage?.user?.mbl === user?.mobile && { title: 'Delete Message', type: 'delete' },
     { title: 'Cancel', type: 'cancel' },
   ];
 
-  return (
+  return !isLoadingEarlier[channelItem?.id] ? (
     <View
       //@ts-ignore
       className="tooltipBoundary"
@@ -591,7 +680,7 @@ export const Conversation = (props) => {
         >
           <PreviewImageOverlay
             media={previewImages}
-            selectedMsgId={selectedMsgId}
+            selectedMsgId={selectedMessage?._id}
             avatar={channelItem?.avatar}
             title={channelItem?.channelName ?? 'unknown'}
             membersCount={channelItem?.membersCount ?? 0}
@@ -690,10 +779,23 @@ export const Conversation = (props) => {
         <ForwardChatBottomSheetModal
           ref={bottomSheetModalRef}
           selectedMessage={selectedMessage}
-          navigate={() => {}}
+          navigate={() => { }}
           handleCloseModal={handleCloseModal}
         />
       )}
+    </View>
+  ) : (
+    <View
+      style={[
+        {
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderColor: '#9295a5',
+          flex: 1,
+        },
+      ]}
+    >
+      <ActivityIndicator size={50} color="#9295A5" />
     </View>
   );
 };

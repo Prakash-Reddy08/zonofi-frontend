@@ -3,17 +3,14 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,
   getChannelById,
-  getMessagesByFilteringChannelId,
   getUserData,
   updateChannel,
   useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   BackHandler,
   InteractionManager,
-  View,
-  ActivityIndicator,
 } from 'react-native';
 import _ from 'lodash';
 import { Conversation } from '../chat-conversation/ChatConversation';
@@ -35,100 +32,17 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
 }) => {
   const channel = getChannelById(channelID);
   const user = useAppSelector(getUserData);
-  const messages = useAppSelector((state) => {
-    const messagess = getMessagesByFilteringChannelId(state, channelID);
-    return messagess;
-  });
+
   const threadsData = [];
-  const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});
-  const [dontShowLoadEarlier, setDontShowLoadEarlier] = useState({});
-  const [lastMsgFetchedTimetoken, setLastMsgFetchedTimetoken] = useState({});
-  const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
+
   const [isImagesModalActive, setIsImagesModalActive] = useState(false);
   const [isDocumentModalActive, setIsDocumentModalActive] = useState(false);
   const [isPreviewImageModalActive, setIsPreviewImageModalActive] =
     useState(false);
-  const [hideInput, setHideInput] = useState(false);
   const [modeType, setModeType] = useState('');
-  const MESSAGE_COUNT = 20;
-  const { getHistoryMessages } = usePubNubService();
   const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
-  const [isLoading, setIsLoading] = useState(false);
 
-  const updateHistoryStates = (response) => {
-    setIsLoading(false);
-    setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: false });
-    if (response && !_.isEmpty(response.channels)) {
-      const messagesList = response.channels[channelID];
-      let lastMsgTimetoken = lastMsgFetchedTimetoken;
-      for (let i = 0; i < messagesList.length; i++) {
-        const timetoken = messagesList[i].timetoken;
-        const pMessage = { ...messagesList[i].message };
-        if (pMessage) {
-          if (!lastMsgTimetoken || timetoken < lastMsgTimetoken) {
-            lastMsgTimetoken = timetoken;
-          }
-        }
-      }
-
-      setLastMsgFetchedTimetoken({
-        ...lastMsgFetchedTimetoken,
-        [channelID]: lastMsgTimetoken,
-      });
-
-      if (messagesList.length < MESSAGE_COUNT) {
-        setDontShowLoadEarlier({
-          ...dontShowLoadEarlier,
-          [channelID]: true,
-        });
-      }
-    } else {
-      setDontShowLoadEarlier({
-        ...dontShowLoadEarlier,
-        [channelID]: true,
-      });
-    }
-  };
-
-  const getMessagesFromPubnub = async (props) => {
-    setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: true });
-    const channelDetails = channel;
-    let subscriptionDate;
-    let unSubscriptionDate;
-
-    channelDetails &&
-      channelDetails.members &&
-      channelDetails.members.map((el) => {
-        if (el?.user?.id === user?.id) {
-          subscriptionDate =
-            el.subscriptionDate && Date.parse(el?.subscriptionDate);
-          unSubscriptionDate =
-            el.unSubscriptionDate && Date.parse(el?.unSubscriptionDate);
-        }
-      });
-
-    const payload: any = {
-      channels: [channelID],
-      count: MESSAGE_COUNT,
-    };
-    //// to set Start.
-    if (!lastMsgFetchedTimetoken[channelID] && unSubscriptionDate) {
-      payload.start = unSubscriptionDate;
-    }
-    // to set a end.
-    if (subscriptionDate) {
-      payload.end = subscriptionDate;
-    }
-    if (lastMsgFetchedTimetoken[channelID] > subscriptionDate) {
-      payload.start = lastMsgFetchedTimetoken[channelID];
-    }
-    if (user) {
-      await getHistoryMessages(channel, payload, updateHistoryStates);
-    }
-  };
-
-  ////
   const hardwareBackPress = () => {
     if (
       isImagesModalActive ||
@@ -154,12 +68,6 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
   }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
 
   useEffect(() => {
-    setIsLoading(true);
-    InteractionManager.runAfterInteractions(() => {
-      if (!_.isEmpty(channel)) {
-        getMessagesFromPubnub(channel);
-      }
-    });
     setIsImagesModalActive(false);
     setIsPreviewImageModalActive(false);
     setIsDocumentModalActive(false);
@@ -186,9 +94,6 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
   const membersCountChannel: any =
     channel?.accessType === 'PVT' ? headerCount : 0;
 
-  const handleSelectedMessage = (msg) => {
-    setSelectedMessage(msg);
-  };
   const handleReply = (msg) => {
     if (msg) {
       setReplyingFor(msg);
@@ -211,25 +116,6 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
     // console.log('onShowPreviewDocuments', bool);
     setIsDocumentModalActive(bool);
   };
-
-  ///// Logic for keyBoard disable state
-  useEffect(() => {
-    if (channel?.accessType === 'ALL') {
-      setHideInput(false);
-    } else {
-      channel &&
-        channel.members &&
-        channel.members.map((el) => {
-          if (user.id === el.user.id) {
-            if (el.isRemoved === true || el.hasLeft === true) {
-              setHideInput(true);
-            } else {
-              setHideInput(false);
-            }
-          }
-        });
-    }
-  }, [channel]);
 
   return (
     <LinearGradient
@@ -275,49 +161,27 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
           }}
         />
       )}
-      {isLoading ? (
-        <View
-          style={[
-            {
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderColor: '#9295a5',
-              flex: 1,
-            },
-          ]}
-        >
-          <ActivityIndicator size={50} color="#9295A5" />
-        </View>
-      ) : (
+      {channel && (
         <Conversation
-          messages={messages}
           user={user}
           channelItem={channel}
-          handleSelectedMessage={handleSelectedMessage}
-          selectedMessage={selectedMessage}
           handleReply={handleReply}
           replyingFor={replyingFor}
           onShowPreviewImage={onShowPreviewImage}
           isPreviewImageModalActive={isPreviewImageModalActive}
           resetReplyingFor={resetReplyingFor}
-          loadEarlierMessages={() => {
-            getMessagesFromPubnub(channel);
-          }}
-          showLoadEarlier={!dontShowLoadEarlier[channelID]}
           isModalImage={isImagesModalActive}
           setIsImagesModalActive={setIsImagesModalActive}
           setIsDocumentModalActive={setIsDocumentModalActive}
           onShowPreviewDocuments={onShowPreviewDocuments}
           isPreviewDocuments={isDocumentModalActive}
           onShowOverlay={onShowOverlay}
-          isLoadingEarlier={isLoadingEarlier[channelID] || false}
           openForwardModal={() => {
             //openForwardModal
             //TO-DO
           }}
           modeType={modeType}
           threadsData={threadsData}
-          hideInput={hideInput}
           setForwardModal={setForwardModal}
         />
       )}
