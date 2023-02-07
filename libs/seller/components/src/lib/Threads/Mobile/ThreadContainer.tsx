@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React, { useState, useEffect } from 'react';
-import { View, FlatList } from 'react-native';
+import { View, FlatList, TextInput } from 'react-native';
 import { connect } from 'react-redux';
 import {
   userOperations,
@@ -14,6 +14,7 @@ import ThreadsItem from './ThreadsItem';
 import { ActivityIndicator } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import CreateNewThread from './CreateNewThread';
+import Icon from 'react-native-easy-icon';
 
 const ThreadContainer = (props) => {
   const [isloading, setIsLoading] = useState(false);
@@ -31,6 +32,62 @@ const ThreadContainer = (props) => {
   const headerSearchForMobile = () => {
     if (!isWeb()) {
       return <ThreadsHeader user={user.firstName} goBack={goBack} />;
+    }
+  };
+
+  const headerSearchForWeb = () => {
+    if (isWeb()) {
+      return (
+        <>
+          <View style={styles.inputView}>
+            <TextInput
+              style={[
+                fonts.regular,
+                threadChannels?.length > 0
+                  ? styles.textINputWithThread
+                  : styles.textINputWithoutThread,
+              ]}
+              onChangeText={setThreadSearch}
+              value={threadSearch}
+              placeholder={'Search'}
+              placeholderTextColor="#9295a5"
+              onKeyPress={handleKeyDown}
+            />
+            {!threadSearch ? (
+              <Icon
+                type="entypo"
+                onPress={() => handleKeyDown}
+                name="magnifying-glass"
+                color="#9295a5"
+                size={19}
+                style={[
+                  threadChannels?.length > 0
+                    ? styles.threadSearchIconWithThreadPresent
+                    : styles.threadSearchIconNoThreadPresent,
+                ]}
+              />
+            ) : (
+              <Icon
+                type="entypo"
+                onPress={() => setThreadSearch('')}
+                name="cross"
+                color="#9295a5"
+                size={19}
+                style={[
+                  threadChannels?.length > 0
+                    ? styles.threadSearchIconWithThreadPresent
+                    : styles.threadSearchIconNoThreadPresent,
+                ]}
+              />
+            )}
+          </View>
+          {threadChannels?.length > 0 || threadSearch ? (
+            ''
+          ) : (
+            <CreateNewThread />
+          )}
+        </>
+      );
     }
   };
   const goBack = () => {

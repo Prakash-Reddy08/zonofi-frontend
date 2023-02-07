@@ -5,14 +5,7 @@ export {
   updateMessagesWithoutChannelID,
   upsertMessages,
   replaceAllMessages,
-} from './MessagesSlice';
-
-export {
-  removeChannelMessages,
-  addChannelMessages,
-  deleteChannelMessagesFromUI,
-  resetMessageCount,
-} from './MessagesThunk';
+} from './slice';
 
 // export {
 //   addQueueMessage,
