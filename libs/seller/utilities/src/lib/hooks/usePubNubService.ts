@@ -280,7 +280,7 @@ export const usePubNubService = () => {
   ) => {
     const processedArgs = parseAndDispatchAddChannelMessages(args, receiver);
     if (publish) {
-      processedArgs?.messagesObj.forEach((msg) => {
+      processedArgs?.messagesObj?.forEach((msg) => {
         publishMessage(msg);
       });
     }

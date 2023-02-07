@@ -1,19 +1,22 @@
 import React, { useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
-import { ChatBoxScreen } from '../chatbox-screen/ChatboxScreen';
 import {
   AddChannel,
   ChannelsContainer,
   CreateChannelMain,
 } from '@zonofi/seller-channels-stack';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
-import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
+import { ChatContainer, ForwardChatWeb } from '@zonofi/seller-chats-stack';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 export const ChannelsScreen = () => {
-  const navigate = useNavigate();
+  const navigation = useNavigate();
+  const [queryParameters] = useSearchParams();
+  const channelID = queryParameters.get('channelId');
+
   const [query, setQuery] = useState({
     id: '',
     name: '',
@@ -55,9 +58,15 @@ export const ChannelsScreen = () => {
                   flex: 1,
                 }}
               >
-                <ChatBoxScreen
+                <ChatContainer
                   setForwardModal={setForwardModal}
                   setOpenDetails={setOpenDetailsDrawer}
+                  channelID={channelID}
+                  navigateToChannelDetailsScreen={() => {
+                    navigation(
+                      `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
+                    );
+                  }}
                 />
               </View>
             </View>
@@ -105,7 +114,7 @@ export const ChannelsScreen = () => {
             selectedMessage={{}}
             setForwardModal={setForwardModal}
             selectedMessageId={forwardModal.selectedMsgId}
-            navigation={navigate}
+            navigation={navigation}
           />
         </View>
       </Modal>

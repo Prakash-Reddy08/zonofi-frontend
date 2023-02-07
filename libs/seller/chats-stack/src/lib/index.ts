@@ -40,4 +40,5 @@ export * from './forward-chat-bottom-sheet-modal/ForwardChatBottomSheetModal';
 export * from './forward-chat-channel-item/ForwardChatChannelItem';
 export * from './forward-principal-channels-list/ForwardPrincipalChannelsList';
 export * from './pinchable-box/PinchableBox';
-export * from "./forward-chat-web/forward-chat-web"
+export * from './forward-chat-web/forward-chat-web';
+export * from './chat-container/chat-container';
