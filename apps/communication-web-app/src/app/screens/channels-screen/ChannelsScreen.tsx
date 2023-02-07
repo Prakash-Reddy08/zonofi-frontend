@@ -12,7 +12,7 @@ import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 
-export const ChannelsScreen = ({}) => {
+export const ChannelsScreen = () => {
   const navigate = useNavigate();
   const [query, setQuery] = useState({
     id: '',

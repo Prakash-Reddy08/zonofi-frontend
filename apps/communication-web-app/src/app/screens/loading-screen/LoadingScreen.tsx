@@ -1,5 +1,4 @@
 import {
-  store,
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';

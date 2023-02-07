@@ -234,9 +234,6 @@ export const usePubNubService = () => {
           );
           dispatch(updateChannelsPropsById(channels));
           dispatch(updateMediaItems(mediaItems));
-          // setTimeout(() => {
-
-          // }, 1000);
         }
       });
     }
