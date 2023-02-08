@@ -149,4 +149,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   ADD_TEAM_MEMBER_SCREEN: 'AddTeamMemberScreen',
   MICROAPP_STACK: 'MicroAppStack',
   PRINCIPAL_STACK: 'PrincipalStack',
+  LOGIN_ONBEHALF_SCREEN: 'LoginOnBehalfScreen',
 };

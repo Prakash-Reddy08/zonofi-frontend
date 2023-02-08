@@ -68,3 +68,7 @@ export interface FCMTokenResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface loginOnBehalfRequest {
+  mobile: string;
+}

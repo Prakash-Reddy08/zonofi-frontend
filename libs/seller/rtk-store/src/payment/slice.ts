@@ -37,8 +37,8 @@ export const initialPaymentState: PaymentState = {
       key: 'lt',
     },
     paymentId: '',
-    // status: ['P', 'F', 'N'],
-    status: [],
+    status: ['P', 'F', 'N'],
+    //status: [],
     includePendingPayments: false,
   },
   customerBottomSheetModalState: false,
@@ -89,8 +89,10 @@ export const paymentSlice = createSlice({
       state.customerPaymentFilter = {
         ...action.payload,
         status: action.payload.includePendingPayments
-          ? [...(action.payload.status ?? []), 'C']
-          : action.payload.status,
+          ? !action.payload.status.includes('C')
+            ? [...(action.payload.status ?? []), 'C']
+            : [...(action.payload.status ?? [])]
+          : action.payload.status?.filter((x) => x !== 'C'),
       };
     },
     toggleCustomerBottomSheetModal(state, action: PayloadAction<boolean>) {

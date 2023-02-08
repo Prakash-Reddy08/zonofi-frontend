@@ -17,6 +17,7 @@ export interface UserAuthState {
   otp: string;
   feedsScreenLastVisitedTime: number;
   lastMessageTimeToken: number;
+  mobileNumber?: string;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -24,6 +25,7 @@ export const initialUserAuthState: UserAuthState = {
   otp: '',
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
+  mobileNumber: '',
 };
 
 export const userSlice = createSlice({
@@ -61,6 +63,9 @@ export const userSlice = createSlice({
     storeFCMToken(state, action: PayloadAction<string>) {
       state.fcmToken = action?.payload;
     },
+    updateLoginOnBehalf(state, action: PayloadAction<string>) {
+      state.mobileNumber = action?.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -71,6 +76,12 @@ export const userSlice = createSlice({
     );
     builder.addMatcher(
       userApi.endpoints.verifyOTP.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onAuthSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.loginOnBehalf.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
@@ -88,6 +99,7 @@ export const {
   updateFeedsScreenLastVisitedTime,
   updateLastMessageTimeToken,
   storeFCMToken,
+  updateLoginOnBehalf,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -124,6 +136,10 @@ export const getFeedsScreenLastVisitedTime = createSelector(
 export const getLastMessageTimeToken = createSelector(
   getUserAuthState,
   (state) => state.lastMessageTimeToken
+);
+export const getLoginOnBehalfNumber = createSelector(
+  getUserAuthState,
+  (state) => state.mobileNumber
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

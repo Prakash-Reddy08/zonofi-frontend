@@ -6,6 +6,7 @@ import {
   User,
   FCMTokenRequest,
   FCMTokenResponse,
+  loginOnBehalfRequest,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -38,6 +39,15 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    loginOnBehalf: build.mutation<User, loginOnBehalfRequest>({
+      query: (loginOnBehalfRequest) => {
+        return {
+          url: 'user/generateTokenonBehalf',
+          body: loginOnBehalfRequest,
+          method: 'POST',
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -46,4 +56,5 @@ export const {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useUpdateFCMTokenMutation,
+  useLoginOnBehalfMutation,
 } = userApi;
