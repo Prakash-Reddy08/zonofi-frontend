@@ -1,16 +1,79 @@
 import { isWeb } from '@zonofi/shared';
-import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  ActivityIndicator,
+  FlatList,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
+import ThreadListItem from '../thread-list-item/thread-list-item';
+import {
+  useLazyGetThreadsQuery,
+  getAllThreads,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
-const ThreadContainer = (props) => {
+interface ThreadsContainerProps {
+  selectedChannelId: string;
+}
+
+const ThreadsContainer = (props: ThreadsContainerProps) => {
+  const { selectedChannelId } = props;
   const [threadSearch, setThreadSearch] = useState('');
+  const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
+  const [fetchThreadsList, response] = useLazyGetThreadsQuery();
+  const threadsListData = useAppSelector(getAllThreads);
+  const threadsList = Object.values(threadsListData[0]).map((obj) => {
+    return { ...obj };
+  });
 
+  useEffect(() => {
+    fetchThreadsList(pageNumberCurrent);
+  }, [pageNumberCurrent]);
 
-  const handleKeyDown = (e) => {
+  const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
       setThreadSearch(threadSearch);
     }
+  };
+
+  const renderFooter = () => {
+    return response?.isLoading ? (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#1ebf7e" />
+      </View>
+    ) : null;
+  };
+
+  const handleLoadMore = () => {
+    setPageNumberCurrent(pageNumberCurrent + 1);
+  };
+
+  const renderThreadChannels = ({ item, index }: any) => {
+    return (
+      <View>
+        {item && (
+          <View style={styles.mainContainerThread}>
+            <ThreadListItem
+              key={item?.id}
+              threadObj={item}
+              onChannelPress={() => {}}
+              // selectedthread={selectedthread}
+              channelID={''}
+            />
+            {item?.id === selectedChannelId && (
+              <Text style={styles.selectedThreadShow} />
+            )}
+            {index === 0 && !selectedChannelId && (
+              <Text style={styles.selectedThreadShow} />
+            )}
+          </View>
+        )}
+      </View>
+    );
   };
 
   const headerSearchForWeb = () => {
@@ -20,7 +83,7 @@ const ThreadContainer = (props) => {
           <View style={styles.inputView}>
             <TextInput
               style={[
-                true
+                threadsList?.length > 0
                   ? styles.textINputWithThread
                   : styles.textINputWithoutThread,
               ]}
@@ -29,7 +92,6 @@ const ThreadContainer = (props) => {
               placeholder={'Search'}
               placeholderTextColor="#9295a5"
               onKeyPress={handleKeyDown}
-
             />
             {!threadSearch ? (
               <Icon
@@ -39,7 +101,7 @@ const ThreadContainer = (props) => {
                 color="#9295a5"
                 size={19}
                 style={[
-                  true
+                  threadsList?.length > 0
                     ? styles.threadSearchIconWithThreadPresent
                     : styles.threadSearchIconNoThreadPresent,
                 ]}
@@ -52,7 +114,7 @@ const ThreadContainer = (props) => {
                 color="#9295a5"
                 size={19}
                 style={[
-                  true
+                  threadsList?.length > 0
                     ? styles.threadSearchIconWithThreadPresent
                     : styles.threadSearchIconNoThreadPresent,
                 ]}
@@ -66,9 +128,16 @@ const ThreadContainer = (props) => {
   };
   return (
     <View style={{ flex: 1 }}>
-      <View>{headerSearchForWeb()}</View>
-      
-      
+      <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
+      <FlatList
+        data={threadsList ?? []}
+        keyExtractor={(item, index) => `key-${item?.id}`}
+        renderItem={renderThreadChannels}
+        ListFooterComponent={renderFooter}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        showsHorizontalScrollIndicator={false}
+      />
     </View>
   );
 };
@@ -166,4 +235,4 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 });
-export default ThreadContainer;
+export default ThreadsContainer;

@@ -5,6 +5,7 @@ import {
   ChannelsContainer,
   CreateChannelMain,
 } from '@zonofi/seller-channels-stack';
+import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES, isWeb } from '@zonofi/shared';
 import { getAllChannelIds } from '@zonofi/seller-rtk-store';
@@ -138,7 +139,9 @@ export const ChannelsScreen = ({}) => {
             />
           )}
 
-          {toggleUi === 'thread' && <Text></Text>}
+          {toggleUi === 'thread' && (
+            <ThreadsContainer selectedChannelId={channelID} />
+          )}
         </View>
         {toggleUi === 'channels' && (
           <ChatContainer
@@ -152,8 +155,7 @@ export const ChannelsScreen = ({}) => {
             }}
           />
         )}
-        {toggleUi === 'threads'} && ({/* <ThreadContainer */}
-        {/* ///here */})
+        {toggleUi === 'threads' && <Text></Text>}
       </View>
       <Modal transparent visible={openChannelModal}>
         <View style={styles.blur} />
