@@ -92,7 +92,7 @@ export const parsePubNubMessage = (
 
   return {
     channels: channelsData,
-    messages: { channelID: messagesData[0].cId, messages: messagesData },
+    messages: { channelID: messagesData[0]?.cId, messages: messagesData },
     mediaItems: mediaIDs,
   };
 };

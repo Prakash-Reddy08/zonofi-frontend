@@ -9,12 +9,14 @@ import {
   selectChatChannelId,
   Thread,
 } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 
 interface ThreadListItemProps {
   thread: Thread;
 }
 
 const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
+  const [, setSearchParams] = useSearchParams();
   const renderThreadName = () => {
     return (
       <Text
@@ -22,7 +24,6 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
         ellipsizeMode="tail"
         style={[
           styles.threadNameTextStyle,
-
           {
             color: colors.white.color,
           },
@@ -44,8 +45,10 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
 
   return (
     <TouchableOpacity
+      style={styles.mainitemThread}
       onPress={() => {
         dispatch(selectChatChannelId(thread?.id));
+        setSearchParams({ threadChannelID: thread?.id });
       }}
     >
       <View style={styles.customerAvtarStyles}>
@@ -130,23 +133,25 @@ const styles = EStyleSheet.create({
   },
   textDescriptionStyle: {
     marginLeft: '3%',
-    font: 'normal normal normal 12px Fira Sans',
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
     marginTop: 3.3,
   },
   mainContainerView: {
     flexDirection: 'row',
     width: '56%',
     height: 42,
-    // flexDirection: 'column',
   },
   customerAvtarStyles: {
     width: '20%',
     marginLeft: '3%',
   },
   threadNameTextStyle: {
-    font: 'normal normal medium 14px/21px Fira Sans',
-    width: '94.2%',
-    marginLeft: '3%',
+    fontSize: 14,
+    lineHeight: 21,
+    fontFamily: 'Fira Sans',
+    fontWeight: 'bold',
+    width: '97%',
   },
   renderTimerStylesWithouUnreadCount: {
     fontSize: 9,
@@ -165,7 +170,6 @@ const styles = EStyleSheet.create({
     width: '15.5%',
     height: 42,
     marginLeft: '2%',
-    // alignItems: 'left',
     alignItems: 'flex-end',
   },
 });
