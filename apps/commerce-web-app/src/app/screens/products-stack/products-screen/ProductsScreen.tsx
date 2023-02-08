@@ -10,6 +10,7 @@ import {
   addFacetData,
   dispatch,
   Facets,
+  FilterInputs,
   getPrincipalWorkspaceDetails,
   getSelectedFilters,
   ProductFacet,
@@ -19,6 +20,7 @@ import {
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
+import { Header } from '@zonofi/commerce-design-system';
 
 interface ProductsScreenProps {}
 
@@ -35,10 +37,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [molecule, setMolecule] = useState([]);
-  const appliedFilters = useAppSelector(getSelectedFilters);
-  // const appliedFilters = sharedContext?.productFilter;
-  // console.log(appliedFilters, 'appliedFilters');
-  // console.log(productFilter, 'productFilter');
+  const appliedFilters: FilterInputs = sharedContext?.productFilter;
 
   useEffect(() => {
     console.log(sharedContext, 'productFilter');
@@ -146,14 +145,29 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           height: '100%',
         }}
       >
-        <ProductsHeader
-          startRecord={submitResponse?.data?.startRecord ?? 0}
-          endRecord={submitResponse?.data?.endRecord ?? 0}
-          totalRecords={submitResponse?.data?.total ?? 0}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
-        />
+        {editIcon ? (
+          <ProductsHeader
+            startRecord={submitResponse?.data?.startRecord ?? 0}
+            endRecord={submitResponse?.data?.endRecord ?? 0}
+            totalRecords={submitResponse?.data?.total ?? 0}
+            setPageNo={setPageNo}
+            pageNo={pageNo}
+            lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+          />
+        ) : (
+          <Header
+            title={'Products View'}
+            allowSearch={false}
+            totalRecords={submitResponse.data?.total}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            startRecord={submitResponse?.data?.startRecord ?? 0}
+            endRecord={submitResponse?.data?.endRecord ?? 0}
+            lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+            allowDateFilter={false}
+            allowFilter={false}
+          />
+        )}
         <div style={{ height: '80%' }}>
           <ProductsDisplayList
             facets={facets}

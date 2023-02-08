@@ -25,6 +25,7 @@ import {
   updateSelectedPrincipal,
   ListInputItemOptions,
   changeOrderDetailsStatus,
+  getAppliedFilters,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -57,6 +58,7 @@ const PrincipalHeader = ({
   const [submitloading, setSubmitLoading] = useState(false);
   const [buttonVariant, setButtonVariant] = useState('');
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   useEffect(() => {
     if (sharedContext?.route?.includes('order-list')) {
@@ -79,7 +81,6 @@ const PrincipalHeader = ({
         });
     }
   }, [route]);
-
 
   const handleSubmitOrder = async () => {
     const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
@@ -125,8 +126,16 @@ const PrincipalHeader = ({
         ...sharedContext,
         route: '/empty-order',
       });
-    linkTo(`/admin/principal/emptyOrder`)
-  }
+    linkTo(`/admin/principal/emptyOrder`);
+  };
+
+  useEffect(() => {
+    sharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        productFilter: appliedFilters,
+      });
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -158,7 +167,6 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
   }, []);
-
 
   return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
     <View style={[styles.mainView]}>
@@ -483,7 +491,6 @@ const PrincipalHeader = ({
       {route.name === 'PrincipalProducts' && (
         <View style={{ marginRight: '3%' }}>
           <SmartFilter
-            //booleanInputItemOptions={[BooleanInputItemOptions.PendingPayment]}
             listInputItemOptions={[ListInputItemOptions.productsFacets]}
           />
         </View>
@@ -831,7 +838,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
