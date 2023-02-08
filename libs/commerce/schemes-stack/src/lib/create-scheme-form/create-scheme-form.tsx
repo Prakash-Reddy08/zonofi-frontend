@@ -131,6 +131,8 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
             onValidate={(isValid, text) => {
               if (isValid) {
                 setInputFormParams({ ...inputFormParams, name: text });
+              } else {
+                setInputFormParams({ ...inputFormParams, name: '' });
               }
             }}
           />

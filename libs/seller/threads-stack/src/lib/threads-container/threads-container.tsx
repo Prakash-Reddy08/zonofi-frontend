@@ -11,6 +11,8 @@ import {
 import Icon from 'react-native-easy-icon';
 import ThreadListItem from '../thread-list-item/thread-list-item';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
+import LinearGradient from 'react-native-linear-gradient';
+import { colors } from '@zonofi/shared';
 import {
   useLazyGetThreadsQuery,
   getAllThreads,
@@ -138,8 +140,8 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
     }
   };
   return (
-    <View style={{ flex: 1, flexDirection: 'row', left: -260 }}>
-      <View style={{ width: 260, top: 60 }}>
+    <View style={styles.mainView}>
+      <View style={{ width: '30%' }}>
         <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
         <FlatList
           data={threadsList ?? []}
@@ -151,27 +153,41 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           showsHorizontalScrollIndicator={false}
         />
       </View>
-      {true && (
-        <View>
-          <ChatHeader
-            channel={channel}
-            navigateToChannelDetailsScreen={() => {
-              navigateToChannelDetailsScreen();
-              setOpenDetails(true);
-            }}
-          />
-          <Conversation
-            user={user}
-            channelItem={channel}
-            setForwardModal={setForwardModal}
-          />
-        </View>
-      )}
+      <LinearGradient
+        colors={[
+          colors.darkGunmetal.color,
+          colors.backgroundLinearGradient.secondColor,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={styles.linearGradStyle}
+      >
+        {true && (
+          <View>
+            <ChatHeader
+              channel={channel}
+              navigateToChannelDetailsScreen={() => {
+                navigateToChannelDetailsScreen();
+                setOpenDetails(true);
+              }}
+            />
+            <Conversation
+              user={user}
+              channelItem={channel}
+              setForwardModal={setForwardModal}
+            />
+          </View>
+        )}
+      </LinearGradient>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  mainView: {
+    flexDirection: 'row',
+    height: '100%',
+  },
   loader: {
     width: 50,
     height: 50,
@@ -262,6 +278,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     color: '#FFFFFF',
+  },
+  linearGradStyle: {
+    width: '73%',
+    marginTop: '-6.5%',
+    height: '101%',
+    backgroundColor: 'black',
   },
 });
 export default ThreadsContainer;
