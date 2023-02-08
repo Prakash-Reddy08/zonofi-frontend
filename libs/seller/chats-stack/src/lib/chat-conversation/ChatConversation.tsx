@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { View, Platform, Text } from 'react-native';
+import {
+  View,
+  InteractionManager,
+  ActivityIndicator,
+  BackHandler,
+} from 'react-native';
 import moment from 'moment';
 import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-// import ImagePicker from 'react-native-image-crop-picker';
 
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -19,15 +22,18 @@ import {
   ImageModal,
   PreviewImageOverlay,
 } from '../../lib';
-import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
+
 import {
-  getMediaItemById,
   getMessageById,
   Media,
   Message,
   UserData,
   MessageContentType,
+  useAppSelector,
+  getMessagesByFilteringChannelId,
+  updateChannel,
+  dispatch,
+  useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
@@ -36,19 +42,14 @@ import {
   usePubNubService,
   getSignedUrl,
 } from '@zonofi/seller-utilities';
-import {
-  // documentDownloaderWeb,
-  ResizeImages,
-  isWeb,
-  shareFile,
-} from '@zonofi/shared';
+import { ResizeImages, isWeb, shareFile } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const Conversation = (props) => {
-  const theme = useTheme();
-  const linkTo = useLinkTo();
-  const { addChannelMessages, deleteChannelMessages } = usePubNubService();
+  const { addChannelMessages, deleteChannelMessages, getHistoryMessages } =
+    usePubNubService();
+  const MESSAGE_COUNT = 20;
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -56,60 +57,183 @@ export const Conversation = (props) => {
   const handleCloseModal = React.useCallback(() => {
     bottomSheetModalRef.current?.close();
   }, []);
-  //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
-
-  const {
-    messages,
-    user,
-    navigation,
-    channelItem,
-    handleSelectedMessage,
-    selectedMessage,
-    handleReply,
-    replyingFor,
-    resetReplyingFor,
-    onShowOverlay,
-    isModalImage,
-    onShowPreviewImage,
-    isPreviewImageModalActive,
-    onShowPreviewDocuments,
-    setIsDocumentModalActive,
-    isPreviewDocuments,
-    modeType,
-    threadsData,
-    hideInput,
-    setForwardModal,
-  } = props;
-
-  // React.useEffect(() => {
-  //   InteractionManager.runAfterInteractions(() => {
-  //     if (!_.isEmpty(channelItem)) {
-  //       getHistoryMessages(channelItem);
-  //     }
-  //   });
-  // }, [channelItem]);
-
+  const [lastMsgFetchedTimeToken, setLastMsgFetchedTimeToken] = useState({});
+  const [showLoadEarlier, setShowLoadEarlier] = useState({});
+  const [selectedMessage, setSelectedMessage] = useState<Message>();
+  const [hideInput, setHideInput] = useState(false);
+  const [isPreviewImageModalActive, setIsPreviewImageModalActive] = useState(false);
+  const [isImagesModalActive, setIsImagesModalActive] = useState(false);
+  const [isDocumentModalActive, setIsDocumentModalActive] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [selectedMsgId, setSelectedMsgId] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedImages, setSelectedImages] = useState([]);
   const [imageText, setImageText] = useState('');
   const [previewImages, setPreviewImages] = useState([]);
   const [isActionSheet, setIsActionSheet] = useState(false);
+  const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
+  const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
+  const [replyingFor, setReplyingFor] = useState<any>({});
 
-  let viewThread;
-  const validateDelete =
-    selectedMessage?.user?.mbl === user?.mobile ? true : false;
-  if (selectedMessage?.data?.channelType === 'TH') {
-    viewThread = true;
-  } else {
-    if (selectedMessage?.data?.threadId) {
-      viewThread = false;
-    } else {
-      viewThread = true;
+  const {
+    user,
+    navigation,
+    channelItem,
+    threadsData,
+    setForwardModal,
+  } = props;
+
+  const messages = useAppSelector((state) => {
+    return getMessagesByFilteringChannelId(state, channelItem?.id);
+  });
+
+  const handleReply = (msg) => {
+    if (msg) {
+      setReplyingFor(msg);
     }
-  }
+  };
+  const resetReplyingFor = () => {
+    setReplyingFor({});
+  };
+
+
+  const onShowPreviewImage = (bool) => {
+    setIsPreviewImageModalActive(bool);
+  };
+
+  const onShowOverlay = (bool: boolean) => {
+    setIsImagesModalActive(bool);
+  };
+
+  const onShowPreviewDocuments = (bool) => {
+    setIsDocumentModalActive(bool);
+  };
+
+  const hardwareBackPress = () => {
+    if (
+      isImagesModalActive ||
+      isPreviewImageModalActive ||
+      isDocumentModalActive
+    ) {
+      setIsImagesModalActive(false);
+      setIsPreviewImageModalActive(false);
+      setIsDocumentModalActive(false);
+    } else {
+      //TO-DO
+      //GO-BACK
+      //   navigation.goBack();
+    }
+    return true;
+  };
+
+  React.useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
+
+
+  React.useEffect(() => {
+    InteractionManager.runAfterInteractions(() => {
+      if (!_.isEmpty(channelItem)) {
+        setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: false });
+        setIsImagesModalActive(false);
+        setIsPreviewImageModalActive(false);
+        setIsDocumentModalActive(false);
+        const updateData: any = {
+          ...channelItem,
+          unreadMessageCount: 0,
+        };
+        dispatch(updateChannel(updateData));
+        getHistoryMessagesFromPubNub();
+        fetchChannelMembers({
+          id: channelItem?.id,
+        });
+      }
+    });
+    if (channelItem?.accessType === 'ALL') {
+      setHideInput(false);
+    } else {
+      channelItem &&
+        channelItem.members &&
+        channelItem.members.map((el) => {
+          if (user.id === el.user.id) {
+            if (el.isRemoved === true || el.hasLeft === true) {
+              setHideInput(true);
+            } else {
+              setHideInput(false);
+            }
+          }
+        });
+    }
+  }, [channelItem?.id]);
+
+  const updateHistoryStates = async (response) => {
+    setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: false });
+    if (response && !_.isEmpty(response.channels)) {
+      const messagesList = response.channels[channelItem?.id];
+      let lastMsgTimeToken = lastMsgFetchedTimeToken;
+      for (let i = 0; i < messagesList.length; i++) {
+        const timeToken = messagesList[i].timetoken;
+        const pMessage = { ...messagesList[i].message };
+        if (pMessage) {
+          if (!lastMsgTimeToken || timeToken < lastMsgTimeToken) {
+            lastMsgTimeToken = timeToken;
+          }
+        }
+      }
+
+      setLastMsgFetchedTimeToken({
+        ...lastMsgFetchedTimeToken,
+        [channelItem?.id]: lastMsgTimeToken,
+      });
+
+      setShowLoadEarlier({
+        ...showLoadEarlier,
+        [channelItem?.id]: messagesList.length < MESSAGE_COUNT,
+      });
+    }
+  };
+
+  const getHistoryMessagesFromPubNub = async () => {
+    setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: true });
+
+    const channelDetails = channelItem;
+    let subscriptionDate;
+    let unSubscriptionDate;
+
+    channelDetails &&
+      channelDetails.members &&
+      channelDetails.members.map((el) => {
+        if (el?.user?.id === user?.id) {
+          subscriptionDate =
+            el.subscriptionDate && Date.parse(el?.subscriptionDate);
+          unSubscriptionDate =
+            el.unSubscriptionDate && Date.parse(el?.unSubscriptionDate);
+        }
+      });
+
+    const payload: any = {
+      channels: [channelItem?.id],
+      count: MESSAGE_COUNT,
+    };
+    if (!lastMsgFetchedTimeToken[channelItem?.id] && unSubscriptionDate) {
+      payload.start = unSubscriptionDate;
+    }
+    // to set a end.
+    if (subscriptionDate) {
+      payload.end = subscriptionDate;
+    }
+    if (lastMsgFetchedTimeToken[channelItem?.id] > subscriptionDate) {
+      payload.start = lastMsgFetchedTimeToken[channelItem?.id];
+    }
+    if (user) {
+      await getHistoryMessages(channelItem, payload, updateHistoryStates);
+    }
+  };
+
+
+
   const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
     const userToContactData: UserData = {
@@ -140,7 +264,7 @@ export const Conversation = (props) => {
       newMessage.media = message?.media;
     }
     addChannelMessages({
-      channelID: props?.channelItem?.id,
+      channelID: channelItem?.id,
       messages: [newMessage],
       updateCount: false,
       userId: user.id,
@@ -149,11 +273,17 @@ export const Conversation = (props) => {
       resetReplyingFor();
     }
   };
+
+  const handleSelectedMessage = (msg) => {
+    setSelectedMessage(msg);
+  };
+
   const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
       formatAndStoreMessage(message, props?.channelItem?.id)
     );
   };
+
   const onChangeImageText = (text) => {
     setImageText(text);
   };
@@ -176,10 +306,9 @@ export const Conversation = (props) => {
       const fileExt =
         image?.contentUrl?.substr(lastIndex + 1) ||
         image?.path?.substr(lastIndex + 1);
-      let contentUrl = `${
-        image?.contentUrl?.substr(0, lastIndex) ||
+      let contentUrl = `${image?.contentUrl?.substr(0, lastIndex) ||
         image?.path?.substr(0, lastIndex)
-      }.${fileExt}`;
+        }.${fileExt}`;
       if (image?.mime?.startsWith('image')) {
         const imageIndex = convertIntTo2DigitStr(index + 1);
         contentUrl = `${imageIndex}.${fileExt}`;
@@ -256,54 +385,6 @@ export const Conversation = (props) => {
       action: 'chat_share_to_whatsapp_clicked',
     });
     console.log('sel messages in share', msg);
-    const onShareSuccess = () => {
-      console.log('onShareSuccess was called');
-      AnalyticsService.logEvent({
-        category: 'Chat',
-        action: 'chat_share_to_whatsapp_success',
-      });
-      setIsModalVisible(false);
-      setIsHovered(false);
-    };
-
-    const onShareFailure = () => {
-      AnalyticsService.logEvent({
-        category: 'Chat',
-        action: 'chat_share_to_whatsapp_failure',
-      });
-      setIsModalVisible(false);
-      setIsHovered(false);
-    };
-    if (msg?.contentType === 'text') {
-      // DocumentDownloader.shareTextMessages(
-      //   msg.text,
-      //   onShareSuccess,
-      //   onShareFailure
-      // );
-    } else {
-      mediaId = msg?.data?.items[0] ?? mediaId;
-      if (mediaId) {
-        const mediaItem = getMediaItemById(mediaId);
-        const onSuccess = (url) => {
-          //  downloadAndShareFile(
-          //     {
-          //       linkSource: url,
-          //       fileName: `${mediaItem.messageID}_${mediaItem.contentUrl}`,
-          //       mime: mediaItem.mimeType,
-          //     },
-          //     onShareSuccess,
-          //     onShareFailure
-          //   );
-        };
-        const onError = (err) => {
-          console.log('Error signing url', err);
-        };
-        //TO-DO
-        // mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
-      } else {
-        console.log("Couldn't download file");
-      }
-    }
   };
 
   const pickImage = async () => {
@@ -351,6 +432,7 @@ export const Conversation = (props) => {
   const renderChatFooter = () => {
     return <ChatFooter {...props}></ChatFooter>;
   };
+
   const renderMessage = (props: MessageProps<IMessage>) => {
     return (
       <View>
@@ -361,11 +443,10 @@ export const Conversation = (props) => {
           setIsModalVisible={setIsModalVisible}
           setPreviewImages={setPreviewImages}
           isHovered={isHovered}
-          selectedMsgId={selectedMsgId}
+          selectedMsgId={selectedMessage?._id}
           setIsHovered={setIsHovered}
           handleSelectedMessage={handleSelectedMessage}
           handleReply={handleReply}
-          modeType={modeType}
           user={user}
           onShowPreviewImage={onShowPreviewImage}
           channelItem={channelItem}
@@ -373,7 +454,6 @@ export const Conversation = (props) => {
           threadsData={threadsData}
           renderReply={channelItem?.channelType !== 'C'}
         />
-        <Text></Text>
       </View>
     );
   };
@@ -422,9 +502,9 @@ export const Conversation = (props) => {
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={props.isLoadingEarlier}
-          loadEarlierMessages={props.loadEarlierMessages}
-          showLoadEalier={props.showLoadEarlier}
+          isLoading={isLoadingEarlier[channelItem?.id]}
+          loadEarlierMessages={getHistoryMessagesFromPubNub}
+          showLoadEalier={showLoadEarlier[channelItem?.id]}
         />
       );
     }
@@ -456,24 +536,26 @@ export const Conversation = (props) => {
 
   // eslint-disable-next-line no-sparse-arrays
   const messageActionButtons = [
-    viewThread && { title: 'Reply Message', type: 'reply' },
+    // viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
     ...(!isWeb() &&
-    (selectedMessage.contentType === 'text' ||
-      selectedMessage.data?.items?.length < 2)
+      (selectedMessage?.type === 'text' || selectedMessage?.media?.length < 2)
       ? [
-          {
-            title: 'Share',
-            type: 'share',
-          },
-        ]
+        {
+          title: 'Share',
+          type: 'share',
+        },
+      ]
       : []),
     ,
-    validateDelete && { title: 'Delete Message', type: 'delete' },
+    selectedMessage?.user?.mbl === user?.mobile && {
+      title: 'Delete Message',
+      type: 'delete',
+    },
     { title: 'Cancel', type: 'cancel' },
   ];
 
-  return (
+  return !isLoadingEarlier[channelItem?.id] ? (
     <View
       //@ts-ignore
       className="tooltipBoundary"
@@ -534,7 +616,7 @@ export const Conversation = (props) => {
         }
         scrollToBottomComponent={isWeb() && renderScrollToBottomComponent}
       />
-      {isModalImage && (
+      {isImagesModalActive && (
         <View
           style={{
             position: 'absolute',
@@ -591,7 +673,7 @@ export const Conversation = (props) => {
         >
           <PreviewImageOverlay
             media={previewImages}
-            selectedMsgId={selectedMsgId}
+            selectedMsgId={selectedMessage?._id}
             avatar={channelItem?.avatar}
             title={channelItem?.channelName ?? 'unknown'}
             membersCount={channelItem?.membersCount ?? 0}
@@ -669,10 +751,10 @@ export const Conversation = (props) => {
           actionButton={messageActionButtons}
         />
       )}
-      {isPreviewDocuments && (
+      {isDocumentModalActive && (
         <DocumentPreview
           images={selectedImages}
-          isPreviewDocuments={isPreviewDocuments}
+          isPreviewDocuments={isDocumentModalActive}
           storeAndSendImages={storeAndSendImages}
           storeAndSendWebImages={storeAndSendImages}
           onCloseModal={() => {
@@ -690,54 +772,23 @@ export const Conversation = (props) => {
         <ForwardChatBottomSheetModal
           ref={bottomSheetModalRef}
           selectedMessage={selectedMessage}
-          navigate={() => {}}
+          navigate={() => { }}
           handleCloseModal={handleCloseModal}
         />
       )}
     </View>
+  ) : (
+    <View
+      style={[
+        {
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderColor: '#9295a5',
+          flex: 1,
+        },
+      ]}
+    >
+      <ActivityIndicator size={50} color="#9295A5" />
+    </View>
   );
 };
-const styles = EStyleSheet.create({
-  headerText: {
-    fontSize: 14,
-    margin: 10,
-  },
-  menuContent: {
-    color: '#000',
-    padding: 2,
-    fontSize: 14,
-  },
-  footerInputStyle: {
-    marginTop: isWeb() ? '30rem' : 30,
-  },
-  footerLeftLine: {
-    // height: 65,
-    // width: 5,
-    // backgroundColor: '#3683c1',
-  },
-  closeIcon: {
-    paddingTop: Platform.select({
-      android: '15rem',
-      web: '5rem',
-    }),
-  },
-  time: {
-    fontSize: Platform.select({
-      ios: '12rem',
-      android: '12rem',
-      web: '10rem',
-    }),
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#9295a5',
-    fontFamily: Platform.select({
-      ios: 'FiraSans-Regular',
-      android: 'FiraSans-Regular',
-      web: 'Fira Sans, sans-serif',
-    }),
-    letterSpacing: '1.2rem',
-  },
-  editIcon: {
-    marginRight: '10rem',
-  },
-});
