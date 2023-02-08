@@ -17,24 +17,22 @@ import {
   unreadMessegeCountMyChannels,
   unreadMessegeCountCustomerChannelsHeader,
   getLinkedWorkspaces,
+  getChannelById,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
-import { AlertMessage, LoadingSpinner, Strings } from '@zonofi/shared';
+import { AlertMessage, LoadingSpinner, Strings, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
-import {
-  SceneMap,
-  TabBar,
-  TabBarIndicator,
-  TabBarItem,
-  TabView,
-} from 'react-native-tab-view';
+import { SceneMap } from 'react-native-tab-view';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 import ChannelHeader from '../channel-header/channel-header';
+import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
+import LinearGradient from 'react-native-linear-gradient';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -43,8 +41,22 @@ enum ChannelType {
   NONE = '',
 }
 
-export const ChannelsContainer = ({ navigation, setOpenChannelModal }) => {
-  // const navigation = useNavigation();
+interface ChannelsContainerProps {
+  setForwardModal?: (state: boolean, selectedMsgId: string) => void;
+  setOpenDetails: (state: boolean) => void;
+  navigate?: () => void;
+  channelID: string;
+  navigateToChannelDetailsScreen: () => void;
+  setOpenChannelModal: (val: boolean) => void;
+}
+
+export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
+  setOpenChannelModal,
+  setForwardModal,
+  setOpenDetails,
+  channelID,
+  navigateToChannelDetailsScreen,
+}) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
   const { fonts } = theme;
@@ -56,6 +68,8 @@ export const ChannelsContainer = ({ navigation, setOpenChannelModal }) => {
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
   const { updateUnreadMessageCounts } = usePubNubService();
+  const channel = getChannelById(channelID);
+  const user = useAppSelector(getUserData);
 
   React.useEffect(() => {
     if (customerGroupResponse?.isSuccess) {
@@ -365,139 +379,12 @@ export const ChannelsContainer = ({ navigation, setOpenChannelModal }) => {
     }
   }, [customerGroupResponse, customerGroupChannels]);
 
-  const toggleSwitch = (screen) => {
-    // switch (screen) {
-    //   case 'channels':
-    //     //@ts-ignore
-    //     navigation.navigate('channels');
-    //     break;
-    //   case 'thread':
-    //   default:
-    //     //@ts-ignore
-    //     navigation.navigate('threads');
-    //     break;
-    // }
-  };
-
   return (
-    <>
+    <View style={styles.mainView}>
       {!customerGroupResponse.isFetching ? (
-        <View style={{ flex: 1 }}>
-          {isWeb && (
-            <View style={styles.viewSwitcher}>
-              <TouchableOpacity
-                onPress={() => {
-                  toggleSwitch('channels');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    {
-                      color: '#e85b49',
-                      textTransform: 'capitalize',
-                      paddingBottom: 6,
-                    },
-                  ]}
-                >
-                  Channels
-                </Text>
-                {
-                  <View
-                    style={{
-                      width: '100%',
-                      height: 3,
-                      backgroundColor: '#e85b49',
-                      borderRadius: 3,
-                    }}
-                  />
-                }
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  toggleSwitch('thread');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    {
-                      color: 'white',
-                      textTransform: 'capitalize',
-                    },
-                  ]}
-                >
-                  Threads
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
+        <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
           {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
-          {/* <TabView
-            navigationState={{ index, routes }}
-            renderScene={renderScene}
-            onIndexChange={setIndex}
-            renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-              <TabBar
-                jumpTo={jumpTo}
-                layout={layout}
-                navigationState={navigationState}
-                position={position}
-                indicatorStyle={styles.indicatorStyle}
-                renderIndicator={(props) => {
-                  const width = props.getTabWidth(navigationState.index) - 10;
-                  return <TabBarIndicator {...props} width={width} />;
-                }}
-                renderTabBarItem={(props) => (
-                  <TabBarItem
-                    {...props}
-                    renderLabel={({ focused, route }) => (
-                      <Text
-                        style={[
-                          styles.label,
-                          {
-                            fontWeight: focused
-                              ? fontConfig.default.semiBold.fontWeight
-                              : fontConfig.default.regular.fontWeight,
-                            color: focused
-                              ? colors.mediumAquamarine.color
-                              : colors.white.color,
-                          },
-                        ]}
-                        key={route.title}
-                      >
-                        {route.title}
-                        {route.title === 'My Channels' && (
-                          <Text>
-                            {getUnReadMessageCount(ChannelType.MyChannels)}
-                          </Text>
-                        )}
-                        {route.title === 'Principal' && (
-                          <Text>
-                            {getUnReadMessageCount(
-                              ChannelType.PrincipalChannels
-                            )}
-                          </Text>
-                        )}
-                        {route.title === 'Customer' && (
-                          <Text>
-                            {getUnReadMessageCount(
-                              ChannelType.CustomerChannels
-                            )}
-                          </Text>
-                        )}
-                      </Text>
-                    )}
-                  />
-                )}
-                scrollEnabled={true}
-                style={styles.tabBarStyle}
-                gap={30}
-                tabStyle={styles.tabStyle}
-              />
-            )}
-          /> */}
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
@@ -619,11 +506,49 @@ export const ChannelsContainer = ({ navigation, setOpenChannelModal }) => {
         <LoadingSpinner size={'large'} />
       )}
       {Platform.OS !== 'web' && renderAddChannelForMobile()}
-    </>
+
+      <LinearGradient
+        colors={[
+          colors.darkGunmetal.color,
+          colors.backgroundLinearGradient.secondColor,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={styles.linearGradStyle}
+      >
+        {channel && (
+          <>
+            <ChatHeader
+              channel={channel}
+              navigateToChannelDetailsScreen={() => {
+                navigateToChannelDetailsScreen();
+                setOpenDetails(true);
+              }}
+            />
+
+            <Conversation
+              user={user}
+              channelItem={channel}
+              setForwardModal={setForwardModal}
+            />
+          </>
+        )}
+      </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  mainView: {
+    flexDirection: 'row',
+    height: '100%',
+  },
+  linearGradStyle: {
+    width: '73%',
+    marginTop: '-6.5%',
+    height: '101%',
+    backgroundColor: 'black',
+  },
   principalDividerLine: {
     height: 2,
     alignItems: 'center',
@@ -668,24 +593,6 @@ const styles = StyleSheet.create({
     width: '85%',
     marginLeft: '7%',
     backgroundColor: '#34353e',
-  },
-  viewSwitcher: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    width: '100%',
-    height: '8%',
-    backgroundColor: '#2D2F39',
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 'auto',
-  },
-  viewSwitcherIcon: {
-    borderRadius: 6,
-    width: '50%',
-    height: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    color: '#FFFFFF',
   },
   customerChannelParentName: {
     alignItems: 'center',

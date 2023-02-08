@@ -150,7 +150,7 @@ export const ThreadsLayout = (props) => {
                       channelID={channelID}
                     />
                   )}
-                </View>
+                </View>x
                 {renderLayout()}
               </View>
             ) : (

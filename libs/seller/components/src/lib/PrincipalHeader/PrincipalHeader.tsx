@@ -442,7 +442,7 @@ const PrincipalHeader = ({
                 <TouchableOpacity
                   style={{ marginLeft: '26%' }}
                   onPress={() => {
-                    NewAppPrincipalIds?.includes(
+                    !NewAppPrincipalIds?.includes(
                       selectedPrincipal?.principalWorkspaceId
                     )
                       ? navigateTo('commerceApp')
@@ -580,7 +580,7 @@ const PrincipalHeader = ({
         )}
 
         {ordersApp &&
-          NewAppPrincipalIds?.includes(
+          !NewAppPrincipalIds?.includes(
             selectedPrincipal?.principalWorkspaceId
           ) &&
           buttonVariant !== '' &&

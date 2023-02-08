@@ -1,81 +1,124 @@
 import React, { useState } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
-import { ChatBoxScreen } from '../chatbox-screen/ChatboxScreen';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AddChannel,
   ChannelsContainer,
   CreateChannelMain,
 } from '@zonofi/seller-channels-stack';
-import { useNavigate } from 'react-router-dom';
-import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
+import { getAllChannelIds } from '@zonofi/seller-rtk-store';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
 import Drawer from 'react-modern-drawer';
-import 'react-modern-drawer/dist/index.css';
+import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
 
-export const ChannelsScreen = ({}) => {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState({
-    id: '',
-    name: '',
-  });
+enum ScreenType {
+  channel = 'channels',
+  thread = 'thread',
+}
+export const ChannelsScreen = () => {
+  const navigation = useNavigate();
+  const [query, setQuery] = useState({ id: '', name: '' });
+  const [queryParameters] = useSearchParams();
+  const channelID =
+    queryParameters.get('channelId') || queryParameters.get('threadChannelID');
+
+  const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [forwardModal, setForwardModal] = useState({
     state: false,
     selectedMsgId: null,
   });
-
   const navigateToScreen = (id, name) => {
-    setQuery({
-      ...query,
-      id: id,
-      name: name,
-    });
+    setQuery({ ...query, id: id, name: name });
   };
+  const [toggleUi, setToggleUi] = useState(ScreenType.channel);
+  const navigate = useNavigate();
   const [openChannelModal, setOpenChannelModal] = useState(false);
-  const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
+  const getAllChannelIdsW = getAllChannelIds();
 
-  return (
-    <>
-      <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', flex: 1 }}>
-          <View
-            style={{
-              backgroundColor: '#21222b',
-              minWidth: 260,
+  const toggleSwitch = (screen) => {
+    switch (screen) {
+      case ScreenType.channel:
+        setToggleUi(ScreenType.channel);
+        navigate(
+          `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${getAllChannelIdsW[0]}`
+        );
+        break;
+      case ScreenType.thread:
+      default:
+        setToggleUi(ScreenType.thread);
+        navigate(`${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}`);
+        break;
+    }
+  };
+
+  const renderToggleHeader = () => {
+    return (
+      <View style={styles.renderToggleView}>
+        <View style={styles.viewSwitcher}>
+          <TouchableOpacity
+            onPress={() => {
+              toggleSwitch(ScreenType.channel);
             }}
           >
-            <ChannelsContainer
-              navigation={navigateToScreen}
-              setOpenChannelModal={setOpenChannelModal}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={{ flex: 1, flexDirection: 'row' }}>
-              <View
-                style={{
-                  flex: 1,
-                }}
-              >
-                <ChatBoxScreen
-                  setForwardModal={setForwardModal}
-                  setOpenDetails={setOpenDetailsDrawer}
-                />
-              </View>
-            </View>
-          </View>
+            <Text
+              style={[
+                styles.channelText,
+                {
+                  color: toggleUi === ScreenType.channel ? '#e85b49' : 'white',
+                },
+              ]}
+            >
+              Channels
+            </Text>
+            {toggleUi === ScreenType.channel && (
+              <View style={styles.channelUnderLineUi} />
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              toggleSwitch(ScreenType.thread);
+            }}
+          >
+            <Text
+              style={[
+                {
+                  color: toggleUi === ScreenType.thread ? '#e85b49' : 'white',
+                  textTransform: 'capitalize',
+                },
+              ]}
+            >
+              Threads
+            </Text>
+            {toggleUi === ScreenType.thread && (
+              <View style={styles.channelUnderLineUi} />
+            )}
+          </TouchableOpacity>
         </View>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.mainContainerView}>
+      <View style={styles.subMainContainer}>
+        <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
+        {toggleUi === ScreenType.channel && (
+          <ChannelsContainer
+            setOpenChannelModal={setOpenChannelModal}
+            setOpenDetails={setOpenDetailsDrawer}
+            channelID={channelID}
+            navigateToChannelDetailsScreen={() => {
+              navigation(
+                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
+              );
+            }}
+          />
+        )}
       </View>
       <Modal transparent visible={openChannelModal}>
         <View style={styles.blur} />
-        <View
-          style={{
-            width: 547,
-            height: '80%',
-            alignSelf: 'center',
-            marginVertical: '5%',
-            backgroundColor: 'rgb(33, 34, 43)',
-            borderRadius: 12,
-          }}
-        >
+        <View style={styles.createChannelView}>
           {!query?.id ? (
             <CreateChannelMain
               navigation={navigateToScreen}
@@ -93,19 +136,12 @@ export const ChannelsScreen = ({}) => {
       </Modal>
       <Modal transparent visible={!openChannelModal && forwardModal.state}>
         <View style={styles.blur} />
-        <View
-          style={{
-            width: 547,
-            height: '80%',
-            backgroundColor: 'rgb(33, 34, 43)',
-            borderRadius: 12,
-          }}
-        >
+        <View style={styles.forwardChatView}>
           <ForwardChatWeb
             selectedMessage={{}}
             setForwardModal={setForwardModal}
             selectedMessageId={forwardModal.selectedMsgId}
-            navigation={navigate}
+            navigation={navigation}
           />
         </View>
       </Modal>
@@ -118,11 +154,63 @@ export const ChannelsScreen = ({}) => {
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
       </Drawer>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  channelText: {
+    textTransform: 'capitalize',
+    paddingBottom: 6,
+  },
+  channelUnderLineUi: {
+    width: '100%',
+    height: 3,
+    backgroundColor: '#e85b49',
+    borderRadius: 3,
+  },
+  renderToggleView: {
+    position: 'relative',
+    justifyContent: 'center',
+    backgroundColor: '#2D2F39',
+    height: '100%',
+  },
+  forwardChatView: {
+    width: 547,
+    height: '80%',
+    backgroundColor: 'rgb(33, 34, 43)',
+    borderRadius: 12,
+  },
+  createChannelView: {
+    width: 547,
+    height: '80%',
+    alignSelf: 'center',
+    marginVertical: '5%',
+    backgroundColor: 'rgb(33, 34, 43)',
+    borderRadius: 12,
+  },
+  mainContainerView: {
+    height: '100vh',
+  },
+  subMainContainer: {
+    backgroundColor: '#21222b',
+    height: '100%',
+  },
+  headerPrimaryView: {
+    width: '30%',
+    height: '8%',
+  },
+  viewSwitcher: {
+    display: 'flex',
+    justifyContent: 'space-around',
+    width: '100%',
+    height: '100%',
+
+    backgroundColor: '#2D2F39',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 'auto',
+  },
   blur: {
     position: 'absolute',
     top: 0,
@@ -133,7 +221,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
   drawer: {
-    width: '34vw',
+    width: '32.5vw',
     backgroundColor: 'rgb(27, 28, 35)',
   },
 });

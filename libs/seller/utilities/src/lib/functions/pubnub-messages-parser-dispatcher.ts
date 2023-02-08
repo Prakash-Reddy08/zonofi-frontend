@@ -349,8 +349,7 @@ export const parseAndDispatchDeleteChannelMessages = async (
     const msg = { ...(value as Message) };
     msg.sSts = 'DEL2';
     msg.status = 'toBeSent';
-    //@ts-ignore
-    messagesMap[key] = msg;
+    messagesMap[parseInt(key)] = msg;
   }
   await dispatch(
     updateMessages({
@@ -383,13 +382,11 @@ const sendMessages = async (messages: Message[], receiver = false) => {
             conversation: {
               message: {
                 type: 'ChatMessage',
-                //  entity: JSON.stringify(copy),
+
                 entity: { ...messageData, repliedFor: replyMessageUID },
               },
-              // message: copy,
               repliedFor: {
                 type: 'ChatMessage',
-                //  entity: JSON.stringify(copy),
                 entity: messageData.rFor,
               },
             },
@@ -398,7 +395,7 @@ const sendMessages = async (messages: Message[], receiver = false) => {
         } else {
           const entityUpdated = _.cloneDeep(messageData);
           if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {
-            entityUpdated.media.map((x) => {
+            entityUpdated.media.forEach((x) => {
               x.path = '';
             });
           }

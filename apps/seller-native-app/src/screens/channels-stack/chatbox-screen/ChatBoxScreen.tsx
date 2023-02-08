@@ -31,7 +31,6 @@ export const ChatBoxScreen: React.FC<
   ChannelsStackNavProps<'ChatBoxScreen'>
 > = ({ navigation, route }) => {
   //   const route = useRoute();
-  const linkTo = useLinkTo();
   //   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const channelID = route?.params?.channelId ?? '';
@@ -118,7 +117,7 @@ export const ChatBoxScreen: React.FC<
         }
       });
 
-    const payload = {
+    const payload: any = {
       channels: [channelID],
       count: MESSAGE_COUNT,
     };

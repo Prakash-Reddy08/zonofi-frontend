@@ -38,3 +38,4 @@ export * from './lib/linear-gradient-card/linear-gradient-card';
 export * from './lib/helpers/query-error-type';
 export * from './lib/pagination/pagination';
 export * from './lib/data-context/data-context';
+export * from './lib/communication-data-context/communication-data-context'
