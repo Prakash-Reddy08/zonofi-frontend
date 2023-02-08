@@ -1,53 +1,33 @@
 import React from 'react';
-import {
-  Text,
-  Pressable,
-  View,
-  Platform,
-  TouchableOpacity,
-} from 'react-native';
+import { Text, Pressable, View, Platform } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../../lib';
-import {
-  heightPercentageToDPBoundsViewPort as hvp,
-  imageTitle,
-  isWeb,
-  titleTruncate,
-} from '@zonofi/shared';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { Channel } from '@zonofi/seller-rtk-store';
 
-export default (props) => {
-  const {
-    title,
-    membersCount,
-    goBack = () => {},
-    accessType,
-    avatar,
-    navigateToChannelDetailsScreen,
-    channelID,
-    contentType,
-    id,
-    appId,
-    isOrder,
-    isClaim,
-    openEvents,
-  } = props;
+interface ChatHeaderProps {
+  goBack?: () => void;
+  channel: Channel;
+  navigateToChannelDetailsScreen?: () => void;
+  navigateToOrders?: () => void;
+  navigateToClaims?: () => void;
+}
 
-  // Style definition
-  const theme = useTheme();
-  const { colors, fonts } = theme;
-  const linkTo = useLinkTo();
-  // const navigation = useNavigation();
+export const ChatHeader: React.FC<ChatHeaderProps> = ({
+  goBack,
+  channel,
+  navigateToChannelDetailsScreen,
+  navigateToOrders,
+  navigateToClaims,
+}) => {
+  const formattedTitle = _.startCase(
+    _.camelCase(channel.channelName ?? 'unknown')
+  );
 
-  //TO-DO
-  //This is temporary
-  const formattedTitle = _.startCase(_.camelCase(title));
-
+  //TODO : MOVE TO ASSETS
   function OrderIcon() {
     return (
       <Svg width="24.891" height="24.891" viewBox="0 0 24.891 24.891">
@@ -70,8 +50,7 @@ export default (props) => {
           <Icon
             type="ionicon"
             name="chevron-back"
-            //@ts-ignore
-            color={colors.white}
+            color={colors.white.color}
             size={35}
             style={{
               alignItems: 'center',
@@ -82,27 +61,28 @@ export default (props) => {
         </Pressable>
         <CustomAvatar
           style={[styles.imageStyle]}
-          userName={_.startCase(_.camelCase(title ?? 'unknown'))}
-          source={avatar}
-          title={imageTitle(_.startCase(_.camelCase(title ?? 'unknown')), 1)}
-          channelID={channelID}
-          contentType={contentType}
+          userName={_.startCase(_.camelCase(channel.channelName ?? 'unknown'))}
+          source={channel.avatar}
+          title={imageTitle(
+            _.startCase(_.camelCase(channel.channelName ?? 'unknown')),
+            1
+          )}
+          channelID={channel?.id}
+          contentType={channel.contentType}
         />
         <Pressable onPress={navigateToChannelDetailsScreen}>
           <View style={{ flexDirection: 'row' }}>
             <Text
               style={[
-                fonts.regular,
                 styles.marginLeftStyles,
-                //@ts-ignore
-                { color: colors.white, fontSize: 20 },
+                { color: colors.white.color, fontSize: 20 },
               ]}
             >
               {isWeb()
                 ? titleTruncate(formattedTitle, 45)
                 : titleTruncate(formattedTitle, 22)}
             </Text>
-            {accessType === 'PVT' && (
+            {channel.accessType === 'PVT' && (
               <Icon
                 type="material"
                 name="lock"
@@ -112,10 +92,9 @@ export default (props) => {
               />
             )}
           </View>
-          {accessType === 'PVT' && (
+          {channel.accessType === 'PVT' && (
             <Text
               style={[
-                fonts.medium,
                 styles.subTitleTextStyle,
                 {
                   color: '#9295a5',
@@ -124,46 +103,27 @@ export default (props) => {
                 },
               ]}
             >
-              {membersCount?.count ? membersCount?.count : membersCount} TEAM
-              MEMBERS
+              {channel.members?.length} TEAM MEMBERS
             </Text>
           )}
         </Pressable>
       </View>
-      {isOrder && (
+      {channel.appId === 'ORDAPP01' && (
         <Pressable
           style={{
             marginLeft: '28%',
           }}
-          onPress={() => {
-            //@ts-ignore
-            //TO-DO
-            // navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-            //   screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-            //   params: {
-            //     channelId: channelID,
-            //   },
-            // });
-          }}
+          onPress={navigateToOrders}
         >
           <OrderIcon />
         </Pressable>
       )}
-      {isClaim && (
+      {channel.appId === 'CLMAPP01' && (
         <Pressable
           style={{
             marginLeft: '28%',
           }}
-          onPress={() => {
-            //@ts-ignore
-            //TO-DO
-            // navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-            //   screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-            //   params: {
-            //     channelId: channelID,
-            //   },
-            // });
-          }}
+          onPress={navigateToClaims}
         >
           <OrderIcon />
         </Pressable>

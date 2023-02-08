@@ -3,10 +3,6 @@ import { messagesNativeSelectors } from './Adapter';
 import { RootState, store } from '../root';
 import { createSelector } from '@reduxjs/toolkit';
 import { Message } from './model';
-// import { queueMessagesAdapter } from './QueueMessagesSlice';
-// const messagesNativeSelectors = {};
-// const store = {};
-// const queueMessagesAdapter = {};
 
 export const getAllMessages = () => {
   return messagesNativeSelectors.selectEntities(
@@ -16,12 +12,9 @@ export const getAllMessages = () => {
 
 export const getMessagesByFilteringChannelId = createSelector(
   [
-    // Usual first input - extract value from `state`
     (state: RootState) => state.messagesData.messages,
-    // Take the second arg, `category`, and forward to the output selector
     (state, channelId) => channelId,
   ],
-  // Output selector gets (`items, category)` as args
   (messages, channelId) =>
     messagesNativeSelectors.selectAllByChannelID(messages, channelId)
 );

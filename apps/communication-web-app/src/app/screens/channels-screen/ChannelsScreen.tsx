@@ -7,13 +7,13 @@ import {
 } from '@zonofi/seller-channels-stack';
 import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { COMMUNICATION_WEB_APP_ROUTES, isWeb } from '@zonofi/shared';
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import { getAllChannelIds } from '@zonofi/seller-rtk-store';
 import { ChatContainer, ForwardChatWeb } from '@zonofi/seller-chats-stack';
 import Drawer from 'react-modern-drawer';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
 
-export const ChannelsScreen = ({}) => {
+export const ChannelsScreen = () => {
   const navigation = useNavigate();
   const [query, setQuery] = useState({ id: '', name: '' });
   const [queryParameters] = useSearchParams();
@@ -38,7 +38,7 @@ export const ChannelsScreen = ({}) => {
       case 'channels':
         setToggleUi('channels');
         navigate(
-          `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${getAllChannelIdsW[0]}`
+          `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${getAllChannelIdsW[0]}`
         );
         break;
       case 'thread':
@@ -59,63 +59,64 @@ export const ChannelsScreen = ({}) => {
           backgroundColor: '#2D2F39',
         }}
       >
-        {isWeb() && (
-          <View style={styles.viewSwitcher}>
-            <TouchableOpacity
-              onPress={() => {
-                toggleSwitch('channels');
-              }}
+
+        <View style={styles.viewSwitcher}>
+          <TouchableOpacity
+            onPress={() => {
+              toggleSwitch('channels');
+
+            }}
+          >
+            <Text
+              style={[
+                {
+                  color: toggleUi === 'channels' ? '#e85b49' : 'white',
+                  textTransform: 'capitalize',
+                  paddingBottom: 6,
+                },
+              ]}
             >
-              <Text
-                style={[
-                  {
-                    color: toggleUi === 'channels' ? '#e85b49' : 'white',
-                    textTransform: 'capitalize',
-                    paddingBottom: 6,
-                  },
-                ]}
-              >
-                Channels
-              </Text>
-              {toggleUi === 'channels' && (
-                <View
-                  style={{
-                    width: '100%',
-                    height: 3,
-                    backgroundColor: '#e85b49',
-                    borderRadius: 3,
-                  }}
-                />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                toggleSwitch('thread');
-              }}
+              Channels
+            </Text>
+            {toggleUi === 'channels' && (
+              <View
+                style={{
+                  width: '100%',
+                  height: 3,
+                  backgroundColor: '#e85b49',
+                  borderRadius: 3,
+                }}
+              />
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              toggleSwitch('thread');
+            }}
+          >
+            <Text
+              style={[
+                {
+                  color: toggleUi === 'thread' ? '#e85b49' : 'white',
+                  textTransform: 'capitalize',
+                },
+              ]}
             >
-              <Text
-                style={[
-                  {
-                    color: toggleUi === 'thread' ? '#e85b49' : 'white',
-                    textTransform: 'capitalize',
-                  },
-                ]}
-              >
-                Threads
-              </Text>
-              {toggleUi === 'thread' && (
-                <View
-                  style={{
-                    width: '100%',
-                    height: 3,
-                    backgroundColor: '#e85b49',
-                    borderRadius: 3,
-                  }}
-                />
-              )}
-            </TouchableOpacity>
-          </View>
-        )}
+              Threads
+            </Text>
+            {toggleUi === 'thread' && (
+              <View
+                style={{
+                  width: '100%',
+                  height: 3,
+                  backgroundColor: '#e85b49',
+                  borderRadius: 3,
+                }}
+              />
+            )}
+          </TouchableOpacity>
+        </View>
+
       </View>
     );
   };

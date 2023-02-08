@@ -360,7 +360,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          !NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) ? `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new` :
+          NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) ? `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new` :
             `/admin/principal/commerceApp?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
 
         )
