@@ -5,9 +5,10 @@ import {
   ChannelsContainer,
   CreateChannelMain,
 } from '@zonofi/seller-channels-stack';
+import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
-import { getAllChannelIds } from '@zonofi/seller-rtk-store';
+import { getAllChannelIds, getAllThreadsIds } from '@zonofi/seller-rtk-store';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
 import Drawer from 'react-modern-drawer';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
@@ -35,6 +36,7 @@ export const ChannelsScreen = () => {
   const navigate = useNavigate();
   const [openChannelModal, setOpenChannelModal] = useState(false);
   const getAllChannelIdsW = getAllChannelIds();
+  const getTotalThreadsIds = getAllThreadsIds();
 
   const toggleSwitch = (screen) => {
     switch (screen) {
@@ -47,7 +49,9 @@ export const ChannelsScreen = () => {
       case ScreenType.thread:
       default:
         setToggleUi(ScreenType.thread);
-        navigate(`${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}`);
+        navigate(
+          `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${getTotalThreadsIds[0]}`
+        );
         break;
     }
   };
@@ -109,9 +113,17 @@ export const ChannelsScreen = () => {
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(
-                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
-              );
+              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
+            }}
+          />
+        )}
+        {toggleUi === ScreenType.thread && (
+          <ThreadsContainer
+            setForwardModal={() => {}}
+            setOpenDetails={setOpenDetailsDrawer}
+            channelID={channelID}
+            navigateToChannelDetailsScreen={() => {
+              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
             }}
           />
         )}

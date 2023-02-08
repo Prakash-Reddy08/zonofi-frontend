@@ -89,7 +89,7 @@
         "libs/seller/team-member-stack/src/index.ts"
       ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
-      "@zonofi/seller/threads-stack": [
+      "@zonofi/seller-threads-stack": [
         "libs/seller/threads-stack/src/index.ts"
       ],
       "@zonofi/shared": ["libs/shared/src/index.ts"],

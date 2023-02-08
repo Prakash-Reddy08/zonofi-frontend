@@ -61,7 +61,8 @@ export const Conversation = (props) => {
   const [showLoadEarlier, setShowLoadEarlier] = useState({});
   const [selectedMessage, setSelectedMessage] = useState<Message>();
   const [hideInput, setHideInput] = useState(false);
-  const [isPreviewImageModalActive, setIsPreviewImageModalActive] = useState(false);
+  const [isPreviewImageModalActive, setIsPreviewImageModalActive] =
+    useState(false);
   const [isImagesModalActive, setIsImagesModalActive] = useState(false);
   const [isDocumentModalActive, setIsDocumentModalActive] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -74,13 +75,7 @@ export const Conversation = (props) => {
   const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
   const [replyingFor, setReplyingFor] = useState<any>({});
 
-  const {
-    user,
-    navigation,
-    channelItem,
-    threadsData,
-    setForwardModal,
-  } = props;
+  const { user, navigation, channelItem, threadsData, setForwardModal } = props;
 
   const messages = useAppSelector((state) => {
     return getMessagesByFilteringChannelId(state, channelItem?.id);
@@ -94,7 +89,6 @@ export const Conversation = (props) => {
   const resetReplyingFor = () => {
     setReplyingFor({});
   };
-
 
   const onShowPreviewImage = (bool) => {
     setIsPreviewImageModalActive(bool);
@@ -131,7 +125,6 @@ export const Conversation = (props) => {
       BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
     };
   }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
-
 
   React.useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
@@ -232,8 +225,6 @@ export const Conversation = (props) => {
     }
   };
 
-
-
   const formatAndStoreMessage = (message: Message, channelID: string) => {
     const userData = user;
     const userToContactData: UserData = {
@@ -306,9 +297,10 @@ export const Conversation = (props) => {
       const fileExt =
         image?.contentUrl?.substr(lastIndex + 1) ||
         image?.path?.substr(lastIndex + 1);
-      let contentUrl = `${image?.contentUrl?.substr(0, lastIndex) ||
+      let contentUrl = `${
+        image?.contentUrl?.substr(0, lastIndex) ||
         image?.path?.substr(0, lastIndex)
-        }.${fileExt}`;
+      }.${fileExt}`;
       if (image?.mime?.startsWith('image')) {
         const imageIndex = convertIntTo2DigitStr(index + 1);
         contentUrl = `${imageIndex}.${fileExt}`;
@@ -539,13 +531,13 @@ export const Conversation = (props) => {
     // viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
     ...(!isWeb() &&
-      (selectedMessage?.type === 'text' || selectedMessage?.media?.length < 2)
+    (selectedMessage?.type === 'text' || selectedMessage?.media?.length < 2)
       ? [
-        {
-          title: 'Share',
-          type: 'share',
-        },
-      ]
+          {
+            title: 'Share',
+            type: 'share',
+          },
+        ]
       : []),
     ,
     selectedMessage?.user?.mbl === user?.mobile && {
@@ -772,7 +764,7 @@ export const Conversation = (props) => {
         <ForwardChatBottomSheetModal
           ref={bottomSheetModalRef}
           selectedMessage={selectedMessage}
-          navigate={() => { }}
+          navigate={() => {}}
           handleCloseModal={handleCloseModal}
         />
       )}
