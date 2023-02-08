@@ -85,8 +85,13 @@ export interface ProductsTaxCategory {
 export interface ProductsRequestParams {
   includeFacets: boolean;
   searchKey?: string;
+  facetFilter?: FacetFilter[];
 }
 
+export interface FacetFilter {
+  facetId: number;
+  facetValueId: number[];
+}
 export interface CreateProductRequest {
   parentSku: string;
   name: string;
@@ -284,4 +289,16 @@ export interface FacetName {
 export interface ProductsFacetValue {
   facetValue: string;
   id: number;
+}
+
+export interface ProductFacet {
+  id: number;
+  parentId: number;
+  selected: boolean;
+  value: string;
+}
+
+export interface ProductFacetFilter {
+  facetId: number;
+  facetValueId: number[];
 }

@@ -165,13 +165,11 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   };
 
   const renderOptions = () => {
-    const postions = !_.isUndefined(isSearch)
-      ? {}
-      : {
-          top: dropdown.top,
-          left: dropdown.left,
-          width: dropdown.width,
-        };
+    const postions = {
+      top: dropdown.top,
+      left: dropdown.left,
+      width: dropdown.width,
+    };
     return (
       <Modal visible={focus} transparent animationType="none">
         <TouchableOpacity
@@ -270,7 +268,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 regular: styles.boldText16,
               },
             }}
-            // value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
             value={
               !_.isUndefined(selected)
                 ? name
@@ -289,7 +286,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 )
               );
             }}
-            editable={!_.isUndefined(isSearch) ? true : false}
+            editable={!_.isUndefined(isSearch)}
             style={{ width: '80%' }}
             underlineColor={colors.transparent.color}
           />
@@ -312,41 +309,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               onPress={toggleDropdown}
             />
           ))}
-        {/* {focus && (
-        <Modal visible={focus} transparent animationType="none">
-          <TouchableOpacity
-            style={styles.overlay}
-            onPress={() => setFocus(false)}
-          >
-            <View
-              style={[
-                styles.list,
-                {
-                  top: dropdown.top,
-                  left: dropdown.left,
-                  width: dropdown.width,
-                },
-              ]}
-            >
-              <FlatList
-                data={optionList}
-                renderItem={({ item }) => (
-                  <CheckListItem
-                    listItem={{
-                      id: item.id,
-                      value: item.mainText,
-                    }}
-                    onPress={onItemPress}
-                    selectedIds={selectedItem}
-                  />
-                )}
-                scrollEnabled={true}
-                nestedScrollEnabled={true}
-              />
-            </View>
-          </TouchableOpacity>
-        </Modal>
-      )} */}
       </TouchableOpacity>
       {focus && renderOptions()}
     </>

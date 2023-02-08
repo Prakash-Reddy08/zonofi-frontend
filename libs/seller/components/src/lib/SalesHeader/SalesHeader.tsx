@@ -55,7 +55,7 @@ const SalesHeader = ({
   const [buttonVariant, setButtonVariant] = useState('');
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [submitloading, setSubmitLoading] = useState(false);
-
+  const appliedFilters = useAppSelector(getAppliedFilters);
   useEffect(() => {
     if (sharedContext?.route?.includes('order-details')) {
       setButtonVariant('Submit');
@@ -66,6 +66,16 @@ const SalesHeader = ({
     }
   }, [sharedContext]);
   console.log(route?.name, sharedContext, 'sharedContext');
+
+  useEffect(() => {
+    sharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        productFilter: appliedFilters,
+        // listInputItemOptions,
+        // listInputItemOptions: [ListInputItemOptions.productsFacets],
+      });
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (route.name) {

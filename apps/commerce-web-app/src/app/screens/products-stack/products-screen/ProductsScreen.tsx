@@ -11,6 +11,9 @@ import {
   dispatch,
   Facets,
   getPrincipalWorkspaceDetails,
+  getSelectedFilters,
+  ProductFacet,
+  ProductFacetFilter,
   ProductVariants,
   useAppSelector,
   useGetProductsListMutation,
@@ -25,25 +28,48 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [data, setData] = useState<ProductVariants[]>([]);
   const [facets, setFacets] = useState<Facets[]>([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [molecule, setMolecule] = useState([]);
-  const getData = () => {
+  const appliedFilters = useAppSelector(getSelectedFilters);
+  const productFilter = sharedContext?.productFilter;
+  // console.log(appliedFilters, 'appliedFilters');
+  // console.log(productFilter, 'productFilter');
+
+  const getData = (facetFilter: ProductFacetFilter[]) => {
     post({
       workspaceId: selectedPrincipal.sellerId,
       pageNo: pageNo,
       pageSize: pageSize,
-      body: { searchKey: searchKey, includeFacets: true },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        facetFilter: facetFilter,
+      },
     });
   };
 
   useEffect(() => {
-    getData();
-  }, [selectedPrincipal, searchKey, pageNo, isOpen]);
+    let temp: ProductFacet[] = [];
+    appliedFilters?.listInputItem &&
+      Object.values(appliedFilters?.listInputItem)?.map(
+        (x) => (temp = [...temp, ...x])
+      );
+    const tempArr = temp?.map((x) => {
+      if (x?.selected) {
+        return { facetId: x?.parentId, facetValueId: [x?.id] };
+      } else {
+        return null;
+      }
+    });
+
+    const filterResult = tempArr?.filter((x) => !_.isNull(x));
+    getData(filterResult);
+  }, [selectedPrincipal, searchKey, pageNo, isOpen, appliedFilters]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
@@ -59,7 +85,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       const data = stateList?.map((object) => {
         return { ...object, id: object.id };
       });
-      setData(data);
       const resp = data?.map((item) => {
         const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
         return !_.isUndefined(facet1)
@@ -88,19 +113,13 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       });
       setMolecule(molecule);
     }
+  }, [submitResponse, facets]);
+  useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.facets) {
       setFacets(submitResponse?.data?.facets);
       dispatch(addFacetData(submitResponse?.data?.facets));
     }
-  }, [
-    submitResponse,
-    submitResponse?.data,
-    submitResponse?.data?.facets,
-    submitResponse?.data?.products,
-  ]);
-
-  console.log(molecule, 'molecule');
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  }, [submitResponse]);
   useEffect(() => {
     setSharedContext &&
       setSharedContext({

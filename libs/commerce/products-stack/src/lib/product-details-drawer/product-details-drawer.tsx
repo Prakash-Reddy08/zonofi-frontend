@@ -382,7 +382,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       taxCategory: Number(id),
       taxCategoryName: tax,
     });
-    // dispatch(updateSelectedScheme(SCHEMES_LIST[Number(id)]));
   };
   useEffect(() => {
     if (tax.isSuccess && tax.data) taxCategory();

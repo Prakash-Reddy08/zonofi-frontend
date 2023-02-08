@@ -58,7 +58,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [fetchOrder] = useLazyGetOrderDetailQuery();
-
   const [searchKey, setSearchKey] = useState('');
   const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
   const [pageNo, setPageNo] = useState(1);
