@@ -4,6 +4,9 @@ export interface Products {
   endRecord: number;
   products: Product[];
   facets: Facets[];
+  totalActive?: number;
+  totalInactive?: number;
+  totalUnderPromotions?: number;
 }
 
 export interface Facets {
@@ -82,12 +85,17 @@ export interface ProductsTaxCategory {
   id: number;
 }
 
-export interface ProductsRequestParams {
+export interface ProductsRequestBody {
   includeFacets: boolean;
   searchKey?: string;
   facetFilter?: FacetFilter[];
 }
 
+export interface ProductsRequestParams {
+  pageNo: number;
+  pageSize: number;
+  customerWorksapceId?: string;
+}
 export interface FacetFilter {
   facetId: number;
   facetValueId: number[];

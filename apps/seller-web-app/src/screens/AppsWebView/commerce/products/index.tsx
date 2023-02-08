@@ -20,6 +20,7 @@ import {
 import {
   UploadSalesFloatingNav,
   AlertMessage,
+  AppliedSmartFilterView,
 } from '@zonofi/seller-components';
 import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 
@@ -69,6 +70,7 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
   };
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+      <AppliedSmartFilterView />
       <Suspense
         fallback={
           <View style={{ height: '100vh' }}>
@@ -76,7 +78,7 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
           </View>
         }
       >
-        <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+        <View style={{ flex: 1 }}>
           <CommerceWebApp
             token={token}
             sharedContext={sharedContext}

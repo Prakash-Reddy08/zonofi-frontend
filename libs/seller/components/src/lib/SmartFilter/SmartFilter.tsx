@@ -10,11 +10,11 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import { Accordion } from './Accordion';
+import { SmartFilterAccordion } from './Accordion';
 import { colors } from './colors';
 import { FilterIcon } from '../Icons';
-import { GradiantButton } from './GradiantButton';
-import { SearchBar } from './SearchBar';
+import { SmartFilterGradiantButton } from './GradiantButton';
+import { SmartFilterSearchBar } from './SearchBar';
 import {
   useAppSelector,
   dispatch,
@@ -37,7 +37,7 @@ import {
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
-import { CheckListItem } from './CheckListItem';
+import { SmartFilterCheckListItem } from './CheckListItem';
 import { connect } from 'react-redux';
 
 interface SmartFilterProps {
@@ -141,7 +141,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         type: key,
         contents: (
           <>
-            <SearchBar
+            <SmartFilterSearchBar
               placeholder={`Search ${key} Name`}
               defaultValue={
                 storeFilterInputs.searchInputItem.listInputItem[key]
@@ -168,7 +168,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               }
               extraData={storeFilterInputs?.listInputItem[key]}
               renderItem={({ item }) => (
-                <CheckListItem
+                <SmartFilterCheckListItem
                   setSelectedValue={(id, value, isSelected) => {
                     const newValue = storeFilterInputs.listInputItem[key].map(
                       (item) => {
@@ -273,8 +273,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
               getBooleanInputItem()}
             <Text style={styles.semiBoldText}>FILTERS</Text>
-            <Accordion list={accordionList()} />
-            <GradiantButton
+            <SmartFilterAccordion list={accordionList()} />
+            <SmartFilterGradiantButton
               colors={[colors.pictonBlue, colors.starCommandBlue]}
               text={'Apply Filter'}
               onPress={() => {

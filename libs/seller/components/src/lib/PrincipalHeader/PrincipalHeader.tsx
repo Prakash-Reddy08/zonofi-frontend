@@ -15,7 +15,6 @@ import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
 import { SVGS } from '../Assets';
-import { Api } from '@zonofi/seller-rtk-store';
 import {
   getSelectedPrincipal,
   ledgerOperations,
@@ -639,7 +638,6 @@ const PrincipalHeader = ({
           </TouchableOpacity>
         )}
       </View>
-      {route.name === 'PrincipalProducts' && <AppliedSmartFilterView />}
     </>
   ) : (
     <View style={[styles.mainView]}>

@@ -398,7 +398,6 @@ const SalesHeader = ({
           </View>
         )}
       </View>
-      {/* <AppliedSmartFilterView /> */}
     </>
   );
 };

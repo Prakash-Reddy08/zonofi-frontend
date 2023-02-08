@@ -184,6 +184,9 @@ export interface ListOrderResponse {
   totalRecords: number;
   startRecord: number;
   endRecord: number;
+  totalOrders?: string;
+  totalOrderValue?: string;
+  totalAmountSaved?: string;
 }
 
 export interface OrderData {
@@ -298,6 +301,7 @@ export interface ListOrderRequest {
   endDate: string;
   filter?: string;
   searchKeyword?: string;
+  includeSummary?: boolean;
 }
 
 export interface CustomerMetadataRequest {

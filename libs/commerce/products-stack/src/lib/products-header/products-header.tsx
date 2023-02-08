@@ -1,13 +1,6 @@
 import { Pagination } from '@zonofi/shared';
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-} from 'react-native';
-import Icon from 'react-native-easy-icon';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import ProductSummaryItem from '../product-summary-item/product-summary-item';
 
 /* eslint-disable-next-line */
@@ -18,6 +11,9 @@ export interface ProductsHeaderProps {
   setPageNo: (value: number) => void;
   pageNo: number;
   lastPage: number;
+  totalActive: number;
+  totalInactive: number;
+  totalUnderPromotions: number;
 }
 
 export const ProductsHeader: React.FC<ProductsHeaderProps> = ({
@@ -27,28 +23,32 @@ export const ProductsHeader: React.FC<ProductsHeaderProps> = ({
   setPageNo,
   pageNo,
   lastPage,
+  totalActive,
+  totalInactive,
+  totalUnderPromotions,
 }) => {
-  const dummyData = [
+  const data = [
     {
       text: 'Total Inactive',
-      value: '25,000',
+      value: totalInactive,
       color: '#E85B49',
     },
     {
-      text: 'Total Inactive',
-      value: '10,250,00',
+      text: 'Total Active',
+      value: totalActive,
       color: '#1EC17F',
     },
     {
       text: 'Total Under Schemes',
-      value: '10,000',
+      value: totalUnderPromotions,
       color: '#D59351',
     },
   ];
+
   return (
     <View style={styles.header}>
       <View style={styles.container}>
-        {dummyData.map((item) => (
+        {data.map((item) => (
           <ProductSummaryItem
             text={item?.text}
             value={item?.value}

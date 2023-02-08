@@ -6,6 +6,7 @@ import {
   Product,
   Products,
   ProductSKUsRequest,
+  ProductsRequestBody,
   ProductsRequestParams,
   TaxCategoryResponse,
 } from './model';
@@ -15,16 +16,16 @@ export const productsApi = Api.injectEndpoints({
     getProductsList: builder.mutation<
       Products,
       {
-        body: ProductsRequestParams;
+        params: ProductsRequestParams;
         workspaceId: string;
-        pageNo: number;
-        pageSize: number;
+        body: ProductsRequestBody;
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/search/${args.workspaceId}?pageNo=${args.pageNo}&pageSize=${args.pageSize}`,
+        url: `commerce-v2/products/search/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+        params: args.params,
       }),
     }),
     getProductsBySKUIds: builder.mutation<

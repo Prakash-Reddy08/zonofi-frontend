@@ -6,7 +6,7 @@ import _ from 'lodash';
 
 export interface ProductSummaryItemProps {
   text: string;
-  value: string;
+  value: number;
   color: string;
 }
 

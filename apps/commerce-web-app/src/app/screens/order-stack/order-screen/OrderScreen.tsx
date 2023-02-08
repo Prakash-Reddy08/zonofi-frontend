@@ -115,6 +115,7 @@ export const OrderScreen: React.FC = () => {
         pageSize: pageSize,
         sortBy: sortParams.sortBy,
         sortDirection: sortParams.sortOrder,
+        includeSummary: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
@@ -159,6 +160,9 @@ export const OrderScreen: React.FC = () => {
             startRecord={response?.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
             lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
+            totalOrders={response?.data?.totalOrders}
+            totalOrderValue={response?.data?.totalOrderValue}
+            totalAmountSaved={response?.data?.totalAmountSaved}
           />
           <OrderList
             orderList={response?.data?.order}

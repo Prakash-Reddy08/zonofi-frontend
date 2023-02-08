@@ -187,9 +187,9 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
 const styles = StyleSheet.create({
   container: {
     // backgroundColor: colors.gunmetal,
-    // paddingVertical: 10,
-    // paddingHorizontal: 30,
-    // paddingLeft: 25,
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+    paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
   },

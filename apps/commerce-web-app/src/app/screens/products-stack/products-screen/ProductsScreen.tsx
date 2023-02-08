@@ -39,14 +39,15 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [molecule, setMolecule] = useState([]);
   const appliedFilters: FilterInputs = sharedContext?.productFilter;
   const searchKey = sharedContext?.productSearchKey;
-  useEffect(() => {
-    console.log(sharedContext, 'productFilter');
-  }, [sharedContext]);
+
   const getData = (facetFilter: ProductFacetFilter[]) => {
     post({
       workspaceId: selectedPrincipal.sellerId,
-      pageNo: pageNo,
-      pageSize: pageSize,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+        customerWorksapceId: selectedPrincipal?.customerId,
+      },
       body: {
         searchKey: searchKey,
         includeFacets: true,
@@ -153,6 +154,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+            totalActive={submitResponse?.data?.totalActive}
+            totalInactive={submitResponse?.data?.totalInactive}
+            totalUnderPromotions={submitResponse?.data?.totalUnderPromotions}
           />
         ) : (
           <Header

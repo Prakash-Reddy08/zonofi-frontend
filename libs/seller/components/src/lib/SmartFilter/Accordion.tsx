@@ -13,7 +13,7 @@ interface AccordionProps {
   }[];
 }
 
-export const Accordion: React.FC<AccordionProps> = ({ list }) => {
+export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
   const [expandedId, setExpandedId] = React.useState('');
   return (
     <List.AccordionGroup

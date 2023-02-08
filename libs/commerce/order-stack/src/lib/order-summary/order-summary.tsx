@@ -21,6 +21,9 @@ export interface OrderSummaryProps {
   pageNo?: number;
   setPageNo?: (value: number) => void;
   lastPage?: number;
+  totalOrders?: string;
+  totalOrderValue?: string;
+  totalAmountSaved?: string;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -33,21 +36,24 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   pageNo = 0,
   setPageNo,
   lastPage = 0,
+  totalOrders,
+  totalOrderValue,
+  totalAmountSaved,
 }) => {
-  const dummyData = [
+  const data = [
     {
       text: Strings.TOTAL_ORDER_VALUE,
-      value: '₹ 50,847,450',
+      value: Strings.AMOUNT_RUPPES.replace('X', totalOrderValue),
       color: colors.white.color,
     },
     {
       text: Strings.TOTAL_ORDERS,
-      value: '1025',
+      value: totalOrders,
       color: colors.persianOrange.color,
     },
     {
       text: Strings.TOTAL_AMOUNT_SAVED,
-      value: '₹ 5,847,450',
+      value: Strings.AMOUNT_RUPPES.replace('X', totalAmountSaved),
       color: colors.crayolaGreen.color,
     },
   ];
@@ -61,7 +67,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             width: '50%',
           }}
         >
-          {dummyData.map((x) => (
+          {data.map((x) => (
             <OrderSummaryItem
               text={x?.text}
               value={x?.value}
