@@ -89,7 +89,6 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
                 ? workspaceData?.id
                 : linkedWorkspace?.principalWorkspaceId
             }
-            route={'/products'}
           />
           {route?.params?.salesPage && (
             <UploadSalesFloatingNav

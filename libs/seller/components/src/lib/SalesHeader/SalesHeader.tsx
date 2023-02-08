@@ -23,6 +23,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   changeOrderDetailsStatus,
+  getAppliedFilters,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -56,6 +57,8 @@ const SalesHeader = ({
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [submitloading, setSubmitLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  console.log(appliedFilters, 'sales filters');
   useEffect(() => {
     if (sharedContext?.route?.includes('order-details')) {
       setButtonVariant('Submit');
@@ -72,8 +75,6 @@ const SalesHeader = ({
       setSharedContext({
         ...sharedContext,
         productFilter: appliedFilters,
-        // listInputItemOptions,
-        // listInputItemOptions: [ListInputItemOptions.productsFacets],
       });
   }, [appliedFilters]);
 

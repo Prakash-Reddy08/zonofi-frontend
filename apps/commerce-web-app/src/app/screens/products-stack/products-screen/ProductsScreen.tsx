@@ -36,10 +36,13 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [molecule, setMolecule] = useState([]);
   const appliedFilters = useAppSelector(getSelectedFilters);
-  const productFilter = sharedContext?.productFilter;
+  // const appliedFilters = sharedContext?.productFilter;
   // console.log(appliedFilters, 'appliedFilters');
   // console.log(productFilter, 'productFilter');
 
+  useEffect(() => {
+    console.log(sharedContext, 'productFilter');
+  }, [sharedContext]);
   const getData = (facetFilter: ProductFacetFilter[]) => {
     post({
       workspaceId: selectedPrincipal.sellerId,
