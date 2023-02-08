@@ -6,6 +6,7 @@ import {
   View,
   Text,
   Pressable,
+  TextInput,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -13,6 +14,7 @@ import { ActivityIndicator, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
+import { SVGS } from '../Assets';
 import { Api } from '@zonofi/seller-rtk-store';
 import {
   getSelectedPrincipal,
@@ -34,7 +36,7 @@ import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
-
+import { AppliedSmartFilterView } from '../SmartFilter';
 import { SharedDataContext } from '@zonofi/shared';
 
 const PrincipalHeader = ({
@@ -53,12 +55,16 @@ const PrincipalHeader = ({
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
+  const products = route.name === 'PrincipalProducts';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
   const [buttonVariant, setButtonVariant] = useState('');
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [searchKey, setSearchKey] = useState('');
+  const [text, setText] = useState(searchKey);
 
   useEffect(() => {
     if (sharedContext?.route?.includes('order-list')) {
@@ -81,6 +87,15 @@ const PrincipalHeader = ({
         });
     }
   }, [route]);
+
+  useEffect(() => {
+    sharedContext &&
+      products &&
+      setSharedContext({
+        ...sharedContext,
+        productSearchKey: searchKey,
+      });
+  }, [searchKey, products]);
 
   const handleSubmitOrder = async () => {
     const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
@@ -168,338 +183,441 @@ const PrincipalHeader = ({
     });
   }, []);
 
-  return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
-    <View style={[styles.mainView]}>
-      <Animated.View>
-        <View style={[styles.animatedMainView]}>
-          {backbutton && (
-            <Pressable
-              onPress={() => navigation.goBack()}
-              style={{
-                justifyContent: 'center',
-              }}
-            >
-              <Icon
-                name="chevron-back"
-                color={colors.zonoWhite}
-                size={32}
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-              />
-            </Pressable>
-          )}
-          {route.name !== 'principalLedger' && (
-            <View>
-              <PrincipalDropDown
-                selectedLinkedWorkSpace={selectedPrincipal}
-                linkedWorkSpaces={linkedWorkSpaces ?? []}
-                show={show}
-                setShow={setShow}
-                disable={disable}
-              />
-            </View>
-          )}
-
-          {disable ? (
-            <View style={[styles.tabView]}>
-              <View
-                style={{
-                  marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-
-                    fonts.bold,
-                    route.name === 'ledgerDetails'
-                      ? styles.selectedTab
-                      : styles.tab,
-                    styles.paddingLeftTwenty,
-                  ]}
-                >
-                  Ledger
-                </Text>
-                {route.name === 'ledgerDetails' && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    route.name === 'checkBook'
-                      ? styles.selectedTab
-                      : styles.tab,
-                    styles.paddingLeftTwenty,
-                  ]}
-                >
-                  Cheque Book
-                </Text>
-                {route.name === 'checkBook' && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    claimsApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Claims
-                </Text>
-                {claimsApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-              <View style={{ marginLeft: '26%' }}>
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    claimsApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Products
-                </Text>
-                {route.name === 'PrincipalProducts' && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </View>
-            </View>
-          ) : (
-            <View style={styles.tabView}>
-              <TouchableOpacity
-                style={{
-                  marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
-                }}
-                onPress={() => {
-                  navigateTo('ledgerDetails', '');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-
-                    fonts.bold,
-                    route.name === 'ledgerDetails'
-                      ? styles.selectedTab
-                      : styles.tab,
-                    styles.paddingLeftTwenty,
-                  ]}
-                >
-                  Ledger
-                </Text>
-                {route.name === 'ledgerDetails' && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{ marginLeft: '26%' }}
-                onPress={() => {
-                  navigateTo('checkBook', {
-                    id: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-                  });
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    route.name === 'checkBook'
-                      ? styles.selectedTab
-                      : styles.tab,
-                    styles.paddingLeftTwenty,
-                  ]}
-                >
-                  Cheque Book
-                </Text>
-                {route.name === 'checkBook' && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{ marginLeft: '26%' }}
-                onPress={() => {
-                  NewAppPrincipalIds?.includes(
-                    selectedPrincipal?.principalWorkspaceId
-                  )
-                    ? navigateTo('commerceApp')
-                    : navigateTo('order');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    ordersApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Orders
-                </Text>
-                {ordersApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{ marginLeft: '26%' }}
-                onPress={() => {
-                  navigateTo('claims');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    claimsApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Claims
-                </Text>
-                {claimsApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{ marginLeft: '26%' }}
-                onPress={() => {
-                  navigateTo('PrincipalProducts', '');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-
-                    fonts.bold,
-                    route.name === 'PrincipalProducts'
-                      ? styles.selectedTab
-                      : styles.tab,
-                    styles.paddingLeftTwenty,
-                  ]}
-                >
-                  Products
-                </Text>
-                {route.name === 'PrincipalProducts' && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{ marginLeft: '26%' }}
-                onPress={() => {
-                  navigateTo('schemes');
-                }}
-              >
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    fonts.bold,
-                    schemesApp ? styles.selectedTab : styles.tab,
-                  ]}
-                >
-                  Schemes
-                </Text>
-                {schemesApp && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-      </Animated.View>
-      {route.name === 'PrincipalProducts' && (
-        <View style={{ marginRight: '3%' }}>
-          <SmartFilter
-            listInputItemOptions={[ListInputItemOptions.productsFacets]}
+  const renderSearch = () => {
+    return (
+      <View style={styles.searchBarView}>
+        <View style={styles.inputView}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Search product..."
+            placeholderTextColor="#9295a5"
+            style={[
+              {
+                color: 'white',
+                paddingVertical: 0,
+                width: '21rem',
+              },
+            ]}
+          />
+          <Icon
+            name="close"
+            type="antdesign"
+            size={20}
+            color={'#9295A5'}
+            onPress={() => {
+              setText('');
+              setSearchKey('');
+            }}
           />
         </View>
-      )}
+        <View style={styles.searchBarActionView}>
+          <TouchableOpacity onPress={() => setSearchKey(text)}>
+            <Text style={[styles.searchBarGo]}>GO</Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity
+          onPress={() => {
+            setIsSearchActive(false);
+            setSearchKey('');
+          }}
+        >
+          <img src={SVGS.CloseIconSVG} alt="" height="20px" />
+        </TouchableOpacity>
+      </View>
+    );
+  };
 
-      {ordersApp &&
-        NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
-        buttonVariant !== '' &&
-        !sharedContext?.emptyOrder && (
+  return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+    <>
+      <View style={[styles.mainView]}>
+        <Animated.View>
+          <View style={[styles.animatedMainView]}>
+            {backbutton && (
+              <Pressable
+                onPress={() => navigation.goBack()}
+                style={{
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon
+                  name="chevron-back"
+                  color={colors.zonoWhite}
+                  size={32}
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                />
+              </Pressable>
+            )}
+            {route.name !== 'principalLedger' && (
+              <View>
+                <PrincipalDropDown
+                  selectedLinkedWorkSpace={selectedPrincipal}
+                  linkedWorkSpaces={linkedWorkSpaces ?? []}
+                  show={show}
+                  setShow={setShow}
+                  disable={disable}
+                />
+              </View>
+            )}
+
+            {disable ? (
+              <View style={[styles.tabView]}>
+                <View
+                  style={{
+                    marginLeft:
+                      route?.name !== 'principalLedger' ? '26%' : '10%',
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+
+                      fonts.bold,
+                      route.name === 'ledgerDetails'
+                        ? styles.selectedTab
+                        : styles.tab,
+                      styles.paddingLeftTwenty,
+                    ]}
+                  >
+                    Ledger
+                  </Text>
+                  {route.name === 'ledgerDetails' && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </View>
+                <View style={{ marginLeft: '26%' }}>
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      route.name === 'checkBook'
+                        ? styles.selectedTab
+                        : styles.tab,
+                      styles.paddingLeftTwenty,
+                    ]}
+                  >
+                    Cheque Book
+                  </Text>
+                  {route.name === 'checkBook' && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </View>
+                <View style={{ marginLeft: '26%' }}>
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      ordersApp ? styles.selectedTab : styles.tab,
+                    ]}
+                  >
+                    Orders
+                  </Text>
+                  {ordersApp && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </View>
+                <View style={{ marginLeft: '26%' }}>
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      claimsApp ? styles.selectedTab : styles.tab,
+                    ]}
+                  >
+                    Claims
+                  </Text>
+                  {claimsApp && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </View>
+                <View style={{ marginLeft: '26%' }}>
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      claimsApp ? styles.selectedTab : styles.tab,
+                    ]}
+                  >
+                    Products
+                  </Text>
+                  {route.name === 'PrincipalProducts' && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </View>
+              </View>
+            ) : (
+              <View style={styles.tabView}>
+                <TouchableOpacity
+                  style={{
+                    marginLeft:
+                      route?.name !== 'principalLedger' ? '26%' : '10%',
+                  }}
+                  onPress={() => {
+                    navigateTo('ledgerDetails', '');
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+
+                      fonts.bold,
+                      route.name === 'ledgerDetails'
+                        ? styles.selectedTab
+                        : styles.tab,
+                      styles.paddingLeftTwenty,
+                    ]}
+                  >
+                    Ledger
+                  </Text>
+                  {route.name === 'ledgerDetails' && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ marginLeft: '26%' }}
+                  onPress={() => {
+                    navigateTo('checkBook', {
+                      id: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+                    });
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      route.name === 'checkBook'
+                        ? styles.selectedTab
+                        : styles.tab,
+                      styles.paddingLeftTwenty,
+                    ]}
+                  >
+                    Cheque Book
+                  </Text>
+                  {route.name === 'checkBook' && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ marginLeft: '26%' }}
+                  onPress={() => {
+                    NewAppPrincipalIds?.includes(
+                      selectedPrincipal?.principalWorkspaceId
+                    )
+                      ? navigateTo('commerceApp')
+                      : navigateTo('order');
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      ordersApp ? styles.selectedTab : styles.tab,
+                    ]}
+                  >
+                    Orders
+                  </Text>
+                  {ordersApp && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ marginLeft: '26%' }}
+                  onPress={() => {
+                    navigateTo('claims');
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      claimsApp ? styles.selectedTab : styles.tab,
+                    ]}
+                  >
+                    Claims
+                  </Text>
+                  {claimsApp && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ marginLeft: '26%' }}
+                  onPress={() => {
+                    navigateTo('PrincipalProducts', '');
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+
+                      fonts.bold,
+                      route.name === 'PrincipalProducts'
+                        ? styles.selectedTab
+                        : styles.tab,
+                      styles.paddingLeftTwenty,
+                    ]}
+                  >
+                    Products
+                  </Text>
+                  {route.name === 'PrincipalProducts' && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ marginLeft: '26%' }}
+                  onPress={() => {
+                    navigateTo('schemes');
+                  }}
+                >
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      fonts.bold,
+                      schemesApp ? styles.selectedTab : styles.tab,
+                    ]}
+                  >
+                    Schemes
+                  </Text>
+                  {schemesApp && (
+                    <View
+                      style={[
+                        styles.selectedTabHighlighter,
+                        styles.marginLeftTwenty,
+                      ]}
+                    />
+                  )}
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </Animated.View>
+        {route.name === 'PrincipalProducts' && (
+          <View
+            style={{
+              marginHorizontal: '3%',
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {!isSearchActive ? (
+              <>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsSearchActive(true);
+                  }}
+                  style={styles.searchButton}
+                >
+                  <img src={SVGS.SearchIcon} />
+                </TouchableOpacity>
+                <SmartFilter
+                  listInputItemOptions={[ListInputItemOptions.productsFacets]}
+                />
+              </>
+            ) : (
+              renderSearch()
+            )}
+          </View>
+        )}
+
+        {ordersApp &&
+          NewAppPrincipalIds?.includes(
+            selectedPrincipal?.principalWorkspaceId
+          ) &&
+          buttonVariant !== '' &&
+          !sharedContext?.emptyOrder && (
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#5BBE84',
+                width: 141,
+                height: 34,
+                borderRadius: 4,
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
+              }}
+              onPress={async () => {
+                buttonVariant === 'SubmitOrder'
+                  ? await handleSubmitOrder()
+                  : navigateToEmptyOrderAndUpdatedTheContext();
+              }}
+            >
+              {buttonVariant === 'SubmitOrder' ? (
+                submitloading ? (
+                  <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+                ) : (
+                  <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                    Submit Order
+                  </Text>
+                )
+              ) : (
+                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                  Create Order
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
+        {schemesApp && buttonVariant === 'CreateScheme' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -509,51 +627,20 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
+              marginRight: '2%',
             }}
-            onPress={async () => {
-              buttonVariant === 'SubmitOrder'
-                ? await handleSubmitOrder()
-                : navigateToEmptyOrderAndUpdatedTheContext();
+            onPress={() => {
+              linkTo('/admin/principal/createScheme');
             }}
           >
-            {buttonVariant === 'SubmitOrder' ? (
-              submitloading ? (
-                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-              ) : (
-                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Submit Order
-                </Text>
-              )
-            ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Create Order
-              </Text>
-            )}
+            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+              Create Scheme
+            </Text>
           </TouchableOpacity>
         )}
-      {schemesApp && buttonVariant === 'CreateScheme' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '2%',
-          }}
-          onPress={() => {
-            linkTo('/admin/principal/createScheme');
-          }}
-        >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-            Create Scheme
-          </Text>
-        </TouchableOpacity>
-      )}
-    </View>
+      </View>
+      {route.name === 'PrincipalProducts' && <AppliedSmartFilterView />}
+    </>
   ) : (
     <View style={[styles.mainView]}>
       <Animated.View>
@@ -747,20 +834,20 @@ const styles = EStyleSheet.create({
     height: '55%',
     alignItems: 'center',
   },
-  inputView: {
-    width: '30vw',
-    borderColor: '#292933', // #34353e
-    borderWidth: 3,
-    borderRadius: 6,
-    color: '#fff',
-    fontSize: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 11,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginRight: '1vw',
-  },
+  // inputView: {
+  //   width: '30vw',
+  //   borderColor: '#292933', // #34353e
+  //   borderWidth: 3,
+  //   borderRadius: 6,
+  //   color: '#fff',
+  //   fontSize: 12,
+  //   paddingHorizontal: 11,
+  //   paddingVertical: 11,
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   justifyContent: 'space-between',
+  //   marginRight: '1vw',
+  // },
   buttonStyle: {
     borderRadius: '6rem',
     flexDirection: 'row',
@@ -809,11 +896,56 @@ const styles = EStyleSheet.create({
     fontSize: 14,
     color: Colors.zonoWhite,
   },
+  // searchBarView: {
+  //   flexDirection: 'row',
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  //   marginRight: '19%',
+  // },
+  // searchBarActionView: {
+  //   flexDirection: 'row',
+  //   justifyContent: 'center',
+  //   alignSelf: 'center',
+  // },
+  // searchBarGo: {
+  //   color: '#a1a3b4',
+  //   fontSize: 12,
+  //   letterSpacing: 1.2,
+  //   paddingRight: 10,
+  // },
+  // searchBarTouchableCancel: {
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  // },
+  // searchBarCancelText: {
+  //   color: '#a1a3b4',
+  //   fontSize: 12,
+  //   letterSpacing: 1.2,
+  //   paddingRight: 10,
+  // },
+  searchButton: {
+    height: 18,
+    width: 18,
+    marginRight: 10,
+  },
   searchBarView: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: '19%',
+  },
+  inputView: {
+    width: '30vw',
+    borderColor: '#292933',
+    borderWidth: 3,
+    borderRadius: 6,
+    color: '#fff',
+    fontSize: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginRight: '1vw',
   },
   searchBarActionView: {
     flexDirection: 'row',
@@ -821,16 +953,6 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   searchBarGo: {
-    color: '#a1a3b4',
-    fontSize: 12,
-    letterSpacing: 1.2,
-    paddingRight: 10,
-  },
-  searchBarTouchableCancel: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchBarCancelText: {
     color: '#a1a3b4',
     fontSize: 12,
     letterSpacing: 1.2,

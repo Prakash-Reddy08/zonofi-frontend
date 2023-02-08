@@ -6,11 +6,13 @@ import {
   View,
   Text,
   Pressable,
+  TextInput,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, ActivityIndicator } from 'react-native-paper';
 import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
+import { SVGS } from '../Assets';
 import {
   getSelectedPrincipal,
   ledgerOperations,
@@ -28,6 +30,7 @@ import {
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import SmartFilter from '../SmartFilter/SmartFilter';
+import { AppliedSmartFilterView } from '../SmartFilter';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { SharedDataContext } from '@zonofi/shared';
@@ -57,6 +60,9 @@ const SalesHeader = ({
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [submitloading, setSubmitLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [searchKey, setSearchKey] = useState('');
+  const [text, setText] = useState(searchKey);
 
   console.log(appliedFilters, 'sales filters');
   useEffect(() => {
@@ -78,6 +84,14 @@ const SalesHeader = ({
       });
   }, [appliedFilters]);
 
+  useEffect(() => {
+    sharedContext &&
+      products &&
+      setSharedContext({
+        ...sharedContext,
+        productSearchKey: searchKey,
+      });
+  }, [searchKey, products]);
   useEffect(() => {
     if (route.name) {
       sharedContext &&
@@ -180,158 +194,212 @@ const SalesHeader = ({
     );
   };
 
-  return (
-    <View style={styles.mainView}>
-      <Animated.View>
-        <View style={[styles.animatedMainView]}>
-          {backbutton && (
-            <Pressable
-              onPress={() => navigation.goBack()}
-              style={{
-                justifyContent: 'center',
-              }}
-            >
-              <Icon
-                name="chevron-back"
-                type="ionicon"
-                color={'#ffffff'}
-                size={32}
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-              />
-            </Pressable>
-          )}
-          {disable ? (
-            <View style={[styles.tabView, { width: '50rem' }]}>
-              {tab('Customers', customers, () => {}, disable)}
-              {tab('Ledgers', ledger, () => {}, disable)}
-              {tab('Orders', ordersApp, () => {}, disable)}
-              {tab('Invoices', invoices, () => {}, disable)}
-              {tab('Products', products, () => {}, disable)}
-              {tab('Schemes', schemesApp, () => {}, disable)}
-            </View>
-          ) : (
-            <View style={styles.tabView}>
-              {tab('Customers', customers, () => {
-                navigateTo('customers');
-              })}
-              {tab('Ledgers', ledger, () => {
-                navigateTo('ledger');
-              })}
-              {tab('Orders', ordersApp, () => {
-                navigateTo('commerceApp');
-              })}
-              {tab('Invoices', invoices, () => {
-                navigateTo('invoices');
-                console.log('invoices');
-              })}
-              {tab('Products', products, () => {
-                navigateTo('products');
-              })}
-              {tab('Schemes', schemesApp, () => {
-                navigateTo('schemes');
-              })}
-            </View>
-          )}
-        </View>
-      </Animated.View>
-
-      {products && (
-        <View
-          style={{
-            flexDirection: 'row',
-            marginHorizontal: '3%',
-            alignItems: 'center',
-          }}
-        >
-          <SmartFilter
-            listInputItemOptions={[ListInputItemOptions.productsFacets]}
+  const renderSearch = () => {
+    return (
+      <View style={styles.searchBarView}>
+        <View style={styles.inputView}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Search product..."
+            placeholderTextColor="#9295a5"
+            style={[
+              {
+                color: 'white',
+                paddingVertical: 0,
+                width: '21rem',
+              },
+            ]}
           />
-          <TouchableOpacity
+          <Icon
+            name="close"
+            type="antdesign"
+            size={20}
+            color={'#9295A5'}
             onPress={() => {
-              setSharedContext({ ...sharedContext, createProduct: true });
+              setText('');
+              setSearchKey('');
             }}
-          >
-            <LinearGradient
-              colors={['#49CCA0', '#00AA70']}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.container}
-            >
-              <Text style={styles.text}>Create</Text>
-            </LinearGradient>
+          />
+        </View>
+        <View style={styles.searchBarActionView}>
+          <TouchableOpacity onPress={() => setSearchKey(text)}>
+            <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
-      )}
-      {/* {route.name === 'commerceApp' && sharedContext?.orderId && (
-        <View style={{ marginRight: '5%' }}>
-          <SmartFilter
-            listInputItemOptions={[ListInputItemOptions.customers]}
-            stringInputItemOptions={[StringInputItemOptions.customerCode]}
-          />
-        </View>
-      )} */}
-      {ordersApp && buttonVariant === 'Submit' && (
         <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-          }}
-          onPress={async () => {
-            await handleSubmitOrder();
-          }}
-        >
-          {submitloading ? (
-            <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-          ) : (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
-          )}
-        </TouchableOpacity>
-      )}
-      {schemesApp && buttonVariant === 'CreateScheme' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '2%',
-          }}
           onPress={() => {
-            linkTo('/admin/sales/createScheme');
+            setIsSearchActive(false);
+            setSearchKey('');
           }}
         >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-            Create Scheme
-          </Text>
+          <img src={SVGS.CloseIconSVG} alt="" height="20px" />
         </TouchableOpacity>
-      )}
-      {invoices && (
-        <View
-          style={{
-            flexDirection: 'row',
-            width: '25%',
-            justifyContent: 'space-between',
-          }}
-        >
-          <SmartFilter
-            listInputItemOptions={[
-              ListInputItemOptions.customers,
-              ListInputItemOptions.routes,
-            ]}
-            stringInputItemOptions={[StringInputItemOptions.customerCode]}
-          />
-          <SalesInvoiceDateFilter />
-        </View>
-      )}
-    </View>
+      </View>
+    );
+  };
+
+  return (
+    <>
+      <View style={styles.mainView}>
+        <Animated.View>
+          <View style={[styles.animatedMainView]}>
+            {backbutton && (
+              <Pressable
+                onPress={() => navigation.goBack()}
+                style={{
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon
+                  name="chevron-back"
+                  type="ionicon"
+                  color={'#ffffff'}
+                  size={32}
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                />
+              </Pressable>
+            )}
+            {disable ? (
+              <View style={[styles.tabView, { width: '50rem' }]}>
+                {tab('Customers', customers, () => {}, disable)}
+                {tab('Ledgers', ledger, () => {}, disable)}
+                {tab('Orders', ordersApp, () => {}, disable)}
+                {tab('Invoices', invoices, () => {}, disable)}
+                {tab('Products', products, () => {}, disable)}
+                {tab('Schemes', schemesApp, () => {}, disable)}
+              </View>
+            ) : (
+              <View style={styles.tabView}>
+                {tab('Customers', customers, () => {
+                  navigateTo('customers');
+                })}
+                {tab('Ledgers', ledger, () => {
+                  navigateTo('ledger');
+                })}
+                {tab('Orders', ordersApp, () => {
+                  navigateTo('commerceApp');
+                })}
+                {tab('Invoices', invoices, () => {
+                  navigateTo('invoices');
+                  console.log('invoices');
+                })}
+                {tab('Products', products, () => {
+                  navigateTo('products');
+                })}
+                {tab('Schemes', schemesApp, () => {
+                  navigateTo('schemes');
+                })}
+              </View>
+            )}
+          </View>
+        </Animated.View>
+
+        {products && (
+          <View
+            style={{
+              flexDirection: 'row',
+              marginHorizontal: '3%',
+              alignItems: 'center',
+            }}
+          >
+            {!isSearchActive ? (
+              <>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsSearchActive(true);
+                  }}
+                  style={styles.searchButton}
+                >
+                  <img src={SVGS.SearchIcon} />
+                </TouchableOpacity>
+                <SmartFilter
+                  listInputItemOptions={[ListInputItemOptions.productsFacets]}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    setSharedContext({ ...sharedContext, createProduct: true });
+                  }}
+                >
+                  <LinearGradient
+                    colors={['#49CCA0', '#00AA70']}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.container}
+                  >
+                    <Text style={styles.text}>Create</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </>
+            ) : (
+              renderSearch()
+            )}
+          </View>
+        )}
+        {ordersApp && buttonVariant === 'Submit' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+            }}
+            onPress={async () => {
+              await handleSubmitOrder();
+            }}
+          >
+            {submitloading ? (
+              <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+            ) : (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
+            )}
+          </TouchableOpacity>
+        )}
+        {schemesApp && buttonVariant === 'CreateScheme' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginRight: '2%',
+            }}
+            onPress={() => {
+              linkTo('/admin/sales/createScheme');
+            }}
+          >
+            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+              Create Scheme
+            </Text>
+          </TouchableOpacity>
+        )}
+        {invoices && (
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '25%',
+              justifyContent: 'space-between',
+            }}
+          >
+            <SmartFilter
+              listInputItemOptions={[
+                ListInputItemOptions.customers,
+                ListInputItemOptions.routes,
+              ]}
+              stringInputItemOptions={[StringInputItemOptions.customerCode]}
+            />
+            <SalesInvoiceDateFilter />
+          </View>
+        )}
+      </View>
+      {/* <AppliedSmartFilterView /> */}
+    </>
   );
 };
 
@@ -387,6 +455,41 @@ const styles = EStyleSheet.create({
     width: 99,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  searchButton: {
+    height: 18,
+    width: 18,
+    marginRight: 10,
+  },
+  searchBarView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputView: {
+    width: '30vw',
+    borderColor: '#292933',
+    borderWidth: 3,
+    borderRadius: 6,
+    color: '#fff',
+    fontSize: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginRight: '1vw',
+  },
+  searchBarActionView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  searchBarGo: {
+    color: '#a1a3b4',
+    fontSize: 12,
+    letterSpacing: 1.2,
+    paddingRight: 10,
   },
 });
 

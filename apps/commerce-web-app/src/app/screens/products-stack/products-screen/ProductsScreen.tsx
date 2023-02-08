@@ -26,7 +26,7 @@ interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
-  const [searchKey, setSearchKey] = useState('');
+  // const [searchKey, setSearchKey] = useState('');
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -38,7 +38,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [molecule, setMolecule] = useState([]);
   const appliedFilters: FilterInputs = sharedContext?.productFilter;
-
+  const searchKey = sharedContext?.productSearchKey;
   useEffect(() => {
     console.log(sharedContext, 'productFilter');
   }, [sharedContext]);
