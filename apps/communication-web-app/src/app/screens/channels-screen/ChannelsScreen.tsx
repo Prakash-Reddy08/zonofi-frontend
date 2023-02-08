@@ -55,16 +55,14 @@ export const ChannelsScreen = () => {
         style={{
           position: 'relative',
           justifyContent: 'center',
-          height: '8%',
+          height: 60,
           backgroundColor: '#2D2F39',
         }}
       >
-
         <View style={styles.viewSwitcher}>
           <TouchableOpacity
             onPress={() => {
               toggleSwitch('channels');
-
             }}
           >
             <Text
@@ -116,7 +114,6 @@ export const ChannelsScreen = () => {
             )}
           </TouchableOpacity>
         </View>
-
       </View>
     );
   };
@@ -131,32 +128,26 @@ export const ChannelsScreen = () => {
           }}
         >
           {renderToggleHeader()}
-          {toggleUi === 'channels' && (
-            <ChannelsContainer
-              navigation={navigate}
-              setOpenChannelModal={setOpenChannelModal}
-              setToggleUi={setToggleUi}
-              toggleUi={toggleUi}
-            />
-          )}
-
-          {toggleUi === 'thread' && (
-            <ThreadsContainer selectedChannelId={channelID} />
-          )}
         </View>
         {toggleUi === 'channels' && (
-          <ChatContainer
-            setForwardModal={setForwardModal}
-            setOpenDetails={setOpenDetailsDrawer}
+          <ChannelsContainer
+            navigation={navigate}
+            setOpenChannelModal={setOpenChannelModal}
+            setToggleUi={setToggleUi}
+            toggleUi={toggleUi}
+          />
+        )}
+
+        {toggleUi === 'thread' && (
+          <ThreadsContainer
+            setForwardModal={() => {}}
+            setOpenDetails={() => {}}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(
-                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
-              );
+              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
             }}
           />
         )}
-        {toggleUi === 'threads' && <Text></Text>}
       </View>
       <Modal transparent visible={openChannelModal}>
         <View style={styles.blur} />

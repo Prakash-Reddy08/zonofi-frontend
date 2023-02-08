@@ -15,11 +15,23 @@ export interface Threads {
   role: string;
   defaultChannelId: string;
   principal: principals[];
-  Members: members[];
+  members: members[];
   channels: [];
   client: client[];
   clients: [];
   principals: [];
+  appId?: string;
+  avatar?: avatar;
+  channelName?: string;
+  accessType?: string;
+  contentType?: string;
+}
+
+export interface ThreadsResponse {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: TotalRecord[];
+  records: Threads[];
 }
 
 interface address {
@@ -75,4 +87,19 @@ interface principals {
   createdDate: string;
   updatedDate: string;
   channels: [];
+}
+
+interface avatar {
+  channelID: string;
+  mediaID: string;
+  mimeType: string;
+  contentUrl: string;
+  contentType: string;
+  isLoading: boolean;
+  localPath: string;
+  storageStatus: string;
+  messageID: string;
+}
+export interface TotalRecord {
+  count: number;
 }

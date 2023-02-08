@@ -10,25 +10,36 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import ThreadListItem from '../thread-list-item/thread-list-item';
+import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import {
   useLazyGetThreadsQuery,
   getAllThreads,
   useAppSelector,
+  getThreadById,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadsContainerProps {
-  selectedChannelId: string;
+  setForwardModal: any;
+  setOpenDetails: (state: boolean) => void;
+  navigate?: () => void;
+  channelID: string;
+  navigateToChannelDetailsScreen: () => void;
 }
 
-const ThreadsContainer = (props: ThreadsContainerProps) => {
-  const { selectedChannelId } = props;
+const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
+  setForwardModal,
+  setOpenDetails,
+  navigateToChannelDetailsScreen,
+  channelID,
+  navigate,
+}) => {
   const [threadSearch, setThreadSearch] = useState('');
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
-  const threadsListData = useAppSelector(getAllThreads);
-  const threadsList = Object.values(threadsListData[0]).map((obj) => {
-    return { ...obj };
-  });
+  const threadsList = useAppSelector(getAllThreads);
+  const channel = getThreadById(channelID);
+  const user = useAppSelector(getUserData);
 
   useEffect(() => {
     fetchThreadsList(pageNumberCurrent);
@@ -62,12 +73,12 @@ const ThreadsContainer = (props: ThreadsContainerProps) => {
               threadObj={item}
               onChannelPress={() => {}}
               // selectedthread={selectedthread}
-              channelID={''}
+              channelID={channelID}
             />
-            {item?.id === selectedChannelId && (
+            {item?.id === channelID && (
               <Text style={styles.selectedThreadShow} />
             )}
-            {index === 0 && !selectedChannelId && (
+            {index === 0 && !channelID && (
               <Text style={styles.selectedThreadShow} />
             )}
           </View>
@@ -127,17 +138,35 @@ const ThreadsContainer = (props: ThreadsContainerProps) => {
     }
   };
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
-      <FlatList
-        data={threadsList ?? []}
-        keyExtractor={(item, index) => `key-${item?.id}`}
-        renderItem={renderThreadChannels}
-        ListFooterComponent={renderFooter}
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
-        showsHorizontalScrollIndicator={false}
-      />
+    <View style={{ flex: 1, flexDirection: 'row', left: -260 }}>
+      <View style={{ width: 260, top: 60 }}>
+        <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
+        <FlatList
+          data={threadsList ?? []}
+          keyExtractor={(item, index) => `key-${item?.id}`}
+          renderItem={renderThreadChannels}
+          ListFooterComponent={renderFooter}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
+          showsHorizontalScrollIndicator={false}
+        />
+      </View>
+      {true && (
+        <View>
+          <ChatHeader
+            channel={channel}
+            navigateToChannelDetailsScreen={() => {
+              navigateToChannelDetailsScreen();
+              setOpenDetails(true);
+            }}
+          />
+          <Conversation
+            user={user}
+            channelItem={channel}
+            setForwardModal={setForwardModal}
+          />
+        </View>
+      )}
     </View>
   );
 };

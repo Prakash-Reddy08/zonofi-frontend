@@ -1,9 +1,9 @@
 import { Api } from '../../lib';
-import { Threads } from './model';
+import { ThreadsResponse } from './model';
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getThreads: builder.query<Threads[], number>({
+    getThreads: builder.query<ThreadsResponse, number>({
       query(pageNumber) {
         return {
           url: `channels/threads?pageNo=${pageNumber}&pageSize=11`,

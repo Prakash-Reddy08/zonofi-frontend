@@ -12,3 +12,7 @@ export const getAllThreads = () => {
   const allthreads = threadsSelectors.selectAll(store1);
   return allthreads;
 };
+
+export const getThreadById = (id: string) => {
+  return threadsSelectors.selectById(store.getState(), id);
+};

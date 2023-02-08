@@ -6,11 +6,11 @@ import { CustomAvatar } from '../../lib';
 import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
-import { Channel } from '@zonofi/seller-rtk-store';
+import { Channel, Threads } from '@zonofi/seller-rtk-store';
 
 interface ChatHeaderProps {
   goBack?: () => void;
-  channel: Channel;
+  channel: Channel | Threads;
   navigateToChannelDetailsScreen?: () => void;
   navigateToOrders?: () => void;
   navigateToClaims?: () => void;
@@ -24,7 +24,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   navigateToClaims,
 }) => {
   const formattedTitle = _.startCase(
-    _.camelCase(channel.channelName ?? 'unknown')
+    _.camelCase(channel?.channelName ?? 'unknown')
   );
 
   //TODO : MOVE TO ASSETS
@@ -61,14 +61,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </Pressable>
         <CustomAvatar
           style={[styles.imageStyle]}
-          userName={_.startCase(_.camelCase(channel.channelName ?? 'unknown'))}
-          source={channel.avatar}
+          userName={_.startCase(_.camelCase(channel?.channelName ?? 'unknown'))}
+          source={channel?.avatar}
           title={imageTitle(
-            _.startCase(_.camelCase(channel.channelName ?? 'unknown')),
+            _.startCase(_.camelCase(channel?.channelName ?? 'unknown')),
             1
           )}
           channelID={channel?.id}
-          contentType={channel.contentType}
+          contentType={channel?.contentType}
         />
         <Pressable onPress={navigateToChannelDetailsScreen}>
           <View style={{ flexDirection: 'row' }}>
@@ -82,7 +82,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 ? titleTruncate(formattedTitle, 45)
                 : titleTruncate(formattedTitle, 22)}
             </Text>
-            {channel.accessType === 'PVT' && (
+            {channel?.accessType === 'PVT' && (
               <Icon
                 type="material"
                 name="lock"
@@ -92,7 +92,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               />
             )}
           </View>
-          {channel.accessType === 'PVT' && (
+          {channel?.accessType === 'PVT' && (
             <Text
               style={[
                 styles.subTitleTextStyle,
@@ -103,12 +103,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 },
               ]}
             >
-              {channel.members?.length} TEAM MEMBERS
+              {channel?.members?.length} TEAM MEMBERS
             </Text>
           )}
         </Pressable>
       </View>
-      {channel.appId === 'ORDAPP01' && (
+      {channel?.appId === 'ORDAPP01' && (
         <Pressable
           style={{
             marginLeft: '28%',
@@ -118,7 +118,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <OrderIcon />
         </Pressable>
       )}
-      {channel.appId === 'CLMAPP01' && (
+      {channel?.appId === 'CLMAPP01' && (
         <Pressable
           style={{
             marginLeft: '28%',
