@@ -81,6 +81,11 @@ const LoginOnBehalf = (props) => {
       linkTo(`/admin/channels/chat?channelID=${channelId}`);
     } else if (!isWebPlatform) {
       linkTo('/admin');
+    } else {
+      AlertMessage(
+        'INCORRECT NUMBER',
+        'The number you have entered is incorrect, Please try again...'
+      );
     }
   };
 
