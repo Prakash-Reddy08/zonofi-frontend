@@ -1,10 +1,14 @@
 import { Button } from '@zonofi/seller-design-system';
 import {
+  dispatch,
+  logOut,
+  showToast,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
+  ErrorVariants,
   FloatingLabelInput,
   fontConfig,
   InputKeyboardType,
@@ -40,6 +44,21 @@ export const LoginOnbehalfCard: React.FC<LoginOnbehalfCardProps> = ({
   useEffect(() => {
     if (submitResponse?.isSuccess) {
       fetchWorkspace();
+    } else if (
+      submitResponse?.isError &&
+      //@ts-ignore
+      submitResponse?.error.status === 401
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: submitResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      dispatch(logOut());
     }
   }, [submitResponse]);
   useEffect(() => {
