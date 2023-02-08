@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
 import {
   View,
-  Platform,
-  Text,
   InteractionManager,
   ActivityIndicator,
+  BackHandler,
 } from 'react-native';
 import moment from 'moment';
 import { GiftedChat, MessageProps, IMessage } from 'react-native-gifted-chat';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-// import ImagePicker from 'react-native-image-crop-picker';
 
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -27,7 +24,6 @@ import {
 } from '../../lib';
 
 import {
-  getMediaItemById,
   getMessageById,
   Media,
   Message,
@@ -35,6 +31,9 @@ import {
   MessageContentType,
   useAppSelector,
   getMessagesByFilteringChannelId,
+  updateChannel,
+  dispatch,
+  useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   filePickerWeb,
@@ -43,12 +42,7 @@ import {
   usePubNubService,
   getSignedUrl,
 } from '@zonofi/seller-utilities';
-import {
-  // documentDownloaderWeb,
-  ResizeImages,
-  isWeb,
-  shareFile,
-} from '@zonofi/shared';
+import { ResizeImages, isWeb, shareFile } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -67,21 +61,23 @@ export const Conversation = (props) => {
   const [showLoadEarlier, setShowLoadEarlier] = useState({});
   const [selectedMessage, setSelectedMessage] = useState<Message>();
   const [hideInput, setHideInput] = useState(false);
+  const [isPreviewImageModalActive, setIsPreviewImageModalActive] = useState(false);
+  const [isImagesModalActive, setIsImagesModalActive] = useState(false);
+  const [isDocumentModalActive, setIsDocumentModalActive] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [imageText, setImageText] = useState('');
+  const [previewImages, setPreviewImages] = useState([]);
+  const [isActionSheet, setIsActionSheet] = useState(false);
+  const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
+  const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
+  const [replyingFor, setReplyingFor] = useState<any>({});
 
   const {
     user,
     navigation,
     channelItem,
-    handleReply,
-    replyingFor,
-    resetReplyingFor,
-    onShowOverlay,
-    isModalImage,
-    onShowPreviewImage,
-    isPreviewImageModalActive,
-    onShowPreviewDocuments,
-    isPreviewDocuments,
-    modeType,
     threadsData,
     setForwardModal,
   } = props;
@@ -90,14 +86,69 @@ export const Conversation = (props) => {
     return getMessagesByFilteringChannelId(state, channelItem?.id);
   });
 
-  const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
+  const handleReply = (msg) => {
+    if (msg) {
+      setReplyingFor(msg);
+    }
+  };
+  const resetReplyingFor = () => {
+    setReplyingFor({});
+  };
+
+
+  const onShowPreviewImage = (bool) => {
+    setIsPreviewImageModalActive(bool);
+  };
+
+  const onShowOverlay = (bool: boolean) => {
+    setIsImagesModalActive(bool);
+  };
+
+  const onShowPreviewDocuments = (bool) => {
+    setIsDocumentModalActive(bool);
+  };
+
+  const hardwareBackPress = () => {
+    if (
+      isImagesModalActive ||
+      isPreviewImageModalActive ||
+      isDocumentModalActive
+    ) {
+      setIsImagesModalActive(false);
+      setIsPreviewImageModalActive(false);
+      setIsDocumentModalActive(false);
+    } else {
+      //TO-DO
+      //GO-BACK
+      //   navigation.goBack();
+    }
+    return true;
+  };
 
   React.useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, [isImagesModalActive, isPreviewImageModalActive, isDocumentModalActive]);
 
+
+  React.useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
       if (!_.isEmpty(channelItem)) {
         setIsLoadingEarlier({ ...isLoadingEarlier, [channelItem?.id]: false });
+        setIsImagesModalActive(false);
+        setIsPreviewImageModalActive(false);
+        setIsDocumentModalActive(false);
+        const updateData: any = {
+          ...channelItem,
+          unreadMessageCount: 0,
+        };
+        dispatch(updateChannel(updateData));
         getHistoryMessagesFromPubNub();
+        fetchChannelMembers({
+          id: channelItem?.id,
+        });
       }
     });
     if (channelItem?.accessType === 'ALL') {
@@ -115,8 +166,6 @@ export const Conversation = (props) => {
           }
         });
     }
-
-
   }, [channelItem?.id]);
 
   const updateHistoryStates = async (response) => {
@@ -143,10 +192,7 @@ export const Conversation = (props) => {
         ...showLoadEarlier,
         [channelItem?.id]: messagesList.length < MESSAGE_COUNT,
       });
-
-
     }
-
   };
 
   const getHistoryMessagesFromPubNub = async () => {
@@ -185,13 +231,6 @@ export const Conversation = (props) => {
       await getHistoryMessages(channelItem, payload, updateHistoryStates);
     }
   };
-
-  const [isHovered, setIsHovered] = useState(false);
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [selectedImages, setSelectedImages] = useState([]);
-  const [imageText, setImageText] = useState('');
-  const [previewImages, setPreviewImages] = useState([]);
-  const [isActionSheet, setIsActionSheet] = useState(false);
 
 
 
@@ -234,14 +273,17 @@ export const Conversation = (props) => {
       resetReplyingFor();
     }
   };
+
   const handleSelectedMessage = (msg) => {
     setSelectedMessage(msg);
   };
+
   const onSend = (messages: Message[] = []) => {
     messages.map((message) =>
       formatAndStoreMessage(message, props?.channelItem?.id)
     );
   };
+
   const onChangeImageText = (text) => {
     setImageText(text);
   };
@@ -343,54 +385,6 @@ export const Conversation = (props) => {
       action: 'chat_share_to_whatsapp_clicked',
     });
     console.log('sel messages in share', msg);
-    const onShareSuccess = () => {
-      console.log('onShareSuccess was called');
-      AnalyticsService.logEvent({
-        category: 'Chat',
-        action: 'chat_share_to_whatsapp_success',
-      });
-      setIsModalVisible(false);
-      setIsHovered(false);
-    };
-
-    const onShareFailure = () => {
-      AnalyticsService.logEvent({
-        category: 'Chat',
-        action: 'chat_share_to_whatsapp_failure',
-      });
-      setIsModalVisible(false);
-      setIsHovered(false);
-    };
-    if (msg?.contentType === 'text') {
-      // DocumentDownloader.shareTextMessages(
-      //   msg.text,
-      //   onShareSuccess,
-      //   onShareFailure
-      // );
-    } else {
-      mediaId = msg?.data?.items[0] ?? mediaId;
-      if (mediaId) {
-        const mediaItem = getMediaItemById(mediaId);
-        const onSuccess = (url) => {
-          //  downloadAndShareFile(
-          //     {
-          //       linkSource: url,
-          //       fileName: `${mediaItem.messageID}_${mediaItem.contentUrl}`,
-          //       mime: mediaItem.mimeType,
-          //     },
-          //     onShareSuccess,
-          //     onShareFailure
-          //   );
-        };
-        const onError = (err) => {
-          console.log('Error signing url', err);
-        };
-        //TO-DO
-        // mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
-      } else {
-        console.log("Couldn't download file");
-      }
-    }
   };
 
   const pickImage = async () => {
@@ -439,7 +433,6 @@ export const Conversation = (props) => {
     return <ChatFooter {...props}></ChatFooter>;
   };
 
-
   const renderMessage = (props: MessageProps<IMessage>) => {
     return (
       <View>
@@ -454,7 +447,6 @@ export const Conversation = (props) => {
           setIsHovered={setIsHovered}
           handleSelectedMessage={handleSelectedMessage}
           handleReply={handleReply}
-          modeType={modeType}
           user={user}
           onShowPreviewImage={onShowPreviewImage}
           channelItem={channelItem}
@@ -462,7 +454,6 @@ export const Conversation = (props) => {
           threadsData={threadsData}
           renderReply={channelItem?.channelType !== 'C'}
         />
-        <Text></Text>
       </View>
     );
   };
@@ -548,8 +539,7 @@ export const Conversation = (props) => {
     // viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
     ...(!isWeb() &&
-      (selectedMessage?.type === 'text' ||
-        selectedMessage?.media?.length < 2)
+      (selectedMessage?.type === 'text' || selectedMessage?.media?.length < 2)
       ? [
         {
           title: 'Share',
@@ -558,7 +548,10 @@ export const Conversation = (props) => {
       ]
       : []),
     ,
-    selectedMessage?.user?.mbl === user?.mobile && { title: 'Delete Message', type: 'delete' },
+    selectedMessage?.user?.mbl === user?.mobile && {
+      title: 'Delete Message',
+      type: 'delete',
+    },
     { title: 'Cancel', type: 'cancel' },
   ];
 
@@ -623,7 +616,7 @@ export const Conversation = (props) => {
         }
         scrollToBottomComponent={isWeb() && renderScrollToBottomComponent}
       />
-      {isModalImage && (
+      {isImagesModalActive && (
         <View
           style={{
             position: 'absolute',
@@ -758,10 +751,10 @@ export const Conversation = (props) => {
           actionButton={messageActionButtons}
         />
       )}
-      {isPreviewDocuments && (
+      {isDocumentModalActive && (
         <DocumentPreview
           images={selectedImages}
-          isPreviewDocuments={isPreviewDocuments}
+          isPreviewDocuments={isDocumentModalActive}
           storeAndSendImages={storeAndSendImages}
           storeAndSendWebImages={storeAndSendImages}
           onCloseModal={() => {
@@ -799,47 +792,3 @@ export const Conversation = (props) => {
     </View>
   );
 };
-const styles = EStyleSheet.create({
-  headerText: {
-    fontSize: 14,
-    margin: 10,
-  },
-  menuContent: {
-    color: '#000',
-    padding: 2,
-    fontSize: 14,
-  },
-  footerInputStyle: {
-    marginTop: isWeb() ? '30rem' : 30,
-  },
-  footerLeftLine: {
-    // height: 65,
-    // width: 5,
-    // backgroundColor: '#3683c1',
-  },
-  closeIcon: {
-    paddingTop: Platform.select({
-      android: '15rem',
-      web: '5rem',
-    }),
-  },
-  time: {
-    fontSize: Platform.select({
-      ios: '12rem',
-      android: '12rem',
-      web: '10rem',
-    }),
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#9295a5',
-    fontFamily: Platform.select({
-      ios: 'FiraSans-Regular',
-      android: 'FiraSans-Regular',
-      web: 'Fira Sans, sans-serif',
-    }),
-    letterSpacing: '1.2rem',
-  },
-  editIcon: {
-    marginRight: '10rem',
-  },
-});
