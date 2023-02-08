@@ -45,7 +45,6 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   const selectedChannelId = useAppSelector(getSelectedChatChannelId);
   const channel = getThreadById(selectedChannelId);
 
-
   useEffect(() => {
     fetchThreadsList(pageNumberCurrent);
   }, [pageNumberCurrent]);
@@ -73,11 +72,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
       <View>
         {item && (
           <View style={styles.mainContainerThread}>
-            <ThreadListItem
-              key={item?.id}
-              thread={item}
-
-            />
+            <ThreadListItem key={item?.id} thread={item} />
             {item?.id === channelID && (
               <Text style={styles.selectedThreadShow} />
             )}
@@ -164,7 +159,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
         style={styles.linearGradStyle}
       >
         {channel && (
-          <View>
+          <>
             <ChatHeader
               channel={channel}
               navigateToChannelDetailsScreen={() => {
@@ -177,7 +172,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
               channelItem={channel}
               setForwardModal={setForwardModal}
             />
-          </View>
+          </>
         )}
       </LinearGradient>
     </View>

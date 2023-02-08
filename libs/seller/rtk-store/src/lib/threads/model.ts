@@ -26,7 +26,8 @@ export interface Thread {
   accessType?: string;
   contentType?: string;
   unreadMessageCount?: number;
-  latestMessageTime?: number;
+  latestMessageTime: number | undefined;
+  latestSentMessageTime: number | undefined;
 }
 
 interface address {
