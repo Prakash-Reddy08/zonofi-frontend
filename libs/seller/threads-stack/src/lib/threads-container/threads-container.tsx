@@ -19,6 +19,7 @@ import {
   useAppSelector,
   getThreadById,
   getUserData,
+  getSelectedChatChannelId,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadsContainerProps {
@@ -40,8 +41,10 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
   const threadsList = useAppSelector(getAllThreads);
-  const channel = getThreadById(channelID);
   const user = useAppSelector(getUserData);
+  const selectedChannelId = useAppSelector(getSelectedChatChannelId);
+  const channel = getThreadById(selectedChannelId);
+
 
   useEffect(() => {
     fetchThreadsList(pageNumberCurrent);
@@ -72,10 +75,8 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           <View style={styles.mainContainerThread}>
             <ThreadListItem
               key={item?.id}
-              threadObj={item}
-              onChannelPress={() => {}}
-              // selectedthread={selectedthread}
-              channelID={channelID}
+              thread={item}
+
             />
             {item?.id === channelID && (
               <Text style={styles.selectedThreadShow} />
@@ -162,7 +163,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
         end={{ y: 1.0, x: 0.0 }}
         style={styles.linearGradStyle}
       >
-        {true && (
+        {channel && (
           <View>
             <ChatHeader
               channel={channel}

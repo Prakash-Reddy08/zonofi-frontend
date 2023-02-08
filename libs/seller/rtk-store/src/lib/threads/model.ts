@@ -1,4 +1,4 @@
-export interface Threads {
+export interface Thread {
   id: string;
   spaceName: string;
   location: [];
@@ -25,13 +25,8 @@ export interface Threads {
   channelName?: string;
   accessType?: string;
   contentType?: string;
-}
-
-export interface ThreadsResponse {
-  startRecord: number;
-  endRecord: number;
-  totalRecords: TotalRecord[];
-  records: Threads[];
+  unreadMessageCount?: number;
+  latestMessageTime?: number;
 }
 
 interface address {

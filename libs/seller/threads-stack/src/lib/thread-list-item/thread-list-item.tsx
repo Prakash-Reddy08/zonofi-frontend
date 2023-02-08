@@ -1,97 +1,64 @@
-// @ts-nocheck
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme } from 'react-native-paper';
-import { AnalyticsService, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from '../thread-item-avatar/thread-item-avatar';
-import {
-  threadOperations,
-  unreadMessegeCountThread,
-} from '@zonofi/seller-store';
 import moment from 'moment-timezone';
+import { colors, imageTitle } from '@zonofi/shared';
+import {
+  dispatch,
+  selectChatChannelId,
+  Thread,
+} from '@zonofi/seller-rtk-store';
 
-const ThreadListItem = (props) => {
-  const theme = useTheme();
-  //@ts-ignore
-  const { fontSize } = theme;
-  const { onChannelPress, threadObj, channelID } = props;
-  //@ts-ignore
-  const threadInfo = threadOperations.getThreadsById(threadObj.id);
-  let usersInChannel = threadInfo
-    ? //@ts-ignore
-      threadInfo?.members?.map((el) => el?.user?.firstName)
-    : [];
-  //@ts-ignore
-  let titleFontstyle = theme.fontSize.h4;
+interface ThreadListItemProps {
+  thread: Thread;
+}
 
+const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
   const renderThreadName = () => {
     return (
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
         style={[
-          theme.fonts.semiBold,
           styles.threadNameTextStyle,
-          fontSize.p1,
+
           {
-            color: theme.colors.white,
+            color: colors.white.color,
           },
         ]}
       >
-        {threadObj?.channelName ?? 'Unknown'}
+        {thread?.channelName ?? 'Unknown'}
       </Text>
     );
   };
 
   const renderTimer = () => {
-    if (threadObj && threadObj.latestMessageTime) {
-      let timeFormated = +threadObj.latestMessageTime;
+    if (thread && thread.latestMessageTime) {
+      const timeFormated = +thread.latestMessageTime;
 
       const realDate = moment(timeFormated).format('hh:mm A');
       return realDate;
     }
   };
 
-  useEffect(() => {
-    unreadMessegeCountThread();
-  }, [threadObj?.unreadMessageCount]);
-
   return (
     <TouchableOpacity
-      style={[
-        styles.mainitemThread,
-        channelID === threadObj?.id && {
-          background: ' #1A1B23 0% 0% no-repeat padding-box',
-          opacity: 1,
-        },
-      ]}
       onPress={() => {
-        AnalyticsService.logEvent({
-          category: 'Channels',
-          action: `${usersInChannel}_chat_channel_open`,
-        });
-        if (threadObj?.id) {
-          onChannelPress(threadObj);
-        }
+        dispatch(selectChatChannelId(thread?.id));
       }}
     >
       <View style={styles.customerAvtarStyles}>
         <CustomAvatar
           style={styles.imageStyle}
-          userName={threadObj?.channelName ?? 'N'}
-          title={imageTitle(threadObj?.channelName ?? 'N', 1)}
+          userName={thread?.channelName ?? 'N'}
+          title={imageTitle(thread?.channelName ?? 'N', 1)}
           source={''}
-          titleStyle={[titleFontstyle, theme.fonts.semiBold]}
         />
       </View>
 
-      {threadObj && (
-        <View
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          style={styles.mainContainerView}
-        >
+      {thread && (
+        <View style={styles.mainContainerView}>
           <View
             style={{
               paddingTop: 2,
@@ -100,44 +67,21 @@ const ThreadListItem = (props) => {
           >
             {renderThreadName()}
           </View>
-          <Text
-            numberOfLines={1}
-            ellipsizeMode="tail"
-            style={[
-              fontSize.p1,
-              styles.textDescriptionStyle,
-              {
-                color: theme.colors.textColor2,
-              },
-            ]}
-          >
-            {threadObj?.textMessage ?? threadObj?.description}
-          </Text>
         </View>
       )}
       <View style={styles.unreadMessageCountViewStyle}>
         <Text
           style={[
-            threadObj.unreadMessageCount > 0
+            thread.unreadMessageCount && thread.unreadMessageCount > 0
               ? styles.renderTimerStylesWithUnreadCount
               : styles.renderTimerStylesWithouUnreadCount,
           ]}
         >
           {renderTimer()}
         </Text>
-        {threadObj?.unreadMessageCount > 0 && (
+        {thread?.unreadMessageCount && thread?.unreadMessageCount > 0 && (
           <View style={styles.unreadMsgCountView}>
-            <Text
-              style={[
-                theme.fonts.bold,
-                theme.fontSize.p0,
-                {
-                  color: theme.colors.white,
-                },
-              ]}
-            >
-              {threadObj?.unreadMessageCount}
-            </Text>
+            <Text>{thread?.unreadMessageCount}</Text>
           </View>
         )}
       </View>

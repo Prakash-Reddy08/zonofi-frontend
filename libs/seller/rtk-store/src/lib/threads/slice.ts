@@ -4,9 +4,9 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import { threadsApi } from './api';
-import { ThreadsResponse, Threads } from './model';
+import { Thread } from './model';
 
-export const threadsAdapter = createEntityAdapter<Threads>({
+export const threadsAdapter = createEntityAdapter<Thread>({
   selectId: (thread) => thread.id,
 });
 
@@ -15,12 +15,11 @@ export const threadsSlice = createSlice({
   initialState: threadsAdapter.getInitialState(),
   reducers: {
     replaceThreads: threadsAdapter.setAll,
-    //   addThreads: threadsAdapter.addOne,
     updateThread: threadsAdapter.upsertOne,
     removeThread: threadsAdapter.removeOne,
     updateThreads: threadsAdapter.upsertMany,
-    addThreads(state, action: PayloadAction<ThreadsResponse>) {
-      threadsAdapter.upsertMany(state, action.payload.records);
+    addThreads(state, action: PayloadAction<Thread[]>) {
+      threadsAdapter.upsertMany(state, action.payload);
       return state;
     },
   },

@@ -6,11 +6,11 @@ import { CustomAvatar } from '../../lib';
 import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
-import { Channel, Threads } from '@zonofi/seller-rtk-store';
+import { Channel, Thread } from '@zonofi/seller-rtk-store';
 
 interface ChatHeaderProps {
   goBack?: () => void;
-  channel: Channel | Threads;
+  channel: Channel | Thread;
   navigateToChannelDetailsScreen?: () => void;
   navigateToOrders?: () => void;
   navigateToClaims?: () => void;
