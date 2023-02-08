@@ -17,18 +17,22 @@ import {
   unreadMessegeCountMyChannels,
   unreadMessegeCountCustomerChannelsHeader,
   getLinkedWorkspaces,
+  getChannelById,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
-import { AlertMessage, LoadingSpinner, Strings } from '@zonofi/shared';
+import { AlertMessage, LoadingSpinner, Strings, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
 import { SceneMap } from 'react-native-tab-view';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 import ChannelHeader from '../channel-header/channel-header';
+import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
+import LinearGradient from 'react-native-linear-gradient';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -37,11 +41,21 @@ enum ChannelType {
   NONE = '',
 }
 
-export const ChannelsContainer = ({
-  toggleUi,
-  navigation,
+interface ChannelsContainerProps {
+  setForwardModal?: (state: boolean, selectedMsgId: string) => void;
+  setOpenDetails: (state: boolean) => void;
+  navigate?: () => void;
+  channelID: string;
+  navigateToChannelDetailsScreen: () => void;
+  setOpenChannelModal: (val: boolean) => void;
+}
+
+export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   setOpenChannelModal,
-  setToggleUi,
+  setForwardModal,
+  setOpenDetails,
+  channelID,
+  navigateToChannelDetailsScreen,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
@@ -54,6 +68,8 @@ export const ChannelsContainer = ({
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
   const { updateUnreadMessageCounts } = usePubNubService();
+  const channel = getChannelById(channelID);
+  const user = useAppSelector(getUserData);
 
   React.useEffect(() => {
     if (customerGroupResponse?.isSuccess) {
@@ -364,9 +380,9 @@ export const ChannelsContainer = ({
   }, [customerGroupResponse, customerGroupChannels]);
 
   return (
-    <>
+    <View style={styles.mainView}>
       {!customerGroupResponse.isFetching ? (
-        <View style={{ flex: 1 }}>
+        <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
           {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
           <ScrollView
@@ -490,11 +506,49 @@ export const ChannelsContainer = ({
         <LoadingSpinner size={'large'} />
       )}
       {Platform.OS !== 'web' && renderAddChannelForMobile()}
-    </>
+
+      <LinearGradient
+        colors={[
+          colors.darkGunmetal.color,
+          colors.backgroundLinearGradient.secondColor,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={styles.linearGradStyle}
+      >
+        {channel && (
+          <>
+            <ChatHeader
+              channel={channel}
+              navigateToChannelDetailsScreen={() => {
+                navigateToChannelDetailsScreen();
+                setOpenDetails(true);
+              }}
+            />
+
+            <Conversation
+              user={user}
+              channelItem={channel}
+              setForwardModal={setForwardModal}
+            />
+          </>
+        )}
+      </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  mainView: {
+    flexDirection: 'row',
+    height: '100%',
+  },
+  linearGradStyle: {
+    width: '73%',
+    marginTop: '-6.5%',
+    height: '101%',
+    backgroundColor: 'black',
+  },
   principalDividerLine: {
     height: 2,
     alignItems: 'center',
