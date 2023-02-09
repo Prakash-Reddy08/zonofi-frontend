@@ -14,7 +14,7 @@ export const LoadingScreen: React.FC = () => {
 
   React.useEffect(() => {
     navigateToRoute(sharedContext?.route);
-  }, [sharedContext]);
+  }, [sharedContext?.route]);
 
   const navigateToRoute = (route: string) => {
     switch (route) {

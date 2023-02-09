@@ -37,6 +37,7 @@ import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { AppliedSmartFilterView } from '../SmartFilter';
 import { SharedDataContext } from '@zonofi/shared';
+import { useRTKStore } from '@zonofi/seller-utilities';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -62,8 +63,9 @@ const PrincipalHeader = ({
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
-  const [searchKey, setSearchKey] = useState('');
+  const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);
+  const { dispatchAppliedFilters } = useRTKStore();
 
   useEffect(() => {
     if (sharedContext?.route?.includes('order-list')) {
@@ -135,11 +137,7 @@ const PrincipalHeader = ({
   };
 
   useEffect(() => {
-    sharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        productFilter: appliedFilters,
-      });
+    dispatchAppliedFilters(appliedFilters);
   }, [appliedFilters]);
 
   React.useEffect(() => {
@@ -920,7 +918,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
