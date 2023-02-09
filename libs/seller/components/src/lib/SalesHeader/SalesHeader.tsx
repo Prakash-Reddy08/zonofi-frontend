@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -31,6 +31,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { SharedDataContext } from '@zonofi/shared';
 import { AlertMessage } from '../AlertMessage';
+import Popup from 'reactjs-popup';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -38,6 +39,7 @@ const SalesHeader = ({
   workspaceData,
   onCreate,
 }) => {
+  const ref = useRef();
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -222,31 +224,31 @@ const SalesHeader = ({
           )}
         </View>
       </Animated.View>
-
-      {products && (
-        <View
-          style={{
-            flexDirection: 'row',
-            marginHorizontal: '3%',
-            alignItems: 'center',
-          }}
-        >
-          <SmartFilter
-            listInputItemOptions={[ListInputItemOptions.productsFacets]}
-          />
-          <TouchableOpacity onPress={onCreate}>
-            <LinearGradient
-              colors={['#49CCA0', '#00AA70']}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.container}
-            >
-              <Text style={styles.text}>Create</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-      )}
-      {/* {route.name === 'commerceApp' && sharedContext?.orderId && (
+      <View style={{ flexDirection: 'row' }}>
+        {products && (
+          <View
+            style={{
+              flexDirection: 'row',
+              marginHorizontal: '3%',
+              alignItems: 'center',
+            }}
+          >
+            <SmartFilter
+              listInputItemOptions={[ListInputItemOptions.productsFacets]}
+            />
+            <TouchableOpacity onPress={onCreate}>
+              <LinearGradient
+                colors={['#49CCA0', '#00AA70']}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.container}
+              >
+                <Text style={styles.text}>Create</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        )}
+        {/* {route.name === 'commerceApp' && sharedContext?.orderId && (
         <View style={{ marginRight: '5%' }}>
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.customers]}
@@ -254,67 +256,111 @@ const SalesHeader = ({
           />
         </View>
       )} */}
-      {ordersApp && buttonVariant === 'Submit' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-          }}
-          onPress={async () => {
-            await handleSubmitOrder();
-          }}
+        {ordersApp && buttonVariant === 'Submit' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+            }}
+            onPress={async () => {
+              await handleSubmitOrder();
+            }}
+          >
+            {submitloading ? (
+              <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+            ) : (
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
+            )}
+          </TouchableOpacity>
+        )}
+        {schemesApp && buttonVariant === 'CreateScheme' && (
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#5BBE84',
+              width: 141,
+              height: 34,
+              borderRadius: 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginRight: '2%',
+            }}
+            onPress={() => {
+              linkTo('/admin/sales/createScheme');
+            }}
+          >
+            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+              Create Scheme
+            </Text>
+          </TouchableOpacity>
+        )}
+        {invoices && (
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '25%',
+              justifyContent: 'space-between',
+            }}
+          >
+            <SmartFilter
+              listInputItemOptions={[
+                ListInputItemOptions.customers,
+                ListInputItemOptions.routes,
+              ]}
+              stringInputItemOptions={[StringInputItemOptions.customerCode]}
+            />
+            <SalesInvoiceDateFilter />
+          </View>
+        )}
+        <Popup
+          ref={ref}
+          trigger={
+            <View style={styles.optionsButton}>
+              <Icon
+                type={'entypo'}
+                name={'dots-three-vertical'}
+                color={'#9295A5'}
+                size={18}
+              />
+            </View>
+          }
+          on={['click']}
+          position={['bottom center', 'top center']}
+          closeOnDocumentClick
+          arrowStyle={{ color: '#34353e' }}
+          closeOnEscape
         >
-          {submitloading ? (
-            <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-          ) : (
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
-          )}
-        </TouchableOpacity>
-      )}
-      {schemesApp && buttonVariant === 'CreateScheme' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '2%',
-          }}
-          onPress={() => {
-            linkTo('/admin/sales/createScheme');
-          }}
-        >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-            Create Scheme
-          </Text>
-        </TouchableOpacity>
-      )}
-      {invoices && (
-        <View
-          style={{
-            flexDirection: 'row',
-            width: '25%',
-            justifyContent: 'space-between',
-          }}
-        >
-          <SmartFilter
-            listInputItemOptions={[
-              ListInputItemOptions.customers,
-              ListInputItemOptions.routes,
-            ]}
-            stringInputItemOptions={[StringInputItemOptions.customerCode]}
-          />
-          <SalesInvoiceDateFilter />
-        </View>
-      )}
+          <View
+            style={{
+              backgroundColor: '#34353e',
+              paddingHorizontal: 20,
+              paddingVertical: 10,
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                navigateTo('settings');
+                ref.current.close();
+              }}
+            >
+              <Text
+                style={{
+                  color: 'white',
+                  fontSize: 14,
+                  fontFamily: 'Fira Sans',
+                }}
+              >
+                Settings
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </Popup>
+      </View>
     </View>
   );
 };
@@ -371,6 +417,13 @@ const styles = EStyleSheet.create({
     width: 99,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  optionsButton: {
+    backgroundColor: '#9295A51A',
+    borderRadius: 3,
+    paddingVertical: 2,
+    paddingHorizontal: 3,
+    marginHorizontal: 10,
   },
 });
 

@@ -1,6 +1,7 @@
 {
   "version": 2,
   "projects": {
+    "commerce-cfa-stack": "libs/commerce/cfa-stack",
     "commerce-design-system": "libs/commerce/design-system",
     "commerce-ledger-stack": "libs/commerce/ledger-stack",
     "commerce-order-stack": "libs/commerce/order-stack",

@@ -18,6 +18,7 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
+      "@zonofi/commerce-cfa-stack": ["libs/commerce/cfa-stack/src/index.ts"],
       "@zonofi/commerce-design-system": [
         "libs/commerce/design-system/src/index.ts"
       ],
@@ -88,10 +89,10 @@
       "@zonofi/seller-team-member-stack": [
         "libs/seller/team-member-stack/src/index.ts"
       ],
-      "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/seller-threads-stack": [
         "libs/seller/threads-stack/src/index.ts"
       ],
+      "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [

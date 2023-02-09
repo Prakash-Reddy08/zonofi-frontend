@@ -30,7 +30,7 @@ import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-const OrderDetailsScreen: React.FC = () => {
+export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();

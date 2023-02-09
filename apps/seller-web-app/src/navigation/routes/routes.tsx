@@ -51,10 +51,7 @@ import {
   chatUtils,
   AnalyticsService,
 } from '@zonofi/seller-helpers';
-import {
-  NavigationService as Navigations,
-} from '@zonofi/seller-utilities';
-
+import { NavigationService as Navigations } from '@zonofi/seller-utilities';
 
 import BugsnagPluginReact from '@bugsnag/plugin-react';
 import {
@@ -368,6 +365,10 @@ const linking = {
               },
               createScheme: {
                 path: 'createScheme',
+              },
+              settings: {
+                path: 'settings',
+                screens: { cfa: { path: 'cfa' } },
               },
             },
           },

@@ -8,8 +8,9 @@ import {
   ProductsListScreen,
   SchemesScreen,
   LedgerScreen,
+  CfaScreen,
+  OrderDetailsScreen,
 } from '../../screens';
-import OrderDetailsScreen from '../../screens/order-stack/order-details-screen/OrderDetailsScreen';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
@@ -36,6 +37,7 @@ export const AppNavigator = () => {
           element={<CreateSchemesScreen />}
         />
         <Route path={ROUTES.LEDGER_SCREEN} element={<LedgerScreen />} />
+        <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
       </Routes>
     </BrowserRouter>
   );

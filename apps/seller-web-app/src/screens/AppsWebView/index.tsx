@@ -9,3 +9,4 @@ export { default as CommerceSchemes } from './commerce/schemes';
 export { default as CommerceCreateScheme } from './commerce/create-scheme';
 
 export { default as CommerceLedger } from './commerce/ledger';
+export * from './commerce/sales-settings';
