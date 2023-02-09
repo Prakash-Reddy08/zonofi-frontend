@@ -81,7 +81,6 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
         <View style={{ flex: 1 }}>
           <CommerceWebApp
             token={token}
-            sharedContext={sharedContext}
             clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
             transactionType={route?.params?.salesPage ? 'S' : 'P'}
             inviteId={selectedPrincipal.inviteId}

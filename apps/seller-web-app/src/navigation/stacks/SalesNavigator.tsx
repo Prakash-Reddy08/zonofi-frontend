@@ -46,7 +46,7 @@ const SalesNavigator = (props) => {
         }}
       />
       <Sales.Screen
-        name="commerceApp"
+        name="orders"
         component={CommerceOrderAppWebView}
         initialParams={{
           appId: 'ORDAPP01',

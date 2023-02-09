@@ -146,7 +146,7 @@ export const screens = [
     hide: true,
   },
   {
-    path: 'commerceApp',
+    path: 'orders',
     name: 'commerce',
     icon: 'stream',
     component: CommerceOrderAppWebView,
@@ -164,6 +164,14 @@ export const screens = [
   {
     path: 'schemes',
     name: 'SchemesView',
+    icon: 'stream',
+    component: CommerceSchemes,
+    layout: '/admin',
+    hide: true,
+  },
+  {
+    path: 'orderDetails',
+    name: 'orderDetails',
     icon: 'stream',
     component: CommerceSchemes,
     layout: '/admin',

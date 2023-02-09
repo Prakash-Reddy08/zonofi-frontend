@@ -51,11 +51,11 @@ const PrincipalHeader = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
+  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
-  const products = route.name === 'PrincipalProducts';
+  const products = route.name === 'products';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
@@ -65,29 +65,29 @@ const PrincipalHeader = ({
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters } = useRTKStore();
-
+  const { dispatchAppliedFilters, selectCommerceRoute } = useRTKStore();
+  console.log(selectCommerceRoute(), 'selectCommerceRoute')
   useEffect(() => {
-    if (sharedContext?.route?.includes('order-list')) {
+    if (route.name?.includes('orders')) {
       setButtonVariant('CreateOrder');
-    } else if (sharedContext?.route?.includes('order-details')) {
+    } else if (route.name?.includes('orderDetails')) {
       setButtonVariant('SubmitOrder');
     } else {
       setButtonVariant('');
     }
-  }, [sharedContext]);
-
-  useEffect(() => {
-    if (route.name) {
-      sharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          route: getCommerceAppScreen(route?.name),
-          orderId: route?.params?.orderId ?? 0,
-          orderUpdated: false,
-        });
-    }
   }, [route]);
+
+  // useEffect(() => {
+  //   if (route.name) {
+  //     sharedContext &&
+  //       setSharedContext({
+  //         ...sharedContext,
+  //         route: getCommerceAppScreen(route?.name),
+  //         orderId: route?.params?.orderId ?? 0,
+  //         orderUpdated: false,
+  //       });
+  //   }
+  // }, [route]);
 
   const handleSubmitOrder = async () => {
     const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
@@ -120,11 +120,11 @@ const PrincipalHeader = ({
   };
 
   const getCommerceAppScreen = (screen: string) => {
-    if (screen === 'commerceApp')
-      return route?.params?.orderId ? '/order-details' : '/order-list';
-    else if (screen === 'schemes') return '/schemes';
+    if (screen === 'orders')
+      return route?.params?.orderId ? '/order-details' : '/admin/principal/orders';
+    else if (screen === 'schemes') return '/admin/principal/schemes';
     else if (screen === 'emptyOrder') return '/empty-order';
-    else if (screen === 'PrincipalProducts') return '/products';
+    else if (screen === 'products') return '/admin/principal/products';
   };
 
   const navigateToEmptyOrderAndUpdatedTheContext = () => {
@@ -449,7 +449,7 @@ const PrincipalHeader = ({
                   !NewAppPrincipalIds?.includes(
                     selectedPrincipal?.principalWorkspaceId
                   )
-                    ? navigateTo('commerceApp')
+                    ? navigateTo('orders')
                     : navigateTo('order');
                 }}
               >
@@ -500,7 +500,7 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('PrincipalProducts');
+                  navigateTo('products');
                 }}
               >
                 <Text
@@ -712,7 +712,7 @@ const PrincipalHeader = ({
             <TouchableOpacity
               style={{ marginLeft: '50%' }}
               onPress={() => {
-                navigateTo('commerceApp');
+                navigateTo('orders');
               }}
             >
               <Text

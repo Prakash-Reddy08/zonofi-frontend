@@ -49,7 +49,7 @@ const SalesHeader = ({
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
+  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';
@@ -111,7 +111,7 @@ const SalesHeader = ({
   }, [route]);
 
   const getCommerceAppScreen = (screen: string) => {
-    if (screen === 'commerceApp')
+    if (screen === 'orders')
       return route?.params?.orderId ? '/order-details' : '/order-list';
     else if (screen === 'schemes') return '/schemes';
     else if (screen === 'createScheme') return '/create-scheme';
@@ -287,12 +287,12 @@ const SalesHeader = ({
             )}
             {disable ? (
               <View style={[styles.tabView, { width: '50rem' }]}>
-                {tab('Customers', customers, () => {}, disable)}
-                {tab('Ledgers', ledger, () => {}, disable)}
-                {tab('Orders', ordersApp, () => {}, disable)}
-                {tab('Invoices', invoices, () => {}, disable)}
-                {tab('Products', products, () => {}, disable)}
-                {tab('Schemes', schemesApp, () => {}, disable)}
+                {tab('Customers', customers, () => { }, disable)}
+                {tab('Ledgers', ledger, () => { }, disable)}
+                {tab('Orders', ordersApp, () => { }, disable)}
+                {tab('Invoices', invoices, () => { }, disable)}
+                {tab('Products', products, () => { }, disable)}
+                {tab('Schemes', schemesApp, () => { }, disable)}
               </View>
             ) : (
               <View style={styles.tabView}>
@@ -303,7 +303,7 @@ const SalesHeader = ({
                   navigateTo('ledger');
                 })}
                 {tab('Orders', ordersApp, () => {
-                  navigateTo('commerceApp');
+                  navigateTo('orders');
                 })}
                 {tab('Invoices', invoices, () => {
                   navigateTo('invoices');
@@ -518,7 +518,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

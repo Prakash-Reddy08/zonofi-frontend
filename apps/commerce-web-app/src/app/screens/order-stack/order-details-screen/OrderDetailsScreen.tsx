@@ -24,6 +24,8 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
+  dispatch,
+  updateAppParams,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
@@ -81,6 +83,10 @@ const OrderDetailsScreen: React.FC = () => {
   }, [sharedContext]);
 
   React.useEffect(() => {
+    dispatch(updateAppParams({
+      route: 'orderDetails',
+      queryParams: ''
+    }))
     fetchLocation({
       principalWorkspaceId: workspaceId,
       inviteId: inviteId,

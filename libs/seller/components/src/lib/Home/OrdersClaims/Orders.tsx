@@ -361,7 +361,7 @@ export const Orders: React.FC<OrdersProps> = ({
       navigateToDetails={() =>
         linkTo(
           NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) ? `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new` :
-            `/admin/principal/commerceApp?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
+            `/admin/principal/orders?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
 
         )
       }

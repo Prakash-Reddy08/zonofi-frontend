@@ -81,7 +81,7 @@ const PrincipalsNavigator = (props) => {
             }}
           />
           <Principal.Screen
-            name="PrincipalProducts"
+            name="products"
             // component={ProductsLayout}
             component={CommerceProducts}
             options={{
@@ -102,7 +102,7 @@ const PrincipalsNavigator = (props) => {
             />
           ) : (
             <Principal.Screen
-              name="commerceApp"
+              name="orders"
               component={CommerceOrderAppWebView}
               initialParams={{
                 appId: 'ORDAPP01',
@@ -126,6 +126,13 @@ const PrincipalsNavigator = (props) => {
           />
           <Principal.Screen
             name="schemes"
+            component={CommerceSchemes}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+          />
+          <Principal.Screen
+            name="orderDetails"
             component={CommerceSchemes}
             options={{
               header: () => <PrincipalHeader />,
