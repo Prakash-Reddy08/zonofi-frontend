@@ -154,9 +154,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
-            totalActive={submitResponse?.data?.totalActive}
-            totalInactive={submitResponse?.data?.totalInactive}
-            totalUnderPromotions={submitResponse?.data?.totalUnderPromotions}
+            totalActive={submitResponse?.data?.totalActive ?? 0}
+            totalInactive={submitResponse?.data?.totalInactive ?? 0}
+            totalUnderPromotions={
+              submitResponse?.data?.totalUnderPromotions ?? 0
+            }
           />
         ) : (
           <Header

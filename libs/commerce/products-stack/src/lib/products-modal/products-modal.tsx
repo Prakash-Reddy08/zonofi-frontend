@@ -110,10 +110,13 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       includeFacets: true,
       searchKey: searchKey,
     };
-    fetch({
-      workspaceId: workspaceId,
+    const params = {
       pageNo: pageNo,
       pageSize: pageSize,
+    };
+    fetch({
+      workspaceId: workspaceId,
+      params: params,
       body: payloadObj,
     });
   }, [searchKey, pageNo]);
