@@ -134,13 +134,13 @@ const PrincipalHeader = ({
     linkTo(`/admin/principal/emptyOrder`);
   };
 
-  // useEffect(() => {
-  //   sharedContext &&
-  //     setSharedContext({
-  //       ...sharedContext,
-  //       productFilter: appliedFilters,
-  //     });
-  // }, [appliedFilters]);
+  useEffect(() => {
+    sharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        productFilter: appliedFilters,
+      });
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
