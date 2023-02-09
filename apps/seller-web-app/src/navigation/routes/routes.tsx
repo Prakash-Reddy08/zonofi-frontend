@@ -322,9 +322,6 @@ const linking = {
               schemes: {
                 path: 'schemes',
               },
-              orderDetails: {
-                path: 'orderDetails'
-              },
               emptyOrder: {
                 path: 'emptyOrder',
               },

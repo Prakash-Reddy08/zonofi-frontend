@@ -170,14 +170,6 @@ export const screens = [
     hide: true,
   },
   {
-    path: 'orderDetails',
-    name: 'orderDetails',
-    icon: 'stream',
-    component: CommerceSchemes,
-    layout: '/admin',
-    hide: true,
-  },
-  {
     path: 'emptyOrder',
     name: 'EmptyOrderView',
     icon: 'stream',

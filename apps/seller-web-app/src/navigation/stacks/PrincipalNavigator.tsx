@@ -132,13 +132,6 @@ const PrincipalsNavigator = (props) => {
             }}
           />
           <Principal.Screen
-            name="orderDetails"
-            component={CommerceSchemes}
-            options={{
-              header: () => <PrincipalHeader />,
-            }}
-          />
-          <Principal.Screen
             name="emptyOrder"
             component={CommerceEmptyOrderAppWebView}
             options={{
