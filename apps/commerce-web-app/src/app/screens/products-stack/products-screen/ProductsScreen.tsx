@@ -39,21 +39,33 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [molecule, setMolecule] = useState([]);
   const appliedFilters: FilterInputs = sharedContext?.productFilter;
   const searchKey = sharedContext?.productSearchKey;
-
   const getData = (facetFilter: ProductFacetFilter[]) => {
-    post({
-      workspaceId: selectedPrincipal.sellerId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageSize,
-        customerWorksapceId: selectedPrincipal?.customerId,
-      },
-      body: {
-        searchKey: searchKey,
-        includeFacets: true,
-        facetFilter: facetFilter,
-      },
-    });
+    editIcon
+      ? post({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+          },
+          body: {
+            searchKey: searchKey,
+            includeFacets: true,
+            facetFilter: facetFilter,
+          },
+        })
+      : post({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+            customerWorksapceId: selectedPrincipal?.customerId,
+          },
+          body: {
+            searchKey: searchKey,
+            includeFacets: true,
+            facetFilter: facetFilter,
+          },
+        });
   };
 
   useEffect(() => {

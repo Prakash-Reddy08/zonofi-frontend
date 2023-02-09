@@ -48,6 +48,7 @@ interface SmartFilterProps {
   customersList?: any;
   productsFacetsList?: any;
   hierarchyRoutesList?: any;
+  salesPage?: boolean;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -58,6 +59,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   booleanInputItemOptions,
   stringInputItemOptions,
   hierarchyRoutesList,
+  salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
@@ -73,11 +75,14 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.productsFacets:
-            productsFacetsList({
-              sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-              workspaceId: workspaceId,
-              customerWorksapceId: selectedPrincipal?.workspaceId,
-            });
+            salesPage
+              ? productsFacetsList({
+                  workspaceId: workspaceId,
+                })
+              : productsFacetsList({
+                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+                  customerWorksapceId: selectedPrincipal?.workspaceId,
+                });
             break;
           default:
             break;
@@ -101,7 +106,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, []);
+  }, [salesPage]);
 
   const storeFilterInputs = useAppSelector(getFilters);
 

@@ -91,6 +91,7 @@ const SalesHeader = ({
         productSearchKey: searchKey,
       });
   }, [searchKey, products]);
+
   useEffect(() => {
     if (route.name) {
       sharedContext &&
@@ -314,6 +315,7 @@ const SalesHeader = ({
                 </TouchableOpacity>
                 <SmartFilter
                   listInputItemOptions={[ListInputItemOptions.productsFacets]}
+                  salesPage={true}
                 />
                 <TouchableOpacity
                   onPress={() => {
