@@ -74,7 +74,6 @@ const SalesHeader = ({
       setButtonVariant('');
     }
   }, [sharedContext]);
-  console.log(route?.name, sharedContext, 'sharedContext');
 
   useEffect(() => {
     sharedContext &&

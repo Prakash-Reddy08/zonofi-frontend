@@ -160,9 +160,9 @@ export const OrderScreen: React.FC = () => {
             startRecord={response?.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
             lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-            totalOrders={response?.data?.totalOrders}
-            totalOrderValue={response?.data?.totalOrderValue}
-            totalAmountSaved={response?.data?.totalAmountSaved}
+            totalOrders={response?.data?.totalOrders ?? '0'}
+            totalOrderValue={response?.data?.totalOrderValue ?? '0'}
+            totalAmountSaved={response?.data?.totalAmountSaved ?? '0'}
           />
           <OrderList
             orderList={response?.data?.order}
