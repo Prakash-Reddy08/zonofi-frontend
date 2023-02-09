@@ -178,6 +178,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       postProductData(selectedPrincipal.sellerId);
       // closeDrawer();
     } else {
+      console.log('mandatory fields');
       dispatch(
         showToast({
           message: 'Please fill the mandatory fields',

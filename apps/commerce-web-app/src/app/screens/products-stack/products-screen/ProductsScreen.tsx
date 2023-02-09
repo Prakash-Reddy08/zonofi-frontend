@@ -1,4 +1,8 @@
-import { LinearGradientCard, SharedDataContext } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  SharedDataContext,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   ProductDetailsDrawer,
@@ -21,6 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { Header } from '@zonofi/commerce-design-system';
+import { View } from 'react-native';
 
 interface ProductsScreenProps {}
 
@@ -159,43 +164,51 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           height: '100%',
         }}
       >
-        {editIcon ? (
-          <ProductsHeader
-            startRecord={submitResponse?.data?.startRecord ?? 0}
-            endRecord={submitResponse?.data?.endRecord ?? 0}
-            totalRecords={submitResponse?.data?.total ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
-            totalActive={submitResponse?.data?.totalActive ?? 0}
-            totalInactive={submitResponse?.data?.totalInactive ?? 0}
-            totalUnderPromotions={
-              submitResponse?.data?.totalUnderPromotions ?? 0
-            }
-          />
+        {submitResponse?.isLoading ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
         ) : (
-          <Header
-            title={'Products View'}
-            allowSearch={false}
-            totalRecords={submitResponse.data?.total}
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            startRecord={submitResponse?.data?.startRecord ?? 0}
-            endRecord={submitResponse?.data?.endRecord ?? 0}
-            lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
-            allowDateFilter={false}
-            allowFilter={false}
-          />
+          <>
+            {editIcon ? (
+              <ProductsHeader
+                startRecord={submitResponse?.data?.startRecord ?? 0}
+                endRecord={submitResponse?.data?.endRecord ?? 0}
+                totalRecords={submitResponse?.data?.total ?? 0}
+                setPageNo={setPageNo}
+                pageNo={pageNo}
+                lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+                totalActive={submitResponse?.data?.totalActive ?? 0}
+                totalInactive={submitResponse?.data?.totalInactive ?? 0}
+                totalUnderPromotions={
+                  submitResponse?.data?.totalUnderPromotions ?? 0
+                }
+              />
+            ) : (
+              <Header
+                title={'Products View'}
+                allowSearch={false}
+                totalRecords={submitResponse.data?.total ?? 0}
+                pageNo={pageNo}
+                setPageNo={setPageNo}
+                startRecord={submitResponse?.data?.startRecord ?? 0}
+                endRecord={submitResponse?.data?.endRecord ?? 0}
+                lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+                allowDateFilter={false}
+                allowFilter={false}
+              />
+            )}
+            <div style={{ height: '80%' }}>
+              <ProductsDisplayList
+                facets={facets}
+                data={molecule ?? []}
+                setEditableView={setEditableView}
+                setIsOpen={setIsOpen}
+                setSelectedId={setSelectedId}
+              />
+            </div>
+          </>
         )}
-        <div style={{ height: '80%' }}>
-          <ProductsDisplayList
-            facets={facets}
-            data={molecule ?? []}
-            setEditableView={setEditableView}
-            setIsOpen={setIsOpen}
-            setSelectedId={setSelectedId}
-          />
-        </div>
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={isOpen}

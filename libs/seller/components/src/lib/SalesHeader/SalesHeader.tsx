@@ -89,14 +89,14 @@ const SalesHeader = ({
     dispatchAppliedFilters(appliedFilters);
   }, [appliedFilters]);
 
-  useEffect(() => {
-    sharedContext &&
-      products &&
-      setSharedContext({
-        ...sharedContext,
-        productSearchKey: searchKey,
-      });
-  }, [searchKey, products]);
+  // useEffect(() => {
+  //   sharedContext &&
+  //     products &&
+  //     setSharedContext({
+  //       ...sharedContext,
+  //       productSearchKey: searchKey,
+  //     });
+  // }, [searchKey, products]);
 
   useEffect(() => {
     if (route.name) {
@@ -224,19 +224,38 @@ const SalesHeader = ({
             color={'#9295A5'}
             onPress={() => {
               setText('');
-              setSearchKey('');
+              products &&
+                setSharedContext &&
+                setSharedContext({
+                  ...sharedContext,
+                  productSearchKey: '',
+                });
             }}
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => setSearchKey(text)}>
+          <TouchableOpacity
+            onPress={() =>
+              products &&
+              setSharedContext &&
+              setSharedContext({
+                ...sharedContext,
+                productSearchKey: text,
+              })
+            }
+          >
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
-            setSearchKey('');
+            products &&
+              setSharedContext &&
+              setSharedContext({
+                ...sharedContext,
+                productSearchKey: '',
+              });
           }}
         >
           <img src={SVGS.CloseIconSVG} alt="" height="20px" />
