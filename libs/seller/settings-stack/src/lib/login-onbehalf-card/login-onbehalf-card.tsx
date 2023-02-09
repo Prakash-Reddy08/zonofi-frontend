@@ -40,7 +40,6 @@ export const LoginOnbehalfCard: React.FC<LoginOnbehalfCardProps> = ({
     }
   };
 
-  console.warn(submitResponse);
   useEffect(() => {
     if (submitResponse?.isSuccess) {
       fetchWorkspace();
@@ -53,12 +52,11 @@ export const LoginOnbehalfCard: React.FC<LoginOnbehalfCardProps> = ({
         showToast({
           canDisplay: true,
           //@ts-ignore
-          message: submitResponse?.error?.data?.message,
+          message: Strings.INCORRECT_NUMBER,
           responseStatus: 'Error',
-          type: ErrorVariants.WARNING,
+          type: ErrorVariants.DANGER,
         })
       );
-      dispatch(logOut());
     }
   }, [submitResponse]);
   useEffect(() => {
