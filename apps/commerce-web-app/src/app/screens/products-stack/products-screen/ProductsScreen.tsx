@@ -37,7 +37,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
   const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [molecule, setMolecule] = useState([]);
-  const appliedFilters: FilterInputs = sharedContext?.productFilter;
+  // const appliedFilters: FilterInputs = sharedContext?.productFilter;
+  const appliedFilters = useAppSelector(getSelectedFilters);
   const searchKey = sharedContext?.productSearchKey;
   const getData = (facetFilter: ProductFacetFilter[]) => {
     editIcon

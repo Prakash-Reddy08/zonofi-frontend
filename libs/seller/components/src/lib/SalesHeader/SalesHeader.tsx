@@ -35,6 +35,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { SharedDataContext } from '@zonofi/shared';
 import { AlertMessage } from '../AlertMessage';
+import { useRTKStore } from '@zonofi/seller-utilities';
 
 const SalesHeader = ({
   linkedWorkSpaces,
@@ -63,6 +64,7 @@ const SalesHeader = ({
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const [text, setText] = useState(searchKey);
+  const { dispatchAppliedFilters } = useRTKStore();
 
   console.log(appliedFilters, 'sales filters');
   useEffect(() => {
@@ -75,12 +77,16 @@ const SalesHeader = ({
     }
   }, [sharedContext]);
 
+  // useEffect(() => {
+  //   sharedContext &&
+  //     setSharedContext({
+  //       ...sharedContext,
+  //       productFilter: appliedFilters,
+  //     });
+  // }, [appliedFilters]);
+
   useEffect(() => {
-    sharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        productFilter: appliedFilters,
-      });
+    dispatchAppliedFilters(appliedFilters);
   }, [appliedFilters]);
 
   useEffect(() => {
