@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -7,14 +7,8 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import {
-  isFetchBaseQueryError,
-  LinearGradientCard,
-  LoadingSpinner,
-  SharedDataContext,
-} from '@zonofi/shared';
+import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
-import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -59,30 +53,7 @@ export const OrderScreen: React.FC = () => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
 
-  const { setSharedContext, sharedContext } = useContext(SharedDataContext);
-
   const navigate = useNavigate();
-  React.useEffect(() => {
-    if (
-      response?.isError &&
-      isFetchBaseQueryError(response.error) &&
-      response.error.status === 401
-    ) {
-      setSharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          tokenExpired: true,
-        });
-    }
-    if (!response?.isFetching) {
-      setSharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          route: ROUTES.ORDER_LIST,
-          orderUpdated: false,
-        });
-    }
-  }, [response]);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     const oldSelectedFilter = new Map(selectedFilters);

@@ -1,9 +1,5 @@
-import {
-  LinearGradientCard,
-  SharedDataContext,
-  LoadingSpinner,
-} from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import React, { useEffect, useState } from 'react';
 import {
   ProductDetailsDrawer,
   ProductsDisplayList,
@@ -14,16 +10,17 @@ import {
   addFacetData,
   dispatch,
   Facets,
-  FilterInputs,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   getSelectedFilters,
   ProductFacet,
   ProductFacetFilter,
   ProductVariants,
   useAppSelector,
   useGetProductsListMutation,
+  getCreateProduct,
+  updateCreateProduct,
 } from '@zonofi/seller-rtk-store';
-import { ROUTES } from '../../../navigation';
 import { Header } from '@zonofi/commerce-design-system';
 import { View } from 'react-native';
 
@@ -31,7 +28,6 @@ interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
-  // const [searchKey, setSearchKey] = useState('');
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -40,11 +36,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [molecule, setMolecule] = useState([]);
-  // const appliedFilters: FilterInputs = sharedContext?.productFilter;
+  const createProduct = useAppSelector(getCreateProduct);
   const appliedFilters = useAppSelector(getSelectedFilters);
-  const searchKey = sharedContext?.productSearchKey;
+  const searchKey = useAppSelector(getSearchKey);
+
   const getData = (facetFilter: ProductFacetFilter[]) => {
     editIcon
       ? post({
@@ -141,21 +137,15 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       dispatch(addFacetData(submitResponse?.data?.facets));
     }
   }, [submitResponse]);
-  useEffect(() => {
-    setSharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: ROUTES.PRODUCTS_SCREEN,
-      });
-  }, []);
 
   useEffect(() => {
-    if (sharedContext?.createProduct) {
+    if (createProduct) {
       setIsOpen(true);
       setEditableView(true);
       setSelectedId(0);
     }
-  }, [sharedContext]);
+  }, [createProduct]);
+
   return (
     <>
       <LinearGradientCard
@@ -216,11 +206,12 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           setIsOpen(false);
           setSelectedId(0);
           setEditableView(false);
+          dispatch(updateCreateProduct(false));
         }}
         selectedId={selectedId}
         enableIcon={editIcon}
         editableView={editableView}
-        createProduct={sharedContext?.createProduct}
+        createProduct={createProduct}
       />
     </>
   );

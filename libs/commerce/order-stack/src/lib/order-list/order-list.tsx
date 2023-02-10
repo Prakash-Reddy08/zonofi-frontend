@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -9,7 +9,6 @@ import {
   OrderData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SharedDataContext } from '@zonofi/shared';
 
 interface OrderListProps {
   handleSortBy: (value: string, type: string) => void;
@@ -253,7 +252,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                 handleSortBy('DESC', 'subTotalWithTax');
                 setSortByOrderValue('DESC');
               } else {
-                handleSortBy('ASC', 'subTotalWithTax');
+                handleSortBy('ASC', 'totalWithTax');
                 setSortByOrderValue('ASC');
               }
             }}
@@ -313,10 +312,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                   data?.status === 'Active'
                     ? colors.mediumJungleGreen.color
                     : data?.status === 'Cancelled'
-                      ? colors.blackCoffee.color
-                      : data?.status === 'PaymentAuthorized'
-                        ? colors.jade.color
-                        : colors.gunMetal.primary,
+                    ? colors.blackCoffee.color
+                    : data?.status === 'PaymentAuthorized'
+                    ? colors.jade.color
+                    : colors.gunMetal.primary,
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',
@@ -328,10 +327,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                     data?.status === 'Active'
                       ? colors.munsellGreen.color
                       : data?.status === 'Cancelled'
-                        ? colors.venetianRed.color
-                        : data.status === 'PaymentAuthorized'
-                          ? colors.white.color
-                          : colors.manatee.color,
+                      ? colors.venetianRed.color
+                      : data.status === 'PaymentAuthorized'
+                      ? colors.white.color
+                      : colors.manatee.color,
                   margin: 0,
                   textTransform: 'uppercase',
                   fontSize: '12px',
@@ -398,7 +397,9 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    navigate(`/admin/principal/orderDetails?oid=${id}`);
+    principalWorkspaceDetails?.type === 'S'
+      ? navigate(`/admin/sales/orderDetails?oid=${id}`)
+      : navigate(`/admin/principal/orderDetails?oid=${id}`);
   };
 
   return (

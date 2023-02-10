@@ -1,8 +1,6 @@
-import React, { Suspense, useContext, useState } from 'react';
+import React, { Suspense } from 'react';
 import {
   authenticationTokenOperations,
-  dispatch,
-  getAppliedFilters,
   getSelectedPrincipal,
   linkedWorkspacesOperations,
   productsOperations,
@@ -12,11 +10,7 @@ import {
 } from '@zonofi/seller-store';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import {
-  LoadingSpinner,
-  SharedDataContext,
-  SharedDataProvider,
-} from '@zonofi/shared';
+import { LoadingSpinner } from '@zonofi/shared';
 import {
   UploadSalesFloatingNav,
   AlertMessage,
@@ -40,7 +34,6 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const uploadProducts = productsOperations.uploadProductsCSV;
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);

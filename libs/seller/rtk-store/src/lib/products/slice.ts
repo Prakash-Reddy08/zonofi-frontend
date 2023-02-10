@@ -10,6 +10,7 @@ export interface ProductsState {
   facetData: Facets[];
   edit: boolean;
   facetValue: Value[];
+  createProduct: boolean;
 }
 
 export const initialProductsState: ProductsState = {
@@ -18,6 +19,7 @@ export const initialProductsState: ProductsState = {
   facetData: [],
   edit: false,
   facetValue: [],
+  createProduct: false,
 };
 
 export const productsSlice = createSlice({
@@ -31,12 +33,16 @@ export const productsSlice = createSlice({
     addFacetData(state, action: PayloadAction<Facets[]>) {
       state.facetData = action.payload;
     },
+    updateCreateProduct(state, action: PayloadAction<boolean>) {
+      state.createProduct = action.payload;
+    },
   },
 });
 
 export const productsReducer = productsSlice.reducer;
 
-export const { addProducts, addFacetData } = productsSlice.actions;
+export const { addProducts, addFacetData, updateCreateProduct } =
+  productsSlice.actions;
 
 export const getProductsSliceState = (rootState: RootState): ProductsState =>
   rootState[PRODUCTS_FEATURE_KEY];
@@ -49,4 +55,9 @@ export const getProductsData = createSelector(
 export const getFacetsData = createSelector(
   getProductsSliceState,
   (state) => state.facetData
+);
+
+export const getCreateProduct = createSelector(
+  getProductsSliceState,
+  (state) => state.createProduct
 );

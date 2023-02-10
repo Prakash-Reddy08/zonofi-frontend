@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -30,19 +30,12 @@ import {
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { AppliedSmartFilterView } from '../SmartFilter';
+import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
-import { SharedDataContext } from '@zonofi/shared';
-import { AlertMessage } from '../AlertMessage';
 import { useRTKStore } from '@zonofi/seller-utilities';
 
-const SalesHeader = ({
-  linkedWorkSpaces,
-  disable,
-  workspaceData,
-  onCreate,
-}) => {
+const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -58,66 +51,39 @@ const SalesHeader = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [buttonVariant, setButtonVariant] = useState('');
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const [submitloading, setSubmitLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
-  const [searchKey, setSearchKey] = useState('');
-  const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters } = useRTKStore();
+  const [text, setText] = useState('');
+  const {
+    dispatchAppliedFilters,
+    selectCommerceRoute,
+    dispatchSearchKey,
+    createProduct,
+  } = useRTKStore();
+  const commerceRoute = selectCommerceRoute();
 
-  console.log(appliedFilters, 'sales filters');
   useEffect(() => {
-    if (sharedContext?.route?.includes('order-details')) {
-      setButtonVariant('Submit');
-    } else if (sharedContext?.route?.includes('schemes')) {
+    console.log(commerceRoute, route.name, 'selectCommerceRoute');
+    if (
+      route.name?.includes('orders') &&
+      commerceRoute?.route === 'orderDetails'
+    ) {
+      if (commerceRoute?.queryParams === 'PaymentAuthorized')
+        setButtonVariant('SubmitOrder');
+      else if (commerceRoute?.queryParams === 'Confirmed')
+        setButtonVariant('BillOrder');
+      else setButtonVariant('');
+    } else if (route.name?.includes('schemes')) {
       setButtonVariant('CreateScheme');
     } else {
       setButtonVariant('');
     }
-  }, [sharedContext]);
-
-  // useEffect(() => {
-  //   sharedContext &&
-  //     setSharedContext({
-  //       ...sharedContext,
-  //       productFilter: appliedFilters,
-  //     });
-  // }, [appliedFilters]);
+  }, [route, commerceRoute]);
 
   useEffect(() => {
     dispatchAppliedFilters(appliedFilters);
   }, [appliedFilters]);
-
-  // useEffect(() => {
-  //   sharedContext &&
-  //     products &&
-  //     setSharedContext({
-  //       ...sharedContext,
-  //       productSearchKey: searchKey,
-  //     });
-  // }, [searchKey, products]);
-
-  useEffect(() => {
-    if (route.name) {
-      sharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          route: getCommerceAppScreen(route?.name),
-          orderId: route?.params?.orderId ?? 0,
-          orderUpdated: false,
-        });
-    }
-  }, [route]);
-
-  const getCommerceAppScreen = (screen: string) => {
-    if (screen === 'orders')
-      return route?.params?.orderId ? '/order-details' : '/order-list';
-    else if (screen === 'schemes') return '/schemes';
-    else if (screen === 'createScheme') return '/create-scheme';
-    else if (screen === 'ledger') return '/ledgers';
-    else if (screen === 'products') return '/products';
-  };
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
@@ -155,21 +121,14 @@ const SalesHeader = ({
   }, []);
 
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.orderId?.toString().match(/\d/g).join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: workspaceData?.id,
       //bad Patch
       orderId: orderId,
-      status: 'Confirmed',
+      status: buttonVariant === 'SubmitOrder' ? 'WaitingForCNF' : 'Billed',
     };
     const res = await dispatch(changeOrderDetailsStatus(payload));
-    if (res) {
-      setSharedContext({
-        ...sharedContext,
-        orderUpdated: true,
-      });
-    }
     AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
@@ -224,38 +183,19 @@ const SalesHeader = ({
             color={'#9295A5'}
             onPress={() => {
               setText('');
-              products &&
-                setSharedContext &&
-                setSharedContext({
-                  ...sharedContext,
-                  productSearchKey: '',
-                });
+              dispatchSearchKey('');
             }}
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity
-            onPress={() =>
-              products &&
-              setSharedContext &&
-              setSharedContext({
-                ...sharedContext,
-                productSearchKey: text,
-              })
-            }
-          >
+          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
-            products &&
-              setSharedContext &&
-              setSharedContext({
-                ...sharedContext,
-                productSearchKey: '',
-              });
+            dispatchSearchKey('');
           }}
         >
           <img src={SVGS.CloseIconSVG} alt="" height="20px" />
@@ -287,12 +227,12 @@ const SalesHeader = ({
             )}
             {disable ? (
               <View style={[styles.tabView, { width: '50rem' }]}>
-                {tab('Customers', customers, () => { }, disable)}
-                {tab('Ledgers', ledger, () => { }, disable)}
-                {tab('Orders', ordersApp, () => { }, disable)}
-                {tab('Invoices', invoices, () => { }, disable)}
-                {tab('Products', products, () => { }, disable)}
-                {tab('Schemes', schemesApp, () => { }, disable)}
+                {tab('Customers', customers, () => {}, disable)}
+                {tab('Ledgers', ledger, () => {}, disable)}
+                {tab('Orders', ordersApp, () => {}, disable)}
+                {tab('Invoices', invoices, () => {}, disable)}
+                {tab('Products', products, () => {}, disable)}
+                {tab('Schemes', schemesApp, () => {}, disable)}
               </View>
             ) : (
               <View style={styles.tabView}>
@@ -342,11 +282,7 @@ const SalesHeader = ({
                   listInputItemOptions={[ListInputItemOptions.productsFacets]}
                   salesPage={true}
                 />
-                <TouchableOpacity
-                  onPress={() => {
-                    setSharedContext({ ...sharedContext, createProduct: true });
-                  }}
-                >
+                <TouchableOpacity onPress={() => createProduct(true)}>
                   <LinearGradient
                     colors={['#49CCA0', '#00AA70']}
                     start={{ x: 0, y: 0.5 }}
@@ -362,7 +298,7 @@ const SalesHeader = ({
             )}
           </View>
         )}
-        {ordersApp && buttonVariant === 'Submit' && (
+        {ordersApp && buttonVariant !== '' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -380,7 +316,11 @@ const SalesHeader = ({
             {submitloading ? (
               <ActivityIndicator size={'small'} color={'#FFFFFF'} />
             ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>Confirm</Text>
+              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                {buttonVariant === 'SubmitOrder'
+                  ? 'Submit Order'
+                  : 'Bill Order'}
+              </Text>
             )}
           </TouchableOpacity>
         )}
@@ -518,7 +458,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

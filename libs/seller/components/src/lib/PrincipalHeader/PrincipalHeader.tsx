@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -35,13 +35,11 @@ import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { AppliedSmartFilterView } from '../SmartFilter';
-import { SharedDataContext } from '@zonofi/shared';
 import { useRTKStore } from '@zonofi/seller-utilities';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
-  disable,
+  disable = false,
   workspaceData,
   getLedgerPartyList,
 }) => {
@@ -60,51 +58,37 @@ const PrincipalHeader = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
   const [buttonVariant, setButtonVariant] = useState('');
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters, selectCommerceRoute } = useRTKStore();
-  console.log(selectCommerceRoute(), 'selectCommerceRoute')
+  const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
+    useRTKStore();
+  const commerceRoute = selectCommerceRoute();
+
+  console.log(commerceRoute, route.name, 'selectCommerceRoute');
+
   useEffect(() => {
     if (route.name?.includes('orders')) {
-      setButtonVariant('CreateOrder');
-    } else if (route.name?.includes('orderDetails')) {
-      setButtonVariant('SubmitOrder');
+      if (commerceRoute?.route === 'orderDetails')
+        if (commerceRoute?.queryParams === 'WaitingForCNF')
+          setButtonVariant('ConfirmOrder');
+        else setButtonVariant('');
+      else setButtonVariant('CreateOrder');
     } else {
       setButtonVariant('');
     }
-  }, [route]);
-
-  // useEffect(() => {
-  //   if (route.name) {
-  //     sharedContext &&
-  //       setSharedContext({
-  //         ...sharedContext,
-  //         route: getCommerceAppScreen(route?.name),
-  //         orderId: route?.params?.orderId ?? 0,
-  //         orderUpdated: false,
-  //       });
-  //   }
-  // }, [route]);
+  }, [route, commerceRoute]);
 
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
       //bad Patch
       orderId: orderId,
-      status: 'WaitingForCNF',
+      status: 'Confirmed',
     };
-    const res = await dispatch(changeOrderDetailsStatus(payload));
-    if (res) {
-      setSharedContext({
-        ...sharedContext,
-        orderUpdated: true,
-      });
-    }
+    await dispatch(changeOrderDetailsStatus(payload));
     AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
@@ -117,23 +101,6 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
-  };
-
-  const getCommerceAppScreen = (screen: string) => {
-    if (screen === 'orders')
-      return route?.params?.orderId ? '/order-details' : '/admin/principal/orders';
-    else if (screen === 'schemes') return '/admin/principal/schemes';
-    else if (screen === 'emptyOrder') return '/empty-order';
-    else if (screen === 'products') return '/admin/principal/products';
-  };
-
-  const navigateToEmptyOrderAndUpdatedTheContext = () => {
-    sharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: '/empty-order',
-      });
-    linkTo(`/admin/principal/emptyOrder`);
   };
 
   useEffect(() => {
@@ -195,38 +162,19 @@ const PrincipalHeader = ({
             color={'#9295A5'}
             onPress={() => {
               setText('');
-              products &&
-                setSharedContext &&
-                setSharedContext({
-                  ...sharedContext,
-                  productSearchKey: '',
-                });
+              dispatchSearchKey('');
             }}
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity
-            onPress={() =>
-              products &&
-              setSharedContext &&
-              setSharedContext({
-                ...sharedContext,
-                productSearchKey: text,
-              })
-            }
-          >
+          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
-            products &&
-              setSharedContext &&
-              setSharedContext({
-                ...sharedContext,
-                productSearchKey: '',
-              });
+            dispatchSearchKey('');
           }}
         >
           <img src={SVGS.CloseIconSVG} alt="" height="20px" />
@@ -584,8 +532,7 @@ const PrincipalHeader = ({
         !NewAppPrincipalIds?.includes(
           selectedPrincipal?.principalWorkspaceId
         ) &&
-        buttonVariant !== '' &&
-        !sharedContext?.emptyOrder && (
+        buttonVariant !== '' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -595,20 +542,20 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
+              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
             }}
             onPress={async () => {
-              buttonVariant === 'SubmitOrder'
+              buttonVariant === 'ConfirmOrder'
                 ? await handleSubmitOrder()
-                : navigateToEmptyOrderAndUpdatedTheContext();
+                : linkTo(`/admin/principal/emptyOrder`);
             }}
           >
-            {buttonVariant === 'SubmitOrder' ? (
+            {buttonVariant === 'ConfirmOrder' ? (
               submitloading ? (
                 <ActivityIndicator size={'small'} color={'#FFFFFF'} />
               ) : (
                 <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Submit Order
+                  Confirm Order
                 </Text>
               )
             ) : (
@@ -918,7 +865,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations
