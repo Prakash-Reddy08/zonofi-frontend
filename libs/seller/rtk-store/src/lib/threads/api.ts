@@ -1,5 +1,10 @@
 import { Api } from '../../lib';
-import { CreateThreadResponse, Thread } from './model';
+import {
+  Thread,
+  SearchedThreadResponse,
+  Member2,
+  CreateThreadResponse,
+} from './model';
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -12,6 +17,32 @@ export const threadsApi = Api.injectEndpoints({
       },
       transformResponse: (response: any) => {
         return response?.records;
+      },
+    }),
+    getThreadSearch: builder.query<
+      SearchedThreadResponse,
+      { workspaceId: string; threadSearch: string }
+    >({
+      query(args) {
+        return {
+          url: `channels/threads/search/${args.workspaceId}?searchKey=${args.threadSearch}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (response: SearchedThreadResponse) => {
+        return response;
+      },
+    }),
+    createSingleThread: builder.mutation<
+      Member2,
+      { workspaceId: string; user: { userId: string } }
+    >({
+      query: (args) => {
+        return {
+          url: `channels/threads/createSingleThread/${args.workspaceId}`,
+          method: 'POST',
+          body: args.user,
+        };
       },
     }),
     publishMessageToThread: builder.mutation<
@@ -33,5 +64,9 @@ export const threadsApi = Api.injectEndpoints({
   }),
 });
 
-export const { useLazyGetThreadsQuery, usePublishMessageToThreadMutation } =
-  threadsApi;
+export const {
+  useLazyGetThreadsQuery,
+  useLazyGetThreadSearchQuery,
+  useCreateSingleThreadMutation,
+  usePublishMessageToThreadMutation,
+} = threadsApi;

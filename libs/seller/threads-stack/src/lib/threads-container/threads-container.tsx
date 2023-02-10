@@ -9,7 +9,7 @@ import {
   FlatList,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import ThreadListItem from '../thread-list-item/thread-list-item';
+import { ThreadListItem, ThreadSearchList } from '@zonofi/seller-threads-stack';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '@zonofi/shared';
@@ -139,15 +139,22 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
     <View style={styles.mainView}>
       <View style={{ width: '30%' }}>
         <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
-        <FlatList
-          data={threadsList ?? []}
-          keyExtractor={(item, index) => `key-${item?.id}`}
-          renderItem={renderThreadChannels}
-          ListFooterComponent={renderFooter}
-          onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.5}
-          showsHorizontalScrollIndicator={false}
-        />
+        {threadSearch ? (
+          <ThreadSearchList
+            threadSearch={threadSearch}
+            setThreadSearch={setThreadSearch}
+          />
+        ) : (
+          <FlatList
+            data={threadsList ?? []}
+            keyExtractor={(item, index) => `key-${item?.id}`}
+            renderItem={renderThreadChannels}
+            ListFooterComponent={renderFooter}
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.5}
+            showsHorizontalScrollIndicator={false}
+          />
+        )}
       </View>
       <LinearGradient
         colors={[

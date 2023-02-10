@@ -99,6 +99,53 @@ interface avatar {
 export interface TotalRecord {
   count: number;
 }
+
+export interface SearchedThreadResponse {
+  members: Member2[];
+  groupThreads: GroupThread[];
+  issueThreads: IssueThread[];
+}
+
+export interface Member2 {
+  channelName: string;
+  userId: string;
+  channelId: string;
+  description: any;
+  channelType: string;
+  channelSubType: string;
+  createdDate: string;
+  updatedDate: string;
+  membersCount: number;
+  members: any[];
+}
+
+export interface GroupThread {
+  channelName: string;
+  channelId: string;
+  description: string;
+  channelType: string;
+  channelSubType: string;
+  createdDate: string;
+  updatedDate: string;
+  membersCount: MembersCount;
+  members: string | undefined[];
+}
+
+interface MembersCount {
+  count: number;
+}
+
+export interface IssueThread {
+  channelName: string;
+  channelId: string;
+  description: string;
+  channelType: string;
+  channelSubType: string;
+  createdDate: string;
+  updatedDate: string;
+  membersCount: MembersCount;
+  members: string[];
+}
 export interface ThreadUser {
   mobile: string;
   firstName: string;
