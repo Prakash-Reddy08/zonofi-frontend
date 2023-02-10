@@ -1,5 +1,5 @@
 import { Api } from '../../lib';
-import { Thread } from './model';
+import { Thread, SearchedThreadResponse, Member2 } from './model';
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,7 +14,37 @@ export const threadsApi = Api.injectEndpoints({
         return response?.records;
       },
     }),
+    getThreadSearch: builder.query<
+      SearchedThreadResponse,
+      { workspaceId: string; threadSearch: string }
+    >({
+      query(args) {
+        return {
+          url: `channels/threads/search/${args.workspaceId}?searchKey=${args.threadSearch}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (response: SearchedThreadResponse) => {
+        return response;
+      },
+    }),
+    createSingleThread: builder.mutation<
+      Member2,
+      { workspaceId: string; user: { userId: string } }
+    >({
+      query: (args) => {
+        return {
+          url: `channels/threads/createSingleThread/${args.workspaceId}`,
+          method: 'POST',
+          body: args.user,
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetThreadsQuery } = threadsApi;
+export const {
+  useLazyGetThreadsQuery,
+  useLazyGetThreadSearchQuery,
+  useCreateSingleThreadMutation,
+} = threadsApi;
