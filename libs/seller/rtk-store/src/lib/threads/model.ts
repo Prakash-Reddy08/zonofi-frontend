@@ -99,3 +99,53 @@ interface avatar {
 export interface TotalRecord {
   count: number;
 }
+export interface ThreadUser {
+  mobile: string;
+  firstName: string;
+  lastName?: any;
+  city?: any;
+  email: string;
+  id: string;
+  userType?: any;
+  profilePic?: any;
+  subtitle?: any;
+  address?: any;
+}
+
+export interface ThreadMember {
+  user: ThreadUser;
+  id: string;
+  role: string;
+  isRemoved: boolean;
+  hasLeft: boolean;
+  subscriptionDate: Date;
+  unSubscriptionDate?: any;
+}
+
+export interface ThreadMembersCount {
+  count: number;
+}
+
+export interface CreateThreadResponse {
+  id: string;
+  channelName: string;
+  linkedWorkspaceId?: any;
+  accessType: string;
+  profilePic?: any;
+  contentType?: any;
+  createdDate: Date;
+  updatedDate: Date;
+  updatedBy: string;
+  workspaceId?: any;
+  description: string;
+  ownerId: string;
+  isDefault: boolean;
+  customerGroupId?: any;
+  groupsId?: any;
+  appId?: any;
+  parentChannelId?: any;
+  channelType: string;
+  channelSubType: string;
+  members: ThreadMember[];
+  membersCount: ThreadMembersCount;
+}

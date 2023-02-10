@@ -1,4 +1,3 @@
-/* eslint-disable no-tabs */
 import React, { useState } from 'react';
 import { View, Keyboard, Text, Platform, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -6,7 +5,6 @@ import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Send } from 'react-native-gifted-chat';
 import { Composer, CustomSendButton } from '../../lib';
-import { withTheme } from 'react-native-paper';
 import { isWeb } from '@zonofi/shared';
 
 export const InputToolbar = (props) => {
@@ -157,11 +155,11 @@ export const InputToolbar = (props) => {
     );
   };
 
-  let isReply = !_isEmpty(props.replyingFor)
+  const isReply = !_isEmpty(props.replyingFor)
     ? styles.borderRadiusBottomInputContainer
     : styles.borderRadiusTopInputContainer;
 
-  let footerColor = !_isEmpty(props.replyingFor)
+  const footerColor = !_isEmpty(props.replyingFor)
     ? styles.footerBgColor
     : styles.footerReplyBgColor;
 

@@ -1,5 +1,5 @@
 import { Api } from '../../lib';
-import { Thread } from './model';
+import { CreateThreadResponse, Thread } from './model';
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,7 +14,24 @@ export const threadsApi = Api.injectEndpoints({
         return response?.records;
       },
     }),
+    publishMessageToThread: builder.mutation<
+      CreateThreadResponse,
+      {
+        req: any;
+        workspaceId: string;
+      }
+    >({
+      query: (arg) => {
+        return {
+          url: `channels/publishToThread/${arg.workspaceId}`,
+          body: arg.req,
+          method: 'POST',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetThreadsQuery } = threadsApi;
+export const { useLazyGetThreadsQuery, usePublishMessageToThreadMutation } =
+  threadsApi;

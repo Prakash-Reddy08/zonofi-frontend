@@ -231,7 +231,7 @@ export const Conversation = (props) => {
       fName: userData.firstName,
       lName: userData.lastName,
       email: userData.email,
-
+      id: userData.id,
       avatar: userData.avatar,
       mbl: userData.mobile,
     };
@@ -422,7 +422,12 @@ export const Conversation = (props) => {
     }
   };
   const renderChatFooter = () => {
-    return <ChatFooter {...props}></ChatFooter>;
+    return (
+      <ChatFooter
+        replyingFor={replyingFor}
+        resetReplyingFor={setReplyingFor}
+      ></ChatFooter>
+    );
   };
 
   const renderMessage = (props: MessageProps<IMessage>) => {

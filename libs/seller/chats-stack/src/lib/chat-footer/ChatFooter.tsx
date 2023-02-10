@@ -24,7 +24,6 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-
   if (!_.isEmpty(replyingFor)) {
     return (
       <View style={styles.footerContainer}>
@@ -55,11 +54,11 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
                 fontSize.p1,
                 styles.footerText,
                 {
-                  color: 'red',
+                  color: 'white',
                 },
               ]}
             >
-              {replyingFor.user?.firstName}
+              {replyingFor?.user?.firstName ?? replyingFor?.user?.fName}
             </Text>
             <Text
               numberOfLines={1}
