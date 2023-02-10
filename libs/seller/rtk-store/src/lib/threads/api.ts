@@ -1,5 +1,10 @@
 import { Api } from '../../lib';
-import { Thread, SearchedThreadResponse, Member2 } from './model';
+import {
+  Thread,
+  SearchedThreadResponse,
+  Member2,
+  CreateThreadResponse,
+} from './model';
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -40,6 +45,22 @@ export const threadsApi = Api.injectEndpoints({
         };
       },
     }),
+    publishMessageToThread: builder.mutation<
+      CreateThreadResponse,
+      {
+        req: any;
+        workspaceId: string;
+      }
+    >({
+      query: (arg) => {
+        return {
+          url: `channels/publishToThread/${arg.workspaceId}`,
+          body: arg.req,
+          method: 'POST',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
@@ -47,4 +68,5 @@ export const {
   useLazyGetThreadsQuery,
   useLazyGetThreadSearchQuery,
   useCreateSingleThreadMutation,
+  usePublishMessageToThreadMutation,
 } = threadsApi;

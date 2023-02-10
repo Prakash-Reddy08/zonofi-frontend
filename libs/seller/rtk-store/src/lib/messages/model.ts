@@ -307,6 +307,7 @@ export interface UserData {
   lName: string;
   avatar?: UserAvatar;
   email: string;
+  id:string;
 }
 export interface UserAvatar {
   mimeType: string;

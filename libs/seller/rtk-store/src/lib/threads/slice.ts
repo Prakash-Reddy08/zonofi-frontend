@@ -15,6 +15,8 @@ export const threadsSlice = createSlice({
   initialState: threadsAdapter.getInitialState(),
   reducers: {
     replaceThreads: threadsAdapter.setAll,
+    //   addThreads: threadsAdapter.addOne,
+    addThread:threadsAdapter.addOne,
     updateThread: threadsAdapter.upsertOne,
     removeThread: threadsAdapter.removeOne,
     updateThreads: threadsAdapter.upsertMany,
@@ -38,4 +40,5 @@ export const {
   updateThreads,
   removeThread,
   replaceThreads,
+  addThread
 } = threadsSlice.actions;
