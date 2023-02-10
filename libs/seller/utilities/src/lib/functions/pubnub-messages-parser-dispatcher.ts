@@ -12,6 +12,7 @@ import {
   OrderMessage,
   removeMessages,
   store,
+  threadsApi,
   unreadMessegeObjectUpdateInTree,
   updateChannel,
   updateMediaItems,
@@ -152,7 +153,7 @@ const getMessageFromV1 = (message: any) => {
       lName: message.user.lastName ?? '',
       mbl: message.user.mobile ?? '',
       wId: message.user.workspaceId ?? '',
-      id: message.user.id,
+      id: message.user.id ?? '',
       email: message.user.email ?? '',
     },
     system:
@@ -377,12 +378,11 @@ const sendMessages = async (messages: Message[], receiver = false) => {
 
           const replyMessageUID = uuidv4();
           const obj = {
-            memberIds: [],
+            memberIds: [msg?.user?.id ?? ''],
             senderId: msg?.sId,
             conversation: {
               message: {
                 type: 'ChatMessage',
-
                 entity: { ...messageData, repliedFor: replyMessageUID },
               },
               repliedFor: {
@@ -392,6 +392,22 @@ const sendMessages = async (messages: Message[], receiver = false) => {
             },
             workspaceId,
           };
+
+          const response = await dispatch(
+            threadsApi.endpoints.publishMessageToThread.initiate({
+              req: obj,
+              workspaceId,
+            })
+          );
+          if (response) {
+            // dispatch threadRecords
+            // dispatch(addThread(threads));
+
+            // NavigationService.navigateToPath(
+            //   `/admin/threads/chat?threadChannelID=${response?.data?.id}`,
+            // );
+            console.log(response);
+          }
         } else {
           const entityUpdated = _.cloneDeep(messageData);
           if (entityUpdated?.media && !_.isEmpty(entityUpdated?.media)) {

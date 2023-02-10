@@ -109,6 +109,7 @@ export const ChannelsScreen = () => {
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
+            setForwardModal={setForwardModal}
             setOpenChannelModal={setOpenChannelModal}
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
@@ -192,6 +193,8 @@ const styles = StyleSheet.create({
     height: '80%',
     backgroundColor: 'rgb(33, 34, 43)',
     borderRadius: 12,
+    margin:"auto",
+    alignSelf:"center"
   },
   createChannelView: {
     width: 547,
