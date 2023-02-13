@@ -223,6 +223,7 @@ const getMessageFromV1 = (message) => {
       lName: message.user.lastName ?? '',
       mbl: message.user.mobile ?? '',
       email: message.user.email ?? '',
+      id:message.user.id ?? ''
     },
     system:
       message.messageType === 'CLAIM' ||

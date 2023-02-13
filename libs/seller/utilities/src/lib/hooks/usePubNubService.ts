@@ -223,7 +223,7 @@ export const usePubNubService = () => {
           );
           const { channels, messages, mediaItems } = parsePubNubMessage(
             channelData,
-            channelData[0].timetoken,
+            channelData[0]?.timetoken,
             user.id
           );
           console.log(messages, 'RESSS_PUB');
