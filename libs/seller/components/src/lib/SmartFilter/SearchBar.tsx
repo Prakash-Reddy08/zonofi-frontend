@@ -8,7 +8,7 @@ interface SearchBarProps {
   defaultValue?: string;
 }
 
-export const SearchBar: React.FC<SearchBarProps> = ({
+export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   setSearchTerm,
   defaultValue,

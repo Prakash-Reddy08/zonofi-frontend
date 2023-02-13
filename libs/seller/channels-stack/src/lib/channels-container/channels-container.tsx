@@ -42,7 +42,7 @@ enum ChannelType {
 }
 
 interface ChannelsContainerProps {
-  setForwardModal?: (state: boolean, selectedMsgId: string) => void;
+  setForwardModal?: any;
   setOpenDetails: (state: boolean) => void;
   navigate?: () => void;
   channelID: string;

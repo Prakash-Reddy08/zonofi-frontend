@@ -146,7 +146,7 @@ export const screens = [
     hide: true,
   },
   {
-    path: 'commerceApp',
+    path: 'orders',
     name: 'commerce',
     icon: 'stream',
     component: CommerceOrderAppWebView,

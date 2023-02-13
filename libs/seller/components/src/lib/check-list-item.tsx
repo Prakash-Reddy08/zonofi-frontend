@@ -26,7 +26,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       }}
       style={styles.container}
     >
-      {listItem.icon && listItem.icon}
+      {/* {listItem.icon && listItem.icon} */}
       {selectedIds.includes(listItem.id) ? (
         <Icon
           type="material"

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SchemesDetailsDrawer,
   SchemesList,
@@ -7,7 +7,6 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
-  SharedDataContext,
   Strings,
 } from '@zonofi/shared';
 import { Header } from '@zonofi/commerce-design-system';
@@ -19,7 +18,6 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
@@ -69,16 +67,6 @@ export const SchemesScreen: React.FC = () => {
     }
     setFilter(temp);
   }, [selectedFilters]);
-
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
-
-  useEffect(() => {
-    setSharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: ROUTES.SCHEMES_SCREEN,
-      });
-  }, []);
 
   React.useEffect(() => {
     if (tokenValue) {

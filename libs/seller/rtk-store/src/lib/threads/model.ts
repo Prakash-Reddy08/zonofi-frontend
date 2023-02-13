@@ -99,3 +99,100 @@ interface avatar {
 export interface TotalRecord {
   count: number;
 }
+
+export interface SearchedThreadResponse {
+  members: Member2[];
+  groupThreads: GroupThread[];
+  issueThreads: IssueThread[];
+}
+
+export interface Member2 {
+  channelName: string;
+  userId: string;
+  channelId: string;
+  description: any;
+  channelType: string;
+  channelSubType: string;
+  createdDate: string;
+  updatedDate: string;
+  membersCount: number;
+  members: any[];
+}
+
+export interface GroupThread {
+  channelName: string;
+  channelId: string;
+  description: string;
+  channelType: string;
+  channelSubType: string;
+  createdDate: string;
+  updatedDate: string;
+  membersCount: MembersCount;
+  members: string | undefined[];
+}
+
+interface MembersCount {
+  count: number;
+}
+
+export interface IssueThread {
+  channelName: string;
+  channelId: string;
+  description: string;
+  channelType: string;
+  channelSubType: string;
+  createdDate: string;
+  updatedDate: string;
+  membersCount: MembersCount;
+  members: string[];
+}
+export interface ThreadUser {
+  mobile: string;
+  firstName: string;
+  lastName?: any;
+  city?: any;
+  email: string;
+  id: string;
+  userType?: any;
+  profilePic?: any;
+  subtitle?: any;
+  address?: any;
+}
+
+export interface ThreadMember {
+  user: ThreadUser;
+  id: string;
+  role: string;
+  isRemoved: boolean;
+  hasLeft: boolean;
+  subscriptionDate: Date;
+  unSubscriptionDate?: any;
+}
+
+export interface ThreadMembersCount {
+  count: number;
+}
+
+export interface CreateThreadResponse {
+  id: string;
+  channelName: string;
+  linkedWorkspaceId?: any;
+  accessType: string;
+  profilePic?: any;
+  contentType?: any;
+  createdDate: Date;
+  updatedDate: Date;
+  updatedBy: string;
+  workspaceId?: any;
+  description: string;
+  ownerId: string;
+  isDefault: boolean;
+  customerGroupId?: any;
+  groupsId?: any;
+  appId?: any;
+  parentChannelId?: any;
+  channelType: string;
+  channelSubType: string;
+  members: ThreadMember[];
+  membersCount: ThreadMembersCount;
+}

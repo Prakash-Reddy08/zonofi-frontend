@@ -50,9 +50,13 @@ export const miscellaneousSlice = createSlice({
     },
     updateAppParams(state, action: PayloadAction<AppParams>) {
       state.appParams = action.payload;
+      console.log(state.appParams, 'updateAppParams slice selectCommerceRoute');
     },
     updateSelectedFilters(state, action: PayloadAction<FilterInputs>) {
       state.selectedFilters = action.payload;
+    },
+    updateSearchKey(state, action: PayloadAction<string>) {
+      state.searchKey = action.payload;
     },
   },
 });
@@ -65,6 +69,7 @@ export const {
   updateSellerWebAppTokens,
   updateAppParams,
   updateSelectedFilters,
+  updateSearchKey,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -90,7 +95,13 @@ export const getAppParams = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.appParams
 );
+
 export const getSelectedFilters = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedFilters
+);
+
+export const getSearchKey = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.searchKey
 );

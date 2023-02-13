@@ -17,9 +17,6 @@ export interface SharedContext {
   orderId: number;
 }
 
-export interface CommunicationSharedContext {
-  route: string;
-}
 export interface Font {
   fontFamily: string;
   fontWeight:

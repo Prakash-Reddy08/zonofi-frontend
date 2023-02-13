@@ -12,7 +12,7 @@ interface CheckListItemProps {
   setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
 }
 
-export const CheckListItem: React.FC<CheckListItemProps> = ({
+export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
   setSelectedValue,
 }) => {
