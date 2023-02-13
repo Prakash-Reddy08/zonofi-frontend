@@ -182,10 +182,9 @@ export const ImageModal = (props) => {
         </View>
         <View style={isWeb() ? styles.imageWebView : styles.imageView}>
           {selectedImage?.path && (
-            <PreviewImageWrapper
+            <Image
               style={styles.image}
-              //@ts-ignore
-              uri={selectedImage?.path}
+              source={{ uri: selectedImage?.path ?? '' }}
             />
           )}
         </View>
@@ -404,14 +403,15 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 5,
   },
+
   image: {
-    marginHorizontal: isWebPlatform ? '50rem' : undefined,
+    marginHorizontal: isWebPlatform ? 30 : undefined,
     borderRadius: 12,
     alignItems: 'center',
     overflow: 'hidden',
     justifyContent: 'center',
-    height: isWebPlatform ? height - 280 : '100%',
-    marginVertical: isWebPlatform ? '20rem' : undefined,
+    height: isWebPlatform ? '80%' : undefined,
+    marginVertical: isWebPlatform ? 20 : undefined,
   },
   imageStyles: {
     width: 70,
