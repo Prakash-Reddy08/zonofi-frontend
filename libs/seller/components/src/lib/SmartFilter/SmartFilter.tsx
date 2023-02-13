@@ -10,11 +10,11 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import { Accordion } from './Accordion';
+import { SmartFilterAccordion } from './Accordion';
 import { colors } from './colors';
 import { FilterIcon } from '../Icons';
-import { GradiantButton } from './GradiantButton';
-import { SearchBar } from './SearchBar';
+import { SmartFilterGradiantButton } from './GradiantButton';
+import { SmartFilterSearchBar } from './SearchBar';
 import {
   useAppSelector,
   dispatch,
@@ -37,7 +37,7 @@ import {
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
-import { CheckListItem } from './CheckListItem';
+import { SmartFilterCheckListItem } from './CheckListItem';
 import { connect } from 'react-redux';
 
 interface SmartFilterProps {
@@ -48,6 +48,7 @@ interface SmartFilterProps {
   customersList?: any;
   productsFacetsList?: any;
   hierarchyRoutesList?: any;
+  salesPage?: boolean;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -58,6 +59,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   booleanInputItemOptions,
   stringInputItemOptions,
   hierarchyRoutesList,
+  salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
@@ -73,11 +75,14 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.productsFacets:
-            productsFacetsList({
-              sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-              workspaceId: workspaceId,
-              customerWorksapceId: selectedPrincipal?.workspaceId,
-            });
+            salesPage
+              ? productsFacetsList({
+                  workspaceId: workspaceId,
+                })
+              : productsFacetsList({
+                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+                  customerWorksapceId: selectedPrincipal?.workspaceId,
+                });
             break;
           default:
             break;
@@ -101,7 +106,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, []);
+  }, [salesPage]);
 
   const storeFilterInputs = useAppSelector(getFilters);
 
@@ -141,7 +146,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         type: key,
         contents: (
           <>
-            <SearchBar
+            <SmartFilterSearchBar
               placeholder={`Search ${key} Name`}
               defaultValue={
                 storeFilterInputs.searchInputItem.listInputItem[key]
@@ -168,7 +173,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               }
               extraData={storeFilterInputs?.listInputItem[key]}
               renderItem={({ item }) => (
-                <CheckListItem
+                <SmartFilterCheckListItem
                   setSelectedValue={(id, value, isSelected) => {
                     const newValue = storeFilterInputs.listInputItem[key].map(
                       (item) => {
@@ -273,8 +278,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
               getBooleanInputItem()}
             <Text style={styles.semiBoldText}>FILTERS</Text>
-            <Accordion list={accordionList()} />
-            <GradiantButton
+            <SmartFilterAccordion list={accordionList()} />
+            <SmartFilterGradiantButton
               colors={[colors.pictonBlue, colors.starCommandBlue]}
               text={'Apply Filter'}
               onPress={() => {

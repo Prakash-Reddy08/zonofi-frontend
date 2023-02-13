@@ -9,7 +9,7 @@ interface GradiantButtonProps {
   onPress: () => void;
 }
 
-export const GradiantButton: React.FC<GradiantButtonProps> = ({
+export const SmartFilterGradiantButton: React.FC<GradiantButtonProps> = ({
   colors,
   text,
   onPress,

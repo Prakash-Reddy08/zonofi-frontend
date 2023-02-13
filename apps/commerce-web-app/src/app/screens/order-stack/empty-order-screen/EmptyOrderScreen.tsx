@@ -1,11 +1,10 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OrderSummaryHeader } from '@zonofi/commerce-order-stack';
 import {
   LinearGradientCard,
   LoadingSpinner,
   OrderStatus,
   Strings,
-  SharedDataContext,
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
@@ -32,35 +31,13 @@ export const EmptyOrderScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
-
-  useEffect(() => {
-    setSharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: ROUTES.EMPTY_ORDERS_SCREEN,
-        emptyOrder: true,
-      });
-  }, []);
 
   const navigateToOrderScreen = () => {
-    navigate(`${ROUTES.ORDER_LIST}`);
-    setSharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: ROUTES.ORDER_LIST,
-        emptyOrder: false,
-      });
+    navigate(`${ROUTES.PRINCIPAL_ORDER_LIST}`);
   };
 
   const navigateToDetails = () => {
-    navigate(`${ROUTES.ORDER_DETAILS_SCREEN}`);
-    setSharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: ROUTES.ORDER_DETAILS_SCREEN,
-        emptyOrder: false,
-      });
+    navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}`);
   };
 
   React.useEffect(() => {

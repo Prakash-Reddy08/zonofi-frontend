@@ -15,6 +15,7 @@ export interface Miscellaneous {
   };
   appParams: AppParams;
   selectedFilters?: FilterInputs;
+  searchKey?: string;
 }
 
 export interface AppParams {

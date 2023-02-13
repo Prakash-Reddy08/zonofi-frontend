@@ -1,10 +1,14 @@
 import { Api } from '..';
 import _ from 'lodash';
 import {
+  CreateProductRequest,
+  CreateProductResponse,
   Product,
   Products,
   ProductSKUsRequest,
+  ProductsRequestBody,
   ProductsRequestParams,
+  TaxCategoryResponse,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -12,16 +16,16 @@ export const productsApi = Api.injectEndpoints({
     getProductsList: builder.mutation<
       Products,
       {
-        body: ProductsRequestParams;
+        params: ProductsRequestParams;
         workspaceId: string;
-        pageNo: number;
-        pageSize: number;
+        body: ProductsRequestBody;
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/products/search/${args.workspaceId}?pageNo=${args.pageNo}&pageSize=${args.pageSize}`,
+        url: `commerce-v2/products/search/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
+        params: args.params,
       }),
     }),
     getProductsBySKUIds: builder.mutation<
@@ -37,8 +41,33 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    postProductDetails: builder.mutation<
+      CreateProductResponse,
+      {
+        body: CreateProductRequest;
+        workspaceId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/products/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+    getTaxCategory: builder.query<TaxCategoryResponse, void>({
+      query() {
+        return {
+          url: `commerce-v2/taxation/category`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetProductsListMutation, useGetProductsBySKUIdsMutation } =
-  productsApi;
+export const {
+  useGetProductsListMutation,
+  useGetProductsBySKUIdsMutation,
+  usePostProductDetailsMutation,
+  useGetTaxCategoryQuery,
+} = productsApi;

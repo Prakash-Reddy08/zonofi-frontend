@@ -5,11 +5,11 @@ import {
   EmptyOrderScreen,
   LoadingScreen,
   OrderScreen,
-  ProductsListScreen,
+  OrderDetailsScreen,
   SchemesScreen,
   LedgerScreen,
+  ProductsScreen,
 } from '../../screens';
-import OrderDetailsScreen from '../../screens/order-stack/order-details-screen/OrderDetailsScreen';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
@@ -17,9 +17,14 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path={'*'} element={<LoadingScreen />} />
-        <Route path={ROUTES.ORDER_LIST} element={<OrderScreen />} />
+        <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
+        <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
-          path={ROUTES.ORDER_DETAILS_SCREEN}
+          path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
+          element={<OrderDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.SALES_ORDER_DETAILS_SCREEN}
           element={<OrderDetailsScreen />}
         />
         <Route
@@ -27,15 +32,23 @@ export const AppNavigator = () => {
           element={<EmptyOrderScreen />}
         />
         <Route
-          path={ROUTES.PRODUCTS_LIST_SCREEN}
-          element={<ProductsListScreen />}
+          path={ROUTES.PRINCIPAL_SCHEMES_SCREEN}
+          element={<SchemesScreen />}
         />
-        <Route path={ROUTES.SCHEMES_SCREEN} element={<SchemesScreen />} />
+        <Route path={ROUTES.SALES_SCHEMES_SCREEN} element={<SchemesScreen />} />
         <Route
           path={ROUTES.CREATE_SCHEMES_SCREEN}
           element={<CreateSchemesScreen />}
         />
         <Route path={ROUTES.LEDGER_SCREEN} element={<LedgerScreen />} />
+        <Route
+          path={ROUTES.PRINCIPAL_PRODUCTS_SCREEN}
+          element={<ProductsScreen />}
+        />
+        <Route
+          path={ROUTES.SALES_PRODUCTS_SCREEN}
+          element={<ProductsScreen />}
+        />
       </Routes>
     </BrowserRouter>
   );

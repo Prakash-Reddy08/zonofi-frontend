@@ -1,0 +1,49 @@
+import { colors, fontConfig } from '@zonofi/shared';
+import React from 'react';
+import { Text, View, StyleSheet } from 'react-native';
+
+export interface ProductDetailsItemProps {
+  heading: any;
+  content: any;
+}
+export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
+  heading,
+  content,
+}) => {
+  return (
+    <View style={styles.header}>
+      <View style={styles.heading}>
+        <Text style={styles.text}>{heading}</Text>
+      </View>
+      <View style={styles.content}>{content}</View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  header: {
+    justifyContent: 'center',
+    marginTop: '3%',
+  },
+  text: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.metallicSilver.primaryShade,
+  },
+  heading: {
+    backgroundColor: colors.cornFlower.opacity10,
+    borderRadius: 4,
+    marginLeft: '6.5%',
+    marginRight: '5%',
+    paddingLeft: '2%',
+    paddingVertical: '1%',
+    marginBottom: '3%',
+  },
+  content: {
+    marginHorizontal: '5%',
+    marginLeft: '6.5%',
+    marginRight: '5%',
+  },
+});
+
+export default ProductDetailsItem;

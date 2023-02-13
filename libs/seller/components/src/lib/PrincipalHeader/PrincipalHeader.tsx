@@ -1,11 +1,12 @@
 // @ts-nocheck
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
   View,
   Text,
   Pressable,
+  TextInput,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -13,7 +14,7 @@ import { ActivityIndicator, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
-import { Api } from '@zonofi/seller-rtk-store';
+import { SVGS } from '../Assets';
 import {
   getSelectedPrincipal,
   ledgerOperations,
@@ -25,6 +26,7 @@ import {
   updateSelectedPrincipal,
   ListInputItemOptions,
   changeOrderDetailsStatus,
+  getAppliedFilters,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -33,12 +35,11 @@ import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
-
-import { SharedDataContext } from '@zonofi/shared';
+import { useRTKStore } from '@zonofi/seller-utilities';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
-  disable,
+  disable = false,
   workspaceData,
   getLedgerPartyList,
 }) => {
@@ -48,55 +49,46 @@ const PrincipalHeader = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'commerceApp', 'orderApp', 'emptyOrder'];
+  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
+  const products = route.name === 'products';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
   const [buttonVariant, setButtonVariant] = useState('');
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [searchKey] = useState('');
+  const [text, setText] = useState(searchKey);
+  const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
+    useRTKStore();
+  const commerceRoute = selectCommerceRoute();
+
+  console.log(commerceRoute, route.name, 'selectCommerceRoute');
 
   useEffect(() => {
-    if (sharedContext?.route?.includes('order-list')) {
-      setButtonVariant('CreateOrder');
-    } else if (sharedContext?.route?.includes('order-details')) {
-      setButtonVariant('SubmitOrder');
+    if (route.name?.includes('orders')) {
+      if (commerceRoute?.route === 'orderDetails')
+        if (commerceRoute?.queryParams === 'WaitingForCNF')
+          setButtonVariant('ConfirmOrder');
+        else setButtonVariant('');
+      else setButtonVariant('CreateOrder');
     } else {
       setButtonVariant('');
     }
-  }, [sharedContext]);
-
-  useEffect(() => {
-    if (route.name) {
-      sharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          route: getCommerceAppScreen(route?.name),
-          orderId: route?.params?.orderId ?? 0,
-          orderUpdated: false,
-        });
-    }
-  }, [route]);
-
+  }, [route, commerceRoute]);
 
   const handleSubmitOrder = async () => {
-    const orderId = sharedContext?.orderId?.toString()?.match(/\d/g)?.join('');
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
       //bad Patch
       orderId: orderId,
-      status: 'WaitingForCNF',
+      status: 'Confirmed',
     };
-    const res = await dispatch(changeOrderDetailsStatus(payload));
-    if (res) {
-      setSharedContext({
-        ...sharedContext,
-        orderUpdated: true,
-      });
-    }
+    await dispatch(changeOrderDetailsStatus(payload));
     AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
@@ -111,21 +103,9 @@ const PrincipalHeader = ({
     navigation.navigate(screen, params);
   };
 
-  const getCommerceAppScreen = (screen: string) => {
-    if (screen === 'commerceApp')
-      return route?.params?.orderId ? '/order-details' : '/order-list';
-    else if (screen === 'schemes') return '/schemes';
-    else if (screen === 'emptyOrder') return '/empty-order';
-  };
-
-  const navigateToEmptyOrderAndUpdatedTheContext = () => {
-    sharedContext &&
-      setSharedContext({
-        ...sharedContext,
-        route: '/empty-order',
-      });
-    linkTo(`/admin/principal/emptyOrder`)
-  }
+  useEffect(() => {
+    dispatchAppliedFilters(appliedFilters);
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -158,6 +138,50 @@ const PrincipalHeader = ({
     });
   }, []);
 
+  const renderSearch = () => {
+    return (
+      <View style={styles.searchBarView}>
+        <View style={styles.inputView}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Search product..."
+            placeholderTextColor="#9295a5"
+            style={[
+              {
+                color: 'white',
+                paddingVertical: 0,
+                width: '21rem',
+              },
+            ]}
+          />
+          <Icon
+            name="close"
+            type="antdesign"
+            size={20}
+            color={'#9295A5'}
+            onPress={() => {
+              setText('');
+              dispatchSearchKey('');
+            }}
+          />
+        </View>
+        <View style={styles.searchBarActionView}>
+          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
+            <Text style={[styles.searchBarGo]}>GO</Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity
+          onPress={() => {
+            setIsSearchActive(false);
+            dispatchSearchKey('');
+          }}
+        >
+          <img src={SVGS.CloseIconSVG} alt="" height="20px" />
+        </TouchableOpacity>
+      </View>
+    );
+  };
 
   return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
     <View style={[styles.mainView]}>
@@ -294,7 +318,7 @@ const PrincipalHeader = ({
                 >
                   Products
                 </Text>
-                {route.name === 'PrincipalProducts' && (
+                {products && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -373,7 +397,7 @@ const PrincipalHeader = ({
                   !NewAppPrincipalIds?.includes(
                     selectedPrincipal?.principalWorkspaceId
                   )
-                    ? navigateTo('commerceApp')
+                    ? navigateTo('orders')
                     : navigateTo('order');
                 }}
               >
@@ -424,24 +448,21 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '26%' }}
                 onPress={() => {
-                  navigateTo('PrincipalProducts', '');
+                  navigateTo('products');
                 }}
               >
                 <Text
                   style={[
                     fonts.regular,
                     fontSize.p1,
-
                     fonts.bold,
-                    route.name === 'PrincipalProducts'
-                      ? styles.selectedTab
-                      : styles.tab,
+                    products ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Products
                 </Text>
-                {route.name === 'PrincipalProducts' && (
+                {products && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -479,19 +500,39 @@ const PrincipalHeader = ({
           )}
         </View>
       </Animated.View>
-      {route.name === 'PrincipalProducts' && (
-        <View style={{ marginRight: '3%' }}>
-          <SmartFilter
-            //booleanInputItemOptions={[BooleanInputItemOptions.PendingPayment]}
-            listInputItemOptions={[ListInputItemOptions.productsFacets]}
-          />
+      {products && (
+        <View
+          style={{
+            marginHorizontal: '3%',
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          {!isSearchActive ? (
+            <>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsSearchActive(true);
+                }}
+                style={styles.searchButton}
+              >
+                <img src={SVGS.SearchIcon} />
+              </TouchableOpacity>
+              <SmartFilter
+                listInputItemOptions={[ListInputItemOptions.productsFacets]}
+              />
+            </>
+          ) : (
+            renderSearch()
+          )}
         </View>
       )}
 
       {ordersApp &&
-        !NewAppPrincipalIds?.includes(selectedPrincipal?.principalWorkspaceId) &&
-        buttonVariant !== '' &&
-        !sharedContext?.emptyOrder && (
+        !NewAppPrincipalIds?.includes(
+          selectedPrincipal?.principalWorkspaceId
+        ) &&
+        buttonVariant !== '' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -501,20 +542,20 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
+              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
             }}
             onPress={async () => {
-              buttonVariant === 'SubmitOrder'
+              buttonVariant === 'ConfirmOrder'
                 ? await handleSubmitOrder()
-                : navigateToEmptyOrderAndUpdatedTheContext();
+                : linkTo(`/admin/principal/emptyOrder`);
             }}
           >
-            {buttonVariant === 'SubmitOrder' ? (
+            {buttonVariant === 'ConfirmOrder' ? (
               submitloading ? (
                 <ActivityIndicator size={'small'} color={'#FFFFFF'} />
               ) : (
                 <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Submit Order
+                  Confirm Order
                 </Text>
               )
             ) : (
@@ -618,7 +659,7 @@ const PrincipalHeader = ({
             <TouchableOpacity
               style={{ marginLeft: '50%' }}
               onPress={() => {
-                navigateTo('commerceApp');
+                navigateTo('orders');
               }}
             >
               <Text
@@ -739,20 +780,6 @@ const styles = EStyleSheet.create({
     height: '55%',
     alignItems: 'center',
   },
-  inputView: {
-    width: '30vw',
-    borderColor: '#292933', // #34353e
-    borderWidth: 3,
-    borderRadius: 6,
-    color: '#fff',
-    fontSize: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 11,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginRight: '1vw',
-  },
   buttonStyle: {
     borderRadius: '6rem',
     flexDirection: 'row',
@@ -801,11 +828,29 @@ const styles = EStyleSheet.create({
     fontSize: 14,
     color: Colors.zonoWhite,
   },
+  searchButton: {
+    height: 18,
+    width: 18,
+    marginRight: 10,
+  },
   searchBarView: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: '19%',
+  },
+  inputView: {
+    width: '30vw',
+    borderColor: '#292933',
+    borderWidth: 3,
+    borderRadius: 6,
+    color: '#fff',
+    fontSize: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginRight: '1vw',
   },
   searchBarActionView: {
     flexDirection: 'row',
@@ -818,19 +863,9 @@ const styles = EStyleSheet.create({
     letterSpacing: 1.2,
     paddingRight: 10,
   },
-  searchBarTouchableCancel: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchBarCancelText: {
-    color: '#a1a3b4',
-    fontSize: 12,
-    letterSpacing: 1.2,
-    paddingRight: 10,
-  },
 });
 
-const mapStateToProps = ({ }, props) => {
+const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

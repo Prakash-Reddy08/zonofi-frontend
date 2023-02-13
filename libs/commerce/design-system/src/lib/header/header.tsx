@@ -78,7 +78,9 @@ export const Header: React.FC<HeaderProps> = ({
               <Text style={styles.regularText}>{Strings.TOTAL_RECORDS}</Text>
               <Text style={styles.boldText}>{totalRecords}</Text>
             </View>
-          ) : null}
+          ) : (
+            <View />
+          )}
         </View>
         <View style={styles.row}>
           {allowSearch &&
@@ -188,17 +190,23 @@ export const Header: React.FC<HeaderProps> = ({
                 />
               )}
             </View>
-          ) : null}
-          {totalRecords && totalRecords != 0 ? (
-            <Pagination
-              startRecord={startRecord}
-              endRecord={endRecord}
-              totalRecords={totalRecords}
-              pageNo={pageNo}
-              setPageNo={setPageNo}
-              lastPage={lastPage}
-            />
-          ) : null}
+          ) : (
+            <View />
+          )}
+          {totalRecords ? (
+            totalRecords !== 0 && (
+              <Pagination
+                startRecord={startRecord}
+                endRecord={endRecord}
+                totalRecords={totalRecords}
+                pageNo={pageNo}
+                setPageNo={setPageNo}
+                lastPage={lastPage}
+              />
+            )
+          ) : (
+            <View />
+          )}
         </View>
       </View>
     </View>

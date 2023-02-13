@@ -7,6 +7,7 @@ import {
   CommerceOrderAppWebView,
   CommerceSchemes,
   CustomersScreen,
+  CommerceProducts,
 } from '../../screens';
 import { connect } from 'react-redux';
 import { channelsOperations } from '@zonofi/seller-store';
@@ -45,7 +46,7 @@ const SalesNavigator = (props) => {
         }}
       />
       <Sales.Screen
-        name="commerceApp"
+        name="orders"
         component={CommerceOrderAppWebView}
         initialParams={{
           appId: 'ORDAPP01',
@@ -58,10 +59,8 @@ const SalesNavigator = (props) => {
       />
       <Sales.Screen
         name="products"
-        component={ProductsLayout}
+        component={CommerceProducts}
         initialParams={{
-          appId: 'ORDAPP01',
-          id: orderId[0]?.id,
           salesPage: true,
         }}
         options={{

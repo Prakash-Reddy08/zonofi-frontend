@@ -1,5 +1,11 @@
 import { Calendar } from '@zonofi/commerce-design-system';
-import { colors, fontConfig, Pagination, Strings } from '@zonofi/shared';
+import {
+  colors,
+  currencyFormat,
+  fontConfig,
+  Pagination,
+  Strings,
+} from '@zonofi/shared';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import OrderSummaryItem from '../order-summary-item/order-summary-item';
@@ -21,6 +27,9 @@ export interface OrderSummaryProps {
   pageNo?: number;
   setPageNo?: (value: number) => void;
   lastPage?: number;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalAmountSaved: string;
 }
 
 export const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -33,21 +42,24 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   pageNo = 0,
   setPageNo,
   lastPage = 0,
+  totalOrders,
+  totalOrderValue,
+  totalAmountSaved,
 }) => {
-  const dummyData = [
+  const data = [
     {
       text: Strings.TOTAL_ORDER_VALUE,
-      value: '₹ 50,847,450',
+      value: currencyFormat.format(Number(totalOrderValue) / 100),
       color: colors.white.color,
     },
     {
       text: Strings.TOTAL_ORDERS,
-      value: '1025',
+      value: totalOrders,
       color: colors.persianOrange.color,
     },
     {
       text: Strings.TOTAL_AMOUNT_SAVED,
-      value: '₹ 5,847,450',
+      value: currencyFormat.format(Number(totalAmountSaved) / 100),
       color: colors.crayolaGreen.color,
     },
   ];
@@ -61,7 +73,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             width: '50%',
           }}
         >
-          {dummyData.map((x) => (
+          {data.map((x) => (
             <OrderSummaryItem
               text={x?.text}
               value={x?.value}

@@ -1,0 +1,56 @@
+import { FloatingLabelInput } from '@zonofi/shared';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+
+/* eslint-disable-next-line */
+export interface ProductDetailsInputItemProps {
+  label: string;
+  initialValue: any;
+  validation?: any;
+  onChangeText: (text: any) => void;
+  description?: string;
+  multiline?: any;
+  disabled?: boolean;
+}
+
+export const ProductDetailsInputItem: React.FC<
+  ProductDetailsInputItemProps
+> = ({
+  label,
+  initialValue,
+  validation,
+  onChangeText,
+  description,
+  multiline,
+  disabled,
+}) => {
+  return (
+    <View
+      style={[
+        !description && {
+          width: '48%',
+        },
+      ]}
+    >
+      <FloatingLabelInput
+        label={label}
+        initialValue={initialValue}
+        validationRules={validation}
+        onChangeText={onChangeText}
+        multiline={multiline}
+        style={!description ? styles.single : styles.multi}
+        disabled={disabled}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  multi: {
+    width: '35%',
+  },
+  single: {
+    width: '15%',
+  },
+});
+export default ProductDetailsInputItem;

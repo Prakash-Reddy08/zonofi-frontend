@@ -58,7 +58,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const [fetch, response] = useGetProductsListMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [fetchOrder] = useLazyGetOrderDetailQuery();
-
   const [searchKey, setSearchKey] = useState('');
   const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -111,10 +110,13 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       includeFacets: true,
       searchKey: searchKey,
     };
-    fetch({
-      workspaceId: workspaceId,
+    const params = {
       pageNo: pageNo,
       pageSize: pageSize,
+    };
+    fetch({
+      workspaceId: workspaceId,
+      params: params,
       body: payloadObj,
     });
   }, [searchKey, pageNo]);

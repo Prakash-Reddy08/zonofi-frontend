@@ -1,12 +1,10 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   colors,
   currencyFormat,
   LinearGradientCard,
   LoadingSpinner,
   Strings,
-  SharedDataContext,
-  OrderStatus,
 } from '@zonofi/shared';
 import {
   OrderDetailSort,
@@ -24,13 +22,15 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
+  dispatch,
+  updateAppParams,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-const OrderDetailsScreen: React.FC = () => {
+export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
@@ -52,33 +52,10 @@ const OrderDetailsScreen: React.FC = () => {
   const orderId = parseInt(
     searchParams.get('oid') || activeOrder?.id?.toString()
   );
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   const handleShowModal = () => {
     setModalVisible(true);
   };
-
-  useEffect(() => {
-    setSharedContext &&
-      setSharedContext({
-        orderId: activeOrder?.id,
-        route:
-          activeOrder?.status === OrderStatus.WAITING_FOR_CONFIRMATION
-            ? ''
-            : ROUTES.ORDER_DETAILS_SCREEN,
-      });
-  }, [activeOrder]);
-
-  useEffect(() => {
-    if (sharedContext?.orderUpdated) {
-      setSharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          route: ROUTES.ORDER_LIST,
-        });
-      navigate(ROUTES.ORDER_LIST);
-    }
-  }, [sharedContext]);
 
   React.useEffect(() => {
     fetchLocation({
@@ -86,6 +63,15 @@ const OrderDetailsScreen: React.FC = () => {
       inviteId: inviteId,
     });
   }, [workspaceId, inviteId]);
+
+  React.useEffect(() => {
+    dispatch(
+      updateAppParams({
+        route: 'orderDetails',
+        queryParams: activeOrder?.status,
+      })
+    );
+  }, [activeOrder]);
 
   React.useEffect(() => {
     fetchPrincipalLedger({
@@ -205,7 +191,17 @@ const OrderDetailsScreen: React.FC = () => {
           <>
             <OrderSummaryHeader
               navigate={() => {
-                navigate(`${ROUTES.ORDER_LIST}`);
+                navigate(
+                  principalWorkspaceDetails?.type === 'S'
+                    ? `${ROUTES.SALES_ORDER_LIST}`
+                    : `${ROUTES.PRINCIPAL_ORDER_LIST}`
+                );
+                dispatch(
+                  updateAppParams({
+                    route: '',
+                    queryParams: '',
+                  })
+                );
               }}
               summaryData={summaryData}
             />

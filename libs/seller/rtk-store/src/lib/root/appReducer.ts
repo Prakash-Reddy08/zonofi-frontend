@@ -24,6 +24,7 @@ import { ordersSlice } from '../orders';
 import { mediaSlice } from '../media';
 import { threadsSlice } from '../threads';
 import { schemesSlice } from '../schemes';
+import { productsSlice } from '../products';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -56,6 +57,7 @@ const appReducer = combineReducers({
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [ordersSlice.name]: ordersSlice.reducer,
   [schemesSlice.name]: schemesSlice.reducer,
+  [productsSlice.name]: productsSlice.reducer,
   [threadsSlice.name]: threadsSlice.reducer,
 });
 
