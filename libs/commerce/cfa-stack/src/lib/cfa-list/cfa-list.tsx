@@ -3,7 +3,10 @@ import React from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
-export interface CfaListProps {}
+export interface CfaListProps {
+  onOpenDrawer: (id: string) => void;
+
+}
 
 interface MockCfa {
   id: string;
@@ -17,7 +20,7 @@ interface MockCfa {
   postalCode: string;
 }
 
-export const CfaList: React.FC<CfaListProps> = () => {
+export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -445,7 +448,7 @@ export const CfaList: React.FC<CfaListProps> = () => {
         columns={columns}
         data={MOCK_DATA}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={onOpenDrawer}
         padding={0}
         rowBorder={true}
       />

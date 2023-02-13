@@ -421,9 +421,11 @@ const styles = EStyleSheet.create({
   optionsButton: {
     backgroundColor: '#9295A51A',
     borderRadius: 3,
-    paddingVertical: 2,
+    paddingVertical: 3,
     paddingHorizontal: 3,
     marginHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

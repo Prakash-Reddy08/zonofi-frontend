@@ -623,5 +623,6 @@
   "MINIMUM_QTY": "Minimum Qty",
   "SCHEME_DETAILS": "Scheme Details",
   "TOTAL_ORDERS": "Total Orders",
-  "TOTAL_AMOUNT_SAVED": "Total Amount Saved"
+  "TOTAL_AMOUNT_SAVED": "Total Amount Saved",
+  "CFA": "CFA"
 }
