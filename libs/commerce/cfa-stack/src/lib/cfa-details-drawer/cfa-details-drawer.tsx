@@ -20,6 +20,10 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   onClose,
   locationId,
 }) => {
+  const tabs = [
+    { tabName: 'Details', tabView: <LocationDetails /> },
+    { tabName: 'Customers', tabView: <CfaCustomerList /> },
+  ];
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -41,9 +45,9 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
             />
           </View>
           <Divider style={styles.divider} />
-          <TabNavigator TabList={[]} />
-          {/* <LocationDetails /> */}
-          <CfaCustomerList />
+          <View style={{ paddingHorizontal: '2%' }}>
+            <TabNavigator TabList={tabs} />
+          </View>
         </View>
       </Drawer>
     </Modal>

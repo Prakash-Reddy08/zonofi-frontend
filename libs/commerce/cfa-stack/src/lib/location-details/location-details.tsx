@@ -18,7 +18,7 @@ const MOCK_DATA = [
 
 export const LocationDetails: React.FC<LocationDetailsProps> = () => {
   return (
-    <View style={{ paddingVertical: '1%', paddingHorizontal: '2%' }}>
+    <View style={{ paddingVertical: '1%' }}>
       {MOCK_DATA.map((item) => (
         <LocationDetailItem heading={item.heading} value={item.value} />
       ))}

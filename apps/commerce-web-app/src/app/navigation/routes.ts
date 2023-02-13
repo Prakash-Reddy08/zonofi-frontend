@@ -10,5 +10,5 @@ export const ROUTES = {
   SALES_ORDER_DETAILS_SCREEN: '/admin/sales/orderDetails',
   SALES_PRODUCTS_SCREEN: '/admin/sales/products',
   CREATE_SCHEMES_SCREEN: '/admin/sales/createScheme',
-  CFA_SCREEN: '/fulfillment',
+  CFA_SCREEN: '/admin/sales/settings/cfa',
 };
