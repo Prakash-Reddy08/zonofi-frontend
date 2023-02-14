@@ -1,7 +1,8 @@
-import { colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 
 /* eslint-disable-next-line */
 export interface PaginationProps {
