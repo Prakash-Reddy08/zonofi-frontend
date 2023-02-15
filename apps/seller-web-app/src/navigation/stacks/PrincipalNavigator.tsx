@@ -54,7 +54,7 @@ const PrincipalsNavigator = (props) => {
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           {newOrderAppNeeded && (
             <Principal.Screen
@@ -234,8 +234,8 @@ const mapStateToProps = () => {
       }
     });
   if (channels) {
-    const claimId = channels?.filter((el) => el.appId === 'CLMAPP01');
-    const orderId = channels?.filter((el) => el.appId === 'ORDAPP01');
+    const claimId = channels?.filter((el) => el?.appId === 'CLMAPP01');
+    const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
     return {
       claimId,
       orderId,

@@ -1,13 +1,14 @@
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface CfaListProps {
   onOpenDrawer: (id: string) => void;
-
+  data: MockCfa[];
+  onEditPress: (id: string) => void;
 }
-
 interface MockCfa {
   id: string;
   locationCode: string;
@@ -18,9 +19,14 @@ interface MockCfa {
   supplier: string;
   state: string;
   postalCode: string;
+  color?: string;
 }
 
-export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
+export const CfaList: React.FC<CfaListProps> = ({
+  onOpenDrawer,
+  data,
+  onEditPress,
+}) => {
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -41,7 +47,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
         case 'Postal Code':
           return '9vw';
         default:
-          return;
+          return '4vw';
       }
     };
     const paddingLeft = headerText === 'Location Code' ? 10 : 0;
@@ -86,7 +92,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -113,7 +119,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -140,7 +146,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -167,7 +173,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -194,7 +200,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -221,7 +227,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -248,7 +254,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -275,7 +281,7 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
+                color: data?.color ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -285,168 +291,37 @@ export const CfaList: React.FC<CfaListProps> = ({onOpenDrawer}) => {
         );
       },
     },
-  ];
-  const MOCK_DATA: MockCfa[] = [
     {
-      id: '1',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '2',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '3',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '4',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '5',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '6',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '7',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '8',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '9',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '10',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '11',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '12',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '13',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
-    },
-    {
-      id: '14',
-      locationCode: 'Hyd_Jhar0001',
-      customer: 'Prabhkar Ace',
-      address: 'Reddy, Near Malakpet, DSNR...',
-      gst: '1235689721',
-      pan: 'GIMPS7486A',
-      supplier: 'Malakpet',
-      state: 'TELANGANA',
-      postalCode: '500060',
+      id: 'edit',
+      Header: () => tableHeader(''),
+      accessor: (data: MockCfa) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '4vw',
+              paddingLeft: 10,
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'edit-2'}
+              size={20}
+              color={colors.white.color}
+              onPress={() => onEditPress(data.id)}
+            />
+          </div>
+        );
+      },
     },
   ];
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
-        data={MOCK_DATA}
+        data={data}
         isCustomer={false}
         navigation={onOpenDrawer}
         padding={0}

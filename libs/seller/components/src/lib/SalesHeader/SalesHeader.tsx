@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -208,58 +208,65 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
 
   return (
     <View style={styles.mainView}>
-      <Animated.View>
-        <View style={[styles.animatedMainView]}>
-          {backbutton && (
-            <Pressable
-              onPress={() => navigation.goBack()}
-              style={{
-                justifyContent: 'center',
-              }}
-            >
-              <Icon
-                name="chevron-back"
-                type="ionicon"
-                color={'#ffffff'}
-                size={32}
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-              />
-            </Pressable>
-          )}
-          {disable ? (
-            <View style={[styles.tabView, { width: '50rem' }]}>
-              {tab('Customers', customers, () => {}, disable)}
-              {tab('Ledgers', ledger, () => {}, disable)}
-              {tab('Orders', ordersApp, () => {}, disable)}
-              {tab('Invoices', invoices, () => {}, disable)}
-              {tab('Products', products, () => {}, disable)}
-              {tab('Schemes', schemesApp, () => {}, disable)}
-            </View>
-          ) : (
-            <View style={styles.tabView}>
-              {tab('Customers', customers, () => {
-                navigateTo('customers');
-              })}
-              {tab('Ledgers', ledger, () => {
-                navigateTo('ledger');
-              })}
-              {tab('Orders', ordersApp, () => {
-                navigateTo('orders');
-              })}
-              {tab('Invoices', invoices, () => {
-                navigateTo('invoices');
-              })}
-              {tab('Products', products, () => {
-                navigateTo('products');
-              })}
-              {tab('Schemes', schemesApp, () => {
-                navigateTo('schemes');
-              })}
-            </View>
-          )}
-        </View>
-      </Animated.View>
-      <View style={{ flexDirection: 'row' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          width: '95%',
+          alignItems: 'center',
+        }}
+      >
+        <Animated.View>
+          <View style={[styles.animatedMainView]}>
+            {backbutton && (
+              <Pressable
+                onPress={() => navigation.goBack()}
+                style={{
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon
+                  name="chevron-back"
+                  type="ionicon"
+                  color={'#ffffff'}
+                  size={32}
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                />
+              </Pressable>
+            )}
+            {disable ? (
+              <View style={[styles.tabView, { width: '50rem' }]}>
+                {tab('Customers', customers, () => {}, disable)}
+                {tab('Ledgers', ledger, () => {}, disable)}
+                {tab('Orders', ordersApp, () => {}, disable)}
+                {tab('Invoices', invoices, () => {}, disable)}
+                {tab('Products', products, () => {}, disable)}
+                {tab('Schemes', schemesApp, () => {}, disable)}
+              </View>
+            ) : (
+              <View style={styles.tabView}>
+                {tab('Customers', customers, () => {
+                  navigateTo('customers');
+                })}
+                {tab('Ledgers', ledger, () => {
+                  navigateTo('ledger');
+                })}
+                {tab('Orders', ordersApp, () => {
+                  navigateTo('orders');
+                })}
+                {tab('Invoices', invoices, () => {
+                  navigateTo('invoices');
+                })}
+                {tab('Products', products, () => {
+                  navigateTo('products');
+                })}
+                {tab('Schemes', schemesApp, () => {
+                  navigateTo('schemes');
+                })}
+              </View>
+            )}
+          </View>
+        </Animated.View>
         {products && (
           <View
             style={{
@@ -363,50 +370,50 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             <SalesInvoiceDateFilter />
           </View>
         )}
-        <Popup
-          ref={ref}
-          trigger={
-            <View style={styles.optionsButton}>
-              <Icon
-                type={'entypo'}
-                name={'dots-three-vertical'}
-                color={'#9295A5'}
-                size={18}
-              />
-            </View>
-          }
-          on={['click']}
-          position={['bottom center', 'top center']}
-          closeOnDocumentClick
-          arrowStyle={{ color: '#34353e' }}
-          closeOnEscape
+      </View>
+      <Popup
+        ref={ref}
+        trigger={
+          <View style={styles.optionsButton}>
+            <Icon
+              type={'entypo'}
+              name={'dots-three-vertical'}
+              color={'#9295A5'}
+              size={18}
+            />
+          </View>
+        }
+        on={['click']}
+        position={['bottom center', 'top center']}
+        closeOnDocumentClick
+        arrowStyle={{ color: '#34353e' }}
+        closeOnEscape
+      >
+        <View
+          style={{
+            backgroundColor: '#34353e',
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+          }}
         >
-          <View
-            style={{
-              backgroundColor: '#34353e',
-              paddingHorizontal: 20,
-              paddingVertical: 10,
+          <TouchableOpacity
+            onPress={() => {
+              navigateTo('settings');
+              ref.current.close();
             }}
           >
-            <TouchableOpacity
-              onPress={() => {
-                navigateTo('settings');
-                ref.current.close();
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 14,
+                fontFamily: 'Fira Sans',
               }}
             >
-              <Text
-                style={{
-                  color: 'white',
-                  fontSize: 14,
-                  fontFamily: 'Fira Sans',
-                }}
-              >
-                Settings
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </Popup>
-      </View>
+              Settings
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Popup>
     </View>
   );
 };

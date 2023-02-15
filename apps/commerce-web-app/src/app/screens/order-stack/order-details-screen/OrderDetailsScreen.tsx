@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   colors,
   currencyFormat,
+  getCurrentFinancialYearDates,
   LinearGradientCard,
   LoadingSpinner,
   Strings,
@@ -10,7 +11,6 @@ import {
   OrderDetailSort,
   OrderDetailsSummary,
   OrderDetailsTable,
-  OrdersFloatingNav,
   OrderSummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
@@ -29,6 +29,7 @@ import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FloatingNav } from '@zonofi/commerce-design-system';
 
 export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -78,8 +79,8 @@ export const OrderDetailsScreen: React.FC = () => {
       workspaceId: principalWorkspaceDetails?.customerId,
       params: {
         partyWorkspaceId: principalWorkspaceDetails?.id,
-        fromDate: '01/04/2022',
-        toDate: '31/03/2023',
+        fromDate: getCurrentFinancialYearDates().fiscalStart,
+        toDate: getCurrentFinancialYearDates().fiscalEnd,
       },
     });
   }, [principalWorkspaceDetails]);
@@ -237,8 +238,8 @@ export const OrderDetailsScreen: React.FC = () => {
           !['Billed', 'Confirmed', 'WaitingForCNF'].includes(
             response?.data?.status
           ) && (
-            <OrdersFloatingNav
-              openProducts={() => {
+            <FloatingNav
+              onPress={() => {
                 setOpenModal(true);
               }}
             />

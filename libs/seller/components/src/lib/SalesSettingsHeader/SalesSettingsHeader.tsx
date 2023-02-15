@@ -1,5 +1,5 @@
 //@ts-nocheck
-import React, { useContext, useEffect } from 'react';
+import React from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -12,76 +12,24 @@ import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
-  getSelectedPrincipal,
   ledgerOperations,
   linkedWorkspacesOperations,
-  useAppSelector,
   userOperations,
   workspacesOperations,
-  dispatch,
-  updateSelectedPrincipal,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { SharedDataContext } from '@zonofi/shared';
 
 const SalesSettingsHeader = ({ linkedWorkSpaces, workspaceData }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
   const cfa = route.name === 'cfa';
 
-  useEffect(() => {
-    if (route.name) {
-      sharedContext &&
-        setSharedContext({
-          ...sharedContext,
-          route: getCommerceAppScreen(route?.name),
-        });
-    }
-  }, [route]);
-
-  const getCommerceAppScreen = (screen: string) => {
-    if (screen === 'cfa') return '/fulfillment';
-  };
-
-  const navigateTo = (screen, params) => {
+  const navigateTo = (screen, params = {}) => {
     navigation.navigate(screen, params);
   };
-
-  React.useEffect(() => {
-    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: linkedWorkSpaces[0].spaceName,
-          id: linkedWorkSpaces[0].id,
-          inviteId: linkedWorkSpaces[0].inviteId,
-          principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-          spaceName: linkedWorkSpaces[0].spaceName,
-          workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
-        })
-      );
-    }
-    if (
-      route?.name === 'order' &&
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-    ) {
-      dispatch(
-        updateSelectedPrincipal({
-          id: '',
-          customerName: 'All',
-          workspaceId: '',
-        })
-      );
-    }
-
-    navigation.reset({
-      routes: [{ name: 'Sales' }],
-    });
-  }, []);
 
   const tab = (title, selected, onPress, disabled = false) => {
     return (

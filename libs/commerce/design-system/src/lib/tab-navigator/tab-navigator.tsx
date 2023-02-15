@@ -5,6 +5,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 /* eslint-disable-next-line */
 export interface TabNavigatorProps {
   TabList: TabBarItem[];
+  setSelectedTab?: (id: number) => void;
 }
 
 interface TabBarItem {
@@ -12,7 +13,10 @@ interface TabBarItem {
   tabView: JSX.Element;
 }
 
-export const TabNavigator: React.FC<TabNavigatorProps> = ({ TabList }) => {
+export const TabNavigator: React.FC<TabNavigatorProps> = ({
+  TabList,
+  setSelectedTab,
+}) => {
   const tabs = TabList.length === 0 ? 1 : TabList.length;
   const TAB_SIZE = 100 / tabs;
   const [selectedId, setSelectedId] = useState(0);
@@ -23,7 +27,10 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ TabList }) => {
           return (
             <TouchableOpacity
               style={{ width: `${TAB_SIZE}%` }}
-              onPress={() => setSelectedId(index)}
+              onPress={() => {
+                setSelectedId(index);
+                setSelectedTab && setSelectedTab(index);
+              }}
             >
               <View style={{ width: 'fit-content' }}>
                 <Text
