@@ -10,7 +10,8 @@ import {
   useCreateSingleThreadMutation,
   SearchedThreadResponse,
   dispatch,
-  selectChatChannelId,
+  selectChannelInfo,
+  ChannelType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
@@ -34,7 +35,7 @@ const MembersList: React.FC<MembersListProps> = ({
     };
     if (channelId) {
       setThreadSearch('');
-      dispatch(selectChatChannelId(channelId));
+      dispatch(selectChannelInfo({id:channelId,type:ChannelType.Thread}));
       setSearchParams({ threadChannelID: channelId });
     }
     if (!channelId) {
@@ -45,7 +46,7 @@ const MembersList: React.FC<MembersListProps> = ({
   useEffect(() => {
     if (response?.isSuccess) {
       setThreadSearch('');
-      dispatch(selectChatChannelId(response?.data?.channelId));
+      dispatch(selectChannelInfo({id:response?.data?.channelId,type:ChannelType.Thread}));
       setSearchParams({ threadChannelID: response?.data?.channelId });
     }
   }, [response]);

@@ -4,8 +4,15 @@ import {
   ChannelDetails,
   EditChannel,
 } from '@zonofi/seller-channels-stack';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { View } from 'react-native';
+import {
+  ChannelType,
+  getChannelById,
+  getSelectedChannel,
+  getThreadById,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface ChannelDetailsScreenProps {
   setOpenDetails: (state: boolean) => void;
@@ -14,11 +21,16 @@ interface ChannelDetailsScreenProps {
 export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
   setOpenDetails,
 }) => {
-  const [queryParameters] = useSearchParams();
-  const channelId = queryParameters.get('channelId');
+  const channelInfo = useAppSelector(getSelectedChannel);
+  const channelId = channelInfo.id;
+
   const navigate = useNavigate();
   const [showMembers, setShowMembers] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
+  const channelDetails =
+    channelInfo.type === ChannelType.Thread
+      ? getThreadById(channelId)
+      : getChannelById(channelId);
 
   const onCloseChannelDetails = () => {
     navigate(`/admin/communication/channels?channelId=${channelId}`);
@@ -40,10 +52,12 @@ export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
       )}
       {!showMembers && !showEdit && (
         <ChannelDetails
+          channelDetails={channelDetails}
           channelId={channelId}
           onCloseChannelDetails={onCloseChannelDetails}
           onEdit={() => setShowEdit(true)}
           onNext={() => setShowMembers(true)}
+          channelType={channelInfo.type}
         />
       )}
     </View>

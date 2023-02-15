@@ -124,7 +124,9 @@ export const ChannelsScreen = () => {
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
+              navigation(
+                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`
+              );
             }}
           />
         )}
@@ -193,8 +195,8 @@ const styles = StyleSheet.create({
     height: '80%',
     backgroundColor: 'rgb(33, 34, 43)',
     borderRadius: 12,
-    margin:"auto",
-    alignSelf:"center"
+    margin: 'auto',
+    alignSelf: 'center',
   },
   createChannelView: {
     width: 547,

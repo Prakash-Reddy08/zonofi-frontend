@@ -10,7 +10,7 @@ import {
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
-import { getChannelById } from '@zonofi/seller-rtk-store';
+import { ChannelType } from '@zonofi/seller-rtk-store';
 import { CustomAvatar } from '@zonofi/seller-chats-stack';
 
 export interface HeaderProps {
@@ -25,6 +25,7 @@ export interface HeaderProps {
   isMemberNotPresent?: boolean;
   channelId: string;
   onCloseChannelDetails?: () => void;
+  channelType?: string;
 }
 export const Header: React.FC<HeaderProps> = ({
   goBack,
@@ -38,9 +39,9 @@ export const Header: React.FC<HeaderProps> = ({
   isMemberNotPresent,
   channelId,
   onCloseChannelDetails,
+  channelType,
 }) => {
   // Style definition
-  const channelDetails = getChannelById(channelId);
 
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -174,7 +175,9 @@ export const Header: React.FC<HeaderProps> = ({
               { color: '#9295a5', letterSpacing: 2.1 },
             ]}
           >
-            CHANNEL INFORMATION
+            {channelType === ChannelType.Thread
+              ? 'THREAD INFORMATION'
+              : 'CHANNEL INFORMATION'}
           </Text>
           <TouchableOpacity onPress={onCloseChannelDetails}>
             <Icon
