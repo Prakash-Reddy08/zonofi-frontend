@@ -43,11 +43,11 @@ enum ChannelType {
 
 interface ChannelsContainerProps {
   setForwardModal?: any;
-  setOpenDetails: (state: boolean) => void;
+  setOpenDetails?: (state: boolean) => void;
   navigate?: () => void;
   channelID: string;
   navigateToChannelDetailsScreen: () => void;
-  setOpenChannelModal: (val: boolean) => void;
+  setOpenChannelModal?: (val: boolean) => void;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -367,14 +367,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       setRoutes(
         _.isEmpty(customerGroupChannels)
           ? [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-            ]
+            { key: 'first', title: 'My Channels' },
+            { key: 'second', title: 'Principal' },
+          ]
           : [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-              { key: 'third', title: 'Customer' },
-            ]
+            { key: 'first', title: 'My Channels' },
+            { key: 'second', title: 'Principal' },
+            { key: 'third', title: 'Customer' },
+          ]
       );
     }
   }, [customerGroupResponse, customerGroupChannels]);
