@@ -26,7 +26,6 @@ export const channelsSlice = createSlice({
     updateChannels(state, action: PayloadAction<Channel[]>) {
       const channels: Channel[] = [];
       action?.payload.forEach((item) => {
-        // console.log(item.id, 'ITEM-ID-CHANNEL');
         const oldChannel = state.entities[item.id];
         const channel = channelParser(item, oldChannel);
         channels.push(channel);
@@ -56,7 +55,7 @@ export const channelsSlice = createSlice({
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           //@ts-ignore
-          threadsSlice.caseReducers.addThread(state, action);
+          threadsSlice.caseReducers.addThread(state, action.payload);
         } else {
           //@ts-ignore
           channelsSlice.caseReducers.addChannel(state, action);
@@ -74,7 +73,7 @@ export const channelsSlice = createSlice({
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
+          threadsSlice.caseReducers.updateThread(state, action.payload);
         } else {
           //@ts-ignore
           channelsSlice.caseReducers.updateChannel(state, action);
@@ -84,27 +83,15 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
       (state, action) => {
-        console.log(action.payload?.channelType, 'safeer');
-
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.getChannelMembers.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(

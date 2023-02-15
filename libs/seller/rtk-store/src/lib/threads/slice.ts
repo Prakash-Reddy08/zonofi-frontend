@@ -1,8 +1,12 @@
 import {
   createEntityAdapter,
+  createSelector,
   createSlice,
+  EntityState,
   PayloadAction,
 } from '@reduxjs/toolkit';
+import { channelsApi } from '../channels';
+import { RootState } from '../root';
 import { threadsApi } from './api';
 import { Thread } from './model';
 
@@ -15,8 +19,7 @@ export const threadsSlice = createSlice({
   initialState: threadsAdapter.getInitialState(),
   reducers: {
     replaceThreads: threadsAdapter.setAll,
-    //   addThreads: threadsAdapter.addOne,
-    addThread:threadsAdapter.addOne,
+    addThread: threadsAdapter.addOne,
     updateThread: threadsAdapter.upsertOne,
     removeThread: threadsAdapter.removeOne,
     updateThreads: threadsAdapter.upsertMany,
@@ -32,6 +35,17 @@ export const threadsSlice = createSlice({
         threadsSlice.caseReducers.addThreads(state, action);
       }
     );
+    builder.addMatcher(
+      channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
+      (state, action) => {
+        if (action?.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
   },
 });
 export const {
@@ -40,5 +54,12 @@ export const {
   updateThreads,
   removeThread,
   replaceThreads,
-  addThread
+  addThread,
 } = threadsSlice.actions;
+
+const getThread = (channel: any, type: string) => {
+  return {
+    payload: channel as Thread,
+    type: type,
+  };
+};

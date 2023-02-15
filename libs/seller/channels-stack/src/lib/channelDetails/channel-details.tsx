@@ -142,9 +142,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   ];
 
   const headerCount =
-    //TO-DO
-    //@ts-ignore
-    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
+    channelDetails?.members?.length ?? channelDetails?.membersCount?.count;
 
   const membersCountChannel =
     channelDetails?.accessType === 'PVT' ? headerCount : 0;
@@ -174,7 +172,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   }
 
   const renderHeader = () => {
-    let name = channelDetails?.channelName ?? 'unknown';
+    const name = channelDetails?.channelName ?? 'unknown';
 
     return (
       <View>
@@ -537,7 +535,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
         membersCount={membersCountChannel ?? 0}
         goBack={() =>
           //  navigation.goBack()
-          () => {}}
+          () => { }}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
           if (!isWeb()) {
