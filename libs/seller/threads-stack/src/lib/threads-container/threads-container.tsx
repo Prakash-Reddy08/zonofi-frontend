@@ -20,6 +20,9 @@ import {
   getThreadById,
   getUserData,
   getSelectedChannel,
+  useLazyGetChannelMembersQuery,
+  dispatch,
+  updateThread,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadsContainerProps {
@@ -45,9 +48,24 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   const selectedChannel = useAppSelector(getSelectedChannel);
   const channel = getThreadById(selectedChannel.id);
 
+  const [fetchChannelMembers, channelResponse] =
+    useLazyGetChannelMembersQuery();
+
   useEffect(() => {
     fetchThreadsList(pageNumberCurrent);
   }, [pageNumberCurrent]);
+
+  useEffect(() => {
+    if (channelID) {
+      fetchChannelMembers({
+        id: channelID,
+      });
+    }
+  }, [channelID]);
+
+  useEffect(() => {
+    dispatch(updateThread(channelResponse?.data));
+  }, [channelResponse]);
 
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {

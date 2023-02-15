@@ -38,6 +38,12 @@ export interface Thread {
 
 interface membersCount {
   count: number;
+  channelId?: string;
+  description?: any;
+  channelType?: string;
+  channelSubType?: string;
+  membersCount?: MembersCount;
+  linkedWorkspaceId?: string;
 }
 
 interface address {
