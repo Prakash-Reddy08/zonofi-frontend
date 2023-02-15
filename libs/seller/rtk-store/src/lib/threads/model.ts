@@ -28,6 +28,12 @@ export interface Thread {
   unreadMessageCount?: number;
   latestMessageTime: number | undefined;
   latestSentMessageTime: number | undefined;
+  channelId?: string;
+  description?: any;
+  channelType?: string;
+  channelSubType?: string;
+  membersCount?: MembersCount;
+  linkedWorkspaceId?: string;
 }
 
 interface address {
