@@ -3,10 +3,8 @@ import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import { ZonoLogo } from '@zonofi/zono-money-design-system';
 import { GradientView } from '@zonofi/seller-design-system';
 import { OtpForm } from '@zonofi/seller-auth-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { useGetTeamInviteQuery } from '@zonofi/seller-rtk-store';
 
-interface OtpScreen {}
+interface OtpScreen { }
 
 export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   navigation,
@@ -23,7 +21,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       <ZonoLogo align="latest" />
       <OtpForm
         mobileNumber={route?.params?.mobileNumber}
-        // navigateToHomeScreen={navigateToHomeScreen}
+      // navigateToHomeScreen={navigateToHomeScreen}
       />
     </GradientView>
   );

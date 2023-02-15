@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Drawer from 'react-modern-drawer';
-import 'react-modern-drawer/dist/index.css';
+// import Drawer from 'react-modern-drawer';
+// import 'react-modern-drawer/dist/index.css';
 import {
   Text,
   TouchableOpacity,
@@ -1136,9 +1136,9 @@ const ProductDetailsDrawer = (props) => {
                 name={'pluscircle'}
                 color={'#2D2F39'}
                 size={24}
-                // style={{ marginTop: '1%', }}
-                // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
-                // onPress={addProduct}
+              // style={{ marginTop: '1%', }}
+              // style={{ borderColor: '#2D2F39', borderWidth: 1 }}
+              // onPress={addProduct}
               />
             </Pressable>
           </View>

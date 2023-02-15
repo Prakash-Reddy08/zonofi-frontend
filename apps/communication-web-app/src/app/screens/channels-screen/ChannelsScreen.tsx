@@ -10,7 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import { getAllChannelIds, getAllThreadsIds } from '@zonofi/seller-rtk-store';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
-import Drawer from 'react-modern-drawer';
+// import Drawer from 'react-modern-drawer';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
 
 enum ScreenType {
@@ -120,7 +120,7 @@ export const ChannelsScreen = () => {
         )}
         {toggleUi === ScreenType.thread && (
           <ThreadsContainer
-            setForwardModal={() => {}}
+            setForwardModal={() => { }}
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
@@ -193,8 +193,8 @@ const styles = StyleSheet.create({
     height: '80%',
     backgroundColor: 'rgb(33, 34, 43)',
     borderRadius: 12,
-    margin:"auto",
-    alignSelf:"center"
+    margin: "auto",
+    alignSelf: "center"
   },
   createChannelView: {
     width: 547,

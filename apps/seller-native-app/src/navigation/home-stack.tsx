@@ -1,18 +1,11 @@
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
-  ClaimsScreen,
   HomeScreen,
-  ChequeBookScreen,
-  OrdersScreen,
-  LedgerScreen,
-  FeedsScreen,
 } from '../screens';
 import { HomeStackParamList } from './stack-param-list';
 import {
   Header,
-  NotificationHeader,
-  LedgerHeader,
   SideDrawer,
 } from '@zonofi/seller-home-stack';
 import { createDrawerNavigator } from '@react-navigation/drawer';
