@@ -5,7 +5,7 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import _ from 'lodash';
-import { RootState, threadsSlice } from '../../lib';
+import { RootState } from '../../lib';
 import { channelsApi } from './api';
 import { Channel } from './model';
 import { channelParser } from './parser';
@@ -53,13 +53,8 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.createChannel.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.addThread(state, action.payload);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.addChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.addChannel(state, action);
       }
     );
     builder.addMatcher(
@@ -71,13 +66,8 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.editChannel.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action.payload);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
@@ -97,67 +87,39 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.changeAccessType.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.removeChannelMember.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.leaveChannel.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.addChannelMembers.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.updateThread(state, action);
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.updateChannel(state, action);
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.deleteChannel.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
-          //@ts-ignore
-          threadsSlice.caseReducers.removeChannel(
-            state,
-            action.payload.channelId
-          );
-        } else {
-          //@ts-ignore
-          channelsSlice.caseReducers.removeChannel(
-            state,
-            action.payload.channelId
-          );
-        }
+        //@ts-ignore
+        channelsSlice.caseReducers.removeChannel(
+          state,
+          action.payload.channelId
+        );
       }
     );
   },

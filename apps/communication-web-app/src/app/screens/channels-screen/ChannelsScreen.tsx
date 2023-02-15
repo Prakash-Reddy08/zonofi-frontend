@@ -120,7 +120,7 @@ export const ChannelsScreen = () => {
         )}
         {toggleUi === ScreenType.thread && (
           <ThreadsContainer
-            setForwardModal={() => {}}
+            setForwardModal={setForwardModal}
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
