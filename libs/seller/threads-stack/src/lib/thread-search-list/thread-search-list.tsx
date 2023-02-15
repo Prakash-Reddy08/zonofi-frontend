@@ -21,10 +21,9 @@ const ThreadSearchList: React.FC<ThreadSearchListProps> = ({
   threadSearch,
   setThreadSearch,
 }) => {
-  const [searchedThreadData, setSearchedThreadData] =
-    useState<SearchedThreadResponse>();
+
   const workspaceData = useAppSelector(getWorkspace);
-  const [fetch] = useLazyGetThreadSearchQuery();
+  const [fetch, response] = useLazyGetThreadSearchQuery();
 
   useEffect(() => {
     getSearchData();
@@ -33,11 +32,10 @@ const ThreadSearchList: React.FC<ThreadSearchListProps> = ({
   const getSearchData = async () => {
     const searchText = threadSearch?.trim();
     if (searchText.length > 2) {
-      const res = await fetch({
+      fetch({
         workspaceId: workspaceData?.id,
         threadSearch: searchText,
-      }).unwrap();
-      setSearchedThreadData(res);
+      });
     }
   };
 
@@ -54,21 +52,21 @@ const ThreadSearchList: React.FC<ThreadSearchListProps> = ({
           marginBottom: '7rem',
         }}
       >
-        {searchedThreadData?.members && (
+        {response?.data?.members && (
           <MembersList
-            searchedThreadData={searchedThreadData}
+            searchedThreadData={response?.data}
             setThreadSearch={setThreadSearch}
           />
         )}
-        {searchedThreadData?.groupThreads && (
+        {response?.data?.groupThreads && (
           <GroupThreadList
-            searchedThreadData={searchedThreadData}
+            searchedThreadData={response?.data}
             setThreadSearch={setThreadSearch}
           />
         )}
-        {searchedThreadData?.issueThreads && (
+        {response?.data?.issueThreads && (
           <IssueThreadList
-            searchedThreadData={searchedThreadData}
+            searchedThreadData={response?.data}
             setThreadSearch={setThreadSearch}
           />
         )}

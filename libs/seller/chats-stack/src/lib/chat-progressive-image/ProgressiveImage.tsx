@@ -4,7 +4,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
-  getChannelById,
   getMediaItemById,
   getMessageById,
   updateMediaItem,
@@ -80,8 +79,9 @@ export const ProgressiveImage = (props) => {
   // };
 
   useEffect(() => {
-    console.log(mediaItem?.sSts, mediaID, 'sSts');
-    downloadMedia();
+    if (mediaItem?.sSts && uri === '') {
+      downloadMedia();
+    }
   }, [mediaItem?.sSts, mediaID]);
 
   const onSuccess = (data) => {
