@@ -588,7 +588,7 @@ const PrincipalHeader = ({
                 <ActivityIndicator size={'small'} color={'#FFFFFF'} />
               ) : (
                 <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  SubmitOrder
+                  Submit Order
                 </Text>
               )
             ) : (
