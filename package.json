@@ -200,7 +200,7 @@
     "@nrwl/eslint-plugin-nx": "15.0.10",
     "@nrwl/jest": "15.0.10",
     "@nrwl/linter": "15.0.10",
-    "@nrwl/nx-cloud": "15.0.10",
+    "@nrwl/nx-cloud": "15.0.3",
     "@nrwl/react": "15.0.10",
     "@nrwl/react-native": "15.0.10",
     "@nrwl/storybook": "15.0.10",
