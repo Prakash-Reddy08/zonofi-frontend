@@ -7,6 +7,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../FloatingTextInput';
+import SelectDropDown from '../Settings/selectDropDown';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
@@ -18,8 +19,11 @@ interface TeamListProps {
 const TeamDetails = (props: TeamListProps) => {
   const scrollViewRef = useRef() as any;
   const [inputCount, setInputCount] = useState(1);
+  const [dropDownShown, setDropDownShown] = useState(false)
   const theme = useTheme() as any;
+  const [userType, setUserType] = useState('')
   const { data, setData, onSend, isLoading } = props;
+  const userTypeOptions = ['CFA', 'Sales'];
 
   const formatPhone = (rawPhone, index) => {
     let phone = rawPhone.match(/\d+/g) || [];
@@ -58,6 +62,18 @@ const TeamDetails = (props: TeamListProps) => {
     }
     setData(newData);
   };
+
+  const inviteUserType = (userType, index) => {
+    const newData = [...data];
+    if (newData[index]) {
+      newData[index].userType = userType;
+    } else {
+      newData.push({
+        userType,
+      });
+    }
+    setData(newData);
+  }
 
   // styles
   const backgroundColor = 'transparent';
@@ -114,12 +130,12 @@ const TeamDetails = (props: TeamListProps) => {
       </View>
       <ScrollView
         ref={scrollViewRef}
-        onContentSizeChange={() =>
-          scrollViewRef.current.scrollToEnd({ animated: true })
-        }
+        // onContentSizeChange={() =>
+        //   scrollViewRef.current.scrollToEnd({ animated: true })
+        // }
         style={{
-          maxHeight: 65 * 3.9,
-          height: 640,
+          maxHeight: 65 * 4.2,
+          height: 680,
           padding: 24,
           // borderColor: 'red',
           // borderWidth: 1,
@@ -134,6 +150,7 @@ const TeamDetails = (props: TeamListProps) => {
             right: 7,
             position: 'relative',
             top: -20,
+            flexWrap: 'wrap',
           }}
         >
           <FloatingTextInput
@@ -191,6 +208,21 @@ const TeamDetails = (props: TeamListProps) => {
             titleActiveSize={14}
             titleInActiveSize={18}
           />
+          <View style={{width: 320, marginTop: 20}}>
+            <SelectDropDown
+              data={userTypeOptions}
+              title="Role"
+              showDropdown={dropDownShown}
+              setShowDropdown={setDropDownShown}
+              selectedValue={userType}
+              changeSelected={(v) => { 
+                setUserType(v)
+                inviteUserType(v, 0)
+                setDropDownShown(false)
+              }}
+              onOpen={() => {}}
+            />
+          </View>
         </View>
 
         {[...Array(inputCount - 1)].map((value, index) => (
