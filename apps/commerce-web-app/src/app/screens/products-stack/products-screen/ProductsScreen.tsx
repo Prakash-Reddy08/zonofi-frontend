@@ -71,21 +71,23 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   useEffect(() => {
-    let temp: ProductFacet[] = [];
-    appliedFilters?.listInputItem &&
-      Object.values(appliedFilters?.listInputItem)?.map(
-        (x) => (temp = [...temp, ...x])
-      );
-    const tempArr = temp?.map((x) => {
-      if (x?.selected) {
-        return { facetId: x?.parentId, facetValueId: [x?.id] };
-      } else {
-        return null;
-      }
-    });
+    if (!isOpen) {
+      let temp: ProductFacet[] = [];
+      appliedFilters?.listInputItem &&
+        Object.values(appliedFilters?.listInputItem)?.map(
+          (x) => (temp = [...temp, ...x])
+        );
+      const tempArr = temp?.map((x) => {
+        if (x?.selected) {
+          return { facetId: x?.parentId, facetValueId: [x?.id] };
+        } else {
+          return null;
+        }
+      });
 
-    const filterResult = tempArr?.filter((x) => !_.isNull(x));
-    getData(filterResult);
+      const filterResult = tempArr?.filter((x) => !_.isNull(x));
+      getData(filterResult);
+    }
   }, [selectedPrincipal, searchKey, pageNo, isOpen, appliedFilters]);
 
   useEffect(() => {

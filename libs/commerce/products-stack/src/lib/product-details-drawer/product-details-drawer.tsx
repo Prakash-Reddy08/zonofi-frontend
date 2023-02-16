@@ -2,6 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   facetDataObj,
+  FacetListObj,
   FacetName,
   facetObj,
   Facets,
@@ -105,10 +106,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [selectedFacetData, setSelectedFacetData] = useState<facetDataObj[]>(
     []
   );
-  const [resetValues, setResetValues] = useState(false);
+  const [resetValues, setResetValues] = useState<DropDownOptions[]>([]);
   const [taxResponse, setTaxResponse] = useState<DropDownOptions[]>([]);
   const [facetValuesList, setFacetValuesList] = useState<DropDownOptions[]>([]);
-  const [facets, setFacets] = useState<facetObj[]>();
+  const [facets, setFacets] = useState<FacetListObj[]>([]);
   const [facetEdit, setFacetEdit] = useState(false);
   const [facetList, setFacetList] = useState<Facets[]>();
   const [facetId, setFacetId] = useState(0);
@@ -157,9 +158,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             volume: productData?.volume,
             warrentyInformation: productData?.warranty,
             condition: productData?.condition,
-            //@ts-ignore
             facets: facets,
-            // facets: [],
           },
         ],
         customFields: {},
@@ -293,7 +292,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         upc: submitResponse?.data[0]?.productVariants[0]?.ean ?? '-',
         hsn: submitResponse?.data[0]?.productVariants[0]?.hsnCode ?? '-',
         price:
-          //@ts-ignore
           (submitResponse?.data[0]?.productVariants[0]?.price / 100).toFixed(
             2
           ) ?? '-',
@@ -416,7 +414,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   };
 
   const setFacetData = () => {
-    setResetValues(true);
+    setResetValues([]);
     if (selectedFacetName?.name === '' || selectedFacetValues?.length === 0) {
       return;
     }
@@ -424,37 +422,33 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       (x) => x?.name === selectedFacetName?.name
     );
     const included = facets?.some((x) => x.name === selectedFacetName?.name);
-
     const valuesList = selectedFacetValues.map((x) => x.id);
     const facet = facetData?.filter((x) => x.id === selectedFacetName?.id)?.[0];
-    const facetValues = facet?.values?.map(
-      (x) =>
-        valuesList?.includes(x.id) && {
-          facetValue: x.facetValue,
-          facetValueCode: x?.facetValueCode?.toString(),
-        }
-    );
-    //@ts-ignore
-    const facetValuesList = facetValues?.filter((x) => x?.facetValue);
+    const facetValues = facet?.values
+      ?.filter((x) => valuesList?.includes(x.id))
+      .map((y) => {
+        return {
+          facetValue: y?.facetValue ?? '',
+          facetValueCode: y?.facetValueCode?.toString() ?? '',
+        };
+      });
     if (included) {
       const newFacets = facets?.map((obj) => {
         if (obj?.name === selectedFacetName?.name) {
           return {
             ...obj,
-            facetValues: [...obj.facetValues, ...facetValuesList],
+            facetValues: [...obj.facetValues, ...facetValues],
           };
         }
         return obj;
       });
-      //@ts-ignore
       setFacets(newFacets);
     } else {
       const facetStructure = {
-        name: selectedFacetName?.name,
-        facetCode: facet?.facetCode?.toString(),
-        facetValues: facetValuesList,
+        name: selectedFacetName?.name ?? '',
+        facetCode: facet?.facetCode?.toString() ?? '',
+        facetValues: facetValues,
       };
-      //@ts-ignore
       setFacets([...facets, facetStructure]);
     }
 
@@ -474,8 +468,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     } else {
       const newFacetObj: facetDataObj = {
         id: (selectedFacetData?.length + 1).toString(),
-        //@ts-ignore
-        name: selectedFacetName?.name,
+        name: selectedFacetName?.name ?? '',
         values: facetvaluesList,
         limit: 2,
         isDisabled: true,
@@ -497,29 +490,103 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const onSelectFacetList = (id: string) => {
     setFacetId(Number(id));
     const facet = facetData?.find((x) => x?.id.toString() === id);
-    setFacetValuesList(
-      //@ts-ignore
-      facet?.values?.map((item) => {
-        return { mainText: item?.facetValue, id: item?.id?.toString() };
-      })
-    );
-    setResetValues(true);
-    //@ts-ignore
-    setFacetName(facet?.id.toString());
-    setTimeout(() => {
-      setResetValues(false);
-    }, 1000);
+    if (facet) {
+      setFacetValuesList(
+        facet?.values?.map((item) => {
+          return { mainText: item?.facetValue ?? '', id: item?.id?.toString() };
+        })
+      );
+    }
+    setResetValues([]);
+    setFacetName(`${facet?.id ?? 0}`);
+    setResetValues([
+      {
+        id: id,
+        mainText:
+          facetData?.find((x) => x?.id.toString() === id)?.values[0]
+            .facetValue ?? '',
+      },
+    ]);
     setSelectedFacetValues([]);
   };
 
   const onSelectFacetValueList = (id: string) => {
     setFacetValueId(Number(id));
     const facetValue = facetValuesList?.find((x) => x?.id.toString() === id);
-    //@ts-ignore
-    setFacetValues(facetValue?.id);
+    setFacetValues(`${facetValue?.id}`);
   };
 
   const facetDataVariable = facetEdit ? selectedFacetData : productData?.facets;
+
+  const toggleValues = (id: string) => {
+    const limit = selectedFacetData?.filter((x) => x.id === id)[0].limit;
+    if (limit === 2) {
+      const newFacetData = selectedFacetData?.map((obj) => {
+        if (obj.id === id) {
+          return { ...obj, limit: obj?.values?.length };
+        }
+        return obj;
+      });
+      setSelectedFacetData(newFacetData);
+    } else {
+      const newFacetData = selectedFacetData?.map((obj) => {
+        if (obj.id === id) {
+          return { ...obj, limit: 2 };
+        }
+        return obj;
+      });
+      setSelectedFacetData(newFacetData);
+    }
+  };
+
+  const onDeleteFacetValue = (id: string, value: string, name: string) => {
+    let newFacetValues;
+    let newFacetData = selectedFacetData?.map((obj) => {
+      if (obj.id === id) {
+        newFacetValues = obj.values?.filter((obj) => obj !== value);
+        //@ts-ignore
+        setSelectedFacetValues(newFacetValues);
+        return { ...obj, values: newFacetValues };
+      }
+      return obj;
+    });
+    //@ts-ignore
+    if (newFacetValues?.length === 0) {
+      newFacetData = selectedFacetData?.filter((x) => x.id !== id);
+      setSelectedFacetData(newFacetData);
+    }
+    setSelectedFacetData(newFacetData);
+    let facetValues;
+    const newFacets = facets?.map((obj) => {
+      if (obj.name === name) {
+        facetValues = obj.facetValues.filter((x) => x.facetValue !== value);
+        return { ...obj, facetValues };
+      }
+      return obj;
+    });
+    setFacets(newFacets);
+    //@ts-ignore
+    if (facetValues?.length === 0) {
+      const newFacets = facets?.filter((i) => i.name !== name);
+      setFacets(newFacets);
+    }
+  };
+
+  const onDeleteFacet = (id: string, name: string) => {
+    const newFacetData = selectedFacetData?.filter((x) => x.id !== id);
+    setSelectedFacetData(newFacetData);
+    const newFacets = facets?.filter((i) => i.name !== name);
+    setFacets(newFacets);
+  };
+  const setVisible = (id: string) => {
+    const newSelectedFacetData = selectedFacetData?.map((obj) => {
+      if (obj.id === id) {
+        return { ...obj, isDisabled: false };
+      }
+      return obj;
+    });
+    setSelectedFacetData(newSelectedFacetData);
+  };
 
   const FacetData = [
     {
@@ -530,83 +597,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             const limit =
               selectedFacetData?.filter((x) => x.id === obj.id.toString())[0]
                 ?.limit ?? 2;
-            const toggleValues = (id: string) => {
-              const limit = selectedFacetData?.filter((x) => x.id === id)[0]
-                .limit;
-              if (limit === 2) {
-                const newFacetData = selectedFacetData?.map((obj) => {
-                  if (obj.id === id) {
-                    return { ...obj, limit: obj?.values?.length };
-                  }
-                  return obj;
-                });
-                setSelectedFacetData(newFacetData);
-              } else {
-                const newFacetData = selectedFacetData?.map((obj) => {
-                  if (obj.id === id) {
-                    return { ...obj, limit: 2 };
-                  }
-                  return obj;
-                });
-                setSelectedFacetData(newFacetData);
-              }
-            };
-            const onDeleteFacetValue = (
-              id: string,
-              value: string,
-              name: string
-            ) => {
-              let newFacetValues;
-              let newFacetData = selectedFacetData?.map((obj) => {
-                if (obj.id === id) {
-                  newFacetValues = obj.values?.filter((obj) => obj !== value);
-                  //@ts-ignore
-                  setSelectedFacetValues(newFacetValues);
-                  return { ...obj, values: newFacetValues };
-                }
-                return obj;
-              });
-              //@ts-ignore
-              if (newFacetValues?.length === 0) {
-                newFacetData = selectedFacetData?.filter((x) => x.id !== id);
-                setSelectedFacetData(newFacetData);
-              }
-              setSelectedFacetData(newFacetData);
-              let facetValues;
-              const newFacets = facets?.map((obj) => {
-                if (obj.name === name) {
-                  facetValues = obj.facetValues.filter(
-                    (x) => x.facetValue !== value
-                  );
-                  return { ...obj, facetValues };
-                }
-                return obj;
-              });
-              setFacets(newFacets);
-              //@ts-ignore
-              if (facetValues?.length === 0) {
-                const newFacets = facets?.filter((i) => i.name !== name);
-                setFacets(newFacets);
-              }
-            };
-            const onDeleteFacet = (id: string, name: string) => {
-              const newFacetData = selectedFacetData?.filter(
-                (x) => x.id !== id
-              );
-              setSelectedFacetData(newFacetData);
-              const newFacets = facets?.filter((i) => i.name !== name);
-              setFacets(newFacets);
-            };
-            const setVisible = (id: string) => {
-              const newSelectedFacetData = selectedFacetData?.map((obj) => {
-                if (obj.id === id) {
-                  return { ...obj, isDisabled: false };
-                }
-                return obj;
-              });
-              setSelectedFacetData(newSelectedFacetData);
-            };
-
             return (
               <View style={styles.rowStyle2}>
                 <View style={styles.borderStyle}>
@@ -615,27 +605,21 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 </View>
                 <View style={styles.borderStyle2}>
                   <Text style={styles.text}>Value</Text>
-                  {
-                    <View
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        maxWidth: 265,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      {obj.values.slice(0, limit).map((item) => (
+                  <View
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      maxWidth: 265,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    {obj.values.slice(0, limit).map((item) => {
+                      return (
                         <View style={styles.facetValue}>
                           <Text style={styles.span1}>
-                            {'  '}
-                            {
-                              //@ts-ignore
-                              !_.isUndefined(item?.facetValue)
-                                ? //@ts-ignore
-                                  titleTruncate(item?.facetValue, 15)
-                                : item
-                            }
-                            {'  '}
+                            {_.isString(item)
+                              ? item
+                              : titleTruncate(item?.facetValue ?? '', 15)}
                           </Text>
                           <TouchableOpacity
                             style={styles.span2}
@@ -653,23 +637,23 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                             <Text style={styles.white}>✖</Text>
                           </TouchableOpacity>
                         </View>
-                      ))}
-                      {obj?.values?.length > 2 && (
-                        <TouchableOpacity
-                          style={styles.toggleStyle}
-                          onPress={() => toggleValues(obj?.id?.toString())}
-                        >
-                          {limit > 2 ? (
-                            <Text style={styles.white}>-</Text>
-                          ) : (
-                            <Text style={styles.white}>
-                              +{obj.values.length - 2}
-                            </Text>
-                          )}
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  }
+                      );
+                    })}
+                    {obj?.values?.length > 2 && (
+                      <TouchableOpacity
+                        style={styles.toggleStyle}
+                        onPress={() => toggleValues(obj?.id?.toString())}
+                      >
+                        {limit > 2 ? (
+                          <Text style={styles.white}>-</Text>
+                        ) : (
+                          <Text style={styles.white}>
+                            +{obj.values.length - 2}
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
                 <View
                   style={{ justifyContent: 'space-between', marginLeft: 10 }}
@@ -728,10 +712,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 title={'Name'}
                 optionList={FACET_LIST}
                 multiSelect={false}
-                isSearch={true}
-                selected={selectedFacetName?.name}
-                resetValues={resetValues}
+                enableSearch={true}
                 onSelect={onSelectFacetList}
+                initialValue={resetValues}
               />
             </View>
             <View style={{ marginTop: '1%', width: '46%' }}>
@@ -740,7 +723,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 title={'Value'}
                 optionList={facetValuesList}
                 multiSelect={true}
-                resetValues={resetValues}
+                initialValue={resetValues}
+                enableSearch={true}
                 onSelect={onSelectFacetValueList}
               />
             </View>
