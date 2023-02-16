@@ -1,25 +1,14 @@
-import { colors, fontConfig, ReactTable } from '@zonofi/shared';
-import React, { useState } from 'react';
+import { Location } from '@zonofi/seller-rtk-store';
+import { colors, fontConfig, ReactTable, titleTruncate } from '@zonofi/shared';
+import React from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface CfaListProps {
   onOpenDrawer: (id: string) => void;
-  data: MockCfa[];
+  data: Location[];
   onEditPress: (id: string) => void;
-}
-interface MockCfa {
-  id: string;
-  locationCode: string;
-  customer: string;
-  address: string;
-  gst: string;
-  pan: string;
-  supplier: string;
-  state: string;
-  postalCode: string;
-  color?: string;
 }
 
 export const CfaList: React.FC<CfaListProps> = ({
@@ -78,7 +67,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'locationCode',
       Header: () => tableHeader('Location Code'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -92,38 +81,11 @@ export const CfaList: React.FC<CfaListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
-              {data.locationCode}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'customer',
-      Header: () => tableHeader('Customer Name'),
-      accessor: (data: MockCfa) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-              paddingLeft: 10,
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: data?.color ?? colors.white.color,
-                ...fontConfig.default.regular,
-              }}
-            >
-              {data.customer}
+              {data.fulfillmentLocationCode}
             </p>
           </div>
         );
@@ -132,7 +94,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'address',
       Header: () => tableHeader('Address'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -140,17 +102,16 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
-              {data.address}
+              {titleTruncate(data.fulfillmentAddress, 25)}
             </p>
           </div>
         );
@@ -159,7 +120,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'gst',
       Header: () => tableHeader('GST Number'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -167,17 +128,16 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
-              {data.gst}
+              {data.GSTNumber}
             </p>
           </div>
         );
@@ -186,7 +146,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'pan',
       Header: () => tableHeader('Pan'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -194,17 +154,16 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
-              {data.pan}
+              {data.PAN}
             </p>
           </div>
         );
@@ -213,7 +172,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'supplier',
       Header: () => tableHeader('Supplier Name'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -221,17 +180,16 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
-              {data.supplier}
+              {data.supplierName}
             </p>
           </div>
         );
@@ -240,7 +198,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'state',
       Header: () => tableHeader('State'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -248,17 +206,16 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
-              {data.state}
+              {data.stateCode}
             </p>
           </div>
         );
@@ -267,7 +224,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'postalcode',
       Header: () => tableHeader('Postal Code'),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -275,13 +232,12 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 14,
-                color: data?.color ?? colors.white.color,
+                color: data?.textColor ?? colors.white.color,
                 ...fontConfig.default.regular,
               }}
             >
@@ -294,7 +250,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     {
       id: 'edit',
       Header: () => tableHeader(''),
-      accessor: (data: MockCfa) => {
+      accessor: (data: Location) => {
         return (
           <div
             style={{
@@ -302,7 +258,6 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '4vw',
-              paddingLeft: 10,
             }}
           >
             <Icon
@@ -324,7 +279,7 @@ export const CfaList: React.FC<CfaListProps> = ({
         data={data}
         isCustomer={false}
         navigation={onOpenDrawer}
-        padding={0}
+        padding={4}
         rowBorder={true}
       />
     </View>

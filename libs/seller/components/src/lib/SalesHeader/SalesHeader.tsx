@@ -212,7 +212,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
         style={{
           flexDirection: 'row',
           justifyContent: 'space-between',
-          width: '95%',
+          width: '97%',
           alignItems: 'center',
         }}
       >
@@ -271,7 +271,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           <View
             style={{
               flexDirection: 'row',
-              marginHorizontal: '3%',
+              // marginHorizontal: '3%',
               alignItems: 'center',
             }}
           >
@@ -341,7 +341,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: '2%',
+              // marginRight: '2%',
             }}
             onPress={() => {
               linkTo('/admin/sales/createScheme');

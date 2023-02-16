@@ -1,7 +1,13 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  getPrincipalWorkspaceDetails,
+  useLazyGetCustomerSearchRecordsQuery,
+  useAppSelector,
+  useLazyGetChannelMembersSentInviteQuery,
+} from '@zonofi/seller-rtk-store';
 import { Button, CheckListItem, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   StyleSheet,
@@ -18,10 +24,8 @@ import Icon from 'react-native-easy-icon';
 export interface SearchModalProps {
   openModal: boolean;
   onClose: () => void;
-  list: ListItem[];
-  title: string;
-  setSearchKey: (val: string) => void;
-  onSubmit: () => void;
+  variant: 'customer' | 'team-member';
+  onSubmit: (id: string) => void;
 }
 
 interface ListItem {
@@ -32,18 +36,59 @@ interface ListItem {
 export const SearchModal: React.FC<SearchModalProps> = ({
   openModal,
   onClose,
-  list,
-  title,
-  setSearchKey,
+  variant,
   onSubmit,
 }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
+  const [searchKey, setSearchKey] = useState('');
+  const [customerList, setCustomerList] = useState<ListItem[]>([]);
+  const [teamMemberList, setTeamMemberList] = useState<ListItem[]>([]);
+  const [fetchCustomers, customersResponse] =
+    useLazyGetCustomerSearchRecordsQuery();
+  const [fetchTeamMember, teamMemberResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+
+  useEffect(() => {
+    fetchCustomers({
+      workspaceId: workspaceId,
+      searchKey: searchKey,
+    });
+  }, [searchKey, workspaceId]);
+
+  useEffect(() => {
+    if (
+      customersResponse.isSuccess &&
+      customersResponse.data &&
+      customersResponse.data.records
+    ) {
+      setCustomerList(
+        customersResponse.data.records.map((x) => {
+          return { id: x.id, name: x.companyName };
+        })
+      );
+    }
+  }, [customersResponse]);
+
+  useEffect(() => {
+    fetchTeamMember({ workspaceId: workspaceId });
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (teamMemberResponse.isSuccess && teamMemberResponse.data) {
+      setTeamMemberList(
+        teamMemberResponse.data.map((x) => {
+          return { id: x.id, name: x.name };
+        })
+      );
+    }
+  }, [teamMemberResponse]);
 
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((x) => x !== id));
+      setSelectedIds([]);
     } else {
-      setSelectedIds([...selectedIds, id]);
+      setSelectedIds([id]);
     }
   };
 
@@ -59,7 +104,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <View style={styles.container}>
           <View style={styles.row}>
             <View style={styles.headerContainer}>
-              <Text style={styles.heading}>{title}</Text>
+              <Text style={styles.heading}>
+                {`Search ${
+                  variant === 'customer' ? 'Customers' : 'Team Members'
+                }`}
+              </Text>
             </View>
             <TouchableOpacity style={styles.iconView} onPress={onClose}>
               <Image
@@ -92,7 +141,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 />
               </View>
               <FlatList
-                data={list ?? []}
+                data={variant === 'customer' ? customerList : teamMemberList}
                 renderItem={({ item }) => (
                   <CheckListItem
                     listItem={{
@@ -112,7 +161,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               gradientColors={Object.values(colors.blueGreenLinearGradient)}
               style={styles.button}
               textStyle={styles.buttonText}
-              onPress={onSubmit}
+              onPress={() => {
+                onSubmit(selectedIds.join(''));
+                setSelectedIds([]);
+              }}
             />
           </View>
         </View>

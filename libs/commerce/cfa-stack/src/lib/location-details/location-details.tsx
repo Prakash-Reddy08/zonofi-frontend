@@ -1,9 +1,14 @@
 import {
+  CfaUpdateRequest,
+  useGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
+import {
   FloatingLabelInput,
   gstinValidate,
   nameValidate,
   panNumberValidate,
   pincodeValidate,
+  SelectDropDown,
   ValidationRule,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -15,96 +20,122 @@ import LocationDetailItem from '../location-detail-item/location-detail-item';
 export interface LocationDetailsProps {
   editable: boolean;
   locationId: string;
+  details: CfaUpdateRequest;
+  updateDetails: (val: CfaUpdateRequest) => void;
 }
-
-const MOCK_DATA = [
-  { heading: 'Bank Name', value: 'HYD_JHAR0001' },
-  { heading: 'Address', value: 'REDDY, NEAR MALAKPET, DSNR...' },
-  { heading: 'Pan', value: 'GIMPS7486A' },
-  { heading: 'GSTNumber', value: '12356897211256' },
-  { heading: 'Supplier Name', value: 'MALAKPET' },
-  { heading: 'Postal Code', value: '500060' },
-  { heading: 'State', value: 'TELANGANA' },
-  { heading: 'Country', value: 'INDIA' },
-];
 
 export const LocationDetails: React.FC<LocationDetailsProps> = ({
   editable,
   locationId,
+  details,
+  updateDetails,
 }) => {
-  const inputValues: {
+  const states = useGetAllStatesQuery();
+  const statesList = states.data?.map((x) => {
+    return { id: x.id, mainText: x.name };
+  });
+
+  const data: {
     label: string;
     validationRules: ValidationRule[];
-    initialValue?: string;
-  }[] = _.isEmpty(locationId)
-    ? [
-        { label: 'Bank Name', validationRules: [nameValidate] },
-        { label: 'Address', validationRules: [] },
-        { label: 'Pan', validationRules: [panNumberValidate] },
-        { label: 'GSTNumber', validationRules: [gstinValidate] },
-        { label: 'Supplier Name', validationRules: [nameValidate] },
-        { label: 'Postal Code', validationRules: [pincodeValidate] },
-        { label: 'State', validationRules: [nameValidate] },
-        { label: 'Country', validationRules: [nameValidate] },
-      ]
-    : [
-        {
-          label: 'Bank Name',
-          validationRules: [nameValidate],
-          initialValue: 'HYD_JHAR0001',
-        },
-        {
-          label: 'Address',
-          validationRules: [],
-          initialValue: 'REDDY, NEAR MALAKPET, DSNR...',
-        },
-        {
-          label: 'Pan',
-          validationRules: [panNumberValidate],
-          initialValue: 'GIMPS7486A',
-        },
-        {
-          label: 'GSTNumber',
-          validationRules: [gstinValidate],
-          initialValue: '12356897211256',
-        },
-        {
-          label: 'Supplier Name',
-          validationRules: [nameValidate],
-          initialValue: 'MALAKPET',
-        },
-        {
-          label: 'Postal Code',
-          validationRules: [pincodeValidate],
-          initialValue: '500060',
-        },
-        {
-          label: 'State',
-          validationRules: [nameValidate],
-          initialValue: 'TELANGANA',
-        },
-        {
-          label: 'Country',
-          validationRules: [nameValidate],
-          initialValue: 'INDIA',
-        },
-      ];
+    initialValue: string;
+    onChange: (txt: string) => void;
+  }[] = [
+    {
+      label: 'Location Code',
+      validationRules: [],
+      initialValue: !_.isEmpty(locationId)
+        ? details?.fulfillmentLocationCode ?? ''
+        : '',
+      onChange: (text) =>
+        updateDetails({ ...details, fulfillmentLocationCode: text }),
+    },
+    {
+      label: 'Address',
+      validationRules: [],
+      initialValue: !_.isEmpty(locationId)
+        ? details?.fulfillmentAddress ?? ''
+        : '',
+      onChange: (text) =>
+        updateDetails({ ...details, fulfillmentAddress: text }),
+    },
+    {
+      label: 'Pan',
+      validationRules: [panNumberValidate],
+      initialValue: !_.isEmpty(locationId) ? details?.businessPan ?? '' : '',
+      onChange: (text) => updateDetails({ ...details, businessPan: text }),
+    },
+    {
+      label: 'GSTNumber',
+      validationRules: [gstinValidate],
+      initialValue: !_.isEmpty(locationId) ? details?.GSTNumber ?? '' : '',
+      onChange: (text) => updateDetails({ ...details, GSTNumber: text }),
+    },
+    {
+      label: 'Supplier Name',
+      validationRules: [nameValidate],
+      initialValue: !_.isEmpty(locationId) ? details?.supplierName ?? '' : '',
+      onChange: (text) => updateDetails({ ...details, supplierName: text }),
+    },
+    {
+      label: 'Postal Code',
+      validationRules: [pincodeValidate],
+      initialValue: !_.isEmpty(locationId) ? details?.postalCode ?? '' : '',
+      onChange: (text) => updateDetails({ ...details, postalCode: text }),
+    },
+    {
+      label: 'State',
+      validationRules: [nameValidate],
+      initialValue: !_.isEmpty(locationId) ? details?.stateId ?? '' : '',
+      onChange: (text) => updateDetails({ ...details, stateId: text }),
+    },
+    {
+      label: 'Country',
+      validationRules: [nameValidate],
+      initialValue: !_.isEmpty(locationId) ? details?.country ?? '' : '',
+      onChange: (text) => updateDetails({ ...details, country: text }),
+    },
+  ];
 
   return !editable ? (
     <View style={{ paddingVertical: '1%' }}>
-      {MOCK_DATA.map((item) => (
-        <LocationDetailItem heading={item.heading} value={item.value} />
-      ))}
+      {data.map((item) =>
+        !_.isEmpty(item.initialValue) ? (
+          <LocationDetailItem
+            heading={item.label}
+            value={
+              item.label === 'State'
+                ? statesList?.find((x) => x.id === item.initialValue)
+                    ?.mainText ?? ''
+                : item.initialValue
+            }
+          />
+        ) : (
+          <></>
+        )
+      )}
     </View>
   ) : (
     <>
-      {inputValues.map((x) => (
-        <FloatingLabelInput
-          label={x.label}
-          initialValue={x?.initialValue ?? ''}
-          validationRules={x.validationRules}
-        />
-      ))}
+      {data.map((x) =>
+        x.label === 'State' ? (
+          <SelectDropDown
+            optionList={statesList ?? []}
+            title={x.label}
+            onSelect={x.onChange}
+            initialValue={statesList?.filter((y) => y.id === x.initialValue)}
+          />
+        ) : (
+          <FloatingLabelInput
+            label={x.label}
+            initialValue={x.initialValue}
+            validationRules={x.validationRules}
+            onValidate={(isValid, text) =>
+              isValid ? x.onChange(text) : x.onChange('')
+            }
+          />
+        )
+      )}
     </>
   );
 };

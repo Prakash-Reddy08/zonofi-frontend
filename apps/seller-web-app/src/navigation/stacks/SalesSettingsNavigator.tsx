@@ -11,6 +11,7 @@ const SalesSettingsNavigator = () => {
       <SalesSettings.Screen
         name="cfa"
         component={Fulfillment}
+        initialParams={{ salesPage: true }}
         options={{ header: () => <SalesSettingsHeader /> }}
       />
     </SalesSettings.Navigator>
