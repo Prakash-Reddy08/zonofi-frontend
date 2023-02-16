@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { OrderSummaryHeader } from '@zonofi/commerce-order-stack';
 import {
   LinearGradientCard,
   LoadingSpinner,
   OrderStatus,
+  SharedDataContext,
   Strings,
 } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
@@ -31,6 +32,17 @@ export const EmptyOrderScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
+  const { setSharedContext, sharedContext } = useContext(SharedDataContext);
+
+  React.useEffect(() => {
+    setSharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        route: ROUTES.EMPTY_ORDERS_SCREEN,
+        orderUpdated: false,
+      });
+  }, [])
+
 
   const navigateToOrderScreen = () => {
     navigate(`${ROUTES.PRINCIPAL_ORDER_LIST}`);
@@ -67,8 +79,8 @@ export const EmptyOrderScreen: React.FC = () => {
               erpOrderNumber: `${moment()
                 .format('MMM')
                 .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+                  Math.random() * 486
+                )}`,
               erpOrderDate: moment().format('YYYY-MM-DD'),
               generationType: 'S',
             },

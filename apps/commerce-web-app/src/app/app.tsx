@@ -16,6 +16,7 @@ import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { SharedDataProvider } from '@zonofi/shared';
 
 const App = ({
   token,
@@ -60,15 +61,19 @@ const App = ({
   }, [tokenValue]);
 
   return (
+    // <SharedDataProvider>
+
     <SafeAreaView style={{ height: '100%' }}>
       <style type="text/css">{fonts}</style>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
-          <ToastComponent/>
+          <ToastComponent />
         </PersistGate>
       </Provider>
     </SafeAreaView>
+    // </SharedDataProvider>
+
   );
 };
 

@@ -35,6 +35,8 @@ import ProductsLayout from '../../screens/Sales/ProductsLayout';
 
 const Principal = createStackNavigator();
 
+
+
 const PrincipalsNavigator = (props) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 

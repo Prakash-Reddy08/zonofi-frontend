@@ -1,27 +1,21 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../../navigation';
+
 import {
   useAppSelector,
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  isFetchBaseQueryError,
+  LinearGradientCard,
+  LoadingSpinner,
+  SharedDataContext,
+} from '@zonofi/shared';
 import { View } from 'react-native';
-
-const Filters = [
-  { name: 'Cancelled', value: ['Cancelled'] },
-  { name: 'Confirmed', value: ['Confirmed'] },
-  {
-    name: 'Active',
-    value: ['Modifying', 'PaymentAuthorized'],
-  },
-  {
-    name: 'Waiting for Confirmation',
-    value: ['WaitingForCNF'],
-  },
-];
 
 export const OrderScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -34,13 +28,11 @@ export const OrderScreen: React.FC = () => {
 
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
-  const [isFilterSelected, setIsFilterSelected] = useState(false);
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [selectedFilters, setSelectedFilters] = React.useState<
     Map<string, string[]>
   >(new Map());
-  const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [sortParams, setSortParams] = useState({
     sortBy: 'orderPlacedAt',
@@ -52,18 +44,31 @@ export const OrderScreen: React.FC = () => {
   const handleSortBy = (value: string, type: string) => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
+  const { setSharedContext, sharedContext } = useContext(SharedDataContext);
 
   const navigate = useNavigate();
 
-  const onFilterSelection = (item: { name: string; value: string[] }) => {
-    const oldSelectedFilter = new Map(selectedFilters);
-    if (oldSelectedFilter.get(`${item.name}`)) {
-      oldSelectedFilter.delete(`${item.name}`);
-    } else {
-      oldSelectedFilter.set(`${item.name}`, item.value);
+  React.useEffect(() => {
+    if (
+      response?.isError &&
+      isFetchBaseQueryError(response.error) &&
+      response.error.status === 401
+    ) {
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          tokenExpired: true,
+        });
     }
-    setSelectedFilters(oldSelectedFilter);
-  };
+    if (!response?.isFetching) {
+      setSharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: ROUTES.PRINCIPAL_ORDER_LIST,
+          orderUpdated: false,
+        });
+    }
+  }, [response]);
 
   React.useEffect(() => {
     let temp: string[] = [];
@@ -97,8 +102,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }

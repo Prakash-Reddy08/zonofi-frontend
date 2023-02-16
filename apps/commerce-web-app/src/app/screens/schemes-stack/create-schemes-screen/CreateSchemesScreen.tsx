@@ -20,9 +20,10 @@ import {
   LinearGradientCard,
   SchemeActionButtons,
   SchemeTypes,
+  SharedDataContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
@@ -62,6 +63,16 @@ export const CreateSchemesScreen: React.FC = () => {
   const [isValid, setIsValid] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
   const tokenValue = useAppSelector(getToken);
+
+
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+  useEffect(() => {
+    setSharedContext &&
+      setSharedContext({
+        ...sharedContext,
+        route: ROUTES.CREATE_SCHEMES_SCREEN,
+      });
+  }, []);
 
   const createScheme = () => {
     if (tokenValue) {
@@ -106,8 +117,8 @@ export const CreateSchemesScreen: React.FC = () => {
           buyXGetYInputValues.qtyX,
           buyXGetYInputValues.qtyY,
         ].filter((x) => _.isEmpty(x)).length === 0 &&
-          Number(buyXGetYInputValues.qtyX) !== 0 &&
-          Number(buyXGetYInputValues.qtyY) !== 0
+        Number(buyXGetYInputValues.qtyX) !== 0 &&
+        Number(buyXGetYInputValues.qtyY) !== 0
       );
     }
     if (
@@ -120,8 +131,8 @@ export const CreateSchemesScreen: React.FC = () => {
           productDiscountInputValues.minimumQty,
           productDiscountInputValues.skus,
         ].filter((x) => _.isEmpty(x)).length === 0 &&
-          productDiscountInputValues.discountPercentage !== 0 &&
-          Number(productDiscountInputValues.minimumQty) !== 0
+        productDiscountInputValues.discountPercentage !== 0 &&
+        Number(productDiscountInputValues.minimumQty) !== 0
       );
     }
   }, [productDiscountInputValues, buyXGetYInputValues, selectedScheme]);
@@ -132,13 +143,13 @@ export const CreateSchemesScreen: React.FC = () => {
         ? selection === SchemeActionButtons.CONDITIONS
           ? buyXGetYInputValues?.SkusX ?? []
           : selection === SchemeActionButtons.ACTIONS
-          ? buyXGetYInputValues?.SkusY ?? []
-          : []
+            ? buyXGetYInputValues?.SkusY ?? []
+            : []
         : selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-        ? selection === SchemeActionButtons.CONDITIONS
-          ? productDiscountInputValues.skus ?? []
-          : []
-        : [];
+          ? selection === SchemeActionButtons.CONDITIONS
+            ? productDiscountInputValues.skus ?? []
+            : []
+          : [];
     if (tokenValue) {
       fetchSKUs({
         body: {
@@ -204,8 +215,8 @@ export const CreateSchemesScreen: React.FC = () => {
             selectedScheme === SchemeTypes.BUYXGETY
               ? buyXGetYResponse.isLoading
               : SchemeTypes.PRODUCTDISCOUNT
-              ? productDiscountRespone.isLoading
-              : false
+                ? productDiscountRespone.isLoading
+                : false
           }
         />
         <View
@@ -231,20 +242,20 @@ export const CreateSchemesScreen: React.FC = () => {
               selectedScheme === SchemeTypes.PRODUCTDISCOUNT &&
               selection === SchemeActionButtons.ACTIONS
             ) && (
-              <SelectedProductsList
-                products={responseSKUs.data ?? []}
-                inputFormParams={
-                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                    ? productDiscountInputValues
-                    : buyXGetYInputValues
-                }
-                setInputFormParams={
-                  selectedScheme === SchemeTypes.PRODUCTDISCOUNT
-                    ? setProductDiscountInputValues
-                    : setBuyXGetYInputValues
-                }
-              />
-            )}
+                <SelectedProductsList
+                  products={responseSKUs.data ?? []}
+                  inputFormParams={
+                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                      ? productDiscountInputValues
+                      : buyXGetYInputValues
+                  }
+                  setInputFormParams={
+                    selectedScheme === SchemeTypes.PRODUCTDISCOUNT
+                      ? setProductDiscountInputValues
+                      : setBuyXGetYInputValues
+                  }
+                />
+              )}
           </View>
           {!responseSKUs.isLoading &&
             !(

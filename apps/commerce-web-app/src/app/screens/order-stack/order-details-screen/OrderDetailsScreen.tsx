@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   colors,
   currencyFormat,
   LinearGradientCard,
   LoadingSpinner,
+  OrderStatus,
+  SharedDataContext,
   Strings,
 } from '@zonofi/shared';
 import {
@@ -53,9 +55,26 @@ export const OrderDetailsScreen: React.FC = () => {
     searchParams.get('oid') || activeOrder?.id?.toString()
   );
 
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+
+
   const handleShowModal = () => {
     setModalVisible(true);
   };
+
+  useEffect(() => {
+    setSharedContext &&
+      setSharedContext({
+        orderId: activeOrder?.id,
+        route: activeOrder?.status === OrderStatus.WAITING_FOR_CONFIRMATION ? '' : ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN,
+      });
+  }, [activeOrder])
+
+  useEffect(() => {
+    if (sharedContext?.orderUpdated) {
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    }
+  }, [sharedContext])
 
   React.useEffect(() => {
     fetchLocation({

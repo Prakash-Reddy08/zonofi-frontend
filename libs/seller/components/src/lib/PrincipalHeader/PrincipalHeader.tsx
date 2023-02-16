@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -15,6 +15,8 @@ import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
 import { SVGS } from '../Assets';
+import { SharedDataContext } from '@zonofi/shared';
+
 import {
   getSelectedPrincipal,
   ledgerOperations,
@@ -62,33 +64,54 @@ const PrincipalHeader = ({
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
-    useRTKStore();
-  const commerceRoute = selectCommerceRoute();
-
-  console.log(commerceRoute, route.name, 'selectCommerceRoute');
+  const { dispatchAppliedFilters, dispatchSearchKey } = useRTKStore();
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
 
   useEffect(() => {
-    if (route.name?.includes('orders')) {
-      if (commerceRoute?.route === 'orderDetails')
-        if (commerceRoute?.queryParams === 'WaitingForCNF')
-          setButtonVariant('ConfirmOrder');
-        else setButtonVariant('');
-      else setButtonVariant('CreateOrder');
-    } else {
+    if (sharedContext?.route?.includes('/admin/principal/orders')) {
+      setButtonVariant('CreateOrder');
+    } else if (
+      sharedContext?.route?.includes('/admin/principal/orderDetails')
+    ) {
+      setButtonVariant('SubmitOrder');
+    } else if (
+      sharedContext?.route?.includes('/admin/principal/emptyOrder')
+    ) {
       setButtonVariant('');
     }
-  }, [route, commerceRoute]);
+    else {
+      setButtonVariant('');
+    }
+  }, [sharedContext]);
+
+  useEffect(() => {
+    if (route.name) {
+      sharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: getCommerceAppScreen(route?.name),
+          orderId: route?.params?.orderId ?? 0,
+          orderUpdated: false,
+        });
+    }
+  }, [route]);
 
   const handleSubmitOrder = async () => {
+    const orderId = sharedContext?.orderId;
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
       //bad Patch
       orderId: orderId,
-      status: 'Confirmed',
+      status: 'WaitingForCNF',
     };
-    await dispatch(changeOrderDetailsStatus(payload));
+    const res = await dispatch(changeOrderDetailsStatus(payload));
+    if (res) {
+      setSharedContext({
+        ...sharedContext,
+        orderUpdated: true,
+      });
+    }
     AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
@@ -101,6 +124,16 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
+  };
+
+  const getCommerceAppScreen = (screen: string) => {
+    if (screen === 'commerceApp')
+      return route?.params?.orderId
+        ? '/admin/principal/orderDetails'
+        : '/admin/principal/orders';
+    else if (screen === 'schemes') return '/admin/principal/schemes';
+    else if (screen === 'emptyOrder') return '/admin/principal/emptyOrder';
+    else if (screen === 'createScheme') return '/admin/principal/createScheme';
   };
 
   useEffect(() => {
@@ -542,20 +575,20 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
+              marginRight: buttonVariant === 'SubmitOrder' ? '3.7%' : '2%',
             }}
             onPress={async () => {
-              buttonVariant === 'ConfirmOrder'
+              buttonVariant === 'SubmitOrder'
                 ? await handleSubmitOrder()
                 : linkTo(`/admin/principal/emptyOrder`);
             }}
           >
-            {buttonVariant === 'ConfirmOrder' ? (
+            {buttonVariant === 'SubmitOrder' ? (
               submitloading ? (
                 <ActivityIndicator size={'small'} color={'#FFFFFF'} />
               ) : (
                 <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Confirm Order
+                  SubmitOrder
                 </Text>
               )
             ) : (
