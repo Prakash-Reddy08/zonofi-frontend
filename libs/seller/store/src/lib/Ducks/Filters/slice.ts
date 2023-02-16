@@ -170,6 +170,8 @@ const filtersSlice = createSlice({
       });
     });
     builder.addCase(productsFacetsList.fulfilled, (state, action) => {
+      state.filters.listInputItem = {};
+      state.appliedFilters = {};
       action.payload.forEach((x) => {
         filtersSlice.caseReducers.addListInputItems(state, {
           payload: {
