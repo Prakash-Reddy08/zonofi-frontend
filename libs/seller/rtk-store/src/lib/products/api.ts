@@ -1,4 +1,4 @@
-import { Api } from '..';
+import { Api } from '../api';
 import _ from 'lodash';
 import {
   CreateProductRequest,

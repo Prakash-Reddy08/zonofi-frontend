@@ -24,7 +24,13 @@ import { fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
-import { AlertMessage, LoadingSpinner, Strings, colors } from '@zonofi/shared';
+import {
+  AlertMessage,
+  LoadingSpinner,
+  Strings,
+  colors,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
@@ -33,6 +39,8 @@ import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-wor
 import ChannelHeader from '../channel-header/channel-header';
 import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useNavigate } from 'react-router-dom';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -48,6 +56,7 @@ interface ChannelsContainerProps {
   channelID: string;
   navigateToChannelDetailsScreen: () => void;
   setOpenChannelModal?: (val: boolean) => void;
+  navigateToChatScreen: (id: string) => void;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -56,6 +65,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   setOpenDetails,
   channelID,
   navigateToChannelDetailsScreen,
+  navigateToChatScreen,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
@@ -184,7 +194,17 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         style={{ marginTop: 10, marginBottom: 10 }}
       >
         {getChannels(ChannelType.MyChannels).map((channel, index) => {
-          return <View>{<ChannelList key={index} channel={channel} />}</View>;
+          return (
+            <View>
+              {
+                <ChannelList
+                  key={index}
+                  channel={channel}
+                  navigateToChatScreen={navigateToChatScreen}
+                />
+              }
+            </View>
+          );
         })}
       </ScrollView>
     );
@@ -367,14 +387,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       setRoutes(
         _.isEmpty(customerGroupChannels)
           ? [
-            { key: 'first', title: 'My Channels' },
-            { key: 'second', title: 'Principal' },
-          ]
+              { key: 'first', title: 'My Channels' },
+              { key: 'second', title: 'Principal' },
+            ]
           : [
-            { key: 'first', title: 'My Channels' },
-            { key: 'second', title: 'Principal' },
-            { key: 'third', title: 'Customer' },
-          ]
+              { key: 'first', title: 'My Channels' },
+              { key: 'second', title: 'Principal' },
+              { key: 'third', title: 'Customer' },
+            ]
       );
     }
   }, [customerGroupResponse, customerGroupChannels]);
@@ -388,7 +408,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            style={{ maxHeight: '100vh' }}
+            style={{ maxHeight: hp(100) }}
           >
             <List.AccordionGroup>
               <List.Accordion

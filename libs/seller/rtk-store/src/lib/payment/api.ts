@@ -16,7 +16,7 @@ import {
   CustomerSearchRecordsResponse,
   CustomerSearchRecordsRequest,
 } from './model';
-import { Api } from '../../lib';
+import { Api } from '../api';
 import _ from 'lodash';
 
 export const paymentApi = Api.injectEndpoints({

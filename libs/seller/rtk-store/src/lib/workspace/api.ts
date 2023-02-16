@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';

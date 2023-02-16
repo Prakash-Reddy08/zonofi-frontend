@@ -6,12 +6,11 @@ import { AddChannel } from '@zonofi/seller-channels-stack';
 
 export const AddChannelScreen: React.FC<
   ChannelsStackNavProps<'AddChannelScreen'>
-> = ({ navigation,route }) => {
-
-  console.log(route.params)
+> = ({ navigation, route }) => {
+  // console.log(route.params)
   return (
     <GradientView>
-      <AddChannel route={route}/>
+      <AddChannel route={route} />
     </GradientView>
   );
 };

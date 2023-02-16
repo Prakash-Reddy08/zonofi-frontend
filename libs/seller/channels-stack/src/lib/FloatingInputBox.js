@@ -87,7 +87,7 @@ export class FloatingTextInput extends Component {
   };
 
   _onChangeText = (updatedValue) => {
-    console.log('i767i687', updatedValue);
+    // console.log('i767i687', updatedValue);
     //@ts-ignore
     const { onChangeText } = this.props;
     onChangeText(updatedValue);
@@ -224,9 +224,7 @@ export class FloatingTextInput extends Component {
                 //@ts-ignore
                 value={this.props.value}
                 //@ts-ignore
-                style={
-                  ([Styles.textInput, this.props.textInputStyles])
-                }
+                style={[Styles.textInput, this.props.textInputStyles]}
                 underlineColorAndroid="transparent"
                 onFocus={this._handleFocus}
                 onBlur={this._handleBlur}
@@ -313,8 +311,7 @@ const Styles = StyleSheet.create({
     borderColor: '#34353e',
     borderWidth: 1,
     borderRadius: 5,
-    paddingBottom:20,
-   
+    paddingBottom: 20,
   },
   textInputLabel: {
     fontSize: 15,

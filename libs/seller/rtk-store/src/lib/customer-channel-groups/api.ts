@@ -1,7 +1,8 @@
 import _ from 'lodash';
-import { Api, Channel, channelParser, updateChannels } from '../../lib';
+import { Channel, channelParser, updateChannels } from '../../lib';
 import { addCustomerChannelGroups } from './slice';
 import { CustomerChannelGroupModel } from './model';
+import { Api } from '../api';
 
 export const customerChannelGroupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({

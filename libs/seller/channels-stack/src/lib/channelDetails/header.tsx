@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const { h3 } = fontSize;
-  console.log('role', role);
+  // console.log('role', role);
 
   return (
     <View>

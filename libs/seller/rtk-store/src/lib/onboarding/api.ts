@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import { CreateUserRequest, CreateUserResponse } from './model';
 
 export const onboardingApi = Api.injectEndpoints({

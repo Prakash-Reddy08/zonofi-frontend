@@ -46,7 +46,7 @@ export const ResizeImages = (
 
             resizedPics.push(tempObj);
             if (i === imagesLen - 1) {
-              console.log('resized pics', resizedPics);
+              // console.log('resized pics', resizedPics);
               resolve(resizedPics);
             }
           },

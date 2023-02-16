@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import _ from 'lodash';
 import { CustomerGroupChildGroup, CustomerGroupModel } from './modal';
 import { addCustomerGroups, getCustomerGroupSuccess } from './slice';

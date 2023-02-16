@@ -1,21 +1,28 @@
-import { ChannelsStackNavProps } from '../../../navigation/stack-param-list';
+import { ChannelsStackNavProps } from '../../../navigation';
 import React from 'react';
-import { useDispatch } from 'react-redux';
-import { ChannelsContainer } from '@zonofi/seller-channels-stack'
+import { ChannelsContainer } from '@zonofi/seller-channels-stack';
 import { GradientView } from '@zonofi/seller-design-system';
-
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const MyChannelScreen: React.FC<
   ChannelsStackNavProps<'MyChannelScreen'>
 > = ({ navigation }) => {
-
-  // const graphHeight = heightPercentageToDP(68);
-  // const graphWidth = widthPercentageToDP(78);
-  const dispatch = useDispatch();
   return (
     <GradientView>
-      <ChannelsContainer />
+      <ChannelsContainer
+        channelID={''}
+        navigateToChannelDetailsScreen={() =>
+          //@ts-ignore
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNEL_DETAILS_SCREEN)
+        }
+        navigateToChatScreen={(id: string) =>
+          //@ts-ignore
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+            params: { channelId: id },
+          })
+        }
+      />
     </GradientView>
-    // <SafeAreaView style={{ flex: 1 }}></SafeAreaView>
   );
 };
