@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -34,6 +34,8 @@ import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import { SharedDataContext } from '@zonofi/shared';
+
 
 const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const theme = useTheme();
@@ -55,31 +57,48 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [text, setText] = useState('');
+
   const {
     dispatchAppliedFilters,
-    selectCommerceRoute,
     dispatchSearchKey,
     createProduct,
   } = useRTKStore();
-  const commerceRoute = selectCommerceRoute();
+
+  const { sharedContext, setSharedContext } = useContext(SharedDataContext);
+
 
   useEffect(() => {
-    console.log(commerceRoute, route.name, 'selectCommerceRoute');
-    if (
-      route.name?.includes('orders') &&
-      commerceRoute?.route === 'orderDetails'
-    ) {
-      if (commerceRoute?.queryParams === 'PaymentAuthorized')
-        setButtonVariant('SubmitOrder');
-      else if (commerceRoute?.queryParams === 'Confirmed')
-        setButtonVariant('BillOrder');
-      else setButtonVariant('');
-    } else if (route.name?.includes('schemes')) {
+    if (sharedContext?.route?.includes('/admin/principal/orders')) {
+      setButtonVariant('Submit');
+    } else if (sharedContext?.route?.includes('/admin/sales/schemes')) {
       setButtonVariant('CreateScheme');
     } else {
       setButtonVariant('');
     }
-  }, [route, commerceRoute]);
+  }, [sharedContext]);
+  console.log(route?.name, sharedContext, 'sharedContext');
+
+  useEffect(() => {
+    if (route.name) {
+      sharedContext &&
+        setSharedContext({
+          ...sharedContext,
+          route: getCommerceAppScreen(route?.name),
+          orderId: route?.params?.orderId ?? 0,
+          orderUpdated: false,
+        });
+    }
+  }, [route]);
+
+  const getCommerceAppScreen = (screen: string) => {
+    if (screen === 'commerceApp')
+      return route?.params?.orderId
+        ? '/admin/principal/orderDetails'
+        : '/admin/principal/orders';
+    else if (screen === 'schemes') return '/admin/principal/schemes';
+    else if (screen === 'emptyOrder') return '/admin/principal/emptyOrder';
+    else if (screen === 'createScheme') return '/admin/principal/createScheme';
+  };
 
   useEffect(() => {
     dispatchAppliedFilters(appliedFilters);
@@ -227,12 +246,12 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
             {disable ? (
               <View style={[styles.tabView, { width: '50rem' }]}>
-                {tab('Customers', customers, () => {}, disable)}
-                {tab('Ledgers', ledger, () => {}, disable)}
-                {tab('Orders', ordersApp, () => {}, disable)}
-                {tab('Invoices', invoices, () => {}, disable)}
-                {tab('Products', products, () => {}, disable)}
-                {tab('Schemes', schemesApp, () => {}, disable)}
+                {tab('Customers', customers, () => { }, disable)}
+                {tab('Ledgers', ledger, () => { }, disable)}
+                {tab('Orders', ordersApp, () => { }, disable)}
+                {tab('Invoices', invoices, () => { }, disable)}
+                {tab('Products', products, () => { }, disable)}
+                {tab('Schemes', schemesApp, () => { }, disable)}
               </View>
             ) : (
               <View style={styles.tabView}>
@@ -458,7 +477,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const linkedWorkSpaces = linkedWorkspacesOperations

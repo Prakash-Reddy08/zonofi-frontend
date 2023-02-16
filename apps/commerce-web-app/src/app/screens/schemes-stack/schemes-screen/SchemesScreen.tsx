@@ -69,7 +69,7 @@ export const SchemesScreen: React.FC = () => {
     setSharedContext &&
       setSharedContext({
         ...sharedContext,
-        route: ROUTES.CREATE_SCHEMES_SCREEN,
+        route: ROUTES.SALES_SCHEMES_SCREEN,
       });
   }, []);
 
