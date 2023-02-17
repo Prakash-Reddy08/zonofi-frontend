@@ -46,7 +46,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
-  const [searchFocus, setSearchFocus] = useState(false);
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const [options, setOptions] = useState(optionList);
@@ -56,6 +55,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     if (initialValue) {
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
+      setSearckKey('');
     }
   }, [initialValue]);
 
@@ -105,11 +105,11 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
 
   useEffect(() => {
     if (searchKey.length > 2) {
-      setOptions(
-        optionList.filter((x) =>
-          x.mainText.toLowerCase().includes(searchKey.toLowerCase())
-        )
+      let temp: DropDownOptions[];
+      temp = optionList.filter((x) =>
+        x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
+      temp.length === 0 ? setOptions(optionList) : setOptions(temp);
     } else setOptions(optionList);
   }, [searchKey]);
 
@@ -160,151 +160,172 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     );
   };
 
-  return (
-    <TouchableOpacity
-      ref={DropdownButton}
+  const renderDropdown = () => (
+    <View
       style={[
-        styles.container,
-        { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+        styles.list,
+        {
+          top: dropdown.top,
+          left: dropdown.left,
+          width: dropdown.width,
+        },
       ]}
-      onPress={toggleDropdown}
-      disabled={disabled}
     >
-      {multiSelect && !_.isEmpty(value) ? (
-        <View style={{ width: '95%' }}>
-          <Text style={styles.regularText14Grey}>{title}</Text>
-          <View style={styles.row}>
-            <View style={{ flexDirection: 'row' }}>
-              {value.slice(0, maxLimit).map((item) => getTag(item))}
-              {value.length > maxLimit && (
-                <View
-                  style={[
-                    styles.tagContainer,
-                    {
-                      backgroundColor: color ?? colors.transparent.color,
-                      borderColor: color ?? colors.transparent.color,
-                    },
-                  ]}
-                >
-                  <Text style={styles.extraValue}>
-                    {`+ ${value.length - maxLimit}`}
-                  </Text>
-                </View>
+      {enableSearch ? (
+        <View
+          style={{
+            // borderColor: colors.onyx.color,
+            // borderWidth: 1,
+            // borderRadius: 6,
+            marginVertical: hp(0.5),
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <TextInput
+            label={
+              <Text style={styles.regularText14Grey}>{`Search ${title}`}</Text>
+            }
+            theme={{
+              colors: {
+                primary: colors.transparent.color,
+                text: colors.white.color,
+                accent: colors.transparent.color,
+                background: colors.transparent.color,
+              },
+              fonts: {
+                regular: styles.boldText16,
+              },
+            }}
+            value={searchKey}
+            style={{ width: '80%' }}
+            onChangeText={(text) => setSearckKey(text)}
+          />
+          <Icon
+            type="entypo"
+            name="cross"
+            size={15}
+            color={colors.white.color}
+            onPress={() => {
+              setSearckKey('');
+              toggleDropdown();
+            }}
+            style={{ marginHorizontal: 3 }}
+          />
+        </View>
+      ) : null}
+      <FlatList
+        data={options}
+        renderItem={({ item }) => (
+          <CheckListItem
+            listItem={{
+              id: item.id,
+              value: item.mainText,
+            }}
+            onPress={onItemPress}
+            selectedIds={selectedItem}
+          />
+        )}
+        scrollEnabled={true}
+        nestedScrollEnabled={true}
+      />
+    </View>
+  );
+
+  return (
+    <>
+      <TouchableOpacity
+        ref={DropdownButton}
+        style={[
+          styles.container,
+          { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+        ]}
+        onPress={toggleDropdown}
+        disabled={disabled}
+      >
+        {multiSelect && !_.isEmpty(value) ? (
+          <View style={{ width: '95%' }}>
+            <Text style={styles.regularText14Grey}>{title}</Text>
+            <View style={styles.row}>
+              <View style={{ flexDirection: 'row' }}>
+                {value.slice(0, maxLimit).map((item) => getTag(item))}
+                {value.length > maxLimit && (
+                  <View
+                    style={[
+                      styles.tagContainer,
+                      {
+                        backgroundColor: color ?? colors.transparent.color,
+                        borderColor: color ?? colors.transparent.color,
+                      },
+                    ]}
+                  >
+                    <Text style={styles.extraValue}>
+                      {`+ ${value.length - maxLimit}`}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              {!disabled && (
+                <Icon
+                  type="entypo"
+                  name="cross"
+                  size={15}
+                  color={colors.white.color}
+                  onPress={() => setSelectedItem([])}
+                />
               )}
             </View>
-            {!disabled && (
-              <Icon
-                type="entypo"
-                name="cross"
-                size={15}
-                color={colors.white.color}
-                onPress={() => setSelectedItem([])}
-              />
-            )}
           </View>
-        </View>
-      ) : (
-        <TextInput
-          label={<Text style={styles.regularText14Grey}>{title}</Text>}
-          theme={{
-            colors: {
-              primary: colors.transparent.color,
-              text: colors.white.color,
-              accent: colors.transparent.color,
-              background: colors.transparent.color,
-            },
-            fonts: {
-              regular: styles.boldText16,
-            },
-          }}
-          value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
-          editable={false}
-          style={{ width: '80%' }}
-          underlineColor={colors.transparent.color}
-        />
-      )}
-      {!disabled &&
-        (focus ? (
-          <Icon
-            type={'antdesign'}
-            name={'caretup'}
-            size={15}
-            color={colors.manatee.color}
-            onPress={toggleDropdown}
-          />
         ) : (
-          <Icon
-            type={'antdesign'}
-            name={'caretdown'}
-            size={15}
-            color={colors.manatee.color}
-            onPress={toggleDropdown}
+          <TextInput
+            label={<Text style={styles.regularText14Grey}>{title}</Text>}
+            theme={{
+              colors: {
+                primary: colors.transparent.color,
+                text: colors.white.color,
+                accent: colors.transparent.color,
+                background: colors.transparent.color,
+              },
+              fonts: {
+                regular: styles.boldText16,
+              },
+            }}
+            value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+            editable={false}
+            style={{ width: '80%' }}
+            underlineColor={colors.transparent.color}
           />
-        ))}
-      {focus && (
-        <Modal visible={focus} transparent animationType="none">
+        )}
+        {!disabled &&
+          (focus ? (
+            <Icon
+              type={'antdesign'}
+              name={'caretup'}
+              size={15}
+              color={colors.manatee.color}
+              onPress={toggleDropdown}
+            />
+          ) : (
+            <Icon
+              type={'antdesign'}
+              name={'caretdown'}
+              size={15}
+              color={colors.manatee.color}
+              onPress={toggleDropdown}
+            />
+          ))}
+      </TouchableOpacity>
+      <Modal visible={focus} animationType="none" transparent>
+        {enableSearch ? (
+          <View style={styles.overlay}>{renderDropdown()}</View>
+        ) : (
           <TouchableOpacity style={styles.overlay} onPress={toggleDropdown}>
-            <View
-              style={[
-                styles.list,
-                {
-                  top: dropdown.top,
-                  left: dropdown.left,
-                  width: dropdown.width,
-                },
-              ]}
-              // activeOpacity={1}
-            >
-              {/* {enableSearch ? (
-                <View style={{ borderColor: colors.manatee.color }}>
-                  <TextInput
-                    label={
-                      <Text style={styles.regularText14Grey}>
-                        {`Search ${title}`}
-                      </Text>
-                    }
-                    theme={{
-                      colors: {
-                        primary: colors.transparent.color,
-                        text: colors.white.color,
-                        accent: colors.transparent.color,
-                        background: colors.transparent.color,
-                      },
-                      fonts: {
-                        regular: styles.boldText16,
-                      },
-                    }}
-                    value={searchKey}
-                    style={{ width: '80%' }}
-                    underlineColor={
-                      searchFocus
-                        ? colors.starCommandBlue.color
-                        : colors.transparent.color
-                    }
-                    onChangeText={(text) => setSearckKey(text)}
-                  />
-                </View>
-              ) : null} */}
-              <FlatList
-                data={options}
-                renderItem={({ item }) => (
-                  <CheckListItem
-                    listItem={{
-                      id: item.id,
-                      value: item.mainText,
-                    }}
-                    onPress={onItemPress}
-                    selectedIds={selectedItem}
-                  />
-                )}
-                scrollEnabled={true}
-                nestedScrollEnabled={true}
-              />
-            </View>
+            {renderDropdown()}
           </TouchableOpacity>
-        </Modal>
-      )}
-    </TouchableOpacity>
+        )}
+      </Modal>
+    </>
   );
 };
 
