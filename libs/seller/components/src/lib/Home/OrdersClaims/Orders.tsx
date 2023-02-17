@@ -19,20 +19,22 @@ import {
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
+import { useLazyGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
 interface OrdersProps {
   selectedPrincipal: any;
   customerId?: string;
-  getOrders: any;
+  // getOrders: any;
   workspaceId: string;
 }
 
 export const Orders: React.FC<OrdersProps> = ({
   selectedPrincipal,
   customerId,
-  getOrders,
+  // getOrders,
   workspaceId,
 }) => {
   const linkTo = useLinkTo();
+  const [fetch] = useLazyGetLatestOrderQuery()
 
   const channelID = channelsOperations
     ?.getAllChannels()
@@ -45,7 +47,9 @@ export const Orders: React.FC<OrdersProps> = ({
       customerId: customerId,
       requestedTotalItems: 1,
     };
-    await getOrders(payload);
+
+    //TODOMIGRASTORE
+    fetch(payload)
   };
 
   useEffect(() => {

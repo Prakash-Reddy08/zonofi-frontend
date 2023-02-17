@@ -12,6 +12,8 @@ import {
   CustomerMetadataRequest,
   getProductsDetailsResponse,
   getProductsDetailsRequest,
+  LatestOrderDetailsResponse,
+  LatestOrderDetailsRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -93,6 +95,18 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    getLatestOrdersDetails: builder.query<
+      LatestOrderDetailsResponse,
+      LatestOrderDetailsRequest
+    >({
+      query(args) {
+        return {
+          url: `commerce/orders/view/latest`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -106,4 +120,6 @@ export const {
   useLazyGetCustomerMetadataQuery,
   useGetProductsDetailsMutation,
   useUpdateOrderItemMutation,
+  useLazyGetLatestOrdersDetailsQuery,
+  useGetLatestOrdersDetailsQuery,
 } = ordersApi;

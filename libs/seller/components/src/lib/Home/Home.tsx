@@ -22,11 +22,11 @@ import {
   userOperations,
   workspacesOperations,
   linkedWorkspacesOperations,
-  ledgerOperations,
+  // ledgerOperations,
   paymentsOperations,
-  paymentInvoiceOperations,
+  // paymentInvoiceOperations,
   claimsOperations,
-  linkedWorkspacesModel,
+  // linkedWorkspacesModel,
   ordersOperations,
   eventsOperations,
   getHomePageLastRefreshedDateTime,
@@ -36,7 +36,7 @@ import {
   useAppSelector,
   SelectedDateFilterType,
   dispatch,
-  dayBookOperations,
+  // dayBookOperations,
   invitesOperations,
   getSelectedPrincipal,
   updateSelectedPrincipal,
@@ -50,14 +50,14 @@ const Home = (props) => {
   const {
     workspace,
     linkedWorkSpaces,
-    ledgerBalance,
-    paymentModeData,
-    InvoiceData,
-    claimsData,
-    getOrders,
+    // ledgerBalance,
+    // paymentModeData,
+    // InvoiceData,
+    // claimsData,
+    // getOrders,
     getEvents,
-    HomeInvoiceAgingData,
-    paymentData,
+    // HomeInvoiceAgingData,
+    // paymentData,
     events,
     teamInvites,
     getReceivedTeamInvites,
@@ -102,10 +102,10 @@ const Home = (props) => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
@@ -183,7 +183,7 @@ const Home = (props) => {
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
                         linkedWorkspaceID={selectedLinkedWorkSpace?.id}
-                        ledgerBalance={ledgerBalance}
+                        // ledgerBalance={ledgerBalance}
                         workSpaceId={workspace?.id}
                       />
                     </View>
@@ -194,7 +194,7 @@ const Home = (props) => {
                         //   selectedLinkedWorkSpace?.principalWorkspaceId ?? ''
                         // }
                         customerId={selectedLinkedWorkSpace?.inviteId}
-                        getOrders={getOrders}
+                        // getOrders={getOrders}
                         workspaceId={workspace?.id}
                       />
                       <Claims
@@ -203,7 +203,7 @@ const Home = (props) => {
                         // }
                         // inviteId={selectedLinkedWorkSpace?.inviteId ?? ''}
                         selectedPrincipal={selectedLinkedWorkSpace}
-                        claimsData={claimsData}
+                        // claimsData={claimsData}
                         workspaceId={workspace?.id}
                       />
                     </View>
@@ -241,21 +241,21 @@ const Home = (props) => {
                   <View style={styles.graphViewOne}>
                     <InvoicesGraph
                       workspaceID={workspace?.id}
-                      InvoiceData={InvoiceData}
+                    // InvoiceData={InvoiceData}
                     />
                     <PaymentsGraph
-                      paymentData={paymentData}
+                      // paymentData={paymentData}
                       workspaceID={workspace?.id}
                     />
                   </View>
                   <View style={styles.graphViewTwo}>
                     <HomeInvoiceAging
                       workspaceID={workspace?.id}
-                      invoiceAgingData={HomeInvoiceAgingData}
+                    // invoiceAgingData={HomeInvoiceAgingData}
                     />
                     <PaymentsModeGraph
                       workspaceID={workspace?.id}
-                      paymentModeData={paymentModeData}
+                    // paymentModeData={paymentModeData}
                     />
                   </View>
                 </>
@@ -304,8 +304,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -412,13 +412,13 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  ledgerBalance: ledgerOperations.getLedgerBalance,
-  paymentModeData: paymentsOperations.getPaymentModeChartData,
-  InvoiceData: paymentInvoiceOperations.getInvoicesChartData,
-  claimsData: claimsOperations.getClaims,
-  getOrders: ordersOperations.ordersData,
+  // ledgerBalance: ledgerOperations.getLedgerBalance,
+  // paymentModeData: paymentsOperations.getPaymentModeChartData,
+  // InvoiceData: paymentInvoiceOperations.getInvoicesChartData,
+  // claimsData: claimsOperations.getClaims,
+  // getOrders: ordersOperations.ordersData,
   getEvents: eventsOperations.getEventsFromServer,
-  HomeInvoiceAgingData: paymentInvoiceOperations.getInvoiceAgingChartData,
+  // HomeInvoiceAgingData: paymentInvoiceOperations.getInvoiceAgingChartData,
   paymentData: paymentsOperations.getPaymentsChartData,
   getReceivedTeamInvites: invitesOperations.getRecievedTeamInvites,
 };

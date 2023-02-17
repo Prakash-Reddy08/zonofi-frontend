@@ -11,17 +11,18 @@ import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
 import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
+import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
 
 interface ClaimsProps {
   selectedPrincipal: any;
-  claimsData: any;
+  // claimsData: any;
   claimIds?: string;
   workspaceId?: string;
 }
 
 export const Claims: React.FC<ClaimsProps> = ({
   selectedPrincipal,
-  claimsData,
+  // claimsData,
   workspaceId,
 }) => {
   const linkTo = useLinkTo();
@@ -33,15 +34,31 @@ export const Claims: React.FC<ClaimsProps> = ({
       getClaimData();
     }
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
+  const [fetch] = useLazyGetLatestClaimQuery()
 
   async function getClaimData() {
-    await claimsData({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      customerId: selectedPrincipal?.inviteId,
-      requestedTotalItems: 1,
-    });
+    // await claimsData(
+    //   {
+    //   sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    //   customerId: selectedPrincipal?.inviteId,
+    //   requestedTotalItems: 1,
+    // }
+    // );
+    try {
+      await fetch({
+
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+        requestedTotalItems: 1,
+
+      })
+    } catch (error) {
+      console.log(error)
+    }
   }
 
+  //TODOMIGRASTORE
+  //Add get latest claim slice update in new rtk store slice
   const claimsState = useAppSelector(getClaimsState);
   console.log(claimsState, ' claimsState');
   console.log(claimsState?.claim?.status, 'claimsState?.claim?.status');

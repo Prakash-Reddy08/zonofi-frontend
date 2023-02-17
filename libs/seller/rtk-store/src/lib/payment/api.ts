@@ -15,11 +15,14 @@ import {
   PaymentSummaryDetailsResponse,
   CustomerSearchRecordsResponse,
   CustomerSearchRecordsRequest,
-  PaymentModeGraphRequest,
   PaymentModeGraphResponse,
+  GraphRequest,
+  CustomerTransactionsGraphData,
+  CustomerTransactionsGraphResponse,
 } from './model';
 import { Api } from '../../lib';
 import _ from 'lodash';
+import { UseQuery } from '@reduxjs/toolkit/dist/query/react/buildHooks';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -166,17 +169,27 @@ export const paymentApi = Api.injectEndpoints({
     }),
     getPaymentModeGraphData: builder.query<
       PaymentModeGraphResponse,
-      PaymentModeGraphRequest
+      GraphRequest
     >({
       query(params) {
-        const { workspaceId, endDate, startDate } = params;
-
         return {
-              url: `api/reports/get-daily-transanctions-by-paymentmode`,
-              method: 'GET',
-              params: updatedParams,
-            }
-         
+          url: `api/reports/get-daily-transanctions-by-paymentmode`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getCustomerTransactionsGraphData: builder.query<
+      CustomerTransactionsGraphResponse,
+      GraphRequest
+    >({
+      query(params) {
+        return {
+          url: `api/reports/get-daily-transanctions-by-customer`,
+          method: 'GET',
+          params: params,
+        };
+      },
     }),
   }),
 });
@@ -194,4 +207,8 @@ export const {
   useLazyPaymentSummaryDetailsQuery,
   useGetCustomerSearchRecordsQuery,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetPaymentModeGraphDataQuery,
+  useGetPaymentModeGraphDataQuery,
+  useLazyGetCustomerTransactionsGraphDataQuery,
+  useGetCustomerTransactionsGraphDataQuery,
 } = paymentApi;

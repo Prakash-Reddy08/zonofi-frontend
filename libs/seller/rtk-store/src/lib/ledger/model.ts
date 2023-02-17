@@ -170,3 +170,61 @@ export interface signedUrlRequest {
 export interface signedUrlResponse {
   presignedUrl: string;
 }
+
+export interface PartyAccountLedgerDetailsRequest {
+  partyWorkspaceId: string;
+  fromDate: string;
+  toDate: string;
+}
+
+export interface PartyAccountLedgerDetailsResponse {
+  openingBalance: number;
+  openingBalanceType: string;
+  closingBalance: number;
+  closingBalanceType: string;
+  creditAmount: number;
+  debitAmount: number;
+  creationDate?: string;
+}
+
+export interface LatestClaimDetailsRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  requestedTotalItems: number;
+}
+
+export interface LatestClaimDetailsData {
+  id: string;
+  documentDate: string;
+  customerId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  claimMonth: string;
+  claimYear: string;
+  claimCode: string;
+  claimSubmissionDate?: null;
+  claimLockTime: string;
+  claimedAmount: number;
+  approvedAmount?: null;
+  taxAmount: number;
+  invoiceRefNumber?: null;
+  invoiceDate?: null;
+  creditNoteNumber?: null;
+  creditNoteDate?: null;
+  creditNoteAmount?: null;
+  ABIApprovalDate?: null;
+  validatedDate?: null;
+  irn?: null;
+  activitiesCount: ActivitiesCount;
+  remarks?: (null)[] | null;
+}
+export interface ActivitiesCount {
+  totalActivities: number;
+  teamActivities: number;
+  claimedActivities: number;
+}
+
+export interface LatestClaimDetailsDataResponse extends Array<LatestClaimDetailsDatas>v{
+  
+}

@@ -486,7 +486,7 @@ export interface CustomerPaymentFilter {
   InvoiceNumber?: string;
 }
 
-export interface PaymentModeGraphRequest {
+export interface GraphRequest {
   startDate: string;
   endDate: string;
   workspaceId: string;
@@ -497,6 +497,15 @@ interface PaymentModeGraphData {
   valueTransactions: number;
   paymentMode: string;
 }
-export interface PaymentModeGraphResponse {
-  graphData: PaymentModeGraphData[];
+export interface PaymentModeGraphResponse extends Array<PaymentModeGraphData> {}
+
+export interface CustomerTransactionsGraphData {
+  xAxis: string;
+  fromDate: string;
+  toDate: string;
+  countTransactions: number;
+  valueTransactions: number;
 }
+
+export interface CustomerTransactionsGraphResponse
+  extends Array<CustomerTransactionsGraphData> {}

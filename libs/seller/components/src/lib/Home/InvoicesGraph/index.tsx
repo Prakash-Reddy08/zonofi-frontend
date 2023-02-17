@@ -22,14 +22,15 @@ import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { useLazyGetInvoiceDailyReportsGraphDataQuery } from '@zonofi/seller-rtk-store';
 
 interface InvoicesGraphProps {
   workspaceID: string;
-  InvoiceData: any;
+  // InvoiceData: any;
 }
 const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
   workspaceID,
-  InvoiceData,
+  // InvoiceData,
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
@@ -38,33 +39,39 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
   const [isLoading, setIsLoading] = useState(true);
+  const [fetch] = useLazyGetInvoiceDailyReportsGraphDataQuery()
   const getData = async () => {
-    let payloadObj = {
+    const payloadObj = {
       endDate: date?.endDate,
       startDate: date?.startDate,
       workspaceId: workspaceID,
     };
-    const response = await InvoiceData(payloadObj);
-    setIsLoading(false);
-    if (response?.status === 200) {
+    try {
+      const response = await fetch(payloadObj).unwrap();
+      setIsLoading(false);
+      // if (response?.status === 200) {
       setData(
-        response?.data.map((item) => {
+        response?.map((item) => {
           return {
             duration: item?.xAxis ?? '',
             Invoices: item?.valueInvoices ?? 0,
             count: item?.countInvoices ?? 0,
-            labelData: `${currencyFormat.format(item?.valueInvoices)} (${
-              item?.countInvoices ?? 0
-            })`,
+            labelData: `${currencyFormat.format(item?.valueInvoices)} (${item?.countInvoices ?? 0
+              })`,
           };
         })
       );
+      // }
+    } catch (error) {
+      setIsLoading(false);
+
     }
+
   };
   useEffect(() => {
     if (workspaceID) {

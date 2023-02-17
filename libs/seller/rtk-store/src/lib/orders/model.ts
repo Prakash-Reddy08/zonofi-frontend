@@ -379,3 +379,46 @@ interface ProductVariantAttribute {
   maxOrderQty: number;
   qtyMultiplier: number;
 }
+
+export interface LatestOrderDetailsRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  requestedTotalItems: number;
+}
+
+export interface LatestOrderDetailsData {
+  id: number;
+  documentDate: string;
+  customerId: string;
+  status: string;
+  orderConfirmationETA: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  total: string;
+  totalWithTax: string;
+  suggestedOrderNumber: string;
+  refOrderNumber: string;
+  erpOrderNumber: string;
+  erpOrderDate: string;
+  generationType: string;
+  isEditEventTriggered?: null;
+  editedByUserId?: null;
+  eventTimestamp: string;
+  orderHistory?: null[] | null;
+  lineCount: LineCount;
+  lineCountBySkuType?: LineCountBySkuTypeEntity[] | null;
+  getBilledOrderLineCountByNumber?: null[] | null;
+}
+export interface LineCount {
+  edited: number;
+  opted: number;
+  total: number;
+}
+export interface LineCountBySkuTypeEntity {
+  skuTypeLabel?: null;
+  totalLines: number;
+  linesOpted: number;
+}
+
+export interface LatestOrderDetailsResponse
+  extends Array<LatestOrderDetailsData> {}

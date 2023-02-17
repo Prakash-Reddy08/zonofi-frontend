@@ -1,4 +1,5 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { useLazyGetPartyAccountLedgerDetailsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -7,7 +8,7 @@ import { useTheme } from 'react-native-paper';
 
 interface LedgerSummaryCardProps {
   linkedWorkspaceID?: string;
-  ledgerBalance?: any;
+  // ledgerBalance?: any;
   workSpaceId: string;
 }
 
@@ -22,24 +23,31 @@ interface Response {
 
 const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   linkedWorkspaceID,
-  ledgerBalance,
+  // ledgerBalance,
   workSpaceId,
 }) => {
   const theme = useTheme() as any;
   const { fonts } = theme;
   const [data, setData] = useState<Response>(null);
   const [loading, setLoading] = useState(false);
+  const [fetch] = useLazyGetPartyAccountLedgerDetailsQuery()
 
   const getBalance = async () => {
-    setLoading(true);
-    const response = await ledgerBalance({
-      workspaceId: workSpaceId,
-      partyWorkspaceId: linkedWorkspaceID,
-      fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
-      toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
-    });
-    setData(response?.data);
-    setLoading(false);
+    setLoading(true)
+    try {
+      const response = await fetch({
+        workspaceId: workSpaceId,
+        params: {
+          partyWorkspaceId: linkedWorkspaceID,
+          fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd
+        }
+      }).unwrap();
+      setData(response);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+    }
   };
   useEffect(() => {
     if (linkedWorkspaceID) {

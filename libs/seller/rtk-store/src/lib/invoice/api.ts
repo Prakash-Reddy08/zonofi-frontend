@@ -7,6 +7,9 @@ import {
   CustomerInvoicesResponse,
   InvoiceBysellerRequest,
   ListInvoices,
+  InvoiceAgingGraphDataResponse,
+  GraphDataRequest,
+  InvoiceReportsGraphDataResponse,
 } from './model';
 
 export const invoiceApi = Api.injectEndpoints({
@@ -50,6 +53,30 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getInvoiceAgingGraphData: builder.query<
+      InvoiceAgingGraphDataResponse,
+      GraphDataRequest
+    >({
+      query(params) {
+        return {
+          url: `api/reports/get-invoice-aging-report`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getInvoiceDailyReportsGraphData: builder.query<
+      InvoiceReportsGraphDataResponse,
+      GraphDataRequest
+    >({
+      query(params) {
+        return {
+          url: `api/reports/get-daily-invoice-reports`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -58,4 +85,8 @@ export const {
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
+  useGetInvoiceAgingGraphDataQuery,
+  useLazyGetInvoiceAgingGraphDataQuery,
+  useLazyGetInvoiceDailyReportsGraphDataQuery,
+  useGetInvoiceDailyReportsGraphDataQuery,
 } = invoiceApi;
