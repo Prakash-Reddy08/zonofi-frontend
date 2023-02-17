@@ -485,3 +485,18 @@ export interface CustomerPaymentFilter {
   };
   InvoiceNumber?: string;
 }
+
+export interface PaymentModeGraphRequest {
+  startDate: string;
+  endDate: string;
+  workspaceId: string;
+}
+
+interface PaymentModeGraphData {
+  countTransactions: number;
+  valueTransactions: number;
+  paymentMode: string;
+}
+export interface PaymentModeGraphResponse {
+  graphData: PaymentModeGraphData[];
+}

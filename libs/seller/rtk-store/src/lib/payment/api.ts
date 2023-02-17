@@ -15,6 +15,8 @@ import {
   PaymentSummaryDetailsResponse,
   CustomerSearchRecordsResponse,
   CustomerSearchRecordsRequest,
+  PaymentModeGraphRequest,
+  PaymentModeGraphResponse,
 } from './model';
 import { Api } from '../../lib';
 import _ from 'lodash';
@@ -161,6 +163,20 @@ export const paymentApi = Api.injectEndpoints({
               params: sepratedParams,
             };
       },
+    }),
+    getPaymentModeGraphData: builder.query<
+      PaymentModeGraphResponse,
+      PaymentModeGraphRequest
+    >({
+      query(params) {
+        const { workspaceId, endDate, startDate } = params;
+
+        return {
+              url: `api/reports/get-daily-transanctions-by-paymentmode`,
+              method: 'GET',
+              params: updatedParams,
+            }
+         
     }),
   }),
 });
