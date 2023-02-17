@@ -42,6 +42,7 @@ export interface ChannelDetailsProps {
   onCloseChannelDetails?: any;
   onNext: any;
   onEdit: any;
+  navigateToEditChannelScreen: (id: string, name: string) => void;
 }
 
 export interface itemProps {
@@ -62,6 +63,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   onNext,
   onCloseChannelDetails,
   onEdit,
+  navigateToEditChannelScreen,
 }) => {
   const navigation = useNavigation();
   const theme = useTheme();
@@ -315,18 +317,22 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                 <TouchableOpacity
                   onPress={() => {
                     if (!isWeb()) {
-                      navigation.navigate(
-                        //TO-DO
-                        //@ts-ignore
-                        SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
-                        {
-                          screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
-                          params: {
-                            channelId: channelDetails?.id,
-                            channelName: channelDetails?.channelName,
-                          },
-                        }
+                      navigateToEditChannelScreen(
+                        channelDetails?.id ?? '',
+                        channelDetails?.channelName ?? ''
                       );
+                      // navigation.navigate(
+                      //   //TO-DO
+                      //   //@ts-ignore
+                      //   SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                      //   {
+                      //     screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+                      //     params: {
+                      //       channelId: channelDetails?.id,
+                      //       channelName: channelDetails?.channelName,
+                      //     },
+                      //   }
+                      // );
                     } else {
                       onEdit();
                     }

@@ -185,7 +185,7 @@ const EditChannel: React.FC<EditChannelProps> = ({
                 borderWidth: 1,
                 borderRadius: 5,
                 paddingLeft: 15,
-                height: isWeb() && 66,
+                height: isWeb() ? 66 : 0,
               },
             ]}
             placeholder="Enter channel name"

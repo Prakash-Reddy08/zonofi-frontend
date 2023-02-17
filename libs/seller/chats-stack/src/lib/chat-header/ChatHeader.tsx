@@ -3,7 +3,14 @@ import { Text, Pressable, View, Platform } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../../lib';
-import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
+import {
+  colors,
+  imageTitle,
+  isWeb,
+  titleTruncate,
+  heightPercentageToDPBoundsViewPort as hvp,
+  fontConfig,
+} from '@zonofi/shared';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
 import { Channel, Thread } from '@zonofi/seller-rtk-store';
@@ -26,6 +33,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const formattedTitle = _.startCase(
     _.camelCase(channel?.channelName ?? 'unknown')
   );
+  console.warn(channel, 'chatHeader');
 
   //TODO : MOVE TO ASSETS
   function OrderIcon() {
@@ -153,6 +161,7 @@ const styles = EStyleSheet.create({
   },
   marginLeftStyles: {
     marginLeft: '12rem',
+    ...fontConfig.default.condensedRegular,
   },
   subTitleTextStyle: {
     marginLeft: '12rem',
@@ -160,6 +169,7 @@ const styles = EStyleSheet.create({
       web: '4rem',
       android: '-4rem',
     }),
+    ...fontConfig.default.condensedRegular,
   },
   imageStyle: {
     width: '40rem',
@@ -174,10 +184,11 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   container: {
-    backgroundColor: 'rgb(32, 33, 42)',
+    backgroundColor: colors.darkGunmetal.quaternary,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: 64,
+    height: hvp(80),
+    paddingTop: hvp(20),
   },
 });

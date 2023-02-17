@@ -123,7 +123,7 @@ const styles = EStyleSheet.create({
     minHeight: Platform.select({
       ios: 50,
       //@ts-ignore
-      android: '50rem',
+      // android: '50rem',
       web: 40,
     }),
     ...Platform.select({
@@ -137,13 +137,13 @@ const styles = EStyleSheet.create({
     maxHeight: Platform.select({
       ios: 50,
       //@ts-ignore
-      android: '120rem',
+      // android: '120rem',
       web: 120,
     }),
     // width: 50,
     // - fontSize: 18,
     //marginTop: 30,
-    borderRadius: '5rem',
+    // borderRadius: '5rem',
     marginRight: 10,
     marginBottom: 0,
     padding: 8,

@@ -57,6 +57,7 @@ const LinkedWorkspaceChannelList = (props) => {
                     key={index}
                     channel={channel}
                     forward={forward}
+                    navigateToChatScreen={props.navigateToChatScreen}
                   />
                 ) : (
                   <View></View>

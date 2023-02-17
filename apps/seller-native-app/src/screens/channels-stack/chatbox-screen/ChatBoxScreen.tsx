@@ -270,12 +270,12 @@ export const ChatBoxScreen: React.FC<
     >
       {!(isPreviewImageModalActive || isImagesModalActive) && (
         <ChatHeader
-          title={channel?.channelName ?? 'Unknown'}
-          membersCount={
-            (typeof membersCountChannel === 'object'
-              ? membersCountChannel?.count
-              : membersCountChannel) ?? 0
-          }
+          // title={channel?.channelName ?? 'Unknown'}
+          // membersCount={
+          //   (typeof membersCountChannel === 'object'
+          //     ? membersCountChannel?.count
+          //     : membersCountChannel) ?? 0
+          // }
           goBack={() => {
             navigation.navigate(
               //@ts-ignore
@@ -285,17 +285,18 @@ export const ChatBoxScreen: React.FC<
               }
             );
           }}
-          channelID={channel?.id}
-          isOrder={channel?.appId === 'ORDAPP01' ? true : false}
-          isClaim={channel?.appId === 'CLMAPP01'}
-          avatar={channel?.avatar}
-          id={channel?.id}
-          accessType={channel?.accessType}
-          appId={channel?.appId}
-          openEvents={() => {
-            //onShowEvents
-            //TO-Do
-          }}
+          // channelID={channel?.id}
+          channel={channel}
+          // isOrder={channel?.appId === 'ORDAPP01' ? true : false}
+          // isClaim={channel?.appId === 'CLMAPP01'}
+          // avatar={channel?.avatar}
+          // id={channel?.id}
+          // accessType={channel?.accessType}
+          // appId={channel?.appId}
+          // openEvents={() => {
+          //   //onShowEvents
+          //   //TO-Do
+          // }}
           navigateToChannelDetailsScreen={() => {
             if (!isWeb()) {
               //@ts-ignore

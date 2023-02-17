@@ -66,7 +66,7 @@ export const getSignedUrl = async (
   const getSignedUrlResponse: any = await dispatch(
     mediaApi.endpoints.getSignUrl.initiate({
       fileName: filename,
-      type: contentType === 'application/pdf' ? 'image' : 'pdf',
+      type: contentType === 'application/pdf' ? 'pdf' : 'image',
       userId: userId,
       contentType: contentType,
       destination: mediaItem?.dstn ? mediaItem.dstn : 'channels',

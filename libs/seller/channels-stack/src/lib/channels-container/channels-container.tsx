@@ -57,6 +57,7 @@ interface ChannelsContainerProps {
   navigateToChannelDetailsScreen: () => void;
   setOpenChannelModal?: (val: boolean) => void;
   navigateToChatScreen: (id: string) => void;
+  navigateToCreateChannelsScreen: () => void;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -66,6 +67,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   channelID,
   navigateToChannelDetailsScreen,
   navigateToChatScreen,
+  navigateToCreateChannelsScreen,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
@@ -404,7 +406,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       {!customerGroupResponse.isFetching ? (
         <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
-          {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
+          {/* {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />} */}
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
@@ -430,7 +432,13 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   {getChannels(ChannelType.MyChannels).map((channel, index) => {
                     return (
                       <View>
-                        {<ChannelList key={index} channel={channel} />}
+                        {
+                          <ChannelList
+                            key={index}
+                            channel={channel}
+                            navigateToChatScreen={navigateToChatScreen}
+                          />
+                        }
                       </View>
                     );
                   })}

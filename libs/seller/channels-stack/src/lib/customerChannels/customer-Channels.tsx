@@ -70,6 +70,7 @@ const CustomerChannels = (props) => {
                   <ChannelList
                     key={index}
                     channel={channel}
+                    navigateToChatScreen={props.navigateToChatScreen}
                     // onChannelPress={onChannelPress}
                     // selectedChannelId={selectedChannelId}
                     // handleLeaveChannel={handleLeaveChannel}

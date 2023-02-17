@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   imageViewMobile: {
     justifyContent: 'center',
     // flex: 1,
-    height: !isWeb() && height - 220,
+    height: !isWeb() ? height - 220 : 0,
     // backgroundColor: 'blue',
   },
   imageWeb: {

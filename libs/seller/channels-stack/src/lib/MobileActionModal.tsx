@@ -224,7 +224,7 @@ const MobileActionModal = (props) => {
       </TouchableOpacity>
     );
   };
-  const onHandleMsgType = (type) => {
+  const onHandleMsgType = (type: any) => {
     switch (type) {
       case 'delete':
         onDeleteMessage();

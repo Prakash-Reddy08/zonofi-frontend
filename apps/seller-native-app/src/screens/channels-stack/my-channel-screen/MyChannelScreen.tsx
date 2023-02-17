@@ -22,6 +22,12 @@ export const MyChannelScreen: React.FC<
             params: { channelId: id },
           })
         }
+        navigateToCreateChannelsScreen={() =>
+          //@ts-ignore
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
+          })
+        }
       />
     </GradientView>
   );

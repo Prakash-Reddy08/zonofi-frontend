@@ -257,7 +257,8 @@ const AddChannel = (props) => {
               borderWidth: 1,
               borderRadius: 5,
               paddingLeft: 15,
-              height: isWeb() && 53,
+              height: isWeb() ? 53 : 0,
+              // height: isWeb() && 53,
             },
           ]}
           placeholder="Enter channel name"

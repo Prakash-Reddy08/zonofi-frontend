@@ -106,6 +106,7 @@
     "react-native-webview": "*",
     "react-native-screens": "*",
     "@react-native-community/blur": "*",
-    "react-native-pager-view": "*"
+    "react-native-pager-view": "*",
+    "react-native-blob-util": "*"
   }
 }

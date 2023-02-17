@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   subTitleTextStyle: {
     marginLeft: 12,
     marginTop: Platform.select({
-      android: '-4rem',
+      // android: '-4rem',
     }),
   },
   avtarStyle: {

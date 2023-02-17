@@ -48,6 +48,7 @@ interface ChannelsContainerProps {
   navigateToChannelDetailsScreen: () => void;
   setOpenChannelModal?: (val: boolean) => void;
   navigateToChatScreen: (id: string) => void;
+  navigateToCreateChannelsScreen: () => void;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -55,8 +56,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   setForwardModal,
   setOpenDetails,
   channelID,
+  navigate,
   navigateToChannelDetailsScreen,
   navigateToChatScreen,
+  navigateToCreateChannelsScreen,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
@@ -161,13 +164,11 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         {getChannels(ChannelType.MyChannels).map((channel, index) => {
           return (
             <View>
-              {
-                <ChannelList
-                  key={index}
-                  channel={channel}
-                  navigateToChatScreen={navigateToChatScreen}
-                />
-              }
+              <ChannelList
+                key={index}
+                channel={channel}
+                navigateToChatScreen={navigateToChatScreen}
+              />
             </View>
           );
         })}
@@ -186,6 +187,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 index={index}
                 item={principal}
                 forward={false}
+                navigateToChatScreen={navigateToChatScreen}
               />
             );
           })
@@ -212,6 +214,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   index={index}
                   item={group}
                   forward={true}
+                  navigateToChatScreen={navigateToChatScreen}
                 />
               );
           })
@@ -282,9 +285,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         position="right"
         onPressItem={(name) => {
           setFloatingIcon(!floatingIcon);
-          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-            screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
-          });
+          navigateToCreateChannelsScreen();
+          // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+          //   screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
+          // });
         }}
       />
     );
