@@ -169,11 +169,15 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
     } else {
       if (isWeb()) {
         console.log(Array.from(selectedChannels.keys())[0], 'plp0');
+        navigation(
+          `/admin/communication/channels?channelId=${
+            Array.from(selectedChannels.keys())[0]
+          }`
+        );
         setForwardModal({ status: false, selectedMsgId: null });
-        debugger
-       
       }
     }
+    setForwardModal({ status: false, selectedMsgId: null });
   };
   const canSend = selectedChannels.size;
 

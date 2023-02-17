@@ -240,5 +240,6 @@ const styles = StyleSheet.create({
   drawer: {
     width: '32.5vw',
     backgroundColor: 'rgb(27, 28, 35)',
+    overflow: 'scroll',
   },
 });
