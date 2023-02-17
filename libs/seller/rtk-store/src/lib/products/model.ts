@@ -128,10 +128,10 @@ export interface ProductVariantList {
   volume: number;
   warrentyInformation: string;
   condition: string;
-  facets: FacetList[];
+  facets: FacetListObj[];
 }
 
-export interface FacetList {
+export interface FacetListObj {
   name: string;
   facetCode: string;
   facetValues: FacetValueList[];

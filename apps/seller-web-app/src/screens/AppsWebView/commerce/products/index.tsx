@@ -22,19 +22,20 @@ interface ProductsScreenProps {
   workspaceData: any;
   token: string;
   route: any;
+  uploadProducts: any;
 }
 
 const CommerceProducts: React.FC<ProductsScreenProps> = ({
   workspaceData,
   token,
   route,
+  uploadProducts,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const linkedWorkspace =
     //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
 
-  const uploadProducts = productsOperations.uploadProductsCSV;
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);
   };
@@ -107,4 +108,9 @@ const mapStateToProps = () => {
     token,
   };
 };
-export default connect(mapStateToProps, null)(CommerceProducts);
+
+const mapDispatchToProps = {
+  uploadProducts: productsOperations.uploadProductsCSV,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(CommerceProducts);
