@@ -30,6 +30,10 @@ import {
   Product,
   CreateSchemeInputs,
   useLazyGetOrderDetailQuery,
+  getModifiedProductsList,
+  updateModifiedProductsList,
+  dispatch,
+  ModifiedProducts,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -59,7 +63,6 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [fetchOrder] = useLazyGetOrderDetailQuery();
   const [searchKey, setSearchKey] = useState('');
-  const [addItems, setAddItems] = useState<addProductsToOrderData[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 10;
   const [startRecord, setStartRecord] = useState(1);
@@ -69,7 +72,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const order = useAppSelector(getActiveOrder);
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
-  const [productIds, setProductIds] = useState<number[]>([]);
+
+  const modifiedProducts = useAppSelector(getModifiedProductsList);
+  const modifiedIds =
+    modifiedProducts?.map((x: ModifiedProducts) =>
+      parseInt(x.productVariantId)
+    ) ?? [];
 
   const addItem = (productIds: number[]) => {
     if (inputFormParams && setInputFormParams) {
@@ -102,6 +110,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   };
 
   const onClose = () => {
+    dispatch(updateModifiedProductsList([]));
     setOpenModal(false);
   };
 
@@ -123,7 +132,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
 
   const addProductsToOrder = async () => {
     await addToOrder({
-      body: { orderId: String(order?.id), lines: addItems },
+      body: { orderId: String(order?.id), lines: modifiedProducts },
       workspaceId: workspaceId,
     });
     fetchOrder({
@@ -212,40 +221,34 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
           </View>
           {response?.isLoading ? (
             <LoadingSpinner size={'small'} />
+          ) : response?.data?.products?.length === 0 ? (
+            <View
+              style={[
+                styles.tableContainer,
+                {
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                },
+              ]}
+            >
+              <Text style={styles.noDataStyle}>
+                {Strings.PRODUCTS_DATA_NOT_AVIALABLE}
+              </Text>
+            </View>
           ) : (
-            <>
-              {response?.data?.products?.length === 0 ? (
-                <View
-                  style={[
-                    styles.tableContainer,
-                    {
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    },
-                  ]}
-                >
-                  <Text style={styles.noDataStyle}>
-                    {Strings.PRODUCTS_DATA_NOT_AVIALABLE}
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.tableContainer}>
-                  <ProductsList
-                    response={response?.data?.products}
-                    setAddItems={setAddItems}
-                    fromSchemes={fromSchemes}
-                    productIds={productIds}
-                    setProductIds={setProductIds}
-                  />
-                </View>
-              )}
-            </>
+            <View style={styles.tableContainer}>
+              <ProductsList
+                response={response?.data?.products}
+                fromSchemes={fromSchemes}
+              />
+            </View>
           )}
+
           <View style={styles.modalButtonContainer}>
             <LinearGradientCard
               colors={
-                addItems?.length > 0
+                modifiedProducts?.length > 0
                   ? [
                       colors.blueGreenLinearGradient.firstColor,
                       colors.blueGreenLinearGradient.secondColor,
@@ -260,7 +263,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                 onPress={
                   fromSchemes
                     ? () => {
-                        addItem(productIds);
+                        addItem(modifiedIds);
                         onClose();
                       }
                     : () => {
@@ -269,7 +272,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                 }
                 style={styles.modalButton}
                 disabled={
-                  addToOrderResponse?.isLoading || addItems?.length === 0
+                  addToOrderResponse?.isLoading ||
+                  modifiedProducts?.length === 0
                 }
               >
                 {addToOrderResponse?.isLoading ? (
@@ -280,7 +284,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                       styles.addOrderButtonLabel,
                       {
                         color:
-                          addItems?.length > 0
+                          modifiedProducts?.length > 0
                             ? colors.zonoWhite.color
                             : colors.manatee.color,
                       },
