@@ -41,7 +41,11 @@ export const AppNavigator = () => {
           path={ROUTES.CREATE_SCHEMES_SCREEN}
           element={<CreateSchemesScreen />}
         />
-        <Route path={ROUTES.LEDGER_SCREEN} element={<LedgerScreen />} />
+        <Route
+          path={ROUTES.PRINCIPAL_LEDGER_SCREEN}
+          element={<LedgerScreen />}
+        />
+        <Route path={ROUTES.SALES_LEDGER_SCREEN} element={<LedgerScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_PRODUCTS_SCREEN}
           element={<ProductsScreen />}

@@ -1,6 +1,11 @@
 import { Calendar } from '@zonofi/commerce-design-system';
-import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
-import { colors, Strings } from '@zonofi/shared';
+import {
+  Customer,
+  CustomerRecordsEntity,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { colors, Pagination, Strings } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import LedgerDropDown from '../ledger-drop-down/ledger-drop-down';
@@ -12,6 +17,13 @@ export interface LedgerHeaderProps {
   selectedCustomer: CustomerRecordsEntity;
   dateSelectionRange: { startDate: Date; endDate: Date };
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  pageNo: number;
+  setPageNo?: (value: number) => void;
+  lastPage: number;
+  summaryData: Customer;
 }
 
 export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
@@ -19,27 +31,50 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   selectedCustomer,
   dateSelectionRange,
   setDateSelectionRange,
+  startRecord,
+  endRecord,
+  totalRecords,
+  pageNo,
+  setPageNo,
+  lastPage,
+  summaryData,
 }) => {
   const [isDateRange, setIsDateRange] = useState(false);
-  const summaryData = [
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+
+  const summary = [
     {
       heading: 'Opening Balance',
-      value: Strings.AMOUNT_RUPPES.replace('X', (2874.45).toLocaleString()),
+      value: Strings.AMOUNT_RUPPES.replace(
+        'X',
+        (summaryData?.openingBalance ?? 0).toLocaleString()
+      ),
       bold: true,
     },
     {
       heading: 'Debited',
-      value: Strings.AMOUNT_RUPPES.replace('X', (2000).toLocaleString()),
+      value: Strings.AMOUNT_RUPPES.replace(
+        'X',
+        (summaryData?.totalDebit ?? 0).toLocaleString()
+      ),
       color: colors.persianOrange.color,
     },
     {
       heading: 'Credited',
-      value: Strings.AMOUNT_RUPPES.replace('X', (2000).toLocaleString()),
+      value: Strings.AMOUNT_RUPPES.replace(
+        'X',
+        (summaryData?.totalCredit ?? 0).toLocaleString()
+      ),
       color: colors.crayolaGreen.color,
     },
     {
       heading: 'To Pay',
-      value: Strings.AMOUNT_RUPPES.replace('X', (874.45).toLocaleString()),
+      value: Strings.AMOUNT_RUPPES.replace(
+        'X',
+        (summaryData?.closingBalance ?? 0).toLocaleString()
+      ),
       color: colors.venetianRed.color,
       bold: true,
     },
@@ -58,19 +93,33 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         paddingVertical: '1%',
         paddingHorizontal: '2%',
         flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
-      <LedgerDropDown
-        selectedCustomer={selectedCustomer}
-        setOpenModal={setOpenModal}
-      />
-      <LedgerSummaryCard data={summaryData} />
-      <Calendar
-        startDate={dateSelectionRange.startDate}
-        endDate={dateSelectionRange.endDate}
-        setDateSelectionRange={setDateSelectionRange}
-        setDateRange={setIsDateRange}
-      />
+      {principalWorkspaceDetails?.type === 'S' && (
+        <LedgerDropDown
+          selectedCustomer={selectedCustomer}
+          setOpenModal={setOpenModal}
+        />
+      )}
+      <LedgerSummaryCard data={summary} />
+      <View style={{ paddingHorizontal: 3, alignItems: 'flex-end' }}>
+        <Calendar
+          startDate={dateSelectionRange.startDate}
+          endDate={dateSelectionRange.endDate}
+          setDateSelectionRange={setDateSelectionRange}
+          setDateRange={setIsDateRange}
+        />
+        <Pagination
+          startRecord={startRecord}
+          endRecord={endRecord}
+          totalRecords={totalRecords}
+          pageNo={pageNo}
+          lastPage={lastPage}
+          setPageNo={setPageNo}
+        />
+      </View>
     </View>
   );
 };
