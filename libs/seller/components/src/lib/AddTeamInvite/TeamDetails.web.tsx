@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, Platform } from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -15,6 +15,7 @@ interface TeamListProps {
   setData: any;
   onSend: () => void;
   isLoading: boolean;
+  errMsg: string;
 }
 const TeamDetails = (props: TeamListProps) => {
   const scrollViewRef = useRef() as any;
@@ -22,8 +23,17 @@ const TeamDetails = (props: TeamListProps) => {
   const [dropDownShown, setDropDownShown] = useState(false)
   const theme = useTheme() as any;
   const [userType, setUserType] = useState('')
-  const { data, setData, onSend, isLoading } = props;
+  const [phone, setPhone] = useState('')
+  const { data, setData, onSend, isLoading, errMsg } = props;
+  const [errorMsg, setErrorMsg] = useState(errMsg)
   const userTypeOptions = ['CFA', 'Sales'];
+
+
+  React.useEffect(() => {phone.length === 10 && setErrorMsg('') },[phone])
+
+  React.useEffect(() => {userType !== '' && setErrorMsg('')},[userType])
+
+  React.useEffect(() => {setErrorMsg(errMsg)},[errMsg])
 
   const formatPhone = (rawPhone, index) => {
     let phone = rawPhone.match(/\d+/g) || [];
@@ -201,7 +211,10 @@ const TeamDetails = (props: TeamListProps) => {
             }
             onChangeCountryCode={(v) => v}
             value={data[0]?.phone ?? ''}
-            onChangeText={(v) => formatPhone(v, 0)}
+            onChangeText={(v) => {
+              setPhone(v)
+              formatPhone(v, 0)
+            }}
             keyboardType="numeric"
             isDeleteIconVisible={isDeleteIconVisible}
             onDelete={() => onDeleteClick(0)}
@@ -353,6 +366,7 @@ const TeamDetails = (props: TeamListProps) => {
           </Button>
         </View>
       )}
+    <Text style={styles.errorMsg}>{errorMsg}</Text>  
     </View>
   );
 };
@@ -462,6 +476,17 @@ const styles = EStyleSheet.create({
     width: 320,
     left: 9,
   },
+  errorMsg: {
+    textAlign: 'center',
+    marginTop: 6,
+    fontSize: 13,
+    color: '#ce4837',
+    fontFamily: Platform.select({
+      ios: 'FiraSans-SemiBold',
+      android: 'FiraSans-SemiBold',
+      web: 'Fira Sans, sans-serif',
+    }),
+  }
 });
 
 export default TeamDetails;

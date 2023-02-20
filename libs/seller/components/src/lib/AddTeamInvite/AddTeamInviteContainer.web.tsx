@@ -27,6 +27,7 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
   const [data, setData] = useState<Data[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { fonts } = theme;
+  const [errMsg, setErrMsg] = useState('');
 
   const onSend = async () => {
     setIsLoading(true);
@@ -69,17 +70,17 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
       setIsLoading(false);
       onModalClose();
     } else if (nameCount > 0) {
-      onModalClose();
       setIsLoading(false);
-      AlertMessage('INVALID NAME', 'Please enter a valid name');
+      // AlertMessage('INVALID NAME', 'Please enter a valid name');
+      setErrMsg('Please enter a valid name')
     } else if (numberCount > 0) {
-      onModalClose();
       setIsLoading(false);
-      AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
+      // AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
+      setErrMsg('Please enter a valid mobile number')
     } else if (userTypeCount > 0) {
-      onModalClose();
       setIsLoading(false);
-      AlertMessage('INVALID ROLE', 'Please select the role');
+      // AlertMessage('INVALID ROLE', 'Please select the role');
+      setErrMsg('Please select the role')
     }
   };
 
@@ -88,6 +89,7 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
     setData,
     onSend,
     isLoading,
+    errMsg,
   };
 
   return (
