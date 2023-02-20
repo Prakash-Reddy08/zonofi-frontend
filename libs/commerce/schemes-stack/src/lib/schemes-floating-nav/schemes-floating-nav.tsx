@@ -3,6 +3,7 @@ import { FloatingAction } from 'react-native-floating-action';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { FloatingNav } from '@zonofi/commerce-design-system';
 
 interface SchemesFloatingNavProps {
   isEmpty: boolean;
@@ -32,14 +33,7 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
       </TouchableOpacity>
     </View>
   ) : (
-    <View style={styles.floatingContainer}>
-      <TouchableOpacity
-        style={styles.innerfloatingCircle}
-        onPress={openProducts}
-      >
-        <Icon type="feather" name="plus" color={colors.white.color} size={40} />
-      </TouchableOpacity>
-    </View>
+    <FloatingNav onPress={openProducts} />
   );
 };
 
@@ -85,21 +79,6 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     backgroundColor: colors.burntSienna.color,
-  },
-  floatingContainer: {
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  innerfloatingCircle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.venetianRed.color,
-    alignSelf: 'flex-end',
-    bottom: 50,
-    right: 30,
   },
 });
 

@@ -1,0 +1,75 @@
+import React, { Suspense } from 'react';
+import {
+  authenticationTokenOperations,
+  getSelectedPrincipal,
+  linkedWorkspacesOperations,
+  useAppSelector,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+import { View } from 'react-native';
+import { connect } from 'react-redux';
+import { LoadingSpinner } from '@zonofi/shared';
+
+interface FulfillmentProps {
+  workspaceData: any;
+  token: string;
+  route: any;
+}
+
+const Fulfillment: React.FC<FulfillmentProps> = ({
+  workspaceData,
+  token,
+  route,
+}) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  const linkedWorkspace =
+    //@ts-ignore
+    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+
+  const CommerceWebApp = React.lazy(
+    async () => await import('commerce-web-app/Module')
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+      <Suspense
+        fallback={
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        }
+      >
+        <CommerceWebApp
+          token={token}
+          clientWorkspaceId={
+            route?.params?.salesPage ? '' : linkedWorkspace?.clientWorkspaceId
+          }
+          transactionType={route?.params?.salesPage ? 'S' : 'P'}
+          inviteId={selectedPrincipal.inviteId}
+          principalId={selectedPrincipal.id}
+          principalWorkspaceId={
+            route?.params?.salesPage
+              ? workspaceData?.id
+              : linkedWorkspace?.principalWorkspaceId
+          }
+        />
+      </Suspense>
+    </View>
+  );
+};
+
+const mapStateToProps = () => {
+  const user = userOperations.getUser();
+  const workspaceData = workspacesOperations.getWorkspaceById(
+    user?.workspaceId
+  );
+  const token = authenticationTokenOperations.getAllTokens().token;
+
+  return {
+    workspaceData,
+    token,
+  };
+};
+export default connect(mapStateToProps, null)(Fulfillment);
