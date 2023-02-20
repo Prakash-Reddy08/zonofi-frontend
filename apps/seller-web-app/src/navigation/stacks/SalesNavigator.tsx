@@ -14,6 +14,7 @@ import { channelsOperations } from '@zonofi/seller-store';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
 import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
+import SalesSettingsNavigator from './SalesSettingsNavigator';
 
 const Sales = createStackNavigator();
 
@@ -97,6 +98,12 @@ const SalesNavigator = (props) => {
         options={{
           header: () => <SalesHeader />,
         }}
+      />
+      <Sales.Screen
+        name="settings"
+        component={SalesSettingsNavigator}
+        initialParams={{ salesPage: true }}
+        options={{ headerShown: false }}
       />
     </Sales.Navigator>
   );

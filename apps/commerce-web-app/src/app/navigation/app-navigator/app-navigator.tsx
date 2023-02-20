@@ -8,6 +8,7 @@ import {
   OrderDetailsScreen,
   SchemesScreen,
   LedgerScreen,
+  CfaScreen,
   ProductsScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
@@ -49,6 +50,7 @@ export const AppNavigator = () => {
           path={ROUTES.SALES_PRODUCTS_SCREEN}
           element={<ProductsScreen />}
         />
+        <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
       </Routes>
     </BrowserRouter>
   );

@@ -77,3 +77,4 @@ export * from './lib/SalesInvoices';
 export * from './lib/helpers';
 export * from './lib/Customers';
 export * from './lib/SmartFilter';
+export * from './lib/SalesSettingsHeader';

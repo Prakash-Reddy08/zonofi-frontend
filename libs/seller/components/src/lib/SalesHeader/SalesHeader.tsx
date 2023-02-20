@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -34,8 +34,10 @@ import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
 
 const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
+  const ref = useRef();
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -205,8 +207,15 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   };
 
   return (
-    <>
-      <View style={styles.mainView}>
+    <View style={styles.mainView}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          width: '97%',
+          alignItems: 'center',
+        }}
+      >
         <Animated.View>
           <View style={[styles.animatedMainView]}>
             {backbutton && (
@@ -247,7 +256,6 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
                 })}
                 {tab('Invoices', invoices, () => {
                   navigateTo('invoices');
-                  console.log('invoices');
                 })}
                 {tab('Products', products, () => {
                   navigateTo('products');
@@ -259,12 +267,11 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </View>
         </Animated.View>
-
         {products && (
           <View
             style={{
               flexDirection: 'row',
-              marginHorizontal: '3%',
+              // marginHorizontal: '3%',
               alignItems: 'center',
             }}
           >
@@ -334,7 +341,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: '2%',
+              // marginRight: '2%',
             }}
             onPress={() => {
               linkTo('/admin/sales/createScheme');
@@ -364,7 +371,50 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           </View>
         )}
       </View>
-    </>
+      <Popup
+        ref={ref}
+        trigger={
+          <View style={styles.optionsButton}>
+            <Icon
+              type={'entypo'}
+              name={'dots-three-vertical'}
+              color={'#9295A5'}
+              size={18}
+            />
+          </View>
+        }
+        on={['click']}
+        position={['bottom center', 'top center']}
+        closeOnDocumentClick
+        arrowStyle={{ color: '#34353e' }}
+        closeOnEscape
+      >
+        <View
+          style={{
+            backgroundColor: '#34353e',
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => {
+              navigateTo('settings');
+              ref.current.close();
+            }}
+          >
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 14,
+                fontFamily: 'Fira Sans',
+              }}
+            >
+              Settings
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Popup>
+    </View>
   );
 };
 
@@ -418,6 +468,15 @@ const styles = EStyleSheet.create({
     marginVertical: 10,
     height: 42,
     width: 99,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionsButton: {
+    backgroundColor: '#9295A51A',
+    borderRadius: 3,
+    paddingVertical: 3,
+    paddingHorizontal: 3,
+    marginHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
