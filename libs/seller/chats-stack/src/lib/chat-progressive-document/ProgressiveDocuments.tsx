@@ -50,7 +50,6 @@ export const ProgressiveDocuments = (props) => {
       channelItem?.id,
       currentMessage._id
     );
-    console.warn('inside download', fileUrl);
     shareFile(
       media?.name,
       fileUrl,

@@ -58,7 +58,7 @@ export const shareFile = (
       case 'image/jpeg':
         return 'image/jpeg';
       default:
-        return '**/**';
+        return 'application/pdf';
     }
   };
   requestPermission();
