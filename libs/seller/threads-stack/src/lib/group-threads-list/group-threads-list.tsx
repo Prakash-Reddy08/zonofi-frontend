@@ -7,7 +7,8 @@ import { colors } from '@zonofi/shared';
 import {
   SearchedThreadResponse,
   dispatch,
-  selectChatChannelId,
+  selectChannelInfo,
+  ChannelType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
@@ -35,7 +36,7 @@ const GroupThreadList: React.FC<GroupThreadListProps> = ({
   const handleRedirectToGroup = (channelId: string) => {
     if (channelId) {
       setThreadSearch('');
-      dispatch(selectChatChannelId(channelId));
+      dispatch(selectChannelInfo( {id:channelId,type:ChannelType.Thread}));
       setSearchParams({ threadChannelID: channelId });
     }
   };

@@ -1,11 +1,18 @@
 import { EventType, Notification } from '@notifee/react-native';
 
+export enum ChannelType {
+  Channel='channel',
+  Thread= 'thread'
+}
 export interface Miscellaneous {
   notificationData: {
     notification?: Notification;
     eventType?: EventType;
   };
-  chatsChannelId: string;
+  channelInfo: {
+    id: string;
+    type?: ChannelType;
+  };
   sellerStoreData: {
     tokens: {
       token: string;

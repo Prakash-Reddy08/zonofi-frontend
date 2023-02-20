@@ -11,7 +11,6 @@ export interface Channel {
   latestMessageId?: string;
   latestMessageTime?: number;
   linkedWorkspaceId: string;
-  membersCount?: number;
   ownerId?: string;
   unreadMessageCount: number;
   updatedBy?: null | string;
@@ -28,6 +27,11 @@ export interface Channel {
   channelSubType?: string;
   members?: members[];
   latestSentMessageTime?: number;
+  membersCount?: membersCount;
+}
+
+interface membersCount {
+  count: number;
 }
 
 interface avatar {

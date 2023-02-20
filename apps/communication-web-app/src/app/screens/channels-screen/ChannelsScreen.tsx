@@ -120,11 +120,13 @@ export const ChannelsScreen = () => {
         )}
         {toggleUi === ScreenType.thread && (
           <ThreadsContainer
-            setForwardModal={() => {}}
+            setForwardModal={setForwardModal}
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
+              navigation(
+                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`
+              );
             }}
           />
         )}
@@ -193,8 +195,8 @@ const styles = StyleSheet.create({
     height: '80%',
     backgroundColor: 'rgb(33, 34, 43)',
     borderRadius: 12,
-    margin:"auto",
-    alignSelf:"center"
+    margin: 'auto',
+    alignSelf: 'center',
   },
   createChannelView: {
     width: 547,
@@ -238,5 +240,6 @@ const styles = StyleSheet.create({
   drawer: {
     width: '32.5vw',
     backgroundColor: 'rgb(27, 28, 35)',
+    overflow: 'scroll',
   },
 });

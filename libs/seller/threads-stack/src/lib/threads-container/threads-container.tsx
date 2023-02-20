@@ -19,10 +19,10 @@ import {
   useAppSelector,
   getThreadById,
   getUserData,
-  getSelectedChatChannelId,
+  getSelectedChannel,
+  useLazyGetChannelMembersQuery,
   dispatch,
   updateThread,
-  useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadsContainerProps {
@@ -45,8 +45,9 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
   const threadsList = useAppSelector(getAllThreads);
   const user = useAppSelector(getUserData);
-  const selectedChannelId = useAppSelector(getSelectedChatChannelId);
-  const channel = getThreadById(selectedChannelId);
+  const selectedChannel = useAppSelector(getSelectedChannel);
+  const channel = getThreadById(selectedChannel.id);
+
   const [fetchChannelMembers, channelResponse] =
     useLazyGetChannelMembersQuery();
 

@@ -1,8 +1,12 @@
 import {
   createEntityAdapter,
+  createSelector,
   createSlice,
+  EntityState,
   PayloadAction,
 } from '@reduxjs/toolkit';
+import { channelsApi } from '../channels';
+import { RootState } from '../root';
 import { threadsApi } from './api';
 import { Thread } from './model';
 
@@ -36,6 +40,94 @@ export const threadsSlice = createSlice({
         threadsSlice.caseReducers.addThreads(state, action);
       }
     );
+    builder.addMatcher(
+      channelsApi.endpoints.createChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.addThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.editChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
+      (state, action) => {
+        if (action?.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.changeAccessType.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.removeChannelMember.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.leaveChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.addChannelMembers.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.deleteChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.removeThread(
+            state,
+            action.payload.channelId
+          );
+        }
+      }
+    );
   },
 });
 export const {
@@ -46,3 +138,10 @@ export const {
   replaceThreads,
   addThread,
 } = threadsSlice.actions;
+
+const getThread = (channel: any, type: string) => {
+  return {
+    payload: channel as Thread,
+    type: type,
+  };
+};
