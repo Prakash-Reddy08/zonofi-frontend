@@ -42,7 +42,7 @@ const PrincipalSelectionScreen = ({
     navigation.reset({
       routes: [{ name: 'Principal' }],
     });
-    navigation.navigate('ledgerDetails', params);
+    navigation.navigate('ledger', params);
   };
 
   React.useEffect(() => {

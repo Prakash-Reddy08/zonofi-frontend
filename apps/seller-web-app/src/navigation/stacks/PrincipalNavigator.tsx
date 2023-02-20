@@ -14,6 +14,7 @@ import {
   CommerceEmptyOrderAppWebView,
   CommerceCreateScheme,
   CommerceProducts,
+  CommerceLedger,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -48,7 +49,7 @@ const PrincipalsNavigator = (props) => {
   );
   return (
     <Principal.Navigator
-      initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
+      initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledger'}
       screenOptions={{
         title: 'Principal',
       }}
@@ -64,8 +65,8 @@ const PrincipalsNavigator = (props) => {
             />
           )}
           <Principal.Screen
-            name="ledgerDetails"
-            component={PartyLedgerDetails}
+            name="ledger"
+            component={CommerceLedger}
             options={{
               header: () => <PrincipalHeader />,
             }}
