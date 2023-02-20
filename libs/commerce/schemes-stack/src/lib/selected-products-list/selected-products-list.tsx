@@ -97,8 +97,6 @@ export const SelectedProductsList: React.FC<SelectedProductsListProps> = ({
             <ProductsList
               fromSchemes={true}
               response={products}
-              productIds={productIds}
-              setProductIds={(val: number[]) => {}}
               allowSelection={false}
               deleteItem={deleteItem}
             />

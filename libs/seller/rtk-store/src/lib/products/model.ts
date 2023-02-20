@@ -310,3 +310,8 @@ export interface ProductFacetFilter {
   facetId: number;
   facetValueId: number[];
 }
+
+export interface ModifiedProducts {
+  productVariantId: string;
+  quantity: number;
+}
