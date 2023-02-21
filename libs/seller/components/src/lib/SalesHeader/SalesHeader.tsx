@@ -138,7 +138,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const tab = (title, selected, onPress, disabled = false) => {
     return (
       <TouchableOpacity
-        style={{ marginLeft: '26%' }}
+        style={{ marginLeft: '22%' }}
         onPress={onPress}
         disabled={disabled}
       >
@@ -258,6 +258,8 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
                   navigateTo('invoices');
                 })}
                 {tab('Products', products, () => {
+                  dispatchSearchKey('');
+                  setText('');
                   navigateTo('products');
                 })}
                 {tab('Schemes', schemesApp, () => {
@@ -491,7 +493,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   inputView: {
-    width: '30vw',
+    width: '24vw',
     borderColor: '#292933',
     borderWidth: 3,
     borderRadius: 6,
