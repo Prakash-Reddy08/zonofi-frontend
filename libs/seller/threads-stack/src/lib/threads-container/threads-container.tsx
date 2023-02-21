@@ -164,7 +164,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           />
         ) : (
           <FlatList
-            data={threadsList ?? []}
+            data={threadsList.filter((x) => x?.id !== undefined) ?? []}
             keyExtractor={(item, index) => `key-${item?.id}`}
             renderItem={renderThreadChannels}
             ListFooterComponent={renderFooter}
