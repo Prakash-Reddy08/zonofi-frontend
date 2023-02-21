@@ -2,10 +2,10 @@ apply plugin: "com.android.application"
 apply plugin: 'com.google.gms.google-services'
 
 project.ext.envConfigFiles = [
-  productiondebug: "../../.env.seller.prod",
-  productionrelease: "../../.env.seller.prod",
-  qarelease: "../../.env.seller.qa",
-  qadebug: "../../.env.seller.qa",
+  productionDebug: "../../.env.seller.prod",
+  productionRelease: "../../.env.seller.prod",
+  qaRelease: "../../.env.seller.qa",
+  qaDebug: "../../.env.seller.qa",
 ]
 
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
@@ -154,7 +154,7 @@ android {
         versionCode 118
         versionName "3.1.7"
         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
-        
+        resValue "string", "build_config_package", "com.zono"
         testBuildType System.getProperty('testBuildType', 'debug')  // This will later be used to control the test apk build type
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         missingDimensionStrategy 'detox', 'full'
@@ -255,11 +255,11 @@ android {
     flavorDimensions "default"
      productFlavors {
         production {
-            applicationId "com.zono.enterprise"
+            applicationIdSuffix ".enterprise"
             dimension "default"
         }
         qa {
-            applicationId "com.zono.enterprise.qa"
+            applicationIdSuffix ".enterprise.qa"
             dimension "default"
         }
     }
