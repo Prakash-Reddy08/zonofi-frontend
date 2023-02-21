@@ -1,6 +1,5 @@
 import { threadsAdapter } from './slice';
 import { RootState, store } from '../../lib';
-import _ from 'lodash';
 
 export const threadsSelectors = threadsAdapter.getSelectors(
   (state: RootState) => state.threads

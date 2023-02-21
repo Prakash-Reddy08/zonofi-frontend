@@ -84,8 +84,10 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.getChannelMembers.matchFulfilled,
       (state, action) => {
-        //@ts-ignore
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(

@@ -57,9 +57,9 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
 
   useEffect(() => {
     if (channelID) {
-      fetchChannelMembers({
-        id: channelID,
-      });
+      // fetchChannelMembers({
+      //   id: channelID,
+      // });
     }
   }, [channelID]);
 
