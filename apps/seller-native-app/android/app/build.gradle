@@ -254,8 +254,14 @@ android {
     }
     flavorDimensions "default"
      productFlavors {
-        production {}
-        qa {}
+        production {
+            applicationId "com.zono.production"
+            dimension "standard"
+        }
+        qa {
+            applicationId "com.zono.staging"
+            dimension "standard"
+        }
     }
     // applicationVariants are e.g. debug, release
     applicationVariants.all { variant ->
