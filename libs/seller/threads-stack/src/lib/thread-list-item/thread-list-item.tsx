@@ -73,7 +73,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
           </View>
         </View>
       )}
-      <View style={styles.unreadMessageCountViewStyle}>
+      {/* <View style={styles.unreadMessageCountViewStyle}>
         <Text
           style={[
             thread.unreadMessageCount && thread.unreadMessageCount > 0
@@ -88,7 +88,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
             <Text>{thread?.unreadMessageCount}</Text>
           </View>
         )}
-      </View>
+      </View> */}
     </TouchableOpacity>
   );
 };
@@ -104,7 +104,7 @@ const styles = EStyleSheet.create({
   },
   mainitemThread: {
     paddingVertical: '4rem',
-    width: 290,
+    width: 250,
     height: 52,
     flexDirection: 'row',
   },
@@ -142,6 +142,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     width: '56%',
     height: 42,
+    marginLeft:"2%"
   },
   customerAvtarStyles: {
     width: '20%',
@@ -152,7 +153,6 @@ const styles = EStyleSheet.create({
     lineHeight: 21,
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
-    width: '97%',
   },
   renderTimerStylesWithouUnreadCount: {
     fontSize: 9,
