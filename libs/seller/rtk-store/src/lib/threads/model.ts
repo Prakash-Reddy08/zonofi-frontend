@@ -15,7 +15,7 @@ export interface Thread {
   role: string;
   defaultChannelId: string;
   principal: principals[];
-  members: members[];
+  members?: members[];
   channels: [];
   client: client[];
   clients: [];
@@ -28,6 +28,16 @@ export interface Thread {
   unreadMessageCount?: number;
   latestMessageTime: number | undefined;
   latestSentMessageTime: number | undefined;
+  linkedWorkspaceId?: any;
+  isDefault?: boolean;
+  description: string;
+  workspaceId?: string;
+  channelType?: string;
+  membersCount?: membersCount;
+}
+
+interface membersCount {
+  count: number;
   channelId?: string;
   description?: any;
   channelType?: string;

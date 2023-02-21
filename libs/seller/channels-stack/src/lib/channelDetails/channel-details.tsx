@@ -8,17 +8,15 @@ import {
   Pressable,
 } from 'react-native';
 import { Avatar, useTheme } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
 import { Header } from './header';
 import Icon from 'react-native-easy-icon';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   ErrorVariants,
-  getAllChannels,
-  getChannelById,
   getUserData,
   getWorkspace,
   showToast,
+  Thread,
   useChangeAccessTypeMutation,
   useDeleteChannelMutation,
   useLazyGetChannelMembersQuery,
@@ -27,10 +25,10 @@ import {
   useMakeMemberAsAdminMutation,
   User,
   useRemoveChannelMemberMutation,
+  Channel,
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { fontConfig, imageTitle, isWeb } from '@zonofi/shared';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
@@ -42,6 +40,9 @@ export interface ChannelDetailsProps {
   onCloseChannelDetails?: any;
   onNext: any;
   onEdit: any;
+  channelDetails: Channel | Thread;
+  channelType?: string;
+
 }
 
 export interface itemProps {
@@ -62,13 +63,12 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   onNext,
   onCloseChannelDetails,
   onEdit,
+  channelDetails,
+  channelType,
 }) => {
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const theme = useTheme();
   const { fonts } = theme;
-  // const channelId = route?.params?.channelId ?? ' ';
-  const allChannels = useAppSelector(getAllChannels);
-  const channelDetails = getChannelById(channelId);
   const workspaceData = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
   const dispatch = useDispatch();
@@ -89,21 +89,21 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
 
   useEffect(() => {
     if (leaveChannelResponse.isSuccess) {
-      //@ts-ignore
-      navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-        screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-        params: { channelId: channelId },
-      });
+      // //@ts-ignore
+      // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+      //   screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+      //   params: { channelId: channelId },
+      // });
     }
   }, [leaveChannelResponse]);
 
   useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
       fetchWorkspace();
-      //@ts-ignore
-      navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
-        screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
-      });
+      // //@ts-ignore
+      // navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+      //   screen: SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN,
+      // });
     } else if (deleteChannelResponse.isError) {
       dispatch(
         showToast({
@@ -142,9 +142,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   ];
 
   const headerCount =
-    //TO-DO
-    //@ts-ignore
-    channelDetails?.membersCount?.count ?? channelDetails?.membersCount;
+    channelDetails?.members?.length ?? channelDetails?.membersCount?.count;
 
   const membersCountChannel =
     channelDetails?.accessType === 'PVT' ? headerCount : 0;
@@ -162,7 +160,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
 
   if (channelDetails && channelDetails.members) {
     const members = channelDetails.members;
-    const channelMember = members.filter(
+    //@ts-ignore
+    const channelMember = members?.filter(
       (member) => member.user?.id === workspaceData.userId
     );
     if (channelMember && channelMember[0]) {
@@ -173,7 +172,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   }
 
   const renderHeader = () => {
-    let name = channelDetails?.channelName ?? 'unknown';
+    const name = channelDetails?.channelName ?? 'unknown';
 
     return (
       <View>
@@ -315,18 +314,18 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                 <TouchableOpacity
                   onPress={() => {
                     if (!isWeb()) {
-                      navigation.navigate(
-                        //TO-DO
-                        //@ts-ignore
-                        SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
-                        {
-                          screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
-                          params: {
-                            channelId: channelDetails?.id,
-                            channelName: channelDetails?.channelName,
-                          },
-                        }
-                      );
+                      // navigation.navigate(
+                      //   //TO-DO
+                      //   //@ts-ignore
+                      //   SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                      //   {
+                      //     screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+                      //     params: {
+                      //       channelId: channelDetails?.id,
+                      //       channelName: channelDetails?.channelName,
+                      //     },
+                      //   }
+                      // );
                     } else {
                       onEdit();
                     }
@@ -367,16 +366,16 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                 style={styles.addmemberView}
                 onPress={() => {
                   if (!isWeb()) {
-                    navigation.navigate(
-                      //@ts-ignore
-                      SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
-                      {
-                        screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
-                        params: {
-                          channelId: channelDetails?.id,
-                        },
-                      }
-                    );
+                    // navigation.navigate(
+                    //   //@ts-ignore
+                    //   SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK,
+                    //   {
+                    //     screen: SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN,
+                    //     params: {
+                    //       channelId: channelDetails?.id,
+                    //     },
+                    //   }
+                    // );
                   } else {
                     onNext();
                   }
@@ -529,22 +528,25 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   return (
     <View style={{ flex: 1 }}>
       <Header
+        channelType={channelType}
         title={_.startCase(
           _.camelCase(channelDetails?.channelName ?? 'unknown')
         )}
         membersCount={membersCountChannel ?? 0}
-        goBack={() => navigation.goBack()}
+        goBack={() =>
+          //  navigation.goBack()
+          () => { }}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
           if (!isWeb()) {
-            //@ts-ignore
-            navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
-              params: {
-                channelId: channelDetails?.id,
-                channelName: channelDetails?.channelName,
-              },
-            });
+            // //@ts-ignore
+            // navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            //   screen: SELLER_NATIVE_APP_ROUTES.EDIT_CHANNEL_SCREEN,
+            //   params: {
+            //     channelId: channelDetails?.id,
+            //     channelName: channelDetails?.channelName,
+            //   },
+            // });
           } else {
             onEdit();
           }

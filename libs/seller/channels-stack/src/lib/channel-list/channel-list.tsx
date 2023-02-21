@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
-  selectChatChannelId,
+  selectChannelInfo,
   unreadMessegeObjectDecreaseInTree,
 } from '@zonofi/seller-rtk-store';
 import { hash } from '@zonofi/seller-utilities';
@@ -48,7 +48,7 @@ export const ChannelList = (props: any) => {
 
   React.useEffect(() => {
     if (key === 0) {
-      dispatch(selectChatChannelId(channel?.id));
+      dispatch(selectChannelInfo({id:channel?.id}));
     }
   }, []);
 
@@ -67,7 +67,7 @@ export const ChannelList = (props: any) => {
                   params: { channelId: channel?.id },
                 })
               );
-          dispatch(selectChatChannelId(channel?.id));
+          dispatch(selectChannelInfo({id:channel?.id}));
           if (channel.channelType === 'C') {
             const payload = {
               id: channel.id,

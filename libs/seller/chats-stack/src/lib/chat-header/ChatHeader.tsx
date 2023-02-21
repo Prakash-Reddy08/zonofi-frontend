@@ -70,7 +70,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           channelID={channel?.id}
           contentType={channel?.contentType}
         />
-        <Pressable onPress={navigateToChannelDetailsScreen}>
+        <Pressable onPress={()=> navigateToChannelDetailsScreen()}>
           <View style={{ flexDirection: 'row' }}>
             <Text
               style={[
@@ -128,7 +128,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <OrderIcon />
         </Pressable>
       )}
-      <Pressable onPress={navigateToChannelDetailsScreen}>
+      <Pressable onPress={()=> navigateToChannelDetailsScreen()}>
         <Icon
           type="material-community"
           name="information-outline"

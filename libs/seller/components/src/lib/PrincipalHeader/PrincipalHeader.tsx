@@ -227,15 +227,13 @@ const PrincipalHeader = ({
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'ledgerDetails'
-                      ? styles.selectedTab
-                      : styles.tab,
+                    route.name === 'ledger' ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Ledger
                 </Text>
-                {route.name === 'ledgerDetails' && (
+                {route.name === 'ledger' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -335,7 +333,7 @@ const PrincipalHeader = ({
                   marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
                 }}
                 onPress={() => {
-                  navigateTo('ledgerDetails', '');
+                  navigateTo('ledger', '');
                 }}
               >
                 <Text
@@ -344,15 +342,13 @@ const PrincipalHeader = ({
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'ledgerDetails'
-                      ? styles.selectedTab
-                      : styles.tab,
+                    route.name === 'ledger' ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Ledger
                 </Text>
-                {route.name === 'ledgerDetails' && (
+                {route.name === 'ledger' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -629,7 +625,7 @@ const PrincipalHeader = ({
                 marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
               }}
               onPress={() => {
-                navigateTo('ledgerDetails', '');
+                navigateTo('ledger', '');
               }}
             >
               <Text
@@ -638,15 +634,13 @@ const PrincipalHeader = ({
                   fontSize.p1,
 
                   fonts.bold,
-                  route.name === 'ledgerDetails'
-                    ? styles.selectedTab
-                    : styles.tab,
+                  route.name === 'ledger' ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Ledger
               </Text>
-              {route.name === 'ledgerDetails' && (
+              {route.name === 'ledger' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,

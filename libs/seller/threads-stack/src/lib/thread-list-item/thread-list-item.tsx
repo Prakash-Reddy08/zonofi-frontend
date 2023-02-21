@@ -5,8 +5,9 @@ import CustomAvatar from '../thread-item-avatar/thread-item-avatar';
 import moment from 'moment-timezone';
 import { colors, imageTitle } from '@zonofi/shared';
 import {
+  ChannelType,
   dispatch,
-  selectChatChannelId,
+  selectChannelInfo,
   Thread,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
@@ -47,7 +48,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
     <TouchableOpacity
       style={styles.mainitemThread}
       onPress={() => {
-        dispatch(selectChatChannelId(thread?.id));
+        dispatch(selectChannelInfo({id:thread?.id, type:ChannelType.Thread}));
         setSearchParams({ threadChannelID: thread?.id });
       }}
     >

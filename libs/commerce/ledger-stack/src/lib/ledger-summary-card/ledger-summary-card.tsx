@@ -49,8 +49,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    width: '60%',
+    width: '50%',
     marginHorizontal: '2%',
+    paddingVertical: '1%',
   },
 });
 

@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { threadsAdapter } from './slice';
 import { RootState, store } from '../../lib';
 import _ from 'lodash';
@@ -8,9 +7,7 @@ export const threadsSelectors = threadsAdapter.getSelectors(
 );
 
 export const getAllThreads = () => {
-  const store1 = store?.getState();
-  const allthreads = threadsSelectors.selectAll(store1);
-  return allthreads;
+  return threadsSelectors.selectAll(store.getState());
 };
 
 export const getThreadById = (id: string) => {

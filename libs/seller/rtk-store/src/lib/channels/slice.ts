@@ -26,7 +26,6 @@ export const channelsSlice = createSlice({
     updateChannels(state, action: PayloadAction<Channel[]>) {
       const channels: Channel[] = [];
       action?.payload.forEach((item) => {
-        // console.log(item.id, 'ITEM-ID-CHANNEL');
         const oldChannel = state.entities[item.id];
         const channel = channelParser(item, oldChannel);
         channels.push(channel);
@@ -54,6 +53,7 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.createChannel.matchFulfilled,
       (state, action) => {
+        //@ts-ignore
         channelsSlice.caseReducers.addChannel(state, action);
       }
     );
@@ -66,57 +66,74 @@ export const channelsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.editChannel.matchFulfilled,
       (state, action) => {
-        //@ts-ignore
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
       (state, action) => {
-        //@ts-ignore
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.getChannelMembers.matchFulfilled,
       (state, action) => {
+        //@ts-ignore
         channelsSlice.caseReducers.updateChannel(state, action);
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.changeAccessType.matchFulfilled,
       (state, action) => {
-        //@ts-ignore
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.removeChannelMember.matchFulfilled,
       (state, action) => {
-        //@ts-ignore
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.leaveChannel.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.addChannelMembers.matchFulfilled,
       (state, action) => {
-        //@ts-ignore
-        channelsSlice.caseReducers.updateChannel(state, action);
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.updateChannel(state, action);
+        }
       }
     );
     builder.addMatcher(
       channelsApi.endpoints.deleteChannel.matchFulfilled,
       (state, action) => {
-        channelsSlice.caseReducers.removeChannel(
-          state,
-          action.payload.channelId
-        );
+        if (action?.payload?.channelType !== 'TH') {
+          //@ts-ignore
+          channelsSlice.caseReducers.removeChannel(
+            state,
+            action.payload.channelId
+          );
+        }
       }
     );
   },

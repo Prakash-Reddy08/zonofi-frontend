@@ -23,39 +23,43 @@ export const Pagination: React.FC<PaginationProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>
-        {`${startRecord} - ${endRecord} of ${totalRecords}`}
-      </Text>
-      <TouchableOpacity
-        onPress={() => setPageNo && setPageNo(pageNo - 1)}
-        disabled={pageNo === 1}
-      >
-        <Icon
-          type="entypo"
-          name="chevron-left"
-          color={pageNo === 1 ? colors.quartz.color : colors.manatee.color}
-          size={25}
-        />
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => setPageNo && setPageNo(pageNo + 1)}
-        disabled={pageNo === lastPage}
-      >
-        <Icon
-          type="entypo"
-          name="chevron-right"
-          color={
-            pageNo === lastPage ? colors.quartz.color : colors.manatee.color
-          }
-          size={25}
-        />
-      </TouchableOpacity>
+      {totalRecords !== 0 && (
+        <>
+          <Text style={styles.text}>
+            {`${startRecord} - ${endRecord} of ${totalRecords}`}
+          </Text>
+          <TouchableOpacity
+            onPress={() => setPageNo && setPageNo(pageNo - 1)}
+            disabled={pageNo === 1}
+          >
+            <Icon
+              type="entypo"
+              name="chevron-left"
+              color={pageNo === 1 ? colors.quartz.color : colors.manatee.color}
+              size={25}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setPageNo && setPageNo(pageNo + 1)}
+            disabled={pageNo === lastPage}
+          >
+            <Icon
+              type="entypo"
+              name="chevron-right"
+              color={
+                pageNo === lastPage ? colors.quartz.color : colors.manatee.color
+              }
+              size={25}
+            />
+          </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', alignItems: 'center' },
+  container: { flexDirection: 'row', alignItems: 'center', height: 20 },
   text: {
     fontSize: 14,
     color: colors.white.color,

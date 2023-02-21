@@ -1,13 +1,13 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { AppParams, FilterInputs, Miscellaneous } from './model';
+import { AppParams, FilterInputs, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
 export const initialMiscellaneousState: Miscellaneous = {
   notificationData: { notification: undefined, eventType: undefined },
-  chatsChannelId: '',
+  channelInfo: { id: '', type: ChannelType.Channel },
   sellerStoreData: {
     tokens: { refreshToken: '', role: '', token: '' },
   },
@@ -33,8 +33,14 @@ export const miscellaneousSlice = createSlice({
         notification: action.payload.notification,
       };
     },
-    selectChatChannelId(state, action: PayloadAction<string>) {
-      state.chatsChannelId = action.payload;
+    selectChannelInfo(
+      state,
+      action: PayloadAction<{ id: string; type?: ChannelType }>
+    ) {
+      state.channelInfo = {
+        id: action.payload.id,
+        type: action.payload.type || ChannelType.Channel,
+      };
     },
     updateSellerWebAppTokens(
       state,
@@ -65,7 +71,7 @@ export const miscellaneousReducer = miscellaneousSlice.reducer;
 
 export const {
   storeNotification,
-  selectChatChannelId,
+  selectChannelInfo,
   updateSellerWebAppTokens,
   updateAppParams,
   updateSelectedFilters,
@@ -81,9 +87,9 @@ export const getNotificationData = createSelector(
   (state) => state.notificationData
 );
 
-export const getSelectedChatChannelId = createSelector(
+export const getSelectedChannel = createSelector(
   getMiscellaneousSliceState,
-  (state) => state.chatsChannelId
+  (state) => state.channelInfo
 );
 
 export const getSellerWebAppTokens = createSelector(
