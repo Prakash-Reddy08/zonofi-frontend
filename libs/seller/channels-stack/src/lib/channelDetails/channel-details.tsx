@@ -42,7 +42,6 @@ export interface ChannelDetailsProps {
   onEdit: any;
   channelDetails: Channel | Thread;
   channelType?: string;
-
 }
 
 export interface itemProps {
@@ -187,7 +186,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
             </View>
 
             <View style={styles.mainHeaderForNameMember}>
-              <View style={[styles.subMainHeaderForNameMember]}>
+              <View style={[styles.subMainHeaderForNameMember2]}>
                 <View
                   style={[
                     {
@@ -262,6 +261,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                       leaveChannel={leaveChannel}
                       channelType={channelDetails?.accessType}
                       isLinkedWorkspace={channelDetails?.linkedWorkspaceId}
+                      channelDetails={channelDetails}
                     />
                   </Pressable>
                 )}
@@ -535,7 +535,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
         membersCount={membersCountChannel ?? 0}
         goBack={() =>
           //  navigation.goBack()
-          () => { }}
+          () => {}}
         accessType={channelDetails?.accessType ?? 'PVT'}
         onPressEdit={() => {
           if (!isWeb()) {
@@ -713,7 +713,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     marginTop: 3,
     marginLeft: '3%',
-    width: '35%',
   },
   channelMemberCountStyle: {
     color: 'white',
@@ -731,10 +730,12 @@ const styles = StyleSheet.create({
   editChannelStyle: { flexDirection: 'row', width: '30%', textAlign: 'center' },
   channelNameTextStyle: {
     color: 'white',
-    width: '100%',
+  },
+  subMainHeaderForNameMember2: {
+    width: '85%',
   },
   subMainHeaderForNameMember: {
-    width: '85%',
+    marginLeft: '2%',
   },
   mainHeaderForNameMember: {
     marginTop: 20,
