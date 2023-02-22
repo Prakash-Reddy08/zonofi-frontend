@@ -4,6 +4,7 @@ import {
   ClaimMessage,
   dispatch,
   getChannelById,
+  getMessageById,
   getWorkspaceId,
   Media,
   MediaItem,
@@ -375,10 +376,11 @@ const sendMessages = async (messages: Message[], receiver = false) => {
       if (msg?.chnType === 'C' || msg?.chnType === 'P') {
         if (msg?.chnType === 'C' && messageData.rFor) {
           const workspaceId = getWorkspaceId(store.getState());
+          const messageById = getMessageById(message.rFor || '');
 
           const replyMessageUID = uuidv4();
           const obj = {
-            memberIds: [msg?.user?.id ?? ''],
+            memberIds: [messageById?.user?.id ?? ''],
             senderId: msg?.sId,
             conversation: {
               message: {
