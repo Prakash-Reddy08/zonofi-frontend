@@ -209,16 +209,14 @@ export const Header: React.FC<HeaderProps> = ({
           )}
           {allowPagination &&
             (totalRecords ? (
-              totalRecords !== 0 && (
-                <Pagination
-                  startRecord={startRecord}
-                  endRecord={endRecord}
-                  totalRecords={totalRecords}
-                  pageNo={pageNo}
-                  setPageNo={setPageNo}
-                  lastPage={lastPage}
-                />
-              )
+              <Pagination
+                startRecord={startRecord}
+                endRecord={endRecord}
+                totalRecords={totalRecords}
+                pageNo={pageNo}
+                setPageNo={setPageNo}
+                lastPage={lastPage}
+              />
             ) : (
               <View />
             ))}

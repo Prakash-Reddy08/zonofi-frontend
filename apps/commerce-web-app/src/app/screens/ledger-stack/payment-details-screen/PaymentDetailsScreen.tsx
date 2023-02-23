@@ -1,4 +1,9 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  checkRouteType,
+  LinearGradientCard,
+  LoadingSpinner,
+  Strings,
+} from '@zonofi/shared';
 import React, { useEffect } from 'react';
 import { PaymentInfoList } from '@zonofi/commerce-ledger-stack';
 import _ from 'lodash';
@@ -28,15 +33,18 @@ export const PaymentDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  const checkSales =
+    checkRouteType(principalWorkspaceDetails?.type) === 'sales';
+
   return (
     <LinearGradientCard
       cardStyle={{ flex: 1, justifyContent: 'space-between' }}
     >
       <Header
-        title={'Payment details'}
+        title={Strings.PAYMENT_DETAIL}
         navBack={() =>
           navigate(
-            principalWorkspaceDetails?.type === 'S'
+            checkSales
               ? `${ROUTES.SALES_LEDGER_SCREEN}`
               : `${ROUTES.PRINCIPAL_LEDGER_SCREEN}`
           )

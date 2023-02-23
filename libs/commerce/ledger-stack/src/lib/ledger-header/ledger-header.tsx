@@ -5,7 +5,7 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors, Pagination, Strings } from '@zonofi/shared';
+import { checkRouteType, colors, Pagination, Strings } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import LedgerDropDown from '../ledger-drop-down/ledger-drop-down';
@@ -97,7 +97,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         justifyContent: 'space-between',
       }}
     >
-      {principalWorkspaceDetails?.type === 'S' && (
+      {checkRouteType(principalWorkspaceDetails?.type ?? '') === 'sales' && (
         <LedgerDropDown
           selectedCustomer={selectedCustomer}
           setOpenModal={setOpenModal}

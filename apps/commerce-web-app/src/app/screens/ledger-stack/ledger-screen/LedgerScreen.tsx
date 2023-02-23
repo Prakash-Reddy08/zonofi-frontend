@@ -1,4 +1,8 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  checkRouteType,
+  LinearGradientCard,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import {
   LedgerEmptyElement,
@@ -41,13 +45,15 @@ export const LedgerScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
 
   const navigateToPaymentDetails = (id: string) => {
-    principalWorkspaceDetails?.type === 'S'
-      ? navigate(`/admin/sales/ledger/details?paymentId=${id}`)
-      : navigate(`/admin/principal/ledger/details?paymentId=${id}`);
+    navigate(
+      `/admin/${checkRouteType(
+        principalWorkspaceDetails?.type
+      )}/ledger/details?paymentId=${id}`
+    );
   };
 
   useEffect(() => {
-    if (principalWorkspaceDetails?.type === 'S') {
+    if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
       fetchCustomers({
         workspaceId: principalWorkspaceDetails?.sellerId ?? '',
         searchKey: searchKey,

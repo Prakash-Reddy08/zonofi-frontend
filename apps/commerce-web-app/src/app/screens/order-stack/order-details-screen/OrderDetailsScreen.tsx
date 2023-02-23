@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  checkRouteType,
   colors,
   currencyFormat,
   getCurrentFinancialYearDates,
@@ -172,6 +173,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (activeOrder) setOrderData(activeOrder?.orderLine);
   }, [activeOrder]);
 
+  const checkSales =
+    checkRouteType(principalWorkspaceDetails?.type) === 'sales';
+
   return (
     <>
       <LinearGradientCard cardStyle={{ flex: 1 }}>
@@ -182,7 +186,7 @@ export const OrderDetailsScreen: React.FC = () => {
             <OrderSummaryHeader
               navigate={() => {
                 navigate(
-                  principalWorkspaceDetails?.type === 'S'
+                  checkSales
                     ? `${ROUTES.SALES_ORDER_LIST}`
                     : `${ROUTES.PRINCIPAL_ORDER_LIST}`
                 );

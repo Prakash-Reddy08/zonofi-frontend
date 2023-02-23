@@ -2,7 +2,13 @@ import React, { useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
-import { colors, currencyFormat, fontConfig, ReactTable } from '@zonofi/shared';
+import {
+  checkRouteType,
+  colors,
+  currencyFormat,
+  fontConfig,
+  ReactTable,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
@@ -397,9 +403,11 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    principalWorkspaceDetails?.type === 'S'
-      ? navigate(`/admin/sales/orderDetails?oid=${id}`)
-      : navigate(`/admin/principal/orderDetails?oid=${id}`);
+    navigate(
+      `/admin/${checkRouteType(
+        principalWorkspaceDetails?.type ?? ''
+      )}/orderDetails?oid=${id}`
+    );
   };
 
   return (
