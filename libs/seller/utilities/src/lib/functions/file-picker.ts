@@ -132,6 +132,7 @@ const getCSVDocumentAsync = async ({
   input.setAttribute('type', 'file');
   input.setAttribute('accept', type);
   input.setAttribute('id', uuidv4());
+
   if (multiple) {
     input.setAttribute('multiple', 'multiple');
   }

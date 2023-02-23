@@ -364,6 +364,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       setIsCreate(true);
     }
   }, [submitResponse?.data]);
+
   const taxCategory = () => {
     if (tax && tax?.data) {
       setTaxResponse(
