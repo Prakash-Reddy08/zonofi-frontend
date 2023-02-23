@@ -238,7 +238,7 @@ const getMessageFromV1 = (message) => {
     rFor: message.repliedFor,
     sSts: message.storageStatus,
     user: {
-      fName: message.user.firstName,
+      fName: message?.user?.firstName,
       lName: message.user.lastName ?? '',
       mbl: message.user.mobile ?? '',
       email: message.user.email ?? '',

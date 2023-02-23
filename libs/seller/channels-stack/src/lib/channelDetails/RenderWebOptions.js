@@ -8,7 +8,7 @@ import Icon from 'react-native-easy-icon';
 const RenderWebOptions = (props) => {
   const theme = useTheme();
   const { colors, fonts, fontSize } = theme;
-  const { changeChannelType, leaveChannel, channelType, isLinkedWorkspace } =
+  const { changeChannelType, leaveChannel, channelType, isLinkedWorkspace,channelDetails } =
     props;
   const renderActions = (title, actionType) => {
     return (
@@ -84,7 +84,9 @@ const RenderWebOptions = (props) => {
                 : renderActions('Make Channel Private', 'changeChannelType')}
             </View>
           )}
-          {channelType === 'PVT' && renderActions('Leave Channel', 'leave')}
+          {channelType === 'PVT' && channelDetails.channelType === "C" &&  renderActions('Leave Channel', 'leave')}
+          {channelType === 'PVT' && channelDetails.channelType === "TH" &&  renderActions('Leave Thread', 'leave')}
+
         </View>
       </Popup>
     </TouchableOpacity>

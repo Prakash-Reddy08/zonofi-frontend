@@ -1,7 +1,7 @@
 {
   "npmScope": "zonofi",
   "affected": {
-    "defaultBase": "main"
+    "defaultBase": "dev"
   },
   "tasksRunnerOptions": {
     "default": {
