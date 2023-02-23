@@ -7,6 +7,7 @@ import {
   Text,
   Pressable,
   TextInput,
+  Dimensions,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -37,6 +38,8 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
+import ReactNativeModal from 'react-native-modal';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -62,6 +65,7 @@ const PrincipalHeader = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
+  const [open, setOpen] = useState(false)
   const [text, setText] = useState(searchKey);
   const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
     useRTKStore();
@@ -454,7 +458,7 @@ const PrincipalHeader = ({
           marginRight: 60,
         }}
         onPress={() => {
-          console.log('sodpsod');
+          setOpen(true)
         }}
       >
         <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
@@ -519,6 +523,28 @@ const PrincipalHeader = ({
           </Text>
         </TouchableOpacity>
       )}
+      <ReactNativeModal
+        coverScreen={false}
+
+        isVisible={open}
+
+
+        animationIn={'slideInRight'
+        }
+        animationOut={'slideOutRight'}
+        swipeDirection={'right'}
+        onSwipeStart={() => {
+          setOpen(false)
+        }}
+        onBackdropPress={() => { setOpen(false) }}
+        style={{ flexDirection: 'row', justifyContent: 'flex-end', margin: 0, }}
+      >
+        <View style={[styles.blur, { height: 700 }]} />
+        <View style={{ backgroundColor: 'blue', flexDirection: 'row', justifyContent: 'flex-end', height: Dimensions.get('screen').height }}>
+
+          <Text style={{ color: 'white' }}>EHERRRRR</Text>
+        </View>
+      </ReactNativeModal>
     </View>
   );
 };
@@ -698,6 +724,15 @@ const styles = EStyleSheet.create({
     letterSpacing: 1.2,
     paddingRight: 10,
   },
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'blur(5px)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  }
 });
 
 const mapStateToProps = () => {

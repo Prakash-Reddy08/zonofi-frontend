@@ -9,6 +9,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
+import Popup from 'reactjs-popup'
+import { Text } from 'react-native';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -97,8 +99,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }
@@ -120,6 +122,9 @@ export const OrderScreen: React.FC = () => {
         </View>
       ) : (
         <>
+          <Popup trigger={<button className="button"> Open Modal </button>} on={'click'}>
+            <span> Modal content </span>
+          </Popup>
           <OrderSummary
             totalRecords={response?.data?.totalRecords ?? 0}
             dateSelectionRange={dateSelectionRange}
