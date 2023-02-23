@@ -325,6 +325,9 @@ const linking = {
               orders: {
                 path: 'orders',
               },
+              ordersView: {
+                path: 'ordersView',
+              },
               claims: {
                 path: 'claims',
               },
@@ -957,7 +960,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1218,10 +1221,9 @@ const renderAppSidebar = (
               <Text
                 style={{
                   marginBottom: 10,
-                  color:
-                    path.includes('admin/communication')
-                      ? '#64e6ba'
-                      : '#a1a3b4',
+                  color: path.includes('admin/communication')
+                    ? '#64e6ba'
+                    : '#a1a3b4',
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',

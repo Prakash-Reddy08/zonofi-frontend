@@ -16,9 +16,13 @@ import { ROUTES } from '../routes';
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
+      <LoadingScreen />
       <Routes>
-        <Route path={'*'} element={<LoadingScreen />} />
         <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
+        <Route
+          path={ROUTES.PRINCIPAL_VIEW_ORDER_LIST}
+          element={<OrderScreen />}
+        />
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}

@@ -23,11 +23,19 @@ export interface UserPreferencesState {
   paymentPreferences: PaymentPreferences;
   toast: Toast;
   customerBankDetails: CustomerBankDetails[];
+  commerceAppParams: {
+    route: string;
+    queryParams: string;
+  };
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
 
 const initialState: UserPreferencesState = {
+  commerceAppParams: {
+    route: '',
+    queryParams: '',
+  },
   selectedDateFilters: {
     [SelectedDateFilterType.INVOICE]: {
       endDate: moment().endOf('week').format('DD/MM/YYYY'),
@@ -200,6 +208,12 @@ const userPreferencesSlice = createSlice({
     updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {
       state.customerBankDetails = action.payload;
     },
+    updateCommerceAppParams(
+      state,
+      action: PayloadAction<{ route: string; queryParams: string }>
+    ) {
+      state.commerceAppParams = action.payload;
+    },
   },
 });
 
@@ -266,6 +280,14 @@ export const getBankAccountDetails = createSelector(
   }
 );
 
+export const getCommerceAppParams = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.commerceAppParams,
+  (commerceAppParams: { route: string; queryParams: string }) => {
+    return commerceAppParams;
+  }
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
@@ -278,6 +300,7 @@ export const {
   showToast,
   hideToast,
   updateBankDetails,
+  updateCommerceAppParams,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

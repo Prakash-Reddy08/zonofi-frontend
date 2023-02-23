@@ -1,4 +1,4 @@
-// @ts-nocheck
+//@ts-nocheck
 import React, { useEffect, useState } from 'react';
 import {
   Animated,
@@ -27,6 +27,8 @@ import {
   ListInputItemOptions,
   changeOrderDetailsStatus,
   getAppliedFilters,
+  getCommerceAppParams,
+  updateCommerceAppParams,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -36,6 +38,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -57,7 +60,7 @@ const PrincipalHeader = ({
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
-  const [buttonVariant, setButtonVariant] = useState('');
+
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
@@ -65,20 +68,64 @@ const PrincipalHeader = ({
   const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
     useRTKStore();
   const commerceRoute = selectCommerceRoute();
+  const [orderId, setOrderId] = useState('');
+  const commerceAppParams = useAppSelector(getCommerceAppParams);
 
   console.log(commerceRoute, route.name, 'selectCommerceRoute');
 
+  function observeStore(
+    store: RootState,
+    // select: any,
+    onChange: (currentState: RootState) => void
+  ) {
+    let currentState;
+
+    const handleChange = () => {
+      let nextState = rtkStore.getState().miscellaneous.appParams;
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    };
+
+    let unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
+
   useEffect(() => {
-    if (route.name?.includes('orders')) {
-      if (commerceRoute?.route === 'orderDetails')
-        if (commerceRoute?.queryParams === 'WaitingForCNF')
-          setButtonVariant('ConfirmOrder');
-        else setButtonVariant('');
-      else setButtonVariant('CreateOrder');
-    } else {
-      setButtonVariant('');
-    }
-  }, [route, commerceRoute]);
+    const i = observeStore(rtkStore, (current: RootState) => {
+      console.log(current, 'current?.route');
+      // if (current) {
+      if (commerceAppParams?.route !== current?.route)
+        dispatch(
+          updateCommerceAppParams({
+            route: current?.route,
+            queryParams: current?.queryParams,
+          })
+        );
+    });
+
+    return () => {
+      i();
+    };
+  }, []);
+
+  useEffect(() => {
+    console.log(route, 'ROUTE_1233');
+  }, [route]);
+
+  // useEffect(() => {
+  //   if (route.name?.includes('orders')) {
+  //     if (commerceRoute?.route === 'orderDetails')
+  //       if (commerceRoute?.queryParams === 'WaitingForCNF')
+  //         setButtonVariant('ConfirmOrder');
+  //       else setButtonVariant('');
+  //     else setButtonVariant('CreateOrder');
+  //   } else {
+  //     setButtonVariant('');
+  //   }
+  // }, [route, commerceRoute]);
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
@@ -89,7 +136,8 @@ const PrincipalHeader = ({
       status: 'Confirmed',
     };
     await dispatch(changeOrderDetailsStatus(payload));
-    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+    linkTo('/admin/principal/ordersView');
+    //AlertMessage('Success', `Order ${orderId} updated successfully`, true);
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -327,7 +375,7 @@ const PrincipalHeader = ({
               </View>
             </View>
           ) : (
-            <View style={styles.tabView}>
+            <View style={[styles.tabView, { backgroundColor: 'red' }]}>
               <TouchableOpacity
                 style={{
                   marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
@@ -492,6 +540,64 @@ const PrincipalHeader = ({
                   />
                 )}
               </TouchableOpacity>
+              {ordersApp &&
+                !NewAppPrincipalIds?.includes(
+                  selectedPrincipal?.principalWorkspaceId
+                ) &&
+                commerceAppParams?.route !== 'emptyOrder' && (
+                  <TouchableOpacity
+                    style={{
+                      backgroundColor: '#5BBE84',
+                      width: 141,
+                      height: 34,
+                      borderRadius: 4,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexDirection: 'row',
+                      marginRight: 300,
+                    }}
+                    onPress={async () => {
+                      commerceAppParams?.route === 'orderDetails'
+                        ? await handleSubmitOrder()
+                        : linkTo(`/admin/principal/emptyOrder`);
+                    }}
+                  >
+                    {commerceAppParams?.route === 'orderDetails' ? (
+                      submitloading ? (
+                        <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+                      ) : (
+                        <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                          Confirm Order
+                        </Text>
+                      )
+                    ) : (
+                      <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                        Create Order
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                )}
+              {schemesApp && commerceAppParams === 'CreateScheme' && (
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: '#5BBE84',
+                    width: 141,
+                    height: 34,
+                    borderRadius: 4,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexDirection: 'row',
+                    marginRight: '2%',
+                  }}
+                  onPress={() => {
+                    linkTo('/admin/principal/createScheme');
+                  }}
+                >
+                  <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+                    Create Scheme
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           )}
         </View>
@@ -522,65 +628,6 @@ const PrincipalHeader = ({
             renderSearch()
           )}
         </View>
-      )}
-
-      {ordersApp &&
-        !NewAppPrincipalIds?.includes(
-          selectedPrincipal?.principalWorkspaceId
-        ) &&
-        buttonVariant !== '' && (
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#5BBE84',
-              width: 141,
-              height: 34,
-              borderRadius: 4,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
-            }}
-            onPress={async () => {
-              buttonVariant === 'ConfirmOrder'
-                ? await handleSubmitOrder()
-                : linkTo(`/admin/principal/emptyOrder`);
-            }}
-          >
-            {buttonVariant === 'ConfirmOrder' ? (
-              submitloading ? (
-                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-              ) : (
-                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Confirm Order
-                </Text>
-              )
-            ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Create Order
-              </Text>
-            )}
-          </TouchableOpacity>
-        )}
-      {schemesApp && buttonVariant === 'CreateScheme' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '2%',
-          }}
-          onPress={() => {
-            linkTo('/admin/principal/createScheme');
-          }}
-        >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-            Create Scheme
-          </Text>
-        </TouchableOpacity>
       )}
     </View>
   ) : (

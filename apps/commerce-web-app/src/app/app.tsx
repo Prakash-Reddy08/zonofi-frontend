@@ -16,6 +16,7 @@ import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { useLocation } from 'react-router-dom';
 
 const App = ({
   token,
@@ -65,7 +66,7 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
-          <ToastComponent/>
+          <ToastComponent />
         </PersistGate>
       </Provider>
     </SafeAreaView>
