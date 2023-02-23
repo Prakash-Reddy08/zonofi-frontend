@@ -141,30 +141,53 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     }
   }, [addToOrderResponse, workspaceId, orderId]);
 
+  const tableHeader = (headerText: string) => {
+    const renderWidth = () => {
+      switch (headerText) {
+        case 'SKU':
+          return '13vw';
+        case 'Title':
+          return '21vw';
+        case 'Price':
+          return '13vw';
+        case 'Quantity':
+          return '13vw';
+        case 'Value (₹)':
+          return '13vw';
+        default:
+          return '4vw';
+      }
+    };
+    const paddingLeft =
+      headerText === 'SKU' || headerText === 'Quantity' ? 10 : 0;
+
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-start',
+          width: renderWidth(),
+          paddingLeft,
+        }}
+      >
+        <p
+          style={{
+            fontSize: 12,
+            color: colors.manatee.color,
+            ...fontConfig.default.regular,
+          }}
+        >
+          {headerText}
+        </p>
+      </div>
+    );
+  };
+
   const columns = [
     {
       id: 'sku',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 2,
-              borderBottomColor: colors.charlestonGreen.secondary,
-
-              justifyContent: 'left',
-              display: 'flex',
-              alignItems: 'center',
-              ...fontConfig.default.regular,
-
-              fontSize: 12,
-              color: colors.manatee.color,
-              paddingLeft: 17,
-            }}
-          >
-            SKU
-          </div>
-        );
-      },
+      Header: () => tableHeader('SKU'),
       accessor: (data: OrderLine) => {
         return (
           <div
@@ -172,10 +195,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               ...fontConfig.default.regular,
               fontSize: 14,
               color: colors.white.color,
-              paddingLeft: 17,
+              paddingLeft: 10,
               justifyContent: 'left',
               display: 'flex',
               alignItems: 'center',
+              width: '13vw',
             }}
           >
             {data?.sku ?? '-'}
@@ -185,25 +209,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     },
     {
       id: 'title',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 2,
-              borderBottomColor: colors.charlestonGreen.secondary,
-              justifyContent: 'left',
-              display: 'flex',
-              alignItems: 'center',
-              ...fontConfig.default.regular,
-
-              fontSize: 12,
-              color: colors.manatee.color,
-            }}
-          >
-            Title
-          </div>
-        );
-      },
+      Header: () => tableHeader('Title'),
       accessor: (data: OrderLine) => {
         return (
           <div
@@ -212,8 +218,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'left',
-              width: '82%',
-              marginLeft: '2.8%',
+              width: '21vw',
+              // marginLeft: '2.8%',
+              paddingRight: '1%',
             }}
           >
             <div
@@ -239,34 +246,18 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     },
     {
       id: 'price',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 2,
-              borderBottomColor: colors?.charlestonGreen?.secondary,
-              display: 'flex',
-              alignItems: 'center',
-              ...fontConfig.default.regular,
-              fontSize: 12,
-              color: colors.manatee.color,
-              width: '87%',
-            }}
-          >
-            Price
-          </div>
-        );
-      },
+      Header: () => tableHeader('Price'),
       accessor: (data: OrderLine) => {
         return (
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              marginLeft: '5.4%',
+              // marginLeft: '5.4%',
+              width: '13vw',
             }}
           >
-            {data?.discountedLinePriceWithTax ? (
+            {/* {data?.discountedLinePriceWithTax ? (
               <div
                 style={{
                   flexDirection: 'row',
@@ -294,42 +285,24 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   ₹{data?.discountedLinePriceWithTax}
                 </div>
               </div>
-            ) : (
-              <div
-                style={{
-                  ...fontConfig.default.regular,
-                  fontSize: 14,
-                  color: colors.white.color,
-                }}
-              >
-                ₹{data?.unitPrice}
-              </div>
-            )}
+            ) : ( */}
+            <div
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+              }}
+            >
+              ₹{data?.unitPrice}
+            </div>
+            {/* )} */}
           </div>
         );
       },
     },
     {
       id: 'quantity',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 2,
-              borderBottomColor: colors.charlestonGreen.secondary,
-              justifyContent: 'center',
-              display: 'flex',
-              alignItems: 'center',
-              ...fontConfig.default.regular,
-
-              fontSize: 12,
-              color: colors.manatee.color,
-            }}
-          >
-            Quantity
-          </div>
-        );
-      },
+      Header: () => tableHeader('Quantity'),
       accessor: (data: OrderLine) => {
         const selectedOrder = productQnty?.find(
           (x) => x.id === parseInt(data?.productVariantId)
@@ -378,7 +351,8 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               justifyContent: 'center',
               display: 'flex',
               alignItems: 'flex-start',
-              paddingLeft: '45%',
+              // paddingLeft: '45%',
+              width: '13vw',
             }}
           >
             <div
@@ -531,9 +505,11 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
           <div
             style={{
               flexDirection: 'row',
-              justifyContent: 'center',
+              // justifyContent: 'center',
               display: 'flex',
               alignItems: 'center',
+              paddingLeft: 10,
+              width: '13vw',
             }}
           >
             <div
@@ -542,7 +518,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 fontSize: 14,
                 color: colors.white.color,
                 marginRight: '2%',
-                marginLeft: '10%',
+                // marginLeft: '10%',
               }}
             >
               {data?.quantity}
@@ -562,37 +538,16 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     },
     {
       id: 'value',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 2,
-              borderBottomColor: colors.charlestonGreen.secondary,
-              justifyContent: 'left',
-              display: 'flex',
-              alignItems: 'center',
-              ...fontConfig.default.regular,
-              fontSize: 12,
-              color: colors.manatee.color,
-              width: '34%',
-            }}
-          >
-            Value (₹)
-          </div>
-        );
-      },
+      Header: () => tableHeader('Value (₹)'),
       accessor: (data: OrderLine) => {
-        const qnty =
-          productQnty?.find((x) => x.id === parseInt(data?.productVariantId))
-            ?.quantity ?? 0;
         return (
           <div
             style={{
               justifyContent: 'space-between',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: '10%',
-              width: '80%',
+              // marginLeft: '10%',
+              width: '13vw',
             }}
           >
             <div
@@ -602,159 +557,155 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 color: colors.zonoWhite.color,
               }}
             >
-              ₹
-              {(
-                qnty *
-                Number(data?.discountedLinePriceWithTax ?? data?.unitPrice)
-              ).toFixed(2)}
+              {`₹${data?.discountedLinePriceWithTax ?? data?.linePriceWithTax}`}
             </div>
-            {/* <Icon
-              name="arrow-right-circle-outline"
-              type="material-community"
-              color={colors.manatee.color}
-              size={25}
-              style={{ paddingRight: '2%' }}
-            /> */}
-            <Popup
-              trigger={
-                <img
-                  src={SVGS.DownloadCircle}
-                  style={{
-                    cursor: 'pointer',
-                    zIndex: 9999,
-                    marginRight: '30px',
-                  }}
-                />
-              }
-              position={'bottom right'}
-              on={'click'}
-              closeOnDocumentClick
-              contentStyle={{ zIndex: 99999 }}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'info',
+      Header: () => tableHeader(''),
+      accessor: () => {
+        return (
+          <Popup
+            trigger={
+              <img
+                src={SVGS.DownloadCircle}
+                style={{
+                  cursor: 'pointer',
+                  zIndex: 9999,
+                }}
+              />
+            }
+            position={'bottom right'}
+            on={'click'}
+            closeOnDocumentClick
+            contentStyle={{ zIndex: 99999 }}
+          >
+            <div
+              style={{
+                backgroundColor: colors.blackLinearGradient.firstcolor,
+                borderRadius: 5,
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 520,
+                height: 120,
+                padding: 10,
+                boxShadow: '0px 0px 10px #00000040',
+              }}
             >
               <div
                 style={{
-                  backgroundColor: colors.blackLinearGradient.firstcolor,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  backgroundColor: colors.gunMetal.teritiary,
                   borderRadius: 5,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: 520,
-                  height: 120,
-                  padding: 10,
-                  boxShadow: '0px 0px 10px #00000040',
+                  width: 480,
+                  height: 80,
+                  padding: 20,
                 }}
               >
                 <div
                   style={{
+                    textAlign: 'center',
+                    fontSize: '12px',
+                    lineHeight: '18px',
+                    ...fontConfig.default.bold,
+                    color: colors.yellow.color,
+                  }}
+                >
+                  Get 4 quantity free with 50
+                </div>
+                <div
+                  style={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    backgroundColor: colors.gunMetal.teritiary,
-                    borderRadius: 5,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 480,
-                    height: 80,
-                    padding: 20,
+                    width: '100%',
+                    height: '100%',
                   }}
                 >
                   <div
                     style={{
-                      textAlign: 'center',
-                      fontSize: '12px',
-                      lineHeight: '18px',
-                      ...fontConfig.default.bold,
-                      color: colors.yellow.color,
-                    }}
-                  >
-                    Get 4 quantity free with 50
-                  </div>
-                  <div
-                    style={{
-                      display: 'flex',
                       flexDirection: 'row',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      width: '100%',
+                      width: '40%',
                       height: '100%',
+                      display: 'flex',
                     }}
                   >
-                    <div
+                    <span
                       style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        width: '40%',
-                        height: '100%',
-                        display: 'flex',
+                        textAlign: 'center',
+                        fontSize: '12px',
+                        lineHeight: '18px',
+                        ...fontConfig.default.regular,
+                        color: colors.metallicSilver.color,
                       }}
                     >
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.metallicSilver.color,
-                        }}
-                      >
-                        Average Sales
-                      </span>
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.zonoWhite.color,
-                        }}
-                      >
-                        10
-                      </span>
-                    </div>
-                    <div
+                      Average Sales
+                    </span>
+                    <span
                       style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        width: '40%',
-                        height: '100%',
-                        display: 'flex',
+                        textAlign: 'center',
+                        fontSize: '12px',
+                        lineHeight: '18px',
+                        ...fontConfig.default.regular,
+                        color: colors.zonoWhite.color,
                       }}
                     >
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.metallicSilver.color,
-                        }}
-                      >
-                        Closing Stock
-                      </span>
-                      <span
-                        style={{
-                          textAlign: 'center',
-                          fontSize: '12px',
-                          lineHeight: '18px',
-                          ...fontConfig.default.regular,
-                          color: colors.zonoWhite.color,
-                        }}
-                      >
-                        50
-                      </span>
-                    </div>
+                      10
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      width: '40%',
+                      height: '100%',
+                      display: 'flex',
+                    }}
+                  >
+                    <span
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '12px',
+                        lineHeight: '18px',
+                        ...fontConfig.default.regular,
+                        color: colors.metallicSilver.color,
+                      }}
+                    >
+                      Closing Stock
+                    </span>
+                    <span
+                      style={{
+                        textAlign: 'center',
+                        fontSize: '12px',
+                        lineHeight: '18px',
+                        ...fontConfig.default.regular,
+                        color: colors.zonoWhite.color,
+                      }}
+                    >
+                      50
+                    </span>
                   </div>
                 </div>
               </div>
-            </Popup>
-          </div>
+            </div>
+          </Popup>
         );
       },
     },
   ];
 
   return (
-    <View style={{ flex: 1, zIndex: -1 }}>
+    <View style={{ flex: 1, zIndex: -1, height: '80%' }}>
       <ReactTable
         columns={columns}
         data={orderLineData ?? []}

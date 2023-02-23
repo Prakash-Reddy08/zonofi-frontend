@@ -22,8 +22,6 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
-  dispatch,
-  updateAppParams,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
@@ -64,15 +62,6 @@ export const OrderDetailsScreen: React.FC = () => {
       inviteId: inviteId,
     });
   }, [workspaceId, inviteId]);
-
-  React.useEffect(() => {
-    dispatch(
-      updateAppParams({
-        route: 'orderDetails',
-        queryParams: activeOrder?.status,
-      })
-    );
-  }, [activeOrder]);
 
   React.useEffect(() => {
     fetchPrincipalLedger({
@@ -196,12 +185,6 @@ export const OrderDetailsScreen: React.FC = () => {
                   principalWorkspaceDetails?.type === 'S'
                     ? `${ROUTES.SALES_ORDER_LIST}`
                     : `${ROUTES.PRINCIPAL_ORDER_LIST}`
-                );
-                dispatch(
-                  updateAppParams({
-                    route: '',
-                    queryParams: '',
-                  })
                 );
               }}
               summaryData={summaryData}

@@ -78,12 +78,12 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       color: colors.venetianRed.color,
       bold: true,
     },
-    {
-      heading: 'Credit Limit',
-      value: Strings.AMOUNT_RUPPES.replace('X', (1874.45).toLocaleString()),
-      color: colors.crayolaGreen.color,
-      bold: true,
-    },
+    // {
+    //   heading: 'Credit Limit',
+    //   value: Strings.AMOUNT_RUPPES.replace('X', (1874.45).toLocaleString()),
+    //   color: colors.crayolaGreen.color,
+    //   bold: true,
+    // },
   ];
   return (
     <View

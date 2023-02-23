@@ -26,9 +26,8 @@ const Filters = [
 
 export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  )?.sellerId;
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const [fetchUser] = useLazyGetUserQuery();
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [pageNo, setPageNo] = useState(1);
@@ -39,8 +38,8 @@ export const SchemesScreen: React.FC = () => {
   >(new Map());
   const [filter, setFilter] = useState<string>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [isDateRange, setIsDateRange] = useState(false);
   const [open, setOpen] = useState(false);
@@ -66,6 +65,7 @@ export const SchemesScreen: React.FC = () => {
       temp = Array.from(selectedFilters.values()).join('');
     }
     setFilter(temp);
+    setPageNo(1);
   }, [selectedFilters]);
 
   React.useEffect(() => {

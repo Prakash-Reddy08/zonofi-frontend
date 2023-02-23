@@ -1,8 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Button, colors, fontConfig } from '@zonofi/shared';
-import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import SearchCustomerModal from '../search-customer-modal/search-customer-modal';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerEmptyElementProps {
@@ -13,53 +12,53 @@ export const LedgerEmptyElement: React.FC<LedgerEmptyElementProps> = ({
   setOpenModal,
 }) => {
   return (
-    <View
-      style={{
-        height: '80%',
-        width: '100%',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <View
-        style={{
-          height: '20%',
-          justifyContent: 'space-between',
-        }}
-      >
+    <View style={styles.container}>
+      <View style={styles.infoContainer}>
         <img src={SVGS.Customer} height={60} style={{ alignSelf: 'center' }} />
-        <Text
-          style={{
-            ...fontConfig.default.regular,
-            color: colors.manatee.color,
-            fontSize: 20,
-            lineHeight: 24,
-          }}
-        >
-          Please select the customer
-        </Text>
+        <Text style={styles.text}>Please select the customer</Text>
         <Button
           text="Select"
           variant="plain"
-          style={{
-            backgroundColor: colors.emerald.color,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingVertical: '4%',
-            width: '50%',
-            alignSelf: 'center',
-          }}
-          textStyle={{
-            ...fontConfig.default.semiBold,
-            fontSize: 12,
-            color: colors.white.color,
-          }}
+          style={styles.button}
+          textStyle={styles.buttonText}
           onPress={() => setOpenModal(true)}
         />
       </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    height: '80%',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoContainer: {
+    height: '20%',
+    justifyContent: 'space-between',
+  },
+  text: {
+    ...fontConfig.default.regular,
+    color: colors.manatee.color,
+    fontSize: 20,
+    lineHeight: 24,
+  },
+  button: {
+    backgroundColor: colors.emerald.color,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: '4%',
+    width: '50%',
+    alignSelf: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    fontSize: 12,
+    color: colors.white.color,
+  },
+});
 
 export default LedgerEmptyElement;

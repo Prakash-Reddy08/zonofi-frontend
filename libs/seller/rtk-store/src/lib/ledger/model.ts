@@ -54,6 +54,7 @@ export interface PartyAccountBook {
   debitAmount: number;
   balance: number;
   transactionType: string;
+  paymentId?: string;
 }
 
 export interface Ledger {

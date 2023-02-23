@@ -26,6 +26,8 @@ import {
   StringInputItemOptions,
   changeOrderDetailsStatus,
   getAppliedFilters,
+  updateCommerceAppParams,
+  getCommerceAppParams,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -34,6 +36,7 @@ import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 
 const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
@@ -63,25 +66,70 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
     dispatchSearchKey,
     createProduct,
   } = useRTKStore();
-  const commerceRoute = selectCommerceRoute();
+  const commerceAppParams = useAppSelector(getCommerceAppParams);
+
+  function observeStore(
+    store: RootState,
+    onChange: (currentState: RootState) => void
+  ) {
+    let currentState;
+    const handleChange = () => {
+      const nextState = rtkStore.getState().miscellaneous.appParams;
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    };
+    const unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
 
   useEffect(() => {
-    console.log(commerceRoute, route.name, 'selectCommerceRoute');
-    if (
-      route.name?.includes('orders') &&
-      commerceRoute?.route === 'orderDetails'
-    ) {
-      if (commerceRoute?.queryParams === 'PaymentAuthorized')
-        setButtonVariant('SubmitOrder');
-      else if (commerceRoute?.queryParams === 'Confirmed')
-        setButtonVariant('BillOrder');
-      else setButtonVariant('');
-    } else if (route.name?.includes('schemes')) {
+    const i = observeStore(rtkStore, (current: RootState) => {
+      if (commerceAppParams?.route !== current?.route)
+        dispatch(
+          updateCommerceAppParams({
+            route: current?.route,
+            queryParams: current?.queryParams,
+          })
+        );
+    });
+    return () => {
+      i();
+    };
+  });
+
+  // useEffect(() => {
+  //   if (
+  //     route.name?.includes('orders') &&
+  //     commerceAppParams?.route === 'orderDetails'
+  //   ) {
+  //     if (commerceAppParams?.queryParams === 'PaymentAuthorized')
+  //       setButtonVariant('SubmitOrder');
+  //     else if (commerceAppParams?.queryParams === 'Confirmed')
+  //       setButtonVariant('BillOrder');
+  //     else setButtonVariant('');
+  //   } else if (route.name?.includes('schemes')) {
+  //     setButtonVariant('CreateScheme');
+  //   } else {
+  //     setButtonVariant('');
+  //   }
+  // }, [route, commerceAppParams]);
+  console.log(
+    route?.name,
+    commerceAppParams,
+    buttonVariant,
+    'commerceAppParams'
+  );
+
+  useEffect(() => {
+    if (commerceAppParams?.route === 'schemes') {
       setButtonVariant('CreateScheme');
     } else {
       setButtonVariant('');
     }
-  }, [route, commerceRoute]);
+  }, [commerceAppParams]);
 
   useEffect(() => {
     dispatchAppliedFilters(appliedFilters);
@@ -89,6 +137,9 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
+    setIsSearchActive(false);
+    setText('');
+    dispatchSearchKey('');
   };
 
   React.useEffect(() => {
@@ -190,13 +241,19 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
+          <TouchableOpacity
+            onPress={() => {
+              dispatchSearchKey(text);
+              console.log(text, 'search');
+            }}
+          >
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
+            setText('');
             dispatchSearchKey('');
           }}
         >

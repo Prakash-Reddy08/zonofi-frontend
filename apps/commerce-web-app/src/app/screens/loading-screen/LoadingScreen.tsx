@@ -1,13 +1,19 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { dispatch, updateAppParams } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { View } from 'react-native';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 export const LoadingScreen: React.FC = () => {
-  return (
-    <LinearGradientCard>
-      <View style={{ height: '100vh' }}>
-        <LoadingSpinner size={'large'} />
-      </View>
-    </LinearGradientCard>
-  );
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  React.useEffect(() => {
+    dispatch(
+      updateAppParams({
+        route: location?.pathname?.split('/').pop(),
+        queryParams: searchParams.get('oid'),
+      })
+    );
+  }, [location]);
+
+  return null;
 };

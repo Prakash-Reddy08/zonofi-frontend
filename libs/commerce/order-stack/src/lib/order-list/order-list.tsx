@@ -249,7 +249,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             }}
             onClick={() => {
               if (sortByOrderValue === 'ASC') {
-                handleSortBy('DESC', 'subTotalWithTax');
+                handleSortBy('DESC', 'totalWithTax');
                 setSortByOrderValue('DESC');
               } else {
                 handleSortBy('ASC', 'totalWithTax');
@@ -403,7 +403,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, maxHeight: '83%' }}>
       <ReactTable
         columns={columns}
         data={orderList ?? []}

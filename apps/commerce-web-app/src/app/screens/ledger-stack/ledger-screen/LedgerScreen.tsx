@@ -17,8 +17,10 @@ import {
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export const LedgerScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const [fetchCustomers, customersResponse] =
@@ -37,6 +39,12 @@ export const LedgerScreen: React.FC = () => {
   });
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
+
+  const navigateToPaymentDetails = (id: string) => {
+    principalWorkspaceDetails?.type === 'S'
+      ? navigate(`/admin/sales/ledger/details?paymentId=${id}`)
+      : navigate(`/admin/principal/ledger/details?paymentId=${id}`);
+  };
 
   useEffect(() => {
     if (principalWorkspaceDetails?.type === 'S') {
@@ -96,9 +104,7 @@ export const LedgerScreen: React.FC = () => {
   }, [summaryResponse]);
 
   return (
-    <LinearGradientCard
-      cardStyle={{ flex: 1, justifyContent: 'space-between' }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {customersResponse.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : _.isEmpty(customersResponse.data?.records) &&
@@ -122,7 +128,10 @@ export const LedgerScreen: React.FC = () => {
           {response.isLoading ? (
             <LoadingSpinner size={'large'} />
           ) : (
-            <LedgerList ledgers={response.data?.partyAccountBook} />
+            <LedgerList
+              ledgers={response.data?.partyAccountBook}
+              navigateToPaymentDetails={navigateToPaymentDetails}
+            />
           )}
         </>
       )}

@@ -6,7 +6,8 @@ import SearchBar from '../search-bar/search-bar';
 import StatusFilter, { StatusFilters } from '../status-filter/status-filter';
 import moment from 'moment';
 import Calendar from '../calendar/calendar';
-import { OrderSummaryItem } from '@zonofi/commerce-order-stack';
+import Icon from 'react-native-easy-icon';
+
 /* eslint-disable-next-line */
 export interface HeaderProps {
   title: string;
@@ -34,6 +35,8 @@ export interface HeaderProps {
   pageNo?: number;
   setPageNo?: (value: number) => void;
   lastPage?: number;
+  navBack?: () => void;
+  allowPagination?: boolean;
 }
 
 interface Dates {
@@ -67,11 +70,22 @@ export const Header: React.FC<HeaderProps> = ({
   pageNo = 0,
   setPageNo,
   lastPage = 0,
+  navBack,
+  allowPagination = true,
 }) => {
   return (
     <View style={styles.container}>
       <View style={styles.rowContainer}>
         <View style={styles.row}>
+          {navBack && (
+            <Icon
+              type="ionicon"
+              name="chevron-back"
+              color={'white'}
+              size={25}
+              onPress={navBack}
+            />
+          )}
           <Text style={styles.headingText}>{title}</Text>
           {totalRecords ? (
             <View style={styles.recordsTagContainer}>
@@ -193,20 +207,21 @@ export const Header: React.FC<HeaderProps> = ({
           ) : (
             <View />
           )}
-          {totalRecords ? (
-            totalRecords !== 0 && (
-              <Pagination
-                startRecord={startRecord}
-                endRecord={endRecord}
-                totalRecords={totalRecords}
-                pageNo={pageNo}
-                setPageNo={setPageNo}
-                lastPage={lastPage}
-              />
-            )
-          ) : (
-            <View />
-          )}
+          {allowPagination &&
+            (totalRecords ? (
+              totalRecords !== 0 && (
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  setPageNo={setPageNo}
+                  lastPage={lastPage}
+                />
+              )
+            ) : (
+              <View />
+            ))}
         </View>
       </View>
     </View>

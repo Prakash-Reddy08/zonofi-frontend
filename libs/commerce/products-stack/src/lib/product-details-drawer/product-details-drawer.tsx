@@ -80,6 +80,19 @@ export interface ProductDetailsDrawerProps {
   createProduct: boolean;
 }
 
+const BASEUOM: DropDownOptions[] = [
+  { id: '1', mainText: 'DZ' },
+  { id: '2', mainText: 'PC' },
+  { id: '3', mainText: 'CSE' },
+  { id: '4', mainText: 'KG' },
+  { id: '5', mainText: 'GM' },
+  { id: '6', mainText: 'M' },
+  { id: '7', mainText: 'CM' },
+  { id: '8', mainText: 'PU' },
+  { id: '9', mainText: 'PCK' },
+  { id: '10', mainText: 'PH' },
+];
+
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
@@ -194,7 +207,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       if (createProduct) {
         dispatch(
           showToast({
-            message: 'Product Edited Successfully',
+            message: 'Product Created Successfully',
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
@@ -203,7 +216,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       } else {
         dispatch(
           showToast({
-            message: 'Product Created Successfully',
+            message: 'Product Edited Successfully',
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
@@ -372,6 +385,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         })
       );
     }
+  };
+
+  const onSelectBaseUOM = (id: string) => {
+    const val = BASEUOM?.find((x) => x.id == id)?.mainText;
+    setProductData({
+      ...productData,
+      baseUom: val ?? '',
+    });
   };
 
   const onSelectTaxCategory = (id: string) => {
@@ -1070,14 +1091,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     {
       heading: 'Base Unit And Pack Size',
       content: (
-        <View style={styles.rowStyle}>
-          <ProductDetailsInputItem
-            label={'Base UOM'}
-            initialValue={productData?.baseUom ?? '-'}
-            onChangeText={(text: any) =>
-              setProductData({ ...productData, baseUom: text })
-            }
-          />
+        <View style={[styles.rowStyle, { alignItems: 'center' }]}>
+          <View style={{ width: '46%' }}>
+            <SelectDropDown
+              title={'Base UOM'}
+              optionList={BASEUOM}
+              initialValue={BASEUOM?.filter(
+                (x) => x?.mainText === productData?.baseUom
+              )}
+              onSelect={onSelectBaseUOM}
+            />
+          </View>
           <ProductDetailsInputItem
             label={'Pack Size'}
             initialValue={productData?.packSize.toString() ?? '-'}
