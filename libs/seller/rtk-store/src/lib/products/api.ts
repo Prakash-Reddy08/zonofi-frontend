@@ -3,12 +3,14 @@ import _ from 'lodash';
 import {
   CreateProductRequest,
   CreateProductResponse,
+  Divisions,
   Product,
   Products,
   ProductSKUsRequest,
   ProductsRequestBody,
   ProductsRequestParams,
   TaxCategoryResponse,
+  AddDivisionsToProductResponse,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -62,6 +64,35 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
+    getDivisions: builder.query<
+      Divisions[],
+      {
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `division?workspaceId=${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    addDivisionsToProduct: builder.mutation<
+      AddDivisionsToProductResponse,
+      {
+        body: {
+          divisionIds: string[];
+          productVariantIds: number[];
+        };
+        workspaceId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/division/productVariants/add/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -70,4 +101,6 @@ export const {
   useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
   useGetTaxCategoryQuery,
+  useLazyGetDivisionsQuery,
+  useAddDivisionsToProductMutation,
 } = productsApi;
