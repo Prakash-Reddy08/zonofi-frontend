@@ -15,6 +15,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
+import { ToastComponent } from '@zonofi/seller-design-system';
 
 const App = ({
   token,
@@ -64,6 +65,7 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
+          <ToastComponent/>
         </PersistGate>
       </Provider>
     </SafeAreaView>

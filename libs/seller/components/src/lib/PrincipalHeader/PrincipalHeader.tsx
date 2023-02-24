@@ -27,6 +27,8 @@ import {
   ListInputItemOptions,
   changeOrderDetailsStatus,
   getAppliedFilters,
+  updateCommerceAppParams,
+  getCommerceAppParams,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -36,6 +38,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -57,39 +60,59 @@ const PrincipalHeader = ({
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
-  const [buttonVariant, setButtonVariant] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);
   const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
     useRTKStore();
-  const commerceRoute = selectCommerceRoute();
+  const commerceAppParams = useAppSelector(getCommerceAppParams);
 
-  console.log(commerceRoute, route.name, 'selectCommerceRoute');
+  function observeStore(
+    store: RootState,
+    onChange: (currentState: RootState) => void
+  ) {
+    let currentState;
+    const handleChange = () => {
+      const nextState = rtkStore.getState().miscellaneous.appParams;
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    };
+    const unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
 
   useEffect(() => {
-    if (route.name?.includes('orders')) {
-      if (commerceRoute?.route === 'orderDetails')
-        if (commerceRoute?.queryParams === 'WaitingForCNF')
-          setButtonVariant('ConfirmOrder');
-        else setButtonVariant('');
-      else setButtonVariant('CreateOrder');
-    } else {
-      setButtonVariant('');
-    }
-  }, [route, commerceRoute]);
+    const i = observeStore(rtkStore, (current: RootState) => {
+      if (commerceAppParams?.route !== current?.route)
+        dispatch(
+          updateCommerceAppParams({
+            route: current?.route,
+            queryParams: current?.queryParams,
+          })
+        );
+    });
+    return () => {
+      i();
+    };
+  }, []);
+
+
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
-      //bad Patch
-      orderId: orderId,
+      orderId: commerceAppParams?.queryParams,
       status: 'Confirmed',
     };
     await dispatch(changeOrderDetailsStatus(payload));
-    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+    linkTo('/admin/principal/orders')
+
+    AlertMessage('Success', `Order ${commerceAppParams?.queryParams} updated successfully`, true);
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -101,6 +124,9 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
+    setIsSearchActive(false);
+    setText('');
+    dispatchSearchKey('');
   };
 
   useEffect(() => {
@@ -174,6 +200,7 @@ const PrincipalHeader = ({
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
+            setText('');
             dispatchSearchKey('');
           }}
         >
@@ -227,15 +254,13 @@ const PrincipalHeader = ({
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'ledgerDetails'
-                      ? styles.selectedTab
-                      : styles.tab,
+                    route.name === 'ledger' ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Ledger
                 </Text>
-                {route.name === 'ledgerDetails' && (
+                {route.name === 'ledger' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -335,7 +360,7 @@ const PrincipalHeader = ({
                   marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
                 }}
                 onPress={() => {
-                  navigateTo('ledgerDetails', '');
+                  navigateTo('ledger', '');
                 }}
               >
                 <Text
@@ -344,15 +369,13 @@ const PrincipalHeader = ({
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'ledgerDetails'
-                      ? styles.selectedTab
-                      : styles.tab,
+                    route.name === 'ledger' ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Ledger
                 </Text>
-                {route.name === 'ledgerDetails' && (
+                {route.name === 'ledger' && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -532,7 +555,7 @@ const PrincipalHeader = ({
         !NewAppPrincipalIds?.includes(
           selectedPrincipal?.principalWorkspaceId
         ) &&
-        buttonVariant !== '' && (
+        commerceAppParams?.route === 'orderDetails' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -542,15 +565,11 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
+              marginRight: '3.7%',
             }}
-            onPress={async () => {
-              buttonVariant === 'ConfirmOrder'
-                ? await handleSubmitOrder()
-                : linkTo(`/admin/principal/emptyOrder`);
-            }}
+            onPress={async () => { await handleSubmitOrder() }}
           >
-            {buttonVariant === 'ConfirmOrder' ? (
+            {
               submitloading ? (
                 <ActivityIndicator size={'small'} color={'#FFFFFF'} />
               ) : (
@@ -558,34 +577,9 @@ const PrincipalHeader = ({
                   Confirm Order
                 </Text>
               )
-            ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Create Order
-              </Text>
-            )}
+            }
           </TouchableOpacity>
         )}
-      {schemesApp && buttonVariant === 'CreateScheme' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '2%',
-          }}
-          onPress={() => {
-            linkTo('/admin/principal/createScheme');
-          }}
-        >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-            Create Scheme
-          </Text>
-        </TouchableOpacity>
-      )}
     </View>
   ) : (
     <View style={[styles.mainView]}>
@@ -629,7 +623,7 @@ const PrincipalHeader = ({
                 marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
               }}
               onPress={() => {
-                navigateTo('ledgerDetails', '');
+                navigateTo('ledger', '');
               }}
             >
               <Text
@@ -638,15 +632,13 @@ const PrincipalHeader = ({
                   fontSize.p1,
 
                   fonts.bold,
-                  route.name === 'ledgerDetails'
-                    ? styles.selectedTab
-                    : styles.tab,
+                  route.name === 'ledger' ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Ledger
               </Text>
-              {route.name === 'ledgerDetails' && (
+              {route.name === 'ledger' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,

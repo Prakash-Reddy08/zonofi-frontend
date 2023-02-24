@@ -17,7 +17,7 @@ export const LedgerDropDown: React.FC<LedgerDropDownProps> = ({
   return (
     <TouchableOpacity
       onPress={() => setOpenModal(true)}
-      style={{ width: '10%' }}
+      style={{ width: '8%' }}
     >
       <View style={styles.container}>
         <Text style={styles.text}>

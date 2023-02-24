@@ -19,7 +19,10 @@ import {
   useAppSelector,
   getThreadById,
   getUserData,
-  getSelectedChatChannelId,
+  getSelectedChannel,
+  useLazyGetChannelMembersQuery,
+  dispatch,
+  updateThread,
 } from '@zonofi/seller-rtk-store';
 
 interface ThreadsContainerProps {
@@ -44,12 +47,27 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
   const threadsList = useAppSelector(getAllThreads);
   const user = useAppSelector(getUserData);
-  const selectedChannelId = useAppSelector(getSelectedChatChannelId);
-  const channel = getThreadById(selectedChannelId);
+  const selectedChannel = useAppSelector(getSelectedChannel);
+  const channel = getThreadById(selectedChannel.id);
+
+  const [fetchChannelMembers, channelResponse] =
+    useLazyGetChannelMembersQuery();
 
   useEffect(() => {
     fetchThreadsList(pageNumberCurrent);
   }, [pageNumberCurrent]);
+
+  useEffect(() => {
+    if (channelID) {
+      // fetchChannelMembers({
+      //   id: channelID,
+      // });
+    }
+  }, [channelID]);
+
+  useEffect(() => {
+    dispatch(updateThread(channelResponse?.data));
+  }, [channelResponse]);
 
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
@@ -193,7 +211,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           />
         ) : (
           <FlatList
-            data={threadsList ?? []}
+            data={threadsList.filter((x) => x?.id !== undefined && x.channelType === "TH") ?? []}
             keyExtractor={(item, index) => `key-${item?.id}`}
             renderItem={renderThreadChannels}
             ListFooterComponent={renderFooter}

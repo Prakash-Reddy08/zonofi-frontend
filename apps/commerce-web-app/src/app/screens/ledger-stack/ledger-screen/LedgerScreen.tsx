@@ -1,4 +1,8 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  checkRouteType,
+  LinearGradientCard,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import {
   LedgerEmptyElement,
@@ -8,15 +12,19 @@ import {
 } from '@zonofi/commerce-ledger-stack';
 import _ from 'lodash';
 import {
+  Customer,
   CustomerRecordsEntity,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export const LedgerScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const [fetchCustomers, customersResponse] =
@@ -27,16 +35,30 @@ export const LedgerScreen: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
   const [fetch, response] = useGetCustomerLedgerMutation();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const [summaryData, setSummaryData] = useState<Customer>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
+  const pageSize = 20;
+  const [pageNo, setPageNo] = useState(1);
+
+  const navigateToPaymentDetails = (id: string) => {
+    navigate(
+      `/admin/${checkRouteType(
+        principalWorkspaceDetails?.type
+      )}/ledger/details?paymentId=${id}`
+    );
+  };
 
   useEffect(() => {
-    fetchCustomers({
-      workspaceId: principalWorkspaceDetails?.sellerId ?? '',
-      searchKey: searchKey,
-    });
+    if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
+      fetchCustomers({
+        workspaceId: principalWorkspaceDetails?.sellerId ?? '',
+        searchKey: searchKey,
+      });
+    }
   }, [searchKey, principalWorkspaceDetails]);
 
   useEffect(() => {
@@ -57,38 +79,67 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    const payload = {
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+      pageSize: pageSize,
+      pageNo: pageNo,
+    };
+    const summaryPayload = {
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+      includeOpeningBalance: true,
+    };
     if (selectedCustomer) {
-      fetch({
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        inviteId: selectedCustomer?.id,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+      fetch({ ...payload, inviteId: selectedCustomer?.id });
+      fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
+    } else {
+      fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId });
+      fetchSummary({
+        ...summaryPayload,
+        inviteId: principalWorkspaceDetails?.inviteId,
       });
     }
-  }, [selectedCustomer, dateSelectionRange]);
+  }, [selectedCustomer, dateSelectionRange, pageNo]);
+
+  useEffect(() => {
+    if (summaryResponse?.isSuccess && summaryResponse?.data)
+      setSummaryData(summaryResponse?.data?.customers[0]);
+  }, [summaryResponse]);
 
   return (
-    <LinearGradientCard
-      cardStyle={{ flex: 1, justifyContent: 'space-between' }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {customersResponse.isFetching ? (
         <LoadingSpinner size={'large'} />
-      ) : !_.isEmpty(customersResponse.data?.records) ? (
+      ) : _.isEmpty(customersResponse.data?.records) &&
+        _.isEmpty(principalWorkspaceDetails?.customerId) ? (
+        <LedgerEmptyElement setOpenModal={setOpenModal} />
+      ) : (
         <>
           <LedgerHeader
             setOpenModal={setOpenModal}
             selectedCustomer={selectedCustomer}
             dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
+            startRecord={response?.data?.startRecord ?? 0}
+            endRecord={response?.data?.endRecord ?? 0}
+            totalRecords={response?.data?.totalPartyAccountBook ?? 0}
+            pageNo={pageNo}
+            lastPage={response?.data?.totalPartyAccountBook ?? 0 / pageNo}
+            setPageNo={setPageNo}
+            summaryData={summaryData}
           />
           {response.isLoading ? (
             <LoadingSpinner size={'large'} />
           ) : (
-            <LedgerList ledgers={response.data?.partyAccountBook} />
+            <LedgerList
+              ledgers={response.data?.partyAccountBook}
+              navigateToPaymentDetails={navigateToPaymentDetails}
+            />
           )}
         </>
-      ) : (
-        <LedgerEmptyElement setOpenModal={setOpenModal} />
       )}
       <SearchCustomerModal
         openModal={openModal}

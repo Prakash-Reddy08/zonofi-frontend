@@ -5,8 +5,9 @@ import CustomAvatar from '../thread-item-avatar/thread-item-avatar';
 import moment from 'moment-timezone';
 import { colors, imageTitle, isWeb } from '@zonofi/shared';
 import {
+  ChannelType,
   dispatch,
-  selectChatChannelId,
+  selectChannelInfo,
   Thread,
 } from '@zonofi/seller-rtk-store';
 // import { useSearchParams } from 'react-router-dom';
@@ -48,7 +49,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({
   };
 
   const handleNavigate = () => {
-    dispatch(selectChatChannelId(thread?.id));
+    dispatch(selectChannelInfo({ id: thread?.id, type: ChannelType.Thread }));
     navigateToThreadsDetailsScreen &&
       navigateToThreadsDetailsScreen(thread?.id);
     // setSearchParams({ threadChannelID: thread?.id });
@@ -78,7 +79,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({
           </View>
         </View>
       )}
-      <View style={styles.unreadMessageCountViewStyle}>
+      {/* <View style={styles.unreadMessageCountViewStyle}>
         <Text
           style={[
             thread.unreadMessageCount && thread.unreadMessageCount > 0
@@ -93,7 +94,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({
             <Text>{thread?.unreadMessageCount}</Text>
           </View>
         )}
-      </View>
+      </View> */}
     </TouchableOpacity>
   );
 };
@@ -109,7 +110,7 @@ const styles = EStyleSheet.create({
   },
   mainitemThread: {
     paddingVertical: '4rem',
-    width: 290,
+    width: 250,
     height: 52,
     flexDirection: 'row',
   },
@@ -147,6 +148,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     // width: '56%',
     height: 42,
+    marginLeft: '2%',
   },
   customerAvtarStyles: {
     width: '20%',
@@ -157,7 +159,6 @@ const styles = EStyleSheet.create({
     lineHeight: 21,
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
-    width: '97%',
   },
   renderTimerStylesWithouUnreadCount: {
     fontSize: 9,

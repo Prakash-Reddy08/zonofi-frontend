@@ -5,7 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   SearchedThreadResponse,
   dispatch,
-  selectChatChannelId,
+  selectChannelInfo,
+  ChannelType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
@@ -22,7 +23,7 @@ const IssueThreadList: React.FC<IssueThreadListProps> = ({
   const handleIssueThread = (channelId: string) => {
     if (channelId) {
       setThreadSearch('');
-      dispatch(selectChatChannelId(channelId));
+      dispatch(selectChannelInfo({id:channelId,type:ChannelType.Thread}));
       setSearchParams({ threadChannelID: channelId });
     }
   };

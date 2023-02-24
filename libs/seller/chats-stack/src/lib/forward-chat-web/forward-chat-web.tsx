@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -168,7 +169,6 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
     } else {
       if (isWeb()) {
         console.log(Array.from(selectedChannels.keys())[0], 'plp0');
-
         navigation(
           `/admin/communication/channels?channelId=${
             Array.from(selectedChannels.keys())[0]
@@ -177,6 +177,7 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
         setForwardModal({ status: false, selectedMsgId: null });
       }
     }
+    setForwardModal({ status: false, selectedMsgId: null });
   };
   const canSend = selectedChannels.size;
 

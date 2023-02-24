@@ -38,6 +38,14 @@ export const screens = [
     layout: '/admin',
   },
   {
+    path: 'communication',
+    name: 'Communication',
+    icon: 'pe-7s-upload',
+    component: CommunicationWebAppScreen,
+    layout: '/admin',
+    // hide: true,
+  },
+  {
     path: 'channels',
     name: 'Home',
     icon: 'stream',
@@ -89,14 +97,7 @@ export const screens = [
     component: PaymentsNavigator,
     layout: '/admin',
   },
-  {
-    path: 'communication',
-    name: 'Communication',
-    icon: 'pe-7s-upload',
-    component: CommunicationWebAppScreen,
-    layout: '/admin',
-    // hide: true,
-  },
+
   {
     path: 'chequeBookPartyList',
     name: 'ChequeBookPartyList',

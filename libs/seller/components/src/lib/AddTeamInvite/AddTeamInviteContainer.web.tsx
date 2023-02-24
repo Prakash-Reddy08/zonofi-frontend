@@ -15,36 +15,52 @@ interface InviteTeamProps {
   onModalClose: any;
 }
 
+interface Data {
+  name: string,
+  phone: string,
+  userType: string,
+}
+
 const AddTeamInviteContainer = (props: InviteTeamProps) => {
   const theme = useTheme() as any;
   const { sendTeamInvite, workspaceId, onModalClose } = props;
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<Data[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { fonts } = theme;
+  const [errMsg, setErrMsg] = useState('');
 
   const onSend = async () => {
     setIsLoading(true);
     console.log('onSend', data);
     let nameCount = 0;
     let numberCount = 0;
+    let userTypeCount = 0;
     // let newData = [{...data[0], phone: `091${data[0].phone}`}];
-    let newData = [];
+    const newData = [];
     data.forEach((i) => {
-      console.log(i.name, i.phone, i.phone.length, i.name.length);
-      if (i.name.length < 4) {
+      if (i.name === undefined) {
+        nameCount++;
+      } else if (i.name.length < 4) {
         nameCount++;
       }
-      if (i.phone.length != 10) {
+      if (i.phone === undefined) {
         numberCount++;
+      } else if (i.phone.length < 10 ) {
+        numberCount++;
+      }
+      if (i.userType === undefined) {
+        userTypeCount++;
+      } else if (i.userType.length === 0 ) {
+        userTypeCount++;
       }
       newData.push({
         phone: `091${i.phone}`,
-        inviteDetails: i.inviteDetails,
+        userType: i.userType,
         name: i.name,
       });
     });
 
-    if (nameCount === 0 && numberCount === 0) {
+    if (nameCount === 0 && numberCount === 0 && userTypeCount === 0) {
       console.log('newData', newData);
       const teamInviteObj = {
         senderWorkspaceId: workspaceId,
@@ -54,13 +70,17 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
       setIsLoading(false);
       onModalClose();
     } else if (nameCount > 0) {
-      onModalClose();
       setIsLoading(false);
-      AlertMessage('INVALID NAME', 'Please enter a valid name');
+      // AlertMessage('INVALID NAME', 'Please enter a valid name');
+      setErrMsg('Please enter a valid name')
     } else if (numberCount > 0) {
-      onModalClose();
       setIsLoading(false);
-      AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
+      // AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
+      setErrMsg('Please enter a valid mobile number')
+    } else if (userTypeCount > 0) {
+      setIsLoading(false);
+      // AlertMessage('INVALID ROLE', 'Please select the role');
+      setErrMsg('Please select the role')
     }
   };
 
@@ -69,6 +89,7 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
     setData,
     onSend,
     isLoading,
+    errMsg,
   };
 
   return (

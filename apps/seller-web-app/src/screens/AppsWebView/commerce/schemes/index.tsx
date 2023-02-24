@@ -10,7 +10,6 @@ import {
 import { View } from 'react-native';
 import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
-import { PrincipalHeader, SalesHeader } from '@zonofi/seller-components';
 
 interface CommerceSchemesProps {
   workspaceData: any;

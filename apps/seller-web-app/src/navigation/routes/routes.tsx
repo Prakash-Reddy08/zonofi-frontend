@@ -51,10 +51,7 @@ import {
   chatUtils,
   AnalyticsService,
 } from '@zonofi/seller-helpers';
-import {
-  NavigationService as Navigations,
-} from '@zonofi/seller-utilities';
-
+import { NavigationService as Navigations } from '@zonofi/seller-utilities';
 
 import BugsnagPluginReact from '@bugsnag/plugin-react';
 import {
@@ -334,8 +331,9 @@ const linking = {
               checkBook: {
                 path: 'checkBook',
               },
-              ledgerDetails: {
-                path: 'ledgerDetails',
+              ledger: {
+                path: 'ledger',
+                screens: { details: { path: 'details' } },
               },
               products: {
                 path: 'products',
@@ -356,6 +354,7 @@ const linking = {
               },
               ledger: {
                 path: 'ledger',
+                screens: { details: { path: 'details' } },
               },
               customers: {
                 path: 'customers',
@@ -365,6 +364,10 @@ const linking = {
               },
               createScheme: {
                 path: 'createScheme',
+              },
+              settings: {
+                path: 'settings',
+                screens: { cfa: { path: 'cfa' } },
               },
             },
           },
@@ -956,7 +959,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1141,7 +1144,7 @@ const renderAppSidebar = (
               </View>
             </View>
           )}
-          {prop.path === 'channels' && (
+          {/* {prop.path === 'channels' && (
             <View
               style={{
                 height: 49,
@@ -1153,7 +1156,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                  path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1164,7 +1167,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                      path.includes('admin/channels')
+                    path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1189,6 +1192,44 @@ const renderAppSidebar = (
                   <Icon type="octicon" name="dot" size={20} color="red" />{' '}
                 </View>
               )}
+            </View>
+          )} */}
+
+          {prop.path === 'communication' && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <View
+                style={{
+                  paddingBottom: 3,
+                }}
+              >
+                <Icon
+                  type="font-awesome5"
+                  name="broadcast-tower"
+                  size={24}
+                  color={
+                    path.includes('admin/communication') ? '#64e6ba' : '#a1a3b4'
+                  }
+                  style={{ alignSelf: 'center' }}
+                />
+              </View>
+              <Text
+                style={{
+                  marginBottom: 10,
+                  color: path.includes('admin/communication')
+                    ? '#64e6ba'
+                    : '#a1a3b4',
+                  textAlign: 'center',
+                  fontSize: 12,
+                  fontFamily: '"Fira Sans", sans-serif',
+                }}
+              >
+                Communication
+              </Text>
             </View>
           )}
           {
@@ -1369,39 +1410,6 @@ const renderAppSidebar = (
               color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
               style={{ alignSelf: 'center' }}
             />
-          )}
-          {prop.path === 'communication' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  paddingBottom: 3,
-                }}
-              >
-                {path.includes('admin/communication/') ? (
-                  <ZonoMoneySelected />
-                ) : (
-                  <ZonoMoneyIcon />
-                )}
-              </View>
-              <Text
-                style={{
-                  marginBottom: 10,
-                  color: path.includes('admin/communication/')
-                    ? '#64e6ba'
-                    : '#a1a3b4',
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
-                }}
-              >
-                Communication
-              </Text>
-            </View>
           )}
         </TouchableOpacity>
       );

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -26,6 +26,8 @@ import {
   StringInputItemOptions,
   changeOrderDetailsStatus,
   getAppliedFilters,
+  updateCommerceAppParams,
+  getCommerceAppParams,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -34,8 +36,11 @@ import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
 
 const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
+  const ref = useRef();
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -61,25 +66,70 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
     dispatchSearchKey,
     createProduct,
   } = useRTKStore();
-  const commerceRoute = selectCommerceRoute();
+  const commerceAppParams = useAppSelector(getCommerceAppParams);
+
+  function observeStore(
+    store: RootState,
+    onChange: (currentState: RootState) => void
+  ) {
+    let currentState;
+    const handleChange = () => {
+      const nextState = rtkStore.getState().miscellaneous.appParams;
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    };
+    const unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
 
   useEffect(() => {
-    console.log(commerceRoute, route.name, 'selectCommerceRoute');
-    if (
-      route.name?.includes('orders') &&
-      commerceRoute?.route === 'orderDetails'
-    ) {
-      if (commerceRoute?.queryParams === 'PaymentAuthorized')
-        setButtonVariant('SubmitOrder');
-      else if (commerceRoute?.queryParams === 'Confirmed')
-        setButtonVariant('BillOrder');
-      else setButtonVariant('');
-    } else if (route.name?.includes('schemes')) {
+    const i = observeStore(rtkStore, (current: RootState) => {
+      if (commerceAppParams?.route !== current?.route)
+        dispatch(
+          updateCommerceAppParams({
+            route: current?.route,
+            queryParams: current?.queryParams,
+          })
+        );
+    });
+    return () => {
+      i();
+    };
+  });
+
+  // useEffect(() => {
+  //   if (
+  //     route.name?.includes('orders') &&
+  //     commerceAppParams?.route === 'orderDetails'
+  //   ) {
+  //     if (commerceAppParams?.queryParams === 'PaymentAuthorized')
+  //       setButtonVariant('SubmitOrder');
+  //     else if (commerceAppParams?.queryParams === 'Confirmed')
+  //       setButtonVariant('BillOrder');
+  //     else setButtonVariant('');
+  //   } else if (route.name?.includes('schemes')) {
+  //     setButtonVariant('CreateScheme');
+  //   } else {
+  //     setButtonVariant('');
+  //   }
+  // }, [route, commerceAppParams]);
+  console.log(
+    route?.name,
+    commerceAppParams,
+    buttonVariant,
+    'commerceAppParams'
+  );
+
+  useEffect(() => {
+    if (commerceAppParams?.route === 'schemes') {
       setButtonVariant('CreateScheme');
     } else {
       setButtonVariant('');
     }
-  }, [route, commerceRoute]);
+  }, [commerceAppParams]);
 
   useEffect(() => {
     dispatchAppliedFilters(appliedFilters);
@@ -87,6 +137,9 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
+    setIsSearchActive(false);
+    setText('');
+    dispatchSearchKey('');
   };
 
   React.useEffect(() => {
@@ -136,7 +189,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const tab = (title, selected, onPress, disabled = false) => {
     return (
       <TouchableOpacity
-        style={{ marginLeft: '26%' }}
+        style={{ marginLeft: '22%' }}
         onPress={onPress}
         disabled={disabled}
       >
@@ -188,13 +241,19 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
+          <TouchableOpacity
+            onPress={() => {
+              dispatchSearchKey(text);
+              console.log(text, 'search');
+            }}
+          >
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
+            setText('');
             dispatchSearchKey('');
           }}
         >
@@ -205,8 +264,15 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   };
 
   return (
-    <>
-      <View style={styles.mainView}>
+    <View style={styles.mainView}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          width: '97%',
+          alignItems: 'center',
+        }}
+      >
         <Animated.View>
           <View style={[styles.animatedMainView]}>
             {backbutton && (
@@ -247,9 +313,10 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
                 })}
                 {tab('Invoices', invoices, () => {
                   navigateTo('invoices');
-                  console.log('invoices');
                 })}
                 {tab('Products', products, () => {
+                  dispatchSearchKey('');
+                  setText('');
                   navigateTo('products');
                 })}
                 {tab('Schemes', schemesApp, () => {
@@ -259,12 +326,11 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </View>
         </Animated.View>
-
         {products && (
           <View
             style={{
               flexDirection: 'row',
-              marginHorizontal: '3%',
+              // marginHorizontal: '3%',
               alignItems: 'center',
             }}
           >
@@ -334,7 +400,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: '2%',
+              // marginRight: '2%',
             }}
             onPress={() => {
               linkTo('/admin/sales/createScheme');
@@ -364,7 +430,50 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           </View>
         )}
       </View>
-    </>
+      <Popup
+        ref={ref}
+        trigger={
+          <View style={styles.optionsButton}>
+            <Icon
+              type={'entypo'}
+              name={'dots-three-vertical'}
+              color={'#9295A5'}
+              size={18}
+            />
+          </View>
+        }
+        on={['click']}
+        position={['bottom center', 'top center']}
+        closeOnDocumentClick
+        arrowStyle={{ color: '#34353e' }}
+        closeOnEscape
+      >
+        <View
+          style={{
+            backgroundColor: '#34353e',
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => {
+              navigateTo('settings');
+              ref.current.close();
+            }}
+          >
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 14,
+                fontFamily: 'Fira Sans',
+              }}
+            >
+              Settings
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Popup>
+    </View>
   );
 };
 
@@ -421,6 +530,15 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  optionsButton: {
+    backgroundColor: '#9295A51A',
+    borderRadius: 3,
+    paddingVertical: 3,
+    paddingHorizontal: 3,
+    marginHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   searchButton: {
     height: 18,
     width: 18,
@@ -432,7 +550,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   inputView: {
-    width: '30vw',
+    width: '24vw',
     borderColor: '#292933',
     borderWidth: 3,
     borderRadius: 6,

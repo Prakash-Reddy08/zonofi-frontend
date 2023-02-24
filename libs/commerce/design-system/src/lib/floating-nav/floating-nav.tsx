@@ -2,16 +2,16 @@ import React from 'react';
 import { colors } from '@zonofi/shared';
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
-interface OrderFloatingNavProps {
-  openProducts: () => void;
+
+/* eslint-disable-next-line */
+export interface FloatingNavProps {
+  onPress: () => void;
 }
 
-export const OrdersFloatingNav: React.FC<OrderFloatingNavProps> = ({
-  openProducts,
-}) => {
+export const FloatingNav: React.FC<FloatingNavProps> = ({ onPress }) => {
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.innerCircle} onPress={openProducts}>
+      <TouchableOpacity style={styles.innerCircle} onPress={onPress}>
         <Icon type="feather" name="plus" color={colors.white.color} size={40} />
       </TouchableOpacity>
     </View>
@@ -35,4 +35,5 @@ const styles = StyleSheet.create({
     right: 25,
   },
 });
-export default OrdersFloatingNav;
+
+export default FloatingNav;

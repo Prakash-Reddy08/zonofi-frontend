@@ -14,6 +14,7 @@ import {
   CommerceEmptyOrderAppWebView,
   CommerceCreateScheme,
   CommerceProducts,
+  CommerceLedger,
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
@@ -48,13 +49,13 @@ const PrincipalsNavigator = (props) => {
   );
   return (
     <Principal.Navigator
-      initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledgerDetails'}
+      initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledger'}
       screenOptions={{
         title: 'Principal',
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           {newOrderAppNeeded && (
             <Principal.Screen
@@ -64,8 +65,8 @@ const PrincipalsNavigator = (props) => {
             />
           )}
           <Principal.Screen
-            name="ledgerDetails"
-            component={PartyLedgerDetails}
+            name="ledger"
+            component={CommerceLedger}
             options={{
               header: () => <PrincipalHeader />,
             }}
@@ -234,8 +235,8 @@ const mapStateToProps = () => {
       }
     });
   if (channels) {
-    const claimId = channels?.filter((el) => el.appId === 'CLMAPP01');
-    const orderId = channels?.filter((el) => el.appId === 'ORDAPP01');
+    const claimId = channels?.filter((el) => el?.appId === 'CLMAPP01');
+    const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
     return {
       claimId,
       orderId,

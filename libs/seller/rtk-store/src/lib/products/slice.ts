@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Facets, ProductVariants, Value } from './model';
+import { Facets, ProductVariants, Value, ModifiedProducts } from './model';
 
 export const PRODUCTS_FEATURE_KEY = 'productsData';
 
@@ -11,6 +11,7 @@ export interface ProductsState {
   edit: boolean;
   facetValue: Value[];
   createProduct: boolean;
+  modifiedProductsList: ModifiedProducts[];
 }
 
 export const initialProductsState: ProductsState = {
@@ -20,6 +21,7 @@ export const initialProductsState: ProductsState = {
   edit: false,
   facetValue: [],
   createProduct: false,
+  modifiedProductsList: [],
 };
 
 export const productsSlice = createSlice({
@@ -36,13 +38,23 @@ export const productsSlice = createSlice({
     updateCreateProduct(state, action: PayloadAction<boolean>) {
       state.createProduct = action.payload;
     },
+    updateModifiedProductsList(
+      state,
+      action: PayloadAction<ModifiedProducts[]>
+    ) {
+      state.modifiedProductsList = action.payload;
+    },
   },
 });
 
 export const productsReducer = productsSlice.reducer;
 
-export const { addProducts, addFacetData, updateCreateProduct } =
-  productsSlice.actions;
+export const {
+  addProducts,
+  addFacetData,
+  updateCreateProduct,
+  updateModifiedProductsList,
+} = productsSlice.actions;
 
 export const getProductsSliceState = (rootState: RootState): ProductsState =>
   rootState[PRODUCTS_FEATURE_KEY];
@@ -60,4 +72,9 @@ export const getFacetsData = createSelector(
 export const getCreateProduct = createSelector(
   getProductsSliceState,
   (state) => state.createProduct
+);
+
+export const getModifiedProductsList = createSelector(
+  getProductsSliceState,
+  (state) => state.modifiedProductsList
 );

@@ -393,7 +393,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, maxHeight: '77vh' }}>
+    <View style={{ flex: 1, maxHeight: '84%' }}>
       <ReactTable
         columns={columnData}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

@@ -130,23 +130,20 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
           </Text>
         </View>
       </View>
-      <FulfillmentSelectInput
-        showDropdown={showState}
-        setShowDropdown={setShowState}
-      />
-      <View style={styles.summaryContainer}>
-        <View style={styles.summarView}>
-          {summaryData?.map((el: any, index) => {
-            return (
-              <>
-                {SummaryCard(el.label, el.value, el.color)}
-                {index < summaryData?.length - 1 && (
-                  <View style={styles.summaryCardLine} />
-                )}
-              </>
-            );
-          })}
-        </View>
+      <View style={{ width: '12%' }}>
+        <FulfillmentSelectInput />
+      </View>
+      <View style={styles.summarView}>
+        {summaryData?.map((el: any, index) => {
+          return (
+            <>
+              {SummaryCard(el.label, el.value, el.color)}
+              {index < summaryData?.length - 1 && (
+                <View style={styles.summaryCardLine} />
+              )}
+            </>
+          );
+        })}
       </View>
     </View>
   );
@@ -162,12 +159,6 @@ const styles = StyleSheet.create({
   statusContainer: {
     display: 'flex',
     width: '92%',
-  },
-  summaryContainer: {
-    width: '65%',
-    marginRight: '3%',
-    zIndex: -1,
-    height: 71,
   },
   orderidText: {
     fontSize: 20,
@@ -209,6 +200,7 @@ const styles = StyleSheet.create({
   subViewContainer: {
     display: 'flex',
     flexDirection: 'row',
+    alignItems: 'center',
   },
   iconBack: {
     alignItems: 'center',
@@ -222,8 +214,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.gunMetal.teritiary,
     borderRadius: 6,
-    width: '100%',
-    height: '100%',
+    width: '65%',
+    marginRight: '3%',
+    marginVertical: '0.5%',
   },
   summaryCardLine: {
     height: 30,

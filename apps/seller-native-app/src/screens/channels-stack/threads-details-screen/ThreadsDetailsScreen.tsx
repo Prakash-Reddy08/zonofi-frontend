@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
 import {
-  getSelectedChatChannelId,
+  getSelectedChannel,
   getThreadById,
   getUserData,
   useAppSelector,
@@ -18,8 +18,9 @@ export const ThreadsDetailsScreen: React.FC<
   ChannelsStackNavProps<'ThreadDetailsScreen'>
 > = ({ navigation, route }) => {
   const user = useAppSelector(getUserData);
-  const selectedChannelId = useAppSelector(getSelectedChatChannelId);
-  const channel = getThreadById(selectedChannelId);
+
+  const selectedChannelId = useAppSelector(getSelectedChannel);
+  const channel = getThreadById(selectedChannelId?.id);
   const threadId = route?.params?.threadId ?? '';
   const [forwardModel, setForwardModal] = useState();
   return (

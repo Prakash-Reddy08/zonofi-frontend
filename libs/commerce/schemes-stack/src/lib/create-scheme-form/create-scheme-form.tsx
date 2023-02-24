@@ -11,7 +11,7 @@ import {
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import {
   CreateSchemeInputs,
@@ -46,7 +46,6 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
 }) => {
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
-  const [name, setName] = useState(inputFormParams?.name);
   const [isPercent, setIsPercent] = useState(true);
 
   const setStartDate = (date: string) => {
@@ -125,16 +124,11 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
         <View style={styles.width48}>
           <FloatingLabelInput
             label={Strings.ENTER_NAME}
-            initialValue={name}
+            initialValue={inputFormParams?.name}
             validationRules={[valueRequired]}
-            onChangeText={(text) => setName(text)}
-            onValidate={(isValid, text) => {
-              if (isValid) {
-                setInputFormParams({ ...inputFormParams, name: text });
-              } else {
-                setInputFormParams({ ...inputFormParams, name: '' });
-              }
-            }}
+            onChangeText={(text) =>
+              setInputFormParams({ ...inputFormParams, name: text })
+            }
           />
         </View>
         <View style={styles.width48}>
@@ -233,7 +227,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
             </View>
             <View style={{ width: '30%' }}>
               <IncrementDecrementInput
-                value={Number(inputFormParams?.discountPercentage)}
+                value={inputFormParams?.discountPercentage ?? 0}
                 setValue={setDiscount}
                 percentage={isPercent}
               />

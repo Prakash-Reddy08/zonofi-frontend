@@ -7,8 +7,10 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
+import { FAB } from 'react-native-paper';
+import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -48,6 +50,7 @@ export const OrderScreen: React.FC = () => {
   });
   const [sortByOrderDate, setSortByOrderDate] = useState('DESC');
   const [sortByOrderValue, setSortByOrderValue] = useState('DESC');
+  const [openOptions, setOpenOptions] = useState(false);
 
   const handleSortBy = (value: string, type: string) => {
     setSortParams({ sortBy: type, sortOrder: value });
@@ -147,6 +150,25 @@ export const OrderScreen: React.FC = () => {
           />
         </>
       )}
+      <FAB.Group
+        visible={selectedPrincipal?.type === 'P'}
+        open={openOptions}
+        icon={openOptions ? 'close' : 'plus'}
+        color={colors.white.color}
+        fabStyle={{
+          backgroundColor: openOptions
+            ? colors.charlestonGrey.color
+            : colors.venetianRed.color,
+        }}
+        actions={[
+          {
+            icon: 'magnify',
+            label: 'Search and Order',
+            onPress: () => navigate(ROUTES.EMPTY_ORDERS_SCREEN),
+          },
+        ]}
+        onStateChange={() => setOpenOptions(!openOptions)}
+      />
     </LinearGradientCard>
   );
 };

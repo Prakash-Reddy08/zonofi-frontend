@@ -22,7 +22,9 @@ export const ReactTable = (props: any) => {
     >
       <thead
         style={{
-          width: '98%',
+          width: '99%',
+          paddingRight: 10,
+          paddingLeft: 10,
         }}
       >
         {headerGroups.map((headerGroup) => (
@@ -41,7 +43,9 @@ export const ReactTable = (props: any) => {
           alignItems: 'center',
           overflowY: 'scroll',
           overflowX: 'hidden',
-          width: '98%',
+          width: '99%',
+          paddingRight: 10,
+          paddingLeft: 10,
         }}
         {...getTableBodyProps()}
       >

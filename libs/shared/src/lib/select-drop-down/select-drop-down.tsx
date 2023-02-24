@@ -28,10 +28,9 @@ export interface SelectDropDownProps {
   multiSelect?: boolean;
   disabled?: boolean;
   initialValue?: DropDownOptions[];
-  resetValues?: any;
-  selected?: string;
-  isSearch?: boolean;
   color?: string;
+  enableSearch?: boolean;
+  maxLimit?: number;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -41,22 +40,23 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   multiSelect = false,
   disabled = false,
   initialValue,
-  resetValues,
-  selected,
-  isSearch,
   color,
+  enableSearch = false,
+  maxLimit = 2,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
-  const [option, setOption] = useState(optionList);
-  const [name, setName] = useState(selected);
+  const [options, setOptions] = useState(optionList);
+  const [searchKey, setSearckKey] = useState('');
 
   useEffect(() => {
     if (initialValue) {
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
+      setSearckKey('');
+      setOptions(optionList);
     }
   }, [initialValue]);
 
@@ -65,18 +65,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const toggleDropdown = (): void => {
     focus ? setFocus(false) : openDropdown();
   };
-
-  useEffect(() => {
-    if (resetValues) {
-      setValue([]);
-      setFocus(false);
-      !selected && setSelectedItem([]);
-    }
-  }, [resetValues]);
-
-  useEffect(() => {
-    setName(selected);
-  }, [selected]);
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
@@ -104,7 +92,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         setSelectedItem([...selectedItem, id]);
       }
     } else {
-      !_.isUndefined(selected) && selected !== name && setName(selected);
       setSelectedItem([id]);
     }
     if (onSelect) {
@@ -114,8 +101,18 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   };
 
   useEffect(() => {
-    setValue(optionList.filter((x) => selectedItem.includes(x.id)));
+    setValue(options.filter((x) => selectedItem.includes(x.id)));
   }, [selectedItem]);
+
+  useEffect(() => {
+    if (searchKey.length > 2) {
+      let temp: DropDownOptions[];
+      temp = optionList.filter((x) =>
+        x.mainText.toLowerCase().includes(searchKey.toLowerCase())
+      );
+      temp.length === 0 ? setOptions(optionList) : setOptions(temp);
+    } else setOptions(optionList);
+  }, [searchKey]);
 
   const backGrounds = [
     colors.pastelRed.color,
@@ -164,39 +161,79 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     );
   };
 
-  const renderOptions = () => {
-    const postions = {
-      top: dropdown.top,
-      left: dropdown.left,
-      width: dropdown.width,
-    };
-    return (
-      <Modal visible={focus} transparent animationType="none">
-        <TouchableOpacity
-          style={styles.overlay}
-          onPress={() => setFocus(false)}
+  const renderDropdown = () => (
+    <View
+      style={[
+        styles.list,
+        {
+          top: dropdown.top,
+          left: dropdown.left,
+          width: dropdown.width,
+        },
+      ]}
+    >
+      {enableSearch ? (
+        <View
+          style={{
+            // borderColor: colors.onyx.color,
+            // borderWidth: 1,
+            // borderRadius: 6,
+            marginVertical: hp(0.5),
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
         >
-          <View style={[styles.list, postions]}>
-            <FlatList
-              data={!_.isUndefined(isSearch) ? option : optionList}
-              renderItem={({ item }) => (
-                <CheckListItem
-                  listItem={{
-                    id: item.id,
-                    value: item.mainText,
-                  }}
-                  onPress={onItemPress}
-                  selectedIds={selectedItem}
-                />
-              )}
-              scrollEnabled={true}
-              nestedScrollEnabled={true}
-            />
-          </View>
-        </TouchableOpacity>
-      </Modal>
-    );
-  };
+          <TextInput
+            label={
+              <Text style={styles.regularText14Grey}>{`Search ${title}`}</Text>
+            }
+            theme={{
+              colors: {
+                primary: colors.transparent.color,
+                text: colors.white.color,
+                accent: colors.transparent.color,
+                background: colors.transparent.color,
+              },
+              fonts: {
+                regular: styles.boldText16,
+              },
+            }}
+            value={searchKey}
+            style={{ width: '80%' }}
+            onChangeText={(text) => setSearckKey(text)}
+          />
+          <Icon
+            type="entypo"
+            name="cross"
+            size={15}
+            color={colors.white.color}
+            onPress={() => {
+              setSearckKey('');
+              toggleDropdown();
+            }}
+            style={{ marginHorizontal: 3 }}
+          />
+        </View>
+      ) : null}
+      <FlatList
+        data={options}
+        renderItem={({ item }) => (
+          <CheckListItem
+            listItem={{
+              id: item.id,
+              value: item.mainText,
+            }}
+            onPress={onItemPress}
+            selectedIds={selectedItem}
+          />
+        )}
+        scrollEnabled={true}
+        nestedScrollEnabled={true}
+      />
+    </View>
+  );
+
   return (
     <>
       <TouchableOpacity
@@ -211,35 +248,22 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         {multiSelect && !_.isEmpty(value) ? (
           <View style={{ width: '95%' }}>
             <Text style={styles.regularText14Grey}>{title}</Text>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
+            <View style={styles.row}>
               <View style={{ flexDirection: 'row' }}>
-                {value.map((item, index) => {
-                  if (index >= 2) {
-                    return <></>;
-                  } else {
-                    return getTag(item);
-                  }
-                })}
-
-                {value.length > 2 && (
+                {value.slice(0, maxLimit).map((item) => getTag(item))}
+                {value.length > maxLimit && (
                   <View
                     style={[
                       styles.tagContainer,
                       {
-                        backgroundColor: '#2D2F39',
-                        borderColor: '#2D2F39',
+                        backgroundColor: color ?? colors.transparent.color,
+                        borderColor: color ?? colors.transparent.color,
                       },
                     ]}
                   >
-                    <Text style={{ color: 'white', fontSize: 14 }}>{`+ ${
-                      value.length - 2
-                    }`}</Text>
+                    <Text style={styles.extraValue}>
+                      {`+ ${value.length - maxLimit}`}
+                    </Text>
                   </View>
                 )}
               </View>
@@ -268,25 +292,8 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 regular: styles.boldText16,
               },
             }}
-            value={
-              !_.isUndefined(selected)
-                ? name
-                : !_.isUndefined(value)
-                ? value[0]?.mainText
-                : ''
-            }
-            onKeyPress={(e) => e.nativeEvent.key === 'Enter' && setFocus(true)}
-            onChangeText={(text) => {
-              setName(text);
-              setOption(
-                optionList.filter(
-                  (x) =>
-                    x.mainText.toLowerCase().includes(text) ||
-                    x.mainText.includes(text)
-                )
-              );
-            }}
-            editable={!_.isUndefined(isSearch)}
+            value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+            editable={false}
             style={{ width: '80%' }}
             underlineColor={colors.transparent.color}
           />
@@ -310,7 +317,15 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             />
           ))}
       </TouchableOpacity>
-      {focus && renderOptions()}
+      <Modal visible={focus} animationType="none" transparent>
+        {enableSearch ? (
+          <View style={styles.overlay}>{renderDropdown()}</View>
+        ) : (
+          <TouchableOpacity style={styles.overlay} onPress={toggleDropdown}>
+            {renderDropdown()}
+          </TouchableOpacity>
+        )}
+      </Modal>
     </>
   );
 };
@@ -370,6 +385,16 @@ const styles = StyleSheet.create({
   overlay: {
     width: '100%',
     height: '100%',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  extraValue: {
+    color: colors.white.color,
+    fontSize: 14,
+    ...fontConfig.default.regular,
   },
 });
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AddChannel,
@@ -8,7 +8,10 @@ import {
 import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
-import { getAllChannelIds, getAllThreadsIds } from '@zonofi/seller-rtk-store';
+import {
+  getAllChannelIds,
+  useLazyGetThreadsQuery,
+} from '@zonofi/seller-rtk-store';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
 import Drawer from 'react-modern-drawer';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
@@ -23,6 +26,7 @@ export const ChannelsScreen = () => {
   const [queryParameters] = useSearchParams();
   const channelID =
     queryParameters.get('channelId') || queryParameters.get('threadChannelID');
+  const [fetchThreadsList, response] = useLazyGetThreadsQuery();
 
   const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [forwardModal, setForwardModal] = useState({
@@ -36,8 +40,18 @@ export const ChannelsScreen = () => {
   const navigate = useNavigate();
   const [openChannelModal, setOpenChannelModal] = useState(false);
   const getAllChannelIdsW = getAllChannelIds();
-  const getTotalThreadsIds = getAllThreadsIds();
 
+  const getThread = () => {
+    fetchThreadsList(1);
+  };
+
+  useEffect(()=>{
+    if(response.isSuccess){
+      navigate(
+        `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${response.currentData[0].id}`
+      );
+    }
+  },[response])
   const toggleSwitch = (screen) => {
     switch (screen) {
       case ScreenType.channel:
@@ -49,9 +63,7 @@ export const ChannelsScreen = () => {
       case ScreenType.thread:
       default:
         setToggleUi(ScreenType.thread);
-        navigate(
-          `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${getTotalThreadsIds[0]}`
-        );
+        getThread();
         break;
     }
   };
@@ -123,11 +135,13 @@ export const ChannelsScreen = () => {
         )}
         {toggleUi === ScreenType.thread && (
           <ThreadsContainer
-            setForwardModal={() => {}}
+            setForwardModal={setForwardModal}
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
+              navigation(
+                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`
+              );
             }}
             navigateToThreadsDetailsScreen={() => {}}
           />
@@ -242,5 +256,6 @@ const styles = StyleSheet.create({
   drawer: {
     width: '32.5vw',
     backgroundColor: 'rgb(27, 28, 35)',
+    overflow: 'scroll',
   },
 });

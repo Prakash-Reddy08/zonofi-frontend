@@ -1,13 +1,17 @@
 import {
   createEntityAdapter,
+  createSelector,
   createSlice,
+  EntityState,
   PayloadAction,
 } from '@reduxjs/toolkit';
+import { channelsApi } from '../channels';
+import { RootState } from '../root';
 import { threadsApi } from './api';
 import { Thread } from './model';
 
 export const threadsAdapter = createEntityAdapter<Thread>({
-  selectId: (thread) => thread.id,
+  selectId: (thread) => thread?.id,
 });
 
 export const threadsSlice = createSlice({
@@ -16,12 +20,16 @@ export const threadsSlice = createSlice({
   reducers: {
     replaceThreads: threadsAdapter.setAll,
     //   addThreads: threadsAdapter.addOne,
-    addThread:threadsAdapter.addOne,
-    updateThread: threadsAdapter.upsertOne,
+    addThread: threadsAdapter.addOne,
+    //updateThread: threadsAdapter.upsertOne,
     removeThread: threadsAdapter.removeOne,
     updateThreads: threadsAdapter.upsertMany,
     addThreads(state, action: PayloadAction<Thread[]>) {
       threadsAdapter.upsertMany(state, action.payload);
+      return state;
+    },
+    updateThread(state, action: PayloadAction<any>) {
+      threadsAdapter.upsertOne(state, action.payload);
       return state;
     },
   },
@@ -32,6 +40,94 @@ export const threadsSlice = createSlice({
         threadsSlice.caseReducers.addThreads(state, action);
       }
     );
+    builder.addMatcher(
+      channelsApi.endpoints.createChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.addThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.editChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.makeMemberAsAdmin.matchFulfilled,
+      (state, action) => {
+        if (action?.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.changeAccessType.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.removeChannelMember.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.leaveChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.addChannelMembers.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.updateThread(
+            state,
+            getThread(action.payload, action.type)
+          );
+        }
+      }
+    );
+    builder.addMatcher(
+      channelsApi.endpoints.deleteChannel.matchFulfilled,
+      (state, action) => {
+        if (action.payload?.channelType === 'TH') {
+          threadsSlice.caseReducers.removeThread(
+            state,
+            action.payload.channelId
+          );
+        }
+      }
+    );
   },
 });
 export const {
@@ -40,5 +136,12 @@ export const {
   updateThreads,
   removeThread,
   replaceThreads,
-  addThread
+  addThread,
 } = threadsSlice.actions;
+
+const getThread = (channel: any, type: string) => {
+  return {
+    payload: channel as Thread,
+    type: type,
+  };
+};

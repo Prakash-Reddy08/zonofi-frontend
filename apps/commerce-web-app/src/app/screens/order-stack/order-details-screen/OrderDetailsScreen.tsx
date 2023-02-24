@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
+  checkRouteType,
   colors,
   currencyFormat,
+  getCurrentFinancialYearDates,
   LinearGradientCard,
   LoadingSpinner,
   Strings,
@@ -10,7 +12,6 @@ import {
   OrderDetailSort,
   OrderDetailsSummary,
   OrderDetailsTable,
-  OrdersFloatingNav,
   OrderSummaryHeader,
 } from '@zonofi/commerce-order-stack';
 import {
@@ -22,13 +23,12 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
-  dispatch,
-  updateAppParams,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FloatingNav } from '@zonofi/commerce-design-system';
 
 export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -65,21 +65,12 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [workspaceId, inviteId]);
 
   React.useEffect(() => {
-    dispatch(
-      updateAppParams({
-        route: 'orderDetails',
-        queryParams: activeOrder?.status,
-      })
-    );
-  }, [activeOrder]);
-
-  React.useEffect(() => {
     fetchPrincipalLedger({
       workspaceId: principalWorkspaceDetails?.customerId,
       params: {
         partyWorkspaceId: principalWorkspaceDetails?.id,
-        fromDate: '01/04/2022',
-        toDate: '31/03/2023',
+        fromDate: getCurrentFinancialYearDates().fiscalStart,
+        toDate: getCurrentFinancialYearDates().fiscalEnd,
       },
     });
   }, [principalWorkspaceDetails]);
@@ -182,6 +173,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (activeOrder) setOrderData(activeOrder?.orderLine);
   }, [activeOrder]);
 
+  const checkSales =
+    checkRouteType(principalWorkspaceDetails?.type) === 'sales';
+
   return (
     <>
       <LinearGradientCard cardStyle={{ flex: 1 }}>
@@ -192,15 +186,9 @@ export const OrderDetailsScreen: React.FC = () => {
             <OrderSummaryHeader
               navigate={() => {
                 navigate(
-                  principalWorkspaceDetails?.type === 'S'
+                  checkSales
                     ? `${ROUTES.SALES_ORDER_LIST}`
                     : `${ROUTES.PRINCIPAL_ORDER_LIST}`
-                );
-                dispatch(
-                  updateAppParams({
-                    route: '',
-                    queryParams: '',
-                  })
                 );
               }}
               summaryData={summaryData}
@@ -237,8 +225,8 @@ export const OrderDetailsScreen: React.FC = () => {
           !['Billed', 'Confirmed', 'WaitingForCNF'].includes(
             response?.data?.status
           ) && (
-            <OrdersFloatingNav
-              openProducts={() => {
+            <FloatingNav
+              onPress={() => {
                 setOpenModal(true);
               }}
             />

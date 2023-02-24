@@ -1,51 +1,19 @@
-import {
-  LinearGradientCard,
-  LoadingSpinner,
-  SharedDataContext,
-} from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { View } from 'react-native';
-import { ROUTES } from '../../navigation';
+import { dispatch, updateAppParams } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 export const LoadingScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const { sharedContext } = useContext(SharedDataContext);
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
 
-  // React.useEffect(() => {
-  //   navigateToRoute(sharedContext?.route);
-  // }, [sharedContext?.route]);
+  React.useEffect(() => {
+    dispatch(
+      updateAppParams({
+        route: location?.pathname?.split('/').pop(),
+        queryParams: searchParams.get('oid'),
+      })
+    );
+  }, [location]);
 
-  // const navigateToRoute = (route: string) => {
-  //   switch (route) {
-  //     case ROUTES.ORDER_DETAILS_SCREEN:
-  //       navigate(`${ROUTES.ORDER_DETAILS_SCREEN}?${sharedContext?.orderId}`);
-  //       break;
-  //     case ROUTES.EMPTY_ORDERS_SCREEN:
-  //       navigate(`${ROUTES.EMPTY_ORDERS_SCREEN}`);
-  //       break;
-  //     case ROUTES.SCHEMES_SCREEN:
-  //       navigate(`${ROUTES.SCHEMES_SCREEN}`);
-  //       break;
-  //     case ROUTES.CREATE_SCHEMES_SCREEN:
-  //       navigate(`${ROUTES.CREATE_SCHEMES_SCREEN}`);
-  //       break;
-  //     case ROUTES.LEDGER_SCREEN:
-  //       navigate(`${ROUTES.LEDGER_SCREEN}`);
-  //       break;
-  //     case ROUTES.PRODUCTS_SCREEN:
-  //       navigate(`${ROUTES.PRODUCTS_SCREEN}`);
-  //       break;
-  //     default:
-  //       navigate(`${ROUTES.ORDER_LIST}`);
-  //   }
-  // };
-
-  return (
-    <LinearGradientCard>
-      <View style={{ height: '100vh' }}>
-        <LoadingSpinner size={'large'} />
-      </View>
-    </LinearGradientCard>
-  );
+  return null;
 };

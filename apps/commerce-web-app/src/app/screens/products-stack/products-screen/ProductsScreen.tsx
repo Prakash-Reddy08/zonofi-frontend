@@ -71,22 +71,28 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   useEffect(() => {
-    let temp: ProductFacet[] = [];
-    appliedFilters?.listInputItem &&
-      Object.values(appliedFilters?.listInputItem)?.map(
-        (x) => (temp = [...temp, ...x])
-      );
-    const tempArr = temp?.map((x) => {
-      if (x?.selected) {
-        return { facetId: x?.parentId, facetValueId: [x?.id] };
-      } else {
-        return null;
-      }
-    });
+    if (!isOpen) {
+      let temp: ProductFacet[] = [];
+      appliedFilters?.listInputItem &&
+        Object.values(appliedFilters?.listInputItem)?.map(
+          (x) => (temp = [...temp, ...x])
+        );
+      const tempArr = temp?.map((x) => {
+        if (x?.selected) {
+          return { facetId: x?.parentId, facetValueId: [x?.id] };
+        } else {
+          return null;
+        }
+      });
 
-    const filterResult = tempArr?.filter((x) => !_.isNull(x));
-    getData(filterResult);
-  }, [selectedPrincipal, searchKey, pageNo, isOpen, appliedFilters]);
+      const filterResult = tempArr?.filter((x) => !_.isNull(x));
+      getData(filterResult);
+    }
+  }, [selectedPrincipal, pageNo, isOpen, appliedFilters, searchKey]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
@@ -188,7 +194,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 allowFilter={false}
               />
             )}
-            <div style={{ height: '80%' }}>
+            <div
+              style={{
+                height: selectedPrincipal?.type === 'S' ? '85%' : '88%',
+              }}
+            >
               <ProductsDisplayList
                 facets={facets}
                 data={molecule ?? []}
