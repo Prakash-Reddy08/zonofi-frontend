@@ -500,6 +500,8 @@ export default (props) => {
     const firstName = member.name ? `${member.name}` : '';
     console.log('isAdmin', isAdmin);
 
+    const userType = member.userType ?  `${member.userType}` : '';
+
     return (
       <View key={id} style={styles.singleRowWrapper}>
         <View style={styles.imageStyle}>
@@ -528,7 +530,10 @@ export default (props) => {
                 width: '50%',
               }}
             >
-              <Text style={styles.name}>{firstName}</Text>
+              <View style={{flexDirection: 'row'}}>
+                <Text style={styles.name}>{firstName}</Text>
+                {userType !== '' && <Text style={styles.userType}>{userType}</Text>}                
+              </View>
               <Text style={styles.pendingPhonePending}> {mobile} </Text>
             </View>
 

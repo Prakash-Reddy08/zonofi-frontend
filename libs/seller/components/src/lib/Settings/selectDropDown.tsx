@@ -14,11 +14,18 @@ import { isWeb } from '@zonofi/seller-helpers';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
+interface selectDropDownProps  {
+  data: string[],
+  title: string,
+  showDropdown: boolean,
+  setShowDropdown: (value: boolean) => void,
+  selectedValue?: string,
+  changeSelected: (value: string) => void,
+  onOpen?: () => void,
+}
 
-const SelectDropDown = (props) => {
-  const theme = useTheme() as any;
-  const { colors, fonts } = theme;
-  const {
+
+const SelectDropDown: React.FC<selectDropDownProps> = ({
     data,
     title,
     showDropdown,
@@ -26,7 +33,10 @@ const SelectDropDown = (props) => {
     selectedValue,
     changeSelected,
     onOpen,
-  } = props;
+}) => {
+  const theme = useTheme() as any;
+  const { colors, fonts } = theme;
+
   return (
     <View style={styles.container}>
       <Pressable
