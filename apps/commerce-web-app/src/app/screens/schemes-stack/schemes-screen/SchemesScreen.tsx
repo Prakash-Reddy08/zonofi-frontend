@@ -77,10 +77,12 @@ export const SchemesScreen: React.FC = () => {
           pageNo: pageNo,
           pageSize: pageSize,
           promotionType: filter,
+          startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+          endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         },
       });
     }
-  }, [tokenValue, pageNo, pageSize, filter]);
+  }, [tokenValue, pageNo, pageSize, filter, dateSelectionRange]);
 
   return (
     <>

@@ -257,7 +257,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               width: '13vw',
             }}
           >
-            {/* {data?.discountedLinePriceWithTax ? (
+            {data?.discountedLinePriceWithTax ? (
               <div
                 style={{
                   flexDirection: 'row',
@@ -282,20 +282,20 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                     color: colors.white.color,
                   }}
                 >
-                  ₹{data?.discountedLinePriceWithTax}
+                  ₹{data?.proratedUnitPriceWithTax}
                 </div>
               </div>
-            ) : ( */}
-            <div
-              style={{
-                ...fontConfig.default.regular,
-                fontSize: 14,
-                color: colors.white.color,
-              }}
-            >
-              ₹{data?.unitPrice}
-            </div>
-            {/* )} */}
+            ) : (
+              <div
+                style={{
+                  ...fontConfig.default.regular,
+                  fontSize: 14,
+                  color: colors.white.color,
+                }}
+              >
+                ₹{data?.unitPrice}
+              </div>
+            )}
           </div>
         );
       },
