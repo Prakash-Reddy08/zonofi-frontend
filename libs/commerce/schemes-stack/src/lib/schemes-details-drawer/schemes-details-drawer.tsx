@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-// // import Drawer from 'react-modern-drawer';
+import Drawer from 'react-modern-drawer';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -8,7 +8,7 @@ import {
   ScrollView,
   Modal,
 } from 'react-native';
-// import 'react-modern-drawer/dist/index.css';
+import 'react-modern-drawer/dist/index.css';
 import {
   colors,
   DateTimePicker,
@@ -210,9 +210,9 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                 optionList={SCHEMES_LIST_DISPLAY}
                 initialValue={[
                   SCHEMES_LIST_DISPLAY[
-                  SCHEMES_LIST.findIndex(
-                    (x) => x === response.data?.promotionType
-                  )
+                    SCHEMES_LIST.findIndex(
+                      (x) => x === response.data?.promotionType
+                    )
                   ],
                 ]}
                 disabled={true}
@@ -427,8 +427,9 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                   <View style={styles.borderStyle}>
                     <View style={styles.padding}>
                       <Text style={styles.text}>
-                        {`Discount Order By ${response.data?.discountPercentage ?? 0
-                          }%`}
+                        {`Discount Order By ${
+                          response.data?.discountPercentage ?? 0
+                        }%`}
                       </Text>
                     </View>
                     <Divider style={styles.divider} />

@@ -10,7 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import { getAllChannelIds, getAllThreadsIds } from '@zonofi/seller-rtk-store';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
-// import Drawer from 'react-modern-drawer';
+import Drawer from 'react-modern-drawer';
 import { ChannelDetailsScreen } from '../channel-details-screen/ChannelDetailsScreen';
 
 enum ScreenType {
@@ -118,6 +118,7 @@ export const ChannelsScreen = () => {
             }}
             navigateToChatScreen={() => navigation('')}
             navigateToCreateChannelsScreen={() => {}}
+            navigateToThreadsDetailsScreen={() => {}}
           />
         )}
         {toggleUi === ScreenType.thread && (
@@ -128,6 +129,7 @@ export const ChannelsScreen = () => {
             navigateToChannelDetailsScreen={() => {
               navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
             }}
+            navigateToThreadsDetailsScreen={() => {}}
           />
         )}
       </View>
@@ -160,7 +162,7 @@ export const ChannelsScreen = () => {
           />
         </View>
       </Modal>
-      {/* <Drawer
+      <Drawer
         open={openDetailsDrawer}
         onClose={() => setOpenDetailsDrawer(false)}
         direction="right"
@@ -168,7 +170,7 @@ export const ChannelsScreen = () => {
         overlayOpacity={0.2}
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
-      </Drawer> */}
+      </Drawer>
     </View>
   );
 };
