@@ -624,5 +624,14 @@
   "SCHEME_DETAILS": "Scheme Details",
   "TOTAL_ORDERS": "Total Orders",
   "TOTAL_AMOUNT_SAVED": "Total Amount Saved",
-  "CFA": "CFA"
+  "CFA": "CFA",
+  "YOUR_CART": "Your Cart",
+  "TOTAL_SKU_COUNT": "Total Sku Count",
+  "SKU_NUMBER_X": "SKU • X",
+  "FIND_PRODUCT": "Find Product",
+  "PAYMENT_SUMMARY": "Payment Summary",
+  "TOTAL_TAX": "Total Tax",
+  "TOTAL": "Total",
+  "INCLUDING_ALL_TAXES": "Including all taxes",
+  "PLACE_ORDER": "Place Order"
 }

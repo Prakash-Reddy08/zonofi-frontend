@@ -8,10 +8,11 @@ import {
   Pressable,
   TextInput,
   Dimensions,
+  FlatList,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { ActivityIndicator, useTheme } from 'react-native-paper';
+import { ActivityIndicator, Divider, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EasyIcon from 'react-native-easy-icon';
@@ -40,6 +41,7 @@ import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import ReactNativeModal from 'react-native-modal';
+import { Strings, colors, fontConfig } from '@zonofi/shared';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -65,7 +67,7 @@ const PrincipalHeader = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState(searchKey);
   const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
     useRTKStore();
@@ -243,6 +245,22 @@ const PrincipalHeader = ({
         break;
     }
   };
+
+  const cartSummaryItems = [
+    {
+      title: Strings.TOTAL_SKU_COUNT,
+      amount: '25',
+    },
+    {
+      title: Strings.TOTAL_ORDER_VALUE,
+      amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
+    },
+
+    {
+      title: Strings.NET_ORDER_VALUE,
+      amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
+    },
+  ];
 
   return (
     <View style={[styles.mainView]}>
@@ -458,7 +476,7 @@ const PrincipalHeader = ({
           marginRight: 60,
         }}
         onPress={() => {
-          setOpen(true)
+          setOpen(true);
         }}
       >
         <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
@@ -525,24 +543,110 @@ const PrincipalHeader = ({
       )}
       <ReactNativeModal
         coverScreen={false}
-
         isVisible={open}
-
-
-        animationIn={'slideInRight'
-        }
+        animationIn={'slideInRight'}
         animationOut={'slideOutRight'}
         swipeDirection={'right'}
         onSwipeStart={() => {
-          setOpen(false)
+          console.log('sipperr webent');
+          setOpen(false);
         }}
-        onBackdropPress={() => { setOpen(false) }}
-        style={{ flexDirection: 'row', justifyContent: 'flex-end', margin: 0, }}
+        onBackdropPress={() => {
+          setOpen(false);
+        }}
+        style={{ flexDirection: 'row', justifyContent: 'flex-end', margin: 0 }}
       >
-        <View style={[styles.blur, { height: 700 }]} />
-        <View style={{ backgroundColor: 'blue', flexDirection: 'row', justifyContent: 'flex-end', height: Dimensions.get('screen').height }}>
+        <View
+          style={[styles.blur, { height: Dimensions.get('screen').height }]}
+        />
+        <View
+          style={{
+            backgroundColor: 'blue',
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'column',
+              flex: 1,
+              height: '100vh',
+              backgroundColor: colors.gunMetal.primary,
+            }}
+          >
+            <View
+              style={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexDirection: 'row',
+                marginHorizontal: 20,
+                marginVertical: 17,
+              }}
+            >
+              <Text
+                style={{
+                  ...fontConfig.default.regular,
+                  color: colors.white.color,
+                  fontSize: 22,
+                }}
+              >
+                {Strings.YOUR_CART}
+              </Text>
+              <EasyIcon
+                name="closecircle"
+                type={'antdesign'}
+                color={colors.onyx.color}
+                size={21}
+                onPress={() => {
+                  console.log('pop');
+                  setOpen(false);
+                }}
+              />
+            </View>
+            <Divider style={styles.divider} />
 
-          <Text style={{ color: 'white' }}>EHERRRRR</Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              {cartSummaryItems.map((val) => (
+                <View
+                  style={{
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    // padding: 30,
+                    marginVertical: 20,
+                    paddingHorizontal: 20,
+                    borderRightWidth: 2,
+                    borderRightColor: 'white',
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: colors.metallicSilver.color,
+                      ...fontConfig.default.regular,
+                      fontSize: 12,
+                    }}
+                  >
+                    {val.title}
+                  </Text>
+                  <Text
+                    style={{
+                      color: colors.white.color,
+                      ...fontConfig.default.regular,
+                      fontSize: 18,
+                    }}
+                  >
+                    {val.amount}
+                  </Text>
+                </View>
+              ))}
+            </View>
+            <FlatList />
+          </View>
         </View>
       </ReactNativeModal>
     </View>
@@ -731,8 +835,13 @@ const styles = EStyleSheet.create({
     bottom: 0,
     right: 0,
     backdropFilter: 'blur(5px)',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  }
+    backgroundColor: 'rgba(0,0,0,0.2)',
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 2,
+    marginVertical: '2%',
+  },
 });
 
 const mapStateToProps = () => {
