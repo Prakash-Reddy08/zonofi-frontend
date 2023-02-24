@@ -9,3 +9,4 @@ export * from './createChannel-screen/CreateChannelScreen';
 export * from './addChannel-screen/AddChannelScreen';
 export * from './editChannel-screen/EditChannelScreen';
 export * from './addMember-screen/AddMemberScreen';
+export * from './threads-details-screen/ThreadsDetailsScreen';

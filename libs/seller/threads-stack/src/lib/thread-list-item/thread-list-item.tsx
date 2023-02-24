@@ -3,20 +3,24 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../thread-item-avatar/thread-item-avatar';
 import moment from 'moment-timezone';
-import { colors, imageTitle } from '@zonofi/shared';
+import { colors, imageTitle, isWeb } from '@zonofi/shared';
 import {
   dispatch,
   selectChatChannelId,
   Thread,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+// import { useSearchParams } from 'react-router-dom';
 
 interface ThreadListItemProps {
   thread: Thread;
+  navigateToThreadsDetailsScreen?: (id: string) => void;
 }
 
-const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
-  const [, setSearchParams] = useSearchParams();
+const ThreadListItem: React.FC<ThreadListItemProps> = ({
+  thread,
+  navigateToThreadsDetailsScreen,
+}) => {
+  // const [, setSearchParams] = useSearchParams();
   const renderThreadName = () => {
     return (
       <Text
@@ -43,14 +47,14 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
     }
   };
 
+  const handleNavigate = () => {
+    dispatch(selectChatChannelId(thread?.id));
+    navigateToThreadsDetailsScreen &&
+      navigateToThreadsDetailsScreen(thread?.id);
+    // setSearchParams({ threadChannelID: thread?.id });
+  };
   return (
-    <TouchableOpacity
-      style={styles.mainitemThread}
-      onPress={() => {
-        dispatch(selectChatChannelId(thread?.id));
-        setSearchParams({ threadChannelID: thread?.id });
-      }}
-    >
+    <TouchableOpacity style={styles.mainitemThread} onPress={handleNavigate}>
       <View style={styles.customerAvtarStyles}>
         <CustomAvatar
           style={styles.imageStyle}
@@ -61,7 +65,9 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
       </View>
 
       {thread && (
-        <View style={styles.mainContainerView}>
+        <View
+          style={[styles.mainContainerView, { width: isWeb() ? '56%' : '90%' }]}
+        >
           <View
             style={{
               paddingTop: 2,
@@ -139,7 +145,7 @@ const styles = EStyleSheet.create({
   },
   mainContainerView: {
     flexDirection: 'row',
-    width: '56%',
+    // width: '56%',
     height: 42,
   },
   customerAvtarStyles: {

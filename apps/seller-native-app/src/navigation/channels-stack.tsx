@@ -12,6 +12,7 @@ import {
   MyChannelScreen,
   OrdersScreen,
   PrincipalChannelScreen,
+  ThreadsDetailsScreen,
   ThreadsScreen,
 } from '../screens';
 import { ChannelDetailsScreen } from '../screens/channels-stack/channelDetails-screen/ChannelDeatilsScreen';
@@ -67,6 +68,12 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ADD_MEMBER_SCREEN}
         component={AddMemberScreen}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.THREAD_DETAILS_SCREEN}
+        component={ThreadsDetailsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

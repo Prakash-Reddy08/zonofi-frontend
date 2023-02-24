@@ -13,7 +13,7 @@ import {
   getChannelById,
   getUserData,
 } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
@@ -24,6 +24,8 @@ import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
 import { useNavigation } from '@react-navigation/native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { ThreadsContainer } from '@zonofi/seller-threads-stack';
+import { LinearGradientCard } from '@zonofi/shared';
 import {
   SceneMap,
   TabBar,
@@ -32,6 +34,8 @@ import {
   TabView,
 } from 'react-native-tab-view';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
+import { widthPercentageToDP } from 'react-native-responsive-screen';
+import getIconType from 'react-native-easy-icon/src/getIconType';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -49,6 +53,7 @@ interface ChannelsContainerProps {
   setOpenChannelModal?: (val: boolean) => void;
   navigateToChatScreen: (id: string) => void;
   navigateToCreateChannelsScreen: () => void;
+  navigateToThreadsDetailsScreen: (id: string) => void;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -60,12 +65,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   navigateToChannelDetailsScreen,
   navigateToChatScreen,
   navigateToCreateChannelsScreen,
+  navigateToThreadsDetailsScreen,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
   const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const channels = useAppSelector(getAllChannels);
+  console.log(channels, 'getAllChannels');
   const workspaceData = useAppSelector(getWorkspace);
   const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
@@ -153,7 +160,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       }
       default:
         return orderedChannels?.filter(
-          (x) => x.channelType === ChannelType.CustomerChannels
+          (x) => x?.channelType === ChannelType.CustomerChannels
         );
     }
   };
@@ -229,6 +236,19 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
     );
   };
 
+  const renderThreads = () => {
+    return (
+      <ThreadsContainer
+        setForwardModal={setForwardModal}
+        setOpenDetails={function (state: boolean): void {
+          throw new Error('Function not implemented.');
+        }}
+        channelID={''}
+        navigateToChannelDetailsScreen={navigateToChannelDetailsScreen}
+        navigateToThreadsDetailsScreen={navigateToThreadsDetailsScreen}
+      />
+    );
+  };
   const getUnReadMessageCount = (channelType: ChannelType) => {
     return (
       channelHeaderCount(channelType) > 0 && (
@@ -299,16 +319,19 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   const PrincipalChannels = () => <>{renderPrincipalChannels()}</>;
 
   const CustomerChannel = () => <>{renderCustomerChannel()}</>;
+  const Threads = () => <>{renderThreads()}</>;
   const renderScene = SceneMap({
     first: MyChannels,
     second: PrincipalChannels,
     third: CustomerChannel,
+    fourth: Threads,
   });
   const [index, setIndex] = React.useState(0);
   const [routes, setRoutes] = React.useState([
     { key: 'first', title: 'My Channels' },
     { key: 'second', title: 'Principal' },
     { key: 'third', title: 'Customer' },
+    { key: 'fourth', title: 'Threads' },
   ]);
 
   React?.useEffect(() => {
@@ -323,11 +346,42 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
               { key: 'first', title: 'My Channels' },
               { key: 'second', title: 'Principal' },
               { key: 'third', title: 'Customer' },
+              { key: 'fourth', title: 'Threads' },
             ]
       );
     }
   }, [customerGroupResponse, customerGroupChannels]);
 
+  const getIcon = (title: string, focused: boolean) => {
+    switch (title) {
+      case 'My Channels':
+        return focused ? (
+          <Z_SVGS.AvatarGreen height={22} width={19} />
+        ) : (
+          <Z_SVGS.AvatarWhite height={22} width={19} />
+        );
+      case 'Principal':
+        return focused ? (
+          <Z_SVGS.PrincipalGreen height={22} width={22} />
+        ) : (
+          <Z_SVGS.Principal height={22} width={22} />
+        );
+      case 'Customer':
+        return focused ? (
+          <Z_SVGS.AvatarGreen height={22} width={19} />
+        ) : (
+          <Z_SVGS.AvatarWhite height={22} width={19} />
+        );
+      case 'Threads':
+        return focused ? (
+          <Z_SVGS.ThreadGreen height={19} width={19} />
+        ) : (
+          <Z_SVGS.Thread height={19} width={19} />
+        );
+      default:
+        return;
+    }
+  };
   return (
     <>
       {!customerGroupResponse.isFetching ? (
@@ -344,55 +398,70 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 navigationState={navigationState}
                 position={position}
                 indicatorStyle={styles.indicatorStyle}
-                renderIndicator={(props) => {
-                  const width = props.getTabWidth(navigationState.index) - 10;
-                  return <TabBarIndicator {...props} width={width} />;
-                }}
+                // renderIndicator={(props) => {
+                //   const width = props.getTabWidth(navigationState.index) - 10;
+                //   return <TabBarIndicator {...props} width={width} />;
+                // }}
                 renderTabBarItem={(props) => (
                   <TabBarItem
                     {...props}
                     renderLabel={({ focused, route }) => (
-                      <Text
+                      <View
                         style={[
-                          styles.label,
+                          styles.tabBarItem,
                           {
-                            fontWeight: focused
-                              ? fontConfig.default.semiBold.fontWeight
-                              : fontConfig.default.regular.fontWeight,
-                            color: focused
-                              ? colors.mediumAquamarine.color
-                              : colors.white.color,
+                            backgroundColor: !focused
+                              ? colors.gunMetal.color
+                              : colors.eerieBlack.color,
+                            borderColor: focused
+                              ? colors.crayolaGreen.color
+                              : '',
                           },
                         ]}
-                        key={route.title}
                       >
-                        {route.title}
-                        {route.title === 'My Channels' && (
-                          <Text>
-                            {getUnReadMessageCount(ChannelType.MyChannels)}
-                          </Text>
-                        )}
-                        {route.title === 'Principal' && (
-                          <Text>
-                            {getUnReadMessageCount(
-                              ChannelType.PrincipalChannels
-                            )}
-                          </Text>
-                        )}
-                        {route.title === 'Customer' && (
-                          <Text>
-                            {getUnReadMessageCount(
-                              ChannelType.CustomerChannels
-                            )}
-                          </Text>
-                        )}
-                      </Text>
+                        {getIcon(route.title, focused)}
+                        <Text
+                          style={[
+                            styles.label,
+                            {
+                              fontWeight: focused
+                                ? fontConfig.default.semiBold.fontWeight
+                                : fontConfig.default.regular.fontWeight,
+                              color: focused
+                                ? colors.mediumAquamarine.color
+                                : colors.white.color,
+                            },
+                          ]}
+                          key={route.title}
+                        >
+                          {route.title}
+                          {route.title === 'My Channels' && (
+                            <Text>
+                              {getUnReadMessageCount(ChannelType.MyChannels)}
+                            </Text>
+                          )}
+                          {route.title === 'Principal' && (
+                            <Text>
+                              {getUnReadMessageCount(
+                                ChannelType.PrincipalChannels
+                              )}
+                            </Text>
+                          )}
+                          {route.title === 'Customer' && (
+                            <Text>
+                              {getUnReadMessageCount(
+                                ChannelType.CustomerChannels
+                              )}
+                            </Text>
+                          )}
+                        </Text>
+                      </View>
                     )}
                   />
                 )}
                 scrollEnabled={true}
                 style={styles.tabBarStyle}
-                gap={30}
+                gap={0}
                 tabStyle={styles.tabStyle}
               />
             )}
@@ -478,7 +547,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   indicatorStyle: {
-    backgroundColor: colors.mediumAquamarine.color,
+    // backgroundColor: colors.mediumAquamarine.color,
+    backgroundColor: 'transparent',
     height: 3,
     left: 15,
     borderRadius: 6,
@@ -488,11 +558,12 @@ const styles = StyleSheet.create({
   },
   tabBarStyle: {
     backgroundColor: colors.richBlack.color,
-    paddingLeft: 10,
+    // paddingLeft: 10,
   },
   label: {
     fontFamily: fontConfig.default.semiBold.fontFamily,
-    fontSize: 16,
+    fontSize: 10,
+    marginTop: 5,
   },
   tabBarView: { flex: 1, backgroundColor: 'transparent' },
   unreadmsgCountView: {
@@ -511,4 +582,12 @@ const styles = StyleSheet.create({
     marginTop: 120,
   },
   notFoundTextStyle: { color: 'gray', textAlign: 'center' },
+  tabBarItem: {
+    borderRadius: 8,
+    width: 78,
+    height: 62,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });

@@ -143,6 +143,11 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
     { title: 'Cancel', type: 'cancel' },
   ];
 
+  const linkedWorkspaceThreadActions = [
+    { title: 'Leave Thread', type: 'leave' },
+    { title: 'Cancel', type: 'cancel' },
+  ];
+
   const headerCount =
     //TO-DO
     //@ts-ignore
@@ -160,6 +165,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   const actionButton =
     channelDetails?.linkedWorkspaceId !== ''
       ? linkedWorkSpaceChannelActions
+      : channelDetails?.channelType === 'TH'
+      ? linkedWorkspaceThreadActions
       : button;
 
   if (channelDetails && channelDetails.members) {

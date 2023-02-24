@@ -8,6 +8,8 @@ import BhimUpi from './svgs/bhim_upi.svg';
 import Copy from './svgs/copyLink.svg';
 import RouteIcon from './svgs/route_icon.svg';
 import Avatar from './svgs/avatar.svg';
+import AvatarWhite from './svgs/avatarWhite.svg';
+import AvatarGreen from './svgs/avatarGreen.svg';
 import ReceivedIcon from './svgs/received_icon.svg';
 import RupeeSymbol from './svgs/rupee_symbol.svg';
 import Delivery from './svgs/delivery.svg';
@@ -93,7 +95,11 @@ import OutstandingGreen from './svgs/outstandingGreen.svg';
 import InvoiceGreen from './svgs/invoicegreen.svg';
 import Team from './svgs/team.svg';
 import TeamGrey from './svgs/teamGrey.svg';
+import Thread from './svgs/Thread.svg';
+import ThreadGreen from './svgs/ThreadGreen.svg';
 import Warning from './svgs/warningSymbol.svg';
+import Principal from './svgs/pie_chart.svg';
+import PrincipalGreen from './svgs/pie_chart_green.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -101,6 +107,8 @@ export const Z_SVGS = {
   GooglePayIcon: GooglePayIcon,
   RouteIconReq: require('./svgs/route_icon.svg'),
   Avatar: Avatar,
+  AvatarWhite: AvatarWhite,
+  AvatarGreen: AvatarGreen,
   ReceivedIcon: ReceivedIcon,
   RupeeSymbol: RupeeSymbol,
   PaytmLogo: PaytmLogo,
@@ -137,6 +145,8 @@ export const Z_SVGS = {
   OrderFeedGrey: OrderFeedGrey,
   PaymentFeed: PaymentFeed,
   PaymentFeedGrey: PaymentFeedGrey,
+  Principal: Principal,
+  PrincipalGreen: PrincipalGreen,
   SettlementFeed: SettlementFeed,
   SettlementFeedGrey: SettlementFeedGrey,
   Upi: Upi,
@@ -191,5 +201,7 @@ export const Z_SVGS = {
   InvoiceGreen: InvoiceGreen,
   Team: Team,
   TeamGrey: TeamGrey,
+  Thread: Thread,
+  ThreadGreen: ThreadGreen,
   Warning: Warning,
 };

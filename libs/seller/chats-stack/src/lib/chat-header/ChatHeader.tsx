@@ -33,7 +33,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const formattedTitle = _.startCase(
     _.camelCase(channel?.channelName ?? 'unknown')
   );
-  console.warn(channel, 'chatHeader');
 
   //TODO : MOVE TO ASSETS
   function OrderIcon() {

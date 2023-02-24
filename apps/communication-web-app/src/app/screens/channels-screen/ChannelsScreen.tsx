@@ -117,6 +117,7 @@ export const ChannelsScreen = () => {
               navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
             }}
             navigateToChatScreen={() => navigation('')}
+            navigateToCreateChannelsScreen={() => {}}
           />
         )}
         {toggleUi === ScreenType.thread && (
@@ -159,7 +160,7 @@ export const ChannelsScreen = () => {
           />
         </View>
       </Modal>
-      <Drawer
+      {/* <Drawer
         open={openDetailsDrawer}
         onClose={() => setOpenDetailsDrawer(false)}
         direction="right"
@@ -167,7 +168,7 @@ export const ChannelsScreen = () => {
         overlayOpacity={0.2}
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
-      </Drawer>
+      </Drawer> */}
     </View>
   );
 };

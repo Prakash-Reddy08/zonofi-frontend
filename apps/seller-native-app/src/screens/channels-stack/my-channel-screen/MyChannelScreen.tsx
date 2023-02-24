@@ -6,7 +6,9 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const MyChannelScreen: React.FC<
   ChannelsStackNavProps<'MyChannelScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  // const threadId = route?.params?.threadId ?? '';
+
   return (
     <GradientView>
       <ChannelsContainer
@@ -28,6 +30,13 @@ export const MyChannelScreen: React.FC<
             screen: SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN,
           })
         }
+        navigateToThreadsDetailsScreen={(id: string) => {
+          //@ts-ignore
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.THREAD_DETAILS_SCREEN,
+            params: { threadId: id },
+          });
+        }}
       />
     </GradientView>
   );

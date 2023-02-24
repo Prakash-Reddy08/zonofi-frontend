@@ -28,6 +28,7 @@ interface ThreadsContainerProps {
   navigate?: () => void;
   channelID: string;
   navigateToChannelDetailsScreen: () => void;
+  navigateToThreadsDetailsScreen: (id: string) => void;
 }
 
 const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
@@ -36,6 +37,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   navigateToChannelDetailsScreen,
   channelID,
   navigate,
+  navigateToThreadsDetailsScreen,
 }) => {
   const [threadSearch, setThreadSearch] = useState('');
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
@@ -72,12 +74,22 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
       <View>
         {item && (
           <View style={styles.mainContainerThread}>
-            <ThreadListItem key={item?.id} thread={item} />
-            {item?.id === channelID && (
-              <Text style={styles.selectedThreadShow} />
-            )}
-            {index === 0 && !channelID && (
-              <Text style={styles.selectedThreadShow} />
+            <ThreadListItem
+              key={item?.id}
+              thread={item}
+              navigateToThreadsDetailsScreen={navigateToThreadsDetailsScreen}
+            />
+            {isWeb() ? (
+              <>
+                {item?.id === channelID && (
+                  <Text style={styles.selectedThreadShow} />
+                )}
+                {index === 0 && !channelID && (
+                  <Text style={styles.selectedThreadShow} />
+                )}
+              </>
+            ) : (
+              <></>
             )}
           </View>
         )}
@@ -85,6 +97,39 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
     );
   };
 
+  const renderChatComponent = () => {
+    if (isWeb()) {
+      return (
+        <LinearGradient
+          colors={[
+            colors.darkGunmetal.color,
+            colors.backgroundLinearGradient.secondColor,
+          ]}
+          start={{ y: 0.0, x: 0.0 }}
+          end={{ y: 1.0, x: 0.0 }}
+          style={styles.linearGradStyle}
+        >
+          {channel && (
+            <>
+              <ChatHeader
+                channel={channel}
+                navigateToChannelDetailsScreen={() => {
+                  navigateToChannelDetailsScreen();
+                  setOpenDetails(true);
+                }}
+                // navigateToChannelDetailsScreen={navigateToChannelDetailsScreen}
+              />
+              <Conversation
+                user={user}
+                channelItem={channel}
+                setForwardModal={setForwardModal}
+              />
+            </>
+          )}
+        </LinearGradient>
+      );
+    }
+  };
   const headerSearchForWeb = () => {
     if (isWeb()) {
       return (
@@ -137,8 +182,10 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   };
   return (
     <View style={styles.mainView}>
-      <View style={{ width: '30%' }}>
-        <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
+      <View style={{ width: isWeb() ? '30%' : '100%' }}>
+        <View style={{ height: isWeb() ? 77 : 10 }}>
+          {headerSearchForWeb()}
+        </View>
         {threadSearch ? (
           <ThreadSearchList
             threadSearch={threadSearch}
@@ -156,7 +203,8 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           />
         )}
       </View>
-      <LinearGradient
+      {renderChatComponent()}
+      {/* <LinearGradient
         colors={[
           colors.darkGunmetal.color,
           colors.backgroundLinearGradient.secondColor,
@@ -169,10 +217,11 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           <>
             <ChatHeader
               channel={channel}
-              navigateToChannelDetailsScreen={() => {
-                navigateToChannelDetailsScreen();
-                setOpenDetails(true);
-              }}
+              // navigateToChannelDetailsScreen={() => {
+              //   navigateToChannelDetailsScreen();
+              //   // setOpenDetails(true);
+              // }}
+              navigateToChannelDetailsScreen={navigateToChannelDetailsScreen}
             />
             <Conversation
               user={user}
@@ -181,7 +230,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
             />
           </>
         )}
-      </LinearGradient>
+      </LinearGradient> */}
     </View>
   );
 };

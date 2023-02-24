@@ -137,7 +137,8 @@ export const Conversation = (props) => {
           ...channelItem,
           unreadMessageCount: 0,
         };
-        dispatch(updateChannel(updateData));
+        console.log('updateData');
+        // dispatch(updateChannel(updateData));
         getHistoryMessagesFromPubNub();
         fetchChannelMembers({
           id: channelItem?.id,

@@ -58,6 +58,7 @@ interface ChannelsContainerProps {
   setOpenChannelModal?: (val: boolean) => void;
   navigateToChatScreen: (id: string) => void;
   navigateToCreateChannelsScreen: () => void;
+  navigateToThreadsDetailsScreen: (id: string) => void;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -68,6 +69,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   navigateToChannelDetailsScreen,
   navigateToChatScreen,
   navigateToCreateChannelsScreen,
+  navigateToThreadsDetailsScreen,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
