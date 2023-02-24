@@ -60,7 +60,6 @@ const PrincipalHeader = ({
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
-  const [buttonVariant, setButtonVariant] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
@@ -101,28 +100,19 @@ const PrincipalHeader = ({
     };
   }, []);
 
-  // useEffect(() => {
-  //   if (route.name?.includes('orders')) {
-  //     if (commerceRoute?.route === 'orderDetails')
-  //       if (commerceRoute?.queryParams === 'WaitingForCNF')
-  //         setButtonVariant('ConfirmOrder');
-  //       else setButtonVariant('');
-  //     else setButtonVariant('CreateOrder');
-  //   } else {
-  //     setButtonVariant('');
-  //   }
-  // }, [route, commerceRoute]);
+
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
-      //bad Patch
-      orderId: orderId,
+      orderId: commerceAppParams?.queryParams,
       status: 'Confirmed',
     };
     await dispatch(changeOrderDetailsStatus(payload));
-    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+    linkTo('/admin/principal/orders')
+
+    AlertMessage('Success', `Order ${commerceAppParams?.queryParams} updated successfully`, true);
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -560,12 +550,12 @@ const PrincipalHeader = ({
           )}
         </View>
       )}
-      {/* 
+
       {ordersApp &&
         !NewAppPrincipalIds?.includes(
           selectedPrincipal?.principalWorkspaceId
         ) &&
-        buttonVariant !== '' && (
+        commerceAppParams?.route === 'orderDetails' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -575,15 +565,11 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
+              marginRight: '3.7%',
             }}
-            onPress={async () => {
-              buttonVariant === 'ConfirmOrder'
-                ? await handleSubmitOrder()
-                : linkTo(`/admin/principal/emptyOrder`);
-            }}
+            onPress={async () => { await handleSubmitOrder() }}
           >
-            {buttonVariant === 'ConfirmOrder' ? (
+            {
               submitloading ? (
                 <ActivityIndicator size={'small'} color={'#FFFFFF'} />
               ) : (
@@ -591,13 +577,9 @@ const PrincipalHeader = ({
                   Confirm Order
                 </Text>
               )
-            ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Create Order
-              </Text>
-            )}
+            }
           </TouchableOpacity>
-        )} */}
+        )}
     </View>
   ) : (
     <View style={[styles.mainView]}>
