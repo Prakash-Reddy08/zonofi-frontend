@@ -27,6 +27,8 @@ import {
   ListInputItemOptions,
   changeOrderDetailsStatus,
   getAppliedFilters,
+  updateCommerceAppParams,
+  getCommerceAppParams,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -36,6 +38,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
+import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -64,21 +67,51 @@ const PrincipalHeader = ({
   const [text, setText] = useState(searchKey);
   const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
     useRTKStore();
-  const commerceRoute = selectCommerceRoute();
+  const commerceAppParams = useAppSelector(getCommerceAppParams);
 
-  console.log(commerceRoute, route.name, 'selectCommerceRoute');
+  function observeStore(
+    store: RootState,
+    onChange: (currentState: RootState) => void
+  ) {
+    let currentState;
+    const handleChange = () => {
+      const nextState = rtkStore.getState().miscellaneous.appParams;
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    };
+    const unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
 
   useEffect(() => {
-    if (route.name?.includes('orders')) {
-      if (commerceRoute?.route === 'orderDetails')
-        if (commerceRoute?.queryParams === 'WaitingForCNF')
-          setButtonVariant('ConfirmOrder');
-        else setButtonVariant('');
-      else setButtonVariant('CreateOrder');
-    } else {
-      setButtonVariant('');
-    }
-  }, [route, commerceRoute]);
+    const i = observeStore(rtkStore, (current: RootState) => {
+      if (commerceAppParams?.route !== current?.route)
+        dispatch(
+          updateCommerceAppParams({
+            route: current?.route,
+            queryParams: current?.queryParams,
+          })
+        );
+    });
+    return () => {
+      i();
+    };
+  }, []);
+
+  // useEffect(() => {
+  //   if (route.name?.includes('orders')) {
+  //     if (commerceRoute?.route === 'orderDetails')
+  //       if (commerceRoute?.queryParams === 'WaitingForCNF')
+  //         setButtonVariant('ConfirmOrder');
+  //       else setButtonVariant('');
+  //     else setButtonVariant('CreateOrder');
+  //   } else {
+  //     setButtonVariant('');
+  //   }
+  // }, [route, commerceRoute]);
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
@@ -101,6 +134,9 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
+    setIsSearchActive(false);
+    setText('');
+    dispatchSearchKey('');
   };
 
   useEffect(() => {
@@ -174,6 +210,7 @@ const PrincipalHeader = ({
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
+            setText('');
             dispatchSearchKey('');
           }}
         >
@@ -523,7 +560,7 @@ const PrincipalHeader = ({
           )}
         </View>
       )}
-
+      {/* 
       {ordersApp &&
         !NewAppPrincipalIds?.includes(
           selectedPrincipal?.principalWorkspaceId
@@ -560,28 +597,7 @@ const PrincipalHeader = ({
               </Text>
             )}
           </TouchableOpacity>
-        )}
-      {schemesApp && buttonVariant === 'CreateScheme' && (
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#5BBE84',
-            width: 141,
-            height: 34,
-            borderRadius: 4,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            marginRight: '2%',
-          }}
-          onPress={() => {
-            linkTo('/admin/principal/createScheme');
-          }}
-        >
-          <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-            Create Scheme
-          </Text>
-        </TouchableOpacity>
-      )}
+        )} */}
     </View>
   ) : (
     <View style={[styles.mainView]}>

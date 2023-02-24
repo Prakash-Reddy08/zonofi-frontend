@@ -3,6 +3,7 @@ import {
   useGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  DropDownOptions,
   FloatingLabelInput,
   gstinValidate,
   nameValidate,
@@ -12,7 +13,7 @@ import {
   ValidationRule,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import LocationDetailItem from '../location-detail-item/location-detail-item';
 
@@ -31,9 +32,20 @@ export const LocationDetails: React.FC<LocationDetailsProps> = ({
   updateDetails,
 }) => {
   const states = useGetAllStatesQuery();
-  const statesList = states.data?.map((x) => {
-    return { id: x.id, mainText: x.name };
-  });
+  const [statesList, setStateList] = useState<DropDownOptions[]>([]);
+  const [selectedState, setSelectedState] = useState(
+    !_.isEmpty(locationId) ? details?.stateId ?? '' : ''
+  );
+
+  React.useEffect(() => {
+    if (states.isSuccess && states.data) {
+      setStateList(
+        states.data?.map((x) => {
+          return { id: x.id, mainText: x.name };
+        })
+      );
+    }
+  }, [states]);
 
   const data: {
     label: string;
@@ -85,8 +97,8 @@ export const LocationDetails: React.FC<LocationDetailsProps> = ({
     },
     {
       label: 'State',
-      validationRules: [nameValidate],
-      initialValue: !_.isEmpty(locationId) ? details?.stateId ?? '' : '',
+      validationRules: [],
+      initialValue: selectedState,
       onChange: (text) => updateDetails({ ...details, stateId: text }),
     },
     {
@@ -122,8 +134,15 @@ export const LocationDetails: React.FC<LocationDetailsProps> = ({
           <SelectDropDown
             optionList={statesList ?? []}
             title={x.label}
-            onSelect={x.onChange}
-            initialValue={statesList?.filter((y) => y.id === x.initialValue)}
+            onSelect={(id) => {
+              x.onChange(id);
+              setSelectedState(id);
+            }}
+            initialValue={
+              !_.isEmpty(locationId)
+                ? statesList?.filter((y) => y.id === x.initialValue)
+                : statesList?.filter((y) => y.id === selectedState)
+            }
           />
         ) : (
           <FloatingLabelInput

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  checkRouteType,
   colors,
   currencyFormat,
   getCurrentFinancialYearDates,
@@ -22,8 +23,6 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
-  dispatch,
-  updateAppParams,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
@@ -64,15 +63,6 @@ export const OrderDetailsScreen: React.FC = () => {
       inviteId: inviteId,
     });
   }, [workspaceId, inviteId]);
-
-  React.useEffect(() => {
-    dispatch(
-      updateAppParams({
-        route: 'orderDetails',
-        queryParams: activeOrder?.status,
-      })
-    );
-  }, [activeOrder]);
 
   React.useEffect(() => {
     fetchPrincipalLedger({
@@ -183,6 +173,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (activeOrder) setOrderData(activeOrder?.orderLine);
   }, [activeOrder]);
 
+  const checkSales =
+    checkRouteType(principalWorkspaceDetails?.type) === 'sales';
+
   return (
     <>
       <LinearGradientCard cardStyle={{ flex: 1 }}>
@@ -193,15 +186,9 @@ export const OrderDetailsScreen: React.FC = () => {
             <OrderSummaryHeader
               navigate={() => {
                 navigate(
-                  principalWorkspaceDetails?.type === 'S'
+                  checkSales
                     ? `${ROUTES.SALES_ORDER_LIST}`
                     : `${ROUTES.PRINCIPAL_ORDER_LIST}`
-                );
-                dispatch(
-                  updateAppParams({
-                    route: '',
-                    queryParams: '',
-                  })
                 );
               }}
               summaryData={summaryData}

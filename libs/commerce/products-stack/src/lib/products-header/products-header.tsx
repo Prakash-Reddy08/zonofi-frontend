@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     flexDirection: 'row',
     position: 'relative',
+    marginBottom: 15,
   },
   container: {
     flexDirection: 'row',

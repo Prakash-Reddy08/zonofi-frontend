@@ -624,5 +624,6 @@
   "SCHEME_DETAILS": "Scheme Details",
   "TOTAL_ORDERS": "Total Orders",
   "TOTAL_AMOUNT_SAVED": "Total Amount Saved",
-  "CFA": "CFA"
+  "CFA": "CFA",
+  "PAYMENT_DETAIL": "Payment Details"
 }

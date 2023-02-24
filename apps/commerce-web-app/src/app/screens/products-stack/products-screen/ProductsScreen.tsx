@@ -88,7 +88,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       const filterResult = tempArr?.filter((x) => !_.isNull(x));
       getData(filterResult);
     }
-  }, [selectedPrincipal, searchKey, pageNo, isOpen, appliedFilters]);
+  }, [selectedPrincipal, pageNo, isOpen, appliedFilters, searchKey]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
@@ -190,7 +194,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 allowFilter={false}
               />
             )}
-            <div style={{ height: '80%' }}>
+            <div
+              style={{
+                height: selectedPrincipal?.type === 'S' ? '85%' : '88%',
+              }}
+            >
               <ProductsDisplayList
                 facets={facets}
                 data={molecule ?? []}

@@ -25,6 +25,8 @@ export interface SchemesRequest {
   sortBy?: string;
   sortDirection?: string;
   promotionType?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface Schemes {

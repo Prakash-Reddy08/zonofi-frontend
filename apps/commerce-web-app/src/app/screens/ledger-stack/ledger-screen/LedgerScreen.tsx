@@ -1,4 +1,8 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import {
+  checkRouteType,
+  LinearGradientCard,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import {
   LedgerEmptyElement,
@@ -17,8 +21,10 @@ import {
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 export const LedgerScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const [fetchCustomers, customersResponse] =
@@ -38,8 +44,16 @@ export const LedgerScreen: React.FC = () => {
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
 
+  const navigateToPaymentDetails = (id: string) => {
+    navigate(
+      `/admin/${checkRouteType(
+        principalWorkspaceDetails?.type
+      )}/ledger/details?paymentId=${id}`
+    );
+  };
+
   useEffect(() => {
-    if (principalWorkspaceDetails?.type === 'S') {
+    if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
       fetchCustomers({
         workspaceId: principalWorkspaceDetails?.sellerId ?? '',
         searchKey: searchKey,
@@ -96,9 +110,7 @@ export const LedgerScreen: React.FC = () => {
   }, [summaryResponse]);
 
   return (
-    <LinearGradientCard
-      cardStyle={{ flex: 1, justifyContent: 'space-between' }}
-    >
+    <LinearGradientCard cardStyle={{ flex: 1 }}>
       {customersResponse.isFetching ? (
         <LoadingSpinner size={'large'} />
       ) : _.isEmpty(customersResponse.data?.records) &&
@@ -122,7 +134,10 @@ export const LedgerScreen: React.FC = () => {
           {response.isLoading ? (
             <LoadingSpinner size={'large'} />
           ) : (
-            <LedgerList ledgers={response.data?.partyAccountBook} />
+            <LedgerList
+              ledgers={response.data?.partyAccountBook}
+              navigateToPaymentDetails={navigateToPaymentDetails}
+            />
           )}
         </>
       )}

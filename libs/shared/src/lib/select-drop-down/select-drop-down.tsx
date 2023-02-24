@@ -56,6 +56,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
       setSearckKey('');
+      setOptions(optionList);
     }
   }, [initialValue]);
 

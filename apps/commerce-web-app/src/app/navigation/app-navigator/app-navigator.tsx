@@ -10,14 +10,15 @@ import {
   LedgerScreen,
   CfaScreen,
   ProductsScreen,
+  PaymentDetailsScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
+      <LoadingScreen />
       <Routes>
-        <Route path={'*'} element={<LoadingScreen />} />
         <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
@@ -46,6 +47,14 @@ export const AppNavigator = () => {
           element={<LedgerScreen />}
         />
         <Route path={ROUTES.SALES_LEDGER_SCREEN} element={<LedgerScreen />} />
+        <Route
+          path={ROUTES.PRINCIPAL_LEDGER_PAYMENT_DETAILS_SCREEN}
+          element={<PaymentDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.SALES_LEDGER_PAYMENT_DETAILS_SCREEN}
+          element={<PaymentDetailsScreen />}
+        />
         <Route
           path={ROUTES.PRINCIPAL_PRODUCTS_SCREEN}
           element={<ProductsScreen />}
