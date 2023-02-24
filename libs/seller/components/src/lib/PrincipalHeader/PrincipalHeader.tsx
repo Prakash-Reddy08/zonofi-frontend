@@ -262,6 +262,46 @@ const PrincipalHeader = ({
     },
   ];
 
+
+  const cartItems = [
+    {
+      skuId: '834AE36442',
+      productName: 'Goodknight Active +Coil (Low Smoke)',
+      productDescription: 'Pack of 12',
+      productQty: 10,
+      discount: true,
+      originalAmount: 2900,
+      discountedAmount: 2199
+    },
+    {
+      skuId: '834AE36442',
+      productName: 'Goodknight Active +Coil (Low Smoke)',
+      productDescription: 'Pack of 12',
+      productQty: 10,
+      discount: true,
+      originalAmount: 2900,
+      discountedAmount: 2199
+    },
+    {
+      skuId: '834AE36442',
+      productName: 'Goodknight Active +Coil (Low Smoke)',
+      productDescription: 'Pack of 12',
+      productQty: 10,
+      discount: true,
+      originalAmount: 2900,
+      discountedAmount: 2199
+    },
+    {
+      skuId: '834AE36442',
+      productName: 'Goodknight Active +Coil (Low Smoke)',
+      productDescription: 'Pack of 12',
+      productQty: 10,
+      discount: true,
+      originalAmount: 2900,
+      discountedAmount: 2199
+    }
+  ]
+
   return (
     <View style={[styles.mainView]}>
       <Animated.View>
@@ -645,7 +685,13 @@ const PrincipalHeader = ({
                 </View>
               ))}
             </View>
-            <FlatList />
+            <FlatList
+              data={cartItems}
+              renderItem={({ index, item, separators }) => (
+                <View style={{ flexDirection: 'row', justifyContent: '' }}>
+                </View>
+              )}
+            />
           </View>
         </View>
       </ReactNativeModal>
