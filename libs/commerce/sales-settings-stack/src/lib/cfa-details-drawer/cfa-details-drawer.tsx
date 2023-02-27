@@ -1,0 +1,436 @@
+import { SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import {
+  AssignRequest,
+  CfaUpdateRequest,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  showToast,
+  useAppSelector,
+  useAssignCustomerToCfaMutation,
+  useAssignTeamMemberToCfaMutation,
+  useCreateCfaMutation,
+  useLazyGetCfaCustomersQuery,
+  useLazyGetCfaTeamMembersQuery,
+  useLazyGetLocationDetailsByIdQuery,
+  useUpdateCfaMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  Button,
+  colors,
+  ErrorVariants,
+  fontConfig,
+  Strings,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import Drawer from 'react-modern-drawer';
+import 'react-modern-drawer/dist/index.css';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Divider } from 'react-native-paper';
+import CfaDetails from '../cfa-details/cfa-details';
+import CustomerList, { CustomerData } from '../customer-list/customer-list';
+import DrawerHeader from '../drawer-header/drawer-header';
+import DrawerTab from '../drawer-tab/drawer-tab';
+import SearchModal from '../search-modal/search-modal';
+import TeamMemberList, {
+  TeamMemberData,
+} from '../team-member-list/team-member-list';
+
+/* eslint-disable-next-line */
+export interface CfaDetailsDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  locationId: string;
+}
+
+const emptyState: CfaUpdateRequest = {
+  fulfillmentLocationCode: '',
+  fulfillmentAddress: '',
+  GSTNumber: '',
+  postalCode: '',
+  businessPan: '',
+  stateId: '',
+  supplierName: '',
+  country: '',
+  workspaceId: '',
+};
+
+export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
+  open,
+  onClose,
+  locationId,
+}) => {
+  const [editable, setEditable] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [openModal, setOpenModal] = useState(false);
+  const [fetch, response] = useLazyGetLocationDetailsByIdQuery();
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
+  const [details, setDetails] = useState<CfaUpdateRequest>(emptyState);
+  const [update, updateResponse] = useUpdateCfaMutation();
+  const [create, createResponse] = useCreateCfaMutation();
+  const [fetchCfaCustomers, cfaCustomers] = useLazyGetCfaCustomersQuery();
+  const [fetchCfaTeamMembers, cfaTeamMembers] = useLazyGetCfaTeamMembersQuery();
+  const [customerData, setCustomersData] = useState<CustomerData[]>([]);
+  const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
+  const [assignCustomer, assignCustomerResponse] =
+    useAssignCustomerToCfaMutation();
+  const [assignTeamMember, assignTeamMemberResponse] =
+    useAssignTeamMemberToCfaMutation();
+
+  const closeDrawer = () => {
+    setSelectedTab(0);
+    onClose();
+  };
+
+  useEffect(() => {
+    if (_.isEmpty(locationId)) {
+      setEditable(true);
+    } else {
+      setEditable(false);
+    }
+  }, [locationId]);
+
+  useEffect(() => {
+    if (!_.isEmpty(locationId)) {
+      if (selectedTab === 0) {
+        fetch(locationId);
+      } else if (selectedTab === 1) {
+        fetchCfaCustomers({
+          workspaceId: workspaceId,
+          fullFillmentLocationId: locationId,
+        });
+      } else if (selectedTab === 2) {
+        fetchCfaTeamMembers({
+          workspaceId: workspaceId,
+          fullFillmentLocationId: locationId,
+        });
+      }
+    }
+  }, [locationId, selectedTab, workspaceId, openModal]);
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setDetails({
+        fulfillmentLocationId: response.data.id,
+        fulfillmentLocationCode: response.data.fulfillmentLocationCode,
+        fulfillmentAddress: response.data.fulfillmentAddress,
+        GSTNumber: response.data.GSTNumber,
+        postalCode: response.data.postalCode,
+        businessPan: response.data.businessPan,
+        stateId: response.data.stateId,
+        supplierName: response.data.supplierName,
+        country: response.data.country,
+        workspaceId: response.data.workspaceId,
+      });
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (cfaCustomers.isSuccess && cfaCustomers.data) {
+      setCustomersData(
+        cfaCustomers.data?.map((x, i) => {
+          return {
+            id: x.userId ?? `${i}`,
+            customerCode: x.customerCode ?? '-',
+            customerName: x.name ?? '-',
+            mobile: x.phone,
+          };
+        })
+      );
+    }
+  }, [cfaCustomers]);
+
+  useEffect(() => {
+    if (cfaTeamMembers.isSuccess && cfaTeamMembers.data) {
+      setTeamMemberData(
+        cfaTeamMembers.data?.map((x) => {
+          return {
+            id: x.id,
+            teamMemberName: x.buyer.name ?? '-',
+            teamMemberCode: x.buyer.customerCode ?? '-',
+            role: '-',
+          };
+        })
+      );
+    }
+  }, [cfaTeamMembers]);
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={focus ? <img src={SVGS.FileGreen} /> : <img src={SVGS.File} />}
+        />
+      ),
+      tabView: (
+        <CfaDetails
+          editable={editable}
+          locationId={locationId}
+          details={details}
+          updateDetails={setDetails}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Customers"
+          icon={
+            focus ? (
+              <img src={SVGS.UserOutlineGreen} />
+            ) : (
+              <img src={SVGS.UserOutline} />
+            )
+          }
+        />
+      ),
+      tabView: (
+        <CustomerList
+          data={customerData}
+          isLoading={cfaCustomers?.isFetching}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Team Members"
+          icon={
+            focus ? <img src={SVGS.AtSignGreen} /> : <img src={SVGS.AtSign} />
+          }
+        />
+      ),
+      tabView: (
+        <TeamMemberList
+          data={teamMemberData}
+          isLoading={cfaTeamMembers?.isFetching}
+        />
+      ),
+    },
+  ];
+
+  const onSave = () => {
+    if (!_.isEmpty(locationId)) {
+      update(details);
+    } else {
+      create({ ...details, workspaceId: workspaceId });
+    }
+    setEditable(false);
+  };
+
+  useEffect(() => {
+    if (updateResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'CFA details updated successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      closeDrawer();
+      setDetails(emptyState);
+    } else if (updateResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: response.error.data.message,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [updateResponse]);
+
+  useEffect(() => {
+    if (createResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'CFA created successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      closeDrawer();
+      setDetails(emptyState);
+    } else if (createResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: 'Error creating CFA',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createResponse]);
+
+  const onSubmit = (id: string) => {
+    const payload: AssignRequest = {
+      workspaceId: workspaceId,
+      fulfillmentLocationId: locationId,
+      isDefault: true,
+    };
+    if (selectedTab === 1) {
+      assignCustomer({ ...payload, inviteId: id });
+    } else if (selectedTab === 2) {
+      assignTeamMember({ ...payload, teamMemberId: id });
+    }
+  };
+
+  useEffect(() => {
+    if (
+      (selectedTab === 1 &&
+        assignCustomerResponse.isSuccess &&
+        assignCustomerResponse.data) ||
+      (selectedTab === 2 &&
+        assignTeamMemberResponse.isSuccess &&
+        assignTeamMemberResponse.data)
+    ) {
+      setOpenModal(false);
+    }
+  }, [assignCustomerResponse, assignTeamMemberResponse]);
+
+  const getButtonDetails = () => {
+    switch (selectedTab) {
+      case 0:
+        if (editable) {
+          return {
+            buttonText: 'Save Changes',
+            onPress: onSave,
+          };
+        } else {
+          return {
+            buttonText: 'Edit Details',
+            onPress: () => setEditable(true),
+          };
+        }
+      case 1:
+        return {
+          buttonText: 'Add Customer',
+          onPress: () => setOpenModal(true),
+        };
+      case 2:
+        return {
+          buttonText: 'Add Team Member',
+          onPress: () => setOpenModal(true),
+        };
+      default:
+        return {
+          buttonText: '',
+          onPress: () => {},
+        };
+    }
+  };
+
+  return (
+    <Modal visible={open} transparent animationType="fade">
+      <Drawer
+        open={open}
+        onClose={closeDrawer}
+        direction="right"
+        style={styles.drawer}
+      >
+        <DrawerHeader
+          header={Strings.CFA}
+          subHeader={
+            !_.isEmpty(locationId) ? details?.fulfillmentLocationCode : ''
+          }
+          onClose={closeDrawer}
+        />
+        <View style={styles.container}>
+          <View>
+            {!_.isEmpty(locationId) ? (
+              <TabNavigator
+                TabList={tabs}
+                setSelectedTab={setSelectedTab}
+                separator={<Divider style={styles.divider} />}
+              />
+            ) : (
+              <View>
+                <Text
+                  style={{
+                    ...fontConfig.default.regular,
+                    fontSize: 14,
+                    color: colors.manatee.color,
+                    paddingHorizontal: '2%',
+                    paddingVertical: '1%',
+                  }}
+                >
+                  CFA Information
+                </Text>
+                <CfaDetails
+                  editable={true}
+                  locationId={locationId}
+                  details={details}
+                  updateDetails={setDetails}
+                />
+              </View>
+            )}
+          </View>
+        </View>
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={getButtonDetails().buttonText}
+            onPress={getButtonDetails().onPress}
+            gradientColors={Object.values(colors.blueGreenLinearGradient)}
+            textStyle={styles.buttonText}
+          />
+        </View>
+      </Drawer>
+      <SearchModal
+        openModal={openModal}
+        onClose={() => setOpenModal(false)}
+        variant={selectedTab === 1 ? 'customer' : 'team-member'}
+        onSubmit={onSubmit}
+      />
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  drawer: {
+    width: '35%',
+    backgroundColor: colors.darkGunmetal.color,
+    borderColor: colors.onyx.color,
+  },
+  container: {
+    paddingHorizontal: '3%',
+    paddingVertical: '2%',
+    justifyContent: 'space-between',
+    height: '78%',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: '1%',
+  },
+  heading: {
+    ...fontConfig.default.regular,
+    fontSize: 20,
+    color: colors.white.color,
+  },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  divider: {
+    backgroundColor: colors.davysGrey.primary,
+    height: 1,
+    marginVertical: 20,
+  },
+});
+
+export default CfaDetailsDrawer;

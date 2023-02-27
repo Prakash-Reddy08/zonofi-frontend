@@ -1,0 +1,70 @@
+import { colors, fontConfig } from '@zonofi/shared';
+import React from 'react';
+import { Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+
+/* eslint-disable-next-line */
+export interface DrawerHeaderProps {
+  header: string;
+  subHeader: string;
+  onClose: () => void;
+}
+
+export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
+  header,
+  subHeader,
+  onClose,
+}) => {
+  return (
+    <View
+      style={{
+        backgroundColor: colors.gunMetal.teritiary,
+        padding: 20,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Text
+          style={{
+            ...fontConfig.default.regular,
+            fontSize: 22,
+            color: colors.white.color,
+          }}
+        >
+          {header}
+        </Text>
+        <Icon
+          type={'antdesign'}
+          name={'close'}
+          color={colors.manatee.color}
+          size={20}
+          onPress={onClose}
+        />
+      </View>
+      <Divider
+        style={{
+          backgroundColor: colors.davysGrey.primary,
+          height: 1,
+          marginVertical: 20,
+        }}
+      />
+      <Text
+        style={{
+          ...fontConfig.default.regular,
+          fontSize: 20,
+          color: colors.white.color,
+        }}
+      >
+        {subHeader}
+      </Text>
+    </View>
+  );
+};
+
+export default DrawerHeader;

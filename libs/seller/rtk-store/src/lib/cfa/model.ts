@@ -49,7 +49,6 @@ export interface Location {
   PAN: string;
   stateCode: string;
   postalCode: string;
-  textColor?: string;
 }
 
 export interface CfaAddress {}
