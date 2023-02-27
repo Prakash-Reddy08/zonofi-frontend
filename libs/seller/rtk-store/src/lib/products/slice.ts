@@ -1,6 +1,14 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Facets, ProductVariants, Value, ModifiedProducts } from './model';
+import {
+  Facets,
+  ProductVariants,
+  Value,
+  ModifiedProducts,
+  Divisions,
+} from './model';
+import { build } from 'react-native-extended-stylesheet';
+import { productsApi } from './api';
 
 export const PRODUCTS_FEATURE_KEY = 'productsData';
 
@@ -12,6 +20,7 @@ export interface ProductsState {
   facetValue: Value[];
   createProduct: boolean;
   modifiedProductsList: ModifiedProducts[];
+  divisionsList: Divisions[];
 }
 
 export const initialProductsState: ProductsState = {
@@ -22,6 +31,7 @@ export const initialProductsState: ProductsState = {
   facetValue: [],
   createProduct: false,
   modifiedProductsList: [],
+  divisionsList: [],
 };
 
 export const productsSlice = createSlice({
@@ -44,6 +54,17 @@ export const productsSlice = createSlice({
     ) {
       state.modifiedProductsList = action.payload;
     },
+    addDivisions(state, action: PayloadAction<Divisions[]>) {
+      state.divisionsList = action.payload;
+    },
+  },
+  extraReducers(builder) {
+    builder.addMatcher(
+      productsApi.endpoints.getDivisions.matchFulfilled,
+      (state, action) => {
+        productsSlice.caseReducers.addDivisions(state, action);
+      }
+    );
   },
 });
 
@@ -77,4 +98,9 @@ export const getCreateProduct = createSelector(
 export const getModifiedProductsList = createSelector(
   getProductsSliceState,
   (state) => state.modifiedProductsList
+);
+
+export const getDivisionsList = createSelector(
+  getProductsSliceState,
+  (state) => state.divisionsList
 );
