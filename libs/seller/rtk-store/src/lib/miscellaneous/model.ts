@@ -1,8 +1,15 @@
 import { EventType, Notification } from '@notifee/react-native';
 
 export enum ChannelType {
-  Channel='channel',
-  Thread= 'thread'
+  Channel = 'channel',
+  Thread = 'thread',
+}
+
+export enum ThreadTypesEnum {
+  Thread = 'TH',
+  IssueThread = 'THT',
+  SingleThread = 'THS',
+  GroupThread = 'THG',
 }
 export interface Miscellaneous {
   notificationData: {

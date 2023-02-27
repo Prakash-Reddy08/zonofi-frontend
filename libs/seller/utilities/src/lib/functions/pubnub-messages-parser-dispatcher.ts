@@ -18,6 +18,8 @@ import {
   updateChannel,
   updateMediaItems,
   updateMessages,
+  getThreadById,
+  Channel,
 } from '@zonofi/seller-rtk-store';
 import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
@@ -226,15 +228,19 @@ export const parseAndDispatchAddChannelMessages = (
   const messagesObj = [{ ...messages[0] }];
   const message = messagesObj[0];
   const channelType = channelMsgType ?? message?.chnType;
-  const data = getChannelById(channelID);
+
+  const ChannelOrThreadData =
+    channelType !== ThreadTypesEnum.Thread
+      ? getChannelById(channelID)
+      : getThreadById(channelID);
+
   const channelId = message?.cId ?? channelID;
   const latestSentMessageTime = message.sId === userId ? message.cAt : 0;
-  const oldUnreadMessageCount = data?.unreadMessageCount ?? 0;
-  const channel = getChannelById(channelId);
+  const oldUnreadMessageCount = ChannelOrThreadData?.unreadMessageCount ?? 0;
 
-  if (channel) {
-    const channelUpdatedData = {
-      ...channel,
+  if (ChannelOrThreadData) {
+    const updatedData = {
+      ...ChannelOrThreadData,
       latestMessageTime: message.cAt,
       latestSentMessageTime,
       latestMessageId: message._id,
@@ -264,72 +270,16 @@ export const parseAndDispatchAddChannelMessages = (
     );
 
     if (channelType === ThreadTypesEnum.Thread) {
-      // const record = {
-      //   id: channelIdMessege,
-      //   latestSentMessageTime,
-      //   latestMessageId: latestMessage._id,
-      //   textMessage:
-      //     latestMessage.contentType === 'text'
-      //       ? latestMessage.text
-      //       : latestMessage.contentType,
-      //   latestMessageTime: `${latestMessage.createdAt} `,
-      // };
-      // const thread = threadOperations.getThreadsById(updateData.id);
-      // if (latestMessage.messageType === 'CLMC') {
-      //   const getThread = await dispatch(
-      //     threadOperations.getThreadById({
-      //       id: updateData.id,
-      //       unreadMessageCount: 0,
-      //       messageType: latestMessage.messageType,
-      //       messageSubType: latestMessage.messageSubType,
-      //       textMessage:
-      //         latestMessage.contentType === 'text'
-      //           ? latestMessage.text
-      //           : latestMessage.contentType,
-      //       latestMessageTime: `${latestMessage.createdAt} `,
-      //     })
-      //   );
-      //   @ts-ignore
-      //   dispatch(threadOperations.updateThread(record));
-      // } else if (thread) {
-      //   const threadObj = {
-      //     ...updateData,
-      //     //@ts-ignore
-      //     description: threadDescription ?? thread.description,
-      //     textMessage:
-      //       latestMessage.contentType === 'text'
-      //         ? latestMessage.text
-      //         : latestMessage.contentType,
-      //     latestMessageTime: `${latestMessage.createdAt} `,
-      //   };
-      //   dispatch(threadOperations.updateThread(threadObj));
-      // } else {
-      //   dispatch(
-      //     threadOperations.getThreadById({
-      //       id: updateData.id,
-      //       unreadMessageCount: updateData.unreadMessageCount,
-      //     })
-      //   );
-      // }
       // unreadMessegeCountThread();
       // getThreadSorted();
     } else {
-      // if (latestMessage.messageType === 'CLMC') {
-      //   const getChannel = await dispatch(
-      //     threadOperations.getThreadById({
-      //       id: updateData.id,
-      //       unreadMessageCount: 0,
-      //     })
-      //   );
-      // }
-
-      dispatch(updateChannel(channelUpdatedData));
-      unreadMessegeObjectUpdateInTree(channelUpdatedData);
+      dispatch(updateChannel(updatedData as Channel));
+      unreadMessegeObjectUpdateInTree(updatedData);
     }
     sendMessages(messagesObj, receiver);
 
     return {
-      channelUpdatedData,
+      updatedData,
       messagesObj,
       channelId,
       message,
