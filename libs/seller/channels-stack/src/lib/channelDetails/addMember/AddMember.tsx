@@ -21,10 +21,12 @@ import { isWeb, ThreadTypesEnum } from '@zonofi/shared';
 
 export interface AddMemberProps {
   navigation?: any;
-  route: any;
+  route?: any;
   onClose?: any;
   channelDetails?: any;
   setOpenDetails?: any;
+  id?: string;
+  navigateToChannelDetailsScreen: () => void;
 }
 const AddMember: React.FC<AddMemberProps> = (props) => {
   const theme = useTheme() as any;
@@ -32,9 +34,7 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
   const { channelDetails } = props;
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  const id = isWeb() ? props.route : props.route?.params?.channelId;
-
+  const id = isWeb() ? props.route : props.id;
   const [getChannel, res] = useLazyGetChannelMembersQuery();
   const [fetchSentmember] = useLazyGetChannelMembersSentInviteQuery();
   const [addChannelMembers, response2] = useAddChannelMembersMutation();
@@ -61,7 +61,6 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
 
   const onSelect = async () => {
     const channelMembers = Array.from(selectMember.values());
-
     if (id && channelMembers) {
       const channelObj = {
         channelId: id,
@@ -126,10 +125,14 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
             } else {
               dispatch(updateThread(thread));
             }
-            props.setOpenDetails(false);
-            props.navigation(
-              `/admin/communication/threads?threadChannelID=${thread.id}`
-            );
+            if (isWeb()) {
+              props.setOpenDetails(false);
+              props.navigation(
+                `/admin/communication/threads?threadChannelID=${thread.id}`
+              );
+            } else {
+              props.navigateToChannelDetailsScreen();
+            }
           }
         }
       }
@@ -138,7 +141,9 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
     if (isWeb()) {
       props.onClose(false);
     } else {
-      props.navigation.goBack();
+      props.navigateToChannelDetailsScreen();
+
+      // props.navigation.goBack();
     }
   };
 

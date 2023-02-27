@@ -33,10 +33,9 @@ export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
       : getChannelById(channelId);
 
   const onCloseChannelDetails = () => {
-    channelInfo.type === ChannelType.Thread ? 
-    navigate(`/admin/communication/threads?threadChannelID=${channelId}`)
-    :
-    navigate(`/admin/communication/channels?channelId=${channelId}`);
+    channelInfo.type === ChannelType.Thread
+      ? navigate(`/admin/communication/threads?threadChannelID=${channelId}`)
+      : navigate(`/admin/communication/channels?channelId=${channelId}`);
     setOpenDetails(false);
   };
   return (
@@ -47,7 +46,14 @@ export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
       }}
     >
       {showMembers && (
-        <AddMember route={channelId} onClose={() => setShowMembers(false)} channelDetails={channelDetails} navigation={navigate} setOpenDetails={setOpenDetails}/>
+        <AddMember
+          route={channelId}
+          onClose={() => setShowMembers(false)}
+          channelDetails={channelDetails}
+          navigation={navigate}
+          setOpenDetails={setOpenDetails}
+          navigateToChannelDetailsScreen={() => {}}
+        />
       )}
 
       {showEdit && (
