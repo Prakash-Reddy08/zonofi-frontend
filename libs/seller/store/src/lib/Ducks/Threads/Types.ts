@@ -20,6 +20,7 @@ export interface ThreadsPayload {
   client: client[];
   clients: [];
   principals: [];
+  unreadMessageCount?: number;
 }
 
 interface address {

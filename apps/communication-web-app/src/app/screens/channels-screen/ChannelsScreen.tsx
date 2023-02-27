@@ -126,7 +126,7 @@ export const ChannelsScreen = () => {
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
+              navigation(`${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`);
             }}
             navigateToChatScreen={() => navigation('')}
             navigateToCreateChannelsScreen={() => {}}
@@ -140,7 +140,7 @@ export const ChannelsScreen = () => {
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
               navigation(
-                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`
+                `${COMMUNICATION_WEB_APP_ROUTES.THREAD_DETAILS_SCREEN}?threadChannelID=${channelID}`
               );
             }}
             navigateToThreadsDetailsScreen={() => {}}

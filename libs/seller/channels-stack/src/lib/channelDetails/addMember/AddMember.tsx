@@ -7,26 +7,37 @@ import Header from './header';
 import MembersList from './MembersList';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
+  getWorkspaceId,
   getSentAcceptedTeamInvites,
   getWorkspace,
   useAddChannelMembersMutation,
+  getThreadById,
+  dispatch,
+  updateThread,
+  useLazyGetChannelMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import { useLazyGetChannelMembersSentInviteQuery } from '@zonofi/seller-rtk-store';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThreadTypesEnum } from '@zonofi/shared';
 
 export interface AddMemberProps {
   navigation?: any;
   route: any;
   onClose?: any;
+  channelDetails?: any;
+  setOpenDetails?: any;
 }
 const AddMember: React.FC<AddMemberProps> = (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
+  const { channelDetails } = props;
   const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const id = isWeb() ? props.route : props.route?.params?.channelId;
 
+  const [getChannel, res] = useLazyGetChannelMembersQuery();
   const [fetchSentmember] = useLazyGetChannelMembersSentInviteQuery();
-  const [addChannelMembers] = useAddChannelMembersMutation();
+  const [addChannelMembers, response2] = useAddChannelMembersMutation();
   const [selectMember, setSelectMember] = useState(new Map());
   const addMembersList = useAppSelector(getSentAcceptedTeamInvites);
 
@@ -48,15 +59,80 @@ const AddMember: React.FC<AddMemberProps> = (props) => {
     setSelectMember(selectedMember);
   };
 
-  const onSelect = () => {
+  const onSelect = async () => {
     const channelMembers = Array.from(selectMember.values());
 
     if (id && channelMembers) {
       const channelObj = {
         channelId: id,
         channelMembers,
+        channelType: channelDetails.channelType,
+        workspaceId: workspaceId,
+        channelSubType: channelDetails.channelSubType,
       };
-      addChannelMembers(channelObj);
+      const response = await addChannelMembers(channelObj).unwrap();
+      if (response) {
+        const threadMembers = response;
+        const selectId =
+          channelObj.channelSubType === ThreadTypesEnum.IssueThread
+            ? channelObj.channelId
+            : threadMembers.id;
+
+        const threadData = getThreadById(selectId);
+
+        const members =
+          channelObj.channelSubType === ThreadTypesEnum.IssueThread
+            ? //@ts-ignore
+              _.unionBy(threadData.members, threadMembers.members, 'id')
+            : //@ts-ignore
+              [...threadMembers.members];
+
+        const thread =
+          channelObj.channelSubType === ThreadTypesEnum.IssueThread
+            ? {
+                ...threadData,
+                id: threadMembers.id,
+                channelID: threadMembers.id,
+                members,
+                membersCount: { count: threadMembers.membersCount },
+              }
+            : {
+                id: threadMembers.id,
+                channelID: threadMembers.id,
+                members,
+                membersCount: { count: threadMembers.membersCount },
+              };
+
+        if (channelObj.channelSubType === ThreadTypesEnum.IssueThread) {
+          dispatch(updateThread(thread));
+        } else if (
+          channelObj.channelSubType === ThreadTypesEnum.SingleThread ||
+          channelObj.channelSubType === ThreadTypesEnum.GroupThread
+        ) {
+          if (channelObj.channelId !== thread.id) {
+            if (!threadData) {
+              const getThread = await getChannel({
+                id: thread.id ?? '',
+              }).unwrap();
+
+              const record = {
+                ...getThread,
+                membersCount: thread.membersCount,
+              };
+
+              if (record) {
+                dispatch(updateThread(record));
+              }
+            } else {
+              dispatch(updateThread(thread));
+            }
+            props.setOpenDetails(false);
+            props.navigation(
+              `/admin/communication/threads?threadChannelID=${thread.id}`
+            );
+          }
+        }
+      }
     }
 
     if (isWeb()) {
@@ -153,32 +229,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
-
-// const mapStateToProps = ({}, props) => {
-//   let id = props.route?.params?.channelID ?? '';
-//   let teamInvites = invitesOperations.getSentAcceptedTeamInvites();
-//   let invitedUser = teamInvites.map((invitedUser) => invitedUser);
-//   //@ts-ignore
-//   let channelMembers = channelsOperations.getChannelById(id);
-//   let user = userOperations.getUser();
-//   //@ts-ignore
-//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-//   let members = channelMembers?.members?.map((member: any) => {
-//     return member.user;
-//   });
-
-//   let addMembersList = _differenceBy(invitedUser, members, 'id');
-//   console.log('Add members list', addMembersList);
-
-//   return {
-//     addMembersList,
-//     workspaceData,
-//   };
-// };
-
-// const mapDispatchToProps = {
-//   getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-//   addChannelMembers: channelsOperations.addChannelMembers,
-// };
 
 export default AddMember;

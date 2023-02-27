@@ -48,7 +48,7 @@ export const channelsApi = Api.injectEndpoints({
             method: 'POST',
           };
         },
-        transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
+        transformResponse: (response: AddChannelMembersResponse, meta,arg) => {
           return parseAddChannelMembersResponse(response, arg.channelId);
         },
       }
