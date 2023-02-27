@@ -551,7 +551,7 @@ const PrincipalHeader = ({
         </View>
       )}
 
-      {ordersApp &&
+      {/* {ordersApp &&
         !NewAppPrincipalIds?.includes(
           selectedPrincipal?.principalWorkspaceId
         ) &&
@@ -579,7 +579,7 @@ const PrincipalHeader = ({
               )
             }
           </TouchableOpacity>
-        )}
+        )} */}
     </View>
   ) : (
     <View style={[styles.mainView]}>
