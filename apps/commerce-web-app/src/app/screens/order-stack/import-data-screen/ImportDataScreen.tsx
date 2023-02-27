@@ -12,6 +12,8 @@ export const ImportDataScreen: React.FC = () => {
       <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
         hii
       </LinearGradientCard>
-      </>
+    </>
    )  
 }
+
+export default ImportDataScreen
