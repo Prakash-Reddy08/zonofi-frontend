@@ -30,3 +30,4 @@ export * from './products';
 export * from './schemes';
 export * from './threads';
 export * from './cfa';
+export * from './division';

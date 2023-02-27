@@ -11,13 +11,13 @@ import { View } from 'react-native';
 import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
 
-interface FulfillmentProps {
+interface SalesSettingsProps {
   workspaceData: any;
   token: string;
   route: any;
 }
 
-const Fulfillment: React.FC<FulfillmentProps> = ({
+const SalesSettings: React.FC<SalesSettingsProps> = ({
   workspaceData,
   token,
   route,
@@ -72,4 +72,4 @@ const mapStateToProps = () => {
     token,
   };
 };
-export default connect(mapStateToProps, null)(Fulfillment);
+export default connect(mapStateToProps, null)(SalesSettings);

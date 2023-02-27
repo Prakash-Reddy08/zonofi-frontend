@@ -64,19 +64,6 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
-    getDivisions: builder.query<
-      Divisions[],
-      {
-        workspaceId: string;
-      }
-    >({
-      query(args) {
-        return {
-          url: `division?workspaceId=${args.workspaceId}`,
-          method: 'GET',
-        };
-      },
-    }),
     addDivisionsToProduct: builder.mutation<
       AddDivisionsToProductResponse,
       {
@@ -101,6 +88,5 @@ export const {
   useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
   useGetTaxCategoryQuery,
-  useLazyGetDivisionsQuery,
   useAddDivisionsToProductMutation,
 } = productsApi;

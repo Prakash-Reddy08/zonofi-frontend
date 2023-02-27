@@ -38,7 +38,6 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
   const [selectedState, setSelectedState] = useState(
     !_.isEmpty(locationId) ? details?.stateId ?? '' : ''
   );
-  const [text, setText] = useState('');
   React.useEffect(() => {
     if (states.isSuccess && states.data) {
       setStateList(
@@ -160,7 +159,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
             ) : (
               <FloatingLabelInput
                 label={x.label}
-                initialValue={x.initialValue ?? text}
+                initialValue={x.initialValue}
                 validationRules={x.validationRules}
                 onChangeText={(text) => x.onChange(text)}
               />
