@@ -18,7 +18,6 @@
     "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
-      "@zonofi/commerce-cfa-stack": ["libs/commerce/cfa-stack/src/index.ts"],
       "@zonofi/commerce-design-system": [
         "libs/commerce/design-system/src/index.ts"
       ],
@@ -30,6 +29,9 @@
       ],
       "@zonofi/commerce-products-stack": [
         "libs/commerce/products-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-sales-settings-stack": [
+        "libs/commerce/sales-settings-stack/src/index.ts"
       ],
       "@zonofi/commerce-schemes-stack": [
         "libs/commerce/schemes-stack/src/index.ts"

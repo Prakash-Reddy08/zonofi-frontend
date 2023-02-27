@@ -6,48 +6,42 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 export interface TabNavigatorProps {
   TabList: TabBarItem[];
   setSelectedTab?: (id: number) => void;
+  separator?: JSX.Element;
 }
 
 interface TabBarItem {
-  tabName: string;
+  tabOption: (focus: boolean) => JSX.Element;
   tabView: JSX.Element;
 }
 
 export const TabNavigator: React.FC<TabNavigatorProps> = ({
   TabList,
   setSelectedTab,
+  separator,
 }) => {
   const tabs = TabList.length === 0 ? 1 : TabList.length;
-  const TAB_SIZE = 100 / tabs;
+  const TAB_SIZE = 100 / tabs + 1;
   const [selectedId, setSelectedId] = useState(0);
   return (
     <>
-      <View style={{ flexDirection: 'row', width: '100%' }}>
+      <View
+        style={{ flexDirection: 'row', width: '100%', alignItems: 'center' }}
+      >
         {TabList.map((item, index) => {
           return (
             <TouchableOpacity
-              style={{ width: `${TAB_SIZE}%` }}
+              style={{ width: `${TAB_SIZE}%`, paddingHorizontal: 5 }}
               onPress={() => {
                 setSelectedId(index);
                 setSelectedTab && setSelectedTab(index);
               }}
             >
-              <View style={{ width: 'fit-content' }}>
-                <Text
-                  style={
-                    index === selectedId
-                      ? styles.selectedTab
-                      : styles.unselectedTab
-                  }
-                >
-                  {item.tabName}
-                </Text>
-                <View style={index === selectedId && styles.highLight} />
-              </View>
+              {item.tabOption(index === selectedId)}
             </TouchableOpacity>
           );
         })}
       </View>
+      {separator}
       {TabList[selectedId].tabView}
     </>
   );

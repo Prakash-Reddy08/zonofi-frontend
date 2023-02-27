@@ -1,11 +1,11 @@
 {
   "version": 2,
   "projects": {
-    "commerce-cfa-stack": "libs/commerce/cfa-stack",
     "commerce-design-system": "libs/commerce/design-system",
     "commerce-ledger-stack": "libs/commerce/ledger-stack",
     "commerce-order-stack": "libs/commerce/order-stack",
     "commerce-products-stack": "libs/commerce/products-stack",
+    "commerce-sales-settings-stack": "libs/commerce/sales-settings-stack",
     "commerce-schemes-stack": "libs/commerce/schemes-stack",
     "commerce-web-app": "apps/commerce-web-app",
     "commerce-web-app-e2e": "apps/commerce-web-app-e2e",
