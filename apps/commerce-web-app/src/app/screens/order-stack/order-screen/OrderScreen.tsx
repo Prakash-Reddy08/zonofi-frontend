@@ -7,7 +7,7 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { colors, LinearGradientCard, LoadingSpinner, OrderStatus } from '@zonofi/shared';
+import { colors, LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import { View } from 'react-native';
 import { FAB } from 'react-native-paper';
 import { ROUTES } from '../../../navigation';
@@ -100,8 +100,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-              status: filters,
-            })
+                status: filters,
+              })
             : '',
       });
     }
@@ -139,7 +139,7 @@ export const OrderScreen: React.FC = () => {
             totalAmountSaved={response?.data?.totalAmountSaved ?? '0'}
           />
           <OrderList
-            orderList={selectedPrincipal?.type === 'P' ? response?.data?.order : response?.data?.order?.filter((x) => x.status !== OrderStatus.PAYMENT_AUTHORIZED)}
+            orderList={response?.data?.order}
             handleSortBy={handleSortBy}
             sortByOrderValue={sortByOrderValue}
             setSortByOrderValue={setSortByOrderValue}

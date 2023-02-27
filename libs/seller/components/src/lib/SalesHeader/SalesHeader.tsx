@@ -241,12 +241,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity
-            onPress={() => {
-              dispatchSearchKey(text);
-              console.log(text, 'search');
-            }}
-          >
+          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
@@ -390,7 +385,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </TouchableOpacity>
         )}
-        {schemesApp && buttonVariant === 'CreateScheme' && (
+        {/* {schemesApp && buttonVariant === 'CreateScheme' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -410,7 +405,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
               Create Scheme
             </Text>
           </TouchableOpacity>
-        )}
+        )} */}
         {invoices && (
           <View
             style={{
