@@ -7,8 +7,7 @@ import {
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 import { store } from '../../lib';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { authenticationTokenOperations } from '@zonofi/seller-store' 
+
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
 import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
@@ -26,10 +25,9 @@ const baseQuery = fetchBaseQuery({
   
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    const token = authenticationTokenOperations.getAllTokens().token
+    const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiODNkM2ZkNWYtZmQzMy00ZjhjLWFlOWYtYjIyMWFlOGQwYjk1In0sImlhdCI6MTY3NzQ4NDk4NCwiZXhwIjoxNjc5OTA0MTg0fQ.w7OpZD4r0LlhSlFghzkhT_5Z-CsrygTdYWWb3n7og9s'
     const TOKEN = !_.isUndefined(accessToken) ? accessToken : token
     
-    console.log(TOKEN, 'accessToken');
     if (TOKEN) {
       headers.set('authorization', `Bearer ${TOKEN}`);
     }
