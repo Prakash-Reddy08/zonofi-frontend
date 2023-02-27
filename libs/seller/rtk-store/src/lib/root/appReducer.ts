@@ -1,5 +1,6 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { Api } from '../api/root-api';
+import {API} from '../api/api'
 import { userSlice } from '../auth';
 import { channelsSlice } from '../channels';
 import { eventsSlice } from '../events';
@@ -34,6 +35,7 @@ const messagesPersistConfig = {
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
+  [API.reducerPath]: API.reducer,
   [userSlice.name]: userSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,

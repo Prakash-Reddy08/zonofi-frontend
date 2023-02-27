@@ -5,11 +5,12 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Cell, PieChart, Pie, ResponsiveContainer, Legend } from 'recharts';
 import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';
-import {
-  getUserPreferencesState,
-  useAppSelector,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
+// import {
+//   getUserPreferencesState,
+//   useAppSelector,
+//   store,
+//   SelectedDateFilterType,
+// } from '@zonofi/seller-store';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
@@ -18,30 +19,31 @@ import { useLazyGetPaymentModeGraphDataQuery } from '@zonofi/seller-rtk-store';
 
 interface PaymentsModeGraphProps {
   workspaceID: string;
-  // paymentModeData: any;
+  date: any;
 }
 
 interface Response {
   countTransactions: number;
   valueTransactions: number;
   paymentMode: string;
+
 }
 
 const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
   workspaceID,
-  // paymentModeData,
+  date
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters
-    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
-    : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+  // const userPreferencesData = useAppSelector(() => getUserPreferencesState(store.getState()));
+  // const date = userPreferencesData?.selectedDateFilters
+  //   ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
+  //   : {
+  //     endDate: moment().format('DD/MM/YYYY'),
+  //     startDate: moment().format('DD/MM/YYYY'),
+  //     type: 'Today',
+  //   };
 
   const [isLoading, setIsLoading] = useState(true);
   const RADIAN = Math.PI / 180;

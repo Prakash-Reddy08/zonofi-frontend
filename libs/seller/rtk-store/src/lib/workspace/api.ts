@@ -1,6 +1,7 @@
 import { Api } from '../../lib';
 import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
+import {addWorkspace} from './slice'
 import _ from 'lodash';
 
 export const workspaceApi = Api.injectEndpoints({
@@ -15,6 +16,8 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
+         const workspaces = data.map(x => ({...x, isInZonoMoney: true, isPaymentInvoicesAvailable: true }))
+          dispatch(addWorkspace(workspaces))
           data.map(async (workspace) => {
             //defaultChannels
             if (workspace?.channels) {

@@ -97,7 +97,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
-      LatestOrderDetailsRequest
+      {body: LatestOrderDetailsRequest; workspaceId: string}
     >({
       query(args) {
         return {

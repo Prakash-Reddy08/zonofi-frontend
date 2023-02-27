@@ -6,7 +6,6 @@ import moment from 'moment';
 import React, { useEffect } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useAppSelector, getClaimsState } from '@zonofi/seller-store';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
@@ -15,14 +14,12 @@ import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
 
 interface ClaimsProps {
   selectedPrincipal: any;
-  // claimsData: any;
   claimIds?: string;
   workspaceId?: string;
 }
 
 export const Claims: React.FC<ClaimsProps> = ({
   selectedPrincipal,
-  // claimsData,
   workspaceId,
 }) => {
   const linkTo = useLinkTo();
@@ -34,16 +31,9 @@ export const Claims: React.FC<ClaimsProps> = ({
       getClaimData();
     }
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
-  const [fetch] = useLazyGetLatestClaimQuery()
+  const [fetch, response] = useLazyGetLatestClaimQuery()
 
   async function getClaimData() {
-    // await claimsData(
-    //   {
-    //   sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    //   customerId: selectedPrincipal?.inviteId,
-    //   requestedTotalItems: 1,
-    // }
-    // );
     try {
       await fetch({
 
@@ -59,8 +49,8 @@ export const Claims: React.FC<ClaimsProps> = ({
 
   //TODOMIGRASTORE
   //Add get latest claim slice update in new rtk store slice
-  const claimsState = useAppSelector(getClaimsState);
-  console.log(claimsState, ' claimsState');
+  const claimsState = response?.data ? {claim: response?.data[0]} : undefined;
+  console.log(claimsState, 'claimsState');
   console.log(claimsState?.claim?.status, 'claimsState?.claim?.status');
   const ClaimType = getClaimType(
     claimsState?.claim?.status ?? '',
@@ -557,7 +547,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       data={getData(ClaimType)}
       footer={getFooter(ClaimType)}
       footerVariant={getFooterVariant(ClaimType)}
-      isLoading={claimsState?.isLoading}
+      isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(

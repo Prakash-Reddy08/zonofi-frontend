@@ -6,12 +6,6 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
-import {
-  useAppSelector,
-  getOrdersState,
-  OrdersState,
-  channelsOperations,
-} from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
 import { currencyFormat, envConfig } from '@zonofi/seller-helpers';
 import {
@@ -19,25 +13,22 @@ import {
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
-import { useLazyGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
+import { useLazyGetLatestOrderQuery, getAllChannels } from '@zonofi/seller-rtk-store';
 interface OrdersProps {
   selectedPrincipal: any;
   customerId?: string;
-  // getOrders: any;
   workspaceId: string;
 }
 
 export const Orders: React.FC<OrdersProps> = ({
   selectedPrincipal,
   customerId,
-  // getOrders,
   workspaceId,
 }) => {
   const linkTo = useLinkTo();
-  const [fetch] = useLazyGetLatestOrderQuery()
+  const [fetch, response] = useLazyGetLatestOrderQuery()
 
-  const channelID = channelsOperations
-    ?.getAllChannels()
+  const channelID = getAllChannels()
     ?.find(
       (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
     )?.id;
@@ -61,10 +52,10 @@ export const Orders: React.FC<OrdersProps> = ({
     }
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
 
-  const orderState: OrdersState = useAppSelector(getOrdersState);
 
-  const order = orderState?.data ? orderState?.data[0] : undefined;
+  const order = response?.data ? response?.data : undefined;
 
+  console.log('latestOrder', order)
 
   const getOrderVariant = (type: string) => {
     switch (type) {
@@ -335,14 +326,14 @@ export const Orders: React.FC<OrdersProps> = ({
   const getEmptyState = () => {
     if (_.isEmpty(selectedPrincipal?.principalWorkspaceId)) {
       return true;
-    } else if (orderState?.isLoading) {
+    } else if (response?.isLoading) {
       return false;
     }
     //@ts-ignore
-    else if (orderState?.data?.error) {
+    else if (response?.data?.error) {
       return true;
     } else {
-      return _.isUndefined(orderState.data) || _.isEmpty(orderState.data);
+      return _.isUndefined(response?.data) || _.isEmpty(response?.data);
     }
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -360,7 +351,7 @@ export const Orders: React.FC<OrdersProps> = ({
       data={getData(OrderType)}
       footer={getFooter(OrderType)}
       footerVariant={getFooterVariant(OrderType)}
-      isLoading={orderState.isLoading}
+      isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(

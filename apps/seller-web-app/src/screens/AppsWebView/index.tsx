@@ -10,3 +10,4 @@ export { default as CommerceCreateScheme } from './commerce/create-scheme';
 
 export { default as CommerceLedger } from './commerce/ledger';
 export { default as CommerceProducts } from './commerce/products';
+export { default as HomeView} from './commerce/home';

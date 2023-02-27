@@ -193,7 +193,7 @@ export interface LatestClaimDetailsRequest {
   requestedTotalItems: number;
 }
 
-export interface LatestClaimDetailsData {
+export interface LatestClaimDetailsDataResponse {
   id: string;
   documentDate: string;
   customerId: string;
@@ -225,6 +225,3 @@ export interface ActivitiesCount {
   claimedActivities: number;
 }
 
-export interface LatestClaimDetailsDataResponse extends Array<LatestClaimDetailsDatas>v{
-  
-}

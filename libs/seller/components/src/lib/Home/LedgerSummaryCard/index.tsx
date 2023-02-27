@@ -1,5 +1,5 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
-import { useLazyGetPartyAccountLedgerDetailsQuery } from '@zonofi/seller-rtk-store';
+import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -8,7 +8,6 @@ import { useTheme } from 'react-native-paper';
 
 interface LedgerSummaryCardProps {
   linkedWorkspaceID?: string;
-  // ledgerBalance?: any;
   workSpaceId: string;
 }
 
@@ -23,14 +22,13 @@ interface Response {
 
 const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   linkedWorkspaceID,
-  // ledgerBalance,
   workSpaceId,
 }) => {
   const theme = useTheme() as any;
   const { fonts } = theme;
   const [data, setData] = useState<Response>(null);
   const [loading, setLoading] = useState(false);
-  const [fetch] = useLazyGetPartyAccountLedgerDetailsQuery()
+  const [fetch] = useLazyGetPrincipalLedgerBalanceQuery()
 
   const getBalance = async () => {
     setLoading(true)
@@ -43,6 +41,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
           toDate: getCurrentFinancialYearDates()?.thisFiscalEnd
         }
       }).unwrap();
+      console.log('ledgerBalaceRes', response)
       setData(response);
       setLoading(false);
     } catch (error) {

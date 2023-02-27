@@ -16,6 +16,8 @@ export const initialInviteState: InviteState = {
   principalInvite: [],
 };
 
+
+
 export const inviteSlice = createSlice({
   name: INVITE_FEATURE_KEY,
   initialState: initialInviteState,
@@ -61,4 +63,9 @@ export const getTeamInvites = createSelector(
 export const getPrincipalInvite = createSelector(
   getInviteSliceState,
   (state) => state.principalInvite
+);
+
+export const getPendingTeamInvites = createSelector(
+  getInviteSliceState,
+  (state) => state.teamInvites.filter((i) => ['P', 'N'].includes(i.inviteStatus))
 );

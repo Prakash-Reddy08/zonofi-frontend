@@ -4,13 +4,14 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import _ from 'lodash';
-import {
-  getDayBookState,
-  DueTodayByCustomerSegment,
-  useAppSelector,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
+// import {
+//   getDayBookState,
+//   DueTodayByCustomerSegment,
+//   useAppSelector,
+//   getUserPreferencesState,
+//   SelectedDateFilterType,
+//   store,
+// } from '@zonofi/seller-store';
 import { InvoiceAgingCode, InvoiceAging as aging } from '../types/enum';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
@@ -18,20 +19,20 @@ import { useLazyGetInvoiceAgingGraphDataQuery } from '@zonofi/seller-rtk-store';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
-  // invoiceAgingData: any;
+  date: any;
 }
 export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   workspaceID,
-  // invoiceAgingData,
+  date
 }) => {
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters
-    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
-    : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+  // const userPreferencesData = useAppSelector(() => getUserPreferencesState(store.getState()));
+  // const date = userPreferencesData?.selectedDateFilters
+  //   ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
+  //   : {
+  //     endDate: moment().format('DD/MM/YYYY'),
+  //     startDate: moment().format('DD/MM/YYYY'),
+  //     type: 'Today',
+  //   };
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetch] = useLazyGetInvoiceAgingGraphDataQuery();
@@ -105,7 +106,7 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   const arrangeInvoiceAging = (items) => {
     const order = invoiceAgingOrder;
     const finalOrder = order.map((value) => {
-      let output = items.filter((item) => {
+      const output = items.filter((item) => {
         if (item.durationType === value) {
           return item;
         }

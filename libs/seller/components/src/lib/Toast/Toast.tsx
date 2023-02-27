@@ -3,6 +3,7 @@ import {
   useAppSelector,
   hideToast,
   dispatch,
+  store,
 } from '@zonofi/seller-store';
 import React from 'react';
 import {
@@ -21,7 +22,7 @@ const isWebPlatform = true;
 export interface ToastComponentProps {}
 
 export const ToastComponent: React.FC<ToastComponentProps> = () => {
-  const toast = useAppSelector((state) => getToastState(state));
+  const toast = useAppSelector(() => getToastState(store.getState()));
 
   return (
     <Snackbar

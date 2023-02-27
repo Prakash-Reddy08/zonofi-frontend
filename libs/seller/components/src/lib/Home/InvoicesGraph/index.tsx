@@ -13,11 +13,6 @@ import {
 } from 'recharts';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import _ from 'lodash';
-import {
-  getUserPreferencesState,
-  useAppSelector,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
@@ -26,23 +21,15 @@ import { useLazyGetInvoiceDailyReportsGraphDataQuery } from '@zonofi/seller-rtk-
 
 interface InvoicesGraphProps {
   workspaceID: string;
-  // InvoiceData: any;
+  date: any;
 }
 const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
   workspaceID,
-  // InvoiceData,
+  date,
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters
-    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
-    : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
   const [isLoading, setIsLoading] = useState(true);
   const [fetch] = useLazyGetInvoiceDailyReportsGraphDataQuery()
   const getData = async () => {
@@ -69,11 +56,11 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
       // }
     } catch (error) {
       setIsLoading(false);
-
     }
 
   };
-  useEffect(() => {
+
+  React.useEffect(() => {
     if (workspaceID) {
       getData();
     }

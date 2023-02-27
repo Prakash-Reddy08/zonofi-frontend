@@ -120,7 +120,7 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
-    LedgerSignUrl: builder.mutation<
+    getLedgerSignUrl: builder.mutation<
       signedUrlResponse,
       { params: signedUrlRequest }
     >({
@@ -147,5 +147,5 @@ export const {
   useGetPartyAccountLedgerDetailsQuery,
   useLazyGetPartyAccountLedgerDetailsQuery,
   useGetLatestClaimQuery,
-  useLazyGetLatestClaimQuery,
+  // useLazyGetLatestClaimQuery,
 } = ledgerApi;

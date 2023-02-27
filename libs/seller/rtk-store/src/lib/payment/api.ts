@@ -20,7 +20,7 @@ import {
   CustomerTransactionsGraphData,
   CustomerTransactionsGraphResponse,
 } from './model';
-import { Api } from '../../lib';
+import { Api, API } from '../../lib';
 import _ from 'lodash';
 import { UseQuery } from '@reduxjs/toolkit/dist/query/react/buildHooks';
 
@@ -167,6 +167,11 @@ export const paymentApi = Api.injectEndpoints({
             };
       },
     }),
+  }),
+});
+
+export const paymentGraphApi = API.injectEndpoints({
+  endpoints: (builder) => ({
     getPaymentModeGraphData: builder.query<
       PaymentModeGraphResponse,
       GraphRequest
@@ -191,8 +196,9 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
-  }),
-});
+  })
+})
+
 
 export const {
   useCreatePaymentWithOutTokenMutation,
@@ -207,8 +213,11 @@ export const {
   useLazyPaymentSummaryDetailsQuery,
   useGetCustomerSearchRecordsQuery,
   useLazyGetCustomerSearchRecordsQuery,
+} = paymentApi;
+
+export const {
   useLazyGetPaymentModeGraphDataQuery,
   useGetPaymentModeGraphDataQuery,
   useLazyGetCustomerTransactionsGraphDataQuery,
   useGetCustomerTransactionsGraphDataQuery,
-} = paymentApi;
+} = paymentGraphApi

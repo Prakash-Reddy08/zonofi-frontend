@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api, API } from '../../lib';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -53,40 +53,48 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    getInvoiceAgingGraphData: builder.query<
-      InvoiceAgingGraphDataResponse,
-      GraphDataRequest
-    >({
-      query(params) {
-        return {
-          url: `api/reports/get-invoice-aging-report`,
-          method: 'GET',
-          params: params,
-        };
-      },
-    }),
-    getInvoiceDailyReportsGraphData: builder.query<
-      InvoiceReportsGraphDataResponse,
-      GraphDataRequest
-    >({
-      query(params) {
-        return {
-          url: `api/reports/get-daily-invoice-reports`,
-          method: 'GET',
-          params: params,
-        };
-      },
-    }),
   }),
 });
+
+export const invoiceGraphApi = API.injectEndpoints({
+  endpoints: (builder) => ({
+    getInvoiceAgingGraphData: builder.query<
+    InvoiceAgingGraphDataResponse,
+    GraphDataRequest
+  >({
+    query(params) {
+      return {
+        url: `api/reports/get-invoice-aging-report`,
+        method: 'GET',
+        params: params,
+      };
+    },
+  }),
+  getInvoiceDailyReportsGraphData: builder.query<
+    InvoiceReportsGraphDataResponse,
+    GraphDataRequest
+  >({
+    query(params) {
+      return {
+        url: `api/reports/get-daily-invoice-reports`,
+        method: 'GET',
+        params: params,
+      };
+    },
+  }),
+  })
+})
 
 export const {
   useGetInvoiceDetailsBySellerMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
+} = invoiceApi;
+
+export const {
   useGetInvoiceAgingGraphDataQuery,
   useLazyGetInvoiceAgingGraphDataQuery,
   useLazyGetInvoiceDailyReportsGraphDataQuery,
   useGetInvoiceDailyReportsGraphDataQuery,
-} = invoiceApi;
+} = invoiceGraphApi

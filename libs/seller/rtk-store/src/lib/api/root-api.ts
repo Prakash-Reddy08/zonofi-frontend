@@ -7,8 +7,12 @@ import {
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 import { store } from '../../lib';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+import { authenticationTokenOperations } from '@zonofi/seller-store' 
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
 import { getConfigValue } from '@zonofi/shared';
+import _ from 'lodash';
+
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -19,11 +23,15 @@ export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
+  
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    console.log(accessToken, 'accessToken');
-    if (accessToken) {
-      headers.set('authorization', `Bearer ${accessToken}`);
+    const token = authenticationTokenOperations.getAllTokens().token
+    const TOKEN = !_.isUndefined(accessToken) ? accessToken : token
+    
+    console.log(TOKEN, 'accessToken');
+    if (TOKEN) {
+      headers.set('authorization', `Bearer ${TOKEN}`);
     }
     return headers;
   },

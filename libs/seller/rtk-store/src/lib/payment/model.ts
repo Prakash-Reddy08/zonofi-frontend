@@ -497,7 +497,7 @@ interface PaymentModeGraphData {
   valueTransactions: number;
   paymentMode: string;
 }
-export interface PaymentModeGraphResponse extends Array<PaymentModeGraphData> {}
+export type PaymentModeGraphResponse = Array<PaymentModeGraphData>
 
 export interface CustomerTransactionsGraphData {
   xAxis: string;
@@ -507,5 +507,4 @@ export interface CustomerTransactionsGraphData {
   valueTransactions: number;
 }
 
-export interface CustomerTransactionsGraphResponse
-  extends Array<CustomerTransactionsGraphData> {}
+export type CustomerTransactionsGraphResponse = Array<CustomerTransactionsGraphData>

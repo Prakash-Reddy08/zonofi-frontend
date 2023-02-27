@@ -8,6 +8,7 @@ import {
   View,
   TouchableOpacity,
 } from 'react-native';
+import {useLazyGetTeamInviteQuery} from '@zonofi/seller-rtk-store'
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Api } from '@zonofi/seller-helpers';
@@ -16,25 +17,25 @@ import _ from 'lodash';
 interface InviteModalProps {
   setModalVisible: (visible: boolean) => void;
   modalVisible: boolean;
-  getReceivedTeamInvites: any;
   inviteId: string;
 }
 
 const InviteModal: React.FC<InviteModalProps> = ({
   setModalVisible,
   modalVisible,
-  getReceivedTeamInvites,
   inviteId,
 }) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
+
+  const [fetchReceivedTeamInvites] = useLazyGetTeamInviteQuery()
 
   const onAcceptInvite = async () => {
     if (!_.isEmpty(inviteId)) {
       const response = await Api.put(`teaminvite/accept/${inviteId}`);
       if (response?.status === 200) {
         console.log(response, 'Success Accept');
-        await getReceivedTeamInvites();
+        await fetchReceivedTeamInvites();
       }
       if (response) {
         console.log(response, 'Error accept modal');
