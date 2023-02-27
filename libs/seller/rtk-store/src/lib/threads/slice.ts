@@ -5,6 +5,7 @@ import {
   EntityState,
   PayloadAction,
 } from '@reduxjs/toolkit';
+import { ThreadTypesEnum } from '@zonofi/shared';
 import { channelsApi } from '../channels';
 import { RootState } from '../root';
 import { threadsApi } from './api';
@@ -109,7 +110,10 @@ export const threadsSlice = createSlice({
     builder.addMatcher(
       channelsApi.endpoints.addChannelMembers.matchFulfilled,
       (state, action) => {
-        if (action.payload?.channelType === 'TH') {
+        if (
+          action.payload?.channelType === 'TH' &&
+          action.payload?.channelSubType === ThreadTypesEnum.IssueThread
+        ) {
           threadsSlice.caseReducers.updateThread(
             state,
             getThread(action.payload, action.type)

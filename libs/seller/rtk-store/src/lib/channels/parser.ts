@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { ChannelAccessType } from '@zonofi/shared';
+import { ChannelAccessType, ThreadTypesEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import {
   AddChannelMembersResponse,
@@ -8,7 +8,7 @@ import {
   CreateCustomerChannel,
   EditChannel,
 } from './model';
-import { getChannelById } from '../../lib';
+import { getChannelById, getThreadById } from '../../lib';
 
 export const channelParser = (channel: Channel, existingChannel?: Channel) => {
   return initializeChannel(channel, existingChannel);
@@ -65,7 +65,7 @@ export const parseAddChannelMembersResponse = (
   addChannelMembersResponse: AddChannelMembersResponse,
   channelId: string
 ) => {
-  const channelData = getChannelById(channelId);
+  const channelData = getChannelById(addChannelMembersResponse.channelId);
 
   if (addChannelMembersResponse.members) {
     const members = [
@@ -79,6 +79,14 @@ export const parseAddChannelMembersResponse = (
         ...channelData,
         members: teamMembers,
         membersCount: teamMembers?.length,
+        id: addChannelMembersResponse.channelId,
+      };
+      return channel;
+    } else {
+      const channel: Channel = {
+        members: teamMembers,
+        membersCount: teamMembers?.length,
+        id: addChannelMembersResponse.channelId,
       };
       return channel;
     }
