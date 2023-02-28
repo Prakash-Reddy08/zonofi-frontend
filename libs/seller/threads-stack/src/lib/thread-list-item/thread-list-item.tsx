@@ -55,7 +55,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
         dispatch(
           updateThread({
             ...thread,
-            unreadMessageCount: 0,
+            unreadMessageCount: null,
           })
         );
         setSearchParams({ threadChannelID: thread?.id });
@@ -86,7 +86,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
             style={[
               styles.textDescriptionStyle,
               {
-                color: 'white',
+                color: '#9295a5',
               },
             ]}
           >
@@ -154,13 +154,13 @@ const styles = EStyleSheet.create({
     height: 42,
   },
   textDescriptionStyle: {
-    marginLeft: '3%',
+    marginLeft: '1%',
     fontSize: 12,
     fontFamily: 'Fira Sans',
     marginTop: 3.3,
   },
   mainContainerView: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     width: '56%',
     height: 42,
     marginLeft: '2%',
@@ -189,7 +189,7 @@ const styles = EStyleSheet.create({
     font: 'normal normal normal 10px Fira Sans',
   },
   unreadMessageCountViewStyle: {
-    width: '15.5%',
+    width: '17.5%',
     height: 42,
     marginLeft: '2%',
     alignItems: 'flex-end',
