@@ -9,6 +9,7 @@ import {
   dispatch,
   selectChannelInfo,
   Thread,
+  updateThread,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
@@ -48,7 +49,15 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
     <TouchableOpacity
       style={styles.mainitemThread}
       onPress={() => {
-        dispatch(selectChannelInfo({ id: thread?.id, type: ChannelType.Thread }));
+        dispatch(
+          selectChannelInfo({ id: thread?.id, type: ChannelType.Thread })
+        );
+        dispatch(
+          updateThread({
+            ...thread,
+            unreadMessageCount: 0,
+          })
+        );
         setSearchParams({ threadChannelID: thread?.id });
       }}
     >
@@ -71,6 +80,18 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
           >
             {renderThreadName()}
           </View>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              styles.textDescriptionStyle,
+              {
+                color: 'white',
+              },
+            ]}
+          >
+            {thread?.latestMessage ?? thread?.description}
+          </Text>
         </View>
       )}
       <View style={styles.unreadMessageCountViewStyle}>
@@ -81,11 +102,11 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
               : styles.renderTimerStylesWithouUnreadCount,
           ]}
         >
-          {/* {renderTimer()} */}
+          {renderTimer()}
         </Text>
         {thread?.unreadMessageCount && thread?.unreadMessageCount > 0 && (
           <View style={styles.unreadMsgCountView}>
-            <Text style={{color:"white"}}>{thread?.unreadMessageCount ?? 0}</Text>
+            <Text style={{ color: 'white' }}>{thread?.unreadMessageCount}</Text>
           </View>
         )}
       </View>
@@ -142,7 +163,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     width: '56%',
     height: 42,
-    marginLeft: "2%"
+    marginLeft: '2%',
   },
   customerAvtarStyles: {
     width: '20%',

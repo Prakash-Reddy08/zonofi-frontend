@@ -21,6 +21,8 @@ import {
   getThreadById,
   Channel,
   updateThread,
+  unreadMessageCountThread,
+  getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
 import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
@@ -31,7 +33,6 @@ import {
 import { publishMediaItems } from './media-operations';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
-import { getThreadsById } from '@zonofi/seller-store';
 
 export interface ChannelEntity {
   id: string;
@@ -239,8 +240,6 @@ export const parseAndDispatchAddChannelMessages = (
 
   const latestSentMessageTime = message.sId === userId ? message.cAt : 0;
   const oldUnreadMessageCount = ChannelOrThreadData?.unreadMessageCount ?? 0;
-        //@ts-ignore
-  const threadDescription = message?.data?.description;
 
   if (ChannelOrThreadData) {
     const updatedData = {
@@ -274,31 +273,9 @@ export const parseAndDispatchAddChannelMessages = (
     );
 
     if (channelType === ThreadTypesEnum.Thread) {
-      const thread233 = getThreadById(channelId);
-
-      console.log(thread233,"90o00o0")
-      const threadObj = {
-        ...updatedData,
-              //@ts-ignore
-        description: threadDescription ?? thread233.description,
-        textMessage:
-              //@ts-ignore
-        message.contentType === 'text'
-            ? message.text
-                  //@ts-ignore
-            : message.contentType,
-                  //@ts-ignore
-        latestMessageTime: `${message.createdAt} `,
-        id:thread233?.id,
-        ...thread233
-      };
-      dispatch(updateThread(threadObj));
-      // unreadMessegeCountThread();
-      // getThreadSorted();
-
-      dispatch(updateThread(updatedData));
-      // unreadMessegeCountThread();
-      // getThreadSorted()
+      dispatch(updateThread({ ...updatedData, latestMessage: message?.text }));
+      unreadMessageCountThread();
+      getThreadsSorted();
     } else {
       dispatch(updateChannel(updatedData as Channel));
       unreadMessegeObjectUpdateInTree(updatedData);
