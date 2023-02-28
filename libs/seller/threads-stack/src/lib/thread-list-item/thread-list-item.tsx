@@ -48,7 +48,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
     <TouchableOpacity
       style={styles.mainitemThread}
       onPress={() => {
-        dispatch(selectChannelInfo({id:thread?.id, type:ChannelType.Thread}));
+        dispatch(selectChannelInfo({ id: thread?.id, type: ChannelType.Thread }));
         setSearchParams({ threadChannelID: thread?.id });
       }}
     >
@@ -142,7 +142,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     width: '56%',
     height: 42,
-    marginLeft:"2%"
+    marginLeft: "2%"
   },
   customerAvtarStyles: {
     width: '20%',

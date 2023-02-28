@@ -230,13 +230,13 @@ export const parseAndDispatchAddChannelMessages = (
   const messagesObj = [{ ...messages[0] }];
   const message = messagesObj[0];
   const channelType = channelMsgType ?? message?.chnType;
+  const channelId = message?.cId ?? channelID;
 
   const ChannelOrThreadData =
     channelType !== ThreadTypesEnum.Thread
-      ? getChannelById(channelID)
-      : getThreadById(channelID);
+      ? getChannelById(channelId)
+      : getThreadById(channelId);
 
-  const channelId = message?.cId ?? channelID;
   const latestSentMessageTime = message.sId === userId ? message.cAt : 0;
   const oldUnreadMessageCount = ChannelOrThreadData?.unreadMessageCount ?? 0;
         //@ts-ignore
@@ -295,6 +295,10 @@ export const parseAndDispatchAddChannelMessages = (
       dispatch(updateThread(threadObj));
       // unreadMessegeCountThread();
       // getThreadSorted();
+
+      dispatch(updateThread(updatedData));
+      // unreadMessegeCountThread();
+      // getThreadSorted()
     } else {
       dispatch(updateChannel(updatedData as Channel));
       unreadMessegeObjectUpdateInTree(updatedData);
