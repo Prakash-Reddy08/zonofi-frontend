@@ -14,3 +14,31 @@ export interface CreateDivision {
   workspaceId: string;
   id?: string;
 }
+
+export interface DivisionCustomer {
+  id: string;
+  inviteId: string;
+  status: string;
+  userId: null | string;
+  seller: Seller;
+  buyer: Buyer;
+}
+
+interface Buyer {
+  workspaceId: null | string;
+  name: string;
+  address?: null;
+  phone: string;
+  email: null | string;
+  customerCode: string;
+  userId?: string;
+}
+
+interface Seller {
+  workspaceId: string;
+  name: string;
+  shortName: string;
+  address: null;
+  phone: string;
+  userId: string;
+}
