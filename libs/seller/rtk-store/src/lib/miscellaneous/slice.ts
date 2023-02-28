@@ -15,6 +15,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     route: '',
     queryParams: '',
   },
+  cartModalState: false,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -64,6 +65,15 @@ export const miscellaneousSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
+    closeCartModal(state) {
+      state.cartModalState = false;
+    },
+    openCartModal(state) {
+      state.cartModalState = true;
+    },
+    toggleCartModal(state) {
+      state.cartModalState = !state.cartModalState;
+    },
   },
 });
 
@@ -76,6 +86,9 @@ export const {
   updateAppParams,
   updateSelectedFilters,
   updateSearchKey,
+  openCartModal,
+  closeCartModal,
+  toggleCartModal,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -110,4 +123,9 @@ export const getSelectedFilters = createSelector(
 export const getSearchKey = createSelector(
   getMiscellaneousSliceState,
   (state) => state.searchKey
+);
+
+export const getCartModalState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.cartModalState
 );

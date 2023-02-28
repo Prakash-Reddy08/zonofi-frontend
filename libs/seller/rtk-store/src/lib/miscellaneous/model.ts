@@ -1,8 +1,8 @@
 import { EventType, Notification } from '@notifee/react-native';
 
 export enum ChannelType {
-  Channel='channel',
-  Thread= 'thread'
+  Channel = 'channel',
+  Thread = 'thread',
 }
 export interface Miscellaneous {
   notificationData: {
@@ -23,6 +23,7 @@ export interface Miscellaneous {
   appParams: AppParams;
   selectedFilters?: FilterInputs;
   searchKey?: string;
+  cartModalState?: boolean;
 }
 
 export interface AppParams {

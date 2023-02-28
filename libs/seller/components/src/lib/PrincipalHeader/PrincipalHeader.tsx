@@ -41,7 +41,17 @@ import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import ReactNativeModal from 'react-native-modal';
-import { Strings, colors, fontConfig } from '@zonofi/shared';
+import {
+  Strings,
+  colors,
+  fontConfig,
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
+import {
+  OrderCartItemList,
+  OrderCartModal,
+} from '@zonofi/commerce-order-stack';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -69,8 +79,12 @@ const PrincipalHeader = ({
   const [searchKey] = useState('');
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
-    useRTKStore();
+  const {
+    dispatchAppliedFilters,
+    selectCommerceRoute,
+    dispatchSearchKey,
+    dispatchOpenCartModal,
+  } = useRTKStore();
   const commerceRoute = selectCommerceRoute();
 
   console.log(commerceRoute, route.name, 'selectCommerceRoute');
@@ -245,62 +259,6 @@ const PrincipalHeader = ({
         break;
     }
   };
-
-  const cartSummaryItems = [
-    {
-      title: Strings.TOTAL_SKU_COUNT,
-      amount: '25',
-    },
-    {
-      title: Strings.TOTAL_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
-    },
-
-    {
-      title: Strings.NET_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
-    },
-  ];
-
-
-  const cartItems = [
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199
-    }
-  ]
 
   return (
     <View style={[styles.mainView]}>
@@ -515,9 +473,7 @@ const PrincipalHeader = ({
           borderRadius: 10,
           marginRight: 60,
         }}
-        onPress={() => {
-          setOpen(true);
-        }}
+        onPress={dispatchOpenCartModal}
       >
         <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
       </TouchableOpacity>
@@ -581,120 +537,7 @@ const PrincipalHeader = ({
           </Text>
         </TouchableOpacity>
       )}
-      <ReactNativeModal
-        coverScreen={false}
-        isVisible={open}
-        animationIn={'slideInRight'}
-        animationOut={'slideOutRight'}
-        swipeDirection={'right'}
-        onSwipeStart={() => {
-          console.log('sipperr webent');
-          setOpen(false);
-        }}
-        onBackdropPress={() => {
-          setOpen(false);
-        }}
-        style={{ flexDirection: 'row', justifyContent: 'flex-end', margin: 0 }}
-      >
-        <View
-          style={[styles.blur, { height: Dimensions.get('screen').height }]}
-        />
-        <View
-          style={{
-            backgroundColor: 'blue',
-            flexDirection: 'row',
-            justifyContent: 'flex-end',
-          }}
-        >
-          <View
-            style={{
-              flexDirection: 'column',
-              flex: 1,
-              height: '100vh',
-              backgroundColor: colors.gunMetal.primary,
-            }}
-          >
-            <View
-              style={{
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexDirection: 'row',
-                marginHorizontal: 20,
-                marginVertical: 17,
-              }}
-            >
-              <Text
-                style={{
-                  ...fontConfig.default.regular,
-                  color: colors.white.color,
-                  fontSize: 22,
-                }}
-              >
-                {Strings.YOUR_CART}
-              </Text>
-              <EasyIcon
-                name="closecircle"
-                type={'antdesign'}
-                color={colors.onyx.color}
-                size={21}
-                onPress={() => {
-                  console.log('pop');
-                  setOpen(false);
-                }}
-              />
-            </View>
-            <Divider style={styles.divider} />
-
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}
-            >
-              {cartSummaryItems.map((val) => (
-                <View
-                  style={{
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    // padding: 30,
-                    marginVertical: 20,
-                    paddingHorizontal: 20,
-                    borderRightWidth: 2,
-                    borderRightColor: 'white',
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.metallicSilver.color,
-                      ...fontConfig.default.regular,
-                      fontSize: 12,
-                    }}
-                  >
-                    {val.title}
-                  </Text>
-                  <Text
-                    style={{
-                      color: colors.white.color,
-                      ...fontConfig.default.regular,
-                      fontSize: 18,
-                    }}
-                  >
-                    {val.amount}
-                  </Text>
-                </View>
-              ))}
-            </View>
-            <FlatList
-              data={cartItems}
-              renderItem={({ index, item, separators }) => (
-                <View style={{ flexDirection: 'row', justifyContent: '' }}>
-                </View>
-              )}
-            />
-          </View>
-        </View>
-      </ReactNativeModal>
+      <OrderCartModal />
     </View>
   );
 };
@@ -874,15 +717,7 @@ const styles = EStyleSheet.create({
     letterSpacing: 1.2,
     paddingRight: 10,
   },
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    backdropFilter: 'blur(5px)',
-    backgroundColor: 'rgba(0,0,0,0.2)',
-  },
+
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 2,

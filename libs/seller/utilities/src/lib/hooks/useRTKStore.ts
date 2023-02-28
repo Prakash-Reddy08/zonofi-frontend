@@ -1,3 +1,4 @@
+import { ToolkitStore } from '@reduxjs/toolkit/dist/configureStore';
 import {
   dispatch,
   FilterInputs,
@@ -5,6 +6,9 @@ import {
   updateSearchKey,
   updateSelectedFilters,
   updateCreateProduct,
+  openCartModal,
+  closeCartModal,
+  RootState,
 } from '@zonofi/seller-rtk-store';
 
 export const useRTKStore = () => {
@@ -29,10 +33,38 @@ export const useRTKStore = () => {
     return store.getState().miscellaneous.appParams;
   };
 
+  const dispatchOpenCartModal = () => {
+    dispatch(openCartModal());
+  };
+
+  const dispatchCloseCartModal = () => {
+    dispatch(closeCartModal());
+  };
+
+  function observeStore(onChange: (currentStore: RootState) => void) {
+    let currentState: any;
+
+    function handleChange() {
+      const nextState = store.getState();
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    }
+
+    const unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
+
   return {
     dispatchAppliedFilters,
     dispatchSearchKey,
+    dispatchOpenCartModal,
+    dispatchCloseCartModal,
     selectCommerceRoute,
     createProduct,
+    observeStore,
+    closeCartModal,
   };
 };
