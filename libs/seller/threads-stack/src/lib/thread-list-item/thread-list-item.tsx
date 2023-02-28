@@ -73,7 +73,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
           </View>
         </View>
       )}
-      {/* <View style={styles.unreadMessageCountViewStyle}>
+      <View style={styles.unreadMessageCountViewStyle}>
         <Text
           style={[
             thread.unreadMessageCount && thread.unreadMessageCount > 0
@@ -81,14 +81,14 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
               : styles.renderTimerStylesWithouUnreadCount,
           ]}
         >
-          {renderTimer()}
+          {/* {renderTimer()} */}
         </Text>
         {thread?.unreadMessageCount && thread?.unreadMessageCount > 0 && (
           <View style={styles.unreadMsgCountView}>
-            <Text>{thread?.unreadMessageCount}</Text>
+            <Text style={{color:"white"}}>{thread?.unreadMessageCount ?? 0}</Text>
           </View>
         )}
-      </View> */}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -119,7 +119,7 @@ const styles = EStyleSheet.create({
   unreadMsgCountView: {
     width: '21rem',
     height: '20rem',
-    backgroundColor: '#64C280',
+    backgroundColor: 'red',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '12rem',
