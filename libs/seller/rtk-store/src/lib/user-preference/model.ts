@@ -61,5 +61,5 @@ export interface SelectedPrincipal {
   principalWorkspaceId: string,
   spaceName: string,
   workspaceId: string,
-  referenceNumber: number,
+  referenceNumber?: number,
 }

@@ -2,7 +2,6 @@ import { configureStore } from '@reduxjs/toolkit';
 import { localAppStorage } from './local-storage';
 import { persistReducer, persistStore } from 'redux-persist';
 import { Api } from '../api/root-api';
-import {API} from '../api/api'
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
@@ -24,7 +23,7 @@ const persistConfig = {
     kycSlice.name,
     inviteSlice.name,
   ],
-  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath, API.reducerPath],
+  blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
 };
 
 const rootReducer = (state: any, action: any) => {
@@ -42,7 +41,7 @@ const reduxStore = configureStore({
     gDM({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat(Api.middleware,API.middleware),
+    }).concat(Api.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

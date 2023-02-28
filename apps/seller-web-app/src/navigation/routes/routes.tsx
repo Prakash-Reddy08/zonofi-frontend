@@ -366,9 +366,6 @@ const linking = {
               createScheme: {
                 path: 'createScheme',
               },
-              homeView: {
-                path: 'homeView'
-              },
             },
           },
           app: {

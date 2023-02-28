@@ -1,15 +1,9 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 
 import { View } from 'react-native';
-import { connect } from 'react-redux';
 
 
-const HomeView: React.FC<any> = ({
-  workspaceData,
-  token,
-  route,
-}) => {
-
+const Home: React.FC = () => {
   const SampleScreen = React.lazy(
     async () => await import('commerce-web-app/SampleScreen')
   );
@@ -36,4 +30,4 @@ const HomeView: React.FC<any> = ({
   );
 };
 
-export default HomeView;
+export default Home;

@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+
 import {
   dispatch,
-  linkedWorkspacesModel,
   SelectedPrincipal,
   updateSelectedPrincipal,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store'
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';

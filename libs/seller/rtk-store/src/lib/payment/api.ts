@@ -20,7 +20,7 @@ import {
   CustomerTransactionsGraphData,
   CustomerTransactionsGraphResponse,
 } from './model';
-import { Api, API } from '../../lib';
+import { Api } from '../../lib';
 import _ from 'lodash';
 import { UseQuery } from '@reduxjs/toolkit/dist/query/react/buildHooks';
 
@@ -167,38 +167,32 @@ export const paymentApi = Api.injectEndpoints({
             };
       },
     }),
+    getPaymentModeGraphData: builder.query<
+    PaymentModeGraphResponse,
+    GraphRequest
+  >({
+    query(params) {
+      return {
+        url: `https://integration.zonoapp.com/stage/api/reports/get-daily-transanctions-by-paymentmode`,
+        method: 'GET',
+        params: params,
+      };
+    },
+  }),
+  getCustomerTransactionsGraphData: builder.query<
+    CustomerTransactionsGraphResponse,
+    GraphRequest
+  >({
+    query(params) {
+      return {
+        url: `https://integration.zonoapp.com/stage/api/reports/get-daily-transanctions-by-customer`,
+        method: 'GET',
+        params: params,
+      };
+    },
+  }),
   }),
 });
-
-export const paymentGraphApi = API.injectEndpoints({
-  endpoints: (builder) => ({
-    getPaymentModeGraphData: builder.query<
-      PaymentModeGraphResponse,
-      GraphRequest
-    >({
-      query(params) {
-        return {
-          url: `api/reports/get-daily-transanctions-by-paymentmode`,
-          method: 'GET',
-          params: params,
-        };
-      },
-    }),
-    getCustomerTransactionsGraphData: builder.query<
-      CustomerTransactionsGraphResponse,
-      GraphRequest
-    >({
-      query(params) {
-        return {
-          url: `api/reports/get-daily-transanctions-by-customer`,
-          method: 'GET',
-          params: params,
-        };
-      },
-    }),
-  })
-})
-
 
 export const {
   useCreatePaymentWithOutTokenMutation,
@@ -213,11 +207,8 @@ export const {
   useLazyPaymentSummaryDetailsQuery,
   useGetCustomerSearchRecordsQuery,
   useLazyGetCustomerSearchRecordsQuery,
-} = paymentApi;
-
-export const {
   useLazyGetPaymentModeGraphDataQuery,
   useGetPaymentModeGraphDataQuery,
   useLazyGetCustomerTransactionsGraphDataQuery,
   useGetCustomerTransactionsGraphDataQuery,
-} = paymentGraphApi
+} = paymentApi;

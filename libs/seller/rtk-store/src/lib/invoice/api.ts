@@ -1,4 +1,4 @@
-import { Api, API } from '../../lib';
+import { Api } from '../../lib';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -53,18 +53,13 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-  }),
-});
-
-export const invoiceGraphApi = API.injectEndpoints({
-  endpoints: (builder) => ({
     getInvoiceAgingGraphData: builder.query<
     InvoiceAgingGraphDataResponse,
     GraphDataRequest
   >({
     query(params) {
       return {
-        url: `api/reports/get-invoice-aging-report`,
+        url: `https://integration.zonoapp.com/stage/api/reports/get-invoice-aging-report`,
         method: 'GET',
         params: params,
       };
@@ -76,25 +71,22 @@ export const invoiceGraphApi = API.injectEndpoints({
   >({
     query(params) {
       return {
-        url: `api/reports/get-daily-invoice-reports`,
+        url: `https://integration.zonoapp.com/stage/api/reports/get-daily-invoice-reports`,
         method: 'GET',
         params: params,
       };
-    },
+    }, 
   }),
-  })
-})
+  }),
+});
 
 export const {
   useGetInvoiceDetailsBySellerMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
-} = invoiceApi;
-
-export const {
   useGetInvoiceAgingGraphDataQuery,
   useLazyGetInvoiceAgingGraphDataQuery,
   useLazyGetInvoiceDailyReportsGraphDataQuery,
   useGetInvoiceDailyReportsGraphDataQuery,
-} = invoiceGraphApi
+} = invoiceApi;

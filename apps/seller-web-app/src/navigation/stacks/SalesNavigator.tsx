@@ -8,7 +8,6 @@ import {
   CommerceSchemes,
   CustomersScreen,
   CommerceProducts,
-  HomeView
 } from '../../screens';
 import { connect } from 'react-redux';
 import { channelsOperations } from '@zonofi/seller-store';
@@ -97,13 +96,6 @@ const SalesNavigator = (props) => {
         }}
         options={{
           header: () => <SalesHeader />,
-        }}
-      />
-      <Sales.Screen
-        name="homeView"
-        component = {HomeView}
-        options={{
-          headerShown: false,
         }}
       />
     </Sales.Navigator>
