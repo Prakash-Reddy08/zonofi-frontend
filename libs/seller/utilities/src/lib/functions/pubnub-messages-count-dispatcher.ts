@@ -196,7 +196,7 @@ const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
         const obj = {
           [keyId]: value,
         };
-        dispatch(updateUnreadMessageCounts(obj));
+        // dispatch(updateUnreadMessageCounts(obj));
       } else {
         const threadStore = getThreadById(key);
         if (threadStore) {
