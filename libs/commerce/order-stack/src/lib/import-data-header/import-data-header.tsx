@@ -1,6 +1,6 @@
-import { colors, fontConfig } from '@zonofi/shared';
 
 import React, { useEffect, useState } from 'react';
+import { colors, fontConfig } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -18,8 +18,7 @@ export const OrderSummaryHeader: React.FC = () => {
 
   return (
     <View style={styles.mainContainer}>
-      <View style={styles.subViewContainer}>
-        <Icon
+       <Icon
           type="ionicon"
           name="chevron-back"
           color={'white'}
@@ -27,7 +26,7 @@ export const OrderSummaryHeader: React.FC = () => {
           style={styles.iconBack}
           onPress={() => window.history.back()}
         />
-        <View>
+      <View style={styles.subViewContainer}>
           <TouchableOpacity>
             <Button
               uppercase={false}
@@ -63,7 +62,6 @@ export const OrderSummaryHeader: React.FC = () => {
                </Text>
               </LinearGradient>
             </TouchableOpacity>
-        </View>
       </View>
     </View>
   );
