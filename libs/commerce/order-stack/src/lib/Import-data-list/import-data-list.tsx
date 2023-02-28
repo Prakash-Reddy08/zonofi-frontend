@@ -1,9 +1,9 @@
 
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 
 interface ImportDataList {
@@ -20,12 +20,12 @@ interface ImportDataTableProps {
   importData: ImportDataList[],
   sortBySerialNO: string;
   sortByStatus: string;
-  handleSortBy: (value: string, type: string) => void;
-  setSortBySerialNo: (value: string) => void;
-  setSortByStatus: (value: string) => void;
+  handleSortBy?: (value: string, type: string) => void;
+  setSortBySerialNo?: (value: string) => void;
+  setSortByStatus?: (value: string) => void;
  }
 
-export const ImportDataTable: React.FC<ImportDataTableProps> = ({
+export const ImportDataList: React.FC<ImportDataTableProps> = ({
     importData,
     sortBySerialNO,
     sortByStatus,
@@ -33,6 +33,7 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
     setSortBySerialNo,
     setSortByStatus,
   }) => {
+    const [text, setText] = useState('')
     const tableHeader = (headerText: string) => {
         const renderWidth = () => {
           switch (headerText) {
@@ -52,10 +53,8 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
               return '4vw';
           }
         };
-    }
-    const renderRow = (value: string) => {
-      let backgroundColor
-      if (value === 'Master Data Title' || value === 'Master SKU') {
+        let backgroundColor
+      if (headerText === 'Master Data Title' || headerText === 'Master SKU') {
         backgroundColor = '#21222B'
       }
 
@@ -65,14 +64,14 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
               fontSize: '14px',
               ...fontConfig.default.regular,
               marginLeft: 3,
-              width: '8vw',
+              width: renderWidth(),
               backgroundColor,
             }}
           >
-            {value}
+            {headerText}
           </p>
         );
-    };
+    }
 
     const getSvgComponent = (flip: boolean) => {
         return flip ? (
@@ -94,6 +93,7 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
         );
     };
 
+
     const columns = [
         {
           id: 'serialNo',
@@ -109,13 +109,13 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
                     ...fontConfig.default.regular,
                   }}
                   onClick={() => {
-                    if (sortBySerialNO === 'ASC') {
-                      handleSortBy('DESC', 'serialNo');
-                      setSortBySerialNo('DESC');
-                    } else {
-                      handleSortBy('ASC', 'serialNo');
-                      setSortBySerialNo('ASC');
-                    }
+                    // if (sortBySerialNO === 'ASC') {
+                    //   handleSortBy('DESC', 'serialNo');
+                    //   setSortBySerialNo('DESC');
+                    // } else {
+                    //   handleSortBy('ASC', 'serialNo');
+                    //   setSortBySerialNo('ASC');
+                    // }
                   }}
                 >
                   <span
@@ -181,18 +181,43 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
           Header: () => {
             return tableHeader('Master Data Title');
           },
-          accessor: (data: { masterDataTitle: string }) => {
+          accessor: (data: ImportDataList) => {
+            const handleSearch = () => {}
+            const backgroundColor = data?.status === 'Product Matched' ? '#21222B' : '#1A1B22'
             return (
-              <div
-                style={{
-                  textAlign: 'center',
-                  fontSize: '14px',
-                  ...fontConfig.default.regular,
-                  backgroundColor: '#21222B',
-                }}
-              >
-                {data.masterDataTitle}
-              </div>
+              <div>
+                {data.status === 'Product Matched' ? (
+                  <div
+                  style={{
+                    textAlign: 'center',
+                    fontSize: '14px',
+                    ...fontConfig.default.regular,
+                    backgroundColor,
+                  }}
+                >
+                  {data.masterDataTitle}
+                </div>
+                ) : (
+                  <View style={styles['inputView']}>
+                    <TouchableOpacity onPress={handleSearch} style={styles['searchButton']}>
+                        <img alt="" src={SVGS.SearchIcon} />
+                    </TouchableOpacity>
+                    <TextInput
+                      value={text}
+                      onChangeText={setText}
+                      placeholder="Search product..."
+                      placeholderTextColor="#9295a5"
+                      style={[
+                        {
+                          color: 'white',
+                          paddingVertical: 0,
+                          width: '21rem',
+                        },
+                      ]}
+                    />
+                  </View>
+                )}
+              </div>             
             );
           },
         },
@@ -201,17 +226,26 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
           Header: () => {
             return tableHeader('Master SKU');
           },
-          accessor: (data: { masterSKU: string }) => {
+          accessor: (data: ImportDataList) => {
+            const backgroundColor = data?.status === 'Product Matched' ? '#21222B' : '#1A1B22'
             return (
               <div
                 style={{
                   textAlign: 'center',
                   fontSize: '14px',
                   ...fontConfig.default.regular,
-                  backgroundColor: '#21222B',
+                  backgroundColor,
                 }}
               >
-                {data.masterSKU}
+                {data.status === 'Product Matched' ? (
+                  <p style={{color: '#ffffff'}}>{data.masterSKU}</p>
+                ) : (
+                  <div style={{flexDirection: 'row'}}>
+                    <p style={{color: '#6ED2FF', marginRight: 3}}>Find Product</p>
+                    <img alt="→" style={{height: 12, width: 12}} src={SVGS.rightArrowCircleIconActive} />
+                  </div>
+                  
+                )}
               </div>
             );
           },
@@ -230,13 +264,13 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
                     ...fontConfig.default.regular,
                   }}
                   onClick={() => {
-                    if (sortByStatus === 'Product Matched') {
-                      handleSortBy('Product Not Matched', 'orderPlacedAt');
-                      setSortByStatus('Product Not Matched');
-                    } else {
-                      handleSortBy('Product Matched', 'orderPlacedAt');
-                      setSortByStatus('Product Matched');
-                    }
+                    // if (sortByStatus === 'Product Matched') {
+                    //   handleSortBy('Product Not Matched', 'status');
+                    //   setSortByStatus('Product Not Matched');
+                    // } else {
+                    //   handleSortBy('Product Matched', 'status');
+                    //   setSortByStatus('Product Matched');
+                    // }
                   }}
                 >
                   <span
@@ -247,14 +281,15 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
                       marginRight: '2px',
                     }}
                   >
-                    {'SL.No'}
+                    {'Status'}
                   </span>
       
-                  {getSvgComponent(sortByStatus === '')}
+                  {getSvgComponent(sortByStatus === 'Product Matched')}
                 </div>
               );
             },
-            accessor: (data: ImportDataList) => {
+            accessor: (data: { status: string }) => {
+              const color = data.status === 'Product Matched' ? '#64E6BA' : '#E85B49'
               return (
                 <div
                   style={{
@@ -270,9 +305,10 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
                     style={{
                       width: 100,
                       fontSize: 14,
+                      color,
                     }}
                   >
-                    {data?.serialNo ?? '-'}
+                    {data?.status ?? '-'}
                   </p>
                 </div>
               );
@@ -290,6 +326,23 @@ export const ImportDataTable: React.FC<ImportDataTableProps> = ({
           />
         </View>
     );
-  };
+};
+  
+const styles = EStyleSheet.create({
+    searchButton: {
+      height: 18,
+      width: 18,
+      marginRight: 15,
+    },
+    inputView: {
+      display: 'flex',
+      flexDirection: 'row',
+      alignItems: 'center',
+      border: '1px solid #2D2E38',
+      borderRadius: 3,
+      height: 39,
+      width: "90%",
+    },
+})  
 
-  export default ImportDataTable
+export default ImportDataList
