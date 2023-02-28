@@ -20,6 +20,7 @@ import {
   updateMessages,
   getThreadById,
   Channel,
+  updateThread,
 } from '@zonofi/seller-rtk-store';
 import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
 import {
@@ -228,13 +229,13 @@ export const parseAndDispatchAddChannelMessages = (
   const messagesObj = [{ ...messages[0] }];
   const message = messagesObj[0];
   const channelType = channelMsgType ?? message?.chnType;
+  const channelId = message?.cId ?? channelID;
 
   const ChannelOrThreadData =
     channelType !== ThreadTypesEnum.Thread
-      ? getChannelById(channelID)
-      : getThreadById(channelID);
+      ? getChannelById(channelId)
+      : getThreadById(channelId);
 
-  const channelId = message?.cId ?? channelID;
   const latestSentMessageTime = message.sId === userId ? message.cAt : 0;
   const oldUnreadMessageCount = ChannelOrThreadData?.unreadMessageCount ?? 0;
 
@@ -272,6 +273,10 @@ export const parseAndDispatchAddChannelMessages = (
     if (channelType === ThreadTypesEnum.Thread) {
       // unreadMessegeCountThread();
       // getThreadSorted();
+
+      dispatch(updateThread(updatedData));
+      // unreadMessegeCountThread();
+      // getThreadSorted()
     } else {
       dispatch(updateChannel(updatedData as Channel));
       unreadMessegeObjectUpdateInTree(updatedData);

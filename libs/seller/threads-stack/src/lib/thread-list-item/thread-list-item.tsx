@@ -48,7 +48,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
     <TouchableOpacity
       style={styles.mainitemThread}
       onPress={() => {
-        dispatch(selectChannelInfo({id:thread?.id, type:ChannelType.Thread}));
+        dispatch(selectChannelInfo({ id: thread?.id, type: ChannelType.Thread }));
         setSearchParams({ threadChannelID: thread?.id });
       }}
     >
@@ -73,7 +73,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
           </View>
         </View>
       )}
-      {/* <View style={styles.unreadMessageCountViewStyle}>
+      <View style={styles.unreadMessageCountViewStyle}>
         <Text
           style={[
             thread.unreadMessageCount && thread.unreadMessageCount > 0
@@ -88,7 +88,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
             <Text>{thread?.unreadMessageCount}</Text>
           </View>
         )}
-      </View> */}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -142,7 +142,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     width: '56%',
     height: 42,
-    marginLeft:"2%"
+    marginLeft: "2%"
   },
   customerAvtarStyles: {
     width: '20%',
