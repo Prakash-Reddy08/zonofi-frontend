@@ -23,13 +23,14 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 
 export const CreateSchemesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [inputValues, setInputValues] = useState<CreateSchemeInputs>({
+    promotionCode: '',
     name: '',
     startsAt: '',
     endsAt: '',
@@ -55,6 +56,7 @@ export const CreateSchemesScreen: React.FC = () => {
         postButXGeyY({
           principalWorkspaceId: workspaceId,
           params: {
+            promotionCode: inputValues.promotionCode,
             name: inputValues.name,
             startsAt: inputValues.startsAt,
             endsAt: inputValues.endsAt,
@@ -69,6 +71,7 @@ export const CreateSchemesScreen: React.FC = () => {
         postProductDiscount({
           principalWorkspaceId: workspaceId,
           params: {
+            promotionCode: inputValues.promotionCode,
             name: inputValues.name,
             startsAt: inputValues.startsAt,
             endsAt: inputValues.endsAt,
@@ -87,6 +90,7 @@ export const CreateSchemesScreen: React.FC = () => {
       if (selectedScheme === SchemeTypes.BUYXGETY) {
         setIsValid(
           [
+            inputValues.promotionCode,
             inputValues.name,
             inputValues.SkusX,
             inputValues.SkusY,
@@ -99,9 +103,12 @@ export const CreateSchemesScreen: React.FC = () => {
       }
       if (selectedScheme === SchemeTypes.PRODUCTDISCOUNT) {
         setIsValid(
-          [inputValues.name, inputValues.minimumQty, inputValues.skus].filter(
-            (x) => _.isEmpty(x)
-          ).length === 0 &&
+          [
+            inputValues.promotionCode,
+            inputValues.name,
+            inputValues.minimumQty,
+            inputValues.skus,
+          ].filter((x) => _.isEmpty(x)).length === 0 &&
             inputValues.discountPercentage !== 0 &&
             Number(inputValues.minimumQty) !== 0
         );
@@ -191,11 +198,9 @@ export const CreateSchemesScreen: React.FC = () => {
               : false
           }
         />
-        <View
-          style={{
-            justifyContent: 'space-between',
-            height: '84vh',
-          }}
+        <ScrollView
+          style={{ height: '84vh' }}
+          contentContainerStyle={{ justifyContent: 'space-between' }}
         >
           <View style={styles.container}>
             <CreateSchemeForm
@@ -223,7 +228,7 @@ export const CreateSchemesScreen: React.FC = () => {
                 isEmpty={isEmpty}
               />
             )}
-        </View>
+        </ScrollView>
       </LinearGradientCard>
       {openModal && (
         <ProductsModal

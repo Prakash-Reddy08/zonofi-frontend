@@ -625,5 +625,6 @@
   "TOTAL_ORDERS": "Total Orders",
   "TOTAL_AMOUNT_SAVED": "Total Amount Saved",
   "CFA": "CFA",
-  "PAYMENT_DETAIL": "Payment Details"
+  "PAYMENT_DETAIL": "Payment Details",
+  "ENTER_PROMOTION_CODE": "Enter Promotion Code"
 }

@@ -145,10 +145,10 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       setTeamMemberData(
         cfaTeamMembers.data?.map((x) => {
           return {
-            id: x.id,
-            teamMemberName: x.buyer.name ?? '-',
-            teamMemberCode: x.buyer.customerCode ?? '-',
-            role: '-',
+            id: x.teamMemberId,
+            teamMemberName: x.teamMemberName ?? '-',
+            teamMemberCode: '-',
+            role: x.userType ?? '-',
           };
         })
       );
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '3%',
     paddingVertical: '2%',
     justifyContent: 'space-between',
-    height: '78%',
+    height: '78vh',
   },
   header: {
     flexDirection: 'row',
