@@ -8,6 +8,7 @@ import {
   updateLastMessageTimeToken,
   updateUnreadMessageCountsThreads,
   getThreadsSorted,
+  updateUnreadMessageCounts,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
@@ -195,7 +196,7 @@ const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
         const obj = {
           [keyId]: value,
         };
-        dispatch(channelsOperations.updateUnreadMessageCounts(obj));
+        dispatch(updateUnreadMessageCounts(obj));
       } else {
         const threadStore = getThreadById(key);
         if (threadStore) {
