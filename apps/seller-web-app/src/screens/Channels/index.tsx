@@ -26,11 +26,13 @@ import {
   useAppSelector,
   eventsOperations,
 } from '@zonofi/seller-store';
+import {getEvents, store} from '@zonofi/seller-rtk-store'
 import { connect } from 'react-redux';
 import { MarketPromotionLabel, AnalyticsService } from '@zonofi/seller-helpers';
 
 const ChatsLayout = (props) => {
   const { width, height } = Dimensions.get('window');
+  const events = useAppSelector(() => getEvents(store.getState()))
   const [channelItem, setChannelItem] = useState();
   const [showChannelDetails, setShowChannelDetails] = useState(false);
   const [showEvents, setShowEvents] = useState(true);
@@ -211,9 +213,8 @@ const ChatsLayout = (props) => {
       return (
         <View style={{ flex: 0.7, backgroundColor: '#21222b' }}>
           <TimeLine
-            getEvents={props?.getEvents}
             workSpaceId={props?.workspaceData?.id}
-            events={props?.events}
+            events={events}
             lastRefreshedDateTime={lastRefreshedDateTime}
             selectedPrincipal={''}
           />
@@ -293,14 +294,11 @@ const mapStateToProps = () => {
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   //@ts-ignore
   const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
-  const workspaceId = user?.workSpaceId;
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
 
   return {
     user,
     recentlyViewedChannelId,
     workspaceData,
-    events,
     principals:
       workspaceData?.principals && workspaceData?.principals.length
         ? //@ts-ignore
@@ -314,7 +312,6 @@ const mapStateToProps = () => {
 const mapDispatchToProps = {
   updateRecentlyViewedChannelInWorkspace:
     workspacesOperations.updateRecentlyViewedChannelInWorkspace,
-  getEvents: eventsOperations.getEventsFromServer,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ChatsLayout);
