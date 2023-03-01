@@ -44,11 +44,12 @@ interface Seller {
 }
 
 export interface DivisionTeamMember {
-  workspaceId: null | string;
-  phone: string | string;
-  email: null | string;
-  customerCode: null | string;
-  name?: null | string;
+  teamMemberId: string;
+  teamMemberName: string;
+  userId: string;
+  workspaceId: string;
+  phone: string;
+  userType: string;
 }
 
 export interface AssignDivisionRequest {

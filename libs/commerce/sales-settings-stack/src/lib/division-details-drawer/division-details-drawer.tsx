@@ -131,10 +131,10 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         setTeamMemberData(
           divisionTeamMember.data?.map((x, i) => {
             return {
-              id: `${i}`,
-              teamMemberName: x.name ?? '-',
-              teamMemberCode: x.customerCode ?? '-',
-              role: '-',
+              id: x.teamMemberId,
+              teamMemberName: x.teamMemberName ?? '-',
+              teamMemberCode: '-',
+              role: x.userType,
             };
           })
         );
