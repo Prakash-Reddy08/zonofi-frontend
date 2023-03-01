@@ -1,6 +1,6 @@
 
-import React, { useEffect, useState } from 'react';
-import { colors, fontConfig } from '@zonofi/shared';
+import React from 'react';
+import { colors } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -8,24 +8,27 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
 
 
-interface ImportDataHeaderProps {
-  navigate: () => void;
-}
+// interface ImportDataHeaderProps {
+//   navigate: () => void;
+// }
 
-export const OrderSummaryHeader: React.FC = () => {
+export const ImportDataHeader: React.FC = () => {
     const theme = useTheme() as any;
     const { colors, fonts, fontSize } = theme;    
 
   return (
     <View style={styles.mainContainer}>
-       <Icon
-          type="ionicon"
-          name="chevron-back"
-          color={'white'}
-          size={32}
-          style={styles.iconBack}
-          onPress={() => window.history.back()}
-        />
+       <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <Icon
+            type="ionicon"
+            name="chevron-back"
+            color={'white'}
+            size={32}
+            style={styles.iconBack}
+            onPress={() => window.history.back()}
+          />
+          <Text style={{color: '#ffffff', fontSize: 20}}>Import Data</Text>
+       </View>
       <View style={styles.subViewContainer}>
           <TouchableOpacity>
             <Button
@@ -36,7 +39,7 @@ export const OrderSummaryHeader: React.FC = () => {
             <Text
               style={[
                 fonts.semiBold,
-                fontSize.p2,
+                fontSize.p1,
                 { color: colors.white, letterSpacing: 0 },
               ]}
             >
@@ -54,11 +57,12 @@ export const OrderSummaryHeader: React.FC = () => {
               <Text
                 style={[
                     fonts.semiBold,
-                    fontSize.p2,
+                    fontSize.p1,
+                    
                     { color: colors.white, letterSpacing: 0 },
                 ]}
                 >
-                    Add To Cart
+                  Add To Cart
                </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -72,35 +76,37 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: colors.backgroundLinearGradient.firstColor,
+    backgroundColor: colors.darkGunmetal.primary,
     padding: 10,
+    height: 63,
   },
   subViewContainer: {
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   iconBack: {
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 2,
     marginTop: -2,
+    marginRight: 6,
   },
   linearGradient: {
     borderRadius: 5,
-    marginTop: 10,
-    position: 'absolute',
-    bottom: 15,
-    left: 0,
-    right: 0,
-    marginHorizontal: 30,
+    width: 141,
+    height: 34,
     justifyContent: 'center',
-    // alignSelf: 'center',
+    alignItems: 'center',
   },
   button: {
-    height: 56,
+    width: 141,
+    height: 34,
     borderRadius: 6,
+    backgroundColor: '#EB7554',
+    marginRight: 6,
   },
 });
 
-export default OrderSummaryHeader;
+export default ImportDataHeader;

@@ -322,6 +322,9 @@ const linking = {
               emptyOrder: {
                 path: 'emptyOrder',
               },
+              importData: {
+                path: 'importData',
+              },
               orders: {
                 path: 'orders',
               },

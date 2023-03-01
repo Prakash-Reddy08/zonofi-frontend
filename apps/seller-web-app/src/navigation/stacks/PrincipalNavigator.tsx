@@ -139,6 +139,13 @@ const PrincipalsNavigator = (props) => {
               header: () => <PrincipalHeader />,
             }}
           />
+          <Principal.Screen
+            name="importData"
+            component={CommerceEmptyOrderAppWebView}
+            options={{
+              headerShown: false,
+            }}
+          />
         </>
       ) : (
         <Principal.Screen

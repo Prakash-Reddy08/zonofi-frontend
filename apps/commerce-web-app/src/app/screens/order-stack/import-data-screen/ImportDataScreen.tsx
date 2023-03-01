@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
-import {ImportDataList} from '@zonofi/commerce-order-stack';
+import {ImportDataList,  ImportDataHeader} from '@zonofi/commerce-order-stack';
 
 export const ImportDataScreen: React.FC = () => {
-    const [isLoading, setIsLOading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
     const importTableDummyData = [
       {
         id: '1',
@@ -105,11 +105,14 @@ export const ImportDataScreen: React.FC = () => {
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
-        <ImportDataList
-        importData = {importTableDummyData}
-        sortBySerialNO = {'ASC'}
-        sortByStatus = {'Product Matched'}
-        />
+        <>
+          <ImportDataHeader />
+          <ImportDataList
+             importData={importTableDummyData}
+             sortBySerialNO={'ASC'}
+             sortByStatus={'Product Matched'} 
+          />
+        </>
       )}
       </LinearGradientCard>
    )  

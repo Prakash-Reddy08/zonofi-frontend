@@ -38,22 +38,23 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
         const renderWidth = () => {
           switch (headerText) {
             case 'SL.No':
-              return '13vw';
+              return '4vw';
             case 'Title':
-              return '21vw';
+              return '8vw';
             case 'SKU':
-              return '13vw';
+              return '8vw';
             case 'Master Data Title':
-              return '13vw';
+              return '8vw';
             case 'Master SKU':
-              return '13vw';
+              return '8vw';
             case 'Status':
-              return '13vw'
+              return '8vw'
             default:
               return '4vw';
           }
         };
-        let backgroundColor
+        let backgroundColor 
+        const marginLeft = headerText === 'Title' || headerText === 'Master Data Title' ? -160 : -50
       if (headerText === 'Master Data Title' || headerText === 'Master SKU') {
         backgroundColor = '#21222B'
       }
@@ -63,7 +64,8 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
             style={{
               fontSize: '14px',
               ...fontConfig.default.regular,
-              marginLeft: 3,
+              marginLeft,
+              color: colors.manatee.color,
               width: renderWidth(),
               backgroundColor,
             }}
@@ -103,10 +105,10 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   style={{
                     display: 'flex',
                     flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'center',
                     cursor: 'pointer',
                     ...fontConfig.default.regular,
+                    alignItems: 'center',
+                    height: 44,
                   }}
                   onClick={() => {
                     // if (sortBySerialNO === 'ASC') {
@@ -120,10 +122,11 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                 >
                   <span
                     style={{
-                      textAlign: 'center',
+                      textAlign: 'left',
                       fontSize: '12px',
                       color: colors.manatee.color,
-                      marginRight: '2px',
+                      marginRight: 2,
+                      marginLeft: 2,
                     }}
                   >
                     {'SL.No'}
@@ -138,17 +141,19 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                 <div
                   style={{
                     ...fontConfig.default.regular,
-                    paddingLeft: 10,
-                    width: '8vw',
                     display: 'flex',
                     flexDirection: 'row',
+                    justifyContent: 'flex-start',
                     alignItems: 'center',
+                    width: '9vw',
                   }}
                 >
                   <p
                     style={{
+                      textAlign: 'left',
                       width: 100,
                       fontSize: 14,
+                      paddingLeft: 2,
                     }}
                   >
                     {data?.serialNo ?? '-'}
@@ -156,6 +161,26 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                 </div>
               );
             },
+        },
+        {
+          id: 'title',
+          Header: () => {
+            return tableHeader('Title');
+          },
+          accessor: (data: ImportDataList) => {
+            return (
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontSize: '14px',
+                  ...fontConfig.default.regular,
+                  marginLeft: -95,
+                }}
+              >
+                {data.title}
+              </div>
+            );
+          },
         },
         {
           id: 'sku',
@@ -166,9 +191,10 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
             return (
               <div
                 style={{
-                  textAlign: 'center',
+                  textAlign: 'left',
                   fontSize: '14px',
                   ...fontConfig.default.regular,
+                  marginLeft: 14,
                 }}
               >
                 {data.sku}
@@ -189,16 +215,27 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                 {data.status === 'Product Matched' ? (
                   <div
                   style={{
-                    textAlign: 'center',
+                    textAlign: 'left',
                     fontSize: '14px',
                     ...fontConfig.default.regular,
                     backgroundColor,
+                    marginLeft: -135,
+                    height: 39,
                   }}
                 >
                   {data.masterDataTitle}
                 </div>
                 ) : (
-                  <View style={styles['inputView']}>
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    border: '1px solid #34353E',
+                    borderRadius: 3,
+                    height: 39,
+                    width: "90%", 
+                    marginLeft: -135,
+                  }}>
                     <TouchableOpacity onPress={handleSearch} style={styles['searchButton']}>
                         <img alt="" src={SVGS.SearchIcon} />
                     </TouchableOpacity>
@@ -215,7 +252,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                         },
                       ]}
                     />
-                  </View>
+                  </div>
                 )}
               </div>             
             );
@@ -231,16 +268,18 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
             return (
               <div
                 style={{
-                  textAlign: 'center',
+                  textAlign: 'left',
                   fontSize: '14px',
                   ...fontConfig.default.regular,
                   backgroundColor,
                 }}
               >
                 {data.status === 'Product Matched' ? (
-                  <p style={{color: '#ffffff'}}>{data.masterSKU}</p>
+                  <div style={{ backgroundColor: '#21222B'}}>
+                    <p style={{color: '#ffffff'}}>{data.masterSKU}</p>
+                  </div>
                 ) : (
-                  <div style={{flexDirection: 'row'}}>
+                  <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
                     <p style={{color: '#6ED2FF', marginRight: 3}}>Find Product</p>
                     <img alt="→" style={{height: 12, width: 12}} src={SVGS.rightArrowCircleIconActive} />
                   </div>
@@ -258,10 +297,10 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   style={{
                     display: 'flex',
                     flexDirection: 'row',
-                    justifyContent: 'center',
                     alignItems: 'center',
                     cursor: 'pointer',
                     ...fontConfig.default.regular,
+                    height: 44,
                   }}
                   onClick={() => {
                     // if (sortByStatus === 'Product Matched') {
@@ -275,7 +314,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                 >
                   <span
                     style={{
-                      textAlign: 'center',
+                      textAlign: 'left',
                       fontSize: '12px',
                       color: colors.manatee.color,
                       marginRight: '2px',
@@ -295,7 +334,6 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   style={{
                     ...fontConfig.default.regular,
                     paddingLeft: 10,
-                    width: '8vw',
                     display: 'flex',
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -305,6 +343,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                     style={{
                       width: 100,
                       fontSize: 14,
+                      minWidth: '8vw',
                       color,
                     }}
                   >
@@ -332,16 +371,8 @@ const styles = EStyleSheet.create({
     searchButton: {
       height: 18,
       width: 18,
-      marginRight: 15,
-    },
-    inputView: {
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      border: '1px solid #2D2E38',
-      borderRadius: 3,
-      height: 39,
-      width: "90%",
+      marginRight: 10,
+      marginLeft: 10
     },
 })  
 

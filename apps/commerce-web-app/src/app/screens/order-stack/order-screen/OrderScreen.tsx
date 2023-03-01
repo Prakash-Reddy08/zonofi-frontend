@@ -166,6 +166,11 @@ export const OrderScreen: React.FC = () => {
             label: 'Search and Order',
             onPress: () => navigate(ROUTES.EMPTY_ORDERS_SCREEN),
           },
+          {
+            icon: '',
+            label: 'Import Order',
+            onPress: () => navigate(ROUTES.EMPTY_ORDERS_SCREEN),
+          }
         ]}
         onStateChange={() => setOpenOptions(!openOptions)}
       />
