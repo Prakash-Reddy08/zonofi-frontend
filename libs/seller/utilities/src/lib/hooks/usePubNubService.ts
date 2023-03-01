@@ -176,7 +176,10 @@ export const usePubNubService = () => {
         message.pn_gcm.data.messageType
       );
 
-      await validateAndDispatch(messages.messages, channels[0].channelID);
+      await validateAndDispatch(
+        messages.messages,
+        channels[0].channelID || channels[0]?._id
+      );
     }
   };
   const processTimeLineMessages = (message: PubNubMessage) => {

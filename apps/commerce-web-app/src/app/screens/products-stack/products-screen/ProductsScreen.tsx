@@ -71,24 +71,22 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   useEffect(() => {
-    if (!isOpen) {
-      let temp: ProductFacet[] = [];
-      appliedFilters?.listInputItem &&
-        Object.values(appliedFilters?.listInputItem)?.map(
-          (x) => (temp = [...temp, ...x])
-        );
-      const tempArr = temp?.map((x) => {
-        if (x?.selected) {
-          return { facetId: x?.parentId, facetValueId: [x?.id] };
-        } else {
-          return null;
-        }
-      });
+    let temp: ProductFacet[] = [];
+    appliedFilters?.listInputItem &&
+      Object.values(appliedFilters?.listInputItem)?.map(
+        (x) => (temp = [...temp, ...x])
+      );
+    const tempArr = temp?.map((x) => {
+      if (x?.selected) {
+        return { facetId: x?.parentId, facetValueId: [x?.id] };
+      } else {
+        return null;
+      }
+    });
 
-      const filterResult = tempArr?.filter((x) => !_.isNull(x));
-      getData(filterResult);
-    }
-  }, [selectedPrincipal, pageNo, isOpen, appliedFilters, searchKey]);
+    const filterResult = tempArr?.filter((x) => !_.isNull(x));
+    getData(filterResult);
+  }, [selectedPrincipal, pageNo, editableView, appliedFilters, searchKey]);
 
   useEffect(() => {
     setPageNo(1);
@@ -114,8 +112,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           ? {
               ...item,
               facet1: facet1.values
-                .map((x: { facetValueCode: any }) => {
-                  return x.facetValueCode;
+                .map((x: { facetValue: any }) => {
+                  return x.facetValue;
                 })
                 .join(', '),
             }
@@ -127,8 +125,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           ? {
               ...item,
               facet2: facet2.values
-                .map((x: { facetValueCode: any }) => {
-                  return x.facetValueCode;
+                .map((x: { facetValue: any }) => {
+                  return x.facetValue;
                 })
                 .join(','),
             }

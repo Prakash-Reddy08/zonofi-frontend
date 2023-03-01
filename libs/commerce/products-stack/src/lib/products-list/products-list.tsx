@@ -100,7 +100,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     ) {
       const data = modifiedIds?.includes(productId)
         ? modifiedProducts?.map((x) =>
-            x.productVariantId === String(productId)
+            parseInt(x.productVariantId) === productId
               ? { ...x, quantity: parseInt(value) }
               : x
           )

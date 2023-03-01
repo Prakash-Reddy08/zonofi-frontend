@@ -7,10 +7,16 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { colors, LinearGradientCard, LoadingSpinner, OrderStatus } from '@zonofi/shared';
+import {
+  checkRouteType,
+  colors,
+  LinearGradientCard,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import { View } from 'react-native';
-import { FAB } from 'react-native-paper';
 import { ROUTES } from '../../../navigation';
+import { FloatingAction } from 'react-native-floating-action';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 const Filters = [
   { name: 'Cancelled', value: ['Cancelled'] },
@@ -100,8 +106,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-              status: filters,
-            })
+                status: filters,
+              })
             : '',
       });
     }
@@ -114,6 +120,8 @@ export const OrderScreen: React.FC = () => {
     searchText,
     sortParams,
   ]);
+
+  const checkSales = checkRouteType(selectedPrincipal?.type) === 'sales';
 
   return (
     <LinearGradientCard cardStyle={{ flex: 1 }}>
@@ -139,7 +147,7 @@ export const OrderScreen: React.FC = () => {
             totalAmountSaved={response?.data?.totalAmountSaved ?? '0'}
           />
           <OrderList
-            orderList={selectedPrincipal?.type === 'P' ? response?.data?.order : response?.data?.order?.filter((x) => x.status !== OrderStatus.PAYMENT_AUTHORIZED)}
+            orderList={response?.data?.order}
             handleSortBy={handleSortBy}
             sortByOrderValue={sortByOrderValue}
             setSortByOrderValue={setSortByOrderValue}
@@ -150,24 +158,28 @@ export const OrderScreen: React.FC = () => {
           />
         </>
       )}
-      <FAB.Group
-        visible={selectedPrincipal?.type === 'P'}
-        open={openOptions}
-        icon={openOptions ? 'close' : 'plus'}
-        color={colors.white.color}
-        fabStyle={{
-          backgroundColor: openOptions
-            ? colors.charlestonGrey.color
-            : colors.venetianRed.color,
-        }}
+      <FloatingAction
         actions={[
           {
-            icon: 'magnify',
-            label: 'Search and Order',
-            onPress: () => navigate(ROUTES.EMPTY_ORDERS_SCREEN),
+            text: 'Search and Order',
+            name: 'searchAndOrder',
+            icon: <img src={SVGS.SearchIcon} />,
+            textBackground: colors.darkCharcoal.color,
+            textColor: colors.white.color,
+            color: colors.darkCharcoal.color,
           },
         ]}
-        onStateChange={() => setOpenOptions(!openOptions)}
+        onPressItem={() => {
+          setOpenOptions(!openOptions);
+          navigate(ROUTES.EMPTY_ORDERS_SCREEN);
+        }}
+        onPressMain={() => setOpenOptions(!openOptions)}
+        onPressBackdrop={() => setOpenOptions(false)}
+        visible={!checkSales}
+        color={
+          openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
+        }
+        overlayColor={colors.onyx.opacity20}
       />
     </LinearGradientCard>
   );

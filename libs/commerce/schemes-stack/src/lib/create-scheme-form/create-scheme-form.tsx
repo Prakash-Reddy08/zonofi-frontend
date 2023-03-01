@@ -123,20 +123,22 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
       <View style={[styles.container, styles.width70]}>
         <View style={styles.width48}>
           <FloatingLabelInput
+            label={Strings.ENTER_PROMOTION_CODE}
+            initialValue={inputFormParams?.promotionCode}
+            validationRules={[valueRequired]}
+            onChangeText={(text) =>
+              setInputFormParams({ ...inputFormParams, promotionCode: text })
+            }
+          />
+        </View>
+        <View style={styles.width48}>
+          <FloatingLabelInput
             label={Strings.ENTER_NAME}
             initialValue={inputFormParams?.name}
             validationRules={[valueRequired]}
             onChangeText={(text) =>
               setInputFormParams({ ...inputFormParams, name: text })
             }
-          />
-        </View>
-        <View style={styles.width48}>
-          <SelectDropDown
-            title={Strings.SELECT_CUSTOMER_GROUPS}
-            optionList={[]}
-            multiSelect={true}
-            initialValue={[]}
           />
         </View>
       </View>
@@ -167,6 +169,14 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
                 SCHEMES_LIST.findIndex((x) => x === selectedScheme)
               ],
             ]}
+          />
+        </View>
+        <View style={styles.width48}>
+          <SelectDropDown
+            title={Strings.SELECT_CUSTOMER_GROUPS}
+            optionList={[]}
+            multiSelect={true}
+            initialValue={[]}
           />
         </View>
       </View>

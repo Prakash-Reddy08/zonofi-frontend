@@ -4,12 +4,14 @@ import {
   SchemesList,
 } from '@zonofi/commerce-schemes-stack';
 import {
+  checkRouteType,
+  colors,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
   Strings,
 } from '@zonofi/shared';
-import { Header } from '@zonofi/commerce-design-system';
+import { Header, SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   getToken,
@@ -18,6 +20,9 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../../navigation';
+import { FloatingAction } from 'react-native-floating-action';
 
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
@@ -25,6 +30,7 @@ const Filters = [
 ];
 
 export const SchemesScreen: React.FC = () => {
+  const navigate = useNavigate();
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
@@ -44,6 +50,7 @@ export const SchemesScreen: React.FC = () => {
   const [isDateRange, setIsDateRange] = useState(false);
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
+  const [openOptions, setOpenOptions] = useState(false);
   const onOpenDrawer = (id: number) => {
     setOpen(true);
     setSelectedId(id);
@@ -84,6 +91,8 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [tokenValue, pageNo, pageSize, filter, dateSelectionRange]);
 
+  const checkSales = checkRouteType(pricipalWorkspaceDetails?.type) === 'sales';
+
   return (
     <>
       <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
@@ -115,6 +124,29 @@ export const SchemesScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
           />
         )}
+        <FloatingAction
+          actions={[
+            {
+              text: 'New Scheme',
+              name: 'newScheme',
+              icon: <img src={SVGS.File} />,
+              textBackground: colors.darkCharcoal.color,
+              textColor: colors.white.color,
+              color: colors.darkCharcoal.color,
+            },
+          ]}
+          onPressItem={() => {
+            setOpenOptions(!openOptions);
+            navigate(ROUTES.CREATE_SCHEMES_SCREEN);
+          }}
+          onPressMain={() => setOpenOptions(!openOptions)}
+          onPressBackdrop={() => setOpenOptions(false)}
+          visible={checkSales}
+          color={
+            openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
+          }
+          overlayColor={colors.onyx.opacity20}
+        />
       </LinearGradientCard>
       <SchemesDetailsDrawer
         open={open}

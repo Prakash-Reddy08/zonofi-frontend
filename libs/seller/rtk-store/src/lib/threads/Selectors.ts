@@ -1,5 +1,7 @@
-import { threadsAdapter } from './slice';
-import { RootState, store } from '../../lib';
+import { replaceThreads, threadsAdapter, updateThreads } from './slice';
+import { dispatch, RootState, store, Thread } from '../../lib';
+import _ from 'lodash';
+import moment from 'moment';
 
 export const threadsSelectors = threadsAdapter.getSelectors(
   (state: RootState) => state.threads
@@ -15,4 +17,63 @@ export const getThreadById = (id: string) => {
 
 export const getAllThreadsIds = () => {
   return threadsSelectors.selectIds(store.getState());
+};
+
+export const updateUnreadMessageCountsThreads = (payload: any) => async () => {
+  const unreadMessageCounts = payload;
+
+  const threads: Thread[] = [];
+  Object.entries(unreadMessageCounts).forEach(([key, value]) => {
+    if (value) {
+      const threadById = threadsSelectors.selectById(store.getState(), key);
+      if (threadById)
+        threads.push({
+          ...threadById,
+          unreadMessageCount: parseInt(value as string),
+        });
+    }
+  });
+
+  dispatch(updateThreads(threads));
+};
+
+export const getThreadsSorted = () => {
+  const threads = threadsSelectors.selectAll(store.getState());
+
+  const sortedThreads = _.orderBy(
+    threads,
+    [
+      (channel) => {
+        return channel?.latestMessageTime || '';
+      },
+      (channel) => {
+        return channel?.latestSentMessageTime || '';
+      },
+      (channel) => {
+        return channel?.unreadMessageCount ? channel?.unreadMessageCount : '';
+      },
+      (channel) => {
+        return channel?.updatedDate ? moment(channel?.updatedDate) : '';
+      },
+    ],
+    ['desc', 'desc', 'desc']
+  );
+
+  dispatch(replaceThreads(sortedThreads));
+
+  return sortedThreads;
+};
+
+export const unreadMessageCountThread = () => {
+  const threads = threadsSelectors.selectAll(store.getState());
+  //let countState = 0;
+  if (threads) {
+    threads.forEach((el) => {
+      if (el?.unreadMessageCount && el?.unreadMessageCount > 0) {
+        //countState++;
+      }
+    });
+    //TODO
+    //dispatch(updateTotalThreadUnreadCount(countState));
+  }
 };

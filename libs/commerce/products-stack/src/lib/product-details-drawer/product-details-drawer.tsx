@@ -854,22 +854,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       heading: 'Features',
       content: (
         <View>
-          {
-            // productDetails?.facets?.length > 0 ? (
-            productDetails?.facets?.map((item) => {
-              return (
-                <ProductFeaturesItem
-                  domain={item?.name}
-                  domainValue={item?.values
-                    ?.map((x) => x?.facetValueCode)
-                    .join(', ')}
-                />
-              );
-            })
-            // ) : (
-            // <ProductFeaturesItem domain={'-'} domainValue={'-'} />
-            // )
-          }
+          {productDetails?.facets?.map((item) => {
+            return (
+              <ProductFeaturesItem
+                domain={item?.name}
+                domainValue={item?.values?.map((x) => x?.facetValue).join(', ')}
+              />
+            );
+          })}
         </View>
       ),
     },

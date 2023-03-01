@@ -34,6 +34,7 @@ export interface Thread {
   workspaceId?: string;
   channelType?: string;
   membersCount?: membersCount;
+  latestMessage?: string;
 }
 
 interface membersCount {

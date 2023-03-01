@@ -7,6 +7,7 @@ export interface CreateBuyXGetYRequest {
   qtyY: string;
   SkusX: string[];
   SkusY: string[];
+  promotionCode: string | null;
 }
 
 export interface ConditionsActions {
@@ -54,9 +55,11 @@ export interface Scheme {
   id: number;
   minimumQty?: number;
   discountPercentage?: number;
+  promotionCode: string | null;
 }
 
 export interface CreateProductPercentageDiscount {
+  promotionCode: string | null;
   name: string;
   enabled: boolean;
   startsAt: string;
@@ -77,4 +80,5 @@ export interface CreateSchemeInputs {
   qtyY?: string;
   SkusX?: string[];
   SkusY?: string[];
+  promotionCode: string;
 }

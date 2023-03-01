@@ -191,7 +191,12 @@ export const colors = {
   },
   graniteGrey: { color: '#676768' },
   darkElectricBlue: { color: '#65697C' },
-  onyx: { color: '#34353E', secondary: '#373941', primary: '#373943' },
+  onyx: {
+    color: '#34353E',
+    secondary: '#373941',
+    primary: '#373943',
+    opacity20: '#34353E33',
+  },
   redLinearGradientToast: {
     firstRedColor: '#E85B49',
     secondRedColor: '#CE4837',

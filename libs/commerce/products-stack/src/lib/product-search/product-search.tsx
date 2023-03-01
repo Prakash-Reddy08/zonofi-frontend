@@ -70,7 +70,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
           onPress={() => handleSearch()}
           style={styles.searchButton}
         >
-          <img src={SVGS.SearchIcon} />
+          <img src={SVGS.SearchIconGrey} />
         </TouchableOpacity>
       ) : (
         <TouchableOpacity

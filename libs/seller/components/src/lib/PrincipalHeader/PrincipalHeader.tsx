@@ -100,8 +100,6 @@ const PrincipalHeader = ({
     };
   }, []);
 
-
-
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
     const payload = {
@@ -110,9 +108,13 @@ const PrincipalHeader = ({
       status: 'Confirmed',
     };
     await dispatch(changeOrderDetailsStatus(payload));
-    linkTo('/admin/principal/orders')
+    linkTo('/admin/principal/orders');
 
-    AlertMessage('Success', `Order ${commerceAppParams?.queryParams} updated successfully`, true);
+    AlertMessage(
+      'Success',
+      `Order ${commerceAppParams?.queryParams} updated successfully`,
+      true
+    );
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -171,13 +173,13 @@ const PrincipalHeader = ({
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder="Search product..."
+            placeholder="Search..."
             placeholderTextColor="#9295a5"
             style={[
               {
                 color: 'white',
                 paddingVertical: 0,
-                width: '21rem',
+                width: '8vw',
               },
             ]}
           />
@@ -245,7 +247,7 @@ const PrincipalHeader = ({
             <View style={[styles.tabView]}>
               <View
                 style={{
-                  marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
+                  marginLeft: route?.name !== 'principalLedger' ? '20%' : '10%',
                 }}
               >
                 <Text
@@ -269,7 +271,7 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
-              <View style={{ marginLeft: '26%' }}>
+              <View style={{ marginLeft: '20%' }}>
                 <Text
                   style={[
                     fonts.regular,
@@ -357,7 +359,7 @@ const PrincipalHeader = ({
             <View style={styles.tabView}>
               <TouchableOpacity
                 style={{
-                  marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
+                  marginLeft: route?.name !== 'principalLedger' ? '20%' : '10%',
                 }}
                 onPress={() => {
                   navigateTo('ledger', '');
@@ -385,7 +387,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{ marginLeft: '20%' }}
                 onPress={() => {
                   navigateTo('checkBook', {
                     id: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
@@ -415,7 +417,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{ marginLeft: '20%' }}
                 onPress={() => {
                   !NewAppPrincipalIds?.includes(
                     selectedPrincipal?.principalWorkspaceId
@@ -444,7 +446,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{ marginLeft: '20%' }}
                 onPress={() => {
                   navigateTo('claims');
                 }}
@@ -469,7 +471,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{ marginLeft: '20%' }}
                 onPress={() => {
                   navigateTo('products');
                 }}
@@ -495,7 +497,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '26%' }}
+                style={{ marginLeft: '20%' }}
                 onPress={() => {
                   navigateTo('schemes');
                 }}
@@ -620,7 +622,7 @@ const PrincipalHeader = ({
           <View style={styles.tabView}>
             <TouchableOpacity
               style={{
-                marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
+                marginLeft: route?.name !== 'principalLedger' ? '20%' : '10%',
               }}
               onPress={() => {
                 navigateTo('ledger', '');
@@ -831,7 +833,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   inputView: {
-    width: '30vw',
+    width: '12vw',
     borderColor: '#292933',
     borderWidth: 3,
     borderRadius: 6,
