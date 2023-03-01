@@ -13,7 +13,7 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 
-export const CfaScreen: React.FC = () => {
+export const DivisionScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [fetch, response] = useLazyGetDivisionsQuery();

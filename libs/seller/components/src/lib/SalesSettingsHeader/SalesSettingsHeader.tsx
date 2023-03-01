@@ -102,6 +102,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: '15rem',
+    width: '100%',
   },
   tab: {
     color: '#909195',

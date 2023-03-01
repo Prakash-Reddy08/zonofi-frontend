@@ -74,29 +74,31 @@ export const DivisionDetails: React.FC<DivisionDetailsProps> = ({
       >
         {editable && !_.isEmpty(divisionId) ? 'Division Details' : ''}
       </Text>
-      {!editable ? (
-        <View style={{ paddingVertical: '1%' }}>
-          {data.map((item) =>
-            !_.isEmpty(item.initialValue) ? (
-              <DetailsItem heading={item.label} value={item.initialValue} />
-            ) : (
-              <></>
-            )
-          )}
-        </View>
-      ) : (
-        <ScrollView scrollEnabled style={{ height: '65vh' }}>
-          {data.map((x) => (
-            <FloatingLabelInput
-              label={x.label}
-              initialValue={x.initialValue}
-              validationRules={x.validationRules}
-              onChangeText={(text) => x.onChange && x.onChange(text)}
-              disabled={!x.editable}
-            />
-          ))}
-        </ScrollView>
-      )}
+      <ScrollView scrollEnabled style={{ height: '60vh' }}>
+        {!editable ? (
+          <View style={{ paddingVertical: '1%' }}>
+            {data.map((item) =>
+              !_.isEmpty(item.initialValue) ? (
+                <DetailsItem heading={item.label} value={item.initialValue} />
+              ) : (
+                <View />
+              )
+            )}
+          </View>
+        ) : (
+          <>
+            {data.map((x) => (
+              <FloatingLabelInput
+                label={x.label}
+                initialValue={x.initialValue}
+                validationRules={x.validationRules}
+                onChangeText={(text) => x.onChange && x.onChange(text)}
+                disabled={!x.editable}
+              />
+            ))}
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 };

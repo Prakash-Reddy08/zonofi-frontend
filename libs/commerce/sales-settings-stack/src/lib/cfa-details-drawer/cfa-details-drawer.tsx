@@ -404,20 +404,9 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: '3%',
-    paddingVertical: '2%',
-    justifyContent: 'space-between',
-    height: '78%',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingVertical: '1%',
-  },
-  heading: {
-    ...fontConfig.default.regular,
-    fontSize: 20,
-    color: colors.white.color,
+    justifyContent: 'space-between',
+    height: '75%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,

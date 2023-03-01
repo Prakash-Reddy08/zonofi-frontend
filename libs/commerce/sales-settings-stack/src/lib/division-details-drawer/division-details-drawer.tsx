@@ -1,9 +1,16 @@
 import { SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import {
   CreateDivision,
+  dispatch,
   getPrincipalWorkspaceDetails,
+  showToast,
   useAppSelector,
+  useAssignCustomerToDivisionMutation,
+  useAssignTeamMemberToDivisionMutation,
+  useCreateOrUpdateDivisionMutation,
+  useLazyGetDivisionCustomersQuery,
   useLazyGetDivisionsQuery,
+  useLazyGetDivisionTeamMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -18,7 +25,6 @@ import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
 import DivisionDetails from '../division-details/division-details';
 import DrawerHeader from '../drawer-header/drawer-header';
@@ -54,21 +60,29 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
   const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [fetch, response] = useLazyGetDivisionsQuery();
+  const [fetchDivisionCustomers, divisionCustomers] =
+    useLazyGetDivisionCustomersQuery();
+  const [fetchDivisionTeamMembers, divisionTeamMember] =
+    useLazyGetDivisionTeamMembersQuery();
+  const [post, createOrUpdateResponse] = useCreateOrUpdateDivisionMutation();
+  const [assignCustomer, assignCustomerResponse] =
+    useAssignCustomerToDivisionMutation();
+  const [assignTeamMember, assignTeamMemberResponse] =
+    useAssignTeamMemberToDivisionMutation();
 
   useEffect(() => {
     if (!_.isEmpty(divisionId)) {
       if (selectedTab === 0) {
         fetch({ workspaceId: workspaceId, id: divisionId });
-        // } else if (selectedTab === 1) {
-        //   fetchDivisionCustomers({
-        //     workspaceId: workspaceId,
-        //     fullFillmentLocationId: divisionId,
-        //   });
-        // } else if (selectedTab === 2) {
-        //   fetchCfaTeamMembers({
-        //     workspaceId: workspaceId,
-        //     fullFillmentLocationId: divisionId,
-        //   });
+      } else if (selectedTab === 1) {
+        fetchDivisionCustomers({
+          workspaceId: workspaceId,
+          id: divisionId,
+        });
+      } else if (selectedTab === 2) {
+        fetchDivisionTeamMembers({
+          divisionId: divisionId,
+        });
       }
     }
   }, [divisionId, selectedTab, workspaceId, openModal]);
@@ -83,6 +97,36 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
       });
     }
   }, [response]);
+
+  useEffect(() => {
+    if (divisionCustomers.isSuccess && divisionCustomers.data) {
+      setCustomersData(
+        divisionCustomers.data?.map((x, i) => {
+          return {
+            id: x.userId ?? `${i}`,
+            customerCode: x.buyer.customerCode ?? '-',
+            customerName: x.buyer.name ?? '-',
+            mobile: x.buyer.phone,
+          };
+        })
+      );
+    }
+  }, [divisionCustomers]);
+
+  useEffect(() => {
+    if (divisionTeamMember.isSuccess && divisionTeamMember.data) {
+      setTeamMemberData(
+        divisionTeamMember.data?.map((x, i) => {
+          return {
+            id: `${i}`,
+            teamMemberName: x.name ?? '-',
+            teamMemberCode: x.customerCode ?? '-',
+            role: '-',
+          };
+        })
+      );
+    }
+  }, [divisionTeamMember]);
 
   const closeDrawer = () => {
     setSelectedTab(0);
@@ -171,12 +215,62 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
 
   const onSave = () => {
     if (!_.isEmpty(divisionId)) {
+      post({ ...details, id: divisionId });
     } else {
+      post({ ...details, workspaceId: workspaceId });
     }
     setEditable(false);
   };
 
-  const onSubmit = (id: string) => {};
+  useEffect(() => {
+    if (createOrUpdateResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: !_.isEmpty(divisionId)
+            ? 'Division updated successfully'
+            : 'Division created successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      closeDrawer();
+      setDetails(emptyState);
+    } else if (createOrUpdateResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: !_.isEmpty(divisionId)
+            ? 'Error updating division'
+            : 'Error creating division',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createOrUpdateResponse]);
+
+  const onSubmit = (id: string) => {
+    if (selectedTab === 1) {
+      assignCustomer({ divisionId: divisionId, inviteId: id });
+    } else if (selectedTab === 2) {
+      assignTeamMember({ divisionId: divisionId, teamMemberId: id });
+    }
+  };
+
+  useEffect(() => {
+    if (
+      (selectedTab === 1 &&
+        assignCustomerResponse.isSuccess &&
+        assignCustomerResponse.data) ||
+      (selectedTab === 2 &&
+        assignTeamMemberResponse.isSuccess &&
+        assignTeamMemberResponse.data)
+    ) {
+      setOpenModal(false);
+    }
+  }, [assignCustomerResponse, assignTeamMemberResponse]);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -187,8 +281,8 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         style={styles.drawer}
       >
         <DrawerHeader
-          header={Strings.CFA}
-          subHeader={!_.isEmpty(divisionId) ? '' : ''}
+          header={Strings.DIVISION}
+          subHeader={!_.isEmpty(divisionId) ? details?.name ?? '' : ''}
           onClose={closeDrawer}
         />
         <View style={styles.container}>
@@ -250,20 +344,9 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: '3%',
-    paddingVertical: '2%',
-    justifyContent: 'space-between',
-    height: '78%',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingVertical: '1%',
-  },
-  heading: {
-    ...fontConfig.default.regular,
-    fontSize: 20,
-    color: colors.white.color,
+    justifyContent: 'space-between',
+    height: '75%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,

@@ -42,3 +42,29 @@ interface Seller {
   phone: string;
   userId: string;
 }
+
+export interface DivisionTeamMember {
+  workspaceId: null | string;
+  phone: string | string;
+  email: null | string;
+  customerCode: null | string;
+  name?: null | string;
+}
+
+export interface AssignDivisionRequest {
+  inviteId?: string;
+  teamMemberId?: string;
+  divisionId: string;
+}
+
+export interface DivisionTeamMemberResponse {
+  id: string;
+  divisionId: string;
+  teamMemberId: string;
+}
+
+export interface DivisionCustomerResponse {
+  id: string;
+  divisionId: string;
+  inviteId: string;
+}
