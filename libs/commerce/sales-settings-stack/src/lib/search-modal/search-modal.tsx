@@ -152,7 +152,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
-                style={{ height: '65vh' }}
+                style={{ height: '62vh' }}
               />
             </View>
             <Button

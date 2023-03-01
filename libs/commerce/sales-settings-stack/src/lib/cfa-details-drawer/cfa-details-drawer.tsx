@@ -302,10 +302,17 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     switch (selectedTab) {
       case 0:
         if (editable) {
-          return {
-            buttonText: 'Save Changes',
-            onPress: onSave,
-          };
+          if (!_.isEmpty(locationId)) {
+            return {
+              buttonText: 'Save Changes',
+              onPress: onSave,
+            };
+          } else {
+            return {
+              buttonText: 'Create Division',
+              onPress: onSave,
+            };
+          }
         } else {
           return {
             buttonText: 'Edit Details',
@@ -404,20 +411,9 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: '3%',
-    paddingVertical: '2%',
-    justifyContent: 'space-between',
-    height: '78vh',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingVertical: '1%',
-  },
-  heading: {
-    ...fontConfig.default.regular,
-    fontSize: 20,
-    color: colors.white.color,
+    justifyContent: 'space-between',
+    height: '75%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,

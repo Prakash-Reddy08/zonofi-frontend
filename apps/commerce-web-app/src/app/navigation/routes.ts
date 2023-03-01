@@ -14,4 +14,5 @@ export const ROUTES = {
   SALES_LEDGER_PAYMENT_DETAILS_SCREEN: '/admin/sales/ledger/details',
   CREATE_SCHEMES_SCREEN: '/admin/sales/createScheme',
   CFA_SCREEN: '/admin/sales/settings/cfa',
+  DIVISIONS_SCREEN: 'admin/sales/settings/division',
 };
