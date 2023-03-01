@@ -1,14 +1,20 @@
+import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable, Strings } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';
+import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
   ledgers: PartyAccountBook[];
+  navigateToPaymentDetails: (id: string) => void;
 }
 
-export const LedgerList: React.FC<LedgerListProps> = ({ ledgers }) => {
+export const LedgerList: React.FC<LedgerListProps> = ({
+  ledgers,
+  navigateToPaymentDetails,
+}) => {
   const getDocType = (type: string) => {
     switch (type) {
       case 'INV':
@@ -32,21 +38,21 @@ export const LedgerList: React.FC<LedgerListProps> = ({ ledgers }) => {
     const renderWidth = () => {
       switch (headerText) {
         case 'Date':
-          return '9vw';
+          return '12vw';
         case 'Document No':
-          return '9vw';
+          return '12vw';
         case 'Doc Type':
-          return '9vw';
+          return '12vw';
         case 'Narration':
-          return '9vw';
+          return '12vw';
         case 'Credit':
-          return '9vw';
+          return '12vw';
         case 'Debit':
-          return '9vw';
+          return '12vw';
         case 'Balance':
-          return '9vw';
+          return '12vw';
         default:
-          return;
+          return '4vw';
       }
     };
     const paddingLeft = headerText === 'Date' ? 10 : 0;
@@ -234,17 +240,42 @@ export const LedgerList: React.FC<LedgerListProps> = ({ ledgers }) => {
         );
       },
     },
+    {
+      id: 'navigate',
+      Header: () => tableHeader(''),
+      accessor: (data: PartyAccountBook) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '4vw',
+            }}
+          >
+            {data?.paymentId && (
+              <img
+                src={SVGS.rightArrowCircleIconActive}
+                onClick={() => navigateToPaymentDetails(data?.paymentId ?? '')}
+              />
+            )}
+          </div>
+        );
+      },
+    },
   ];
 
   return (
-    <ReactTable
-      columns={columns}
-      data={ledgers ?? []}
-      isCustomer={false}
-      rowBorder={false}
-      navigation={() => {}}
-      padding={4}
-    />
+    <View style={{ height: '85%' }}>
+      <ReactTable
+        columns={columns}
+        data={ledgers ?? []}
+        isCustomer={false}
+        rowBorder={false}
+        navigation={() => {}}
+        padding={4}
+      />
+    </View>
   );
 };
 

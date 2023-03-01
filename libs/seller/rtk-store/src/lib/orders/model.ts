@@ -242,6 +242,7 @@ export interface OrderLine {
   linePriceWithTax: number;
   discountedLinePrice: number;
   discountedLinePriceWithTax: number;
+  proratedUnitPriceWithTax: number;
   uom: string;
   orderLineMetaData: OrderLineMetaData;
   orderLineHistory: any[];

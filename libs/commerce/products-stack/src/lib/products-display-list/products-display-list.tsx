@@ -461,18 +461,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         height: '100%',
       }}
     >
-      <br />
-      {/* {data?.length > 0 ? ( */}
       <ReactTable
         columns={requiredColumns}
         padding={5}
-        // data={molecule ?? []}
         data={data ?? []}
-        // isloading={state?.productLoadingState}
         isCustomer={false}
         navigation={(id: number) => {
           setIsOpen(true);
-          // getData(id);
           setSelectedId(id);
         }}
       />

@@ -127,7 +127,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
       >
         <View
           style={{
-            width: wp('80%'),
+            width: '90%',
             flexDirection: 'row',
             borderRadius: 10,
             justifyContent: 'space-between',
@@ -177,7 +177,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             style={
               isNative()
                 ? [styles.textFontStyle, { height: height }]
-                : { width: '80%' }
+                : { width: '100%' }
             }
             onChangeText={(text) => {
               if (!_.isUndefined(onChangeText)) {

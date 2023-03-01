@@ -67,8 +67,8 @@ export const EmptyOrderScreen: React.FC = () => {
               erpOrderNumber: `${moment()
                 .format('MMM')
                 .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                Math.random() * 486
-              )}`,
+                  Math.random() * 486
+                )}`,
               erpOrderDate: moment().format('YYYY-MM-DD'),
               generationType: 'S',
             },
@@ -109,6 +109,7 @@ export const EmptyOrderScreen: React.FC = () => {
             <OrderSummaryHeader
               navigate={navigateToOrderScreen}
               summaryData={summaryData}
+              emptyOrder={true}
             />
             <AddOrderButton openProducts={() => setOpenModal(true)} />
           </>

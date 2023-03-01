@@ -45,13 +45,13 @@ export const ChannelsScreen = () => {
     fetchThreadsList(1);
   };
 
-  useEffect(()=>{
-    if(response.isSuccess){
+  useEffect(() => {
+    if (response.isSuccess) {
       navigate(
         `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${response.currentData[0].id}`
       );
     }
-  },[response])
+  }, [response]);
   const toggleSwitch = (screen) => {
     switch (screen) {
       case ScreenType.channel:
@@ -126,7 +126,9 @@ export const ChannelsScreen = () => {
             setOpenDetails={setOpenDetailsDrawer}
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
-              navigation(COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN);
+              navigation(
+                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
+              );
             }}
           />
         )}
@@ -137,7 +139,7 @@ export const ChannelsScreen = () => {
             channelID={channelID}
             navigateToChannelDetailsScreen={() => {
               navigation(
-                `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}`
+                `${COMMUNICATION_WEB_APP_ROUTES.THREAD_DETAILS_SCREEN}?threadChannelID=${channelID}`
               );
             }}
           />
@@ -155,7 +157,10 @@ export const ChannelsScreen = () => {
             <AddChannel
               id={query.id}
               name={query.name}
-              goBackOnModal={() => setQuery({ id: null, name: '' })}
+              goBackOnModal={() => {
+                setQuery({ id: null, name: '' });
+                setOpenChannelModal(false);
+              }}
               setOpenChannelModal={setOpenChannelModal}
             />
           )}

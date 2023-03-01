@@ -260,3 +260,8 @@ export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
   PRODUCTDISCOUNT = 'products_percentage_discount',
 }
+
+export enum RouteType {
+  SALES = 'S',
+  PRINCIPAL = 'P',
+}

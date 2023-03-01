@@ -144,7 +144,7 @@ export const colors = {
   mayaBlue: { color: '#6ED2FF' },
   japaneseIndigo: { primary: '#2F4445', secondary: '#1E4253' },
   transparent: { color: 'transparent' },
-  davysGrey: { color: '#52585D' },
+  davysGrey: { color: '#52585D', primary: '#505160' },
   charlestonGrey: {
     color: '#232630',
   },

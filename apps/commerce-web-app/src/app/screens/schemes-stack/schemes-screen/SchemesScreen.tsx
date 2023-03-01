@@ -4,6 +4,7 @@ import {
   SchemesList,
 } from '@zonofi/commerce-schemes-stack';
 import {
+  colors,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
@@ -18,6 +19,9 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { FAB } from 'react-native-paper';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../../navigation';
 
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
@@ -25,10 +29,10 @@ const Filters = [
 ];
 
 export const SchemesScreen: React.FC = () => {
+  const navigate = useNavigate();
   const tokenValue = useAppSelector(getToken);
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  )?.sellerId;
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const [fetchUser] = useLazyGetUserQuery();
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [pageNo, setPageNo] = useState(1);
@@ -39,12 +43,13 @@ export const SchemesScreen: React.FC = () => {
   >(new Map());
   const [filter, setFilter] = useState<string>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [isDateRange, setIsDateRange] = useState(false);
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
+  const [openOptions, setOpenOptions] = useState(false);
   const onOpenDrawer = (id: number) => {
     setOpen(true);
     setSelectedId(id);
@@ -66,6 +71,7 @@ export const SchemesScreen: React.FC = () => {
       temp = Array.from(selectedFilters.values()).join('');
     }
     setFilter(temp);
+    setPageNo(1);
   }, [selectedFilters]);
 
   React.useEffect(() => {
@@ -77,10 +83,12 @@ export const SchemesScreen: React.FC = () => {
           pageNo: pageNo,
           pageSize: pageSize,
           promotionType: filter,
+          startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+          endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         },
       });
     }
-  }, [tokenValue, pageNo, pageSize, filter]);
+  }, [tokenValue, pageNo, pageSize, filter, dateSelectionRange]);
 
   return (
     <>
@@ -113,6 +121,25 @@ export const SchemesScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
           />
         )}
+        <FAB.Group
+          visible={pricipalWorkspaceDetails?.type === 'S'}
+          open={openOptions}
+          icon={openOptions ? 'close' : 'plus'}
+          color={colors.white.color}
+          fabStyle={{
+            backgroundColor: openOptions
+              ? colors.charlestonGrey.color
+              : colors.venetianRed.color,
+          }}
+          actions={[
+            {
+              icon: 'file',
+              label: 'New Scheme',
+              onPress: () => navigate(ROUTES.CREATE_SCHEMES_SCREEN),
+            },
+          ]}
+          onStateChange={() => setOpenOptions(!openOptions)}
+        />
       </LinearGradientCard>
       <SchemesDetailsDrawer
         open={open}

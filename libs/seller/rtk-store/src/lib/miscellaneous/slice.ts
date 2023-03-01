@@ -57,7 +57,6 @@ export const miscellaneousSlice = createSlice({
     },
     updateAppParams(state, action: PayloadAction<AppParams>) {
       state.appParams = action.payload;
-      console.log(state.appParams, 'updateAppParams slice selectCommerceRoute');
     },
     updateSelectedFilters(state, action: PayloadAction<FilterInputs>) {
       state.selectedFilters = action.payload;

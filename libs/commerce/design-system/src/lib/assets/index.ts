@@ -23,6 +23,12 @@ import CheckCircleIcon from './svgs/checkCircleIcon.svg';
 import Delete from './svgs/Delete.svg';
 import Customer from './svgs/customer.svg';
 import CloseDrawer from './svgs/closeDrawer.svg';
+import AtSign from './svgs/AtSign.svg';
+import AtSignGreen from './svgs/AtSignGreen.svg';
+import File from './svgs/File.svg';
+import FileGreen from './svgs/FileGreen.svg';
+import UserOutline from './svgs/UserOutline.svg';
+import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -50,4 +56,10 @@ export const SVGS = {
   Delete: Delete,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
+  AtSign: AtSign,
+  AtSignGreen: AtSignGreen,
+  File: File,
+  FileGreen: FileGreen,
+  UserOutline: UserOutline,
+  UserOutlineGreen: UserOutlineGreen,
 };

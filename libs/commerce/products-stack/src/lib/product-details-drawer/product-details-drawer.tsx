@@ -16,6 +16,9 @@ import {
   useGetTaxCategoryQuery,
   usePostProductDetailsMutation,
   Value,
+  useLazyGetDivisionsQuery,
+  getDivisionsList,
+  useAddDivisionsToProductMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -25,6 +28,7 @@ import {
   SelectDropDown,
   titleTruncate,
   valueRequired,
+  DropDownSearch,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
@@ -80,6 +84,19 @@ export interface ProductDetailsDrawerProps {
   createProduct: boolean;
 }
 
+const BASEUOM: DropDownOptions[] = [
+  { id: '1', mainText: 'DZ' },
+  { id: '2', mainText: 'PC' },
+  { id: '3', mainText: 'CSE' },
+  { id: '4', mainText: 'KG' },
+  { id: '5', mainText: 'GM' },
+  { id: '6', mainText: 'M' },
+  { id: '7', mainText: 'CM' },
+  { id: '8', mainText: 'PU' },
+  { id: '9', mainText: 'PCK' },
+  { id: '10', mainText: 'PH' },
+];
+
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
@@ -120,11 +137,22 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const facetData = useAppSelector(getFacetsData);
   console.log(facetData, 'facetData');
+  const [postDivisionsToProduct] = useAddDivisionsToProductMutation();
+  const [fetchDivisions] = useLazyGetDivisionsQuery();
+  const getDivisionList = useAppSelector(getDivisionsList);
+  const divisionsList = getDivisionList?.map((x) => {
+    return { mainText: x.name, id: x.id };
+  });
+  const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
+  const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
+    []
+  );
   const getData = (id: number) => {
     post({
       workspaceId: selectedPrincipal.sellerId,
       body: {
         productVariantIds: [id],
+        includeDivisions: true,
       },
     });
   };
@@ -170,6 +198,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         ],
       },
     });
+    selectedDivisions?.length > 0 &&
+      postDivisionsToProduct({
+        body: {
+          divisionIds: selectedDivisions,
+          productVariantIds: [selectedId],
+        },
+        workspaceId: selectedPrincipal.sellerId,
+      });
   };
 
   const productCreation = () => {
@@ -190,11 +226,15 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   };
 
   useEffect(() => {
+    fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+  }, []);
+
+  useEffect(() => {
     if (submitPostProduct?.isSuccess) {
       if (createProduct) {
         dispatch(
           showToast({
-            message: 'Product Edited Successfully',
+            message: 'Product Created Successfully',
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
@@ -203,7 +243,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       } else {
         dispatch(
           showToast({
-            message: 'Product Created Successfully',
+            message: 'Product Edited Successfully',
             type: ErrorVariants.SUCCESS,
             canDisplay: true,
             responseStatus: 'Success',
@@ -358,6 +398,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           submitResponse?.data[0]?.productVariants[0]?.taxCategory?.id ?? 0,
         facets: submitResponse?.data[0]?.productVariants[0]?.facets ?? [],
       });
+      if (submitResponse?.data[0]?.productVariants[0]?.division) {
+        const division =
+          submitResponse?.data[0]?.productVariants[0]?.division ?? [];
+        const ids = division?.map((x) => x.id);
+        setSelectedDivisions(ids);
+        setInitialDivisions(
+          division?.map((x) => {
+            return { mainText: x.name, id: x.id };
+          })
+        );
+      }
       setIsCreate(false);
     } else {
       setProductData(emptyState);
@@ -372,6 +423,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         })
       );
     }
+  };
+
+  const onSelectBaseUOM = (id: string) => {
+    const val = BASEUOM?.find((x) => x.id == id)?.mainText;
+    setProductData({
+      ...productData,
+      baseUom: val ?? '',
+    });
   };
 
   const onSelectTaxCategory = (id: string) => {
@@ -514,6 +573,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     setFacetValueId(Number(id));
     const facetValue = facetValuesList?.find((x) => x?.id.toString() === id);
     setFacetValues(`${facetValue?.id}`);
+  };
+
+  const onSelectDivisionList = (id: string) => {
+    setSelectedDivisions(
+      selectedDivisions?.includes(id)
+        ? selectedDivisions?.filter((x) => x !== id)
+        : [...selectedDivisions, id]
+    );
   };
 
   const facetDataVariable = facetEdit ? selectedFacetData : productData?.facets;
@@ -787,22 +854,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       heading: 'Features',
       content: (
         <View>
-          {
-            // productDetails?.facets?.length > 0 ? (
-            productDetails?.facets?.map((item) => {
-              return (
-                <ProductFeaturesItem
-                  domain={item?.name}
-                  domainValue={item?.values
-                    ?.map((x) => x?.facetValueCode)
-                    .join(', ')}
-                />
-              );
-            })
-            // ) : (
-            // <ProductFeaturesItem domain={'-'} domainValue={'-'} />
-            // )
-          }
+          {productDetails?.facets?.map((item) => {
+            return (
+              <ProductFeaturesItem
+                domain={item?.name}
+                domainValue={item?.values?.map((x) => x?.facetValue).join(', ')}
+              />
+            );
+          })}
         </View>
       ),
     },
@@ -1070,14 +1129,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     {
       heading: 'Base Unit And Pack Size',
       content: (
-        <View style={styles.rowStyle}>
-          <ProductDetailsInputItem
-            label={'Base UOM'}
-            initialValue={productData?.baseUom ?? '-'}
-            onChangeText={(text: any) =>
-              setProductData({ ...productData, baseUom: text })
-            }
-          />
+        <View style={[styles.rowStyle, { alignItems: 'center' }]}>
+          <View style={{ width: '46%' }}>
+            <SelectDropDown
+              title={'Base UOM'}
+              optionList={BASEUOM}
+              initialValue={BASEUOM?.filter(
+                (x) => x?.mainText === productData?.baseUom
+              )}
+              onSelect={onSelectBaseUOM}
+            />
+          </View>
           <ProductDetailsInputItem
             label={'Pack Size'}
             initialValue={productData?.packSize.toString() ?? '-'}
@@ -1114,6 +1176,20 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             onChangeText={(text: any) =>
               setProductData({ ...productData, volume: text })
             }
+          />
+        </View>
+      ),
+    },
+    {
+      heading: 'Divisions',
+      content: (
+        <View style={{ marginTop: '1%', width: '100%' }}>
+          <DropDownSearch
+            color={'#2D7D9A'}
+            optionList={divisionsList}
+            initialValue={initialDivisions ?? []}
+            onSelect={onSelectDivisionList}
+            resetSelectedItems={() => setSelectedDivisions([])}
           />
         </View>
       ),

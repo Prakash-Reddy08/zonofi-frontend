@@ -41,6 +41,7 @@ export interface Product {
 export interface ProductSKUsRequest {
   skuCodes?: string[];
   productVariantIds?: number[];
+  includeDivisions?: boolean;
 }
 
 export interface ProductVariants {
@@ -75,6 +76,7 @@ export interface ProductVariants {
   grossWeight: number;
   netWeight: number;
   volume: number;
+  division?: Divisions[];
 }
 
 export interface ProductsTaxCategory {
@@ -314,4 +316,22 @@ export interface ProductFacetFilter {
 export interface ModifiedProducts {
   productVariantId: string;
   quantity: number;
+}
+
+export interface Divisions {
+  id: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  createdDate: string;
+  updatedDate: string;
+}
+
+export interface AddDivisionsToProductResponse {
+  id: string;
+  createdDate: any;
+  updatedDate: any;
+  divisionId: string;
+  productVariantId: string;
 }

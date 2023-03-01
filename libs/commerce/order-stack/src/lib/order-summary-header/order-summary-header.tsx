@@ -1,13 +1,21 @@
-import { getActiveOrder, useAppSelector } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig } from '@zonofi/shared';
+import {
+  dispatch,
+  getActiveOrder,
+  getPrincipalWorkspaceDetails,
+  showToast,
+  useAppSelector,
+  useCreateOrUpdateOrderMutation,
+} from '@zonofi/seller-rtk-store';
+import { colors, ErrorVariants, fontConfig, OrderStatus } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
 
 interface OrderSummaryHeaderProps {
   navigate: () => void;
+  emptyOrder?: boolean;
   summaryData: {
     label: string;
     value: number | string;
@@ -18,10 +26,15 @@ interface OrderSummaryHeaderProps {
 export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   navigate,
   summaryData,
+  emptyOrder,
 }) => {
   const [showState, setShowState] = useState(false);
   const [status, setStatus] = useState('Draft');
   const orderDetails = useAppSelector(getActiveOrder);
+  const [post, response] = useCreateOrUpdateOrderMutation();
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
 
   const SummaryCard = (label: string, value: number, color?: string) => {
     return (
@@ -68,10 +81,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
               status === 'Active'
                 ? colors.crayolaGreen.secondary
                 : status === 'Cancelled'
-                ? colors.blackCoffee.color
-                : status === 'Draft'
-                ? colors.jade.color
-                : colors.gunMetal.primary,
+                  ? colors.blackCoffee.color
+                  : status === 'Draft'
+                    ? colors.jade.color
+                    : colors.gunMetal.primary,
           },
         ]}
       >
@@ -83,10 +96,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
                 status === 'Active'
                   ? colors.munsellGreen.color
                   : status === 'Cancelled'
-                  ? colors.venetianRed.color
-                  : status === 'Draft'
-                  ? colors.white.color
-                  : colors.manatee.color,
+                    ? colors.venetianRed.color
+                    : status === 'Draft'
+                      ? colors.white.color
+                      : colors.manatee.color,
             },
           ]}
         >
@@ -100,6 +113,62 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
       setStatus(getStatus(orderDetails?.status));
     }
   }, [orderDetails]);
+
+  const submitOrder = async () => {
+    const body = {
+      documentDate: orderDetails?.documentDate,
+      status:
+        principalWorkspaceDetails?.type === 'P'
+          ? OrderStatus.WAITING_FOR_CONFIRMATION
+          : OrderStatus.CONFIRMED,
+      orderMetaData: { ...orderDetails?.orderMetaData },
+      orderLine: [],
+    };
+    try {
+      await post({
+        //@ts-ignore
+        body: body,
+        workspaceId: principalWorkspaceDetails?.sellerId,
+      }).unwrap();
+      dispatch(
+        showToast({
+          message: `Order ${orderDetails?.id} updated successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      navigate();
+    } catch (err: any) {
+      console.log(err);
+      dispatch(
+        showToast({
+          message: err?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  };
+
+  const displayButton = () => {
+    if (
+      principalWorkspaceDetails?.type === 'S' &&
+      orderDetails?.status !== OrderStatus.BILLED &&
+      orderDetails?.status !== OrderStatus.CONFIRMED
+    ) {
+      return true;
+    } else if (
+      principalWorkspaceDetails?.type === 'P' &&
+      orderDetails?.status !== OrderStatus.WAITING_FOR_CONFIRMATION &&
+      orderDetails?.status !== OrderStatus.CONFIRMED
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  };
 
   return (
     <View style={styles.mainContainer}>
@@ -145,6 +214,18 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
           );
         })}
       </View>
+      {!emptyOrder && displayButton() && (
+        <TouchableOpacity
+          style={styles.button}
+          onPress={submitOrder}
+        >
+          <Text
+            style={{ ...fontConfig.default.regular, color: colors.white.color }}
+          >
+            {principalWorkspaceDetails?.type === 'P' ? 'Submit' : 'Approve'}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -194,8 +275,18 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     backgroundColor: colors.backgroundLinearGradient.firstColor,
     padding: 10,
+  },
+  button: {
+    backgroundColor: '#5BBE84',
+    width: 100,
+    height: 34,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
   },
   subViewContainer: {
     display: 'flex',
@@ -214,9 +305,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.gunMetal.teritiary,
     borderRadius: 6,
-    width: '65%',
-    marginRight: '3%',
+    width: '55%',
     marginVertical: '0.5%',
+    paddingVertical: 12,
   },
   summaryCardLine: {
     height: 30,

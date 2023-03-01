@@ -30,6 +30,8 @@ import {
   ListInputItemOptions,
   changeOrderDetailsStatus,
   getAppliedFilters,
+  updateCommerceAppParams,
+  getCommerceAppParams,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -73,7 +75,6 @@ const PrincipalHeader = ({
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [submitloading, setSubmitLoading] = useState(false);
-  const [buttonVariant, setButtonVariant] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
@@ -87,30 +88,53 @@ const PrincipalHeader = ({
   } = useRTKStore();
   const commerceRoute = selectCommerceRoute();
 
-  console.log(commerceRoute, route.name, 'selectCommerceRoute');
+  function observeStore(
+    store: RootState,
+    onChange: (currentState: RootState) => void
+  ) {
+    let currentState;
+    const handleChange = () => {
+      const nextState = rtkStore.getState().miscellaneous.appParams;
+      if (nextState !== currentState) {
+        currentState = nextState;
+        onChange(currentState);
+      }
+    };
+    const unsubscribe = store.subscribe(handleChange);
+    handleChange();
+    return unsubscribe;
+  }
 
   useEffect(() => {
-    if (route.name?.includes('orders')) {
-      if (commerceRoute?.route === 'orderDetails')
-        if (commerceRoute?.queryParams === 'WaitingForCNF')
-          setButtonVariant('ConfirmOrder');
-        else setButtonVariant('');
-      else setButtonVariant('CreateOrder');
-    } else {
-      setButtonVariant('');
-    }
-  }, [route, commerceRoute]);
+    const i = observeStore(rtkStore, (current: RootState) => {
+      if (commerceAppParams?.route !== current?.route)
+        dispatch(
+          updateCommerceAppParams({
+            route: current?.route,
+            queryParams: current?.queryParams,
+          })
+        );
+    });
+    return () => {
+      i();
+    };
+  }, []);
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
     const payload = {
       workspaceId: selectedPrincipal.principalWorkspaceId,
-      //bad Patch
-      orderId: orderId,
+      orderId: commerceAppParams?.queryParams,
       status: 'Confirmed',
     };
     await dispatch(changeOrderDetailsStatus(payload));
-    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+    linkTo('/admin/principal/orders');
+
+    AlertMessage(
+      'Success',
+      `Order ${commerceAppParams?.queryParams} updated successfully`,
+      true
+    );
     setSubmitLoading(false);
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -122,6 +146,9 @@ const PrincipalHeader = ({
       routes: [{ name: 'Principal' }],
     });
     navigation.navigate(screen, params);
+    setIsSearchActive(false);
+    setText('');
+    dispatchSearchKey('');
   };
 
   useEffect(() => {
@@ -166,13 +193,13 @@ const PrincipalHeader = ({
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder="Search product..."
+            placeholder="Search..."
             placeholderTextColor="#9295a5"
             style={[
               {
                 color: 'white',
                 paddingVertical: 0,
-                width: '21rem',
+                width: '8vw',
               },
             ]}
           />
@@ -195,6 +222,7 @@ const PrincipalHeader = ({
         <TouchableOpacity
           onPress={() => {
             setIsSearchActive(false);
+            setText('');
             dispatchSearchKey('');
           }}
         >
@@ -291,11 +319,11 @@ const PrincipalHeader = ({
             </View>
           )}
 
-          {disable ? (
+          {/* {disable ? (
             <View style={[styles.tabView]}>
               <View
                 style={{
-                  marginLeft: route?.name !== 'principalLedger' ? '26%' : '10%',
+                  marginLeft: route?.name !== 'principalLedger' ? '20%' : '10%',
                 }}
               >
                 <Text
@@ -319,7 +347,7 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
-              <View style={{ marginLeft: '26%' }}>
+              <View style={{ marginLeft: '20%' }}>
                 <Text
                   style={[
                     fonts.regular,
@@ -403,38 +431,52 @@ const PrincipalHeader = ({
                 )}
               </View>
             </View>
-          ) : (
-            <View style={styles.tabView}>
-              {headerOptions.map((val) => (
-                <TouchableOpacity
-                  style={{ marginLeft: '26%' }}
-                  onPress={val.onPress}
+          ) : ( */}
+          <View style={styles.tabView}>
+            <TouchableOpacity
+              style={{
+                marginLeft: route?.name !== 'principalLedger' ? '20%' : '10%',
+              }}
+              disabled={disable}
+              onPress={() => {
+                navigateTo('ledger', '');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+
+                  fonts.bold,
+                  route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    fonts.bold,
+                    routeConditional(val.routeName)
+                      ? styles.selectedTab
+                      : styles.tab,
+                    styles.paddingLeftTwenty,
+                  ]}
                 >
-                  <Text
+                  {val.name}
+                </Text>
+                {routeConditional(val.routeName) && (
+                  <View
                     style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      fonts.bold,
-                      routeConditional(val.routeName)
-                        ? styles.selectedTab
-                        : styles.tab,
-                      styles.paddingLeftTwenty,
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
                     ]}
-                  >
-                    {val.name}
-                  </Text>
-                  {routeConditional(val.routeName) && (
-                    <View
-                      style={[
-                        styles.selectedTabHighlighter,
-                        styles.marginLeftTwenty,
-                      ]}
-                    />
-                  )}
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
+                  />
+                )}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {/* )} */}
         </View>
       </Animated.View>
       {products && (
@@ -492,25 +534,17 @@ const PrincipalHeader = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              marginRight: buttonVariant === 'ConfirmOrder' ? '3.7%' : '2%',
+              marginRight: '3.7%',
             }}
             onPress={async () => {
-              buttonVariant === 'ConfirmOrder'
-                ? await handleSubmitOrder()
-                : linkTo(`/admin/principal/emptyOrder`);
+              await handleSubmitOrder();
             }}
           >
-            {buttonVariant === 'ConfirmOrder' ? (
-              submitloading ? (
-                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-              ) : (
-                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Confirm Order
-                </Text>
-              )
+            {submitloading ? (
+              <ActivityIndicator size={'small'} color={'#FFFFFF'} />
             ) : (
               <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Create Order
+                Confirm Order
               </Text>
             )}
           </TouchableOpacity>
@@ -693,7 +727,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   inputView: {
-    width: '30vw',
+    width: '12vw',
     borderColor: '#292933',
     borderWidth: 3,
     borderRadius: 6,
