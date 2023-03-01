@@ -1,4 +1,9 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  DrawerHeader,
+  DrawerTab,
+  SVGS,
+  TabNavigator,
+} from '@zonofi/commerce-design-system';
 import {
   dispatch,
   facetDataObj,
@@ -29,6 +34,8 @@ import {
   titleTruncate,
   valueRequired,
   DropDownSearch,
+  Strings,
+  Button,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
@@ -48,7 +55,10 @@ import ProductDetailsHeader from '../product-details-header/product-details-head
 import ProductDetailsItemInfo from '../product-details-info-item/product-details-info-item';
 import ProductDetailsInputItem from '../product-details-input-item/product-details-input-item';
 import ProductDetailsItem from '../product-details-item/product-details-item';
+import ProductDetails from '../product-details/product-details';
 import ProductFeaturesItem from '../product-features-item/product-features-item';
+import ProductInventory from '../product-inventory/product-inventory';
+import ProductListing from '../product-listing/product-listing';
 /* eslint-disable-next-line */
 
 export const emptyState = {
@@ -164,9 +174,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         name: productData?.title,
         productVariants: [
           {
+            ...productData,
             name: productData?.title,
-            sku: productData?.sku,
-            sortOrder: productData?.sortOrder,
+            // sku: productData?.sku,
+            // sortOrder: productData?.sortOrder,
             shortName: productData?.shortTitle,
             shortDescription: productData?.description,
             listPrice: Number(productData?.price) * 100,
@@ -176,16 +187,16 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             // saleUOM: 'PCS',
             ean: productData?.upc,
             hsnCode: productData?.hsn,
-            baseUom: productData?.baseUom,
-            packSize: productData?.packSize,
-            minOrderQty: productData?.minOrderQty,
-            maxOrderQty: productData?.maxOrderQty,
-            qtyMultiplier: productData?.qtyMultiplier,
-            grossWeight: productData?.grossWeight,
-            netWeight: productData?.netWeight,
-            volume: productData?.volume,
+            // baseUom: productData?.baseUom,
+            // packSize: productData?.packSize,
+            // minOrderQty: productData?.minOrderQty,
+            // maxOrderQty: productData?.maxOrderQty,
+            // qtyMultiplier: productData?.qtyMultiplier,
+            // grossWeight: productData?.grossWeight,
+            // netWeight: productData?.netWeight,
+            // volume: productData?.volume,
             warrentyInformation: productData?.warranty,
-            condition: productData?.condition,
+            // condition: productData?.condition,
             facets: facets,
           },
         ],
@@ -322,85 +333,57 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       submitResponse?.data[0]?.productVariants &&
       submitResponse?.data[0]?.productVariants[0]
     ) {
+      const data = submitResponse?.data[0]?.productVariants[0];
       setProductDetails({
-        title: submitResponse?.data[0]?.productVariants[0]?.name ?? '-',
-        shortTitle:
-          submitResponse?.data[0]?.productVariants[0]?.shortName ?? '-',
-        description:
-          submitResponse?.data[0]?.productVariants[0]?.shortDescription ?? '-',
-        sku: submitResponse?.data[0]?.productVariants[0]?.sku ?? '-',
-        upc: submitResponse?.data[0]?.productVariants[0]?.ean ?? '-',
-        hsn: submitResponse?.data[0]?.productVariants[0]?.hsnCode ?? '-',
-        price:
-          (submitResponse?.data[0]?.productVariants[0]?.price / 100).toFixed(
-            2
-          ) ?? '-',
+        title: data?.name ?? '-',
+        shortTitle: data?.shortName ?? '-',
+        description: data?.shortDescription ?? '-',
+        sku: data?.sku ?? '-',
+        upc: data?.ean ?? '-',
+        hsn: data?.hsnCode ?? '-',
+        price: (data?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
-        sortOrder: submitResponse?.data[0]?.productVariants[0]?.sortOrder ?? 0,
-        minOrderQty:
-          submitResponse?.data[0]?.productVariants[0]?.minOrderQty ?? 0,
-        maxOrderQty:
-          submitResponse?.data[0]?.productVariants[0]?.maxOrderQty ?? 0,
-        qtyMultiplier:
-          submitResponse?.data[0]?.productVariants[0]?.qtyMultiplier ?? 0,
-        warranty:
-          submitResponse?.data[0]?.productVariants[0]?.warrentyInformation ??
-          '-',
-        condition:
-          submitResponse?.data[0]?.productVariants[0]?.condition ?? '-',
-        baseUom: submitResponse?.data[0]?.productVariants[0]?.baseUom ?? '-',
-        packSize: submitResponse?.data[0]?.productVariants[0]?.packSize ?? 0,
-        grossWeight:
-          submitResponse?.data[0]?.productVariants[0]?.grossWeight ?? 0,
-        netWeight: submitResponse?.data[0]?.productVariants[0]?.netWeight ?? 0,
-        volume: submitResponse?.data[0]?.productVariants[0]?.volume ?? 0,
-        taxCategory:
-          submitResponse?.data[0]?.productVariants[0]?.taxCategory?.id ?? 0,
-        taxCategoryName:
-          submitResponse?.data[0]?.productVariants[0]?.taxCategory?.name ?? '-',
-        facets: submitResponse?.data[0]?.productVariants[0]?.facets ?? [],
+        sortOrder: data?.sortOrder ?? 0,
+        minOrderQty: data?.minOrderQty ?? 0,
+        maxOrderQty: data?.maxOrderQty ?? 0,
+        qtyMultiplier: data?.qtyMultiplier ?? 0,
+        warranty: data?.warrentyInformation ?? '-',
+        condition: data?.condition ?? '-',
+        baseUom: data?.baseUom ?? '-',
+        packSize: data?.packSize ?? 0,
+        grossWeight: data?.grossWeight ?? 0,
+        netWeight: data?.netWeight ?? 0,
+        volume: data?.volume ?? 0,
+        taxCategory: data?.taxCategory?.id ?? 0,
+        taxCategoryName: data?.taxCategory?.name ?? '-',
+        facets: data?.facets ?? [],
       });
       setProductData({
-        title: submitResponse?.data[0]?.productVariants[0]?.name ?? '-',
-        shortTitle:
-          submitResponse?.data[0]?.productVariants[0]?.shortName ?? '-',
-        description:
-          submitResponse?.data[0]?.productVariants[0]?.shortDescription ?? '-',
-        sku: submitResponse?.data[0]?.productVariants[0]?.sku ?? '-',
-        upc: submitResponse?.data[0]?.productVariants[0]?.ean ?? '-',
-        hsn: submitResponse?.data[0]?.productVariants[0]?.hsnCode ?? '-',
-        price:
-          (submitResponse?.data[0]?.productVariants[0]?.price / 100).toFixed(
-            2
-          ) ?? '-',
+        title: data?.name ?? '-',
+        shortTitle: data?.shortName ?? '-',
+        description: data?.shortDescription ?? '-',
+        sku: data?.sku ?? '-',
+        upc: data?.ean ?? '-',
+        hsn: data?.hsnCode ?? '-',
+        price: (data?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
-        sortOrder: submitResponse?.data[0]?.productVariants[0]?.sortOrder ?? 0,
-        minOrderQty:
-          submitResponse?.data[0]?.productVariants[0]?.minOrderQty ?? 0,
-        maxOrderQty:
-          submitResponse?.data[0]?.productVariants[0]?.maxOrderQty ?? 0,
-        qtyMultiplier:
-          submitResponse?.data[0]?.productVariants[0]?.qtyMultiplier ?? 0,
-        warranty:
-          submitResponse?.data[0]?.productVariants[0]?.warrentyInformation ??
-          '-',
-        condition:
-          submitResponse?.data[0]?.productVariants[0]?.condition ?? '-',
-        baseUom: submitResponse?.data[0]?.productVariants[0]?.baseUom ?? '-',
-        packSize: submitResponse?.data[0]?.productVariants[0]?.packSize ?? 0,
-        grossWeight:
-          submitResponse?.data[0]?.productVariants[0]?.grossWeight ?? 0,
-        netWeight: submitResponse?.data[0]?.productVariants[0]?.netWeight ?? 0,
-        volume: submitResponse?.data[0]?.productVariants[0]?.volume ?? 0,
-        taxCategoryName:
-          submitResponse?.data[0]?.productVariants[0]?.taxCategory?.name ?? '-',
-        taxCategory:
-          submitResponse?.data[0]?.productVariants[0]?.taxCategory?.id ?? 0,
-        facets: submitResponse?.data[0]?.productVariants[0]?.facets ?? [],
+        sortOrder: data?.sortOrder ?? 0,
+        minOrderQty: data?.minOrderQty ?? 0,
+        maxOrderQty: data?.maxOrderQty ?? 0,
+        qtyMultiplier: data?.qtyMultiplier ?? 0,
+        warranty: data?.warrentyInformation ?? '-',
+        condition: data?.condition ?? '-',
+        baseUom: data?.baseUom ?? '-',
+        packSize: data?.packSize ?? 0,
+        grossWeight: data?.grossWeight ?? 0,
+        netWeight: data?.netWeight ?? 0,
+        volume: data?.volume ?? 0,
+        taxCategoryName: data?.taxCategory?.name ?? '-',
+        taxCategory: data?.taxCategory?.id ?? 0,
+        facets: data?.facets ?? [],
       });
-      if (submitResponse?.data[0]?.productVariants[0]?.division) {
-        const division =
-          submitResponse?.data[0]?.productVariants[0]?.division ?? [];
+      if (data?.division) {
+        const division = data?.division ?? [];
         const ids = division?.map((x) => x.id);
         setSelectedDivisions(ids);
         setInitialDivisions(
@@ -1196,105 +1179,166 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     },
   ];
 
-  const toggleSwitch = (screen: string) => {
-    switch (screen) {
-      case 'Details':
-        return (
-          <>
-            {editableView ? (
-              <View>
-                {dummyData.map((item, key) => (
-                  <ProductDetailsItem
-                    key={key}
-                    heading={item.heading}
-                    content={item.content}
-                  />
-                ))}
-              </View>
-            ) : (
-              <View>
-                {viewData.map((item, key) => (
-                  <ProductDetailsItem
-                    key={key}
-                    heading={item.heading}
-                    content={item.content}
-                  />
-                ))}
-              </View>
-            )}
-          </>
-        );
-      case 'Listing & Inventory':
-        return (
-          <>
-            {editableView ? (
-              <View>
-                {listingData.map((item, key) => (
-                  <ProductDetailsItem
-                    key={key}
-                    heading={item.heading}
-                    content={item.content}
-                  />
-                ))}
-              </View>
-            ) : (
-              <View>
-                {viewListing.map((item, key) => (
-                  <ProductDetailsItem
-                    key={key}
-                    heading={item.heading}
-                    content={item.content}
-                  />
-                ))}
-              </View>
-            )}
-          </>
-        );
-      case 'Facets':
-        return (
-          <>
-            {editableView ? (
-              <View>
-                {FacetData.map((item, key) => (
-                  <ProductDetailsItem
-                    key={key}
-                    heading={item.heading}
-                    content={item.content}
-                  />
-                ))}
-              </View>
-            ) : (
-              <View />
-            )}
-          </>
-        );
+  // const toggleSwitch = (screen: string) => {
+  //   switch (screen) {
+  //     case 'Details':
+  //       return (
+  //         <>
+  //           {editableView ? (
+  //             <View>
+  //               {dummyData.map((item, key) => (
+  //                 <ProductDetailsItem
+  //                   key={key}
+  //                   heading={item.heading}
+  //                   content={item.content}
+  //                 />
+  //               ))}
+  //             </View>
+  //           ) : (
+  //             <View>
+  //               {viewData.map((item, key) => (
+  //                 <ProductDetailsItem
+  //                   key={key}
+  //                   heading={item.heading}
+  //                   content={item.content}
+  //                 />
+  //               ))}
+  //             </View>
+  //           )}
+  //         </>
+  //       );
+  //     case 'Listing & Inventory':
+  //       return (
+  //         <>
+  //           {editableView ? (
+  //             <View>
+  //               {listingData.map((item, key) => (
+  //                 <ProductDetailsItem
+  //                   key={key}
+  //                   heading={item.heading}
+  //                   content={item.content}
+  //                 />
+  //               ))}
+  //             </View>
+  //           ) : (
+  //             <View>
+  //               {viewListing.map((item, key) => (
+  //                 <ProductDetailsItem
+  //                   key={key}
+  //                   heading={item.heading}
+  //                   content={item.content}
+  //                 />
+  //               ))}
+  //             </View>
+  //           )}
+  //         </>
+  //       );
+  //     case 'Facets':
+  //       return (
+  //         <>
+  //           {editableView ? (
+  //             <View>
+  //               {FacetData.map((item, key) => (
+  //                 <ProductDetailsItem
+  //                   key={key}
+  //                   heading={item.heading}
+  //                   content={item.content}
+  //                 />
+  //               ))}
+  //             </View>
+  //           ) : (
+  //             <View />
+  //           )}
+  //         </>
+  //       );
 
-      default:
-        return (
-          <View>
-            {viewData.map((item, key) => (
-              <ProductDetailsItem
-                key={key}
-                heading={item.heading}
-                content={item.content}
-              />
-            ))}
-          </View>
-        );
-    }
-  };
+  //     default:
+  //       return (
+  //         <View>
+  //           {viewData.map((item, key) => (
+  //             <ProductDetailsItem
+  //               key={key}
+  //               heading={item.heading}
+  //               content={item.content}
+  //             />
+  //           ))}
+  //         </View>
+  //       );
+  //   }
+  // };
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={focus ? <img src={SVGS.FileGreen} /> : <img src={SVGS.File} />}
+        />
+      ),
+      tabView: (
+        <ProductDetails
+          productDetails={productDetails}
+          editableView={editableView}
+          setProductData={setProductData}
+          productData={productData}
+          taxResponse={taxResponse}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Listing"
+          icon={
+            focus ? (
+              <img src={SVGS.UserOutlineGreen} />
+            ) : (
+              <img src={SVGS.UserOutline} />
+            )
+          }
+        />
+      ),
+      tabView: <ProductListing />,
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Inventory"
+          icon={
+            focus ? <img src={SVGS.AtSignGreen} /> : <img src={SVGS.AtSign} />
+          }
+        />
+      ),
+      tabView: (
+        <ProductInventory
+          productDetails={productDetails}
+          editableView={editableView}
+          setProductData={setProductData}
+          productData={productData}
+        />
+      ),
+    },
+  ];
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
         onClose={closeDrawer}
         direction="right"
-        className="bla bla bla"
         style={styles.drawer}
         overlayOpacity={0.2}
       >
+        <DrawerHeader
+          header={Strings.PRODUCT_DETAILS}
+          subHeader={!_.isEmpty(productDetails) ? productDetails?.title : ''}
+          onClose={closeDrawer}
+        />
         <View style={styles.container}>
-          <TouchableOpacity
+          <View>{enableIcon ? <TabNavigator TabList={tabs} /> : <View />}</View>
+          {/* <TouchableOpacity
             style={styles.closeDrawer}
             onPress={() => {
               closeDrawer();
@@ -1306,8 +1350,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               source={{ uri: SVGS.CloseDrawer }}
               style={styles.arrowIcon}
             />
-          </TouchableOpacity>
-          <View style={styles.flex}>
+          </TouchableOpacity> */}
+          {/* <View style={styles.flex}>
             {editableView ? (
               <CreateProductHeader
                 enable={enableIcon}
@@ -1397,7 +1441,16 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 {toggleSwitch(selected)}
               </View>
             </div>
-          </View>
+          </View> */}
+        </View>
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={Strings.EDIT_DETAILS}
+            onPress={() => {}}
+            gradientColors={Object.values(colors.blueGreenLinearGradient)}
+            textStyle={styles.buttonText}
+          />
         </View>
       </Drawer>
     </Modal>
@@ -1628,5 +1681,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   white: { color: colors.white.color },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
 });
 export default ProductDetailsDrawer;

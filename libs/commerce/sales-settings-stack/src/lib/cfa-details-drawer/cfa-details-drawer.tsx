@@ -1,4 +1,9 @@
-import { SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import {
+  SVGS,
+  TabNavigator,
+  DrawerTab,
+  DrawerHeader,
+} from '@zonofi/commerce-design-system';
 import {
   AssignRequest,
   CfaUpdateRequest,
@@ -29,8 +34,6 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
-import DrawerHeader from '../drawer-header/drawer-header';
-import DrawerTab from '../drawer-tab/drawer-tab';
 import SearchModal from '../search-modal/search-modal';
 import TeamMemberList, {
   TeamMemberData,
