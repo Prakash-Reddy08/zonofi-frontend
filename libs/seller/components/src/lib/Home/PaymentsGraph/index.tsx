@@ -16,63 +16,57 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
-import {
-  getUserPreferencesState,
-  useAppSelector,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { useLazyGetCustomerTransactionsGraphDataQuery } from '@zonofi/seller-rtk-store';
 
 interface PaymentsGraphProps {
   workspaceID: string;
-  paymentData: any;
+  date: any;
 }
 const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
   workspaceID,
-  paymentData,
+  date
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters
-    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
-    : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
   const [isLoading, setIsLoading] = useState(true);
+  const [fetch] = useLazyGetCustomerTransactionsGraphDataQuery()
 
   const getPaymentsData = async () => {
-    setIsLoading(true);
-    let payloadObj = {
+    const payloadObj = {
       endDate: date?.endDate,
       startDate: date?.startDate,
       workspaceId: workspaceID,
     };
-    const response = await paymentData(payloadObj);
-    if (response?.status === 200) {
-      let items = response?.data?.map((item) => {
+
+    try {
+      const response = await fetch(payloadObj).unwrap();
+
+      const items = response?.map((item) => {
         return {
           duration: item?.xAxis ?? '',
           Payments: item?.valueTransactions ?? 0,
           count: item?.countTransactions ?? 0,
-          labelData: `${currencyFormat.format(item?.valueTransactions)} (${
-            item?.countTransactions ?? 0
-          })`,
+          labelData: `${currencyFormat.format(item?.valueTransactions)} (${item?.countTransactions ?? 0
+            })`,
         };
       });
       setData(items);
+      setIsLoading(false);
+    } catch (error) {
+      console.log(error);
+      setIsLoading(false);
     }
-    setIsLoading(false);
+
   };
   useEffect(() => {
     if (workspaceID) {
       getPaymentsData();
     }
   }, [workspaceID, date]);
+
   const renderCustomizedLabel = (props) => {
     const { x, y, width, height, value } = props;
     return (

@@ -9,7 +9,7 @@ const WORKSPACE_FEATURE_KEY = 'workspace';
 interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  selectedPrincipal?: Principal;
+  selectedPrincipal: Principal | undefined;
 }
 export const initialWorkspaceState: workspaceState = {
   workspace: {
@@ -32,6 +32,18 @@ export const initialWorkspaceState: workspaceState = {
     role: '',
   },
   workspaces: [],
+  selectedPrincipal: {
+    id: '',
+    principalWorkspaceId: '',
+    clientWorkspaceId: '',
+    spaceName: '',
+    profilePic: '',
+    address: '',
+    createdDate: '',
+    updatedDate: '',
+    channels: [],
+    inviteId: ''
+  }
 };
 
 export const workspaceSlice = createSlice({

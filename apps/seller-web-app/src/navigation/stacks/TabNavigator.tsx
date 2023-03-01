@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { connect } from 'react-redux';
-import { HomeLayout, ChatsLayout } from '../../screens';
+import { Home, ChatsLayout } from '../../screens';
 import _isEmpty from 'lodash/isEmpty';
 import {
   ChannelIcon,
@@ -53,7 +53,7 @@ const TabNavigator = (props: any) => {
     >
       <Tab.Screen
         name="Home"
-        component={HomeLayout}
+        component={Home}
         options={() => {
           return {
             headerShown: false,

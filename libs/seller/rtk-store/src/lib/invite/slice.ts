@@ -62,3 +62,8 @@ export const getPrincipalInvite = createSelector(
   getInviteSliceState,
   (state) => state.principalInvite
 );
+
+export const getPendingTeamInvites = createSelector(
+  getInviteSliceState,
+  (state) => state.teamInvites.filter((i) => ['P', 'N'].includes(i.inviteStatus))
+);

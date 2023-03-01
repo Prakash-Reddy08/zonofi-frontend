@@ -9,6 +9,7 @@ import {
 import { store } from '../../lib';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
 import { getConfigValue } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -21,9 +22,11 @@ const baseQuery = fetchBaseQuery({
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    console.log(accessToken, 'accessToken');
-    if (accessToken) {
-      headers.set('authorization', `Bearer ${accessToken}`);
+    const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiODNkM2ZkNWYtZmQzMy00ZjhjLWFlOWYtYjIyMWFlOGQwYjk1In0sImlhdCI6MTY3NzQ4NDk4NCwiZXhwIjoxNjc5OTA0MTg0fQ.w7OpZD4r0LlhSlFghzkhT_5Z-CsrygTdYWWb3n7og9s'
+    const TOKEN = !_.isUndefined(accessToken) ? accessToken : token
+    
+    if (TOKEN) {
+      headers.set('authorization', `Bearer ${TOKEN}`);
     }
     return headers;
   },

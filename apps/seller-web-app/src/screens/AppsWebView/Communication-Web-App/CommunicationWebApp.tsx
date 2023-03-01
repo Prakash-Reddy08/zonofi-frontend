@@ -5,6 +5,7 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import {getEvents as getAllEvents, store} from '@zonofi/seller-rtk-store'
 import { authenticationTokenOperations } from '@zonofi/seller-store';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
@@ -29,7 +30,7 @@ export const CommunicationWebAppScreen: React.FC<
   const user = userOperations.getUser();
   const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
   const workspaceId = user?.workspaceId ?? '';
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
+  const events = useAppSelector(() => getAllEvents(store.getState()))
 
   console.log(getEvents, events, workspace, 'timeline');
   return (

@@ -265,3 +265,26 @@ export interface SelectedInvoices {
   invoiceDate?: string;
   paidAmount?: number;
 }
+
+export interface GraphDataRequest {
+  startDate: string;
+  endDate: string;
+  workspaceId: string;
+}
+
+interface InvoiceAgingGraphData {
+  countInvoices: number;
+  valueInvoices: number;
+  durationType: string;
+}
+export type InvoiceAgingGraphDataResponse = Array<InvoiceAgingGraphData>
+
+export interface InvoiceReportsGraphData {
+  xAxis: string;
+  fromDate: string;
+  toDate: string;
+  countInvoices: number;
+  valueInvoices: number;
+}
+
+export type InvoiceReportsGraphDataResponse = Array<InvoiceReportsGraphData>
