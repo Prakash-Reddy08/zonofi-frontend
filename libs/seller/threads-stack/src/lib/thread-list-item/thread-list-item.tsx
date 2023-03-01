@@ -9,6 +9,7 @@ import {
   dispatch,
   selectChannelInfo,
   Thread,
+  updateThread,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
@@ -48,7 +49,15 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
     <TouchableOpacity
       style={styles.mainitemThread}
       onPress={() => {
-        dispatch(selectChannelInfo({id:thread?.id, type:ChannelType.Thread}));
+        dispatch(
+          selectChannelInfo({ id: thread?.id, type: ChannelType.Thread })
+        );
+        dispatch(
+          updateThread({
+            ...thread,
+            unreadMessageCount: null,
+          })
+        );
         setSearchParams({ threadChannelID: thread?.id });
       }}
     >
@@ -71,9 +80,21 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
           >
             {renderThreadName()}
           </View>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              styles.textDescriptionStyle,
+              {
+                color: '#9295a5',
+              },
+            ]}
+          >
+            {thread?.latestMessage ?? thread?.description}
+          </Text>
         </View>
       )}
-      {/* <View style={styles.unreadMessageCountViewStyle}>
+      <View style={styles.unreadMessageCountViewStyle}>
         <Text
           style={[
             thread.unreadMessageCount && thread.unreadMessageCount > 0
@@ -85,10 +106,10 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
         </Text>
         {thread?.unreadMessageCount && thread?.unreadMessageCount > 0 && (
           <View style={styles.unreadMsgCountView}>
-            <Text>{thread?.unreadMessageCount}</Text>
+            <Text style={{ color: 'white' }}>{thread?.unreadMessageCount}</Text>
           </View>
         )}
-      </View> */}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -119,7 +140,7 @@ const styles = EStyleSheet.create({
   unreadMsgCountView: {
     width: '21rem',
     height: '20rem',
-    backgroundColor: '#64C280',
+    backgroundColor: 'red',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '12rem',
@@ -133,16 +154,16 @@ const styles = EStyleSheet.create({
     height: 42,
   },
   textDescriptionStyle: {
-    marginLeft: '3%',
+    marginLeft: '1%',
     fontSize: 12,
     fontFamily: 'Fira Sans',
     marginTop: 3.3,
   },
   mainContainerView: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     width: '56%',
     height: 42,
-    marginLeft:"2%"
+    marginLeft: '2%',
   },
   customerAvtarStyles: {
     width: '20%',
@@ -168,7 +189,7 @@ const styles = EStyleSheet.create({
     font: 'normal normal normal 10px Fira Sans',
   },
   unreadMessageCountViewStyle: {
-    width: '15.5%',
+    width: '17.5%',
     height: 42,
     marginLeft: '2%',
     alignItems: 'flex-end',

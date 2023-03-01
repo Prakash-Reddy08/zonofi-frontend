@@ -1,8 +1,14 @@
 import {
+  channelsApi,
   dispatch,
+  getChannelById,
   getLastMessageTimeToken,
+  getThreadById,
   store,
   updateLastMessageTimeToken,
+  updateUnreadMessageCountsThreads,
+  getThreadsSorted,
+  updateUnreadMessageCounts,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
 import * as channelsOperations from '@zonofi/seller-rtk-store';
@@ -184,40 +190,30 @@ const getAllChannelMembershipsInfoUnreadCountPubnub = async (
 const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
   Object.entries(recordsPubnubCount?.channels).forEach(([key, value]) => {
     if ((value as number) > 0) {
-      const channelStore = channelsOperations.getChannelById(key);
+      const channelStore = getChannelById(key);
       if (channelStore) {
         const keyId = key;
         const obj = {
           [keyId]: value,
         };
-        // dispatch(channelsOperations.updateUnreadMessageCounts(obj));
-        if (channelStore.channelType === 'C') {
-          // dispatch(
-          //   threadOperations.getThreadById({
-          //     id: key,
-          //     unreadMessageCount: value,
-          //   })
-          // );
+        // dispatch(updateUnreadMessageCounts(obj));
+      } else {
+        const threadStore = getThreadById(key);
+        if (threadStore) {
+          const keyId = key;
+          const obj = {
+            [keyId]: value,
+          };
+          dispatch(updateUnreadMessageCountsThreads(obj));
+          getThreadsSorted();
+        } else {
+          dispatch(
+            channelsApi.endpoints.getChannelMembers.initiate({
+              id: key,
+            })
+          );
         }
       }
-      // else {
-      //   const threadStore = threadOperations.getThreadsById(key);
-      //   if (threadStore) {
-      //     const keyId = key;
-      //     const obj = {
-      //       [keyId]: value,
-      //     };
-      //     //dispatch(threadOperations.updateUnreadMessageCountsThreads(obj));
-      //     //getThreadSorted();
-      //   } else {
-      //     dispatch(
-      //       threadOperations.getThreadById({
-      //         id: key,
-      //         unreadMessageCount: value,
-      //       })
-      //     );
-      //   }
-      // }
     }
   });
 };
