@@ -31,13 +31,13 @@ export const DivisionScreen: React.FC = () => {
   }, [response]);
 
   const onOpenDrawer = (id: string) => {
-    setOpen(true);
     setSelectedId(id);
+    setOpen(true);
   };
 
   const onCloseDrawer = () => {
-    setOpen(false);
     setSelectedId('');
+    setOpen(false);
     fetch({ workspaceId: workspaceId });
   };
 

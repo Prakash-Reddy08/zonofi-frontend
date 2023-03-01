@@ -49,7 +49,7 @@ export const divisionApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `division`,
-          params: arg,
+          body: arg,
           method: 'POST',
         };
       },
@@ -62,7 +62,7 @@ export const divisionApi = Api.injectEndpoints({
         {
           return {
             url: `division/customer/add`,
-            params: arg,
+            body: arg,
             method: 'POST',
           };
         }
@@ -76,7 +76,7 @@ export const divisionApi = Api.injectEndpoints({
         {
           return {
             url: `division/team-member/add`,
-            params: arg,
+            body: arg,
             method: 'POST',
           };
         }

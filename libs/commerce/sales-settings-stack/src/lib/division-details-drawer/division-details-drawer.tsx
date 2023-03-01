@@ -71,6 +71,14 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
     useAssignTeamMemberToDivisionMutation();
 
   useEffect(() => {
+    if (_.isEmpty(divisionId)) {
+      setEditable(true);
+    } else {
+      setEditable(false);
+    }
+  }, [divisionId]);
+
+  useEffect(() => {
     if (!_.isEmpty(divisionId)) {
       if (selectedTab === 0) {
         fetch({ workspaceId: workspaceId, id: divisionId });
@@ -99,32 +107,40 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
   }, [response]);
 
   useEffect(() => {
-    if (divisionCustomers.isSuccess && divisionCustomers.data) {
-      setCustomersData(
-        divisionCustomers.data?.map((x, i) => {
-          return {
-            id: x.userId ?? `${i}`,
-            customerCode: x.buyer.customerCode ?? '-',
-            customerName: x.buyer.name ?? '-',
-            mobile: x.buyer.phone,
-          };
-        })
-      );
+    if (divisionCustomers.isSuccess) {
+      if (divisionCustomers.data) {
+        setCustomersData(
+          divisionCustomers.data?.map((x, i) => {
+            return {
+              id: x.userId ?? `${i}`,
+              customerCode: x.buyer.customerCode ?? '-',
+              customerName: x.buyer.name ?? '-',
+              mobile: x.buyer.phone,
+            };
+          })
+        );
+      } else {
+        setCustomersData([]);
+      }
     }
   }, [divisionCustomers]);
 
   useEffect(() => {
-    if (divisionTeamMember.isSuccess && divisionTeamMember.data) {
-      setTeamMemberData(
-        divisionTeamMember.data?.map((x, i) => {
-          return {
-            id: `${i}`,
-            teamMemberName: x.name ?? '-',
-            teamMemberCode: x.customerCode ?? '-',
-            role: '-',
-          };
-        })
-      );
+    if (divisionTeamMember.isSuccess) {
+      if (divisionTeamMember.data) {
+        setTeamMemberData(
+          divisionTeamMember.data?.map((x, i) => {
+            return {
+              id: `${i}`,
+              teamMemberName: x.name ?? '-',
+              teamMemberCode: x.customerCode ?? '-',
+              role: '-',
+            };
+          })
+        );
+      } else {
+        setTeamMemberData([]);
+      }
     }
   }, [divisionTeamMember]);
 
@@ -165,7 +181,12 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
           }
         />
       ),
-      tabView: <CustomerList data={customerData} isLoading={false} />,
+      tabView: (
+        <CustomerList
+          data={customerData}
+          isLoading={divisionCustomers.isFetching}
+        />
+      ),
     },
     {
       tabOption: (focus: boolean) => (
@@ -177,7 +198,12 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
           }
         />
       ),
-      tabView: <TeamMemberList data={teamMemberData} isLoading={false} />,
+      tabView: (
+        <TeamMemberList
+          data={teamMemberData}
+          isLoading={divisionTeamMember.isFetching}
+        />
+      ),
     },
   ];
 
@@ -185,10 +211,17 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
     switch (selectedTab) {
       case 0:
         if (editable) {
-          return {
-            buttonText: 'Save Changes',
-            onPress: onSave,
-          };
+          if (!_.isEmpty(divisionId)) {
+            return {
+              buttonText: 'Save Changes',
+              onPress: onSave,
+            };
+          } else {
+            return {
+              buttonText: 'Create Division',
+              onPress: onSave,
+            };
+          }
         } else {
           return {
             buttonText: 'Edit Details',
@@ -214,10 +247,15 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
   };
 
   const onSave = () => {
+    const payload = {
+      name: details.name,
+      code: details.code,
+      workspaceId: workspaceId,
+    };
     if (!_.isEmpty(divisionId)) {
-      post({ ...details, id: divisionId });
+      post({ ...payload, id: divisionId });
     } else {
-      post({ ...details, workspaceId: workspaceId });
+      post(payload);
     }
     setEditable(false);
   };

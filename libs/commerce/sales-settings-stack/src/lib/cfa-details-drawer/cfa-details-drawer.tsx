@@ -302,10 +302,17 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     switch (selectedTab) {
       case 0:
         if (editable) {
-          return {
-            buttonText: 'Save Changes',
-            onPress: onSave,
-          };
+          if (!_.isEmpty(locationId)) {
+            return {
+              buttonText: 'Save Changes',
+              onPress: onSave,
+            };
+          } else {
+            return {
+              buttonText: 'Create Division',
+              onPress: onSave,
+            };
+          }
         } else {
           return {
             buttonText: 'Edit Details',
