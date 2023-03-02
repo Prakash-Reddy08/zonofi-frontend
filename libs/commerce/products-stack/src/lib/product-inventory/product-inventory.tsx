@@ -1,9 +1,10 @@
 import { AccordionList } from '@zonofi/commerce-design-system';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
-import { colors } from '@zonofi/shared';
+import { colors, DropDownOptions } from '@zonofi/shared';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import ProductDetailsItemInfo from '../product-details-info-item/product-details-info-item';
+import ProductEditInventory from '../product-edit-inventory/product-edit-inventory';
 
 /* eslint-disable-next-line */
 export interface ProductInventoryProps {
@@ -11,6 +12,9 @@ export interface ProductInventoryProps {
   editableView: boolean;
   setProductData: (emptyState: ProductDetailsInputData) => void;
   productData: ProductDetailsInputData;
+  initialDivisions: DropDownOptions[];
+  selectedDivisions: string[];
+  setSelectedDivisions: (type: string[]) => void;
 }
 
 export const ProductInventory: React.FC<ProductInventoryProps> = ({
@@ -18,6 +22,9 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
   editableView,
   setProductData,
   productData,
+  initialDivisions,
+  selectedDivisions,
+  setSelectedDivisions,
 }) => {
   const ProductInventoryViewList = [
     {
@@ -101,7 +108,13 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
       {!editableView ? (
         <AccordionList list={ProductInventoryViewList} />
       ) : (
-        <></>
+        <ProductEditInventory
+          setProductData={setProductData}
+          productData={productData}
+          initialDivisions={initialDivisions}
+          selectedDivisions={selectedDivisions}
+          setSelectedDivisions={setSelectedDivisions}
+        />
       )}
     </>
   );

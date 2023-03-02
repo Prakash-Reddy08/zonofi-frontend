@@ -1,11 +1,15 @@
-import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
+import {
+  getDivisionsList,
+  ProductDetailsInputData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   DropDownOptions,
   DropDownSearch,
   SelectDropDown,
 } from '@zonofi/shared';
 import React from 'react';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import ProductDetailsInputItem from '../product-details-input-item/product-details-input-item';
 import ProductDetailsItem from '../product-details-item/product-details-item';
 
@@ -13,6 +17,9 @@ import ProductDetailsItem from '../product-details-item/product-details-item';
 export interface ProductEditInventoryProps {
   setProductData: (emptyState: ProductDetailsInputData) => void;
   productData: ProductDetailsInputData;
+  initialDivisions: DropDownOptions[];
+  selectedDivisions: string[];
+  setSelectedDivisions: (type: string[]) => void;
 }
 
 const BASEUOM: DropDownOptions[] = [
@@ -28,9 +35,16 @@ const BASEUOM: DropDownOptions[] = [
   { id: '10', mainText: 'PH' },
 ];
 
+const getDivisionList = useAppSelector(getDivisionsList);
+const divisionsList = getDivisionList?.map((x) => {
+  return { mainText: x.name, id: x.id };
+});
 export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
   setProductData,
   productData,
+  initialDivisions,
+  selectedDivisions,
+  setSelectedDivisions,
 }) => {
   const onSelectBaseUOM = (id: string) => {
     const val = BASEUOM?.find((x) => x.id == id)?.mainText;
@@ -40,6 +54,13 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
     });
   };
 
+  const onSelectDivisionList = (id: string) => {
+    setSelectedDivisions(
+      selectedDivisions?.includes(id)
+        ? selectedDivisions?.filter((x) => x !== id)
+        : [...selectedDivisions, id]
+    );
+  };
   const productEditInventory = [
     {
       heading: 'Product Attributes',
@@ -178,4 +199,12 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
   );
 };
 
+const styles = StyleSheet.create({
+  rowStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    // alignItems: 'center',
+    alignItems: 'flex-start',
+  },
+});
 export default ProductEditInventory;

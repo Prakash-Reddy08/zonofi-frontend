@@ -1318,6 +1318,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           editableView={editableView}
           setProductData={setProductData}
           productData={productData}
+          initialDivisions={initialDivisions}
+          selectedDivisions={selectedDivisions}
+          setSelectedDivisions={setSelectedDivisions}
         />
       ),
     },
