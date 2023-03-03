@@ -26,7 +26,6 @@ import {
   updateListInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
-  productsFacetsList,
   updateBooleanInputItem,
   BooleanInputItemOptions,
   addBooleanInputItem,
@@ -34,6 +33,7 @@ import {
   getSelectedPrincipal,
   addStringInputItems,
   updateStringInputItems,
+  productsList,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -46,16 +46,16 @@ interface SmartFilterProps {
   booleanInputItemOptions?: BooleanInputItemOptions[];
   workspaceId?: string;
   customersList?: any;
-  productsFacetsList?: any;
   hierarchyRoutesList?: any;
   salesPage?: boolean;
+  productsList?: any;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
   workspaceId,
   listInputItemOptions,
   customersList,
-  productsFacetsList,
+  productsList,
   booleanInputItemOptions,
   stringInputItemOptions,
   hierarchyRoutesList,
@@ -74,16 +74,28 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.routes:
             hierarchyRoutesList(workspaceId);
             break;
-          case ListInputItemOptions.productsFacets:
+          case ListInputItemOptions.products:
             salesPage
-              ? productsFacetsList({
+              ? productsList({
                   workspaceId: workspaceId,
                 })
-              : productsFacetsList({
+              : productsList({
                   sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
                   customerWorksapceId: selectedPrincipal?.workspaceId,
                 });
             break;
+          // case ListInputItemOptions.productsDivisions:
+          //   break;
+          // case ListInputItemOptions.productsFacets:
+          //   salesPage
+          //     ? productsFacetsList({
+          //         workspaceId: workspaceId,
+          //       })
+          //     : productsFacetsList({
+          //         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+          //         customerWorksapceId: selectedPrincipal?.workspaceId,
+          //       });
+          //   break;
           default:
             break;
         }
@@ -250,8 +262,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
     const stringArray = getStringInputItem();
     return [...listArray, ...stringArray].length > 0
       ? [...listArray, ...stringArray]
-      : null;
+      : [];
   };
+
   return (
     <TouchableOpacity
       onPress={() => {
@@ -367,8 +380,8 @@ const mapStateToProps = () => {
 
 const mapDispatchToProps = {
   customersList: customersList,
-  productsFacetsList: productsFacetsList,
   hierarchyRoutesList: hierarchyRoutesList,
+  productsList: productsList,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);

@@ -7,6 +7,7 @@ export interface Products {
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
+  divisionSummary: Divisions[];
 }
 
 export interface Facets {
@@ -91,6 +92,8 @@ export interface ProductsRequestBody {
   includeFacets: boolean;
   searchKey?: string;
   facetFilter?: FacetFilter[];
+  includeDivisions: boolean;
+  divisionIdFilter?: string[];
 }
 
 export interface ProductsRequestParams {

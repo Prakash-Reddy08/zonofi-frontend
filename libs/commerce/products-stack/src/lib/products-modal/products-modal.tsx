@@ -34,6 +34,7 @@ import {
   updateModifiedProductsList,
   dispatch,
   ModifiedProducts,
+  Divisions,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -72,6 +73,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const order = useAppSelector(getActiveOrder);
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
+  const [divisionsData, setDivisionsData] = useState<Divisions[]>();
+  const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
 
   const modifiedProducts = useAppSelector(getModifiedProductsList);
   const modifiedIds =
@@ -118,6 +121,8 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
     const payloadObj = {
       includeFacets: true,
       searchKey: searchKey,
+      includeDivisions: true,
+      divisionIdFilter: selectedDivisions,
     };
     const params = {
       pageNo: pageNo,
@@ -128,7 +133,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       params: params,
       body: payloadObj,
     });
-  }, [searchKey, pageNo]);
+  }, [searchKey, pageNo, selectedDivisions]);
 
   const addProductsToOrder = async () => {
     await addToOrder({
@@ -150,12 +155,19 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
       setEndRecord(response.data?.endRecord ?? 0);
       setTotalRecords(response.data?.total ?? 0);
       setLastPage(Math.ceil(response.data?.total / pageSize) ?? 1);
+      setDivisionsData(response.data.divisionSummary);
     }
   }, [response]);
 
   useEffect(() => {
     setPageNo(1);
   }, [searchKey]);
+
+  const onSelectDivision = (id: string) => {
+    selectedDivisions.includes(id)
+      ? setSelectedDivisions(selectedDivisions.filter((x) => x !== id))
+      : setSelectedDivisions([...selectedDivisions, id]);
+  };
 
   return (
     // <View style={{ height: '100vh' }}>
@@ -184,8 +196,10 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
 
           <ProductSearch
             placeholder={Strings.SEARCH_PRODUCTS}
-            searchKey={searchKey}
             setSearchKey={setSearchKey}
+            divisionsData={divisionsData ?? []}
+            selectedDivisions={selectedDivisions}
+            onSelectDivision={onSelectDivision}
           />
           <View
             style={{
