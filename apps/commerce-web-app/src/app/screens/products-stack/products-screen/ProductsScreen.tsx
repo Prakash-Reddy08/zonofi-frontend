@@ -20,6 +20,7 @@ import {
   useGetProductsListMutation,
   getCreateProduct,
   updateCreateProduct,
+  Division,
 } from '@zonofi/seller-rtk-store';
 import { Header } from '@zonofi/commerce-design-system';
 import { View } from 'react-native';
@@ -41,7 +42,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const appliedFilters = useAppSelector(getSelectedFilters);
   const searchKey = useAppSelector(getSearchKey);
 
-  const getData = (facetFilter: ProductFacetFilter[]) => {
+  const getData = (filter: {
+    facetFilter: ProductFacetFilter[];
+    divisionIdFilter: string[];
+  }) => {
     editIcon
       ? post({
           workspaceId: selectedPrincipal?.sellerId,
@@ -52,7 +56,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           body: {
             searchKey: searchKey,
             includeFacets: true,
-            facetFilter: facetFilter,
+            includeDivisions: true,
+            ...filter,
           },
         })
       : post({
@@ -65,27 +70,40 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           body: {
             searchKey: searchKey,
             includeFacets: true,
-            facetFilter: facetFilter,
+            includeDivisions: true,
+            ...filter,
           },
         });
   };
 
   useEffect(() => {
-    let temp: ProductFacet[] = [];
-    appliedFilters?.listInputItem &&
-      Object.values(appliedFilters?.listInputItem)?.map(
-        (x) => (temp = [...temp, ...x])
-      );
-    const tempArr = temp?.map((x) => {
-      if (x?.selected) {
-        return { facetId: x?.parentId, facetValueId: [x?.id] };
-      } else {
-        return null;
-      }
-    });
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    if (selectedFilters) {
+      let temp: ProductFacet[] = [];
+      let selectedDivisions: any[] = [];
+      selectedDivisions =
+        selectedFilters.find((x) => x[0] === 'Product Divisions')[1] ?? [];
+      selectedFilters
+        .filter((x) => x[0] !== 'Product Divisions')
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+      const tempArr = temp?.map((x) => {
+        if (x?.selected) {
+          return { facetId: x?.parentId, facetValueId: [x?.id] };
+        } else {
+          return null;
+        }
+      });
 
-    const filterResult = tempArr?.filter((x) => !_.isNull(x));
-    getData(filterResult);
+      const filterResult = {
+        facetFilter: tempArr?.filter((x) => !_.isNull(x)),
+        divisionIdFilter: selectedDivisions
+          .filter((x) => x.selected)
+          .map((x) => x.id),
+      };
+      getData(filterResult);
+    }
   }, [selectedPrincipal, pageNo, editableView, appliedFilters, searchKey]);
 
   useEffect(() => {
