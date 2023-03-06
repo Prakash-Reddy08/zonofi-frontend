@@ -35,10 +35,6 @@ const BASEUOM: DropDownOptions[] = [
   { id: '10', mainText: 'PH' },
 ];
 
-const getDivisionList = useAppSelector(getDivisionsList);
-const divisionsList = getDivisionList?.map((x) => {
-  return { mainText: x.name, id: x.id };
-});
 export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
   setProductData,
   productData,
@@ -46,6 +42,11 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
   selectedDivisions,
   setSelectedDivisions,
 }) => {
+  const getDivisionList = useAppSelector(getDivisionsList);
+  const divisionsList = getDivisionList?.map((x) => {
+    return { mainText: x.name, id: x.id };
+  });
+
   const onSelectBaseUOM = (id: string) => {
     const val = BASEUOM?.find((x) => x.id == id)?.mainText;
     setProductData({
