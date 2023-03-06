@@ -20,7 +20,6 @@ import {
   useGetProductsListMutation,
   getCreateProduct,
   updateCreateProduct,
-  Division,
 } from '@zonofi/seller-rtk-store';
 import { Header } from '@zonofi/commerce-design-system';
 import { View } from 'react-native';
@@ -103,6 +102,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           .map((x) => x.id),
       };
       getData(filterResult);
+    } else {
+      getData({ facetFilter: [], divisionIdFilter: [] });
     }
   }, [selectedPrincipal, pageNo, editableView, appliedFilters, searchKey]);
 

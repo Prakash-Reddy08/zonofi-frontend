@@ -38,7 +38,7 @@ const filtersSlice = createSlice({
       }>
     ) {
       state.filters.listInputItem[action.payload.key] =
-        action.payload.inputItems.map((x) => {
+        action.payload.inputItems?.map((x) => {
           if (action.payload.parentIdRequired) {
             return {
               id: x.id,
@@ -168,7 +168,7 @@ const filtersSlice = createSlice({
     builder.addCase(productsList.fulfilled, (state, action) => {
       state.filters.listInputItem = {};
       state.appliedFilters = {};
-      const inputItems: InputItem[] = action.payload.divisions.map((x) => {
+      const inputItems: InputItem[] = action.payload.divisions?.map((x) => {
         return {
           id: x.id,
           value: x.code,
@@ -182,11 +182,11 @@ const filtersSlice = createSlice({
         },
         type: 'products/all/fulfilled',
       });
-      action.payload.facets.forEach((x) => {
+      action.payload.facets?.forEach((x) => {
         filtersSlice.caseReducers.addListInputItems(state, {
           payload: {
             key: x.facetCode,
-            inputItems: x.values.map((y) => {
+            inputItems: x.values?.map((y) => {
               return {
                 id: y.id,
                 value: y.facetValueCode,
