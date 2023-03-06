@@ -92,7 +92,7 @@ export interface ProductsRequestBody {
   includeFacets: boolean;
   searchKey?: string;
   facetFilter?: FacetFilter[];
-  includeDivisions: boolean;
+  includeDivisions?: boolean;
   divisionIdFilter?: string[];
 }
 

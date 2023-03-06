@@ -1,23 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  TouchableOpacity,
-  View,
-  TextInput,
-  StyleSheet,
-  Text,
-  FlatList,
-} from 'react-native';
-import { Button, CheckListItem, colors, fontConfig } from '@zonofi/shared';
-import Popup from 'reactjs-popup';
-import { Divisions } from '@zonofi/seller-rtk-store';
+import { TouchableOpacity, View, TextInput, StyleSheet } from 'react-native';
+import { colors, fontConfig } from '@zonofi/shared';
 
 export interface ProductSearchProps {
   placeholder: string;
   setSearchKey: (inputText: string) => void;
-  divisionsData: Divisions[];
-  selectedDivisions: string[];
-  onSelectDivision: (id: string) => void;
+  searchKey: string;
 }
 
 interface EnterKeyProps {
@@ -27,9 +16,7 @@ interface EnterKeyProps {
 const ProductSearch: React.FC<ProductSearchProps> = ({
   placeholder,
   setSearchKey,
-  divisionsData,
-  selectedDivisions,
-  onSelectDivision,
+  searchKey,
 }) => {
   const [showCloseIcon, setShowCloseIcon] = useState(false);
   const [inputTextValue, setInputTextValue] = useState('');
@@ -75,87 +62,24 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
     );
   };
 
-  const filter = () => (
-    <Popup
-      trigger={
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 10,
-            paddingVertical: 10,
-            backgroundColor: colors.manatee.opacity10,
-            marginLeft: 10,
-            borderRadius: 6,
-          }}
-        >
-          <img src={SVGS.Filter} />
-        </View>
-      }
-      on={['click']}
-      position={['bottom center', 'top center']}
-      closeOnDocumentClick
-      arrowStyle={{ color: '#34353e' }}
-      closeOnEscape
-      contentStyle={{ zIndex: 99999 }}
-    >
-      <View
-        style={{
-          backgroundColor: '#34353e',
-          paddingHorizontal: 20,
-          paddingVertical: 10,
-        }}
-      >
-        <Text
-          style={{
-            color: 'white',
-            fontSize: 14,
-            fontFamily: 'Fira Sans',
-          }}
-        >
-          Products Divisions
-        </Text>
-        <FlatList
-          data={divisionsData}
-          renderItem={({ item }) => (
-            <CheckListItem
-              listItem={{ id: item.id, value: item.code }}
-              onPress={onSelectDivision}
-              selectedIds={selectedDivisions}
-            />
-          )}
-        />
-      </View>
-    </Popup>
-  );
-
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        width: '100%',
-      }}
-    >
-      <View style={styles.filterContainer}>
-        {getComp()}
-        {!showCloseIcon ? (
-          <TouchableOpacity
-            onPress={() => handleSearch()}
-            style={styles.searchButton}
-          >
-            <img src={SVGS.SearchIconGrey} />
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={() => searchClose()}
-            style={styles.searchButton}
-          >
-            <img src={SVGS.CloseIcon} />
-          </TouchableOpacity>
-        )}
-      </View>
-      {filter()}
+    <View style={styles.filterContainer}>
+      {getComp()}
+      {!showCloseIcon ? (
+        <TouchableOpacity
+          onPress={() => handleSearch()}
+          style={styles.searchButton}
+        >
+          <img src={SVGS.SearchIconGrey} />
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity
+          onPress={() => searchClose()}
+          style={styles.searchButton}
+        >
+          <img src={SVGS.CloseIcon} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -166,7 +90,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '97%',
+    width: '100%',
     backgroundColor: 'transparent',
     borderColor: colors.gunMetal.primary,
     borderWidth: 1,
@@ -191,21 +115,6 @@ const styles = StyleSheet.create({
     height: 18,
     width: 18,
     marginRight: 15,
-  },
-  container: {
-    backgroundColor: colors.onyx.color,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 15,
-    width: 250,
-  },
-  semiBoldText: {
-    fontSize: 10,
-    color: colors.manatee.color,
-    letterSpacing: 1,
-    paddingTop: 10,
-    paddingBottom: 20,
-    ...fontConfig.default.semiBold,
   },
 });
 

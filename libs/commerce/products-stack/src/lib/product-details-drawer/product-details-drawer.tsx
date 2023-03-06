@@ -4,7 +4,6 @@ import {
   facetDataObj,
   FacetListObj,
   FacetName,
-  facetObj,
   Facets,
   getFacetsData,
   getPrincipalWorkspaceDetails,
@@ -15,7 +14,6 @@ import {
   useGetProductsBySKUIdsMutation,
   useGetTaxCategoryQuery,
   usePostProductDetailsMutation,
-  Value,
   useLazyGetDivisionsQuery,
   getDivisionsList,
   useAddDivisionsToProductMutation,
@@ -148,13 +146,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     []
   );
   const getData = (id: number) => {
-    post({
-      workspaceId: selectedPrincipal.sellerId,
-      body: {
-        productVariantIds: [id],
-        includeDivisions: true,
-      },
-    });
+    if (id !== 0) {
+      post({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          productVariantIds: [id],
+          includeDivisions: true,
+        },
+      });
+    } else {
+      setProductDetails(emptyState);
+    }
   };
   const postProductData = (id: string) => {
     postProduct({
