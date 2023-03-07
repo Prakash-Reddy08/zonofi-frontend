@@ -7,6 +7,7 @@ import {
   store,
   updateSellerWebAppTokens,
   updateToken,
+  updateWorkspaceId
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
@@ -34,7 +35,7 @@ EStyleSheet.build({
   $rem: rem,
 });
 
-const App = ({ tokens }) => {
+const App = ({ tokens, workspaceId }) => {
   React.useEffect(() => {
     if (tokens) {
       if (tokens?.token) {
@@ -42,7 +43,10 @@ const App = ({ tokens }) => {
       }
       dispatch(updateSellerWebAppTokens(tokens));
     }
-  }, [tokens]);
+    if(workspaceId){
+      dispatch(updateWorkspaceId(workspaceId));
+    }
+  }, [tokens, workspaceId]);
 
   return (
     <SafeAreaView style={{ height: '100vh' }}>

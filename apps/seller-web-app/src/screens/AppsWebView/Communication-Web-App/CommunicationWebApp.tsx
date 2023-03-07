@@ -4,16 +4,16 @@ import {
   useAppSelector,
   userOperations,
   workspacesOperations,
+  authenticationTokenOperations
 } from '@zonofi/seller-store';
-import { authenticationTokenOperations } from '@zonofi/seller-store';
+// import { authenticationTokenOperations } from '@zonofi/seller-store';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
-import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
 
 const CommunicationWebApp = React.lazy(
   () => import('communication-web-app/Module')
-);
+)
 
 interface CommunicationWebAppScreen {
   getEvents: any;
@@ -31,6 +31,7 @@ export const CommunicationWebAppScreen: React.FC<
   const workspaceId = user?.workspaceId ?? '';
   const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
 
+
   console.log(getEvents, events, workspace, 'timeline');
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
@@ -43,7 +44,7 @@ export const CommunicationWebAppScreen: React.FC<
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: '60vw', zIndex: 999 }}>
-            <CommunicationWebApp passedValue={234} tokens={tokens} />
+            <CommunicationWebApp passedValue={234} tokens={tokens} workspaceId = {workspaceId} />
           </View>
           <View
             style={{

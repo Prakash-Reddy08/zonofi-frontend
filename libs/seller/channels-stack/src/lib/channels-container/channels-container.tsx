@@ -31,7 +31,7 @@ import { FloatingAction } from 'react-native-floating-action';
 import { SceneMap } from 'react-native-tab-view';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 import ChannelHeader from '../channel-header/channel-header';
-import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
+// import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
 import LinearGradient from 'react-native-linear-gradient';
 
 enum ChannelType {
@@ -516,23 +516,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         end={{ y: 1.0, x: 0.0 }}
         style={styles.linearGradStyle}
       >
-        {channel && (
-          <>
-            <ChatHeader
-              channel={channel}
-              navigateToChannelDetailsScreen={() => {
-                navigateToChannelDetailsScreen();
-                setOpenDetails(true);
-              }}
-            />
-
-            <Conversation
-              user={user}
-              channelItem={channel}
-              setForwardModal={setForwardModal}
-            />
-          </>
-        )}
+        
       </LinearGradient>
     </View>
   );

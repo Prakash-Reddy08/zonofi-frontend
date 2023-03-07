@@ -1,6 +1,8 @@
 import {
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
+  getWorkspaceId,
+  useAppSelector
 } from '@zonofi/seller-rtk-store';
 import { usePubNubService } from '@zonofi/seller-utilities';
 import { GradientView, LoadingSpinner } from '@zonofi/shared';
@@ -17,13 +19,20 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ }) => {
   const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
   const { addListenersAndSubscribers } = usePubNubService();
   const [loading, setLoading] = React.useState(true);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const fetchUserAndWorkspace = async () => {
     const user = await fetchUser().unwrap();
     if (user && user.token) {
       const workspaces = await fetchWorkspace().unwrap();
       if (!_.isEmpty(workspaces)) {
-        const selectedWorkspace = workspaces[0];
+        let workspace;
+        for(let i=0; i<workspaces.length; i++){
+          if(workspaces[i].id === workspaceId){
+          workspace = workspaces[i];
+          }
+        }
+        const selectedWorkspace = workspace;
         if (selectedWorkspace && !_.isEmpty(selectedWorkspace?.channels)) {
           const channels = selectedWorkspace?.channels;
           const generalChannel = channels.find(

@@ -30,6 +30,7 @@ export interface Miscellaneous {
   appParams: AppParams;
   selectedFilters?: FilterInputs;
   searchKey?: string;
+  workspaceId: string;
 }
 
 export interface AppParams {

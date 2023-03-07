@@ -8,7 +8,7 @@
       "runner": "@nrwl/nx-cloud",
       "options": {
         "cacheableOperations": [
-          "build",
+          "start",
           "lint",
           "test",
           "e2e"
@@ -89,5 +89,6 @@
       "!{projectRoot}/.storybook/**/*",
       "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)"
     ]
-  }
+  },
+  "defaultBase": "dev"
 }
