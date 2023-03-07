@@ -7,7 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { connect } from 'react-redux';
 import {
-  userOperations,
+  // userOperations,
   paymentInvoiceOperations,
   useAppSelector,
   customerOperations,
@@ -15,12 +15,19 @@ import {
   onBoardingOperations,
   dispatch,
   clearSelectedCustomers,
+  store,
 } from '@zonofi/seller-store';
 import Header from './Header';
 import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
+import {
+  getPrincipalWorkspaceDetails,
+  useLazyGetCustomerSearchRecordsQuery,
+  useGetCustomerInvoicesMutation,
+  
+} from '@zonofi/seller-rtk-store'
 import {
   DocumentDownloader,
   DocumentPickerWeb as DocumentPicker,
@@ -45,10 +52,11 @@ const Customers = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const linkTo = useLinkTo();
   const {
-    workspaceId,
+    // workspaceId,
     getCustomerList,
     getOutstandingCustomerList,
     inviteViaEmail,
+    
     getCustomerPartyAccount,
     getCustomerSearchList,
     createCustomerReminder,
@@ -66,11 +74,12 @@ const Customers = (props) => {
   const [outstandingAmount, setOutstandingAmount] = useState('');
   const [outstandingAmountOperator, setOutstandingAmountOperator] =
     useState('');
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;  
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
-  const customerState = useAppSelector(getCustomerState);
+  const customerState = useAppSelector(() => getCustomerState(store.getState()));
   const isAllCustomersTab = customerState?.isAllCustomersTab;
   const data = Object.values(customerState?.data);
   const outstandingData = customerState?.outStandingCustomers;
@@ -95,6 +104,7 @@ const Customers = (props) => {
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
+  const [fetchCustomersList, customersListRes] =  useLazyGetCustomerSearchRecordsQuery()
 
   useEffect(() => {
     isAllCustomersTab
@@ -130,21 +140,21 @@ const Customers = (props) => {
   }, [customerFilterInfo]);
 
   const buildData = async () => {
-    setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: 20,
     };
-    const response = await getCustomerList(payloadObj);
-    if (response) {
-      setIsLoading(false);
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      setTotalCount(response?.totalCount);
+    await fetchCustomersList(payloadObj);
+    if (customersListRes?.data) {
+      setStartRecord(customersListRes?.data?.startRecord);
+      setEndRecord(customersListRes?.data?.endRecord);
+      setTotalCount(customersListRes?.data?.totalCount);
     }
   };
 
+
+  console.log('customers27', customersListRes)
   const buildOutstandingCustomerData = async () => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -253,7 +263,7 @@ const Customers = (props) => {
   };
 
   const pickCustomersDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -271,7 +281,7 @@ const Customers = (props) => {
   };
 
   const getCustomerData = async (id: string) => {
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
@@ -440,7 +450,7 @@ const Customers = (props) => {
             deleteReminder={deleteReminder}
           />
         )}
-        {isLoading && (
+        {customersListRes?.isLoading && (
           <ActivityIndicator
             color={Colors.zonoDarkGrey}
             size={'large'}
@@ -454,7 +464,7 @@ const Customers = (props) => {
         )}
         <View
           style={{
-            display: isLoading ? 'none' : 'flex',
+            display: customersListRes?.isLoading ? 'none' : 'flex',
             height: '91%',
             width: '100%',
           }}
@@ -575,19 +585,19 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
+  // const user = userOperations.getUser();
+  // const workspaceId = user?.workspaceId ?? '';
   return {
     //getCustomers: customerOperations.getCustomerState(state),
-    workspaceId,
+    // workspaceId,
   };
 };
 
 const mapDispatchToProps = {
-  getCustomerList: customerOperations.getCustomerList,
-  getOutstandingCustomerList: customerOperations.getOutstandingCustomerList,
-  getCustomerSearchList: customerOperations.getCustomerSearchList,
-  getCustomerPartyAccount: customerOperations.getCustomerPartyAccount,
+  getCustomerList: customerOperations.getCustomerList, //hit
+  getOutstandingCustomerList: customerOperations.getOutstandingCustomerList, // hit
+  getCustomerSearchList: customerOperations.getCustomerSearchList, //hit
+  getCustomerPartyAccount: customerOperations.getCustomerPartyAccount, //hit
   uploadCustomers: paymentInvoiceOperations.uploadCSVFile,
   inviteViaEmail: onBoardingOperations.InviteViaEmail,
   createCustomerReminder: customerOperations.createCustomerReminder,

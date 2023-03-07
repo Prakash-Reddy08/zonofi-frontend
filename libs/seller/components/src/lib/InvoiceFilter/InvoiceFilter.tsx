@@ -27,6 +27,7 @@ import {
   dispatch,
   getCustomerState,
   invitesOperations,
+  store,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -193,7 +194,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     molecule: InputItem[];
   }>(searchInitialState);
 
-  const customerData = useAppSelector(getCustomerState);
+  const customerData = useAppSelector(() => getCustomerState(store.getState()));
   const routesState: RoutesState = useAppSelector(getRoutes);
   const teamMembersData = invitesOperations.getAllSentTeamInvitesInWorkspace();
   const [defaultValues, setDefaultValues] = useState({

@@ -1,14 +1,22 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CustomerPaymentFilter, PaymentMode } from './model';
+import { 
+  CustomerPaymentFilter,
+  PaymentMode, 
+  Customer, 
+  ReminderPayload,
+  CustomerListResponse, 
+} from './model';
 import { RootState } from '../root';
 import { FormValue } from '@zonofi/shared';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
+type Customers = { [id: string]: Customer };
 export interface PaymentState {
   qrImage: string;
   paymentRequestId: string;
   paymentMode?: PaymentMode;
+  reminderPayload: ReminderPayload | null;
   amountPaid: number;
   paymentDate?: Date;
   manualPaymentFormValid: boolean;
@@ -17,6 +25,11 @@ export interface PaymentState {
   customerPaymentSearch: boolean;
   customerPaymentFilter: CustomerPaymentFilter;
   customerBottomSheetModalState?: boolean;
+  isAllCustomersTab: boolean;
+  customers: Customers;
+  outStandingCustomers: Customer[] | null;
+  searchedCustomer: { [id: string]: Customer };
+  customerFilterInfo: CustomerListResponse;
   customerFilter: CustomerPaymentFilter;
 }
 
@@ -41,7 +54,17 @@ export const initialPaymentState: PaymentState = {
     status: [],
     includePendingPayments: false,
   },
+  reminderPayload: null,
   customerBottomSheetModalState: false,
+  customers: {},
+  outStandingCustomers: null,
+  searchedCustomer: {},
+  isAllCustomersTab: true,
+  customerFilterInfo: {
+    startRecord: null,
+    endRecord: null,
+    totalCount: null,
+  },
   customerFilter: {
     customerName: [],
     routeName: [],

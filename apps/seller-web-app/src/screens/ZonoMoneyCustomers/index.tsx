@@ -12,7 +12,7 @@ export const ZonoMoneyCustomersLayout = (props) => {
         flex: 1,
       }}
     >
-      <Customers {...props} />
+      {/* <Customers {...props} /> */}
     </LinearGradient>
   );
 };
