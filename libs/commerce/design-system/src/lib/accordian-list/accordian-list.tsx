@@ -25,52 +25,54 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
     >
       {list.map((item, index) => {
         return (
-          <List.Accordion
-            id={index.toString()}
-            title={item.title}
-            left={({ color }) => {
-              return (
-                <TouchableOpacity
-                  onPress={() => {
-                    // console.log(color, 'COLOR');
-                  }}
-                >
-                  {expandedId === index.toString()
-                    ? item.selectedIcon
-                    : item.icon}
-                </TouchableOpacity>
-              );
-            }}
-            titleStyle={styles.titleStyle}
-            style={{
-              backgroundColor: colors.gunMetal.teritiary,
-              padding: 0,
-              borderRadius: 6,
-              marginTop: 5,
-            }}
-            right={() => (
-              <Icon
-                type="feather"
-                name={expandedId === index.toString() ? 'minus' : 'plus'}
-                color={colors.white.color}
-                size={30}
-              />
-            )}
-          >
-            <View
-              style={[
-                {
-                  backgroundColor:
-                    expandedId === index.toString()
-                      ? colors.eerieBlack.color
-                      : colors.white.color,
-                },
-                styles.container,
-              ]}
+          <View style={{ marginTop: 15 }}>
+            <List.Accordion
+              id={index.toString()}
+              title={item.title}
+              left={({ color }) => {
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      // console.log(color, 'COLOR');
+                    }}
+                  >
+                    {expandedId === index.toString()
+                      ? item.selectedIcon
+                      : item.icon}
+                  </TouchableOpacity>
+                );
+              }}
+              titleStyle={styles.titleStyle}
+              style={{
+                backgroundColor: colors.gunMetal.teritiary,
+                padding: 0,
+                borderRadius: 3,
+                // marginTop: 15,
+              }}
+              right={() => (
+                <Icon
+                  type="feather"
+                  name={expandedId === index.toString() ? 'minus' : 'plus'}
+                  color={colors.white.color}
+                  size={30}
+                />
+              )}
             >
-              {item.contents}
-            </View>
-          </List.Accordion>
+              <View
+                style={[
+                  {
+                    backgroundColor:
+                      expandedId === index.toString()
+                        ? colors.eerieBlack.color
+                        : colors.white.color,
+                  },
+                  styles.container,
+                ]}
+              >
+                {item.contents}
+              </View>
+            </List.Accordion>
+          </View>
         );
       })}
     </List.AccordionGroup>
@@ -78,10 +80,14 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { padding: 12 },
+  container: {
+    padding: 12,
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+  },
   titleStyle: {
-    fontSize: 18,
-    ...fontConfig.default.regular,
+    fontSize: 14,
+    ...fontConfig.default.medium,
     color: colors.white.color,
   },
   title: {

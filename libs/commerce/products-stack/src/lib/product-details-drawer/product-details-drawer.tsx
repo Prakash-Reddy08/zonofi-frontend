@@ -1179,6 +1179,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     },
   ];
 
+  console.log(enableIcon, 'enableIcon');
   // const toggleSwitch = (screen: string) => {
   //   switch (screen) {
   //     case 'Details':
@@ -1277,13 +1278,15 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <ProductDetails
-          productDetails={productDetails}
-          editableView={editableView}
-          setProductData={setProductData}
-          productData={productData}
-          taxResponse={taxResponse}
-        />
+        <View style={{ width: '101%', marginLeft: '1%' }}>
+          <ProductDetails
+            productDetails={productDetails}
+            editableView={editableView}
+            setProductData={setProductData}
+            productData={productData}
+            taxResponse={taxResponse}
+          />
+        </View>
       ),
     },
     {
@@ -1340,7 +1343,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           onClose={closeDrawer}
         />
         <View style={styles.container}>
-          <View>{enableIcon ? <TabNavigator TabList={tabs} /> : <View />}</View>
+          <TabNavigator TabList={tabs} />
+          {/* <View>{enableIcon ? <TabNavigator TabList={tabs} /> : <View />}</View> */}
           {/* <TouchableOpacity
             style={styles.closeDrawer}
             onPress={() => {
@@ -1484,14 +1488,17 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   container: {
-    diplay: 'flex',
-    flexDirection: 'row',
-    minHeight: '100vh',
+    // paddingLeft: '3%',
+    height: '78%',
+    width: '92%',
+    marginLeft: '2.5%',
+    marginTop: '2%',
   },
   drawer: {
     width: '35%',
     backgroundColor: colors.darkGunmetal.color,
     zIndex: 999999,
+    paddingHorizontal: '3%',
   },
   productName: {
     marginLeft: '6.5%',
@@ -1690,6 +1697,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  button: {
+    paddingHorizontal: '3%',
+    paddingVertical: '1%',
+    marginBottom: '2%',
+  },
 });
 export default ProductDetailsDrawer;
