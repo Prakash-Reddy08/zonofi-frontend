@@ -6,7 +6,10 @@ import { persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors, isWeb } from '@zonofi/shared';
-import { ToastComponent } from '@zonofi/seller-design-system';
+import {
+  NotificationToast,
+  ToastComponent,
+} from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { PubNubProvider } from 'pubnub-react';
@@ -72,6 +75,7 @@ const App = () => {
           </ThemeProvider>
         </GestureHandlerRootView>
       </PersistGate>
+      {/* <NotificationToast /> */}
       <ToastComponent />
     </Provider>
   );

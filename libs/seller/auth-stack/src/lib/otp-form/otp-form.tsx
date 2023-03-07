@@ -26,6 +26,7 @@ import {
   useLazyGetKycSummaryQuery,
   updateKycSummary,
   useLazyGetKycDetailsQuery,
+  showNotificationToast,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -143,6 +144,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             ErrorVariants.WARNING,
             variantToContent(ErrorVariants.WARNING).headerText
           );
+          // dispatch(
+          //   showNotificationToast({
+          //     message: 'display Notification Toast',
+          //     canDisplay: true,
+          //     customerName: 'Godrej',
+          //   })
+          // );
         } else {
           fetchTeamInvite();
           fetchPrincipalInvite();

@@ -25,3 +25,4 @@ export * from './kyc';
 export * from './routes';
 export * from './customer';
 export * from './miscellaneous';
+export * from './notification-toast';

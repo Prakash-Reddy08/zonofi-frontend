@@ -4,10 +4,12 @@ import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { navigationRef } from '@zonofi/zono-money-helpers';
 import { getConditionalNavigationShiftCases } from '../functions';
 import {
+  dispatch,
   MessageAdditionalInfo,
   Notification,
   PnGcm,
   PnGcmData,
+  showNotificationToast,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -105,6 +107,14 @@ export const notificationForegroundEvent = () => {
   return notifee.onForegroundEvent(({ type, detail }) => {
     console.log(type, JSON.stringify(detail), 'POPS');
     const message: PnGcmData = detail?.notification?.data;
+    dispatch(
+      showNotificationToast({
+        message: JSON.parse(message?.notification).body ?? '',
+        canDisplay: true,
+        customerName: JSON.parse(message?.notification).title ?? '',
+      })
+    );
+    // conditionalNavigation(messageData);
     onNotificationEvent(message, type);
   });
 };
@@ -113,6 +123,7 @@ export const notificationAppOpenedListener = (
   remoteMessage: FirebaseMessagingTypes.RemoteMessage | PnGcm
 ) => {
   const messageData: PnGcmData = remoteMessage?.data;
+  console.warn(messageData, 'messageData');
   conditionalNavigation(messageData);
 };
 

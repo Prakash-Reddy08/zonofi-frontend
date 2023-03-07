@@ -12,7 +12,7 @@ export const getConditionalNavigationShiftCases = (
   eventType?: EventType
 ) => {
   return {
-    [MessageType.TEXT_MESSAGE]: () => {
+    [MessageType.TEXT_MESSAGE || MessageType.TEXT]: () => {
       const messageAddInfo = JSON.parse(addInfo) as MessageAdditionalInfo;
       return navigateToScreen(
         SELLER_NATIVE_APP_ROUTES.CHATS_STACK,

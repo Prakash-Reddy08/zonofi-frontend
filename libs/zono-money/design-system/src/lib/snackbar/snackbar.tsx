@@ -11,6 +11,7 @@ type SnackbarProps = PropsWithChildren<{
   delay: number;
   trigger: boolean;
   dismiss: () => void;
+  variant?: 'gradient' | 'plain';
 }>;
 
 export const Snackbar: React.FC<SnackbarProps> = ({
@@ -20,6 +21,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   delay,
   trigger,
   dismiss,
+  variant,
 }) => {
   setTimeout(() => {
     dismiss();
@@ -58,7 +60,8 @@ const styles = StyleSheet.create({
 
   toastPostionContainer: {
     position: 'absolute',
-    bottom: 100,
+    // bottom: 100,
+    top: 50,
     left: 0,
     right: 0,
   },

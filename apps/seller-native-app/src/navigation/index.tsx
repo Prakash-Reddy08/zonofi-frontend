@@ -38,6 +38,7 @@ import { MicroAppStack } from './microapp-stack';
 import { PrincipalStack } from './principal-stack';
 import { FeedsScreen } from '../screens';
 import { NotificationHeader } from '@zonofi/seller-home-stack';
+import { NotificationToast } from '@zonofi/seller-design-system';
 
 const Stack = createNativeStackNavigator();
 
@@ -205,6 +206,7 @@ export const RootNavigator = () => {
           {!isAuthenticated ? AuthNavigator() : principalNavigator()}
         </Stack.Navigator>
       </BottomSheetModalProvider>
+      <NotificationToast />
     </NavigationContainer>
   );
 };

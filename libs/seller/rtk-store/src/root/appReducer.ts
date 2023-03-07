@@ -22,6 +22,7 @@ import { sentTeamInvitesSlice } from '../sent-team-invites';
 import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
 import { customerSlice } from '../customer';
+import { notificationToastSlice } from '../notification-toast';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -33,6 +34,7 @@ const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
   [userSlice.name]: userSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
+  [notificationToastSlice.name]: notificationToastSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,
   [workspaceSlice.name]: workspaceSlice.reducer,
