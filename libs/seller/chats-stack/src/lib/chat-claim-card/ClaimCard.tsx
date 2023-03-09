@@ -8,6 +8,7 @@ import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useNavigate } from 'react-router-dom'
+import { useNavigation } from '@react-navigation/native';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 export const ClaimCard = (props) => {
@@ -51,12 +52,24 @@ export const ClaimCard = (props) => {
   }, [counter]);
 
   const theme = useTheme() as any;
-  const navigation = useNavigate();
-
+  const navigate = useNavigate();
+  const navigation = useNavigation();
   const { fonts, colors, fontSize } = theme;
 
-  const navigateToClaimsScreen = () => {
-    navigation(`${COMMUNICATION_WEB_APP_ROUTES.CLAIMS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
+  const navigateToClaimDetailsScreen = () => {
+    if (isWeb) {
+      navigate(`${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
+    } else {
+    //TO-DO
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+      screen: COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN,
+      params: {
+        claimId: currentMessage?.data?.claimId,
+        channelId: currentMessage.cId,
+      },
+    });
+    }   
   }
 
   return (
@@ -112,7 +125,7 @@ export const ClaimCard = (props) => {
       </View>
       <TouchableOpacity
         style={styles.orderItemView}
-        onPress={navigateToClaimsScreen}
+        onPress={navigateToClaimDetailsScreen}
       >
         <View style={styles.topView}>
           <View style={{ width: '61%' }}>
