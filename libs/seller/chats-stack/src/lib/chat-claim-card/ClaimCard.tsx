@@ -7,7 +7,8 @@ import { CustomAvatar } from '../../lib';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigate } from 'react-router-dom'
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 export const ClaimCard = (props) => {
   const { currentMessage } = props;
@@ -50,20 +51,14 @@ export const ClaimCard = (props) => {
   }, [counter]);
 
   const theme = useTheme() as any;
-  const navigation = useNavigation();
+  const navigation = useNavigate();
 
   const { fonts, colors, fontSize } = theme;
-  const navigateToClaimDetailsScreen = () => {
-    //TO-DO
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-      params: {
-        claimId: currentMessage?.data?.claimId,
-        channelId: currentMessage.cId,
-      },
-    });
-  };
+
+  const navigateToClaimsScreen = () => {
+    navigation(`${COMMUNICATION_WEB_APP_ROUTES.CLAIMS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
+  }
+
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row' }}>
@@ -117,7 +112,7 @@ export const ClaimCard = (props) => {
       </View>
       <TouchableOpacity
         style={styles.orderItemView}
-        onPress={navigateToClaimDetailsScreen}
+        onPress={navigateToClaimsScreen}
       >
         <View style={styles.topView}>
           <View style={{ width: '61%' }}>

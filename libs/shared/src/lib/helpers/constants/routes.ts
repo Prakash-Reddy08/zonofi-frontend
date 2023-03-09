@@ -156,5 +156,6 @@ export const COMMUNICATION_WEB_APP_ROUTES = {
   CHANNELS_DETAILS_SCREEN: '/admin/communication/channels/channelDetails',
   THREAD_DETAILS_SCREEN: '/admin/communication/threads/threadDetails',
   THREADS_SCREEN:'/admin/communication/threads',
-  CREATE_CHANNEL_SCREEN:'/admin/communication/create-channel'
+  CREATE_CHANNEL_SCREEN:'/admin/communication/create-channel',
+  CLAIMS_SCREEN: '/admin/communication/claims'
 };
