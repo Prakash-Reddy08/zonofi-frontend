@@ -2,7 +2,7 @@ export enum ListInputItemOptions {
   customers = 'customers',
   status = 'status',
   routes = 'routes',
-  productsFacets = 'productsFacets',
+  products = 'products',
   teamMembers = 'teamMembers',
 }
 
@@ -76,4 +76,14 @@ export interface FacetValues {
   createdAt: string;
   updatedAt: string;
   parentId?: number;
+}
+
+export interface ProductsDivisions {
+  id: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  createdDate: string;
+  updatedDate: string;
 }
