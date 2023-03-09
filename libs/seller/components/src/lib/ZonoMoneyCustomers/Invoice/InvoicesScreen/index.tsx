@@ -152,9 +152,9 @@ const InvoicesScreen = (props) => {
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          getInviteLink={getInviteLink}
+          // getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
+          // getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -163,7 +163,7 @@ const InvoicesScreen = (props) => {
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          updatePhone={updatePhone}
+          // updatePhone={updatePhone}
         />
       )}
     </View>

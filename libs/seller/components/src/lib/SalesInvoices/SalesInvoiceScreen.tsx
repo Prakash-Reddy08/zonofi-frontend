@@ -577,9 +577,9 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          getInviteLink={getInviteLink}
+          // getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
+          // getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -588,7 +588,7 @@ const SalesInvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          updatePhone={updatePhone}
+          // updatePhone={updatePhone}
         />
       )}
     </LinearGradient>

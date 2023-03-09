@@ -31,9 +31,9 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   triggerShareEvent,
   downloadInvoiceDetailsPdf,
   cancelInvoice,
-  getInviteLink,
-  updatePhone,
-  getCustomerDetails,
+  // getInviteLink,
+  // updatePhone,
+  // getCustomerDetails,
 }) => {
   const [data, setData] = useState<InvoicesEntity>();
   const [billDetails, setBillDetails] = useState<BillDetail>();
@@ -100,11 +100,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       };
       setBillDetails(billData);
     }
-  };
-
-  const customerMobile = async (inviteId: string, workspaceId: string) => {
-    const response = await getCustomerDetails(inviteId, workspaceId);
-    return response.records[0].phone;
   };
 
   const shareRemindEventHandler = (eventName: string) => {
@@ -255,9 +250,9 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          getInviteLink={getInviteLink}
+          // getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
+          // getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -266,7 +261,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          updatePhone={updatePhone}
+          // updatePhone={updatePhone}
         />
       )}
     </View>

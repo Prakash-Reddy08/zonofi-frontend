@@ -13,27 +13,27 @@ interface Props extends PropsFromRedux {}
 
 const ReduxContainerPaymentsScreen = (props: Props) => {
   const {
-    getPaymentsTransactionsDataRecords: getPaymentsDataRecords,
+    // getPaymentsTransactionsDataRecords: getPaymentsDataRecords,
     workspaceId,
     paymentTransactionsRecords,
-    getCustomersList,
-    getPaymentsTransactionsAggregatedData,
+    // getCustomersList,
+    // getPaymentsTransactionsAggregatedData,
     uploadPayments,
-    getUploadPaymentHistory,
+    // getUploadPaymentHistory,
     getBatchLogs,
     downloadPaymentCSV,
   } = props;
   return (
     <PaymentsTransactionsScreen
-      getPaymentsTransactionsDataRecords={getPaymentsDataRecords}
+      // getPaymentsTransactionsDataRecords={getPaymentsDataRecords}
       workspaceId={workspaceId}
       paymentTransactionsRecords={paymentTransactionsRecords}
-      getCustomersList={getCustomersList}
-      getPaymentsTransactionsAggregatedData={
-        getPaymentsTransactionsAggregatedData
-      }
+      // getCustomersList={getCustomersList}
+      // getPaymentsTransactionsAggregatedData={
+      //   getPaymentsTransactionsAggregatedData
+      // }
       uploadPayments={uploadPayments}
-      getUploadPaymentHistory={getUploadPaymentHistory}
+      // getUploadPaymentHistory={getUploadPaymentHistory}
       getBatchLogs={getBatchLogs}
       downloadPaymentCSV={downloadPaymentCSV}
     />
@@ -56,13 +56,13 @@ const mapStateToProps = () => {
 };
 
 const mapDispatchToProps = {
-  getPaymentsTransactionsDataRecords:
-    paymentsOperations.getPaymentsTransactionsDataRecords,
-  getCustomersList: invitesOperations.getCustomersList,
-  getPaymentsTransactionsAggregatedData:
-    paymentsOperations.getPaymentsTransactionsAggregatedData,
+  // getPaymentsTransactionsDataRecords:
+  //   paymentsOperations.getPaymentsTransactionsDataRecords,
+  // getCustomersList: invitesOperations.getCustomersList,
+  // getPaymentsTransactionsAggregatedData:
+  //   paymentsOperations.getPaymentsTransactionsAggregatedData,
   uploadPayments: paymentInvoiceOperations.uploadCSVFile,
-  getUploadPaymentHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
+  // getUploadPaymentHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
   getBatchLogs: importOperations.getBatchLogs,
   downloadPaymentCSV: paymentsOperations.downloadPaymentCSV,
 };

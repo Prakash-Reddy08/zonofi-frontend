@@ -1,3 +1,5 @@
+import { useUpdateCustomerMobileMutation } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -22,7 +24,7 @@ export interface ProvideContactModalProps {
   setShowModal: (state: boolean) => void;
   handleShareClick: (canSend: boolean) => void;
   customerData: CustomerData;
-  updatePhone: any;
+  // updatePhone: any;
 }
 
 const MOBILE_DIGITS = 10;
@@ -32,10 +34,10 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   setShowModal,
   handleShareClick,
   customerData,
-  updatePhone,
+  // updatePhone,
 }) => {
   const [phone, setPhone] = useState('');
-
+  const [updatePhone] = useUpdateCustomerMobileMutation();
   const formatPhone = (rawPhone) => {
     let phone = rawPhone.match(/\d+/g) || [];
     phone = phone[0] || '';
@@ -46,14 +48,16 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   };
 
   const handleUpdateAndShareClick = async (phoneNumber: string) => {
-    const response = await updatePhone({
-      inviteId: customerData.inviteId,
-      senderWorkspaceId: customerData.workspaceId,
-      phone: phoneNumber,
-    });
-
-    handleShareClick(response?.status === 200);
-
+    try {
+      const response = await updatePhone({
+        inviteId: customerData.inviteId,
+        senderWorkspaceId: customerData.workspaceId,
+        phone: phoneNumber,
+      }).unwrap();
+      handleShareClick(!_.isUndefined(response));
+    } catch (error) {
+      console.error(error);
+    }
     setShowModal(false);
   };
 

@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/shared';
 import { Api } from '../../lib';
 import {
   workspaceDetails,
@@ -7,6 +8,13 @@ import {
   CustomerInvoicesResponse,
   InvoiceBysellerRequest,
   ListInvoices,
+  InvoiceList,
+  InvoiceRequest,
+  UploadHistoryRequest,
+  UploadHistoryResponse,
+  CommunicationResponse,
+  CommunicationRequest,
+  InvoiceCommunicationRequest,
 } from './model';
 
 export const invoiceApi = Api.injectEndpoints({
@@ -50,6 +58,56 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `invoiceservice/invoices/${workspaceId}`,
+          params: params,
+          method: 'GET',
+        };
+      },
+    }),
+    getUploadHistory: builder.query<
+      UploadHistoryResponse,
+      UploadHistoryRequest
+    >({
+      query(arg) {
+        return {
+          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/list`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    getCommunicationTemplate: builder.query<
+      CommunicationResponse,
+      CommunicationRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/communication/invoices/template`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    invoiceCommunication: builder.mutation<
+      {
+        success: boolean;
+        statusCode: number;
+        responseStatus: string;
+      },
+      InvoiceCommunicationRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/communication/invoices`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -58,4 +116,8 @@ export const {
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
+  useLazyGetInvoiceListQuery,
+  useLazyGetUploadHistoryQuery,
+  useLazyGetCommunicationTemplateQuery,
+  useInvoiceCommunicationMutation,
 } = invoiceApi;

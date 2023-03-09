@@ -485,3 +485,67 @@ export interface CustomerPaymentFilter {
   };
   InvoiceNumber?: string;
 }
+
+export interface Settlements {
+  settlements: Settlement[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Settlement {
+  id: string;
+  settlementDate: string | null;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null | string;
+  inviteId: string;
+  settlementStatus: string;
+  settlementUtr: string;
+  settlementAmount: number;
+  transferUtr: string;
+  transferId: string;
+  paymentsSettledCount: number;
+  payments: SettlementPayment[];
+}
+
+export interface SettlementPayment {
+  id: string;
+  paymentRequestId: string;
+  customerName: string;
+  customerCode: string;
+  paymentDate: string;
+  paymentRefCode: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  upiId: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null | string;
+  status: string;
+  subStatus: string;
+  createdDate: string;
+  updatedDate: string;
+  currencyCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  narration?: string;
+  teamMemberId?: string;
+  teamMemberName?: string;
+  source: string;
+}
+
+export interface SettlementRequest {
+  startDate: string;
+  endDate: string;
+  pageSize: number;
+  pageNo: number;
+  sellerWorkspaceId: string;
+  includePayments: boolean;
+}

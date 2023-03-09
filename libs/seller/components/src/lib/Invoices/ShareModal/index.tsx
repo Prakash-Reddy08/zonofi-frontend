@@ -18,6 +18,10 @@ import { STRINGS } from '../strings';
 import { BlurView } from '../../BlurView';
 import ProvideContactModal from '../ProvideContactModal';
 import _ from 'lodash';
+import {
+  useLazyGetCustomerByIdQuery,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
 
 const ShareModal = ({
   showShareModal,
@@ -31,29 +35,38 @@ const ShareModal = ({
   subjectText,
   bodyText,
   isLoading,
-  getInviteLink,
+  // getInviteLink,
   setShowAddNumberModal,
-  getCustomerDetails,
+  // getCustomerDetails,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
   const [mobileNumber, setMobileNumber] = useState('');
-
+  const [getInviteLink] = useLazyGetPaymentLinkQuery();
+  const [getCustomerDetails] = useLazyGetCustomerByIdQuery();
   useEffect(() => {
     const getLink = async () => {
-      const response = await getInviteLink({
-        workspaceId: customerDetails.workspaceId,
-        inviteId: customerDetails.inviteId,
-      });
-      setLink(response);
+      try {
+        const response = await getInviteLink({
+          workspaceId: customerDetails.workspaceId,
+          inviteId: customerDetails.inviteId,
+        }).unwrap();
+        setLink(response.linkURL);
+      } catch (error) {
+        console.error(error);
+      }
     };
     const getCustomer = async () => {
-      const response = await getCustomerDetails(
-        customerDetails.inviteId,
-        customerDetails.workspaceId
-      );
-      response?.records && setMobileNumber(response?.records[0]?.phone);
+      try {
+        const response = await getCustomerDetails({
+          workspaceId: customerDetails.workspaceId,
+          inviteId: customerDetails.inviteId,
+        }).unwrap();
+        response?.records && setMobileNumber(response?.records[0]?.phone);
+      } catch (error) {
+        console.error(error);
+      }
     };
     getLink();
     getCustomer();

@@ -15,37 +15,36 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
   const {
     workspaceId,
     invoiceDetails,
-    getPaymentInvoiceRecords,
+    // getPaymentInvoiceRecords,
     userName,
-    getPaymentAggregationResults,
-    getUploadInvoiceHistory,
+    // getPaymentAggregationResults,
+    // getUploadInvoiceHistory,
     uploadInvoices,
     getBatchLogs,
-    getCommunicationTemplateData,
-    triggerShareEvent,
-    triggerSMS,
-    getInviteLink,
-    updatePhone,
-    getCustomerDetails,
+    // getCommunicationTemplateData,
+    // triggerShareEvent,
+    // triggerSMS,
+    // getInviteLink,
+    // updatePhone,
+    // getCustomerDetails,
   } = props;
-
 
   return (
     <InvoiceScreen
       invoiceDetails={invoiceDetails}
-      getPaymentAggregationResults={getPaymentAggregationResults}
+      // getPaymentAggregationResults={getPaymentAggregationResults}
       userName={userName}
       workspaceId={workspaceId}
-      getPaymentInvoiceRecords={getPaymentInvoiceRecords}
-      getUploadInvoiceHistory={getUploadInvoiceHistory}
+      // getPaymentInvoiceRecords={getPaymentInvoiceRecords}
+      // getUploadInvoiceHistory={getUploadInvoiceHistory}
       uploadInvoices={uploadInvoices}
       getBatchLogs={getBatchLogs}
-      getCommunicationTemplateData={getCommunicationTemplateData}
-      triggerShareEvent={triggerShareEvent}
-      triggerSMS={triggerSMS}
-      getInviteLink={getInviteLink}
-      updatePhone={updatePhone}
-      getCustomerDetails={getCustomerDetails}
+      // getCommunicationTemplateData={getCommunicationTemplateData}
+      // triggerShareEvent={triggerShareEvent}
+      // triggerSMS={triggerSMS}
+      // getInviteLink={getInviteLink}
+      // updatePhone={updatePhone}
+      // getCustomerDetails={getCustomerDetails}
     />
   );
 };
@@ -63,19 +62,19 @@ const mapStateToProps = (props) => {
 };
 
 const mapDispatchToProps = {
-  getPaymentInvoiceRecords: paymentInvoiceOperations.getPaymentInvoiceRecords,
-  getPaymentAggregationResults:
-    paymentInvoiceOperations.getPaymentInvoiceAggregationResults,
-  getUploadInvoiceHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
+  // getPaymentInvoiceRecords: paymentInvoiceOperations.getPaymentInvoiceRecords,
+  // getPaymentAggregationResults:
+  //   paymentInvoiceOperations.getPaymentInvoiceAggregationResults,
+  // getUploadInvoiceHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
   uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
   getBatchLogs: importOperations.getBatchLogs,
-  getCommunicationTemplateData:
-    paymentInvoiceOperations.getCommunicationTemplateData,
-  triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
-  triggerSMS: paymentInvoiceOperations.sendSMS,
-  getInviteLink: invitesOperations.getInviteLink,
-  updatePhone: customerOperations.updateMobileNumber,
-  getCustomerDetails: customerOperations.getCustomerById,
+  // getCommunicationTemplateData:
+  //   paymentInvoiceOperations.getCommunicationTemplateData,
+  // triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
+  // triggerSMS: paymentInvoiceOperations.sendSMS,
+  // getInviteLink: invitesOperations.getInviteLink,
+  // updatePhone: customerOperations.updateMobileNumber,
+  // getCustomerDetails: customerOperations.getCustomerById,
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);

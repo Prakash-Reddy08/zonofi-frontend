@@ -14,7 +14,7 @@ export * from './events';
 export * from './user-preference';
 export * from './customer-channel-groups';
 export * from './customer-group-groups';
-
+export * from './customers';
 export * from './messages';
 export * from './invite';
 export * from './onboarding';

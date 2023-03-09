@@ -322,7 +322,7 @@ const Container = (props) => {
             handleUpload={handleCustomerUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            getUploadHistory={getUploadCustomerHistory}
+            // getUploadHistory={getUploadCustomerHistory}
             buttonText={'Upload Customers'}
             isUploaded={isUploaded}
           />

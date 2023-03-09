@@ -9,6 +9,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
 import { isWeb } from '@zonofi/seller-helpers';
+import {
+  UploadHistoryResponse,
+  useLazyGetUploadHistoryQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface UploadHistoryTableProps {
   label: string;
@@ -17,7 +21,7 @@ interface UploadHistoryTableProps {
   handleUpload: () => {};
   downloadBatchLogCsv: (batchId: any) => void;
   workspaceId: string;
-  getUploadHistory: any;
+  // getUploadHistory: any;
   buttonText: string;
   isUploaded: any;
 }
@@ -29,10 +33,11 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
   handleUpload,
   downloadBatchLogCsv,
   workspaceId,
-  getUploadHistory,
+  // getUploadHistory,
   buttonText,
   isUploaded,
 }) => {
+  const [getUploadHistory] = useLazyGetUploadHistoryQuery();
   const [data, setData] = useState([]);
   const [latestRecord, setLatestRecord] = useState(null);
   const MemomizedColumns = useMemo(() => Columns(downloadBatchLogCsv), []);
@@ -61,8 +66,13 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
       workspaceId: workspaceId,
       taskType: taskType,
     };
-    let data = await getUploadHistory(payloadObj);
-    let groupByData = data.reduce((rv, x) => {
+    let response: UploadHistoryResponse;
+    try {
+      response = await getUploadHistory(payloadObj).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
+    let groupByData = response.data.reduce((rv, x) => {
       (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
         rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
       return rv;
@@ -87,7 +97,7 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
       var dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
       return dLastUpdatedTime;
     });
-    setLatestRecord(latestItem && latestItem.length > 0 ? data[0] : null);
+    setLatestRecord(latestItem && latestItem.length > 0 ? response[0] : null);
   };
 
   return (

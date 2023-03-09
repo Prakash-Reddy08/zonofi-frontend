@@ -413,12 +413,12 @@ const SettlementTable = (props) => {
   return (
     <View style={{ height: '83%' }}>
       <br />
-      {state?.data?.length > 0 ? (
+      {props?.data?.length > 0 ? (
         <ReactTable
           columns={columns}
           padding={5}
-          data={state.data ?? []}
-          isloading={state?.isloading}
+          data={props.data ?? []}
+          isloading={props?.isloading}
           isCustomer={false}
           navigation={() => {}}
         />

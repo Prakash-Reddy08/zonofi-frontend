@@ -15,6 +15,8 @@ import {
   PaymentSummaryDetailsResponse,
   CustomerSearchRecordsResponse,
   CustomerSearchRecordsRequest,
+  Settlements,
+  SettlementRequest,
 } from './model';
 import { Api } from '../../lib';
 import _ from 'lodash';
@@ -162,6 +164,15 @@ export const paymentApi = Api.injectEndpoints({
             };
       },
     }),
+    getPaymentSettlements: builder.query<Settlements, SettlementRequest>({
+      query(arg) {
+        return {
+          url: `invoiceservice/payments/settlements`,
+          params: arg,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -178,4 +189,5 @@ export const {
   useLazyPaymentSummaryDetailsQuery,
   useGetCustomerSearchRecordsQuery,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetPaymentSettlementsQuery,
 } = paymentApi;

@@ -47,47 +47,60 @@ import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import { BlurView } from '../BlurView';
 import { SendTemplateModal } from '../ZonoMoneyCustomers/Reminders';
+import {
+  Invoice,
+  useInvoiceCommunicationMutation,
+  useLazyGetCommunicationTemplateQuery,
+  useLazyGetDaybookSummaryQuery,
+  useLazyGetInvoiceListQuery,
+  useLazyGetUploadHistoryQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
 interface InvoiceScreenProps {
-  getPaymentInvoiceRecords: (
-    payload: PaymentInvoicesPayloadProps
-  ) => Promise<AxiosResponse<PaymentInvoices>>;
+  // getPaymentInvoiceRecords: (
+  //   payload: PaymentInvoicesPayloadProps
+  // ) => Promise<AxiosResponse<PaymentInvoices>>;
   workspaceId: string;
   invoiceDetails: InvoicesEntity[];
   userName: string;
-  getPaymentAggregationResults: (
-    payload: AggregationResultPayloadProps
-  ) => Promise<AxiosResponse<AggregationResultResponse>>;
-  getUploadInvoiceHistory: any;
+  // getPaymentAggregationResults: (
+  //   payload: AggregationResultPayloadProps
+  // ) => Promise<AxiosResponse<AggregationResultResponse>>;
+  // getUploadInvoiceHistory: any;
   uploadInvoices: any;
   getBatchLogs: any;
-  getCommunicationTemplateData: any;
-  triggerShareEvent: any;
-  triggerSMS: any;
-  getInviteLink: any;
-  updatePhone: any;
-  getCustomerDetails: any;
+  // getCommunicationTemplateData: any;
+  // triggerShareEvent: any;
+  // triggerSMS: any;
+  // getInviteLink: any;
+  // updatePhone: any;
+  // getCustomerDetails: any;
 }
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
-  getPaymentInvoiceRecords,
+  // getPaymentInvoiceRecords,
   workspaceId,
-  getPaymentAggregationResults,
-  getUploadInvoiceHistory,
+  // getPaymentAggregationResults,
+  // getUploadInvoiceHistory,
   invoiceDetails,
   uploadInvoices,
   getBatchLogs,
-  getCommunicationTemplateData,
-  triggerShareEvent,
-  triggerSMS,
-  getInviteLink,
-  updatePhone,
-  getCustomerDetails,
+  // getCommunicationTemplateData,
+  // triggerShareEvent,
+  // triggerSMS,
+  // getInviteLink,
+  // updatePhone,
+  // getCustomerDetails,
 }) => {
+  const [getPaymentInvoiceRecords] = useLazyGetInvoiceListQuery();
+  const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
+  const [getUploadInvoiceHistory] = useLazyGetUploadHistoryQuery();
+  const [getCommunicationTemplate] = useLazyGetCommunicationTemplateQuery();
+  const [triggerSMS] = useInvoiceCommunicationMutation();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.INVOICE];
@@ -95,7 +108,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const route = useRoute();
   const navigation = useNavigation();
 
-  const [tableData, setTableData] = useState<InvoicesEntity[]>([]);
+  const [tableData, setTableData] = useState<Invoice[]>([]);
   const [summaryCardGroupData, setSummaryCardGroupData] =
     useState<InvoiceSummaryCardGroupType>();
   const [selectedStatusId, setSelectedStatusId] = useState('');
@@ -268,16 +281,18 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
 
   const getPaymentAggregationResultsFromServer = async () => {
     const response = await getPaymentAggregationResults({
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
+      daybookSummaryRequest: {
+        endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+        startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
+      },
       workspaceId: workspaceId,
     });
     if (response) {
-      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
+      if (response.isSuccess) {
         if (response.data) {
           setSummaryCardGroupData({
             summaryCard: [
@@ -493,7 +508,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             handleUpload={handlePaymentInvoiceUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            getUploadHistory={getUploadInvoiceHistory}
+            // getUploadHistory={getUploadInvoiceHistory}
             buttonText={'Upload Invoice'}
             isUploaded={isUploaded}
           />
@@ -550,7 +565,12 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       workspaceId: workspaceId,
       taskType: 'InvoiceMaster',
     };
-    let data = await getUploadInvoiceHistory(payloadObj);
+    let data;
+    try {
+      data = await (await getUploadInvoiceHistory(payloadObj).unwrap()).data;
+    } catch (error) {
+      console.error(error);
+    }
     let finalData = [];
     let i = 0;
     if (data) {
@@ -648,27 +668,31 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await triggerSMS(payLoad);
-    setSMSState({
-      ...smsState,
-      loading: false,
-      disabled: false,
-    });
-    if (response && response.status === 200 && response.data.success) {
-      AlertMessage('SMS sent', 'SMS has been sent!!', true);
-      setSelectState(
-        selectState.map((x) => ({
-          value: x.value,
-          selected: false,
-        }))
-      );
-      const prevData = [...data];
-      prevData?.map((x) => {
-        x.smsSent = selectState?.find((y) => y.value === x.id && y.selected);
+    try {
+      const response = await triggerSMS(payLoad).unwrap();
+      setSMSState({
+        ...smsState,
+        loading: false,
+        disabled: false,
       });
-      setData(prevData);
-    } else {
-      AlertMessage('SMS Failed', 'Something went wrong...');
+      if (response && response.statusCode === 200 && response.success) {
+        AlertMessage('SMS sent', 'SMS has been sent!!', true);
+        setSelectState(
+          selectState.map((x) => ({
+            value: x.value,
+            selected: false,
+          }))
+        );
+        const prevData = [...data];
+        prevData?.map((x) => {
+          x.smsSent = selectState?.find((y) => y.value === x.id && y.selected);
+        });
+        setData(prevData);
+      } else {
+        AlertMessage('SMS Failed', 'Something went wrong...');
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -689,8 +713,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
+    const response = await getCommunicationTemplate(payloadObj);
+    if (response.isSuccess) {
       setTemplatebody(response.data?.body ?? '');
       setIsTemplateLoading(false);
     }
@@ -844,16 +868,16 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             }
           }}
           uploadInvoice={handlePaymentInvoiceUpload}
-          getCommunicationTemplateData={getCommunicationTemplateData}
-          triggerShareEvent={triggerShareEvent}
+          getCommunicationTemplateData={getCommunicationTemplate}
+          // triggerShareEvent={triggerShareEvent}
           selectAllCheckBoxState={selectAllCheckBoxState}
           setSelectState={setSelectState}
           getAllIds={getAllIds}
           selected={allSelected}
           setSelected={setAllSelected}
-          getInviteLink={getInviteLink}
-          updatePhone={updatePhone}
-          getCustomerDetails={getCustomerDetails}
+          // getInviteLink={getInviteLink}
+          // updatePhone={updatePhone}
+          // getCustomerDetails={getCustomerDetails}
         />
       </View>
       <UploadInvoicesFloatingNav

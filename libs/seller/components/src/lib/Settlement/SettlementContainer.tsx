@@ -20,9 +20,11 @@ import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements
 import useHomePage from '../Home/DateFilter/custom-hooks/getHomeScreen';
 import { getFiscalDates } from '../Home/helpers';
 import HeaderMain from './Header';
+import { useLazyGetPaymentSettlementsQuery } from '@zonofi/seller-rtk-store';
 
 const SettlementContainer = (props) => {
-  const { getSettlementListData, workspaceId, isloading } = props;
+  const { workspaceId, isloading } = props;
+  const [getSettlementListData, response] = useLazyGetPaymentSettlementsQuery();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -62,20 +64,17 @@ const SettlementContainer = (props) => {
       includePayments: true,
       searchKey: searchText?.trim(),
     };
-
-    const response = await getSettlementListData(obj);
-    if (response?.payload?.statusCode === 200) {
-      console.log(response, 'responseeee');
-      console.log(
-        'response?.payload',
-        response?.payload,
-        response?.payload?.endRecord === response?.payload?.totalCount
-      );
+    try {
+      await getSettlementListData(obj);
+    } catch (error) {
+      console.error(error);
+    }
+    if (response.isSuccess && response.data) {
       setPagination({
         ...pagination,
-        startRecord: response?.payload?.startRecord,
-        endRecord: response?.payload?.endRecord,
-        totalCount: response?.payload?.total,
+        startRecord: response?.data?.startRecord,
+        endRecord: response?.data?.endRecord,
+        totalCount: response?.data?.total,
       });
     }
   };
@@ -179,7 +178,7 @@ const SettlementContainer = (props) => {
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>
       ) : (
-        <SettlementTable />
+        <SettlementTable data={response.data} isloading={response.isFetching} />
       )}
     </LinearGradient>
   );
@@ -203,5 +202,5 @@ const mapStateToProps = (state) => {
   };
 };
 export default connect(mapStateToProps, {
-  getSettlementListData: settlementOperations.getSettlementListData,
+  // getSettlementListData: settlementOperations.getSettlementListData,
 })(SettlementContainer);

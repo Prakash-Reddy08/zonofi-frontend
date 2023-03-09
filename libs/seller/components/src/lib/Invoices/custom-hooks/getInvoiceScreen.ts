@@ -1,21 +1,14 @@
 import { ParamListBase, RouteProp } from '@react-navigation/native';
-import { AxiosResponse } from 'axios';
 import _ from 'lodash';
 import moment from 'moment-timezone';
 import React from 'react';
-import {
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
+import { PaymentInvoicesPayloadProps } from '@zonofi/seller-store';
 import {
   mapSummaryStatusToInitialIdInvoice,
   splitStrToKeyValuePairInvoice,
 } from '../helpers/helpers';
-import {
-  InvoiceAsyncStateStatus,
-  InvoicesDateFilterOption,
-} from '../types/enum';
+import { InvoicesDateFilterOption } from '../types/enum';
+import { Invoice } from '@zonofi/seller-rtk-store';
 
 const useInvoicePage = (
   date: {
@@ -60,10 +53,8 @@ const useInvoicePage = (
       }>
     ) => void,
     selectedStatusId: string,
-    setTableData: (value: React.SetStateAction<InvoicesEntity[]>) => void,
-    getPaymentInvoiceRecords: (
-      payload: PaymentInvoicesPayloadProps
-    ) => Promise<AxiosResponse<PaymentInvoices>>
+    setTableData: (value: React.SetStateAction<Invoice[]>) => void,
+    getPaymentInvoiceRecords: any
   ) => {
     const routeNameToCode = (routeName: string) => {
       switch (routeName) {
@@ -141,7 +132,7 @@ const useInvoicePage = (
     const response = await getPaymentInvoiceRecords(requestObject);
 
     if (response) {
-      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
+      if (response.isSuccess) {
         if (response.data) {
           if (response.data.totalInvoices < 20) {
             setRecordRanges({

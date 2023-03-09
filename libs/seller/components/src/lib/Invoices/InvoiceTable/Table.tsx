@@ -24,6 +24,7 @@ import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
 import _ from 'lodash';
+import { useInvoiceCommunicationMutation } from '@zonofi/seller-rtk-store';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -39,16 +40,16 @@ interface InvoiceTableProps {
   refreshSearchText: () => void;
   uploadInvoice: () => void;
   getCommunicationTemplateData: (payloadObj: any) => any;
-  triggerShareEvent: (payloadObj: any) => any;
+  // triggerShareEvent: (payloadObj: any) => any;
   tBodyRef: any;
   setSelectState: any;
   getAllIds: any;
   selected: any;
   setSelected: any;
   selectAllCheckBoxState: any;
-  getInviteLink: any;
-  updatePhone: any;
-  getCustomerDetails: any;
+  // getInviteLink: any;
+  // updatePhone: any;
+  // getCustomerDetails: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -62,17 +63,18 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   refreshSearchText,
   uploadInvoice,
   getCommunicationTemplateData,
-  triggerShareEvent,
+  // triggerShareEvent,
   tBodyRef,
   setSelectState,
   getAllIds,
   selected,
   setSelected,
   selectAllCheckBoxState,
-  getInviteLink,
-  updatePhone,
-  getCustomerDetails,
+  // getInviteLink,
+  // updatePhone,
+  // getCustomerDetails,
 }) => {
+  const [triggerShareEvent] = useInvoiceCommunicationMutation();
   const [isSearchView, setIsSearchView] = useState(false);
 
   const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =
@@ -206,12 +208,15 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
         communicationEvent: communicationEvent,
         workspaceId: customerDetails.workspaceId,
       };
-
-      const response = await triggerShareEvent(payloadObj);
-      if (response?.status === 200) {
-        setShowModal(false);
-        setCommunicationType('EMAIL');
-        AlertMessage('Success', 'Message sent successfully', true);
+      try {
+        const response = await triggerShareEvent(payloadObj).unwrap();
+        if (response?.success) {
+          setShowModal(false);
+          setCommunicationType('EMAIL');
+          AlertMessage('Success', 'Message sent successfully', true);
+        }
+      } catch (error) {
+        console.error(error);
       }
     }
   };
@@ -618,9 +623,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          getInviteLink={getInviteLink}
+          // getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
+          // getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -629,7 +634,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          updatePhone={updatePhone}
+          // updatePhone={updatePhone}
         />
       )}
     </>

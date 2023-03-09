@@ -31,12 +31,19 @@ export interface Invoice {
   irn: string;
   customerName: string;
   docType: string;
+  gstin?: string;
   docNumber: string;
   status: string;
+  invoiceStatus: string;
+  narration?: string;
   workspaceId: string;
   inviteId: string;
+  docs?: string;
+  info?: string;
+  url?: string;
   linkedWorkspacesId: string;
-  invoiceStatus: string;
+  locationId?: string;
+  payments: InvPayment[];
   paymentDate?: string;
 }
 
@@ -264,4 +271,100 @@ export interface SelectedInvoices {
   invoiceAmount: number;
   invoiceDate?: string;
   paidAmount?: number;
+}
+
+export interface InvoiceRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+}
+
+export interface InvoiceList {
+  invoices: Invoice[];
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface InvPayment {
+  invoiceId: string;
+  id: string;
+  amountPaid: number;
+  paymenDate: Date;
+  amountCleared: number;
+  paymentRefCode: string;
+  paymentMode: string;
+  paymentType: string;
+  status: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: string;
+  bankCode: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  upiId: string;
+  instrumentDate: string;
+  instrumentNumber: string;
+}
+
+export interface UploadHistoryResponse {
+  success: boolean;
+  errors: Error;
+  data: Datum[];
+  totalRecord: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface Datum {
+  id: string;
+  creationTime: string;
+  startTime: string;
+  lastUpdatedTime: string;
+  totalRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  processedRecords: number;
+  skippedRecords: number | null;
+  status: string;
+  source: string;
+  taskType: string;
+  uploadedFileName: string;
+  reprocessCount: number;
+  workspaceId: string;
+}
+
+export interface UploadHistoryRequest {
+  workspaceId: string;
+  pageNo?: number;
+  pageSize?: number;
+  taskType: string;
+}
+
+export interface CommunicationRequest {
+  workspaceId: string;
+  invoiceId: string;
+  communicationType: string;
+  communicationEvent: string;
+}
+
+export interface CommunicationResponse {
+  body: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface InvoiceCommunicationRequest {
+  workspaceId: string;
+  invoiceIds: string[];
+  communicationType: string;
+  communicationEvent: string;
 }

@@ -46,34 +46,44 @@ import _groupBy from 'lodash/groupBy';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import { BlurView } from '../../BlurView';
 import Blur from '../../BlurView/Blur';
+import {
+  PaymentDetailsResponse,
+  useGetCustomerPaymentsMutation,
+  useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetPaymentDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface PaymentsScreenProps {
-  getPaymentsTransactionsDataRecords: (
-    payload: PaymentsTransactionsPayloadProps
-  ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>;
+  // getPaymentsTransactionsDataRecords: (
+  //   payload: PaymentsTransactionsPayloadProps
+  // ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>;
   workspaceId: string;
   paymentTransactionsRecords: PaymentsTransactionsEntity[];
-  getCustomersList: (payload: any) => Promise<AxiosResponse<any>>;
-  getPaymentsTransactionsAggregatedData: (
-    payload: PaymentsTransactionsPayloadProps
-  ) => Promise<AxiosResponse<PaymentsTransactionsAggregatedResponse>>;
+  // getCustomersList: (payload: any) => Promise<AxiosResponse<any>>;
+  // getPaymentsTransactionsAggregatedData: (
+  //   payload: PaymentsTransactionsPayloadProps
+  // ) => Promise<AxiosResponse<PaymentsTransactionsAggregatedResponse>>;
   uploadPayments: any;
-  getUploadPaymentHistory: any;
+  // getUploadPaymentHistory: any;
   getBatchLogs: any;
   downloadPaymentCSV: any;
 }
 
 const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
-  getPaymentsTransactionsDataRecords: getPaymentsTransactionsDataRecords,
+  // getPaymentsTransactionsDataRecords: getPaymentsTransactionsDataRecords,
   workspaceId,
   paymentTransactionsRecords: paymentTransactionsRecords,
-  getCustomersList: getCustomersList,
-  getPaymentsTransactionsAggregatedData,
+  // getCustomersList: getCustomersList,
+  // getPaymentsTransactionsAggregatedData,
   uploadPayments,
-  getUploadPaymentHistory,
+  // getUploadPaymentHistory,
   getBatchLogs,
   downloadPaymentCSV,
 }) => {
+  const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
+  const [getCustomersList] = useLazyGetCustomerSearchRecordsQuery();
+  const [getPaymentsTransactionsAggregatedData] =
+    useLazyGetPaymentDetailsQuery();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.PAYMENT];
@@ -97,13 +107,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const [showCustomerList, setShowCustomerList] = useState(false);
   const inputRef = useRef(null);
 
-  const [aggregatedData, setAggregatedData] =
-    useState<PaymentsTransactionsAggregatedResponse>({
-      currency: 'INR',
-      failedPaymentAmount: 0,
-      pendingPaymentAmount: 0,
-      successfulPaymentAmount: 0,
-    });
+  const [aggregatedData, setAggregatedData] = useState<PaymentDetailsResponse>({
+    failedPaymentAmount: 0,
+    pendingPaymentAmount: 0,
+    successfulPaymentAmount: 0,
+    responseStatus: '',
+    statusCode: 0,
+  });
 
   const tBodyRef = useRef(null);
   const [pageNo, setPageNo] = useState(1);
@@ -361,27 +371,26 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
         ...requestObject,
       };
     }
-
-    const response = await getPaymentsTransactionsDataRecords(requestObject);
-    tBodyRef.current?.scrollTo(0, 0);
-    const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
-      requestObject
-    );
-    if (response) {
-      if (response.status === 200) {
-        if (response.data) {
-          setRecordRanges({
-            endRecord: response.data.endRecord,
-            startRecord: response.data.startRecord,
-            totalRecords: response.data.total,
-          });
-        }
+    try {
+      const response = await getPaymentsTransactionsDataRecords(
+        requestObject
+      ).unwrap();
+      tBodyRef.current?.scrollTo(0, 0);
+      const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
+        requestObject
+      ).unwrap();
+      if (response) {
+        setRecordRanges({
+          endRecord: response.endRecord,
+          startRecord: response.startRecord,
+          totalRecords: response.total,
+        });
       }
-    }
-    if (aggregatedResponse) {
-      if (aggregatedResponse.status === 200 && aggregatedResponse.data) {
-        setAggregatedData(aggregatedResponse.data);
+      if (aggregatedResponse) {
+        setAggregatedData(aggregatedResponse);
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -408,14 +417,16 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       includeSettlement: true,
     };
 
-    const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
-      requestObject
-    );
+    try {
+      const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
+        requestObject
+      ).unwrap();
 
-    if (aggregatedResponse) {
-      if (aggregatedResponse.status === 200 && aggregatedResponse.data) {
-        setAggregatedData(aggregatedResponse.data);
+      if (aggregatedResponse) {
+        setAggregatedData(aggregatedResponse);
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -454,11 +465,15 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   }, [showCustomersModal, searchCustomerText]);
 
   const buildCustomerList = async () => {
-    const response = await getCustomersList({
-      workspaceId: workspaceId,
-      searchKey: searchCustomerText,
-    });
-    setCustomers(response?.data?.records ?? []);
+    try {
+      const response = await getCustomersList({
+        workspaceId: workspaceId,
+        searchKey: searchCustomerText,
+      });
+      setCustomers(response?.data?.records ?? []);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const navigation = useNavigation();
@@ -480,7 +495,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             handleUpload={handlePaymentUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            getUploadHistory={getUploadPaymentHistory}
+            // getUploadHistory={getUploadPaymentHistory}
             buttonText={'Upload Payment'}
             isUploaded={isUploaded}
           />
