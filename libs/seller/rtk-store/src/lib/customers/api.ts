@@ -1,5 +1,9 @@
 import { Api } from '../../lib';
-import { UpdateMobileRequest, CustomerRecords } from './model';
+import {
+  UpdateMobileRequest,
+  CustomerRecords,
+  CustomerSearchResponse,
+} from './model';
 
 export const customerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -25,8 +29,23 @@ export const customerApi = Api.injectEndpoints({
         };
       },
     }),
+    searchCustomer: builder.query<
+      CustomerSearchResponse,
+      { workspaceId: string; inviteId: string }
+    >({
+      query(arg) {
+        return {
+          url: `customers/search/${arg.workspaceId}`,
+          params: { inviteId: arg.inviteId },
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
-export const { useUpdateCustomerMobileMutation, useLazyGetCustomerByIdQuery } =
-  customerApi;
+export const {
+  useUpdateCustomerMobileMutation,
+  useLazyGetCustomerByIdQuery,
+  useLazySearchCustomerQuery,
+} = customerApi;

@@ -218,37 +218,39 @@ export interface OfflinePaymentDetails {
   createdDate: string;
   updatedDate: string;
   sellerWorkspaceId: string;
-  buyerWorkspaceId: any;
+  buyerWorkspaceId: string;
   inviteId: string;
   paymentDate: string;
   amountPaid: number;
   allocatedAmount: number;
   currencyCode: string;
   status: string;
-  subStatus: any;
+  subStatus: string;
   paymentType: string;
   paymentMode: string;
-  paymentProvider: any;
-  proofOfPayment: any;
-  approvedBy: any;
+  paymentProvider: string;
+  proofOfPayment: string;
+  approvedBy: string;
   createdBy: string;
   paymentRefCode: string;
   instrumentNumber: string;
-  instrumentDate: any;
+  instrumentDate: string;
   bankName: string;
-  bankAccountNumber: any;
-  bankReference: any;
-  channel: any;
-  cardNumber: any;
-  cardNetwork: any;
-  cardType: any;
-  bankCode: any;
-  upiId: any;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  bankCode: string;
+  upiId: string;
   narration: string;
   source: string;
+  isAllocated: boolean;
   teamMemberId: string;
   paymentInvoiceMap: PaymentInvoiceMap[];
   paymentSettleMent: any;
+  teamMemberName: string;
   statusCode: number;
   responseStatus: string;
 }
@@ -548,4 +550,50 @@ export interface SettlementRequest {
   pageNo: number;
   sellerWorkspaceId: string;
   includePayments: boolean;
+}
+
+export interface ReceivedPaymentsRequest {
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  startDate: string;
+  endDate: string;
+  sortBy: string;
+  sortDirection: string;
+}
+
+export interface ReceivedPaymentsReponse {
+  records: ReceivedPaymentsRecord[];
+  summary: ReceivedPaymentsSummary;
+  startRecord: number;
+  endRecord: number;
+  total: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface ReceivedPaymentsRecord {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  receivedDate: string;
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  collectionAgentTeamMemberId: string;
+  totalAmountReceived: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+  narration: string;
+  cashierTeamMemberName: string;
+  collectionAgentTeamMemberName: string;
+  noOfPayments: number;
+}
+
+export interface ReceivedPaymentsSummary {
+  totalAmountReceived: number;
+  totalNoOfPayments: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
 }

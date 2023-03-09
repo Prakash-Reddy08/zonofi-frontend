@@ -21,21 +21,34 @@ import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import ProvideContactModal, { CustomerData } from '../ProvideContactModal';
+import {
+  Invoice,
+  useInvoiceCommunicationMutation,
+  useLazyGetCommunicationTemplateQuery,
+  useLazyGetCustomerInviteDetailsQuery,
+  useLazyGetInvoiceDetailsQuery,
+  useUpdateInvoiceMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface Props extends PropsFromRedux {}
 
 const InvoiceDetailsScreen: React.FC<Props> = ({
-  getPaymentInvoiceById,
-  getInviteDetails,
-  getCommunicationTemplateData,
-  triggerShareEvent,
+  // getPaymentInvoiceById,
+  // getInviteDetails,
+  // getCommunicationTemplateData,
+  // triggerShareEvent,
   downloadInvoiceDetailsPdf,
-  cancelInvoice,
+  // cancelInvoice,
   // getInviteLink,
   // updatePhone,
   // getCustomerDetails,
 }) => {
-  const [data, setData] = useState<InvoicesEntity>();
+  const [getInviteDetails] = useLazyGetCustomerInviteDetailsQuery();
+  const [getPaymentInvoiceById] = useLazyGetInvoiceDetailsQuery();
+  const [getCommunicationTemplateData] = useLazyGetCommunicationTemplateQuery();
+  const [triggerShareEvent] = useInvoiceCommunicationMutation();
+  const [cancelInvoice] = useUpdateInvoiceMutation();
+  const [data, setData] = useState<Invoice>();
   const [billDetails, setBillDetails] = useState<BillDetail>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showModal, setShowModal] = useState(false);
@@ -68,13 +81,14 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
 
   const getData = async () => {
     setIsLoading(true);
-    let requestObject: PaymentInvoiceByIdPayloadProps = {
-      invoiceId: route.params['id'] ?? '',
-      includePayment: true,
-    };
-    const response = await getPaymentInvoiceById(requestObject);
+    // let requestObject: PaymentInvoiceByIdPayloadProps = {
+    //   invoiceId: route.params['id'] ?? '',
+    //   includePayment: true,
+    // };
+    const invoiceId = route.params['id'] ?? '';
+    const response = await getPaymentInvoiceById(invoiceId);
 
-    if (response && response.status === 200 && response.data) {
+    if (response && response.isSuccess && response.data) {
       setData(response.data);
     }
 
@@ -86,7 +100,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       inviteId: route.params['inviteId'],
     };
     let response = await getInviteDetails(requestObject);
-    if (response && response.status === 200 && response.data) {
+    if (response && response.isSuccess && response.data) {
       let responseData = response.data;
       let billData: BillDetail = {
         customer: {
@@ -132,18 +146,20 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       communicationType: communicationType,
       communicationEvent: communicationEvent,
     };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
-      setSubjectText(response.data?.subject ?? '');
-      setBodyText(response.data?.body ?? '');
-      setEmailList(response.data?.toEmail ?? []);
-      setPhone(response.data?.toPhone ?? '');
+    try {
+      const response = await getCommunicationTemplateData(payloadObj);
+      if (response.isSuccess && response.data) {
+        setSubjectText(response.data?.subject ?? '');
+        setBodyText(response.data?.body ?? '');
+        // setEmailList(response.data?.toEmail ?? []);
+        // setPhone(response.data?.toPhone ?? '');
 
-      setLoaders((loaders) => ({
-        ...loaders,
-        message: false,
-      }));
-    }
+        setLoaders((loaders) => ({
+          ...loaders,
+          message: false,
+        }));
+      }
+    } catch (error) {}
   };
 
   const handleShareClick = async (canSend = true) => {
@@ -154,12 +170,15 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
         communicationEvent: communicationEvent,
         workspaceId: customerDetails.workspaceId,
       };
-
-      const response = await triggerShareEvent(payloadObj);
-      if (response?.status === 200) {
-        setShowModal(false);
-        setCommunicationType('EMAIL');
-        AlertMessage('Success', 'Message sent successfully', true);
+      try {
+        const response = await triggerShareEvent(payloadObj).unwrap();
+        if (response?.statusCode === 200) {
+          setShowModal(false);
+          setCommunicationType('EMAIL');
+          AlertMessage('Success', 'Message sent successfully', true);
+        }
+      } catch (error) {
+        console.error(error);
       }
     }
   };
@@ -169,15 +188,20 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       inviteId: data?.inviteId,
       docNumber: data?.docNumber,
       invoiceStatus: 'C',
+      workspaceId: data?.workspaceId,
     };
-    let response = await cancelInvoice(requestObject);
-    if (response.status === 200) {
-      setIsCancelled(response?.data?.invoiceStatus === 'C');
-    } else {
-      AlertMessage(
-        'ERROR',
-        'Something went wrong, Please try after some time.'
-      );
+    try {
+      let response = await cancelInvoice(requestObject).unwrap();
+      if (response) {
+        setIsCancelled(response?.invoiceStatus === 'C');
+      } else {
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -296,16 +320,16 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  getPaymentInvoiceById: paymentInvoiceOperations.getPaymentInvoiceById,
-  getInviteDetails: invitesOperations.getInviteDetails,
-  getInviteLink: invitesOperations.getInviteLink,
-  getCommunicationTemplateData:
-    paymentInvoiceOperations.getCommunicationTemplateData,
-  triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
+  // getPaymentInvoiceById: paymentInvoiceOperations.getPaymentInvoiceById,
+  // getInviteDetails: invitesOperations.getInviteDetails,
+  // getInviteLink: invitesOperations.getInviteLink,
+  // getCommunicationTemplateData:
+  //   paymentInvoiceOperations.getCommunicationTemplateData,
+  // triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
   downloadInvoiceDetailsPdf: paymentInvoiceOperations.downloadInvoiceDetailsPdf,
-  cancelInvoice: paymentInvoiceOperations.cancelInvoice,
-  updatePhone: customerOperations.updateMobileNumber,
-  getCustomerDetails: customerOperations.getCustomerById,
+  // cancelInvoice: paymentInvoiceOperations.cancelInvoice,
+  // updatePhone: customerOperations.updateMobileNumber,
+  // getCustomerDetails: customerOperations.getCustomerById,
 };
 const ReduxConnector = connect(null, mapDispatchToProps);
 

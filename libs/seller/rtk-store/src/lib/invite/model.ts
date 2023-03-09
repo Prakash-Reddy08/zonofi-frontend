@@ -101,3 +101,27 @@ export interface BusinessAddress {
 export interface AcceptInviteResponse {
   success: boolean;
 }
+
+export interface CustomerInviteResponse {
+  inviteId: string;
+  seller: Seller;
+  buyer: Buyer;
+}
+
+export interface Seller {
+  workspaceId: string;
+  name: string;
+  shortName?: string;
+  address?: any;
+  phone: string;
+  userId?: string;
+}
+
+export interface Buyer {
+  workspaceId: string;
+  name: string;
+  address?: any;
+  phone: string;
+  customerCode?: string;
+  userId?: string;
+}

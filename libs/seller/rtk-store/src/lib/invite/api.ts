@@ -5,6 +5,7 @@ import {
   TeamInvite,
   TeamInviteResponse,
   AcceptInviteResponse,
+  CustomerInviteResponse,
 } from './model';
 
 export const inviteApi = Api.injectEndpoints({
@@ -48,6 +49,12 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerInviteDetails: builder.query<CustomerInviteResponse, string>({
+      query: (id) => ({
+        url: `invite/${id}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -56,4 +63,5 @@ export const {
   useLazyGetPrincipalInviteQuery,
   useAcceptTeamInviteMutation,
   useAcceptPrincipalInviteMutation,
+  useLazyGetCustomerInviteDetailsQuery,
 } = inviteApi;

@@ -12,17 +12,17 @@ interface Props extends PropsFromRedux {}
 const ReduxContainerReceivingPaymentsScreen = (props: Props) => {
   const {
     workspaceId,
-    getReceivePaymentsList,
-    teamInvitesList,
-    getTeamInvite,
+    // getReceivePaymentsList,
+    // teamInvitesList,
+    // getTeamInvite,
     mobile,
   } = props;
   return (
     <ReceivingPaymentsScreen
       workspaceId={workspaceId}
-      getReceivePaymentsList={getReceivePaymentsList}
-      teamInvitesList={teamInvitesList}
-      getTeamInvite={getTeamInvite}
+      // getReceivePaymentsList={getReceivePaymentsList}
+      // teamInvitesList={teamInvitesList}
+      // getTeamInvite={getTeamInvite}
       mobile={mobile}
     />
   );
@@ -31,17 +31,17 @@ const ReduxContainerReceivingPaymentsScreen = (props: Props) => {
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
-  const teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
+  // const teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
   return {
     workspaceId: workspaceId,
-    teamInvitesList,
+    // teamInvitesList,
     mobile: user?.mobile,
   };
 };
 
 const mapDispatchToProps = {
-  getReceivePaymentsList: receivePaymentsOperations.getReceivePaymentsList,
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
+  // getReceivePaymentsList: receivePaymentsOperations.getReceivePaymentsList,
+  // getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);

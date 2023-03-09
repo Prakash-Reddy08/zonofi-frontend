@@ -15,6 +15,8 @@ import {
   CommunicationResponse,
   CommunicationRequest,
   InvoiceCommunicationRequest,
+  Invoice,
+  InvoiceUpdateRequest,
 } from './model';
 
 export const invoiceApi = Api.injectEndpoints({
@@ -108,6 +110,24 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getInvoiceDetails: builder.query<Invoice, string>({
+      query(arg) {
+        return {
+          url: `invoiceservice/invoice/${arg}?includePayment=true`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateInvoice: builder.mutation<Invoice, InvoiceUpdateRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/invoice/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -120,4 +140,6 @@ export const {
   useLazyGetUploadHistoryQuery,
   useLazyGetCommunicationTemplateQuery,
   useInvoiceCommunicationMutation,
+  useLazyGetInvoiceDetailsQuery,
+  useUpdateInvoiceMutation,
 } = invoiceApi;

@@ -360,6 +360,7 @@ export interface CommunicationResponse {
   body: string;
   statusCode: number;
   responseStatus: string;
+  subject?: string;
 }
 
 export interface InvoiceCommunicationRequest {
@@ -367,4 +368,11 @@ export interface InvoiceCommunicationRequest {
   invoiceIds: string[];
   communicationType: string;
   communicationEvent: string;
+}
+
+export interface InvoiceUpdateRequest {
+  workspaceId: string;
+  inviteId: string;
+  docNumber: string;
+  invoiceStatus: string;
 }

@@ -20,9 +20,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 interface PaymentsInvoicesTableProps {
   id: string;
   workspaceId: string;
-  getPaymentInvoiceRecords: (
-    payload: PaymentInvoicesPayloadProps
-  ) => Promise<AxiosResponse<PaymentInvoices>>;
+  // getPaymentInvoiceRecords: (
+  //   payload: PaymentInvoicesPayloadProps
+  // ) => Promise<AxiosResponse<PaymentInvoices>>;
   selectedIds: string[];
   setSelectedIds: (value: React.SetStateAction<string[]>) => void;
   invoicesWithDetail: InvoicesEntity[];

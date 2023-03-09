@@ -17,6 +17,9 @@ import {
   CustomerSearchRecordsRequest,
   Settlements,
   SettlementRequest,
+  ReceivedPaymentsReponse,
+  ReceivedPaymentsRequest,
+  PaymentTransaction,
 } from './model';
 import { Api } from '../../lib';
 import _ from 'lodash';
@@ -173,6 +176,33 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    getReceivedPayments: builder.query<
+      ReceivedPaymentsReponse,
+      ReceivedPaymentsRequest
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/received',
+          params: arg,
+          method: 'GET',
+        };
+      },
+    }),
+    cancelPayment: builder.mutation<
+      PaymentTransaction,
+      {
+        paymentTransactionId: string;
+        inviteId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/cancel',
+          params: arg,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -190,4 +220,6 @@ export const {
   useGetCustomerSearchRecordsQuery,
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetPaymentSettlementsQuery,
+  useLazyGetReceivedPaymentsQuery,
+  useCancelPaymentMutation,
 } = paymentApi;

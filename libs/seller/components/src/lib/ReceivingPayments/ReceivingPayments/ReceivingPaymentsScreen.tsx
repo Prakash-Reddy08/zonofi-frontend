@@ -39,22 +39,31 @@ import useReceivePaymentsPage from '../custom-hooks/getReceivePaymentsScreen';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
+import {
+  useLazyGetChannelMembersSentInviteQuery,
+  useLazyGetReceivedPaymentsQuery,
+  useAppSelector as useRtkAppSelector,
+  getAllSentTeamInvites,
+} from '@zonofi/seller-rtk-store';
 
 interface ReceivingPaymentsScreenProps {
   workspaceId: string;
-  getReceivePaymentsList: any;
-  teamInvitesList: any;
-  getTeamInvite: any;
+  // getReceivePaymentsList: any;
+  // teamInvitesList: any;
+  // getTeamInvite: any;
   mobile: string;
 }
 
 const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   workspaceId,
-  getReceivePaymentsList,
-  teamInvitesList,
-  getTeamInvite,
+  // getReceivePaymentsList,
+  // teamInvitesList,
+  // getTeamInvite,
   mobile,
 }) => {
+  const [getReceivePaymentsList] = useLazyGetReceivedPaymentsQuery();
+  const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
+  const teamInvitesList = useRtkAppSelector(getAllSentTeamInvites);
   const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -138,7 +147,11 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   }, [teamInvitesList]);
 
   useEffect(() => {
-    getTeamInvite({ workspaceId: workspaceId });
+    try {
+      getTeamInvite({ workspaceId: workspaceId });
+    } catch (error) {
+      console.error(error);
+    }
   }, []);
 
   const getTeamList = () => {
@@ -178,11 +191,15 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
           ...payloadObj,
         };
       }
-      const response = await getReceivePaymentsList(payloadObj);
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      setTotalRecords(response?.total);
-      setIsLoading(false);
+      try {
+        const response = await getReceivePaymentsList(payloadObj).unwrap();
+        setStartRecord(response?.startRecord);
+        setEndRecord(response?.endRecord);
+        setTotalRecords(response?.total);
+        setIsLoading(false);
+      } catch (error) {
+        console.error(error);
+      }
     }
     if (workspaceId) {
       getData();

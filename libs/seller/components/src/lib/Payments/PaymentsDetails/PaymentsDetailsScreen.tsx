@@ -18,6 +18,7 @@ import {
   RecordDetails,
   userOperations,
   invitesOperations,
+  InvoicesEntity,
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
@@ -35,20 +36,35 @@ import { AlertMessage } from '../../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
 import { BlurView } from '../../BlurView';
+import {
+  PaymentIdRequest,
+  PaymentsRequest,
+  useCancelPaymentMutation,
+  useGetCustomerPaymentsMutation,
+  useLazyGetChannelMembersSentInviteQuery,
+  useLazyGetIndividualPaymentsQuery,
+  useLazySearchCustomerQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface Props extends PropsFromRedux {}
 
 const PaymentsDetailsScreen: React.FC<Props> = ({
-  getPaymentInvoices,
+  // getPaymentInvoices,
   workspaceId,
-  getPaymentsTransactionsDataRecordById,
-  getCustomersList,
-  getTeamInvite,
+  // getPaymentsTransactionsDataRecordById,
+  // getCustomersList,
+  // getTeamInvite,
   downloadPaymentDetailsPdf,
-  getTeamMemberDetails,
-  cancelPayment,
-  getPaymentsTransactionsDataRecords,
+  // getTeamMemberDetails,
+  // cancelPayment,
+  // getPaymentsTransactionsDataRecords,
 }) => {
+  const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
+  const [getPaymentsTransactionsDataRecordById] =
+    useLazyGetIndividualPaymentsQuery();
+  const [getCustomersList] = useLazySearchCustomerQuery();
+  const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
+  const [cancelPayment] = useCancelPaymentMutation();
   const route = useRoute();
   const [recordDetails, setRecordDetails] = useState<RecordDetails>({
     id: route.params['id'] ?? '',
@@ -74,7 +90,11 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
   ] = useState(false);
 
   useEffect(() => {
-    getTeamInvite({ workspaceId: workspaceId });
+    try {
+      getTeamInvite({ workspaceId: workspaceId });
+    } catch (error) {
+      console.error(error);
+    }
   }, [route.params['id']]);
 
   useEffect(() => {
@@ -116,35 +136,37 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
 
   const getRecordDetails = async (id: string) => {
     setIsLoading(true);
-    let requestObject: PaymentsTransactionDetailPayloadProps = {
+    let requestObject: PaymentIdRequest = {
       paymentId: id,
       includeSettlement: true,
     };
     let response = await getPaymentsTransactionsDataRecordById(requestObject);
-    if (response && response.status === 200 && response.data) {
+    if (response && response.isSuccess && response.data) {
       let data = response.data;
-      let teamMemberDetails = {};
-      if (data.teamMemberId) {
-        teamMemberDetails = await getTeamMemberDetails({
-          workspaceId: workspaceId,
-          inviteId: data.teamMemberId,
-        });
-      }
+      // let teamMemberDetails = {};
+      // if (data.teamMemberId) {
+      //   teamMemberDetails = await getTeamMemberDetails({
+      //     workspaceId: workspaceId,
+      //     inviteId: data.teamMemberId,
+      //   });
+      // }
 
-      let invoices = response?.data?.paymentInvoiceMap?.map((i) => {
-        let amountCleared = i.amountCleared;
-        return {
-          ...i.invoice,
-          amountCleared: amountCleared,
-          pendingAmount: (
-            +i.invoice.invoiceAmount - +i.invoice.paidAmount
-          ).toString(),
-        };
-      });
+      let invoices: InvoicesEntity[] = response?.data?.paymentInvoiceMap?.map(
+        (i) => {
+          let amountCleared = i.amountCleared;
+          return {
+            ...i.invoice,
+            amountCleared: amountCleared,
+            pendingAmount: (
+              +i.invoice.invoiceAmount - +i.invoice.paidAmount
+            ).toString(),
+          };
+        }
+      );
       setRecordDetails({
         channel: data.channel ?? '-',
         id: data.id ?? '',
-        customerName: data.customerName ?? '',
+        customerName: '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
         date: moment(data.createdDate).format('Do, MMM YYYY'),
@@ -170,8 +192,8 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         cardNumber: data.cardNumber ?? '-',
         cardNetwork: data.cardNetwork ?? '-',
         cardType: data.cardType ?? '-',
-        collectedBy: (teamMemberDetails as any)?.name ?? '-',
-        errorDetails: data.errorDetails,
+        collectedBy: data?.teamMemberName ?? '-',
+        errorDetails: null,
         paymentSettleMent: data.paymentSettleMent,
         bankReference: data.bankReference ?? '-',
         paymentDate: moment(data.paymentDate).format('Do, MMM YYYY, hh:mm A'),
@@ -188,10 +210,9 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
       inviteId: route.params['inviteId'],
     };
     let response = await getCustomersList(requestObject);
-    if (response && response.status === 200 && response.data) {
+    if (response && response.isSuccess && response.data) {
       let data = response.data;
       setCustomerName(data.companyName);
-
       setIsLoading(false);
     }
   };
@@ -305,12 +326,16 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
     if (route.params['id']) {
       recordDetails.paymentTransactionId = recordDetails.id;
       recordDetails.inviteId = route.params['inviteId'];
-      await cancelPayment({
-        paymentTransactionId: recordDetails.id,
-        inviteId: route.params['inviteId'],
-      });
-      AlertMessage('Cancel payment', 'Payment cancelled successfully', true);
-      let requestObject: any = {
+      try {
+        await cancelPayment({
+          paymentTransactionId: recordDetails.id,
+          inviteId: route.params['inviteId'],
+        });
+        AlertMessage('Cancel payment', 'Payment cancelled successfully', true);
+      } catch (error) {
+        console.error(error);
+      }
+      let requestObject: PaymentsRequest = {
         endDate: `${moment().format(Strings.DATE_FORMAT_API)} ${
           Strings.DAY_END_TIME
         }`,
@@ -321,7 +346,11 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         pageSize: 20,
         sellerWorkspaceId: workspaceId,
       };
-      await getPaymentsTransactionsDataRecords(requestObject);
+      try {
+        await getPaymentsTransactionsDataRecords(requestObject).unwrap();
+      } catch (error) {
+        console.error(error);
+      }
       navigation.reset({
         //@ts-ignore
         routes: [{ name: 'transactions' }],
@@ -437,7 +466,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
           ) : (
             <PaymentsInvoicesTable
               workspaceId={workspaceId}
-              getPaymentInvoiceRecords={getPaymentInvoices}
+              // getPaymentInvoiceRecords={getPaymentInvoices}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
               amountPaid={recordDetails.amountPaid}
@@ -552,17 +581,17 @@ const mapStateToProps = () => {
 };
 
 const mapDispatchToProps = {
-  getPaymentInvoices: paymentInvoiceOperations.getPaymentInvoiceRecords,
-  recordPayment: paymentsOperations.recordPaymentOffline,
-  getPaymentsTransactionsDataRecords:
-    paymentsOperations.getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById:
-    paymentsOperations.getPaymentsTransactionsDataRecordById,
-  getCustomersList: invitesOperations.searchCustomerReports,
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
+  // getPaymentInvoices: paymentInvoiceOperations.getPaymentInvoiceRecords,
+  // recordPayment: paymentsOperations.recordPaymentOffline,
+  // getPaymentsTransactionsDataRecords:
+  //   paymentsOperations.getPaymentsTransactionsDataRecords,
+  // getPaymentsTransactionsDataRecordById:
+  //   paymentsOperations.getPaymentsTransactionsDataRecordById,
+  // getCustomersList: invitesOperations.searchCustomerReports,
+  // getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
   downloadPaymentDetailsPdf: paymentsOperations.downloadPaymentDetailsPdf,
-  getTeamMemberDetails: invitesOperations.getTeamMemberDeatils,
-  cancelPayment: paymentsOperations.cancelPayment,
+  // getTeamMemberDetails: invitesOperations.getTeamMemberDeatils,
+  // cancelPayment: paymentsOperations.cancelPayment,
 };
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
 

@@ -72,7 +72,7 @@ interface PaymentsScreenProps {
 const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   // getPaymentsTransactionsDataRecords: getPaymentsTransactionsDataRecords,
   workspaceId,
-  paymentTransactionsRecords: paymentTransactionsRecords,
+  paymentTransactionsRecords,
   // getCustomersList: getCustomersList,
   // getPaymentsTransactionsAggregatedData,
   uploadPayments,

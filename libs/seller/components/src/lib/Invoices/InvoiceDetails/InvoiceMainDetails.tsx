@@ -11,9 +11,10 @@ import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import { SVGS } from '../../Assets';
+import { Invoice } from '@zonofi/seller-rtk-store';
 
 interface InvoiceMainDetailsProps {
-  data: InvoicesEntity;
+  data: Invoice;
   billDetails: BillDetail;
 }
 const isWebPlatform = isWeb();

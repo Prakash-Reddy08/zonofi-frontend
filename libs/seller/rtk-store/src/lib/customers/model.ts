@@ -19,20 +19,57 @@ export interface CustomerRecord {
   status: string;
   createdDate: Date;
   updatedDate: Date;
-  gstin: null;
-  businessPAN: null;
+  gstin: string;
+  businessPAN: string;
   distributorCode: string;
-  postalCode: null;
-  physicalAddress: null;
+  postalCode: string;
+  physicalAddress: string;
   companyName: string;
-  stateId: null;
+  stateId: string;
   countryId: string;
   mobile: string;
-  cityName: null;
-  name: null;
-  email: null;
+  cityName: string;
+  name: string;
+  email: string;
   spaceName: string;
-  address: null;
-  profilePic: null;
-  wgstin: null;
+  address: string;
+  profilePic: string;
+  wgstin: string;
+}
+
+export interface CustomerSearchResponse {
+  id: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  createdDate: Date;
+  updatedDate: Date;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+  invite: Invite;
+}
+
+export interface Invite {
+  id: string;
+  phone: string;
+  inviteType: string;
+  userType: string;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  createdDate: Date;
+  updatedDate: Date;
 }
