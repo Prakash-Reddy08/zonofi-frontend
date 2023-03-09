@@ -58,7 +58,7 @@ export const ClaimCard = (props) => {
   const { fonts, colors, fontSize } = theme;
 
   const navigateToClaimDetailsScreen = () => {
-    if (isWeb) {
+    if (isWeb()) {
       navigate(`${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
     } else {
       //TO-DO
