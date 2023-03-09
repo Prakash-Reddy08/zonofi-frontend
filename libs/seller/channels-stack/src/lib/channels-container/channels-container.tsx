@@ -33,6 +33,7 @@ import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-wor
 import ChannelHeader from '../channel-header/channel-header';
 // import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -367,14 +368,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       setRoutes(
         _.isEmpty(customerGroupChannels)
           ? [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-            ]
+            { key: 'first', title: 'My Channels' },
+            { key: 'second', title: 'Principal' },
+          ]
           : [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-              { key: 'third', title: 'Customer' },
-            ]
+            { key: 'first', title: 'My Channels' },
+            { key: 'second', title: 'Principal' },
+            { key: 'third', title: 'Customer' },
+          ]
       );
     }
   }, [customerGroupResponse, customerGroupChannels]);
@@ -516,7 +517,23 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         end={{ y: 1.0, x: 0.0 }}
         style={styles.linearGradStyle}
       >
-        
+        {channel && (
+          <>
+            <ChatHeader
+              channel={channel}
+              navigateToChannelDetailsScreen={() => {
+                navigateToChannelDetailsScreen();
+                setOpenDetails(true);
+              }}
+            />
+
+            <Conversation
+              user={user}
+              channelItem={channel}
+              setForwardModal={setForwardModal}
+            />
+          </>
+        )}
       </LinearGradient>
     </View>
   );
