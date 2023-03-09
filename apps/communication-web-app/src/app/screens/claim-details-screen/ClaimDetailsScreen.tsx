@@ -1,25 +1,18 @@
-import { getToken, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getSelectedChannel,
+  getToken,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useState } from 'react';
 import IframeComm from 'react-iframe-comm';
-import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
-import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
-// import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-// import RNFetchBlob from 'rn-fetch-blob';
-
-/* eslint-disable-next-line */
-interface ClaimsProps {
-  claimId?: string;
-  navigate?: () => void;
-  channelId?: string;
-}
-
+import { useNavigate } from 'react-router-dom';
+import { COMMUNICATION_WEB_APP_ROUTES, getConfigValue } from '@zonofi/shared';
 interface ClaimsListPayload {
   workspaceId: string;
   userWorkspaceId: string;
@@ -36,27 +29,16 @@ interface ClaimsDetailsPayload {
   view: string;
 }
 
-export const ClaimsScreen: React.FC<ClaimsProps> = ({
-  channelId,
-  navigate,
-}, props) => {
+export const ClaimDetailsScreen: React.FC = () => {
   const token = useAppSelector(getToken);
-  const isFocused = useIsFocused();
   const [queryParameters] = useSearchParams();
-  const claimId = queryParameters.get('claimId')
-  
-  const apiEndPoint = getConfigValue('API_ENDPOINT');
-  const appsEndPoint = getConfigValue('APPS_ENDPOINT');
-  
-  // const appsEndPoint = 'http://localhost:3000/apps/';
+  const claimId = queryParameters.get('claimId');
+  const navigate = useNavigate();
+  const selectedChannel = useAppSelector(getSelectedChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
-  const [sellerWorkspaceId, setSellerWorkspaceId] = useState('');
-  console.log('hey27', appsEndPoint)
-
-  const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
+  const [, setSellerWorkspaceId] = useState('');
 
   React.useEffect(() => {
     if (selectedPrincipal && token) {
@@ -75,7 +57,7 @@ export const ClaimsScreen: React.FC<ClaimsProps> = ({
           : workspaceId;
 
       setSellerWorkspaceId(sellerWorkspaceId);
-       
+
       if (!_.isUndefined(claimId)) {
         const payload: ClaimsDetailsPayload = {
           token: token,
@@ -107,43 +89,26 @@ export const ClaimsScreen: React.FC<ClaimsProps> = ({
       .join('&');
   };
 
-  
-  const webviewUrl = `${appsEndPoint}claims/index.html`;
-  // let URL;
-  // URL = `${webviewUrl}`;
-  // if (claimId && claimId !== 'null') {
-  //   console.log('claimId', claimId)
-  //   URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${token}&inviteId=${selectedPrincipal.inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${selectedPrincipal?.clientWorkspaceId}&isWeb=true`;
-  // } else {
-  //   ;
-  // }
-  const URL = `${webviewUrl}?${queryParams}&isWeb=true`
+  const webviewUrl = `${getConfigValue(
+    'APPS_ENDPOINT'
+  )}claims/index.html?${queryParams}&isWeb=true`;
 
-  const sampleUrl = 'https://www.zonoapp.com/terms-of-use.html'
-
-  console.log('url27', URL )
   const attributes = {
-    src: `${URL}`,
+    src: `${webviewUrl}`,
     width: '100%',
     height: '100%',
     frameBorder: 0,
   };
 
-  // const onReceiveMessage = (data: any) => {
-  //   const nativeData = JSON.parse(data.nativeEvent.data);
-  //   if (nativeData?.goBack) {
-  //     channelId
-  //       ? navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHATS_STACK, {
-  //           screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-  //           params: { channelId: channelId },
-  //         })
-  //       : navigation.navigate(SELLER_NATIVE_APP_ROUTES?.HOME_SCREEN);
-  //   }
-  //   if (nativeData?.isDownload) {
-  //     downloadFile(nativeData?.url, nativeData?.filename);
-  //   }
-  // };
+  const onReceiveMessage = (receivedMsg: any) => {
+    if (receivedMsg?.data?.goBack) {
+      navigate(
+        `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${selectedChannel?.id}`
+      );
+    }
+  };
 
+  //TODO
   // const downloadFile = (fileUrl: any, fileName: any) => {
   //   const { config, fs } = RNFetchBlob;
   //   const RootDir = fs.dirs.PictureDir;
@@ -165,11 +130,10 @@ export const ClaimsScreen: React.FC<ClaimsProps> = ({
   // };
   return (
     <View style={styles.containerBox}>
-      {isFocused && (
-        <IframeComm
-          attributes={attributes}
-        />       
-      )}
+      <IframeComm
+        attributes={attributes}
+        handleReceiveMessage={onReceiveMessage}
+      />
     </View>
   );
 };
