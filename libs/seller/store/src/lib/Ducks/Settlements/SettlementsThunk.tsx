@@ -7,7 +7,7 @@ import { bugsnagService } from '@zonofi/seller-utilities';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
 export const getSettlementListData = createAsyncThunk(
-  'routes/all',
+  'settlements/all',
   async (payload: any) => {
     try {
       const params = _pickBy(payload, _identity);
