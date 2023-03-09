@@ -26,13 +26,10 @@ export const CommunicationWebAppScreen: React.FC<
 > = () => {
   const tokens = useAppSelector(authenticationTokenOperations.getTokens);
   const getEvents = eventsOperations.getEventsFromServer;
-  const user = userOperations.getUser();
+  const user = useAppSelector(userOperations.getUser)
   const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  const workspaceId = user?.workspaceId ?? '';
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
+  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId: workspace?.id });
 
-
-  console.log(getEvents, events, workspace, 'timeline');
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
       <Suspense
@@ -44,7 +41,7 @@ export const CommunicationWebAppScreen: React.FC<
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: '60vw', zIndex: 999 }}>
-            <CommunicationWebApp passedValue={234} tokens={tokens} workspaceId = {workspaceId} />
+            <CommunicationWebApp passedValue={234} tokens={tokens} workspaceId={workspace?.id} />
           </View>
           <View
             style={{

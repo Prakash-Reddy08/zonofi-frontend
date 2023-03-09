@@ -64,9 +64,9 @@ export const miscellaneousSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
-    updateWorkspaceId(state, action: PayloadAction<string>){
+    updateWorkspaceId(state, action: PayloadAction<string>) {
       state.workspaceId = action.payload;
-    }
+    },
   },
 });
 
@@ -116,7 +116,7 @@ export const getSearchKey = createSelector(
   (state) => state.searchKey
 );
 
-export const workspaceId = createSelector(
+export const getSelectedWorkspaceId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.workspaceId
 );

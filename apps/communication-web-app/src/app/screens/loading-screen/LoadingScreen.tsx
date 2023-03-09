@@ -1,7 +1,7 @@
 import {
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
-  getWorkspaceId,
+  getSelectedWorkspaceId,
   useAppSelector
 } from '@zonofi/seller-rtk-store';
 import { usePubNubService } from '@zonofi/seller-utilities';
@@ -16,29 +16,23 @@ interface LoadingScreenProps { }
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ }) => {
   const navigate = useNavigate();
   const [fetchUser] = useLazyGetUserQuery();
-  const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const { addListenersAndSubscribers } = usePubNubService();
   const [loading, setLoading] = React.useState(true);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = useAppSelector(getSelectedWorkspaceId);
 
   const fetchUserAndWorkspace = async () => {
     const user = await fetchUser().unwrap();
     if (user && user.token) {
       const workspaces = await fetchWorkspace().unwrap();
       if (!_.isEmpty(workspaces)) {
-        let workspace;
-        for(let i=0; i<workspaces.length; i++){
-          if(workspaces[i].id === workspaceId){
-          workspace = workspaces[i];
-          }
-        }
-        const selectedWorkspace = workspace;
+        const selectedWorkspace = workspaces?.find((x) => x.id === workspaceId);
         if (selectedWorkspace && !_.isEmpty(selectedWorkspace?.channels)) {
           const channels = selectedWorkspace?.channels;
           const generalChannel = channels.find(
             (val) => val.channelName === 'General'
           );
-          let channelId: String;
+          let channelId: string;
           if (!_.isUndefined(generalChannel)) {
             channelId = generalChannel.id;
             setTimeout(() => {
