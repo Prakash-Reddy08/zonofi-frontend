@@ -15,6 +15,7 @@ export const ClaimCard = (props) => {
   const { currentMessage } = props;
   const isActive = currentMessage?.data?.status === 'Active';
 
+
   const statuses = [
     { code: 'INIT', name: 'Initiated', color: '#00A66D' },
     { code: 'DFT', name: 'Initiated', color: '#00A66D' },
@@ -60,14 +61,14 @@ export const ClaimCard = (props) => {
     if (isWeb) {
       navigate(`${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
     } else {
-    //TO-DO
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-      screen: COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN,
-      params: {
-        claimId: currentMessage?.data?.claimId,
-        channelId: currentMessage.cId,
-      },
+      //TO-DO
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+        params: {
+          claimId: currentMessage?.data?.claimId,
+          channelId: currentMessage.cId,
+        },
     });
     }   
   }
