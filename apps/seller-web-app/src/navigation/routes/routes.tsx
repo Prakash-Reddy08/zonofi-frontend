@@ -338,6 +338,9 @@ const linking = {
               products: {
                 path: 'products',
               },
+              importData: {
+                path: 'importData',
+             },
             },
           },
           sales: {
