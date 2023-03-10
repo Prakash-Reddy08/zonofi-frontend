@@ -1,20 +1,18 @@
 import React, { useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  SalesHeader,
-  CustomersData,
-  CustomerFilters,
-} from '@zonofi/seller-components';
+import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
 import { connect } from 'react-redux';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-
 import {
   userOperations,
   useAppSelector,
   customerOperations,
-  getCustomerState,
   getAppliedFilters,
+  ListInputItemOptions,
+  InputItem,
+  StringInputItemOptions,
+  Customer,
 } from '@zonofi/seller-store';
 import { AppliedSmartFilterView } from 'libs/seller/components/src/lib/SmartFilter';
 
@@ -32,22 +30,22 @@ const Customers: React.FC<CustomersScreenProps> = ({
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
+  const [customerList, setCustomerList] = useState<Customer[]>([]);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
-  // const appliedFilters = useAppSelector(getAppliedFilters);
+  console.log(appliedFilters, 'appliedFilters');
 
-  // console.log(appliedFilters, 'appliedFilters')
-
-  const customerState = useAppSelector(getCustomerState);
+  // const customerState = useAppSelector(getCustomerState);
   // const searchList =
   //   customerState.searchedCustomer &&
   //   Object.values(customerState?.searchedCustomer);
 
-  const data = Object.values(customerState?.data);
+  // const customerList = Object.values(customerState?.data);
 
-  const customerList = data.slice(
-    startRecord - 1,
-    Math.ceil(endRecord / 20) * 20
-  );
+  // const customerList = data.slice(
+  //   startRecord - 1,
+  //   Math.ceil(endRecord / 20) * 20
+  // );
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -59,21 +57,68 @@ const Customers: React.FC<CustomersScreenProps> = ({
 
   React.useEffect(() => {
     buildData();
-  }, [pageNo]);
+  }, [pageNo, appliedFilters]);
 
   const buildData = async () => {
     setIsLoading(true);
-    const payloadObj = {
+    let payloadObj: any = {
       workspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: 20,
     };
+    const selectedCustomers: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+        (x) => x.selected
+      );
+    const selectedRoutes: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
+        (x) => x.selected
+      );
+    const selectedDivisions: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+        (x) => x.selected
+      );
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectedCustomers?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        inviteIds: selectedCustomers.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: mobileNumber };
+    }
     const response = await getCustomerList(payloadObj);
+
     if (response) {
       setIsLoading(false);
       setStartRecord(response?.startRecord);
       setEndRecord(response?.endRecord);
       setTotalCount(response?.totalCount);
+      setCustomerList(response?.records);
     }
   };
 
@@ -95,6 +140,7 @@ const Customers: React.FC<CustomersScreenProps> = ({
           totalRecords={totalCount}
         />
       </View>
+      <AppliedSmartFilterView />
       {isLoading ? (
         <View style={{ flex: 1, height: '100vh' }}>
           <ActivityIndicator

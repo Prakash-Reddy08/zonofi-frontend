@@ -2,7 +2,12 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { RootState } from '../../root/ReduxStore';
 import { FilterInputs, InputItem, ListInputItemOptions } from './model';
-import { customersList, hierarchyRoutesList, productsList } from './thunk';
+import {
+  customersList,
+  divisionsList,
+  hierarchyRoutesList,
+  productsList,
+} from './thunk';
 
 export interface FiltersState {
   filters: FilterInputs;
@@ -198,6 +203,23 @@ const filtersSlice = createSlice({
           },
           type: 'products/all/fulfilled',
         });
+      });
+    });
+    builder.addCase(divisionsList.fulfilled, (state, action) => {
+      console.log(action, 'action.payload.map');
+      const inputItems: InputItem[] = action.payload.map((x) => {
+        return {
+          id: x.id,
+          value: x.code,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: ListInputItemOptions.divisions,
+          inputItems: inputItems,
+        },
+        type: 'divisions/all/fulfilled',
       });
     });
   },
