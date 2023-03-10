@@ -49,6 +49,7 @@ interface ChannelsContainerProps {
   channelID: string;
   navigateToChannelDetailsScreen: () => void;
   setOpenChannelModal: (val: boolean) => void;
+  selectedChannelWorkspaceId?: string
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -57,15 +58,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   setOpenDetails,
   channelID,
   navigateToChannelDetailsScreen,
+  selectedChannelWorkspaceId
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
   const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const workspaceData = useAppSelector(getWorkspace);
-  const selectedChannelWorkspaceId = useAppSelector(
-    getSelectedChannelWorkspaceId
-  );
+
   let channels = useAppSelector(getAllChannels);
   channels = selectedChannelWorkspaceId
     ? channels?.filter((x) => x.workspaceId === selectedChannelWorkspaceId)

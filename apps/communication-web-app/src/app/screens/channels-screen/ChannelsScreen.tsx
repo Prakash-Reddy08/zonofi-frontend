@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import {
   getSelectedChannel,
+  getSelectedChannelWorkspaceId,
   useAppSelector,
   useLazyGetThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -41,6 +42,9 @@ export const ChannelsScreen = () => {
   const navigate = useNavigate();
   const [openChannelModal, setOpenChannelModal] = useState(false);
   const selectedChannel = useAppSelector(getSelectedChannel);
+  const selectedChannelWorkspaceId = useAppSelector(
+    getSelectedChannelWorkspaceId
+  );
 
   const getThread = () => {
     fetchThreadsList(1);
@@ -122,6 +126,7 @@ export const ChannelsScreen = () => {
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
+            selectedChannelWorkspaceId={selectedChannelWorkspaceId}
             setForwardModal={setForwardModal}
             setOpenChannelModal={setOpenChannelModal}
             setOpenDetails={setOpenDetailsDrawer}
