@@ -4,6 +4,7 @@ export enum ListInputItemOptions {
   routes = 'routes',
   products = 'products',
   teamMembers = 'teamMembers',
+  divisions = 'divisions',
 }
 
 export enum StringInputItemOptions {

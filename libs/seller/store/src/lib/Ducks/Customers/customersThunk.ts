@@ -47,12 +47,28 @@ interface Payload {
   inviteId?: string;
 }
 
-export const getCustomerList = (payload: Payload) => async (dispatch) => {
+export const getCustomerList = (payload: any) => async (dispatch) => {
   const { workspaceId, ...paramObject } = payload;
+  const params = _pickBy(paramObject, _identity);
+  const queryParams = Object.keys(params)
+    .map((key) => {
+      const qString: string[] = [];
+      if (Array.isArray(params[key])) {
+        for (let index = 0; index < params[key].length; index++) {
+          const value = params[key][index];
+          qString.push(
+            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+          );
+        }
+        return qString.join('&');
+      } else {
+        return `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`;
+      }
+    })
+    .join('&');
+
   const response = await Api.get<CustomerListResponse>(
-    `customers/${workspaceId}?includeWorkspaceMembers=1&includeCustomerGroupAssignments=1&${getParams(
-      paramObject
-    )}`
+    `customers/${workspaceId}?includeWorkspaceMembers=1&includeCustomerGroupAssignments=1&${queryParams}`
   );
   response?.data && dispatch(addCustomerList(response.data));
   return response.data;
@@ -385,13 +401,12 @@ export const getCustomerById =
     return null;
   };
 
-
-  export const getCustomerSummary = ( workspaceId: string) => async () => {
-    const response = await Api.get<CustomerSummaryResponse>(
-      `commerce-v2/customer/summary/${workspaceId}`
-    );
-    if (response?.data) {
-      return response?.data;
-    }
-    return null;
+export const getCustomerSummary = (workspaceId: string) => async () => {
+  const response = await Api.get<CustomerSummaryResponse>(
+    `commerce-v2/customer/summary/${workspaceId}`
+  );
+  if (response?.data) {
+    return response?.data;
   }
+  return null;
+};

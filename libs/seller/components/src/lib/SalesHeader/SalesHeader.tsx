@@ -116,12 +116,6 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   //     setButtonVariant('');
   //   }
   // }, [route, commerceAppParams]);
-  console.log(
-    route?.name,
-    commerceAppParams,
-    buttonVariant,
-    'commerceAppParams'
-  );
 
   useEffect(() => {
     if (commerceAppParams?.route === 'schemes') {
@@ -321,6 +315,27 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </View>
         </Animated.View>
+        {customers && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            <SmartFilter
+              listInputItemOptions={[
+                ListInputItemOptions.customers,
+                ListInputItemOptions.routes,
+                ListInputItemOptions.divisions,
+              ]}
+              stringInputItemOptions={[
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ]}
+              salesPage={true}
+            />
+          </View>
+        )}
         {products && (
           <View
             style={{

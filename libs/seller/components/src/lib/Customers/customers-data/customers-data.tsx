@@ -1,26 +1,25 @@
-import React from 'react'
+import React from 'react';
 
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
-import {Pressable, View, Text} from 'react-native'
+import { Pressable, View, Text } from 'react-native';
 
-import {Customer} from '@zonofi/seller-store'
+import { Customer } from '@zonofi/seller-store';
 
 import ReactTable from '../../ReactTable';
 
 interface CustomerListProps {
-  customersList?: Customer[],
+  customersList?: Customer[];
 }
 
-
-export const CustomersData: React.FC<CustomerListProps> = ({customersList}) => {
-  
+export const CustomersData: React.FC<CustomerListProps> = ({
+  customersList,
+}) => {
   const imageChar = (name) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
-
 
   const renderGroups = (customerGroups) => {
     if (customerGroups.length) {
@@ -92,7 +91,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({customersList}) => {
     }
   };
 
-  
   const renderPopOver = (item) => {
     return (
       <div>
@@ -163,17 +161,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({customersList}) => {
                   alignItems: 'center',
                   paddingVertical: 8,
                 }}
-              > 
-               <Pressable>
-               <Text
-                  style={{
-                    color: '#fff',
-                    fontWeight: '600',
-                  }}
-                >
-                  Edit Assigned Groups
-                </Text>
-               </Pressable>            
+              >
+                <Pressable>
+                  <Text
+                    style={{
+                      color: '#fff',
+                      fontWeight: '600',
+                    }}
+                  >
+                    Edit Assigned Groups
+                  </Text>
+                </Pressable>
               </View>
             )}
           </div>
@@ -561,19 +559,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({customersList}) => {
               flexDirection: 'row',
             }}
           >
-            <Pressable
-              style={{ marginRight: '15%' }}
-            >
+            <Pressable style={{ marginRight: '15%' }}>
               <img src={SVGS.UploadInvoice} alt="upload!" />
             </Pressable>
-            <Pressable
-              style={{ marginRight: '15%' }}
-            >
+            <Pressable style={{ marginRight: '15%' }}>
               <img src={SVGS.CreateIcon} alt="create!" />
             </Pressable>
-            <Pressable
-              style={{ marginRight: '15%' }}
-            >
+            <Pressable style={{ marginRight: '15%' }}>
               <img src={SVGS.User} alt="user" />
             </Pressable>
             {renderPopOver(data)}
@@ -584,13 +576,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({customersList}) => {
   ];
 
   return (
-      <ReactTable
-        columns={columns}
-        data={customersList}
-        isCustomer={true}
-        navigation={() => {}}
-        padding={6}
-      />
+    <ReactTable
+      columns={columns}
+      data={customersList ?? []}
+      isCustomer={true}
+      navigation={() => {}}
+      padding={6}
+    />
   );
 };
-
