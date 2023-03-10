@@ -35,3 +35,11 @@ export const productsList = createAsyncThunk(
     };
   }
 );
+
+export const divisionsList = createAsyncThunk(
+  'divisions/all',
+  async (workspaceId: string) => {
+    const response = await Api.get(`division?workspaceId=${workspaceId}`);
+    return response.data as ProductsDivisions[];
+  }
+);
