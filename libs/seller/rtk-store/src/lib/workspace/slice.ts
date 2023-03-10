@@ -42,8 +42,8 @@ export const initialWorkspaceState: workspaceState = {
     createdDate: '',
     updatedDate: '',
     channels: [],
-    inviteId: ''
-  }
+    inviteId: '',
+  },
 };
 
 export const workspaceSlice = createSlice({
@@ -117,5 +117,5 @@ export const getWorkspace = createSelector(
 
 export const getWorkspaces = createSelector(
   getWorkspaceState,
-  (state) => state.workspaces
+  (state) => state?.workspaces
 );

@@ -1,10 +1,10 @@
+import React from 'react';
 import {
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePubNubService } from '@zonofi/seller-utilities';
 import { GradientView, LoadingSpinner } from '@zonofi/shared';
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';

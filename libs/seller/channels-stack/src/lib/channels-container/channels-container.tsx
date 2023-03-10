@@ -19,6 +19,7 @@ import {
   getLinkedWorkspaces,
   getChannelById,
   getUserData,
+  getSelectedChannelWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
@@ -61,21 +62,44 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   const theme = useTheme();
   const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
-  const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
+  const selectedChannelWorkspaceId = useAppSelector(
+    getSelectedChannelWorkspaceId
+  );
+  let channels = useAppSelector(getAllChannels);
+  channels = selectedChannelWorkspaceId
+    ? channels?.filter((x) => x.workspaceId === selectedChannelWorkspaceId)
+    : channels?.filter((x) => x.workspaceId === workspaceData?.id);
+
   const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
   const { updateUnreadMessageCounts } = usePubNubService();
-  const channel = getChannelById(channelID);
+  const [channel, setChannel] = useState(getChannelById(channelID));
   const user = useAppSelector(getUserData);
+
+
+  React.useEffect(() => {
+    setChannel(getChannelById(channelID))
+  }, [channelID])
+
 
   React.useEffect(() => {
     if (customerGroupResponse?.isSuccess) {
       updateUnreadMessageCounts();
     }
   }, [customerGroupResponse]);
+
+  React?.useEffect(() => {
+    if (selectedChannelWorkspaceId && channel?.workspaceId !== selectedChannelWorkspaceId)
+      setChannel(
+        getChannelById(
+          channels?.find((x) => x?.channelName === 'General')?.id ||
+          channels[0]?.id
+        )
+      );
+  }, [selectedChannelWorkspaceId]);
 
   const toggleAccordionGroupIcon = (isExpanded: boolean) => {
     return isExpanded ? (
@@ -98,23 +122,6 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   };
 
   const actions = [
-    // {
-    //   icon: (
-    //     <Icon
-    //       type="ionicon"
-    //       name="chatbox-ellipses-outline"
-    //       size={22}
-    //       color="#fff"
-    //     />
-    //   ),
-    //   name: 'chat',
-    //   text: 'New Chat',
-    //   position: 1,
-    //   color: '#e85b49',
-    //   buttonSize: 40,
-    //   textStyle: [{ color: colors.white.color }, fonts.semiBold],
-    //   textBackground: '#24252e',
-    // },
     {
       icon: (
         <Icon
@@ -127,9 +134,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       name: 'channel',
       position: 2,
       text: 'New Channel',
-      //TO-DO
-      //@ts-ignore
-      textStyle: [{ color: colors.white.color }, fonts.semiBold],
+      textStyle: [{ color: colors.white.color }],
       textBackground: '#24252e',
       color: '#137fb7',
       buttonSize: 40,
@@ -138,9 +143,11 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
 
   React.useEffect(() => {
     fetchCustomerGroups({
-      workspaceId: workspaceData?.id,
+      workspaceId: selectedChannelWorkspaceId
+        ? selectedChannelWorkspaceId
+        : workspaceData?.id,
     });
-  }, [workspaceData]);
+  }, [workspaceData, selectedChannelWorkspaceId]);
 
   const getChannels = (channelType: ChannelType) => {
     const orderedChannels = _.orderBy(
@@ -367,14 +374,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       setRoutes(
         _.isEmpty(customerGroupChannels)
           ? [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-            ]
+            { key: 'first', title: 'My Channels' },
+            { key: 'second', title: 'Principal' },
+          ]
           : [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-              { key: 'third', title: 'Customer' },
-            ]
+            { key: 'first', title: 'My Channels' },
+            { key: 'second', title: 'Principal' },
+            { key: 'third', title: 'Customer' },
+          ]
       );
     }
   }, [customerGroupResponse, customerGroupChannels]);
