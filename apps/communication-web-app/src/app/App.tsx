@@ -5,6 +5,7 @@ import {
   dispatch,
   persistor,
   store,
+  updateSelectedChannelWorkspaceID,
   updateSellerWebAppTokens,
   updateToken,
 } from '@zonofi/seller-rtk-store';
@@ -34,15 +35,18 @@ EStyleSheet.build({
   $rem: rem,
 });
 
-const App = ({ tokens }) => {
+const App = ({ tokens, workspaceId }) => {
   React.useEffect(() => {
     if (tokens) {
       if (tokens?.token) {
         dispatch(updateToken(tokens.token));
       }
       dispatch(updateSellerWebAppTokens(tokens));
+      if (workspaceId) {
+        dispatch(updateSelectedChannelWorkspaceID(workspaceId));
+      }
     }
-  }, [tokens]);
+  }, [tokens, workspaceId]);
 
   return (
     <SafeAreaView style={{ height: '100vh' }}>

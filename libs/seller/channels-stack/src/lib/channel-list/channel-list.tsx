@@ -1,5 +1,4 @@
 import React from 'react';
-import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   selectChannelInfo,
@@ -29,7 +28,7 @@ export const ChannelList = (props: any) => {
   const channelName = channel?.channelName;
   const unreadMessageCountFontColor = channel?.unreadMessageCount
     ? //@ts-ignore
-      theme.colors.white
+    theme.colors.white
     : '#9295a5';
 
   const backGrounds = [
@@ -48,7 +47,7 @@ export const ChannelList = (props: any) => {
 
   React.useEffect(() => {
     if (key === 0) {
-      dispatch(selectChannelInfo({id:channel?.id}));
+      dispatch(selectChannelInfo({ id: channel?.id }));
     }
   }, []);
 
@@ -61,13 +60,13 @@ export const ChannelList = (props: any) => {
           Platform.OS === 'web'
             ? setSearchParams({ channelId: channel.id })
             : appNavigation(
-                (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
-                {
-                  screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-                  params: { channelId: channel?.id },
-                })
-              );
-          dispatch(selectChannelInfo({id:channel?.id}));
+              (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
+              {
+                screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+                params: { channelId: channel?.id },
+              })
+            );
+          dispatch(selectChannelInfo({ id: channel?.id }));
           if (channel.channelType === 'C') {
             const payload = {
               id: channel.id,
@@ -82,7 +81,7 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingLeft:10
+            paddingLeft: 10
           }}
         >
           <Text

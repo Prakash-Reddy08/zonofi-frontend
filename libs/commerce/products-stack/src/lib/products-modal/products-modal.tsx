@@ -118,6 +118,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
     const payloadObj = {
       includeFacets: true,
       searchKey: searchKey,
+      includeDivisions: true,
     };
     const params = {
       pageNo: pageNo,

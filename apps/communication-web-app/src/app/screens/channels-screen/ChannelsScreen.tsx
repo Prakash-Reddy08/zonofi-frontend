@@ -9,7 +9,9 @@ import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import {
-  getAllChannelIds,
+  getSelectedChannel,
+  getSelectedChannelWorkspaceId,
+  useAppSelector,
   useLazyGetThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ForwardChatWeb } from '@zonofi/seller-chats-stack';
@@ -39,7 +41,10 @@ export const ChannelsScreen = () => {
   const [toggleUi, setToggleUi] = useState(ScreenType.channel);
   const navigate = useNavigate();
   const [openChannelModal, setOpenChannelModal] = useState(false);
-  const getAllChannelIdsW = getAllChannelIds();
+  const selectedChannel = useAppSelector(getSelectedChannel);
+  const selectedChannelWorkspaceId = useAppSelector(
+    getSelectedChannelWorkspaceId
+  );
 
   const getThread = () => {
     fetchThreadsList(1);
@@ -57,7 +62,7 @@ export const ChannelsScreen = () => {
       case ScreenType.channel:
         setToggleUi(ScreenType.channel);
         navigate(
-          `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${getAllChannelIdsW[0]}`
+          `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${selectedChannel?.id}`
         );
         break;
       case ScreenType.thread:
@@ -121,6 +126,7 @@ export const ChannelsScreen = () => {
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
+            selectedChannelWorkspaceId={selectedChannelWorkspaceId}
             setForwardModal={setForwardModal}
             setOpenChannelModal={setOpenChannelModal}
             setOpenDetails={setOpenDetailsDrawer}

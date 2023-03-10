@@ -15,6 +15,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     route: '',
     queryParams: '',
   },
+  selectedChannelWorkspaceID: '',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -63,6 +64,9 @@ export const miscellaneousSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
+    updateSelectedChannelWorkspaceID(state, action: PayloadAction<string>) {
+      state.selectedChannelWorkspaceID = action.payload;
+    },
   },
 });
 
@@ -75,6 +79,7 @@ export const {
   updateAppParams,
   updateSelectedFilters,
   updateSearchKey,
+  updateSelectedChannelWorkspaceID,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -109,4 +114,8 @@ export const getSelectedFilters = createSelector(
 export const getSearchKey = createSelector(
   getMiscellaneousSliceState,
   (state) => state.searchKey
+);
+export const getSelectedChannelWorkspaceId = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.selectedChannelWorkspaceID
 );

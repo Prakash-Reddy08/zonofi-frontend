@@ -1,20 +1,19 @@
+import React from 'react';
 import {
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePubNubService } from '@zonofi/seller-utilities';
 import { GradientView, LoadingSpinner } from '@zonofi/shared';
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 
-interface LoadingScreenProps { }
 
-export const LoadingScreen: React.FC<LoadingScreenProps> = ({ }) => {
+export const LoadingScreen: React.FC = () => {
   const navigate = useNavigate();
   const [fetchUser] = useLazyGetUserQuery();
-  const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspace,] = useLazyGetWorkspaceQuery();
   const { addListenersAndSubscribers } = usePubNubService();
   const [loading, setLoading] = React.useState(true);
 
@@ -29,7 +28,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ }) => {
           const generalChannel = channels.find(
             (val) => val.channelName === 'General'
           );
-          let channelId: String;
+          let channelId: string;
           if (!_.isUndefined(generalChannel)) {
             channelId = generalChannel.id;
             setTimeout(() => {
