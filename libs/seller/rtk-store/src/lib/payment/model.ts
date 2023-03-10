@@ -597,3 +597,36 @@ export interface ReceivedPaymentsSummary {
   totalAmountByCheque: number;
   totalAmountByOthers: number;
 }
+
+export interface RecivedPayment {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  receivedDate: Date;
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  collectionAgentTeamMemberId: string;
+  totalAmountReceived: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+  narration: string;
+  cashierTeamMemberName: string;
+  collectionAgentTeamMemberName: string;
+  payments: RecivedPaymentList[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface RecivedPaymentList {
+  id: string;
+  paymentRefCode: string;
+  amount: number;
+  paymentMode: string;
+  paymentDate: Date;
+  inviteId: string;
+  invoiceNumber: string[];
+  noOfInvoices: number;
+  customerName: string;
+  narration: string;
+}

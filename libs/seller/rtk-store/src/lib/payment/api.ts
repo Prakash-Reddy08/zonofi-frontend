@@ -20,6 +20,7 @@ import {
   ReceivedPaymentsReponse,
   ReceivedPaymentsRequest,
   PaymentTransaction,
+  RecivedPayment,
 } from './model';
 import { Api } from '../../lib';
 import _ from 'lodash';
@@ -188,6 +189,20 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    getRecievedPaymentDetails: builder.query<
+      RecivedPayment,
+      { paymentReceivedId: string }
+    >({
+      query(arg) {
+        {
+          return {
+            url: 'invoiceservice/payments/received/details',
+            params: arg,
+            method: 'GET',
+          };
+        }
+      },
+    }),
     cancelPayment: builder.mutation<
       PaymentTransaction,
       {
@@ -221,5 +236,6 @@ export const {
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetPaymentSettlementsQuery,
   useLazyGetReceivedPaymentsQuery,
+  useLazyGetRecievedPaymentDetailsQuery,
   useCancelPaymentMutation,
 } = paymentApi;

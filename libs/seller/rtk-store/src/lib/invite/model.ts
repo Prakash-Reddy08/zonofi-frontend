@@ -104,11 +104,11 @@ export interface AcceptInviteResponse {
 
 export interface CustomerInviteResponse {
   inviteId: string;
-  seller: Seller;
-  buyer: Buyer;
+  seller: InviteSeller;
+  buyer: InviteBuyer;
 }
 
-export interface Seller {
+export interface InviteSeller {
   workspaceId: string;
   name: string;
   shortName?: string;
@@ -117,7 +117,7 @@ export interface Seller {
   userId?: string;
 }
 
-export interface Buyer {
+export interface InviteBuyer {
   workspaceId: string;
   name: string;
   address?: any;

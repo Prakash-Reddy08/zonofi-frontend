@@ -19,11 +19,15 @@ import ReceivingPaymentsDetailsTable from './ReceivingPaymentsDetailsTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { SVGS } from '../../Assets';
-interface Props extends PropsFromRedux {}
+import { useLazyGetRecievedPaymentDetailsQuery } from '@zonofi/seller-rtk-store';
+// interface Props extends PropsFromRedux {}
 
-const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
-  getReceivedPaymentsDetails,
-}) => {
+const ReceivingPaymentsDetailsScreen: React.FC = (
+  {
+    // getReceivedPaymentsDetails,
+  }
+) => {
+  const [getReceivedPaymentsDetails] = useLazyGetRecievedPaymentDetailsQuery();
   const route = useRoute();
   const navigation = useNavigation();
   const paymentReceivedId = route.params['receivedId'];
@@ -34,13 +38,17 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
 
   useEffect(() => {
     async function getData() {
-      setIsLoading(true);
-      const payloadObj = {
-        paymentReceivedId: route.params['receivedId'],
-      };
-      const response = await getReceivedPaymentsDetails(payloadObj);
-      updateSelectedTeamMember(response);
-      setIsLoading(false);
+      try {
+        setIsLoading(true);
+        const payloadObj = {
+          paymentReceivedId: route.params['receivedId'],
+        };
+        const response = await getReceivedPaymentsDetails(payloadObj).unwrap();
+        updateSelectedTeamMember(response);
+        setIsLoading(false);
+      } catch (error) {
+        console.error(error);
+      }
     }
     if (paymentReceivedId) {
       getData();
@@ -259,8 +267,8 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  getReceivedPaymentsDetails:
-    receivePaymentsOperations.getReceivedPaymentsDetails,
+  // getReceivedPaymentsDetails:
+  //   receivePaymentsOperations.getReceivedPaymentsDetails,
 };
 const ReduxConnector = connect(null, mapDispatchToProps);
 
