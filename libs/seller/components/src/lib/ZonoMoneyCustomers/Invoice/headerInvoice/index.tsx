@@ -10,12 +10,13 @@ import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../../../Invoices';
 import { DateRangePickerModal } from '../../../Invoices';
 import { getSelectedDate } from '../../Ledger/DatePicker';
+
 import {
   dispatch,
   getCustomerState,
-  invoiceInformation,
   useAppSelector,
-} from '@zonofi/seller-store';
+  invoiceInformation,
+} from '@zonofi/seller-rtk-store'
 //todo
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
@@ -87,7 +88,7 @@ const InvoiceHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={SVGS.CloseIconSVG} />
+            <img src={SVGS.CloseIconSVG} alt="" />
           </TouchableOpacity>
         </View>
         <Text
@@ -134,7 +135,7 @@ const InvoiceHeader = (props) => {
             setIsSearchOpen(true);
           }}
         >
-          <img src={SVGS.SearchIcon} />
+          <img src={SVGS.SearchIcon} alt="" />
         </TouchableOpacity>
       ) : (
         <View
@@ -191,7 +192,7 @@ const InvoiceHeader = (props) => {
           closeDialog={() => setOpenDateRangePickerModal(false)}
           getRangeDates={(fromDate, toDate) => {
             if (fromDate && toDate) {
-              let obj = {
+              const obj = {
                 startDate: fromDate,
                 endDate: toDate,
                 type: 'Date Range',
@@ -223,6 +224,7 @@ const InvoiceHeader = (props) => {
                 ? SVGS.LeftArrowCircleIcon
                 : SVGS.LeftArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -238,6 +240,7 @@ const InvoiceHeader = (props) => {
                 ? SVGS.RightArrowCircleIcon
                 : SVGS.RightArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
       </View>

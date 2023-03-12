@@ -37,7 +37,6 @@ const TransactionsScreen = (props) => {
           padding={15}
         />
       ) : (
-        <>
           <View style={{ marginTop: '10%' }}>
             <EmptyStateView
               link={SVGS.WarningSymbol}
@@ -46,7 +45,6 @@ const TransactionsScreen = (props) => {
               }
             />
           </View>
-        </>
       )}
     </div>
   );

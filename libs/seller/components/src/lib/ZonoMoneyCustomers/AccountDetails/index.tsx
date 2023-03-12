@@ -8,13 +8,13 @@ import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
-import { dispatch } from '@zonofi/seller-store';
-import {
-  getCustomerState,
-  getInviteId,
-  getAccountDetails,
+import { 
   useAppSelector,
-} from '@zonofi/seller-store';
+  getInviteId,
+  getCustomerState,
+  useLazyGetAccountDetailsQuery
+} from '@zonofi/seller-rtk-store';
+
 import QRCode from '../QRCode';
 //todo
 import { useTheme } from 'react-native-paper';
@@ -25,11 +25,11 @@ const AccountDetails = () => {
   const { fonts } = theme;
   const inviteId = useAppSelector(getInviteId);
   const customerState = useAppSelector(getCustomerState);
-  const accountDetails = customerState?.data[inviteId]?.accountDetails;
-
+  const accountDetails = customerState?.customers[inviteId]?.accountDetails;
+  const [fetchAccountDetails] = useLazyGetAccountDetailsQuery()
   useEffect(() => {
     if (inviteId) {
-      dispatch(getAccountDetails(inviteId));
+      fetchAccountDetails({inviteId});
     }
   }, [inviteId]);
 

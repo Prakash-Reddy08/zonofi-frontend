@@ -4,11 +4,10 @@ import { Colors } from '../../colors';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
-  dispatch,
   useAppSelector,
   getCustomerState,
-  getCheckinDetails,
-} from '@zonofi/seller-store';
+  useLazyGetCheckinDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { EmptyStateView } from '../../EmptyStateView';
 import { SVGS } from '../../../Assets';
@@ -16,7 +15,9 @@ import moment from 'moment-timezone';
 
 const CheckInDetails = () => {
   const customerState = useAppSelector(getCustomerState);
-  const customer = customerState?.data[customerState?.inviteId];
+  const customer = customerState?.customers[customerState?.inviteId];
+  const [fetchCheckinDetails] = useLazyGetCheckinDetailsQuery()
+
   const address = customer?.physicalAddress
     ? JSON.parse(customer?.physicalAddress)
     : {};
@@ -24,7 +25,7 @@ const CheckInDetails = () => {
 
   useEffect(() => {
     if (customerState?.inviteId) {
-      dispatch(getCheckinDetails(customerState?.inviteId));
+      fetchCheckinDetails({userId: customerState?.inviteId});
     }
   }, [customerState?.inviteId]);
 
@@ -117,7 +118,7 @@ const CheckInDetails = () => {
         }}
       >
         {!_.isEmpty(customer?.visits) && (
-          <img src={SVGS.CheckIn} height="301px" width="201px" />
+          <img src={SVGS.CheckIn} height="301px" width="201px" alt="" />
         )}
       </View>
     </View>

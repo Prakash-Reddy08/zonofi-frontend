@@ -1,6 +1,6 @@
-import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
-import _ from 'lodash';
 import React from 'react';
+import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 import { View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -10,14 +10,14 @@ import Summaryinfo from './summaryInfo';
 const TransationSummary = (props) => {
   const { selectedFilter, searchKey } = props;
 
-  let filterTxt =
+  const filterTxt =
     selectedFilter && selectedFilter !== 'All' && selectedFilter !== 'null';
-  let searchTxt = searchKey.length > 3 ? true : false;
-  let openBalanceShow = filterTxt || searchTxt;
+  const searchTxt = searchKey.length > 3 ? true : false;
+  const openBalanceShow = filterTxt || searchTxt;
   // console.log(filterTxt, searchTxt, filterTxt || searchTxt, '123455666');
   const customerState = useAppSelector(getCustomerState);
   const selectedId = customerState?.inviteId;
-  const partyAccount = customerState.data[selectedId]?.partyAccountBook;
+  const partyAccount = customerState.customers[selectedId]?.partyAccountBook;
 
   const textLabel = {
     height: 14,

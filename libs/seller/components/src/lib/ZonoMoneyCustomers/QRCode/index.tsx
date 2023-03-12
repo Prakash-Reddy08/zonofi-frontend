@@ -13,17 +13,18 @@ const QRCode = (props) => {
       height={23}
       width={27}
       style={{ paddingLeft: '0.4rem' }}
+      alt=""
     />,
-    <img src={SVGS.PhonePeIcon} height={23} width={27} />,
-    <img src={SVGS.PaytmIcon} height={23} width={27} />,
-    <img src={SVGS.BhimUpi} height={23} width={27} />,
+    <img src={SVGS.PhonePeIcon} height={23} width={27} alt="" />,
+    <img src={SVGS.PaytmIcon} height={23} width={27} alt="" />,
+    <img src={SVGS.BhimUpi} height={23} width={27} alt="" />,
   ];
   const theme: any = useTheme();
   const { colors, fonts, fontSize } = theme;
   return (
     <View style={styles.container}>
       <View>
-        <img src={code} height={184} width={184} />
+        <img src={code} height={184} width={184} alt="" />
       </View>
       <View style={styles.svgs}>
         {svgList.map((SVG, index) => (

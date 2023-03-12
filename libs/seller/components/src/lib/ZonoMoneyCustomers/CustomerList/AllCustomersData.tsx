@@ -4,15 +4,7 @@ import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
-import {
-  invoiceInformation,
-  ledgerInformation,
-  paymentInformation,
-  updateInviteId,
-  dispatch,
-} from '@zonofi/seller-store';
-//todo
-import moment from 'moment-timezone';
+
 import ReactTable from '../../ReactTable';
 
 const AllCustomersList = (props: any) => {
@@ -78,9 +70,9 @@ const AllCustomersList = (props: any) => {
         distributorCode: any;
         senderWorkspaceId: any;
       }) => {
-        let profilePic = data.profilePic ?? '';
-        let companyName = data.companyName ?? 'Unknown';
-        let status = getStatus(data.status);
+        const profilePic = data.profilePic ?? '';
+        const companyName = data.companyName ?? 'Unknown';
+        const status = getStatus(data.status);
         return (
           <div
             style={{
@@ -141,7 +133,7 @@ const AllCustomersList = (props: any) => {
                     marginTop: 4,
                   }}
                 >
-                  <img src={SVGS.UserAddIcon} />
+                  <img src={SVGS.UserAddIcon} alt="" />
                   <span
                     style={{
                       fontSize: 12,
@@ -186,7 +178,7 @@ const AllCustomersList = (props: any) => {
         );
       },
       accessor: (data: { distributorCode: any }) => {
-        let customerCode = data.distributorCode ?? '-';
+        const customerCode = data.distributorCode ?? '-';
         return (
           <div
             style={{
@@ -285,7 +277,7 @@ const AllCustomersList = (props: any) => {
         );
       },
       accessor: (data: { phone: any }) => {
-        let mobileNumber = data?.phone?.slice(1, 13) ?? '-';
+        const mobileNumber = data?.phone?.slice(1, 13) ?? '-';
         return (
           <div
             style={{
@@ -338,7 +330,7 @@ const AllCustomersList = (props: any) => {
         );
       },
       accessor: (data: { routeGroups: any }) => {
-        let routeGroups = data?.routeGroups ?? [];
+        const routeGroups = data?.routeGroups ?? [];
         return (
           <div style={{ width: '13rem' }}>
             {renderGroups(routeGroups) ?? '-'}
@@ -374,7 +366,7 @@ const AllCustomersList = (props: any) => {
         );
       },
       accessor: (data: { customerGroups: any }) => {
-        let customerGroups = data?.customerGroups ?? [];
+        const customerGroups = data?.customerGroups ?? [];
         return (
           <div style={{ width: '13rem' }}>{renderGroups(customerGroups)}</div>
         );
@@ -396,7 +388,7 @@ const AllCustomersList = (props: any) => {
         );
       },
       accessor: (data: { id: any }) => {
-        let id = data?.id ?? '';
+        const id = data?.id ?? '';
         return (
           <div
             style={{
@@ -412,19 +404,19 @@ const AllCustomersList = (props: any) => {
               onClick={(event) => viewLedger(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.UploadInvoice} />
+              <img src={SVGS.UploadInvoice} alt="" />
             </a>
             <a
               onClick={(event) => editCustomer(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.CreateIcon} />
+              <img src={SVGS.CreateIcon} alt="" />
             </a>
             <a
               onClick={(event) => viewProfile(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.User} />
+              <img src={SVGS.User} alt="" />
             </a>
             {renderPopOver(data)}
           </div>

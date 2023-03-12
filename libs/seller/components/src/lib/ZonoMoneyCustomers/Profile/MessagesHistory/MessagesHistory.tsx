@@ -3,21 +3,22 @@ import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
 //todo
 import {
-  dispatch,
   useAppSelector,
   getCustomerState,
-  getMessageHistory,
-  userOperations,
-} from '@zonofi/seller-store';
+  getPrincipalWorkspaceDetails,
+  useLazyGetMessageHistoryQuery
+} from '@zonofi/seller-rtk-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { NoMessagesView } from './NoMessagesView';
-import { connect } from 'react-redux';
+
 import moment from 'moment-timezone';
 
-const MessagesHistory = ({ workspaceId }) => {
+const MessagesHistory = () => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
   const customerState = useAppSelector(getCustomerState);
-  const customer = customerState?.data[customerState?.inviteId];
+  const customer = customerState?.customers[customerState?.inviteId];
   const data = customer?.messageHistory;
+  const [fetchMessageHistory] = useLazyGetMessageHistoryQuery()
 
   useEffect(() => {
     if (customerState?.inviteId) {
@@ -25,7 +26,7 @@ const MessagesHistory = ({ workspaceId }) => {
         workspaceId: workspaceId,
         inviteId: customerState?.inviteId,
       };
-      dispatch(getMessageHistory(payloadObj));
+      fetchMessageHistory(payloadObj);
     }
   }, [customerState?.inviteId]);
 
@@ -130,12 +131,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    //getCustomers: customerOperations.getCustomerState(state),
-    workspaceId,
-  };
-};
-export default connect(mapStateToProps, null)(MessagesHistory);
+export default MessagesHistory;

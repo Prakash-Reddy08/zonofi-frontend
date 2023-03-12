@@ -1,44 +1,92 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { 
-  Customer,
+  Customers,
   ReminderPayload,
-  CustomerListResponse, 
-  CustomerPartyAccount,
-  InviteIds
+  CustomerListResponse,
+  InviteIds,
+  CustomerPartyAccountBook,
+  ReminderRecord,
+  OutStandingCustomers,
+  LedgerSearchFilterInputs,
+  CustomerAccountDetails,
+  CustomerPaymentInvoices,
+  Visits,
+  MessageHistory
 } from './model';
+import {CustomerInvoicesResponse} from '../invoice/model'
 import { RootState } from '../root';
-import { FormValue } from '@zonofi/shared';
+import moment from 'moment-timezone';
+import _ from 'lodash';
 
 export const CUSTOMER_FEATURE_KEY = 'customerData';
 
-type Customers = { [id: string]: Customer };
-export interface PaymentState {
+const defaultFilterInfo = {
+  startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
+  endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
+  type: 'This Month',
+};
+
+export enum CustomerState {
+  LOADING = 'LOADING',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+  IDLE = 'IDLE',
+}
+export interface CustomersState {
   isAllCustomersTab: boolean;
   customers: Customers;
+  remindersData: ReminderRecord[];
   reminderPayload: ReminderPayload | null;
-  outStandingCustomers: Customer[] | null;
-  searchedCustomer: { [id: string]: Customer };
+  outStandingCustomers: OutStandingCustomers;
+  customerUpdateState: CustomerState;
+  customerState: CustomerState;
+  ledgerSearchFilterInputs: LedgerSearchFilterInputs;
+  invoiceFilterInputs: LedgerSearchFilterInputs;
+  paymentFilterInputs: LedgerSearchFilterInputs;
+  searchedCustomer: Customers;
+  totalCount: number | null;
   customerFilterInfo: CustomerListResponse;
   isSelectAllCustomers: boolean;
+  isSelectAllReminders: boolean;
   selectedCustomerIds: InviteIds[];
+  inviteId: string | null;
+  filterCustomerData: Customers;
+  filterSearchedCustomer: Customers;
 }
 
-export const initialCustomerState: PaymentState = {
+export const initialCustomerState: CustomersState = {
   reminderPayload: null,
   customers: {},
-  outStandingCustomers: null,
+  filterCustomerData: {},
+  filterSearchedCustomer: {},
+  remindersData: [],
+  outStandingCustomers: [],
   searchedCustomer: {},
+  totalCount: null,
+  customerUpdateState: CustomerState.IDLE,
+  customerState: CustomerState.IDLE,
   isAllCustomersTab: true,
   isSelectAllCustomers: false,
+  isSelectAllReminders: false,
   customerFilterInfo: {
     startRecord: null,
     endRecord: null,
     totalCount: null,
   },
   selectedCustomerIds: [],
+  inviteId: null,
+  ledgerSearchFilterInputs: {
+    startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
+    endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
+    type: 'This Month',
+    searchKey: '',
+    filter: '',
+  },
+  invoiceFilterInputs: defaultFilterInfo,
+  paymentFilterInputs: defaultFilterInfo,
 };
 
-export const paymentSlice = createSlice({
+export const customersSlice = createSlice({
   name: CUSTOMER_FEATURE_KEY,
   initialState: initialCustomerState,
   reducers: {
@@ -47,13 +95,14 @@ export const paymentSlice = createSlice({
       customers?.forEach((constomer) => {
         state.customers[constomer.id] = constomer;
       });
+      state.totalCount = action.payload.totalCount;
     },
-    updateSelectedTab(state, action: PayloadAction<boolean>) {
+    updateCustomerSelectedTab(state, action: PayloadAction<boolean>) {
       state.isAllCustomersTab = action.payload;
     },
-    addOutstandingCustomerList(
+    getOutstandingCustomerList(
       state,
-      action: PayloadAction<CustomerPartyAccount>
+      action: PayloadAction<CustomerInvoicesResponse>
     ) {
       const customers = action.payload.customers;
       const ids = state.selectedCustomerIds.map((x) => x.inviteId);
@@ -71,15 +120,26 @@ export const paymentSlice = createSlice({
       state.isSelectAllCustomers = updatedCustomers.every(
         (x) => x.isSelected === true
       );
+      //@ts-ignore
       state.outStandingCustomers = updatedCustomers;
     },
-    updateReminderPayload(state, action: PayloadAction<ReminderPayload>) {
-        state.reminderPayload = {
-          ...state.reminderPayload,
-          ...action.payload,
+    addRemindersData(state, action: PayloadAction<ReminderRecord[]>) {
+      const data = action.payload;
+      const updatedRecords = data.map((reminder) => {
+        return {
+          ...reminder,
+          isSelected: false,
         };
+      });
+      state.remindersData = updatedRecords;
     },
-    searchedList(state, action: PayloadAction<CustomerListResponse>) {
+    updateReminderPayload(state, action: PayloadAction<ReminderPayload>) {
+      state.reminderPayload = {
+        ...state.reminderPayload,
+        ...action.payload,
+      };
+    },
+    getSearchedList(state, action: PayloadAction<CustomerListResponse>) {
         state.searchedCustomer = {};
         const customers = action.payload.records;
         customers?.forEach((customer) => {
@@ -87,25 +147,214 @@ export const paymentSlice = createSlice({
           state.customers[customer.id] = customer;
         });
         state.customerFilterInfo = action.payload;
-      },
+    },
+    updatePatyAccountBook(
+      state,
+      action: PayloadAction<{ partyAccountBook: CustomerPartyAccountBook; id: string }>
+    ) {
+      state.customers[action.payload.id].partyAccountBook =
+        action.payload.partyAccountBook;
+    },
+    updateInviteId(state, action: PayloadAction<string>) {
+      state.inviteId = action.payload;
+    },
+    clearSelectedCustomers(state) {
+      state.selectedCustomerIds = [];
+      state.isSelectAllCustomers = false;
+      state.outStandingCustomers = state.outStandingCustomers.map((x) => {
+        return {
+          ...x,
+          isSelected: false,
+        };
+      });
+    },
+    ledgerInformation(state, action: PayloadAction<LedgerSearchFilterInputs>) {
+      state.ledgerSearchFilterInputs = action.payload;
+    },
+    invoiceInformation(state, action: PayloadAction<LedgerSearchFilterInputs>) {
+      state.invoiceFilterInputs = action.payload;
+    },
+    paymentInformation(state, action: PayloadAction<LedgerSearchFilterInputs>) {
+      state.paymentFilterInputs = action.payload;
+    },
+    addAccountDetails(
+      state,
+      action: PayloadAction<{ accountDetails: CustomerAccountDetails; id: string }>
+    ) {
+      state.customers[action.payload.id].accountDetails =
+        action.payload.accountDetails;
+    },
+    updateSelectAllCustomers(state, action) {
+      state.isSelectAllCustomers = action.payload?.isAllSelected;
+      const data = state.outStandingCustomers.map((customer) => {
+        return {
+          ...customer,
+          isSelected: action.payload?.isAllSelected,
+        };
+      });
+      state.outStandingCustomers = data;
+      const updateAdded = state.outStandingCustomers.map((x) => {
+        return {
+          inviteId: x.inviteId,
+          profilePic: x.profilePic,
+          companyName: x.companyName,
+        };
+      });
+      const updateRemoved = state.selectedCustomerIds.filter((x) =>
+        state.outStandingCustomers.every((y) => x.inviteId !== y.inviteId)
+      );
+
+      state.selectedCustomerIds = action.payload?.isAllSelected
+        ? _.unionBy(state.selectedCustomerIds, updateAdded, 'inviteId')
+        : updateRemoved;
+    },
+    updateCustomerSelectionById(state, action) {
+      const index = state.outStandingCustomers.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.outStandingCustomers[index].isSelected = action.payload.selected;
+      state.isSelectAllCustomers = state.outStandingCustomers.every(
+        (x) => x.isSelected === true
+      );
+      action.payload?.selected
+        ? state.selectedCustomerIds.push({
+            inviteId: state.outStandingCustomers[index]?.inviteId,
+            profilePic: state.outStandingCustomers[index]?.profilePic,
+            companyName: state.outStandingCustomers[index]?.companyName,
+          })
+        : (state.selectedCustomerIds = state.selectedCustomerIds.filter(
+            (x) => x.inviteId !== state.outStandingCustomers[index]?.inviteId
+          ));
+    },
+    updateSelectAllReminders(state, action: PayloadAction<{isAllSelected: boolean}>) {
+      state.isSelectAllReminders = action.payload?.isAllSelected;
+      const data = state.remindersData.map((reminder) => {
+        return {
+          ...reminder,
+          isSelected: action.payload?.isAllSelected,
+        };
+      });
+      state.remindersData = data;
+    },
+    updateReminderSelectionById(state, action) {
+      const index = state.remindersData.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.remindersData[index].isSelected = action.payload.selected;
+      state.isSelectAllReminders = state.remindersData.every(
+        (x) => x.isSelected === true
+      );
+    },
+    selectSingleReminder(state, action) {
+      const data = state.remindersData.map((x) => {
+        return {
+          ...x,
+          isSelected: x.id === action.payload?.id,
+        };
+      });
+      state.remindersData = data;
+      state.isSelectAllReminders = data.every((x) => x.isSelected === true);
+    },
+    updateInvoices(
+      state,
+      action: PayloadAction<{
+        invoicesListResponse: CustomerPaymentInvoices;
+        id: string;
+      }>
+    ) {
+      state.customers[action.payload.id].Invoices =
+        action.payload.invoicesListResponse;
+    },
+    updateVisits(
+      state,
+      action: PayloadAction<{
+        visitResponse: Visits[];
+        id: string;
+      }>
+    ) {
+      state.customers[action.payload.id].visits = action.payload.visitResponse;
+    },
+    updateMessageHistory(
+      state,
+      action: PayloadAction<{ messageHistory: MessageHistory; id: string }>
+    ) {
+      state.customers[action.payload.id].messageHistory =
+        action.payload?.messageHistory;
+    },
+    clearSession(state) {
+      state.customers = initialCustomerState.customers;
+      state.searchedCustomer = initialCustomerState.searchedCustomer;
+      state.totalCount = initialCustomerState.totalCount;
+      state.customerUpdateState = initialCustomerState.customerUpdateState;
+      state.ledgerSearchFilterInputs = initialCustomerState.ledgerSearchFilterInputs;
+      state.invoiceFilterInputs = initialCustomerState.invoiceFilterInputs;
+      state.inviteId = initialCustomerState.inviteId;
+      state.filterCustomerData = initialCustomerState.filterCustomerData;
+      state.filterSearchedCustomer = initialCustomerState.filterSearchedCustomer;
+    },
+    clearReminderPayload(state) {
+      state.reminderPayload = initialCustomerState.reminderPayload;
+    },
+    addFilterCustomerList(state, action: PayloadAction<CustomerListResponse>) {
+      const customers = action.payload.records;
+      customers?.forEach((constomer) => {
+        state.filterCustomerData[constomer.id] = constomer;
+      });
+    },
+    filterSearchedList(state, action: PayloadAction<CustomerListResponse>) {
+      state.filterSearchedCustomer = {};
+      const customers = action.payload.records;
+      customers?.forEach((customer) => {
+        state.filterSearchedCustomer[customer.id] = customer;
+      });
+    },
   },
 });
 
-export const paymentReducer = paymentSlice.reducer;
+export const customersReducer = customersSlice.reducer;
 
 export const {
   addCustomerList,
-  updatedCustomers,
-  addOutstandingCustomerList,
-  customerFilterList,
-} = paymentSlice.actions;
+  updateCustomerSelectedTab,
+  getOutstandingCustomerList,
+  addRemindersData,
+  updateReminderPayload,
+  getSearchedList,
+  updatePatyAccountBook,
+  updateInviteId,
+  clearSelectedCustomers,
+  ledgerInformation,
+  invoiceInformation,
+  paymentInformation,
+  addAccountDetails,
+  updateSelectAllReminders,
+  updateReminderSelectionById,
+  selectSingleReminder,
+  updateSelectAllCustomers,
+  updateCustomerSelectionById,
+  updateInvoices,
+  updateMessageHistory,
+  updateVisits,
+  filterSearchedList,
+  addFilterCustomerList,
+  clearReminderPayload,
+} = customersSlice.actions;
 
-export const getPaymentSliceState = (rootState: RootState): PaymentState =>
+export const getCustomersSliceState = (rootState: RootState): CustomersState =>
   rootState[CUSTOMER_FEATURE_KEY];
 
+export const getCustomerList = createSelector(
+  getCustomersSliceState,
+  (state) => state.customers
+);
 
+export const getCustomerState = createSelector(
+  getCustomersSliceState,
+  (state) => state
+);
 
-export const getCustomerFilterList = createSelector(
-  getPaymentSliceState,
-  (state) => state.customerFilter
+export const getInviteId = createSelector(
+  getCustomersSliceState,
+  (state) => state.inviteId
+
 );

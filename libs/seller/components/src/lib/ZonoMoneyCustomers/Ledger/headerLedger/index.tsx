@@ -15,7 +15,7 @@ import {
   ledgerInformation,
   dispatch,
   useAppSelector,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 //todo
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
@@ -46,7 +46,7 @@ const LedgerHeader = (props) => {
   const data = useAppSelector(getCustomerState);
 
   useEffect(() => {
-    let obj = {
+    const obj = {
       startDate: `${data?.ledgerSearchFilterInputs?.startDate}`,
       endDate: `${data?.ledgerSearchFilterInputs?.endDate}`,
       type: `${data?.ledgerSearchFilterInputs?.type}`,
@@ -63,7 +63,7 @@ const LedgerHeader = (props) => {
   const cancelSearch = () => {
     setIsSearchOpen(false);
 
-    let obj = {
+    const obj = {
       startDate: `${data?.ledgerSearchFilterInputs?.startDate}`,
       endDate: `${data?.ledgerSearchFilterInputs?.endDate}`,
       type: `${data?.ledgerSearchFilterInputs?.type}`,
@@ -118,7 +118,7 @@ const LedgerHeader = (props) => {
             }}
             style={styles.searchButton}
           >
-            <img src={SVGS.CloseIconSVG} />
+            <img src={SVGS.CloseIconSVG} alt="" />
           </TouchableOpacity>
         </View>
 
@@ -191,7 +191,7 @@ const LedgerHeader = (props) => {
             setIsSearchOpen(true);
           }}
         >
-          <img src={SVGS.SearchIcon} />
+          <img src={SVGS.SearchIcon} alt="" />
         </TouchableOpacity>
       )}
       {!isSearchOpen && (
@@ -264,7 +264,7 @@ const LedgerHeader = (props) => {
           closeDialog={() => setOpenDateRangePickerModal(false)}
           getRangeDates={(fromDate, toDate) => {
             if (fromDate && toDate) {
-              let obj = {
+              const obj = {
                 startDate: fromDate,
                 endDate: toDate,
                 type: 'Date Range',
@@ -311,6 +311,7 @@ const LedgerHeader = (props) => {
                   ? SVGS.LeftArrowCircleIcon
                   : SVGS.LeftArrowCircleIconActive
               }
+              alt=""
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -329,6 +330,7 @@ const LedgerHeader = (props) => {
                   ? SVGS.RightArrowCircleIcon
                   : SVGS.RightArrowCircleIconActive
               }
+              alt=""
             />
           </TouchableOpacity>
         </View>

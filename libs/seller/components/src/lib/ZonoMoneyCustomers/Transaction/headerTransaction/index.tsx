@@ -13,7 +13,7 @@ import {
   getCustomerState,
   paymentInformation,
   useAppSelector,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
 
@@ -90,7 +90,7 @@ const TransactionHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={SVGS.CloseIconSVG} />
+            <img src={SVGS.CloseIconSVG} alt="" />
           </TouchableOpacity>
         </View>
         <Text
@@ -138,7 +138,7 @@ const TransactionHeader = (props) => {
             setIsSearchOpen(true);
           }}
         >
-          <img src={SVGS.SearchIcon} />
+          <img src={SVGS.SearchIcon} alt="" />
         </TouchableOpacity>
       ) : (
         <View
@@ -195,7 +195,7 @@ const TransactionHeader = (props) => {
           closeDialog={() => setOpenDateRangePickerModal(false)}
           getRangeDates={(fromDate, toDate) => {
             if (fromDate && toDate) {
-              let obj = {
+              const obj = {
                 startDate: fromDate,
                 endDate: toDate,
                 type: 'Date Range',
@@ -227,6 +227,7 @@ const TransactionHeader = (props) => {
                 ? SVGS.LeftArrowCircleIcon
                 : SVGS.LeftArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -242,6 +243,7 @@ const TransactionHeader = (props) => {
                 ? SVGS.RightArrowCircleIcon
                 : SVGS.RightArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
       </View>

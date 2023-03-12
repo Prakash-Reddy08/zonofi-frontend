@@ -190,6 +190,33 @@ export interface AccountDetails {
   qrCode: '';
 }
 
+export interface InvoicesEntity {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  invoiceAmount: number;
+  irn: string;
+  customerName: string;
+  customerPhoneNumber?: string;
+  docType: string;
+  docNumber: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+  eInvoice?: null[] | null;
+  payments: any[];
+  isSelected?: boolean;
+  paidAmount?: string;
+  dueDate: string;
+  pendingAmount?: string;
+  amountCleared: number;
+  status: string;
+  outStandingAmount: 0;
+}
 export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;
   includeDueInvoice?: boolean;
@@ -204,7 +231,10 @@ export interface CustomerInvoicesRequest {
   includeOverDue?: boolean;
   searchKey?: string;
   customerCode?: string;
-  inviteIds?: string;
+  inviteIds?: string[];
+  customerGroupIds?: any[];
+  mobileNumber?: string;
+  outstandingAmount?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -265,3 +295,30 @@ export interface SelectedInvoices {
   invoiceDate?: string;
   paidAmount?: number;
 }
+
+export interface UploadCustomerCSVFileRequest {
+  workspaceId: string,
+  records: any,
+  fileName: any,
+  uploadType: string,
+}
+
+export interface CommunicationTemplateDataRequest {
+  workspaceId: string;
+  invoiceId: string;
+  communicationType: string;
+  communicationEvent: string;
+}
+export interface CommunicationTemplateDataResponse {
+  subject: string;
+  body: string;
+}
+
+export interface TriggerShareEventRequest {
+  invoiceIds: string[];
+  communicationType: string;
+  communicationEvent: string;
+  workspaceId: string;
+}
+
+

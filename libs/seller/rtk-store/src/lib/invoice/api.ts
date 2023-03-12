@@ -7,7 +7,12 @@ import {
   CustomerInvoicesResponse,
   InvoiceBysellerRequest,
   ListInvoices,
+  UploadCustomerCSVFileRequest,
+  CommunicationTemplateDataResponse,
+  CommunicationTemplateDataRequest,
+  TriggerShareEventRequest
 } from './model';
+import {getOutstandingCustomerList} from '../customers/slice'
 
 export const invoiceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -49,7 +54,56 @@ export const invoiceApi = Api.injectEndpoints({
           params: CustomerInvoicesRequest,
         };
       },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(getOutstandingCustomerList(data))
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
     }),
+    uploadCustomerCSVFile: builder.mutation<
+      CustomerInvoicesResponse,
+      UploadCustomerCSVFileRequest
+    >({
+      query(payload: UploadCustomerCSVFileRequest){
+        const { uploadType, ...params } = payload;
+        return {
+          url: `upload/${uploadType}`,
+          method: 'POST',
+          headers: {
+            workspaceId: params.workspaceId,
+            module: 'integration',
+          },
+          body: params
+        };
+      },
+    }),
+  getCommunicationTemplateData: builder.query<
+    CommunicationTemplateDataResponse,
+    CommunicationTemplateDataRequest
+  >({
+    query(params: CommunicationTemplateDataRequest) {
+      return {
+        url: `invoiceservice/communication/invoices/template`,
+        method: 'GET',
+        params: params,
+      };
+    },
+  }),
+  triggerShareEvent:  builder.mutation<
+    string,
+    TriggerShareEventRequest
+  >({
+    query(params: TriggerShareEventRequest) {
+      return {
+        url: `invoiceservice/communication/invoices`,
+        method: 'POST',
+        body: params,
+      };
+    },
+   }),
   }),
 });
 
@@ -58,4 +112,8 @@ export const {
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
+  useUploadCustomerCSVFileMutation,
+  useGetCommunicationTemplateDataQuery,
+  useLazyGetCommunicationTemplateDataQuery,
+  useTriggerShareEventMutation,
 } = invoiceApi;
