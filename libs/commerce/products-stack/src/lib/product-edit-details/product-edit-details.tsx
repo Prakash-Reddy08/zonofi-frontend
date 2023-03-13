@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, ScrollView } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import ProductDetailsInputItem from '../product-details-input-item/product-details-input-item';
 import ProductDetailsItem from '../product-details-item/product-details-item';
@@ -49,6 +49,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
               setProductData({ ...productData, title: text })
             }
             validation={[valueRequired]}
+            width={true}
           />
           <View style={styles.rowStyle}>
             <ProductDetailsInputItem
@@ -181,15 +182,16 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
   ];
 
   return (
-    <View>
+    <ScrollView scrollEnabled style={{ height: '72vh' }}>
       {productEditDetails.map((item, key) => (
         <ProductDetailsItem
           key={key}
           heading={item.heading}
           content={item.content}
+          number={key + 1}
         />
       ))}
-    </View>
+    </ScrollView>
   );
 };
 
@@ -197,10 +199,9 @@ const styles = StyleSheet.create({
   rowStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // alignItems: 'center',
     alignItems: 'flex-start',
   },
-  dropDown: { marginTop: '1%', width: '48%' },
+  dropDown: { marginTop: '1%', width: '100%' },
   inputFontStyle: {
     ...fontConfig.default.regular,
     fontSize: 16,
@@ -214,7 +215,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   TextInputStyleClass: {
-    // textAlign: 'start',
     borderWidth: 1,
     borderRadius: 10,
     backgroundColor: 'transparent',

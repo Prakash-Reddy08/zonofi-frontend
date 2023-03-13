@@ -31,35 +31,39 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
       title: 'Product Attributes',
       contents: (
         <View style={styles.attribute}>
-          <View style={styles.justify}>
+          <View style={[styles.justify, { width: '20%' }]}>
             <View style={styles.margin}>
               <ProductDetailsItemInfo
-                title={'Sort Order'}
+                title={'SORT ORDER'}
                 value={productDetails?.sortOrder}
               />
             </View>
             <ProductDetailsItemInfo
-              title={'Min Order Qty'}
+              title={'MIN ORDER QTY'}
               value={productDetails?.minOrderQty}
             />
           </View>
-          <View style={styles.justify}>
+          <View style={[styles.justify, { width: '20%' }]}>
+            <View style={styles.margin}>
+              <ProductDetailsItemInfo
+                title={'MAX ORDER QTY'}
+                value={productDetails?.maxOrderQty}
+              />
+            </View>
             <ProductDetailsItemInfo
-              title={'Max Order Qty'}
-              value={productDetails?.maxOrderQty}
-            />
-            <ProductDetailsItemInfo
-              title={'Qty Multiplier'}
+              title={'QTY MULTIPLIER'}
               value={productDetails?.qtyMultiplier}
             />
           </View>
-          <View style={styles.justify}>
+          <View style={[styles.justify, { width: '50%' }]}>
+            <View style={styles.margin}>
+              <ProductDetailsItemInfo
+                title={'WARRANTY INFO'}
+                value={productDetails?.warranty}
+              />
+            </View>
             <ProductDetailsItemInfo
-              title={'Warranty'}
-              value={productDetails?.warranty}
-            />
-            <ProductDetailsItemInfo
-              title={'Condition'}
+              title={'CONDITION'}
               value={productDetails?.condition}
             />
           </View>
@@ -71,11 +75,11 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
       contents: (
         <View style={styles.baseUnit}>
           <ProductDetailsItemInfo
-            title={'Base UOM'}
+            title={'BASE UOM'}
             value={productDetails?.baseUom}
           />
           <ProductDetailsItemInfo
-            title={'Pack Size'}
+            title={'PACK SIZE'}
             value={productDetails?.packSize}
           />
           <ProductDetailsItemInfo title={''} value={''} />
@@ -87,15 +91,15 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
       contents: (
         <View style={styles.shipping}>
           <ProductDetailsItemInfo
-            title={'Gross Weight'}
+            title={'GROSS WEIGHT'}
             value={productDetails?.grossWeight}
           />
           <ProductDetailsItemInfo
-            title={'Net Weight'}
+            title={'NET WEIGHT'}
             value={productDetails?.netWeight}
           />
           <ProductDetailsItemInfo
-            title={'Volume'}
+            title={'VOLUME'}
             value={productDetails?.volume}
           />
         </View>
@@ -124,9 +128,10 @@ const styles = StyleSheet.create({
   attribute: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: colors.onyx.primary,
+    alignItems: 'flex-start',
+    // borderWidth: 1,
+    // borderRadius: 6,
+    // borderColor: colors.onyx.primary,
     paddingHorizontal: '3%',
     paddingVertical: '3%',
   },
@@ -137,20 +142,20 @@ const styles = StyleSheet.create({
   shipping: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: colors.onyx.primary,
-    paddingHorizontal: '3%',
+    // borderWidth: 1,
+    // borderRadius: 6,
+    // borderColor: colors.onyx.primary,
+    paddingRight: '3%',
     alignItems: 'center',
     paddingVertical: '3%',
   },
   baseUnit: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: colors.onyx.primary,
-    paddingHorizontal: '3%',
+    // borderWidth: 1,
+    // borderRadius: 6,
+    // borderColor: colors.onyx.primary,
+    // paddingHorizontal: '3%',
     alignItems: 'center',
     paddingVertical: '3%',
     paddingRight: '10%',

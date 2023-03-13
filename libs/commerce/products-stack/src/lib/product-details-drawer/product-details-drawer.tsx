@@ -1293,7 +1293,31 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
-          text="Listing"
+          text="Listing & Inventory"
+          icon={
+            focus ? <img src={SVGS.AtSignGreen} /> : <img src={SVGS.AtSign} />
+          }
+        />
+      ),
+      tabView: (
+        <View>
+          <ProductInventory
+            productDetails={productDetails}
+            editableView={editableView}
+            setProductData={setProductData}
+            productData={productData}
+            initialDivisions={initialDivisions}
+            selectedDivisions={selectedDivisions}
+            setSelectedDivisions={setSelectedDivisions}
+          />
+        </View>
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Facets"
           icon={
             focus ? (
               <img src={SVGS.UserOutlineGreen} />
@@ -1304,28 +1328,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: <ProductListing />,
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Inventory"
-          icon={
-            focus ? <img src={SVGS.AtSignGreen} /> : <img src={SVGS.AtSign} />
-          }
-        />
-      ),
-      tabView: (
-        <ProductInventory
-          productDetails={productDetails}
-          editableView={editableView}
-          setProductData={setProductData}
-          productData={productData}
-          initialDivisions={initialDivisions}
-          selectedDivisions={selectedDivisions}
-          setSelectedDivisions={setSelectedDivisions}
-        />
-      ),
     },
   ];
   return (
@@ -1343,7 +1345,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           onClose={closeDrawer}
         />
         <View style={styles.container}>
-          <TabNavigator TabList={tabs} />
+          <TabNavigator TabList={editableView ? tabs : tabs.slice(0, 2)} />
           {/* <View>{enableIcon ? <TabNavigator TabList={tabs} /> : <View />}</View> */}
           {/* <TouchableOpacity
             style={styles.closeDrawer}
@@ -1450,15 +1452,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             </div>
           </View> */}
         </View>
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={Strings.EDIT_DETAILS}
-            onPress={() => {}}
-            gradientColors={Object.values(colors.blueGreenLinearGradient)}
-            textStyle={styles.buttonText}
-          />
-        </View>
+        {editableView && (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={Strings.EDIT_DETAILS}
+              onPress={() => {}}
+              gradientColors={Object.values(colors.blueGreenLinearGradient)}
+              textStyle={styles.buttonText}
+            />
+          </View>
+        )}
       </Drawer>
     </Modal>
   );

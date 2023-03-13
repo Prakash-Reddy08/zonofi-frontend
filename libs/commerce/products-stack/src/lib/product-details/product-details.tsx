@@ -5,6 +5,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import ProductDetailsItemInfo from '../product-details-info-item/product-details-info-item';
 import ProductEditDetails from '../product-edit-details/product-edit-details';
+import ProductFeaturesItem from '../product-features-item/product-features-item';
 
 /* eslint-disable-next-line */
 export interface ProductDetailsProps {
@@ -44,21 +45,52 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       ),
     },
     {
-      title: 'Drug',
-      contents: <></>,
+      title: 'Pricing',
+      contents: (
+        <View style={styles.identifiers}>
+          <ProductDetailsItemInfo
+            title={'PRICE'}
+            value={`₹${productDetails?.price}`}
+          />
+          <ProductDetailsItemInfo title={'UPC'} value={productDetails?.upc} />
+          <ProductDetailsItemInfo
+            title={'TAX CODE'}
+            value={productDetails?.taxCategoryName}
+          />
+        </View>
+      ),
     },
     {
-      title: 'Molecule',
-      contents: <></>,
+      title: 'Features',
+      contents: (
+        <View style={{ paddingRight: '3%' }}>
+          {productDetails?.facets?.map((item) => {
+            return (
+              <ProductFeaturesItem
+                domain={item?.name}
+                domainValue={item?.values?.map((x) => x?.facetValue).join(', ')}
+              />
+            );
+          })}
+        </View>
+      ),
     },
-    {
-      title: 'Shipping & Sizing',
-      contents: <></>,
-    },
-    {
-      title: 'Media',
-      contents: <></>,
-    },
+    // {
+    //   title: 'Drug',
+    //   contents: <></>,
+    // },
+    // {
+    //   title: 'Molecule',
+    //   contents: <></>,
+    // },
+    // {
+    //   title: 'Shipping & Sizing',
+    //   contents: <></>,
+    // },
+    // {
+    //   title: 'Media',
+    //   contents: <></>,
+    // },
   ];
   return (
     <>
@@ -84,11 +116,13 @@ const styles = StyleSheet.create({
   identifiers: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: colors.onyx.primary,
-    paddingHorizontal: '3%',
-    alignItems: 'center',
+    // borderWidth: 1,
+    // borderRadius: 6,
+    // borderColor: colors.onyx.primary,
+    paddingRight: '3%',
+    // paddingLeft: '-3%',
+
+    // alignItems: 'center',
     paddingVertical: '3%',
   },
 });

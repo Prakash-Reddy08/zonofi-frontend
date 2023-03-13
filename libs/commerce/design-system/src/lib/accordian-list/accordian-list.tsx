@@ -81,9 +81,12 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 12,
+    paddingRight: 12,
+    paddingTop: 12,
+    paddingBottom: 12,
     borderBottomLeftRadius: 6,
     borderBottomRightRadius: 6,
+    paddingLeft: '4%',
   },
   titleStyle: {
     fontSize: 14,

@@ -1,3 +1,4 @@
+export * from './lib/create-product-steps/create-product-steps';
 export * from './lib/product-edit-details/product-edit-details';
 export * from './lib/product-edit-listing/product-edit-listing';
 export * from './lib/product-edit-inventory/product-edit-inventory';

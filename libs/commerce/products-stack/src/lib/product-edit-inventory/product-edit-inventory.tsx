@@ -9,7 +9,7 @@ import {
   SelectDropDown,
 } from '@zonofi/shared';
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import ProductDetailsInputItem from '../product-details-input-item/product-details-input-item';
 import ProductDetailsItem from '../product-details-item/product-details-item';
 
@@ -188,15 +188,16 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
     },
   ];
   return (
-    <View>
+    <ScrollView scrollEnabled style={{ height: '78vh', width: '100%' }}>
       {productEditInventory.map((item, key) => (
         <ProductDetailsItem
           key={key}
           heading={item.heading}
           content={item.content}
+          number={key + 1}
         />
       ))}
-    </View>
+    </ScrollView>
   );
 };
 

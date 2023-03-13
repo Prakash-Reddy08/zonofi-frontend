@@ -11,6 +11,7 @@ export interface ProductDetailsInputItemProps {
   description?: string;
   multiline?: any;
   disabled?: boolean;
+  width?: boolean;
 }
 
 export const ProductDetailsInputItem: React.FC<
@@ -23,12 +24,13 @@ export const ProductDetailsInputItem: React.FC<
   description,
   multiline,
   disabled,
+  width,
 }) => {
   return (
     <View
       style={[
         !description && {
-          width: '48%',
+          width: !width ? '48%' : '100%',
         },
       ]}
     >
@@ -38,7 +40,7 @@ export const ProductDetailsInputItem: React.FC<
         validationRules={validation}
         onChangeText={onChangeText}
         multiline={multiline}
-        style={!description ? styles.single : styles.multi}
+        // style={!description ? styles.single : styles.multi}
         disabled={disabled}
       />
     </View>
