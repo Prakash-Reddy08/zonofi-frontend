@@ -567,14 +567,14 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     };
     let data;
     try {
-      data = await (await getUploadInvoiceHistory(payloadObj).unwrap()).data;
+      data = await getUploadInvoiceHistory(payloadObj).unwrap();
     } catch (error) {
       console.error(error);
     }
     let finalData = [];
     let i = 0;
     if (data) {
-      let groupByData = data.reduce((rv, x) => {
+      let groupByData = data.data.reduce((rv, x) => {
         (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
           rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
         return rv;
