@@ -28,6 +28,7 @@ import {
   getAppliedFilters,
   updateCommerceAppParams,
   getCommerceAppParams,
+  clearFilters,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -134,6 +135,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
     setIsSearchActive(false);
     setText('');
     dispatchSearchKey('');
+    dispatch(clearFilters());
   };
 
   React.useEffect(() => {

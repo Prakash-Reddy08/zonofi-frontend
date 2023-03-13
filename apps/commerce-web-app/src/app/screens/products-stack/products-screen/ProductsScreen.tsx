@@ -39,6 +39,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [molecule, setMolecule] = useState([]);
   const createProduct = useAppSelector(getCreateProduct);
   const appliedFilters = useAppSelector(getSelectedFilters);
+  console.log(appliedFilters, 'Products appliedFilters');
   const searchKey = useAppSelector(getSearchKey);
 
   const getData = (filter: {
@@ -82,8 +83,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     if (selectedFilters) {
       let temp: ProductFacet[] = [];
       let selectedDivisions: any[] = [];
-      selectedDivisions =
-        selectedFilters.find((x) => x[0] === 'Product Divisions')[1] ?? [];
+      const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
+      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedFilters
         .filter((x) => x[0] !== 'Product Divisions')
         ?.map((x) => (temp = [...temp, ...x[1]]));
