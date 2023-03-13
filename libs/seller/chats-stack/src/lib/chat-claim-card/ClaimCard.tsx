@@ -7,11 +7,14 @@ import { CustomAvatar } from '../../lib';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { useNavigate } from 'react-router-dom'
 import { useNavigation } from '@react-navigation/native';
+import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 
 export const ClaimCard = (props) => {
   const { currentMessage } = props;
   const isActive = currentMessage?.data?.status === 'Active';
+
 
   const statuses = [
     { code: 'INIT', name: 'Initiated', color: '#00A66D' },
@@ -50,20 +53,26 @@ export const ClaimCard = (props) => {
   }, [counter]);
 
   const theme = useTheme() as any;
+  const navigate = useNavigate();
   const navigation = useNavigation();
-
   const { fonts, colors, fontSize } = theme;
+
   const navigateToClaimDetailsScreen = () => {
-    //TO-DO
-    //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-      params: {
-        claimId: currentMessage?.data?.claimId,
-        channelId: currentMessage.cId,
-      },
+    if (isWeb()) {
+      navigate(`${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
+    } else {
+      //TO-DO
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+        params: {
+          claimId: currentMessage?.data?.claimId,
+          channelId: currentMessage.cId,
+        },
     });
-  };
+    }   
+  }
+
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row' }}>

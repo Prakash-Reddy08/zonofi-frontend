@@ -19,16 +19,17 @@ import {
   getLinkedWorkspaces,
   getChannelById,
   getUserData,
+  getWorkspaces,
+  Principal,
 } from '@zonofi/seller-rtk-store';
 import { fontConfig } from '@zonofi/seller-design-system';
 import { ChannelList } from '../channel-list/channel-list';
 import _ from 'lodash';
 import moment from 'moment';
-import { AlertMessage, LoadingSpinner, Strings, colors } from '@zonofi/shared';
+import { AlertMessage, LoadingSpinner, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
-import { SceneMap } from 'react-native-tab-view';
 import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
 import ChannelHeader from '../channel-header/channel-header';
 import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
@@ -48,6 +49,7 @@ interface ChannelsContainerProps {
   channelID: string;
   navigateToChannelDetailsScreen: () => void;
   setOpenChannelModal: (val: boolean) => void;
+  selectedChannelWorkspaceId?: string;
 }
 
 export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
@@ -56,26 +58,57 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   setOpenDetails,
   channelID,
   navigateToChannelDetailsScreen,
+  selectedChannelWorkspaceId,
 }) => {
   const isWeb = Platform.OS === 'web';
   const theme = useTheme();
   const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
-  const channels = useAppSelector(getAllChannels);
   const workspaceData = useAppSelector(getWorkspace);
+
+  let channels = useAppSelector(getAllChannels);
+  channels = selectedChannelWorkspaceId
+    ? channels?.filter((x) => x.workspaceId === selectedChannelWorkspaceId)
+    : channels?.filter((x) => x.workspaceId === workspaceData?.id);
+
   const principalGroupChannels = useAppSelector(getLinkedWorkspaces);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
   const [fetchCustomerGroups, customerGroupResponse] =
     useLazyGetCustomerGroupChannelsQuery();
   const { updateUnreadMessageCounts } = usePubNubService();
-  const channel = getChannelById(channelID);
+  const [channel, setChannel] = useState(getChannelById(channelID));
   const user = useAppSelector(getUserData);
+  const workspaces = useAppSelector(getWorkspaces);
+
+  const [principalChannels, setPrincipalChannels] = useState<Principal[]>(
+    principalGroupChannels
+  );
+
+  React.useEffect(() => {
+    setChannel(getChannelById(channelID));
+  }, [channelID]);
 
   React.useEffect(() => {
     if (customerGroupResponse?.isSuccess) {
       updateUnreadMessageCounts();
     }
   }, [customerGroupResponse]);
+
+  React?.useEffect(() => {
+    if (selectedChannelWorkspaceId) {
+      if (channel?.workspaceId !== selectedChannelWorkspaceId)
+        setChannel(
+          getChannelById(
+            channels?.find((x) => x?.channelName === 'General')?.id ||
+            channels[0]?.id
+          )
+        );
+    }
+    setPrincipalChannels(
+      workspaces.find((x) => x.id === selectedChannelWorkspaceId)?.principal ??
+      []
+    );
+  }, [selectedChannelWorkspaceId]);
 
   const toggleAccordionGroupIcon = (isExpanded: boolean) => {
     return isExpanded ? (
@@ -98,23 +131,6 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   };
 
   const actions = [
-    // {
-    //   icon: (
-    //     <Icon
-    //       type="ionicon"
-    //       name="chatbox-ellipses-outline"
-    //       size={22}
-    //       color="#fff"
-    //     />
-    //   ),
-    //   name: 'chat',
-    //   text: 'New Chat',
-    //   position: 1,
-    //   color: '#e85b49',
-    //   buttonSize: 40,
-    //   textStyle: [{ color: colors.white.color }, fonts.semiBold],
-    //   textBackground: '#24252e',
-    // },
     {
       icon: (
         <Icon
@@ -127,9 +143,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       name: 'channel',
       position: 2,
       text: 'New Channel',
-      //TO-DO
-      //@ts-ignore
-      textStyle: [{ color: colors.white.color }, fonts.semiBold],
+      textStyle: [{ color: colors.white.color }],
       textBackground: '#24252e',
       color: '#137fb7',
       buttonSize: 40,
@@ -138,9 +152,11 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
 
   React.useEffect(() => {
     fetchCustomerGroups({
-      workspaceId: workspaceData?.id,
+      workspaceId: selectedChannelWorkspaceId
+        ? selectedChannelWorkspaceId
+        : workspaceData?.id,
     });
-  }, [workspaceData]);
+  }, [workspaceData, selectedChannelWorkspaceId]);
 
   const getChannels = (channelType: ChannelType) => {
     const orderedChannels = _.orderBy(
@@ -174,71 +190,6 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           (x) => x.channelType === ChannelType.CustomerChannels
         );
     }
-  };
-
-  const renderMyChannels = () => {
-    return (
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        showsHorizontalScrollIndicator={false}
-        style={{ marginTop: 10, marginBottom: 10 }}
-      >
-        {getChannels(ChannelType.MyChannels).map((channel, index) => {
-          return <View>{<ChannelList key={index} channel={channel} />}</View>;
-        })}
-      </ScrollView>
-    );
-  };
-
-  const renderPrincipalChannels = () => {
-    return (
-      <View style={{ marginTop: 20, marginBottom: 10 }}>
-        {!_.isEmpty(principalGroupChannels) ? (
-          principalGroupChannels.map((principal, index) => {
-            return (
-              <LinkedWorkspaceChannelList
-                key={index}
-                index={index}
-                item={principal}
-                forward={false}
-              />
-            );
-          })
-        ) : (
-          <View style={styles.notFoundContainer}>
-            <Text style={styles.notFoundTextStyle}>
-              {Strings.NO_PRINCIPAL_FOUND}
-            </Text>
-          </View>
-        )}
-      </View>
-    );
-  };
-
-  const renderCustomerChannel = () => {
-    return (
-      <ScrollView style={{ marginTop: 20 }}>
-        {!_.isEmpty(customerGroupChannels) ? (
-          customerGroupChannels?.map((group, index) => {
-            if (!_.isEmpty(group?.channels))
-              return (
-                <CustomerChannels
-                  key={index}
-                  index={index}
-                  item={group}
-                  forward={true}
-                />
-              );
-          })
-        ) : (
-          <View style={styles.notFoundContainer}>
-            <Text style={styles.notFoundTextStyle}>
-              {Strings.NO_CUSTOMER_FOUND}
-            </Text>
-          </View>
-        )}
-      </ScrollView>
-    );
   };
 
   const getUnReadMessageCount = (channelType: ChannelType) => {
@@ -345,39 +296,6 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       );
     }
   };
-  const MyChannels = () => <>{renderMyChannels()}</>;
-
-  const PrincipalChannels = () => <>{renderPrincipalChannels()}</>;
-
-  const CustomerChannel = () => <>{renderCustomerChannel()}</>;
-  const renderScene = SceneMap({
-    first: MyChannels,
-    second: PrincipalChannels,
-    third: CustomerChannel,
-  });
-  const [index, setIndex] = React.useState(0);
-  const [routes, setRoutes] = React.useState([
-    { key: 'first', title: 'My Channels' },
-    { key: 'second', title: 'Principal' },
-    { key: 'third', title: 'Customer' },
-  ]);
-
-  React?.useEffect(() => {
-    if (customerGroupResponse?.isSuccess) {
-      setRoutes(
-        _.isEmpty(customerGroupChannels)
-          ? [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-            ]
-          : [
-              { key: 'first', title: 'My Channels' },
-              { key: 'second', title: 'Principal' },
-              { key: 'third', title: 'Customer' },
-            ]
-      );
-    }
-  }, [customerGroupResponse, customerGroupChannels]);
 
   return (
     <View style={styles.mainView}>
@@ -417,29 +335,31 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 </View>
                 <View style={styles.dividerLine} />
               </List.Accordion>
-              <List.Accordion
-                right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
-                left={({ color }) => (
-                  <View>
-                    <Text style={styles.accordionTitle}>
-                      Principal Channels
-                    </Text>
-                  </View>
-                )}
-                title=""
-                id="principal_channels"
-                style={{ backgroundColor: '#21222b' }}
-              >
-                <View
-                  style={{
-                    marginTop: 20,
-                    marginBottom: 10,
-                    marginHorizontal: 15,
-                    paddingLeft: 0,
-                  }}
+              {!_.isEmpty(principalChannels) && (
+                <List.Accordion
+                  right={({ isExpanded }) =>
+                    toggleAccordionGroupIcon(isExpanded)
+                  }
+                  left={({ color }) => (
+                    <View>
+                      <Text style={styles.accordionTitle}>
+                        Principal Channels
+                      </Text>
+                    </View>
+                  )}
+                  title=""
+                  id="principal_channels"
+                  style={{ backgroundColor: '#21222b' }}
                 >
-                  {!_.isEmpty(principalGroupChannels) ? (
-                    principalGroupChannels.map((principal, index) => {
+                  <View
+                    style={{
+                      marginTop: 20,
+                      marginBottom: 10,
+                      marginHorizontal: 15,
+                      paddingLeft: 0,
+                    }}
+                  >
+                    {principalChannels.map((principal, index) => {
                       return (
                         <LinkedWorkspaceChannelList
                           key={index}
@@ -448,37 +368,35 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                           forward={false}
                         />
                       );
-                    })
-                  ) : (
-                    <View style={styles.notFoundContainer}>
-                      <Text style={styles.notFoundTextStyle}>
-                        {Strings.NO_PRINCIPAL_FOUND}
+                    })}
+                  </View>
+                  <View style={styles.dividerLine} />
+                </List.Accordion>
+              )}
+              {!_.isEmpty(customerGroupChannels) && (
+                <List.Accordion
+                  right={({ isExpanded }) =>
+                    toggleAccordionGroupIcon(isExpanded)
+                  }
+                  left={({ color }) => (
+                    <View>
+                      <Text style={styles.accordionTitle}>
+                        Customer Channels
                       </Text>
                     </View>
                   )}
-                </View>
-                <View style={styles.dividerLine} />
-              </List.Accordion>
-              <List.Accordion
-                right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
-                left={({ color }) => (
-                  <View>
-                    <Text style={styles.accordionTitle}>Customer Channels</Text>
-                  </View>
-                )}
-                title=""
-                id="customer_channels"
-                style={{ backgroundColor: '#21222b' }}
-              >
-                <View
-                  style={{
-                    marginTop: 20,
-                    marginHorizontal: 15,
-                    paddingLeft: 0,
-                  }}
+                  title=""
+                  id="customer_channels"
+                  style={{ backgroundColor: '#21222b' }}
                 >
-                  {!_.isEmpty(customerGroupChannels) ? (
-                    customerGroupChannels?.map((group, index) => {
+                  <View
+                    style={{
+                      marginTop: 20,
+                      marginHorizontal: 15,
+                      paddingLeft: 0,
+                    }}
+                  >
+                    {customerGroupChannels?.map((group, index) => {
                       if (!_.isEmpty(group?.channels))
                         return (
                           <CustomerChannels
@@ -488,22 +406,18 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                             forward={true}
                           />
                         );
-                    })
-                  ) : (
-                    <View style={styles.notFoundContainer}>
-                      <Text style={styles.notFoundTextStyle}>
-                        {Strings.NO_CUSTOMER_FOUND}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                <View style={styles.dividerLine} />
-              </List.Accordion>
+                    })}
+                  </View>
+                  <View style={styles.dividerLine} />
+                </List.Accordion>
+              )}
             </List.AccordionGroup>
           </ScrollView>
         </View>
       ) : (
-        <LoadingSpinner size={'large'} />
+        <View style={{ width: '30%' }}>
+          <LoadingSpinner size={'large'} />
+        </View>
       )}
       {Platform.OS !== 'web' && renderAddChannelForMobile()}
 

@@ -28,35 +28,44 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         case 'Promotion Code':
           return '8vw';
         case 'Active Dates':
-          return '8vw';
+          return '10vw';
         case 'SKU':
-          return '8vw';
+          return '9vw';
         case 'Name':
           return '12vw';
         case 'Promo type':
-          return '15vw';
+          return '13vw';
         case 'Base Qty':
-          return '5vw';
+          return '4vw';
         case 'Min Qty':
-          return '6vw';
+          return '4vw';
         case '% Discount':
-          return '6vw';
+          return '4vw';
         case 'Free Qty':
-          return '6vw';
+          return '4vw';
         default:
-          return;
+          return '5vw';
       }
     };
-    const marginRight = headerText === 'Description' ? 15 : 0;
-    const paddingLeft = headerText === 'Promotion Code' ? 10 : 1;
+
+    const paddingLeft = headerText === 'Promotion Code' ? 10 : 0;
+
+    const textAlign = [
+      'Base Qty',
+      'Min Qty',
+      '% Discount',
+      'Free Qty',
+    ].includes(headerText)
+      ? 'center'
+      : 'left';
+
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'flex-start',
-          width: `${renderWidth()}`,
-          marginRight,
+          width: renderWidth(),
           paddingLeft,
         }}
       >
@@ -65,6 +74,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             fontSize: '14px',
             color: colors.manatee.color,
             ...fontConfig.default.regular,
+            textAlign: textAlign,
           }}
         >
           {headerText}
@@ -88,21 +98,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     );
   };
 
-  const renderRow = (value: string) => {
-    return (
-      <p
-        style={{
-          fontSize: '14px',
-          ...fontConfig.default.regular,
-          marginLeft: 3,
-          width: '8vw',
-        }}
-      >
-        {value}
-      </p>
-    );
-  };
-
   const columnData = [
     {
       id: 'Promotion Code',
@@ -111,23 +106,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              ...fontConfig.default.regular,
-              paddingLeft: 10,
-              width: '8vw',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
+          <div style={{ width: '8vw', paddingLeft: 10 }}>
             <p
               style={{
-                width: 100,
+                ...fontConfig.default.regular,
                 fontSize: 14,
+                color: colors.white.color,
               }}
             >
-              {data?.couponCode ?? '-'}
+              {data?.promotionCode ?? '-'}
             </p>
           </div>
         );
@@ -145,20 +132,32 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         const sameMonth =
           moment(data?.startsAt).format('M') ===
           moment(data?.endsAt).format('M');
-        return renderRow(
-          !areNil([data?.startsAt, data?.endsAt])
-            ? sameYear
-              ? sameMonth
-                ? `${moment(data?.startsAt).format('Do')}-${moment(
-                    data?.endsAt
-                  ).format('Do MMM[,] YYYY')}`
-                : `${moment(data?.startsAt).format('Do MMM')}-${moment(
-                    data?.endsAt
-                  ).format('Do MMM[,] YYYY')}`
-              : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
+        const val = !areNil([data?.startsAt, data?.endsAt])
+          ? sameYear
+            ? sameMonth
+              ? `${moment(data?.startsAt).format('Do')}-${moment(
                   data?.endsAt
-                ).format('Do MMM, YYYY')}`
-            : '-'
+                ).format('Do MMM[,] YYYY')}`
+              : `${moment(data?.startsAt).format('Do MMM')}-${moment(
+                  data?.endsAt
+                ).format('Do MMM[,] YYYY')}`
+            : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
+                data?.endsAt
+              ).format('Do MMM, YYYY')}`
+          : '-';
+
+        return (
+          <div style={{ width: '10vw' }}>
+            <p
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+              }}
+            >
+              {val}
+            </p>
+          </div>
         );
       },
     },
@@ -169,21 +168,20 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-              width: '8vw',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            {data.promotionType === SchemeTypes.BUYXGETY
-              ? data?.skusX.join(', ')
-              : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? data?.sku.join(', ')
-              : '-'}
+          <div style={{ width: '9vw' }}>
+            <p
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY
+                ? data?.skusX.join(', ')
+                : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+                ? data?.sku.join(', ')
+                : '-'}
+            </p>
           </div>
         );
       },
@@ -195,25 +193,18 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              width: '12vw',
-            }}
-          >
-            <span
+          <div style={{ width: '12vw' }}>
+            <p
               style={{
-                fontSize: '14px',
-                marginRight: '3px',
                 ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
               }}
             >
               {data?.name?.includes(' ')
                 ? data?.name
                 : titleTruncate(data?.name, 20)}
-            </span>
+            </p>
           </div>
         );
       },
@@ -230,18 +221,20 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              width: '15vw',
+              width: '13vw',
             }}
           >
-            <span
+            <p
               style={{
-                fontSize: '14px',
-                marginRight: '3px',
                 ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
               }}
             >
-              {data.promotionType}
-            </span>
+              {data.promotionType === SchemeTypes.BUYXGETY
+                ? 'Buy X Get Y Free'
+                : 'Percentage Discount'}
+            </p>
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(SVGS.CopyLink)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
@@ -258,19 +251,19 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              width: '8.15vw',
-              alignItems: 'center',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-            }}
-          >
-            {data.promotionType === SchemeTypes.BUYXGETY
-              ? '-'
-              : data.minimumQty ?? 0}
+          <div style={{ width: '4vw' }}>
+            <p
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+                textAlign: 'center',
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY
+                ? '-'
+                : data.minimumQty ?? 0}
+            </p>
           </div>
         );
       },
@@ -282,21 +275,21 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              width: '8.15vw',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-            }}
-          >
-            {data.promotionType === SchemeTypes.BUYXGETY
-              ? '-'
-              : data?.discountPercentage
-              ? `${data?.discountPercentage}%`
-              : '-'}
+          <div style={{ width: '4vw' }}>
+            <p
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+                textAlign: 'center',
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY
+                ? '-'
+                : data?.discountPercentage
+                ? `${data?.discountPercentage}%`
+                : '-'}
+            </p>
           </div>
         );
       },
@@ -308,17 +301,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              width: '8.15vw',
-              alignItems: 'center',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-            }}
-          >
-            {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
+          <div style={{ width: '4vw' }}>
+            <p
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+                textAlign: 'center',
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
+            </p>
           </div>
         );
       },
@@ -330,17 +323,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              width: '8.15vw',
-              fontSize: '14px',
-              ...fontConfig.default.regular,
-            }}
-          >
-            {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
+          <div style={{ width: '4vw' }}>
+            <p
+              style={{
+                ...fontConfig.default.regular,
+                fontSize: 14,
+                color: colors.white.color,
+                textAlign: 'center',
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
+            </p>
           </div>
         );
       },
@@ -356,7 +349,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              // marginLeft: '-40%',
+              width: '5vw',
             }}
           >
             <div
@@ -393,7 +386,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, maxHeight: '84%' }}>
+    <View style={{ flex: 1, maxHeight: '72vh' }}>
       <ReactTable
         columns={columnData}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

@@ -106,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setSearchActive && setSearchActive(true);
                 }}
               >
-                <img src={SVGS.SearchIcon} alt="" height={20} />
+                <img src={SVGS.SearchIconGrey} alt="" height={20} />
               </TouchableOpacity>
             ) : (
               <SearchBar

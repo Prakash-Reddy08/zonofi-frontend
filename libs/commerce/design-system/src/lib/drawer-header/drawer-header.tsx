@@ -20,7 +20,8 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     <View
       style={{
         backgroundColor: colors.gunMetal.teritiary,
-        padding: 20,
+        paddingHorizontal: 20,
+        paddingVertical: '2%',
       }}
     >
       <View

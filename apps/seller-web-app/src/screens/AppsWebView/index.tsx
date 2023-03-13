@@ -7,4 +7,4 @@ export { default as CommerceSchemes } from './commerce/schemes';
 export { default as CommerceCreateScheme } from './commerce/create-scheme';
 export { default as CommerceLedger } from './commerce/ledger';
 export { default as CommerceProducts } from './commerce/products';
-export * from './commerce/sales-settings';
+export { default as SalesSettings } from './commerce/sales-settings';

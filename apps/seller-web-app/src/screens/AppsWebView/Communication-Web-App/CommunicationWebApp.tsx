@@ -8,7 +8,6 @@ import {
 import { authenticationTokenOperations } from '@zonofi/seller-store';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
-import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
 
 const CommunicationWebApp = React.lazy(
@@ -26,7 +25,7 @@ export const CommunicationWebAppScreen: React.FC<
 > = () => {
   const tokens = useAppSelector(authenticationTokenOperations.getTokens);
   const getEvents = eventsOperations.getEventsFromServer;
-  const user = userOperations.getUser();
+  const user = useAppSelector(userOperations.getUser);
   const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
   const workspaceId = user?.workspaceId ?? '';
   const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
@@ -43,7 +42,7 @@ export const CommunicationWebAppScreen: React.FC<
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: '60vw', zIndex: 999 }}>
-            <CommunicationWebApp passedValue={234} tokens={tokens} />
+            <CommunicationWebApp workspaceId={user?.workspaceId} tokens={tokens} />
           </View>
           <View
             style={{

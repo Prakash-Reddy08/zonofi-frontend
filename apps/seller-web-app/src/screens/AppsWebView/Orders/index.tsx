@@ -239,7 +239,6 @@ const OrdersAppWebView = (props) => {
   } else {
     URL = `${webviewUrl}?${queryParams}&timeStamp=${timeStamp}&isWeb=true&mode=${mode}`;
   }
-
   const downloadOrder = async (orderNum, type, refId) => {
     setIsLoading(true);
     let workspaceId =

@@ -4,8 +4,9 @@ import { RootState } from '../../root/ReduxStore';
 import { FilterInputs, InputItem, ListInputItemOptions } from './model';
 import {
   customersList,
+  divisionsList,
   hierarchyRoutesList,
-  productsFacetsList,
+  productsList,
 } from './thunk';
 
 export interface FiltersState {
@@ -42,7 +43,7 @@ const filtersSlice = createSlice({
       }>
     ) {
       state.filters.listInputItem[action.payload.key] =
-        action.payload.inputItems.map((x) => {
+        action.payload.inputItems?.map((x) => {
           if (action.payload.parentIdRequired) {
             return {
               id: x.id,
@@ -169,14 +170,28 @@ const filtersSlice = createSlice({
         type: 'routes/all/fulfilled',
       });
     });
-    builder.addCase(productsFacetsList.fulfilled, (state, action) => {
+    builder.addCase(productsList.fulfilled, (state, action) => {
       state.filters.listInputItem = {};
       state.appliedFilters = {};
-      action.payload?.forEach((x) => {
+      const inputItems: InputItem[] = action.payload.divisions?.map((x) => {
+        return {
+          id: x.id,
+          value: x.code,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: 'Product Divisions',
+          inputItems: inputItems,
+        },
+        type: 'products/all/fulfilled',
+      });
+      action.payload.facets?.forEach((x) => {
         filtersSlice.caseReducers.addListInputItems(state, {
           payload: {
             key: x.facetCode,
-            inputItems: x.values.map((y) => {
+            inputItems: x.values?.map((y) => {
               return {
                 id: y.id,
                 value: y.facetValueCode,
@@ -186,8 +201,25 @@ const filtersSlice = createSlice({
             }),
             parentIdRequired: true,
           },
-          type: 'productsFacets/all/fulfilled',
+          type: 'products/all/fulfilled',
         });
+      });
+    });
+    builder.addCase(divisionsList.fulfilled, (state, action) => {
+      console.log(action, 'action.payload.map');
+      const inputItems: InputItem[] = action.payload.map((x) => {
+        return {
+          id: x.id,
+          value: x.code,
+          selected: false,
+        };
+      });
+      filtersSlice.caseReducers.addListInputItems(state, {
+        payload: {
+          key: ListInputItemOptions.divisions,
+          inputItems: inputItems,
+        },
+        type: 'divisions/all/fulfilled',
       });
     });
   },

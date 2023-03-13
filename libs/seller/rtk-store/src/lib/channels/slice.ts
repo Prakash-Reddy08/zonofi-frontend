@@ -34,6 +34,8 @@ export const channelsSlice = createSlice({
         channelsAdapter.upsertMany(state, channels);
       } catch (ex) {
         console.log(ex, 'exxxxxx');
+        console.log(ex, 'exxxxxx');
+        console.log(ex, 'exxxxxx');
       }
     },
     removeChannel: channelsAdapter.removeOne,

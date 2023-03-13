@@ -4,13 +4,14 @@ import {
   SchemesList,
 } from '@zonofi/commerce-schemes-stack';
 import {
+  checkRouteType,
   colors,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
   Strings,
 } from '@zonofi/shared';
-import { Header } from '@zonofi/commerce-design-system';
+import { Header, SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   getToken,
@@ -19,9 +20,9 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { FAB } from 'react-native-paper';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
+import { FloatingAction } from 'react-native-floating-action';
 
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
@@ -90,6 +91,8 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [tokenValue, pageNo, pageSize, filter, dateSelectionRange]);
 
+  const checkSales = checkRouteType(pricipalWorkspaceDetails?.type) === 'sales';
+
   return (
     <>
       <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
@@ -121,24 +124,28 @@ export const SchemesScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
           />
         )}
-        <FAB.Group
-          visible={pricipalWorkspaceDetails?.type === 'S'}
-          open={openOptions}
-          icon={openOptions ? 'close' : 'plus'}
-          color={colors.white.color}
-          fabStyle={{
-            backgroundColor: openOptions
-              ? colors.charlestonGrey.color
-              : colors.venetianRed.color,
-          }}
+        <FloatingAction
           actions={[
             {
-              icon: 'file',
-              label: 'New Scheme',
-              onPress: () => navigate(ROUTES.CREATE_SCHEMES_SCREEN),
+              text: 'New Scheme',
+              name: 'newScheme',
+              icon: <img src={SVGS.File} />,
+              textBackground: colors.darkCharcoal.color,
+              textColor: colors.white.color,
+              color: colors.darkCharcoal.color,
             },
           ]}
-          onStateChange={() => setOpenOptions(!openOptions)}
+          onPressItem={() => {
+            setOpenOptions(!openOptions);
+            navigate(ROUTES.CREATE_SCHEMES_SCREEN);
+          }}
+          onPressMain={() => setOpenOptions(!openOptions)}
+          onPressBackdrop={() => setOpenOptions(false)}
+          visible={checkSales}
+          color={
+            openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
+          }
+          overlayColor={colors.onyx.opacity20}
         />
       </LinearGradientCard>
       <SchemesDetailsDrawer

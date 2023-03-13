@@ -95,7 +95,7 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
                 color: colors.white.color,
               }}
             >
-              {`#${data?.teamMemberCode}`}
+              {data?.teamMemberCode}
             </div>
           </div>
         );

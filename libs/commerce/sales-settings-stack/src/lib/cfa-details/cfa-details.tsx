@@ -38,7 +38,6 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
   const [selectedState, setSelectedState] = useState(
     !_.isEmpty(locationId) ? details?.stateId ?? '' : ''
   );
-  const [text, setText] = useState('');
   React.useEffect(() => {
     if (states.isSuccess && states.data) {
       setStateList(
@@ -122,52 +121,54 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       >
         {editable && !_.isEmpty(locationId) ? 'CFA Details' : ''}
       </Text>
-      {!editable ? (
-        <View style={{ paddingVertical: '1%' }}>
-          {data.map((item) =>
-            !_.isEmpty(item.initialValue) ? (
-              <DetailsItem
-                heading={item.label}
-                value={
-                  item.label === 'State'
-                    ? statesList?.find((x) => x.id === item.initialValue)
-                        ?.mainText ?? ''
-                    : item.initialValue
-                }
-              />
-            ) : (
-              <></>
-            )
-          )}
-        </View>
-      ) : (
-        <ScrollView scrollEnabled style={{ height: '65vh' }}>
-          {data.map((x) =>
-            x.label === 'State' ? (
-              <SelectDropDown
-                optionList={statesList ?? []}
-                title={x.label}
-                onSelect={(id) => {
-                  x.onChange(id);
-                  setSelectedState(id);
-                }}
-                initialValue={
-                  !_.isEmpty(locationId)
-                    ? statesList?.filter((y) => y.id === x.initialValue)
-                    : statesList?.filter((y) => y.id === selectedState)
-                }
-              />
-            ) : (
-              <FloatingLabelInput
-                label={x.label}
-                initialValue={x.initialValue ?? text}
-                validationRules={x.validationRules}
-                onChangeText={(text) => x.onChange(text)}
-              />
-            )
-          )}
-        </ScrollView>
-      )}
+      <ScrollView scrollEnabled style={{ height: '60vh' }}>
+        {!editable ? (
+          <View style={{ paddingVertical: '1%' }}>
+            {data.map((item) =>
+              !_.isEmpty(item.initialValue) ? (
+                <DetailsItem
+                  heading={item.label}
+                  value={
+                    item.label === 'State'
+                      ? statesList?.find((x) => x.id === item.initialValue)
+                          ?.mainText ?? ''
+                      : item.initialValue
+                  }
+                />
+              ) : (
+                <View />
+              )
+            )}
+          </View>
+        ) : (
+          <>
+            {data.map((x) =>
+              x.label === 'State' ? (
+                <SelectDropDown
+                  optionList={statesList ?? []}
+                  title={x.label}
+                  onSelect={(id) => {
+                    x.onChange(id);
+                    setSelectedState(id);
+                  }}
+                  initialValue={
+                    !_.isEmpty(locationId)
+                      ? statesList?.filter((y) => y.id === x.initialValue)
+                      : statesList?.filter((y) => y.id === selectedState)
+                  }
+                />
+              ) : (
+                <FloatingLabelInput
+                  label={x.label}
+                  initialValue={x.initialValue}
+                  validationRules={x.validationRules}
+                  onChangeText={(text) => x.onChange(text)}
+                />
+              )
+            )}
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 };
