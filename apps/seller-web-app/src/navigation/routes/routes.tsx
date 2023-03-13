@@ -50,7 +50,9 @@ import {
   dispatch,
   getAllSessionData,
   getAllThreads,
+  getAllWorkspaces,
   getChannelsCount,
+  getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
   getToken,
@@ -269,6 +271,9 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const threadCount = unreadMessageCountThread();
   const user = getUser();
   const isInZonoMoney = getIsInZonoMoney();
+  const workspaces = getAllWorkspaces();
+  const workspaceId = getCurrentWorkspaceId();
+
   useEffect(() => {
     // chatUtils.initialize();
     //PushNotificationsHandler.setUpFirebase(linkTo);
@@ -284,12 +289,13 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
       channelCount={channelCount}
       isInZonoMoney={isInZonoMoney}
       user={user}
+      workspaces={workspaces}
+      workspaceId={workspaceId}
     />
   );
 };
 
 const getValidPath = (path: string) => {
-  // const workspaces = useAppSelector(getWorkspaces);
   const workSpacesPresentInStore = getWorkspaceCount();
   const user = getUser();
   const sessionData = getAllSessionData();
@@ -429,7 +435,10 @@ const linking = {
               },
               settings: {
                 path: 'settings',
-                screens: { cfa: { path: 'cfa' } },
+                screens: {
+                  cfa: { path: 'cfa' },
+                  division: { path: 'division' },
+                },
               },
             },
           },

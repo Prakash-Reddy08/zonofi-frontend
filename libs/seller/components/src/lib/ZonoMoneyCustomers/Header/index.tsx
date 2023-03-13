@@ -8,6 +8,7 @@ import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  ArithmeticOperatorInputOptions,
   dispatch,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -182,6 +183,11 @@ const Header = (props) => {
                   StringInputItemOptions.customerCode,
                   StringInputItemOptions.mobileNumber,
                 ]}
+                arithmaticInputItemOptions={
+                  !isAllCustomersTab
+                    ? [ArithmeticOperatorInputOptions.outstandingPayment]
+                    : []
+                }
               />
             </View>
             {!isAllCustomersTab && (

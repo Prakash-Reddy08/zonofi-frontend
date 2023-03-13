@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import DateRangePicker from '../DateRangePicker';
 import { Colors } from '../colors';
@@ -6,10 +6,10 @@ import DateFilterPickerModal from '../DateFilterPickerModal';
 import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
-import { useNavigation } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SmartFilter } from '../../SmartFilter';
 import {
+  ArithmeticOperatorInputOptions,
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
@@ -115,6 +115,9 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                 ListInputItemOptions.routes,
               ]}
               stringInputItemOptions={[StringInputItemOptions.customerCode]}
+              arithmaticInputItemOptions={[
+                ArithmeticOperatorInputOptions.pendingPayment,
+              ]}
             />
           </View>
           <Popup

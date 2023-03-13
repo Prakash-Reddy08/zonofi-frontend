@@ -14,6 +14,7 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload } from '../../Icons';
 import { SmartFilter } from '../../SmartFilter';
 import {
+  ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -28,9 +29,6 @@ interface PaymentsHeaderProps {
   setSearchText: (value: React.SetStateAction<string>) => void;
   setPageNo: (value: React.SetStateAction<number>) => void;
   downloadPaymentCSVFile: () => void;
-  setSelectedFilters: any;
-  appliedFilters: any;
-  workspaceId: string;
 }
 
 const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
@@ -42,9 +40,6 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
   setSearchText,
   downloadPaymentCSVFile,
   setPageNo,
-  setSelectedFilters,
-  appliedFilters,
-  workspaceId,
 }) => {
   const [text, setText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -181,6 +176,9 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                 stringInputItemOptions={[
                   StringInputItemOptions.customerCode,
                   StringInputItemOptions.paymentId,
+                ]}
+                arithmaticInputItemOptions={[
+                  ArithmeticOperatorInputOptions.paidAmount,
                 ]}
               />
             </View>

@@ -6,6 +6,7 @@ import { Colors } from '../Invoices/colors';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import DaybookIcon from '../Icons/DaybookIcon';
+import { clearFilters, dispatch } from '@zonofi/seller-rtk-store';
 
 interface ZonoMoneyHeaderProps {}
 
@@ -22,6 +23,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
     });
     //@ts-ignore
     navigation.navigate(screen);
+    dispatch(clearFilters());
   };
 
   return (

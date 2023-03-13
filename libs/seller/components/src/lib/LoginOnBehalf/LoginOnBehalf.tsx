@@ -20,7 +20,7 @@ import {
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;
 
-const LoginOnBehalf = (props) => {
+const LoginOnBehalf = () => {
   const channelId = useAppSelector(getWorkspace).channels.find(
     (x) => x.isDefault
   ).id;
@@ -72,20 +72,22 @@ const LoginOnBehalf = (props) => {
   };
 
   useEffect(() => {
-    if (response.isSuccess && channelId && isWebPlatform) {
-      dispatch(clearSession);
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: '',
-          id: '',
-          workspaceId: '',
-        })
-      );
-      dispatch(removeEvents());
-      linkTo(`/admin/channels/chat?channelID=${channelId}`);
-    } else if (!isWebPlatform) {
-      linkTo('/admin');
-    } else {
+    if (response.isSuccess && channelId) {
+      if (isWebPlatform) {
+        dispatch(clearSession);
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: '',
+            id: '',
+            workspaceId: '',
+          })
+        );
+        linkTo(`/admin/channels/chat?channelID=${channelId}`);
+        dispatch(removeEvents());
+      } else if (!isWebPlatform) {
+        linkTo('/admin');
+      }
+    } else if (response.isError) {
       AlertMessage(
         'INCORRECT NUMBER',
         'The number you have entered is incorrect, Please try again...'

@@ -14,7 +14,7 @@ import {
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 
-const Menu = (props) => {
+const Menu = () => {
   const theme = useTheme() as any;
   const workspaceData = useAppSelector(getWorkspace);
   const { fonts, fontSize, colors } = theme;
@@ -40,9 +40,9 @@ const Menu = (props) => {
       <View style={styles['container']}>
         <View>
           <Text style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}>
-            {props.workspaceTitle}
-            {userfirstName === props.workspaceTitle ? '' : '/'}
-            {userfirstName === props.workspaceTitle ? '' : userfirstName}
+            {workspaceTitle}
+            {userfirstName === workspaceTitle ? '' : '/'}
+            {userfirstName === workspaceTitle ? '' : userfirstName}
           </Text>
           <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
             +{mobile?.slice(1)}

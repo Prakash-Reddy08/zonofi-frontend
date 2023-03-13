@@ -12,8 +12,16 @@ export enum StringInputItemOptions {
   customerCode = 'customerCode',
   mobileNumber = 'mobileNumber',
 }
+
 export enum BooleanInputItemOptions {
   PendingPayment = 'Include Pending Payment',
+}
+
+export enum ArithmeticOperatorInputOptions {
+  outstandingPayment = 'outstandingPayment',
+  pendingPayment = 'pendingPayment',
+  paidAmount = 'paidAmount',
+  receivedAmount = 'receivedAmount',
 }
 
 export type ListInputItem = {
@@ -28,7 +36,7 @@ export type StringInputItem = {
   [key in StringInputItemOptions]: string;
 };
 export type ArithmeticOperatorInputItem = {
-  [key: string]: ArithmeticOperator;
+  [key in ArithmeticOperatorInputOptions]: ArithmeticOperator;
 };
 
 export type BooleanInputItem = {
@@ -42,8 +50,14 @@ export interface InputItem {
   parentId?: string | number;
 }
 export interface ArithmeticOperator {
-  operator: string;
+  operator: Operator;
   value: number;
+}
+
+export enum Operator {
+  less_than = 'lt',
+  equal_to = 'eq',
+  greater_than = 'gt',
 }
 export interface FilterInputs {
   arithmeticOperatorInputItem: ArithmeticOperatorInputItem | object;
@@ -87,4 +101,27 @@ export interface ProductsDivisions {
   isDefault: boolean;
   createdDate: string;
   updatedDate: string;
+}
+
+export interface TeamMember {
+  mobile: string;
+  name: string;
+  userId: string;
+  userRole: string;
+  id: string;
+  inviteStatus: string;
+  cityName?: any;
+  profilePic?: any;
+  address?: any;
+  email?: any;
+  inviteType: string;
+  customerGroups?: CustomerGroup[];
+  createdDate: Date;
+  updatedDate: Date;
+  senderWorkspace?: any;
+}
+
+interface CustomerGroup {
+  customerGroupId: string;
+  customerGroupName: string;
 }

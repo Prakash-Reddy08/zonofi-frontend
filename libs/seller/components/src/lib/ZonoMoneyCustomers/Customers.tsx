@@ -30,6 +30,7 @@ import {
   StringInputItemOptions,
   InputItem,
   ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
@@ -355,16 +356,34 @@ const Customers = () => {
         appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
           (x) => x.selected
         );
-      // const outstandingAmount =
-      //   appliedFilters?.pendingAmount?.value === '0' &&
-      //   appliedFilters?.pendingAmount?.key === 'lt'
-      //     ? ''
-      //     : appliedFilters?.pendingAmount?.value;
-      // const outstandingAmountOperator =
-      //   appliedFilters?.pendingAmount?.value === '0' &&
-      //   appliedFilters?.pendingAmount?.key === 'lt'
-      //     ? ''
-      //     : appliedFilters?.pendingAmount?.key;
+      const outstandingAmount =
+        appliedFilters?.arithmeticOperatorInputItem &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ].value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ].operator === 'lt'
+          ? ''
+          : appliedFilters?.arithmeticOperatorInputItem
+          ? appliedFilters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.outstandingPayment
+            ].value.toString()
+          : '';
+      const outstandingAmountOperator =
+        appliedFilters?.arithmeticOperatorInputItem &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ].value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ].operator === 'lt'
+          ? ''
+          : appliedFilters?.arithmeticOperatorInputItem
+          ? appliedFilters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.outstandingPayment
+            ].operator
+          : '';
       setIsLoading(true);
       setPageNo(1);
       setCustomerGroupId(customerGroupId);

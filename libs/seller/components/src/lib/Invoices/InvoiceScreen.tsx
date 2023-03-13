@@ -50,6 +50,7 @@ import {
   InputItem,
   ListInputItemOptions,
   getAppliedFilters,
+  ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import { downloadText } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../SmartFilter';
@@ -138,7 +139,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
     );
   };
   const [data, setData] = useState([]);
-  const [customerCode, setCustomerCode] = useState([]);
+  const [customerCode, setCustomerCode] = useState();
   const [customerIds, setCustomerIds] = useState([]);
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [pendingAmount, setPendingAmount] = useState('');
@@ -490,26 +491,46 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
 
   const filterInvoices = (filters: FilterInputs) => {
     const customerCode = filters?.stringInputItem
-      ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
-      : [];
-    const customerIds: InputItem[] =
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
+    const customerIds =
       filters?.listInputItem &&
-      filters?.listInputItem[ListInputItemOptions.customers]?.filter(
-        (x) => x.selected
-      );
-    const customerGroupId: InputItem[] =
+      filters?.listInputItem[ListInputItemOptions.customers]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    const customerGroupId =
       filters?.listInputItem &&
-      filters?.listInputItem[ListInputItemOptions.routes]?.filter(
-        (x) => x.selected
-      );
-    // const pendingAmount =
-    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-    //     ? ''
-    //     : filters.pendingAmount.value;
-    // const pendingAmountOperation =
-    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-    //     ? ''
-    //     : filters.pendingAmount.key;
+      filters?.listInputItem[ListInputItemOptions.routes]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    const pendingAmount =
+      appliedFilters?.arithmeticOperatorInputItem &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ].value === 0 &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ].operator === 'lt'
+        ? ''
+        : appliedFilters?.arithmeticOperatorInputItem
+        ? appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ].value.toString()
+        : '';
+    const pendingAmountOperation =
+      appliedFilters?.arithmeticOperatorInputItem &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ].value === 0 &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ].operator === 'lt'
+        ? ''
+        : appliedFilters?.arithmeticOperatorInputItem
+        ? appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ].operator
+        : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);
@@ -558,8 +579,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       Object.keys(groupByData).map((d) => {
         let j = groupByData[d]?.length ?? 0;
         groupByData[d].map((gd) => {
-          gd.batch = 'Batch ' + j--;
-          gd.no = ++i;
+          gd = { ...gd, batch: `Batch ${j--}`, no: ++i };
+          // gd.batch = 'Batch ' + j--;
+          // gd.no = ++i;
           finalData.push(gd);
         });
       });

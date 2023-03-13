@@ -18,3 +18,11 @@ export const getWorkspaceCount = () => {
 export const getIsInZonoMoney = () => {
   return store.getState().workspace.workspace.isInZonoMoney ?? false;
 };
+
+export const getAllWorkspaces = () => {
+  return store.getState().workspace.workspaces;
+};
+
+export const getCurrentWorkspaceId = () => {
+  return store.getState().workspace.workspace.id;
+};

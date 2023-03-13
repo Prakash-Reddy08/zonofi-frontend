@@ -30,12 +30,13 @@ import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
 import { BlurView } from '../../BlurView';
 import {
+  ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
   dispatch,
   FilterInputs,
+  getAppliedFilters,
   getDateFilters,
   getWorkspaceId,
-  InputItem,
   ListInputItemOptions,
   PaymentDetailsResponse,
   PaymentsTransactionsEntity,
@@ -117,14 +118,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
 
   const [showUploadPaymentsModal, setShowUploadPaymentsModal] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [customerCode, setCustomerCode] = useState([]);
   const [paymentId, setPaymentId] = useState([]);
   const [customerIds, setCustomerIds] = useState([]);
   const [paymentStatus, setPaymentStatus] = useState(['P', 'F', 'N']);
   const [pendingAmount, setPendingAmount] = useState('');
   const [pendingAmountOperation, setPendingAmountOperation] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const updatePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -625,36 +625,57 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
 
   const filterPayments = (filters: FilterInputs) => {
     const customerCode = filters?.stringInputItem
-      ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
-      : [];
-    const customerIds: InputItem[] =
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
+    const customerIds =
       filters?.listInputItem &&
-      filters?.listInputItem[ListInputItemOptions.customers]?.filter(
-        (x) => x.selected
-      );
+      filters?.listInputItem[ListInputItemOptions.customers]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
     const paymentId = filters?.stringInputItem
-      ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
-      : [];
-    const paymentStatus: InputItem[] =
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
+    const paymentStatus =
       filters?.listInputItem &&
-      filters?.listInputItem[ListInputItemOptions.status]?.filter(
-        (x) => x.selected
-      );
-    const includePendingPayments =
-      filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment];
-    // const pendingAmount =
-    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-    //     ? ''
-    //     : filters.pendingAmount.value;
-    // const pendingAmountOperation =
-    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-    //     ? ''
-    //     : filters.pendingAmount.key;
+      filters?.listInputItem[ListInputItemOptions.status]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    filters?.booleanInputItem &&
+      filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+      paymentStatus.push('C');
+    const pendingAmount =
+      appliedFilters?.arithmeticOperatorInputItem &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].value === 0 &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].operator === 'lt'
+        ? ''
+        : appliedFilters?.arithmeticOperatorInputItem
+        ? appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.paidAmount
+          ].value.toString()
+        : '';
+    const pendingAmountOperation =
+      appliedFilters?.arithmeticOperatorInputItem &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].value === 0 &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].operator === 'lt'
+        ? ''
+        : appliedFilters?.arithmeticOperatorInputItem
+        ? appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.paidAmount
+          ].operator
+        : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setPaymentId(paymentId);
     setCustomerIds(customerIds);
-    setPaymentStatus(paymentStatus.map((x) => x.value));
+    setPaymentStatus(paymentStatus);
     setPendingAmount(pendingAmount);
     setPendingAmountOperation(pendingAmountOperation);
   };
@@ -703,9 +724,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
             setSearchText={setSearchText}
             downloadPaymentCSVFile={downloadPaymentCSVFile}
             setPageNo={setPageNo}
-            setSelectedFilters={setSelectedFilters}
-            workspaceId={workspaceId}
-            appliedFilters={appliedFilters}
           />
         </View>
         <View style={styles.subHeaderView}>
@@ -744,11 +762,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
             </TouchableOpacity>
           </View>
         </View>
-        {selectedFilters && (
-          <View style={styles.filterView}>
-            <AppliedSmartFilterView />
-          </View>
-        )}
+        <View style={styles.filterView}>
+          <AppliedSmartFilterView />
+        </View>
         <View
           style={[
             styles.tranasactionTableView,

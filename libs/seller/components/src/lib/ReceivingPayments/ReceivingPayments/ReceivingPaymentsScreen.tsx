@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-} from 'react-native';
+import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Modal } from 'react-native-paper';
 import ReceivingPaymentsHeader from './ReceivingPaymentsHeader';
@@ -14,7 +7,6 @@ import ReceivingPaymentsSummary from './ReceivingPaymentsSummary';
 import ReactTable from '../../ReactTable';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
 import { Colors } from '../colors';
@@ -32,7 +24,6 @@ import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetReceivedPaymentsQuery,
-  getAllSentTeamInvites,
   getWorkspaceId,
   getUserData,
   useAppSelector,
@@ -44,13 +35,12 @@ import {
   updateSelectedTeamMemberForReceivePayments,
   FilterInputs,
   getAppliedFilters,
-  sentTeamInvite,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import { AppliedSmartFilterView } from '../../SmartFilter';
 
-interface ReceivingPaymentsScreenProps {}
-
-const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
+const ReceivingPaymentsScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const mobile = useAppSelector(getUserData)?.mobile;
   const [getReceivePaymentsList] = useLazyGetReceivedPaymentsQuery();
@@ -212,21 +202,43 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
   };
 
   const filterReceivedPayments = (filters: FilterInputs) => {
-    // const teamMemberIds = filters.teamMembers.map((x) => {
-    //   return x.id;
-    // });
-    // const receivedAmount =
-    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-    //     ? ''
-    //     : filters.pendingAmount.value;
-    // const receivedAmountOperation =
-    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-    //     ? ''
-    //     : filters.pendingAmount.key;
-    // setPageNo(1);
-    // setTeamMemberIds(teamMemberIds);
-    // setReceivedAmount(receivedAmount);
-    // setReceivedAmountOperation(receivedAmountOperation);
+    const teamMemberIds =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.teamMembers]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    const receivedAmount =
+      appliedFilters?.arithmeticOperatorInputItem &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.receivedAmount
+      ].value === 0 &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.receivedAmount
+      ].operator === 'lt'
+        ? ''
+        : appliedFilters?.arithmeticOperatorInputItem
+        ? appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.receivedAmount
+          ].value.toString()
+        : '';
+    const receivedAmountOperation =
+      appliedFilters?.arithmeticOperatorInputItem &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.receivedAmount
+      ].value === 0 &&
+      appliedFilters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.receivedAmount
+      ].operator === 'lt'
+        ? ''
+        : appliedFilters?.arithmeticOperatorInputItem
+        ? appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.receivedAmount
+          ].operator
+        : '';
+    setPageNo(1);
+    setTeamMemberIds(teamMemberIds);
+    setReceivedAmount(receivedAmount);
+    setReceivedAmountOperation(receivedAmountOperation);
   };
 
   // const appliedFilterState = (filters: FilterInputs) => {

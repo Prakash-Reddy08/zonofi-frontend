@@ -1,4 +1,9 @@
-import { FilterInputs, InputItem, ListInputItemOptions } from './model';
+import {
+  FilterInputs,
+  InputItem,
+  ListInputItemOptions,
+  Operator,
+} from './model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { filtersApi } from './api';
@@ -117,6 +122,20 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
+    clearFilters(state) {
+      state.filters = {
+        arithmeticOperatorInputItem: {},
+        listInputItem: {},
+        stringInputItem: {},
+        searchInputItem: {
+          searchTerm: '',
+          listInputItem: {},
+        },
+        booleanInputItem: {},
+      };
+      state.appliedFilters = {};
+      state.error = null;
+    },
     addBooleanInputItem(
       state,
       action: PayloadAction<{ key: string; value: boolean }>
@@ -138,6 +157,31 @@ export const filtersSlice = createSlice({
     },
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
+    },
+    addOperationInputItem(
+      state,
+      action: PayloadAction<{ key: string; operator: Operator; value: number }>
+    ) {
+      // @ts-ignore
+      state.filters.arithmeticOperatorInputItem[action.payload.key] = {
+        operator: action.payload.operator,
+        value: action.payload.value,
+      };
+    },
+    updateOperationInputItem(
+      state,
+      action: PayloadAction<{ key: string; operator: Operator; value: number }>
+    ) {
+      state.filters = {
+        ...state.filters,
+        arithmeticOperatorInputItem: {
+          ...state.filters.arithmeticOperatorInputItem,
+          [action.payload.key]: {
+            operator: action.payload.operator,
+            value: action.payload.value,
+          },
+        },
+      };
     },
   },
   extraReducers: (builder) => {
@@ -182,8 +226,6 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterProductsList.matchFulfilled,
       (state, action) => {
-        state.filters.listInputItem = {};
-        state.appliedFilters = {};
         const inputItems: InputItem[] = action.payload.divisions?.map((x) => {
           return {
             id: x.id,
@@ -236,11 +278,31 @@ export const filtersSlice = createSlice({
         });
       }
     );
+    builder.addMatcher(
+      filtersApi.endpoints.filterTeamMembersList.matchFulfilled,
+      (state, action) => {
+        const inputItems: InputItem[] = action.payload?.map((x) => {
+          return {
+            id: x.id,
+            value: x.name,
+            selected: false,
+          };
+        });
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: ListInputItemOptions.teamMembers,
+            inputItems: inputItems,
+          },
+          type: 'teamMembers/all/fulfilled',
+        });
+      }
+    );
   },
 });
 
 export const {
   updateListInputItem,
+  addListInputItems,
   updateListSearchInputItem,
   updateAppliedFilters,
   addStringInputItems,
@@ -248,6 +310,9 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  clearFilters,
+  addOperationInputItem,
+  updateOperationInputItem,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

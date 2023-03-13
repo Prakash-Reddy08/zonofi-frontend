@@ -31,7 +31,7 @@ const useInvoicePage = (
   pageNo: number,
   workspaceId: string,
   pageLimit?: number,
-  customerCode?: string[],
+  customerCode?: string,
   customerIds?: string[],
   customerGroupId?: string[],
   pendingAmount?: string,
@@ -108,7 +108,7 @@ const useInvoicePage = (
       requestObject = { invoiceDate: searchDate, ...requestObject };
     }
     if (customerCode?.length > 0) {
-      requestObject = { customerCode: customerCode, ...requestObject };
+      requestObject = { customerCode: [customerCode], ...requestObject };
     }
     if (customerGroupId?.length > 0) {
       requestObject = { customerGroupId: customerGroupId, ...requestObject };

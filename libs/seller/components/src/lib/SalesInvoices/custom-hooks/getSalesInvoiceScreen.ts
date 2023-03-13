@@ -1,12 +1,6 @@
-import { AxiosResponse } from 'axios';
 import _ from 'lodash';
 import moment from 'moment-timezone';
 import React from 'react';
-import {
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
 import {
   mapSummaryStatusToInitialIdInvoice,
   splitStrToKeyValuePairInvoice,
@@ -15,6 +9,7 @@ import {
   InvoiceAsyncStateStatus,
   InvoicesDateFilterOption,
 } from '../../Invoices/types/enum';
+import { Invoice, PaymentInvoicesPayloadProps } from '@zonofi/seller-rtk-store';
 
 const useSalesInvoicePage = (
   date: {
@@ -52,10 +47,8 @@ const useSalesInvoicePage = (
       }>
     ) => void,
     selectedStatusId: string,
-    setTableData: (value: React.SetStateAction<InvoicesEntity[]>) => void,
-    getPaymentInvoiceRecords: (
-      payload: PaymentInvoicesPayloadProps
-    ) => Promise<AxiosResponse<PaymentInvoices>>
+    setTableData: (value: React.SetStateAction<Invoice[]>) => void,
+    getPaymentInvoiceRecords: any
   ) => {
     const routeNameToCode = (routeName: string) => {
       switch (routeName) {

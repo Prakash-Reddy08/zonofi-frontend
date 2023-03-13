@@ -4,6 +4,7 @@ import {
   ProductsDivisions,
   ProductsFacets,
   Routes,
+  TeamMember,
 } from './model';
 
 export const filtersApi = Api.injectEndpoints({
@@ -64,6 +65,12 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
     }),
+    filterTeamMembersList: builder.query<TeamMember[], string>({
+      query: (args) => ({
+        url: `teams/list/${args}?includeCustomerGroups=${true}&&includePendingInvites=${true}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -72,4 +79,5 @@ export const {
   useLazyFilterDivisionListQuery,
   useLazyFilterHierarchyListQuery,
   useLazyFilterProductsListQuery,
+  useLazyFilterTeamMembersListQuery,
 } = filtersApi;

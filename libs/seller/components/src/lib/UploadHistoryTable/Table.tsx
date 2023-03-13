@@ -74,8 +74,9 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
     Object.keys(groupByData).map((d) => {
       let j = groupByData[d]?.length ?? 0;
       groupByData[d].map((gd) => {
-        gd.batch = 'Batch ' + j--;
-        gd.no = ++i;
+        gd = { ...gd, batch: `Batch ${j--}`, no: ++i };
+        // gd.batch = 'Batch ' + j--;
+        // gd.no = ++i;
         finalData.push(gd);
       });
     });

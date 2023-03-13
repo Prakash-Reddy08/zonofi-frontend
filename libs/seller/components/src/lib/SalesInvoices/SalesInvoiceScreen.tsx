@@ -42,8 +42,8 @@ import {
   useTriggerShareEventMutation,
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { useInvoicePage } from '../Invoices';
 import { downloadText, getCSVDocumentAsync } from '@zonofi/shared';
+import useSalesInvoicePage from './custom-hooks/getSalesInvoiceScreen';
 
 interface SelectState {
   value: string;
@@ -150,16 +150,14 @@ const SalesInvoiceScreen: React.FC = () => {
     );
   };
 
-  const { getInvoiceRecords } = useInvoicePage(
+  const { getInvoiceRecords } = useSalesInvoicePage(
     date,
-    route,
     sortValue,
     searchDocText,
     searchCustomerText,
     searchDate,
     pageNo,
-    workspaceId,
-    pageLimit
+    workspaceId
   );
 
   useEffect(() => {
@@ -323,8 +321,9 @@ const SalesInvoiceScreen: React.FC = () => {
       Object.keys(groupByData).map((d) => {
         let j = groupByData[d]?.length ?? 0;
         groupByData[d].map((gd) => {
-          gd.batch = 'Batch ' + j--;
-          gd.no = ++i;
+          gd = { ...gd, batch: `Batch ${j--}`, no: ++i };
+          // gd.batch = 'Batch ' + j--;
+          // gd.no = ++i;
           finalData.push(gd);
         });
       });

@@ -30,6 +30,7 @@ import {
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
+  clearFilters,
 } from '@zonofi/seller-rtk-store';
 
 const SalesHeader = ({ disable = false }) => {
@@ -129,6 +130,7 @@ const SalesHeader = ({ disable = false }) => {
     setIsSearchActive(false);
     setText('');
     dispatch(updateSearchKey(''));
+    dispatch(clearFilters());
   };
 
   React.useEffect(() => {
@@ -320,7 +322,7 @@ const SalesHeader = ({ disable = false }) => {
               alignItems: 'center',
             }}
           >
-            {/* <SmartFilter
+            <SmartFilter
               listInputItemOptions={[
                 ListInputItemOptions.customers,
                 ListInputItemOptions.routes,
@@ -331,7 +333,7 @@ const SalesHeader = ({ disable = false }) => {
                 StringInputItemOptions.mobileNumber,
               ]}
               salesPage={true}
-            /> */}
+            />
           </View>
         )}
         {products && (

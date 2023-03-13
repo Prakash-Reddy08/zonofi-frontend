@@ -5,7 +5,7 @@ import {
   sentTeamInvite,
   TeamInvitesRequest,
   UpdateRoleRequest,
-} from './modal';
+} from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
