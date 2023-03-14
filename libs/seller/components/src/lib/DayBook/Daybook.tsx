@@ -13,7 +13,6 @@ import Header from './Header';
 import useDaybookPage from './DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from './DateFilter/DayPickerModal/DayPickerModal';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
-import { connect } from 'react-redux';
 import { updateDateFilters } from './helpers/helpers';
 import {
   getDateFilters,
@@ -24,7 +23,7 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 
-const Daybook = (props) => {
+const Daybook = () => {
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];

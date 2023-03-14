@@ -1,4 +1,3 @@
-import { useUpdateCustomerMobileMutation } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import {

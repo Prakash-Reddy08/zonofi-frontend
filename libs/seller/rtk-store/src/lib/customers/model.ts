@@ -575,3 +575,40 @@ export interface DownloadLedgerRequest {
   pageNo: number;
   pageSize: number;
 }
+
+export interface CustomerSearchResponse {
+  id: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  createdDate: Date;
+  updatedDate: Date;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+  invite: Invite;
+}
+
+export interface Invite {
+  id: string;
+  phone: string;
+  inviteType: string;
+  userType: string;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  createdDate: Date;
+  updatedDate: Date;
+}
