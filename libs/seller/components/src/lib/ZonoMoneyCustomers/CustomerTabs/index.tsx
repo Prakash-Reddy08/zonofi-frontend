@@ -14,7 +14,7 @@ import {
   invoiceInformation,
   paymentInformation,
   dispatch,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 //todo
 import moment from 'moment-timezone';
 import TransactionHeader from '../Transaction/headerTransaction';
@@ -26,8 +26,8 @@ const CustomerTabs = (props) => {
     onPreviousPage,
     lastPage,
     pagination,
-    setSelectedFilter,
     setPagination,
+    setSelectedFilter,
     pageNo,
     setPageNo,
     downloadLedgerPdf,

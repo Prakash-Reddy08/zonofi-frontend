@@ -7,28 +7,17 @@ import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
-import { connect } from 'react-redux';
 import {
-  paymentInvoiceOperations,
-  userOperations,
-  customerOperations,
-  getCustomerState,
   useAppSelector,
-  invitesOperations,
-} from '@zonofi/seller-store';
+  getCustomerState,
+  useLazyGetInvoicesTableListQuery,
+  getPrincipalWorkspaceDetails,
+  useLazyGetCustomerByIdQuery,
+} from '@zonofi/seller-rtk-store'
+
 import InvoicesScreen from './InvoicesScreen';
 
-const Invoice = (props) => {
-  const {
-    getCustomers,
-    workspaceId,
-    getInvoicesTableList,
-    getCommunicationTemplateData,
-    triggerShareEvent,
-    getInviteLink,
-    updatePhone,
-    getCustomerDetails,
-  } = props;
+const Invoice = () => {
   const [pageNo, setPageNo] = useState(1);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
@@ -51,6 +40,9 @@ const Invoice = (props) => {
   const customerData = useAppSelector(getCustomerState);
   const inviteId = customerData?.inviteId;
   const dates = customerData?.invoiceFilterInputs;
+  const [fetchInvoicesTableList, invoicesTableListRes] = useLazyGetInvoicesTableListQuery()
+  const [fetchCustomerDetails, customerDetailsRes] =  useLazyGetCustomerByIdQuery() 
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
 
   useEffect(() => {
     setIsTableLoading(true);
@@ -59,7 +51,7 @@ const Invoice = (props) => {
 
   const getInvoiceData = async () => {
     setIsTableLoading(true);
-    let requestObject = {
+    const requestObject = {
       endDate: `${dates?.endDate} 23:59:59`,
       startDate: `${dates?.startDate} 00:00:00`,
       pageNo: pageNo,
@@ -70,12 +62,12 @@ const Invoice = (props) => {
       inviteId: inviteId,
       docNumber: searchDocNumber,
     };
-    const response = await getInvoicesTableList(requestObject);
-    if (response?.status === 200) {
+    await fetchInvoicesTableList(requestObject);
+    if (invoicesTableListRes?.data) {
       setIsTableLoading(false);
-      setStartRecord(response?.data?.startRecord ?? 0);
-      setEndRecord(response?.data?.endRecord ?? 0);
-      setTotalCount(response?.data?.totalInvoices ?? 0);
+      setStartRecord(invoicesTableListRes?.data?.startRecord ?? 0);
+      setEndRecord(invoicesTableListRes?.data?.endRecord ?? 0);
+      setTotalCount(invoicesTableListRes?.data?.totalInvoices ?? 0);
     } else {
       setIsTableLoading(false);
     }
@@ -90,8 +82,8 @@ const Invoice = (props) => {
   };
 
   const customerMobile = async (inviteId: string, workspaceId: string) => {
-    const response = await getCustomerDetails(inviteId, workspaceId);
-    return response.records[0].phone;
+    await fetchCustomerDetails({inviteId, workspaceId});
+    return customerDetailsRes?.data && customerDetailsRes?.data?.records[0].phone;
   };
 
   return (
@@ -121,6 +113,7 @@ const Invoice = (props) => {
                 startRecord={startRecord}
                 lastPage={lastPage}
                 pageNo={pageNo}
+                setPagination={() => {}}
                 setPageNo={setPageNo}
                 searchDocNumber={searchDocNumber}
                 setSearchDocNumber={setSearchDocNumber}
@@ -145,13 +138,10 @@ const Invoice = (props) => {
                 inviteId={inviteId}
                 //date={dates}
                 invoiceDetails={
-                  customerData?.data[inviteId]?.Invoices?.invoices
+                  customerData?.customers[inviteId]?.Invoices?.invoices
                 }
                 workspaceId={workspaceId}
-                getPaymentInvoiceRecords={getInvoicesTableList}
-                getCommunicationTemplateData={getCommunicationTemplateData}
-                triggerShareEvent={triggerShareEvent}
-                getCustomers={getCustomers}
+                getPaymentInvoiceRecords={fetchInvoicesTableList}
                 setStartRecord={setStartRecord}
                 setEndRecord={setEndRecord}
                 setTotalCount={setTotalCount}
@@ -168,9 +158,6 @@ const Invoice = (props) => {
                 }
                 sortCreatedDateTableHeader={sortCreatedDateTableHeader}
                 setSortCreatedDateTableHeader={setSortCreatedDateTableHeader}
-                getInviteLink={getInviteLink}
-                updatePhone={updatePhone}
-                getCustomerDetails={getCustomerDetails}
               />
             )}
           </View>
@@ -222,29 +209,5 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (props) => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  const userName = user?.name ?? '';
-  const invoiceDetails = paymentInvoiceOperations.getInvoiceRecords();
-  const getCustomers = customerOperations.getCustomerState(props);
-  return {
-    getCustomers,
-    workspaceId: workspaceId,
-    invoiceDetails: invoiceDetails,
-    userName: userName,
-  };
-};
 
-const mapDispatchToProps = {
-  getInvoicesTableList: customerOperations.getInvoicesTableList,
-  getInviteLink: invitesOperations.getInviteLink,
-  getCommunicationTemplateData:
-    paymentInvoiceOperations.getCommunicationTemplateData,
-  triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
-  updatePhone: customerOperations.updateMobileNumber,
-  getCustomerDetails: customerOperations.getCustomerById,
-
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Invoice);
+export default Invoice

@@ -32,6 +32,7 @@ import {
   ReceivingPaymentsLayout,
   RecordReceivingPaymentsLayout,
   ReceivingPaymentsDetailsLayout,
+  CommerceEmptyOrderAppWebView
 } from '../../screens';
 
 import { connect } from 'react-redux';
@@ -79,17 +80,17 @@ function CustomerStackScreen() {
     >
       {/* here we need to pass the key in the props for status and
       change the component to payment invoice */}
-      <InovicesStack.Screen name="list" component={ZonoMoneyCustomersLayout} />
-      <InovicesStack.Screen name="profile" component={CustomerProfileLayout} />
-      <InovicesStack.Screen name="ledger" component={CustomerLedgerLayout} />
-      <InovicesStack.Screen name="invoice" component={CustomerInvoiceLayout} />
+      <InovicesStack.Screen name="list" component={CommerceEmptyOrderAppWebView} />
+      <InovicesStack.Screen name="profile" component={CommerceEmptyOrderAppWebView} />
+      <InovicesStack.Screen name="ledger" component={CommerceEmptyOrderAppWebView} />
+      <InovicesStack.Screen name="invoice" component={CommerceEmptyOrderAppWebView} />
       <InovicesStack.Screen
         name="transaction"
-        component={CustomerTransactionLayout}
+        component={CommerceEmptyOrderAppWebView}
       />
       <InovicesStack.Screen
         name="accountDetails"
-        component={CustomerAccountLayout}
+        component={CommerceEmptyOrderAppWebView}
       />
     </InovicesStack.Navigator>
   );

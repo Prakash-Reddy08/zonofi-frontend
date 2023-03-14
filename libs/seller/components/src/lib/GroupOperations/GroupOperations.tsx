@@ -122,7 +122,6 @@ const GroupOperations = (props) => {
             }
             customerPage={props.customerPage}
             customerPageNo={props.pageNo}
-            getCustomerList={props.getCustomersList ?? props.getCustomerList}
           />
         )}
       </View>

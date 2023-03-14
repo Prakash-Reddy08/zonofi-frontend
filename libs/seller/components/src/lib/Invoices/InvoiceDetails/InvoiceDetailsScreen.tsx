@@ -96,7 +96,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   };
 
   const getInviteData = async () => {
-    let requestObject: any = {
+    const requestObject: any = {
       inviteId: route.params['inviteId'],
     };
     let response = await getInviteDetails(requestObject);
@@ -184,7 +184,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   };
 
   const handleCancelInvoice = async () => {
-    let requestObject = {
+    const requestObject = {
       inviteId: data?.inviteId,
       docNumber: data?.docNumber,
       invoiceStatus: 'C',
@@ -211,10 +211,10 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       pdf: true,
     }));
 
-    let requestObject = {
+    const requestObject = {
       invoiceId: id,
     };
-    let response = await downloadInvoiceDetailsPdf(requestObject);
+    const response = await downloadInvoiceDetailsPdf(requestObject);
 
     if (response.status === 200) {
       setLoaders((loaders) => ({
@@ -274,9 +274,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          // getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          // getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -285,7 +283,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          // updatePhone={updatePhone}
         />
       )}
     </View>

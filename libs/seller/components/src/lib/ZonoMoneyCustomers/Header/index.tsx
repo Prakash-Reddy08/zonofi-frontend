@@ -9,10 +9,11 @@ import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import { InvoiceFilter } from '../../InvoiceFilter';
 import LinearGradient from 'react-native-linear-gradient';
-import { dispatch, updateSelectedTab } from '@zonofi/seller-store';
+
+import {dispatch, updateCustomerSelectedTab} from '@zonofi/seller-rtk-store'
 
 const Header = (props) => {
-  let {
+  const {
     onNextPage,
     onPreviousPage,
     startRecord,
@@ -53,7 +54,7 @@ const Header = (props) => {
   };
 
   const updateSelectedListTab = (value) => {
-    dispatch(updateSelectedTab(value));
+    dispatch(updateCustomerSelectedTab(value));
   };
 
   const getPagination = () => {
@@ -75,6 +76,7 @@ const Header = (props) => {
                 ? SVGS.LeftArrowCircleIcon
                 : SVGS.LeftArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -90,6 +92,7 @@ const Header = (props) => {
                 ? SVGS.RightArrowCircleIcon
                 : SVGS.RightArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
       </>
@@ -183,7 +186,7 @@ const Header = (props) => {
                   setIsSendReminder(true);
                 }}
               >
-                <img src={SVGS.CalendarIcon} />
+                <img src={SVGS.CalendarIcon} alt="" />
               </TouchableOpacity>
             )}
             {!isAllCustomersTab && (

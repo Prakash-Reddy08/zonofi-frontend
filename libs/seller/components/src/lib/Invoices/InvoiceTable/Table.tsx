@@ -623,9 +623,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          // getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          // getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -634,7 +632,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          // updatePhone={updatePhone}
         />
       )}
     </>

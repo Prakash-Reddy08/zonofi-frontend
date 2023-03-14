@@ -1,51 +1,346 @@
-import { Api } from '../../lib';
 import {
-  UpdateMobileRequest,
-  CustomerRecords,
-  CustomerSearchResponse,
+  CustomerListResponse,
+  CustomerListRequest,
+  CustomerSearchListRequest,
+  CustomerPartyAccountResponse,
+  CustomerPartyAccountRequest,
+  CustomerPartyAccountBook,
+  CreateCustomerReminderResponse,
+  CreateCustomerReminderRequest,
+  SendSMSToCustomersResponse,
+  SendSMSToCustomersRequest,
+  RemoveCustomerReminderResponse,
+  RemoveCustomerReminderRequest,
+  RemindersResponse,
+  RemindersRequest,
+  CustomerSMSTemplateResponse,
+  CustomerSMSTemplateRequest,
+  InvoicesTableListResponse,
+  InvoicesTableListRequest,
+  UpdateMobileNumberResponse,
+  UpdateMobileNumberRequest,
+  CustomerByIdResponse,
+  CustomerByIdRequest,
+  DownloadLedgerRequest,
+  MessageHistoryRequest,
+  MessageHistoryResponse,
 } from './model';
-
-export const customerApi = Api.injectEndpoints({
+import { Api, dispatch } from '../../lib';
+import _ from 'lodash';
+import _pickBy from 'lodash/pickBy';
+import _identity from 'lodash/identity';
+import {
+  addCustomerList,
+  getSearchedList,
+  updatePatyAccountBook,
+  updateInviteId,
+  addRemindersData,
+  updateInvoices,
+  updateVisits,
+  updateMessageHistory,
+} from './slice';
+let INVITE_ID: string;
+let USER_ID: string;
+export const customersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    updateCustomerMobile: builder.mutation<string, UpdateMobileRequest>({
-      query(arg) {
-        const { inviteId, ...body } = arg;
+    getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
+      query(params: CustomerListRequest) {
+        const { workspaceId, ...paramObject } = params;
+        return {
+          url: `customers/${workspaceId}`,
+          method: 'GET',
+          params: paramObject,
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(addCustomerList(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    getCustomerListSearch: builder.query<
+      CustomerListResponse,
+      CustomerSearchListRequest
+    >({
+      query(params: CustomerSearchListRequest) {
+        const { workspaceId, ...paramObject } = params;
+        const param: any = _pickBy(paramObject, _identity);
+        const queryParams = Object.keys(param)
+          .map((key) => {
+            const qString: string[] = [];
+            if (Array.isArray(param[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                const value = param[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(
+              param[key]
+            )}`;
+          })
+          .join('&');
+        return {
+          url: `customers/${workspaceId}?${queryParams}`,
+          method: 'GET',
+          // params: paramObject,
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(getSearchedList(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    getCustomerPartyAccount: builder.query<
+      CustomerPartyAccountResponse,
+      CustomerPartyAccountRequest
+    >({
+      query(params: CustomerPartyAccountRequest) {
+        const { inviteId } = params;
+        INVITE_ID = inviteId;
+        dispatch(updateInviteId(inviteId));
+        return {
+          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          method: 'GET',
+          params: params,
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const customer = _.first(data?.customers);
+          const patyAccount: CustomerPartyAccountBook = {
+            openingBalance: customer?.openingBalance,
+            outStandingBalance: customer?.outStandingBalance,
+            //@ts-ignore
+            overdueAmount: customer?.overdueAmount,
+            totalCredit: customer?.totalCredit,
+            totalDebit: customer?.totalDebit,
+            //@ts-ignore
+            lastPayment: customer?.lastPayment,
+            //@ts-ignore
+            dueInvoice: customer?.dueInvoice,
+          };
+          dispatch(
+            updatePatyAccountBook({
+              partyAccountBook: patyAccount,
+              id: INVITE_ID,
+            })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    createCustomerReminder: builder.mutation<
+      CreateCustomerReminderResponse,
+      CreateCustomerReminderRequest
+    >({
+      query(params: CreateCustomerReminderRequest) {
+        return {
+          url: `communication/reminder`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    sendSMSToCustomers: builder.mutation<
+      SendSMSToCustomersResponse,
+      SendSMSToCustomersRequest
+    >({
+      query(params: SendSMSToCustomersRequest) {
+        return {
+          url: `invoiceservice/communication/invites`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    removeCustomerReminder: builder.query<
+      RemoveCustomerReminderResponse,
+      RemoveCustomerReminderRequest
+    >({
+      query(params: RemoveCustomerReminderRequest) {
+        return {
+          url: `communication/reminder/delete`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getReminders: builder.query<RemindersResponse, RemindersRequest>({
+      query(params: RemindersRequest) {
+        return {
+          url: `communication/reminder`,
+          method: 'GET',
+          params: params,
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          //@ts-ignore
+          dispatch(addRemindersData(data?.reminderRecords));
+        } catch (err) {
+          dispatch(addRemindersData([]));
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    getCustomerSMSTemplate: builder.query<
+      CustomerSMSTemplateResponse,
+      CustomerSMSTemplateRequest
+    >({
+      query(params: CustomerSMSTemplateRequest) {
+        return {
+          url: `invoiceservice/communication/invites/template`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getInvoicesTableList: builder.query<
+      InvoicesTableListResponse,
+      InvoicesTableListRequest
+    >({
+      query(params: InvoicesTableListRequest) {
+        const { workspaceId, ...paramObject } = params;
+        INVITE_ID = paramObject.inviteId;
+        return {
+          url: `invoiceservice/invoices/${workspaceId}`,
+          method: 'GET',
+          params: paramObject,
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            updateInvoices({
+              invoicesListResponse: data,
+              id: INVITE_ID,
+            })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    updateMobileNumber: builder.mutation<
+      UpdateMobileNumberResponse,
+      UpdateMobileNumberRequest
+    >({
+      query(params: UpdateMobileNumberRequest) {
+        const { inviteId, ...bodyObject } = params;
         return {
           url: `customers/edit/${inviteId}`,
-          body: body,
           method: 'PUT',
+          body: bodyObject,
         };
       },
     }),
-    getCustomerById: builder.query<
-      CustomerRecords,
-      { workspaceId: string; inviteId: string }
-    >({
-      query(arg) {
+    getCustomerById: builder.query<CustomerByIdResponse, CustomerByIdRequest>({
+      query(params: CustomerByIdRequest) {
+        const { workspaceId, ...paramObject } = params;
         return {
-          url: `customers/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId },
+          url: `customers/${workspaceId}`,
           method: 'GET',
+          params: paramObject,
         };
       },
     }),
-    searchCustomer: builder.query<
-      CustomerSearchResponse,
-      { workspaceId: string; inviteId: string }
-    >({
-      query(arg) {
+    downloadLedger: builder.query<any, DownloadLedgerRequest>({
+      query(params: DownloadLedgerRequest) {
         return {
-          url: `customers/search/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId },
+          url: `invoiceservice/partyaccountbook/list/download`,
           method: 'GET',
+          params: params,
+          body: { responseType: 'arraybuffer' },
         };
+      },
+    }),
+    getCheckinDetails: builder.query<any, { customerId: string }>({
+      query(params) {
+        const { customerId } = params;
+        USER_ID = customerId;
+        return {
+          url: `visit`,
+          method: 'GET',
+          params: params,
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updateVisits({ visitResponse: data, id: USER_ID }));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    getMessageHistory: builder.query<
+      MessageHistoryResponse,
+      MessageHistoryRequest
+    >({
+      query(params: MessageHistoryRequest) {
+        const { inviteId } = params;
+        INVITE_ID = inviteId;
+        return {
+          url: `https://integration.zonoapp.com/stage/reports/sms/summary`,
+          method: 'GET',
+          params: params,
+          headers: {
+            module: 'integration',
+          },
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            updateMessageHistory({ messageHistory: data, id: INVITE_ID })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
   }),
 });
 
 export const {
-  useUpdateCustomerMobileMutation,
+  useGetCustomerListQuery,
+  useLazyGetCustomerListQuery,
+  useGetCustomerListSearchQuery,
+  useLazyGetCustomerListSearchQuery,
+  useGetCustomerPartyAccountQuery,
+  useLazyGetCustomerPartyAccountQuery,
+  useCreateCustomerReminderMutation,
+  useSendSMSToCustomersMutation,
+  useLazyRemoveCustomerReminderQuery,
+  useGetRemindersQuery,
+  useLazyGetRemindersQuery,
+  useGetCustomerSMSTemplateQuery,
+  useLazyGetCustomerSMSTemplateQuery,
+  useGetInvoicesTableListQuery,
+  useLazyGetInvoicesTableListQuery,
+  useUpdateMobileNumberMutation,
+  useGetCustomerByIdQuery,
   useLazyGetCustomerByIdQuery,
-  useLazySearchCustomerQuery,
-} = customerApi;
+  useDownloadLedgerQuery,
+  useLazyDownloadLedgerQuery,
+  useGetCheckinDetailsQuery,
+  useLazyGetCheckinDetailsQuery,
+  useGetMessageHistoryQuery,
+  useLazyGetMessageHistoryQuery,
+} = customersApi;

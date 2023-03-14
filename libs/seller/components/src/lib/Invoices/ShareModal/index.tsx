@@ -35,38 +35,32 @@ const ShareModal = ({
   subjectText,
   bodyText,
   isLoading,
-  // getInviteLink,
   setShowAddNumberModal,
-  // getCustomerDetails,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
   const [mobileNumber, setMobileNumber] = useState('');
-  const [getInviteLink] = useLazyGetPaymentLinkQuery();
-  const [getCustomerDetails] = useLazyGetCustomerByIdQuery();
+  const [fetchInviteLink, inviteLinkRes] = useLazyGetPaymentLinkQuery();
+  const [fetchCustomerDetails, customerDetailsRes] =
+    useLazyGetCustomerByIdQuery();
   useEffect(() => {
     const getLink = async () => {
-      try {
-        const response = await getInviteLink({
-          workspaceId: customerDetails.workspaceId,
-          inviteId: customerDetails.inviteId,
-        }).unwrap();
-        setLink(response.linkURL);
-      } catch (error) {
-        console.error(error);
+      await fetchInviteLink({
+        workspaceId: customerDetails.workspaceId,
+        inviteId: customerDetails.inviteId,
+      });
+      if (inviteLinkRes?.data) {
+        setLink(inviteLinkRes?.data?.linkURL);
       }
     };
     const getCustomer = async () => {
-      try {
-        const response = await getCustomerDetails({
-          workspaceId: customerDetails.workspaceId,
-          inviteId: customerDetails.inviteId,
-        }).unwrap();
-        response?.records && setMobileNumber(response?.records[0]?.phone);
-      } catch (error) {
-        console.error(error);
-      }
+      await fetchCustomerDetails(
+        customerDetails.inviteId,
+        customerDetails.workspaceId
+      );
+      customerDetailsRes?.data &&
+        setMobileNumber(customerDetailsRes?.data?.records[0]?.phone);
     };
     getLink();
     getCustomer();

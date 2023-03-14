@@ -1,75 +1,577 @@
-export interface UpdateMobileRequest {
+export interface InviteIds {
+  inviteId?: string;
+  profilePic?: string;
+  companyName?: string;
+}
+export interface RemindersFrequency {
+  weekDay?: string;
+  monthDay?: number;
+  scheduleType?: string;
+}
+
+export interface ReminderPayload {
+  isSMS?: boolean;
+  isEmail?: boolean;
+  isWhatsapp?: boolean;
+  scheduledTime?: string;
+  triggerAmount?: number;
+  inviteIds?: InviteIds[];
+  workspaceId?: string;
+  reminderFrequency?: RemindersFrequency[];
+}
+export type CreateCustomerReminderRequest = ReminderPayload;
+
+export interface CreateCustomerReminderResponse {
+  reminderRecords?: ReminderRecord[];
+  responseStatus?: string;
+  statusCode?: number;
+}
+
+export interface CustomerListResponse {
+  records?: Customer[];
+  totalCount: number | null;
+  startRecord: number | null;
+  endRecord: number | null;
+}
+
+interface BankAccount {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  accountNumber: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
+  bankCity: string;
+  bankStateCode: string;
+  bankCountryCode: string;
+  utr: string;
+  branch: string;
+  micr: string;
+  accessType: string;
+  upiId: string;
+  isUsedForSettlement: boolean;
+  isUsedForCashBack: boolean;
+  status: string;
+}
+
+export interface Profile {
+  id: string;
+}
+
+interface LastPayment {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: Date;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: any;
+  proofOfPayment?: any;
+  approvedBy?: any;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: any;
+  instrumentDate?: any;
+  bankName?: any;
+  bankAccountNumber?: any;
+  bankReference?: any;
+  channel?: any;
+  cardNumber?: any;
+  cardNetwork?: any;
+  cardType?: any;
+  bankCode?: any;
+  upiId?: any;
+  narration: string;
+  source: string;
+  teamMemberId: string;
+}
+interface DueInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: any;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}
+
+export interface CustomerPartyAccountBook {
+  overdueAmount: number;
+  lastPayment: LastPayment;
+  dueInvoice: DueInvoice;
+  totalCredit?: number;
+  totalDebit?: number;
+  openingBalance?: number;
+  outStandingBalance?: number;
+}
+
+interface Ledger {
+  id: string;
+  transactionDate: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  docNumber: string;
+  narration: string;
+  creditAmount: number;
+  debitAmount: number;
+  balance: number;
+  transactionType: string;
+}
+
+export interface LedgerListResponse {
+  partyAccountBook: Ledger[];
+  totalPartyAccountBook: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Visits {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  userId: string;
+  customerId: string;
+  lat: string;
+  lng: string;
+  visitedDateTime?: string;
+}
+
+export interface CustomerInvoicesEntity {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  invoiceAmount: number;
+  irn: string;
+  customerName: string;
+  customerPhoneNumber?: string;
+  docType: string;
+  docNumber: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+  eInvoice?: null[] | null;
+  payments: any[];
+  isSelected?: boolean;
+  paidAmount?: string;
+  dueDate: string;
+  pendingAmount?: string;
+  amountCleared: number;
+  status: string;
+  outStandingAmount: 0;
+}
+export interface CustomerPaymentInvoices {
+  invoices?: CustomerInvoicesEntity[] | null;
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  pageNo: number;
+}
+
+interface AccountDetails {
+  virtualVpaId: string;
+  vAccountId: string;
+  inviteId: string;
+  upi: string;
+  accountNumber: string;
+  ifsc: string;
+  qrCode: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface MessageHistory {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  eventType?: string;
+  inviteId: string;
+  workspaceId: string;
+  sentMessageCount: number;
+  deleveredMessageCount: number;
+  failedMessageCount: number;
+  lastFailedMessageTime?: string;
+  lastSuccessMessageTime: string;
+  lastMessageBody: string;
+}
+
+export interface CustomerPaymentErrorDetails {
+  orderAmount?: string;
+  orderId?: string;
+  paymentMode?: string;
+  referenceId?: string;
+  signature?: string;
+  txMsg?: string;
+  txStatus?: string;
+  txTime?: string;
+}
+
+export interface CustomerPaymentsTransactionsEntity {
+  id: string;
+  transactionId: number;
+  customerName: string;
+  transactionDate: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: string;
+  bankName: string;
+  narration?: string;
+  inviteId: string;
+  workspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  invoices?: string[];
+  paymentInvoiceMap?: {
+    invoice: CustomerInvoicesEntity;
+    amountCleared: number;
+  }[];
+  teamMemberId: string;
+  channel?: string;
+  cardNumber?: string;
+  cardNetwork?: string;
+  cardType?: string;
+  upiId?: string;
+  bankAccountNumber?: string;
+  bankCode?: string;
+  paymentId?: string;
+  cardCountry: string;
+  collectedBy?: string;
+  paymentDate?: string;
+  errorDetails?: {
+    responseCode: string;
+    paymentResponseMsg: string;
+    paymentResponse: CustomerPaymentErrorDetails;
+  };
+  bankReference?: string;
+}
+
+export interface PaymentTransactions {
+  payments?: CustomerPaymentsTransactionsEntity[] | null;
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  pageNo?: number;
+}
+
+interface Customer {
+  id: string;
+  phone?: string;
+  senderUserId: string;
   senderWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  gstin?: string;
+  businessPAN?: string;
+  distributorCode: string;
+  postalCode?: string;
+  physicalAddress?: string;
+  companyName: string;
+  stateId?: string;
+  countryId?: string;
+  mobile?: string;
+  cityName?: string;
+  name?: string;
+  email?: string;
+  spaceName?: string;
+  address: string;
+  profilePic: string;
+  wgstin?: string;
+  workspaceMembersCount: number;
+  bankAccount: BankAccount;
+  profile: Profile;
+  sellerWorkspaceId: string;
+  inviteId: string;
+  city: string;
+  totalDebit: number;
+  totalCredit: number;
+  outStandingBalance: number;
+  openingBalance: number;
+  overdueAmount: number;
+  partyAccountBook: CustomerPartyAccountBook;
+  lastPayment: LastPayment;
+  dueInvoice: DueInvoice;
+  Ledger: LedgerListResponse;
+  visits: Visits[];
+  accountDetails: AccountDetails;
+  Invoices: CustomerPaymentInvoices;
+  Payments: PaymentTransactions;
+  messageHistory?: MessageHistory;
+  customerCode?: string;
+  lastPaymentDate?: Date;
+  dueDate?: Date;
+  isSelected?: boolean;
+}
+
+export type OutStandingCustomers = Array<Customer>;
+
+export type Customers = { [id: string]: Customer };
+
+export interface CustomerPartyAccount {
+  customers: Customer[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface CustomerListRequest {
+  includeWorkspaceMembers?: number;
+  includeCustomerGroupAssignments?: number;
+  pageNo?: number;
+  pageSize?: number;
+  workspaceId: string;
+}
+export interface CustomerSearchListRequest {
+  workspaceId: string;
+  searchKey?: string;
+  customerGroupIds?: string[];
+  customerCode?: string;
+  inviteIds?: any[];
+  includeCustomerGroupAssignments: number;
+  includeWorkspaceMembers: number;
+}
+
+export interface LedgerDate {
+  startDate: string;
+  endDate: string;
+}
+
+export interface CustomerPartyAccountRequest {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  startDate: string;
+  endDate: string;
+  includeLastPayment: boolean;
+  pageSize: number;
+  pageNo: number;
+  includeDueInvoice: boolean;
+  includeOpeningBalance: boolean;
+}
+
+export type CustomerPartyAccountResponse = CustomerPartyAccount;
+
+export interface SendSMSToCustomersRequest {
+  workspaceId: string;
+  inviteIds: string[];
+  communicationType: string;
+}
+
+export interface SendSMSToCustomersResponse {
+  responseStatus?: string;
+  statusCode?: number;
+  message?: string;
+}
+
+export interface RemoveCustomerReminderRequest {
+  workspaceId: string;
+  inviteId: string[];
+}
+
+export interface RemoveCustomerReminderResponse {
+  statusCode?: number;
+  responseStatus?: string;
+}
+
+interface ReminderJobHistory {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  reminderId: string;
+  reminderFrequencyId: string;
+  isSentEmail: boolean;
+  isSentWhatsapp: boolean;
+  isSentSMS: boolean;
+  lastInitiatedDate: string;
+  lastSentEmailDate: string;
+  lastSentSMSDate: string;
+  lastSentWhatsappDate: string;
+  status: string;
+}
+interface Frequency {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  weekDay: string;
+  monthDay: number;
+  scheduledDate: string;
+  scheduleType: string;
+  reminderId: string;
+  reminderJobHistory: ReminderJobHistory;
+}
+export interface ReminderRecord {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isSMS: boolean;
+  isEmail: boolean;
+  isIVR?: boolean;
+  isWhatsapp: boolean;
+  inviteId: string;
+  workspaceId: string;
+  scheduledTime: string;
+  triggerAmount: number;
+  reminderFrequency: Frequency[];
   phone: string;
+  email: string;
+  customerName: string;
+  triggerAmountOperator?: string;
+  triggerAfter?: number;
+  isCloudNotification?: boolean;
+  isSelected?: boolean;
+}
+export interface RemindersRequest {
+  workspaceId: string;
+}
+
+export type RemindersResponse = CreateCustomerReminderResponse;
+
+export interface CustomerSMSTemplateRequest {
+  workspaceId: string;
+  inviteId: string[];
+  communicationType: string;
+}
+
+export interface CustomerSMSTemplateResponse {
+  statusCode?: number;
+  responseStatus?: string;
+  body?: string;
+}
+
+export interface LedgerSearchFilterInputs {
+  startDate?: string;
+  endDate?: string;
+  type?: string;
+  searchKey?: string;
+  filter?: string;
+}
+
+export interface CustomerAccountDetails {
+  virtualVpaId: string;
+  vAccountId: string;
+  inviteId: string;
+  upi: string;
+  accountNumber: string;
+  ifsc: string;
+  qrCode: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export type AccountDetailsRes = CustomerAccountDetails;
+export interface AccountDetailsReq {
   inviteId: string;
 }
 
-export interface CustomerRecords {
-  records: CustomerRecord[];
+export type InvoicesTableListResponse = CustomerPaymentInvoices;
+
+export interface InvoicesTableListRequest {
+  endDate: string;
+  startDate: string;
+  pageNo: number;
+  pageSize: number;
+  sortBy: string;
+  sortDirection: string;
+  workspaceId: string;
+  inviteId: string;
+  docNumber: string;
+}
+
+export interface UpdateMobileNumberRequest {
+  inviteId: string;
+  senderWorkspaceId: string;
+  phone: string;
+}
+
+export interface UpdateMobileNumberResponse {
+  statusCode?: string;
+  responseStatus?: string;
+}
+
+export interface InvitedCustomerRecord {
+  id: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  createdDate: Date;
+  updatedDate: Date;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: string;
+  companyName: string;
+  stateId: string;
+  countryId: string;
+  mobile: null;
+  cityName: string;
+  name: string;
+  email: string;
+  spaceName: null;
+  address: null;
+  profilePic: null;
+  wgstin: null;
+}
+export interface InvitedCustomer {
+  records: InvitedCustomerRecord[];
   totalCount: number;
   startRecord: number;
   endRecord: number;
 }
 
-export interface CustomerRecord {
-  id: string;
-  phone: string;
-  senderUserId: string;
-  senderWorkspaceId: string;
-  status: string;
-  createdDate: Date;
-  updatedDate: Date;
-  gstin: string;
-  businessPAN: string;
-  distributorCode: string;
-  postalCode: string;
-  physicalAddress: string;
-  companyName: string;
-  stateId: string;
-  countryId: string;
-  mobile: string;
-  cityName: string;
-  name: string;
-  email: string;
-  spaceName: string;
-  address: string;
-  profilePic: string;
-  wgstin: string;
-}
+export type CustomerByIdResponse = InvitedCustomer;
 
-export interface CustomerSearchResponse {
-  id: string;
+export interface CustomerByIdRequest {
   inviteId: string;
-  name: string;
-  email: string;
-  companyName: string;
-  gstin: string;
-  businessPAN: string;
-  distributorCode: string;
-  postalCode: string;
-  physicalAddress: string;
-  token: string;
-  cityId: string;
-  districtId: string;
-  cityName: string;
-  createdDate: Date;
-  updatedDate: Date;
-  fulfillmentLocationCode: string;
-  countryId: string;
-  stateId: string;
-  invite: Invite;
+  workspaceId: string;
 }
 
-export interface Invite {
-  id: string;
-  phone: string;
-  inviteType: string;
-  userType: string;
-  senderUserId: string;
-  invitedUserId: string;
-  senderWorkspaceId: string;
-  invitedWorkspaceId: string;
-  status: string;
-  createdDate: Date;
-  updatedDate: Date;
+export type MessageHistoryRequest = CustomerByIdRequest;
+
+export type MessageHistoryResponse = MessageHistory;
+
+export interface DownloadLedgerRequest {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  startDate: string;
+  endDate: string;
+  searchKey: string;
+  filter: string;
+  pageNo: number;
+  pageSize: number;
 }

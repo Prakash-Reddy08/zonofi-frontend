@@ -1,5 +1,4 @@
-import { Invoice } from '../invoice';
-
+import { Invoice, InvoicesEntity } from '../invoice';
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;
@@ -629,4 +628,60 @@ export interface RecivedPaymentList {
   noOfInvoices: number;
   customerName: string;
   narration: string;
+}
+interface PaymentErrorDetails {
+  orderAmount?: string;
+  orderId?: string;
+  paymentMode?: string;
+  referenceId?: string;
+  signature?: string;
+  txMsg?: string;
+  txStatus?: string;
+  txTime?: string;
+}
+
+export interface PaymentsTransactionsEntity {
+  id: string;
+  transactionId: number;
+  customerName: string;
+  transactionDate: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: string;
+  bankName: string;
+  narration?: string;
+  inviteId: string;
+  workspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  invoices?: string[];
+  paymentInvoiceMap?: { invoice: InvoicesEntity; amountCleared: number }[];
+  teamMemberId: string;
+  channel?: string;
+  cardNumber?: string;
+  cardNetwork?: string;
+  cardType?: string;
+  upiId?: string;
+  bankAccountNumber?: string;
+  bankCode?: string;
+  paymentId?: string;
+  cardCountry: string;
+  collectedBy?: string;
+  paymentDate?: string;
+  errorDetails?: {
+    responseCode: string;
+    paymentResponseMsg: string;
+    paymentResponse: PaymentErrorDetails;
+  };
+  bankReference?: string;
+  paymentSettleMent?: {
+    id: string;
+    settlementAmount: number;
+    settlementStatus: string;
+    settlementUtr: string;
+  };
 }

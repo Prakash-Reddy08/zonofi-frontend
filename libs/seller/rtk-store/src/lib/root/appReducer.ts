@@ -26,6 +26,7 @@ import { threadsSlice } from '../threads';
 import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
 import { dayBookSlice } from '../daybook';
+import { customersSlice } from '../customers';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -47,6 +48,7 @@ const appReducer = combineReducers({
   [channelsSlice.name]: channelsSlice.reducer,
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   [customerGroupSlice.name]: customerGroupSlice.reducer,
+  [customersSlice.name]: customersSlice.reducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   [inviteSlice.name]: inviteSlice.reducer,
   [onboardingSlice.name]: onboardingSlice.reducer,

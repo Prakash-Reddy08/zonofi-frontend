@@ -7,7 +7,7 @@ import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
 } from '../../../Payments/helpers';
-import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
+import { PaymentsTransactionsEntity } from '@zonofi/seller-rtk-store';
 import { PaymentModeObj } from '../../../Payments';
 import _ from 'lodash';
 
