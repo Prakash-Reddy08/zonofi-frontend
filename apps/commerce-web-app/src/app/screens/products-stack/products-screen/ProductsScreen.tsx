@@ -109,7 +109,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey]);
+  }, [searchKey, appliedFilters]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {

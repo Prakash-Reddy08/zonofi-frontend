@@ -34,6 +34,7 @@ import {
   addStringInputItems,
   updateStringInputItems,
   productsList,
+  divisionsList,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -49,6 +50,7 @@ interface SmartFilterProps {
   hierarchyRoutesList?: any;
   salesPage?: boolean;
   productsList?: any;
+  divisionsList?: any;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -56,6 +58,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
   customersList,
   productsList,
+  divisionsList,
   booleanInputItemOptions,
   stringInputItemOptions,
   hierarchyRoutesList,
@@ -84,18 +87,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                   customerWorksapceId: selectedPrincipal?.workspaceId,
                 });
             break;
-          // case ListInputItemOptions.productsDivisions:
-          //   break;
-          // case ListInputItemOptions.productsFacets:
-          //   salesPage
-          //     ? productsFacetsList({
-          //         workspaceId: workspaceId,
-          //       })
-          //     : productsFacetsList({
-          //         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-          //         customerWorksapceId: selectedPrincipal?.workspaceId,
-          //       });
-          //   break;
+          case ListInputItemOptions.divisions:
+            divisionsList(workspaceId);
+            break;
           default:
             break;
         }
@@ -382,6 +376,7 @@ const mapDispatchToProps = {
   customersList: customersList,
   hierarchyRoutesList: hierarchyRoutesList,
   productsList: productsList,
+  divisionsList: divisionsList,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);

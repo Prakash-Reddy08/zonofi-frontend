@@ -133,7 +133,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
             id: x.userId ?? `${i}`,
             customerCode: x.customerCode ?? '-',
             customerName: x.name ?? '-',
-            mobile: x.phone,
+            mobile: x.phone ?? '',
           };
         })
       );

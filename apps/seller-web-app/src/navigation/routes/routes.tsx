@@ -959,7 +959,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-            !(workSpacesPresentInStore && !isSuccess) ? (
+              !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1069,19 +1069,16 @@ const renderAppSidebar = (
   const user = userOperations.getUser();
   let { path, params } = getPathAndParamsFromLocation(window.location);
 
-  let tabName = path.split('/')[1];
 
-  const salesWorkspaceIds = !_.isEmpty(
-    envConfig.getConfigValue('SALES_WORKSPACE_IDs')
-  )
-    ? envConfig.getConfigValue('SALES_WORKSPACE_IDs').split(',')
-    : [];
-
-  const workspaceId = user.id;
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
+
+  const communicationAppV1WIds = envConfig
+    .getConfigValue('COMMUNICATION_APP_V1_WIDs')
+    .split(',');
+
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1144,7 +1141,7 @@ const renderAppSidebar = (
               </View>
             </View>
           )}
-          {/* {prop.path === 'channels' && (
+          {communicationAppV1WIds?.includes(user?.workspaceId) && prop.path === 'channels' && (
             <View
               style={{
                 height: 49,
@@ -1156,7 +1153,7 @@ const renderAppSidebar = (
                 size={24}
                 color={
                   path.includes('admin/threads/chat') ||
-                  path.includes('admin/channels')
+                    path.includes('admin/channels')
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
@@ -1167,7 +1164,7 @@ const renderAppSidebar = (
                   marginBottom: 10,
                   color:
                     path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
+                      path.includes('admin/channels')
                       ? '#64e6ba'
                       : '#a1a3b4',
                   textAlign: 'center',
@@ -1193,9 +1190,9 @@ const renderAppSidebar = (
                 </View>
               )}
             </View>
-          )} */}
+          )}
 
-          {prop.path === 'communication' && (
+          {!communicationAppV1WIds?.includes(user?.workspaceId) && prop.path === 'communication' && (
             <View
               style={{
                 alignItems: 'center',
