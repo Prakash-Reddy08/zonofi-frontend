@@ -1,4 +1,4 @@
-import { dispatch, updateFilterInfo } from '@zonofi/seller-store';
+import { dispatch, updateDateFilter } from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import { DayFilterOption } from '../types/enum';
 
@@ -52,7 +52,7 @@ export const getFiscalDates = () => {
 
 export const updateDateFilters = (segment, startDate, endDate, selectedId) => {
   dispatch(
-    updateFilterInfo({
+    updateDateFilter({
       segment: segment,
       startDate: startDate,
       endDate: endDate,

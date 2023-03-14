@@ -4,36 +4,44 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { EntityType } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import { PaymentTimelineItem } from './PaymentTimelineItem';
 import OnHoverScrollContainer from '../../CustomScrollDiv';
+import {
+  getDayBookLastRefreshedDateTime,
+  useAppSelector,
+  useLazyGetEventsQuery,
+  getEvents,
+  EntityType,
+} from '@zonofi/seller-rtk-store';
 
 export interface TimeLineProps {
-  getEvents: any;
   workSpaceId: string;
   entityTypes?: EntityType[];
   headerText?: string;
-  lastRefreshedDateTime?: number;
-  events: any;
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
-  getEvents,
   workSpaceId,
   entityTypes,
   headerText,
-  lastRefreshedDateTime,
-  events,
 }) => {
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
   const [stopFetching, setStopFetching] = useState(false);
 
+  const lastRefreshedDateTime = useAppSelector(getDayBookLastRefreshedDateTime);
+  const events = useAppSelector(getEvents);
+  const [fetchEvents, response] = useLazyGetEventsQuery();
+
   useEffect(() => {
-    if (workSpaceId) {
-      getEventsFromServer();
-    }
+    fetchEvents({
+      workspaceId: workSpaceId,
+      params: {
+        startDate: moment().format('MM-DD-YYYY'),
+        pageNo: pageNo,
+      },
+    });
   }, [workSpaceId, pageNo]);
 
   useEffect(() => {
@@ -48,16 +56,11 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     }
   }, [events]);
 
-  const getEventsFromServer = async () => {
-    const response = await getEvents({
-      workspaceId: workSpaceId,
-      pageNo,
-      startDate: getToday().id,
-    });
-    if (!response?.payload?.length) {
+  useEffect(() => {
+    if (!response?.data?.length) {
       setStopFetching(true);
     }
-  };
+  }, [response?.data]);
 
   const applyReadNotification = (data: any) => {
     return data?.map((item) => ({

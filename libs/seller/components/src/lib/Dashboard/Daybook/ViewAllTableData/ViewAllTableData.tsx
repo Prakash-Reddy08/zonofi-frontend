@@ -10,11 +10,15 @@ import Header from './Header';
 import { useRoute } from '@react-navigation/native';
 import TableData from './TableData';
 import {
-  userOperations,
   paymentsOperations,
   paymentInvoiceOperations,
-  dayBookOperations,
 } from '@zonofi/seller-store';
+import {
+  useLazyDownloadOutstandingSummaryQuery,
+  useLazyDownloadTeamMemberCollectionQuery,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { connect } from 'react-redux';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
@@ -31,16 +35,20 @@ interface SelectState {
   selected: boolean;
 }
 const ViewAllTableData = ({
-  workspaceId,
   getPaymentsDaybookData,
   getInvoicesDaybookData,
   getAllIdsFromServer,
   triggerSMS,
   smartFilter,
-  downloadCollectionSummary,
-  downloadOutstandingSummary,
   getCommunicationTemplateData,
 }) => {
+  const [downloadCollection, collectionDownloadResponse] =
+    useLazyDownloadTeamMemberCollectionQuery();
+  const [downloadOutstanding, outstandingDownloadResponse] =
+    useLazyDownloadOutstandingSummaryQuery();
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const [collectionDownloadType, setCollectionDownloadType] = useState('');
+  const [outstandingDownloadType, setOutstandingDownloadType] = useState('');
   const route = useRoute();
   const [smsState, setSMSState] = useState({
     loading: false,
@@ -457,6 +465,7 @@ const ViewAllTableData = ({
   const [isDownload, setIsDownload] = useState(true);
 
   const handleCollectionDownload = async (type) => {
+    setCollectionDownloadType(type);
     setIsDownload(false);
     let fromDate;
     let toDate;
@@ -484,43 +493,50 @@ const ViewAllTableData = ({
             onlyCheques: true,
             reportType: 'CHEQUE_REPORT',
           };
-    fileName =
-      route.name === 'collection' ? 'collection_summary' : 'cheques_deposited';
-    const response = await downloadCollectionSummary(payloadObj);
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `${fileName}.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
+    downloadCollection(payloadObj);
   };
 
+  useEffect(() => {
+    if (collectionDownloadResponse?.isSuccess) {
+      const fileName =
+        route.name === 'collection'
+          ? 'collection_summary'
+          : 'cheques_deposited';
+      DocumentDownloaderWeb.downloadText(
+        collectionDownloadResponse?.data,
+        `${fileName}.${collectionDownloadType === 'CSV' ? 'csv' : 'pdf'}`
+      );
+      setIsDownload(true);
+    }
+  }, [collectionDownloadResponse]);
+
   const handleOutstandingDownload = async (type) => {
+    setOutstandingDownloadType(type);
     setIsDownload(false);
     let fromDate;
     let toDate;
     fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
-    const response = await downloadOutstandingSummary({
+    downloadOutstanding({
       sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `outstanding_summary.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (outstandingDownloadResponse?.isSuccess) {
+      DocumentDownloaderWeb.downloadText(
+        outstandingDownloadResponse?.data,
+        `outstanding_summary.${
+          outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
+        }`
+      );
+      setIsDownload(true);
+    }
+  }, [outstandingDownloadResponse]);
 
   const handlePDF = async () => {
     ['collection', 'deposited'].includes(route?.name)
@@ -766,24 +782,14 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId: workspaceId,
-  };
-};
-
 const mapDispatchToProps = {
   getPaymentsDaybookData: paymentsOperations.getPaymentsDaybookData,
   getInvoicesDaybookData: paymentInvoiceOperations.getInvoicesDaybookData,
   getAllIdsFromServer: paymentInvoiceOperations.getAllIdsFromServer,
   triggerSMS: paymentInvoiceOperations.sendSMS,
   smartFilter: paymentInvoiceOperations.smartFilter,
-  downloadCollectionSummary: dayBookOperations.downloadCollectionSummary,
-  downloadOutstandingSummary: dayBookOperations.downloadOutstandingSummary,
   getCommunicationTemplateData:
     paymentInvoiceOperations.getCommunicationTemplateData,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(ViewAllTableData);
+export default connect(null, mapDispatchToProps)(ViewAllTableData);

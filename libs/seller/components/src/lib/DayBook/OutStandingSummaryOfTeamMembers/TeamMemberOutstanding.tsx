@@ -8,22 +8,20 @@ import { getFiscalDates } from '../helpers/helpers';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  dayBookOperations,
-  userOperations,
-  workspacesOperations,
   dispatch,
   updateInviteId,
   getCustomerState,
   getCustomerPartyAccount,
-  ledgerInformation,
-  invoiceInformation,
-  paymentInformation,
   getCustomerSearchList,
 } from '@zonofi/seller-store';
+import {
+  getDateFilters,
+  useLazyGetOutstandingRouteSummaryQuery,
+  SelectedDateFilterType,
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+  useLazyDownloadOutstandingSummaryQuery,
+} from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
@@ -34,21 +32,13 @@ import {
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
 
-const TeamMemberOutstanding = ({
-  getOutstandingByTeamMember,
-  workspace,
-  downloadOutstandingSummary,
-}) => {
+const TeamMemberOutstanding = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  const user = userOperations.getUser();
-  const customerState = useAppSelector(getCustomerState);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  // const customerState = useAppSelector(getCustomerState);
+  const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING
-    ];
-  const dayBookData = useAppSelector(getDayBookState);
+    selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING];
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -64,10 +54,19 @@ const TeamMemberOutstanding = ({
     sortBy: '',
     sortDirection: true,
   });
+  const [fetch, response] = useLazyGetOutstandingRouteSummaryQuery();
+  const [downloadFile, downloadResponse] =
+    useLazyDownloadOutstandingSummaryQuery();
+
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const sellerWorkspaceId = useAppSelector(
+    getPrincipalWorkspaceDetails
+  )?.sellerId;
+  const [downloadType, setDownloadType] = useState('');
 
   const getData = async () => {
     const payload = {
-      sellerWorkspaceId: workspace?.id,
+      sellerWorkspaceId: sellerWorkspaceId,
       startDate:
         date?.type === 'Select Date'
           ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
@@ -83,11 +82,16 @@ const TeamMemberOutstanding = ({
       sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
       sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
-    const res = await getOutstandingByTeamMember(payload);
-    setStartRecord(res?.startRecord);
-    setEndRecord(res?.endRecord);
-    setTotalCount(res?.totalInvoices);
+    fetch(payload);
   };
+
+  useEffect(() => {
+    if (response?.isSuccess) {
+      setStartRecord(response?.data?.startRecord);
+      setEndRecord(response?.data?.endRecord);
+      setTotalCount(response?.data?.totalInvoices);
+    }
+  }, [response]);
   const onNextPage = () => {
     setPageNo(pageNo + 1);
   };
@@ -99,6 +103,7 @@ const TeamMemberOutstanding = ({
   const [isDownload, setIsDownload] = useState(true);
 
   const handleDownload = async (type) => {
+    setDownloadType(type);
     setIsDownload(false);
     let toDate;
     let fromDate;
@@ -108,23 +113,26 @@ const TeamMemberOutstanding = ({
         ? moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : getFiscalDates().thisFiscalStart;
 
-    const response = await downloadOutstandingSummary({
-      sellerWorkspaceId: workspace?.id,
+    downloadFile({
+      sellerWorkspaceId: sellerWorkspaceId,
       startDate: fromDate,
       endDate: toDate,
       teamMemberId: route.params['teamMemberId'],
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `${route.params['teamMemberId']}.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      DocumentDownloaderWeb.downloadText(
+        downloadResponse?.data,
+        `${route.params['teamMemberId']}.${
+          downloadType === 'CSV' ? 'csv' : 'pdf'
+        }`
+      );
+      setIsDownload(true);
+    }
+  }, [downloadResponse]);
 
   const setValue = (val) => {
     setSort({
@@ -323,35 +331,35 @@ const TeamMemberOutstanding = ({
           );
         },
         accessor: (data) => {
-          const handleClickCustomer = (inviteId, customerName) => {
-            dispatch(updateInviteId(inviteId));
-            dispatch(
-              getCustomerSearchList({
-                workspaceId: user.workspaceId,
-                searchKey: customerName,
-              })
-            );
-            let ledgerDate = {
-              startDate: customerState?.ledgerSearchFilterInputs.startDate,
-              endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-            };
-            const payloadObj = {
-              workspaceId: user.workspaceId,
-              inviteId: inviteId,
-              dates: ledgerDate,
-            };
+          // const handleClickCustomer = (inviteId, customerName) => {
+          //   dispatch(updateInviteId(inviteId));
+          //   dispatch(
+          //     getCustomerSearchList({
+          //       workspaceId: workspaceId,
+          //       searchKey: customerName,
+          //     })
+          //   );
+          //   let ledgerDate = {
+          //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
+          //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          //   };
+          //   const payloadObj = {
+          //     workspaceId: workspaceId,
+          //     inviteId: inviteId,
+          //     dates: ledgerDate,
+          //   };
 
-            dispatch(getCustomerPartyAccount(payloadObj));
+          //   dispatch(getCustomerPartyAccount(payloadObj));
 
-            navigation.reset({
-              //@ts-ignore
-              routes: [{ name: 'payments' }],
-            });
-            //@ts-ignore
-            navigation.navigate('customers', {
-              screen: 'profile',
-            });
-          };
+          //   navigation.reset({
+          //     //@ts-ignore
+          //     routes: [{ name: 'payments' }],
+          //   });
+          //   //@ts-ignore
+          //   navigation.navigate('customers', {
+          //     screen: 'profile',
+          //   });
+          // };
           return (
             <div
               style={{
@@ -361,7 +369,7 @@ const TeamMemberOutstanding = ({
             >
               <div
                 onClick={() => {
-                  handleClickCustomer(data.inviteId, data.customerName);
+                  // handleClickCustomer(data.inviteId, data.customerName);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -617,25 +625,20 @@ const TeamMemberOutstanding = ({
       <>
         <CardName
           title={'Name'}
-          subTitle={`${
-            dayBookData?.outstandingByTeamMember?.summary?.teamMemberName ?? '-'
-          } ${
-            dayBookData?.outstandingByTeamMember?.summary?.teamMemberMobile ??
-            '-'
+          subTitle={`${response?.data?.summary?.teamMemberName ?? '-'} ${
+            response?.data?.summary?.teamMemberMobile ?? '-'
           }`}
           address={'Nagol'}
           color={Colors.maximumBlue}
         />
         <Card
           title={'Customers'}
-          amount={
-            dayBookData?.outstandingByTeamMember?.summary?.customerCount ?? 0
-          }
+          amount={response?.data?.summary?.customerCount ?? 0}
           color={Colors.maximumBlue}
         />
         <Card
           title={'Invoices Due'}
-          amount={dayBookData?.outstandingByTeamMember?.totalInvoices ?? 0}
+          amount={response?.data?.totalInvoices ?? 0}
           color={Colors.zonoMellowYellow}
         />
 
@@ -669,12 +672,12 @@ const TeamMemberOutstanding = ({
 
   useEffect(() => {
     getData();
-  }, [date, workspace?.id, pageNo, sortBy]);
+  }, [date, sellerWorkspaceId, pageNo, sortBy]);
 
   return (
     <ViewAll
       columns={columns}
-      data={dayBookData?.outstandingByTeamMember?.invoices ?? []}
+      data={response?.data?.invoices ?? []}
       title={'Outstanding by team member'}
       navigation={() => {}}
       startRecord={startRecord}
@@ -689,31 +692,11 @@ const TeamMemberOutstanding = ({
       showPagination={true}
       handleDownload={handleDownload}
       isDownload={isDownload}
-      disableDownload={
-        dayBookData?.outstandingByTeamMember?.invoices?.length > 0
-      }
+      disableDownload={response?.data?.invoices?.length > 0}
       noDataMessage={'No Outstanding By Team Member Data Found'}
-      isLoading={dayBookData?.outstandingByTeamMemberLoadingState}
+      isLoading={response?.isSuccess}
       SummaryCards={SummaryCards}
     />
   );
 };
-
-const mapDispatchToProps = {
-  getOutstandingByTeamMember: dayBookOperations.getOutstandingByTeamMember,
-  downloadOutstandingSummary: dayBookOperations.downloadOutstandingSummary,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  return {
-    workspace: workspace,
-  };
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(TeamMemberOutstanding);
+export default TeamMemberOutstanding;
