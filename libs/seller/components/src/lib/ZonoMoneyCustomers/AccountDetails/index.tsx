@@ -12,7 +12,7 @@ import {
   useAppSelector,
   getInviteId,
   getCustomerState,
-  useLazyGetAccountDetailsQuery
+  useGetAccountDetailsMutation
 } from '@zonofi/seller-rtk-store';
 
 import QRCode from '../QRCode';
@@ -26,7 +26,7 @@ const AccountDetails = () => {
   const inviteId = useAppSelector(getInviteId);
   const customerState = useAppSelector(getCustomerState);
   const accountDetails = customerState?.customers[inviteId]?.accountDetails;
-  const [fetchAccountDetails] = useLazyGetAccountDetailsQuery()
+  const [fetchAccountDetails] = useGetAccountDetailsMutation()
   useEffect(() => {
     if (inviteId) {
       fetchAccountDetails({inviteId});

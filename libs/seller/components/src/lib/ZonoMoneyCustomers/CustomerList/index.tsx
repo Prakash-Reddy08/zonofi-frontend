@@ -113,10 +113,13 @@ const CustomerList = (props: any) => {
 
   const onInviteViaEmail = async (payload) => {
     await inviteViaEmail(payload);
+  };
+
+  React.useEffect(() => {
     if (inviteResponse?.data?.success) {
       setInviteSuccessModal(true);
     }
-  };
+  },[inviteResponse?.data])
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (

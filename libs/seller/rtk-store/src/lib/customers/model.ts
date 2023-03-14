@@ -362,6 +362,8 @@ export interface CustomerSearchListRequest {
   customerGroupIds?: string[];
   customerCode?: string,
   inviteIds?: any[];
+  includeCustomerGroupAssignments: number,
+  includeWorkspaceMembers: number,
 }
 
 export interface LedgerDate {
@@ -370,9 +372,15 @@ export interface LedgerDate {
 }
 
 export interface CustomerPartyAccountRequest {
-  dates: LedgerDate,
-  inviteId: string,
-  workspaceId: string,
+  sellerWorkspaceId: string;
+  inviteId: string;
+  startDate: string;
+  endDate: string;
+  includeLastPayment: boolean;
+  pageSize: number;
+  pageNo: number;
+  includeDueInvoice: boolean;
+  includeOpeningBalance: boolean;
 }
 
 export type CustomerPartyAccountResponse = CustomerPartyAccount
@@ -484,18 +492,10 @@ export interface CustomerAccountDetails {
   responseStatus: string;
 }
 
-export interface AccountDetailsRes {
-  virtualVpaId: string;
-  vAccountId: string;
+export type AccountDetailsRes = CustomerAccountDetails;
+export interface AccountDetailsReq {
   inviteId: string;
-  upi: string;
-  accountNumber: string;
-  ifsc: string;
-  qrCode: string;
-  statusCode: number;
-  responseStatus: string;
-}
-
+} 
 
 export type InvoicesTableListResponse = CustomerPaymentInvoices
 

@@ -4,3 +4,4 @@ export * from './schemes-stack';
 export * from './loading-screen';
 export * from './ledger-stack';
 export * from './sales-settings-stack';
+export * from './customer-stack';

@@ -109,9 +109,15 @@ const CustomersList = () => {
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
     const payloadObj = {
-      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       inviteId: id,
-      dates: ledgerDate,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
     };
 
     fetchCustomerPartyAccount(payloadObj);

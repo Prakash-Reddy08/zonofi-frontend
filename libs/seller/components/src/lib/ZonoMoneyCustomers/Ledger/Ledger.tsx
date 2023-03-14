@@ -117,9 +117,15 @@ const Ledger = () => {
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
     await fetchCustomerPartyAccount({
-      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       inviteId: customerState.inviteId,
-      dates: ledgerDate,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
     });
 
     if (customerPartyAccountRes?.data) {
@@ -133,9 +139,11 @@ const Ledger = () => {
     setTableLoader(true);
 
     await fetchLedgerTableList(ledgerObj);
-
+    setTableLoader(false);
+  };
+  
+  React.useEffect(() => {
     if (ledgerTableListRes?.data) {
-      setTableLoader(false);
       setPagination({
         ...pagination,
         startRecord: ledgerTableListRes?.data?.startRecord,
@@ -145,8 +153,8 @@ const Ledger = () => {
     } else {
       setTableLoader(false);
     }
-  };
-
+  },[ledgerTableListRes?.data])
+  
   useEffect(() => {
     setSummaryLoader(true);
     getLedgerSummary();

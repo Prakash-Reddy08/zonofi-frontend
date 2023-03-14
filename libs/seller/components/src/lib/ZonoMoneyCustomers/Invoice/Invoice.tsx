@@ -113,6 +113,7 @@ const Invoice = () => {
                 startRecord={startRecord}
                 lastPage={lastPage}
                 pageNo={pageNo}
+                setPagination={() => {}}
                 setPageNo={setPageNo}
                 searchDocNumber={searchDocNumber}
                 setSearchDocNumber={setSearchDocNumber}

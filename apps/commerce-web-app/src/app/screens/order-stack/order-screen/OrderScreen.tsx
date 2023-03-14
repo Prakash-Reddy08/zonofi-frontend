@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import {Customers} from '@zonofi/seller-components'
+
 import {
   useAppSelector,
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
+
 import {
   checkRouteType,
   colors,
@@ -126,7 +127,7 @@ export const OrderScreen: React.FC = () => {
 
   return (
     <LinearGradientCard cardStyle={{ flex: 1 }}>
-      {/* {response?.isFetching ? (
+      {response?.isFetching ? (
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
@@ -181,8 +182,7 @@ export const OrderScreen: React.FC = () => {
           openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
         }
         overlayColor={colors.onyx.opacity20}
-      /> */}
-      <Customers />
+      />
     </LinearGradientCard>
   );
 };

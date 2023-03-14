@@ -12,7 +12,9 @@ import {
   CommunicationTemplateDataRequest,
   TriggerShareEventRequest
 } from './model';
-import {getOutstandingCustomerList} from '../customers/slice'
+import {addAccountDetails, getOutstandingCustomerList} from '../customers/slice'
+
+let INVITE_ID: string;
 
 export const invoiceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -36,11 +38,23 @@ export const invoiceApi = Api.injectEndpoints({
       AccountDetailsRequest
     >({
       query(AccountDetailsRequest: AccountDetailsRequest) {
+        const {inviteId} = AccountDetailsRequest
+        INVITE_ID = inviteId
         return {
           url: `invoiceservice/party/vaccount`,
           method: 'GET',
           params: AccountDetailsRequest,
         };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            addAccountDetails({ accountDetails: data, id: INVITE_ID })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     getCustomerInvoices: builder.mutation<

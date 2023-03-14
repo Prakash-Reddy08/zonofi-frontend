@@ -25,7 +25,7 @@ const CheckInDetails = () => {
 
   useEffect(() => {
     if (customerState?.inviteId) {
-      fetchCheckinDetails({userId: customerState?.inviteId});
+      fetchCheckinDetails({customerId: customerState?.inviteId});
     }
   }, [customerState?.inviteId]);
 

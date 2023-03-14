@@ -141,16 +141,27 @@ const Customers = (props) => {
       pageSize: 20,
     };
     await fetchCustomerList(payloadObj);
+    setIsLoading(false);
+  };
+
+  React.useEffect(() => {
     if (customerListRes?.data) {
-      setIsLoading(false)
       setStartRecord(customerListRes?.data?.startRecord);
       setEndRecord(customerListRes?.data?.endRecord);
       setTotalCount(customerListRes?.data?.totalCount);
     }
-  };
+  },[customerListRes?.data])
 
 
-  console.log('customers27', customerListRes)
+  React.useEffect(() => {
+    if (outstandingCustomerListRes?.data) {
+      setIsLoading(false);
+      setStartRecord(outstandingCustomerListRes?.data?.startRecord);
+      setEndRecord(outstandingCustomerListRes?.data?.endRecord);
+      pageNo === 1 && setTotalCount(outstandingCustomerListRes?.data?.totalRecords);
+    }
+  },[outstandingCustomerListRes?.data])
+
   const buildOutstandingCustomerData = async () => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -184,18 +195,14 @@ const Customers = (props) => {
       };
     }
     await fetchOutstandingCustomerList(payloadObj);
-    if (outstandingCustomerListRes?.data) {
-      setIsLoading(false);
-      setStartRecord(outstandingCustomerListRes?.data?.startRecord);
-      setEndRecord(outstandingCustomerListRes?.data?.endRecord);
-      pageNo === 1 && setTotalCount(outstandingCustomerListRes?.data?.totalRecords);
-    }
   };
 
   const buildSearchData = async () => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
     };
     if (customerGroupId?.length > 0) {
       payloadObj = { ...payloadObj, customerGroupIds: customerGroupId };
@@ -210,10 +217,11 @@ const Customers = (props) => {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
     }
     await fetchCustomerSearchList(payloadObj);
-    if (customerSearchListRes?.data) {
-      setIsLoading(false);
-    }
   };
+
+  React.useEffect(() => {
+    setIsLoading(false);
+  },[customerSearchListRes?.data])
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -285,9 +293,15 @@ const Customers = (props) => {
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
     const payloadObj = {
-      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       inviteId: id,
-      dates: ledgerDate,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
     };
 
     fetchCustomerPartyAccount(payloadObj);
@@ -347,10 +361,13 @@ const Customers = (props) => {
 
   const createReminder = async (payloadObject) => {
     await createCustomerReminder(payloadObject);
+  };
+
+  React.useEffect(() => {
     if (customerReminderRes?.data?.statusCode === 200) {
       setShowReminderSuccess(true);
     }
-  };
+  },[customerReminderRes?.data])
 
   const deleteReminder = async () => {
     const ids = reminderPayload?.inviteIds?.map((x) => x.inviteId);
@@ -359,10 +376,13 @@ const Customers = (props) => {
       inviteId: ids,
     };
     await removeCustomerReminder(payloadObj);
+  };
+
+  React.useEffect(() => {
     if (removeCustomerReminderRes?.data?.statusCode === 200) {
       buildReminderData();
     }
-  };
+  },[removeCustomerReminderRes?.data])
 
   const buildReminderData = async () => {
     const payloadObj = { workspaceId: workspaceId };
@@ -379,11 +399,14 @@ const Customers = (props) => {
       communicationType: 'SMS',
     };
     await sendSMSToCustomers(payload);
+  };
+
+  React.useEffect(() => {
     if (sendSMSToCustomersRes?.data?.statusCode === 200) {
       dispatch(clearSelectedCustomers);
       AlertMessage('Success', 'SMS sent Successfully', true);
     }
-  };
+  },[sendSMSToCustomersRes?.data])
 
   const getSMSTemplate = async () => {
     setIsTemplateLoading(true);
@@ -396,11 +419,14 @@ const Customers = (props) => {
       communicationType: 'SMS',
     };
     await fetchCustomerSMSTemplate(payload);
+  };
+
+  React.useEffect(() => {
     if (customerSMSTemplateRes?.data?.statusCode === 200) {
       setTemplatebody(customerSMSTemplateRes?.data?.body ?? '');
       setIsTemplateLoading(false);
     }
-  };
+  },[customerSMSTemplateRes?.data])
 
   return (
     <>

@@ -15,7 +15,6 @@ import {
     RemindersRequest,
     CustomerSMSTemplateResponse,
     CustomerSMSTemplateRequest,
-    AccountDetailsRes, 
     InvoicesTableListResponse,
     InvoicesTableListRequest,
     UpdateMobileNumberResponse,
@@ -28,13 +27,14 @@ import {
 } from './model'
 import { Api, dispatch } from '../../lib';
 import _ from 'lodash';
+import _pickBy from 'lodash/pickBy';
+import _identity from 'lodash/identity';
 import {
   addCustomerList, 
   getSearchedList, 
   updatePatyAccountBook,
   updateInviteId,
   addRemindersData,
-  addAccountDetails,
   updateInvoices,
   updateVisits,
   updateMessageHistory,
@@ -70,10 +70,26 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(params: CustomerSearchListRequest) {
         const {workspaceId, ...paramObject } = params;
+        const param: any = _pickBy(paramObject, _identity);
+        const queryParams = Object.keys(param)
+          .map((key) => {
+            const qString: string[] = [];
+            if (Array.isArray(param[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                const value = param[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(param[key])}`;
+          }).join('&');
         return {
-            url: `customers/${workspaceId}`,
+            url: `customers/${workspaceId}?${queryParams}`,
             method: 'GET',
-            params: paramObject,
+            // params: paramObject,
         }
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
@@ -193,30 +209,6 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
-  getAccountDetails: builder.query<
-    AccountDetailsRes, 
-    {inviteId: string;}
-    >({
-      query(params) {
-        const {inviteId} = params
-        INVITE_ID = inviteId
-        return {
-        url: `invoiceservice/party/vaccount`,
-        method: 'GET',
-        params: params,
-        }
-      },
-      async onQueryStarted(id, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-          dispatch(
-            addAccountDetails({ accountDetails: data, id: INVITE_ID })
-          );
-        } catch (err) {
-          console.log(err, 'dispatchErr');
-        }
-      },
-    }),
   getInvoicesTableList: builder.query<
     InvoicesTableListResponse,
     InvoicesTableListRequest
@@ -285,11 +277,11 @@ export const customersApi = Api.injectEndpoints({
    }),
   getCheckinDetails: builder.query<
     any,
-    {userId: string;}
+    {customerId: string;}
   >({
    query(params) {
-    const {userId} = params
-    USER_ID = userId
+    const {customerId} = params
+    USER_ID = customerId
      return {
        url: `visit`,
        method: 'GET',
@@ -313,7 +305,7 @@ export const customersApi = Api.injectEndpoints({
       const {inviteId} = params
       INVITE_ID = inviteId
       return {
-        url: `reports/sms/summary`,
+        url: `https://integration.zonoapp.com/stage/reports/sms/summary`,
         method: 'GET',
         params: params,
         headers: {
@@ -347,8 +339,6 @@ export const {
   useLazyGetRemindersQuery,
   useGetCustomerSMSTemplateQuery,
   useLazyGetCustomerSMSTemplateQuery,
-  useGetAccountDetailsQuery,
-  useLazyGetAccountDetailsQuery,
   useGetInvoicesTableListQuery,
   useLazyGetInvoicesTableListQuery,
   useUpdateMobileNumberMutation,

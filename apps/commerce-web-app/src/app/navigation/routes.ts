@@ -15,4 +15,10 @@ export const ROUTES = {
   CREATE_SCHEMES_SCREEN: '/admin/sales/createScheme',
   CFA_SCREEN: '/admin/sales/settings/cfa',
   DIVISIONS_SCREEN: 'admin/sales/settings/division',
+  CUSTOMER_SCREEN: 'admin/payments/customers/list',
+  CUSTOMER_PROFILE_SCREEN: 'admin/payments/customers/profile',
+  CUSTOMER_LEDGER_SCREEN: 'admin/payments/customers/ledger',
+  CUSTOMER_INVOICE_SCREEN:'admin/payments/customers/invoice',
+  CUSTOMER_TRANSACTION_SCREEN: 'admin/payments/customers/transaction',
+  CUSTOMER_ACCOUNT_DETAILS_SCREEN: 'admin/payments/customers/accountDetails',
 };

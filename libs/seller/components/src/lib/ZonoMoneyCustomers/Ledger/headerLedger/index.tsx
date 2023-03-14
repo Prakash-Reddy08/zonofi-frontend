@@ -53,10 +53,12 @@ const LedgerHeader = (props) => {
       searchKey: customerSearch,
       filter: undefined,
     };
-    setPagination({
-      ...pagination,
-      pageNo: 1,
-    });
+    if (!_.isUndefined(setPagination)) {
+      setPagination({
+        ...pagination,
+        pageNo: 1,
+      });
+    }
     customerSearch?.length > 2 && dispatch(ledgerInformation(obj));
   }, [customerSearch]);
 
@@ -293,12 +295,12 @@ const LedgerHeader = (props) => {
       >
         <View style={{ flexDirection: 'row' }}>
           <Text style={[styles.totalRecordText]}>
-            {`${pagination.startRecord ?? 0}-${pagination.endRecord ?? 0} of ${
-              pagination.totalCount ?? 0
+            {`${pagination?.startRecord ?? 0}-${pagination?.endRecord ?? 0} of ${
+              pagination?.totalCount ?? 0
             }`}
           </Text>
           <TouchableOpacity
-            disabled={pagination.pageNo === 1 ? true : false}
+            disabled={pagination?.pageNo === 1 ? true : false}
             onPress={() => {
               onPreviousPage();
             }}
@@ -307,7 +309,7 @@ const LedgerHeader = (props) => {
             <img
               style={{ height: '20px', width: '20px' }}
               src={
-                pagination.pageNo === 1
+                pagination?.pageNo === 1
                   ? SVGS.LeftArrowCircleIcon
                   : SVGS.LeftArrowCircleIconActive
               }
@@ -316,7 +318,7 @@ const LedgerHeader = (props) => {
           </TouchableOpacity>
           <TouchableOpacity
             disabled={
-              pagination.endRecord === pagination.totalCount ? true : false
+              pagination?.endRecord === pagination?.totalCount ? true : false
             }
             onPress={() => {
               onNextPage();
@@ -326,7 +328,7 @@ const LedgerHeader = (props) => {
             <img
               style={{ height: '20px', width: '20px' }}
               src={
-                pagination.endRecord === pagination.totalCount
+                pagination?.endRecord === pagination?.totalCount
                   ? SVGS.RightArrowCircleIcon
                   : SVGS.RightArrowCircleIconActive
               }

@@ -99,6 +99,7 @@ const Transaction = () => {
                   lastPage={lastPage}
                   pageNo={pageNo}
                   setPageNo={setPageNo}
+                  setPagination={() => {}}
                   searchPaymentId={searchPaymentId}
                   setSearchPaymentId={setSearchPaymentId}
                   isSearchOpen={isSearchOpen}
