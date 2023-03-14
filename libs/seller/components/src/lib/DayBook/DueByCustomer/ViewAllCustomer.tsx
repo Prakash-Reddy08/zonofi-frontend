@@ -11,11 +11,6 @@ import {
 import { getFiscalDates } from '../helpers/helpers';
 import { connect } from 'react-redux';
 import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  dayBookOperations,
   dispatch,
   updateInviteId,
   getCustomerState,
@@ -23,22 +18,27 @@ import {
   getCustomerPartyAccount,
   getCustomerSearchList,
 } from '@zonofi/seller-store';
+import {
+  useLazyGetDueByCustomersReportQuery,
+  getDateFilters,
+  SelectedDateFilterType,
+  useAppSelector,
+  useLazyDownloadDueByCustomersQuery,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
 import Card from '../ViewAll/Card';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
 
 const ViewAllCustomer = (props) => {
-  const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
-  const dayBookData = useAppSelector(getDayBookState);
   const customerState = useAppSelector(getCustomerState);
   const user = userOperations.getUser();
   const navigation = useNavigation();
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.DUE_BY_CUSTOMER
-    ];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_CUSTOMER];
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const [downloadFile, downloadResponse] = useLazyDownloadDueByCustomersQuery();
   const [data, setData] = useState([]);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
@@ -55,10 +55,12 @@ const ViewAllCustomer = (props) => {
     sortBy: '',
     sortDirection: true,
   });
+  const [downloadType, setDownloadType] = useState('');
+  const [fetch, response] = useLazyGetDueByCustomersReportQuery();
 
   useEffect(() => {
     async function getData() {
-      const response = await dueByCustomerReport({
+      fetch({
         workspaceId: workspaceId,
         startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
@@ -66,9 +68,6 @@ const ViewAllCustomer = (props) => {
         sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'amount',
         sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
       });
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      setTotalCount(response?.totalCustomers);
     }
     if (workspaceId) {
       getData();
@@ -76,11 +75,18 @@ const ViewAllCustomer = (props) => {
   }, [workspaceId, date, pageNo, sortBy]);
 
   useEffect(() => {
-    const data = dayBookData?.dueByCustomerReport?.records?.map((object) => {
-      return { ...object, id: object.inviteId };
-    });
-    setData(data);
-  }, [dayBookData?.dueByCustomerReport]);
+    if (response?.isSuccess) {
+      setStartRecord(response?.data?.startRecord);
+      setEndRecord(response?.data?.endRecord);
+      setTotalCount(response?.data?.totalCustomers);
+      if (response?.data?.records?.length > 0) {
+        const data = response?.data?.records?.map((object) => {
+          return { ...object, id: object.inviteId };
+        });
+        setData(data);
+      }
+    }
+  }, [response]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -91,26 +97,28 @@ const ViewAllCustomer = (props) => {
   };
 
   const handleDownload = async (type) => {
+    setDownloadType(type);
     setIsDownload(false);
     let toDate;
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
-    const response = await downloadDueByCustomers({
+    downloadFile({
       workspaceId: workspaceId,
       startDate: getFiscalDates().thisFiscalStart,
       endDate: toDate,
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `due_by_customers.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      DocumentDownloaderWeb.downloadText(
+        downloadResponse?.data,
+        `due_by_customers.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
+      );
+      setIsDownload(true);
+    }
+  }, [downloadResponse]);
 
   const setValue = (val) => {
     setSort({
@@ -139,35 +147,35 @@ const ViewAllCustomer = (props) => {
     );
   };
 
-  const handleClickCustomer = (inviteId, customerName) => {
-    dispatch(updateInviteId(inviteId));
-    dispatch(
-      getCustomerSearchList({
-        workspaceId: user.workspaceId,
-        searchKey: customerName,
-      })
-    );
-    let ledgerDate = {
-      startDate: customerState?.ledgerSearchFilterInputs.startDate,
-      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-    };
-    const payloadObj = {
-      workspaceId: user.workspaceId,
-      inviteId: inviteId,
-      dates: ledgerDate,
-    };
+  // const handleClickCustomer = (inviteId, customerName) => {
+  //   dispatch(updateInviteId(inviteId));
+  //   dispatch(
+  //     getCustomerSearchList({
+  //       workspaceId: user.workspaceId,
+  //       searchKey: customerName,
+  //     })
+  //   );
+  //   const ledgerDate = {
+  //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
+  //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+  //   };
+  //   const payloadObj = {
+  //     workspaceId: user.workspaceId,
+  //     inviteId: inviteId,
+  //     dates: ledgerDate,
+  //   };
 
-    dispatch(getCustomerPartyAccount(payloadObj));
+  //   dispatch(getCustomerPartyAccount(payloadObj));
 
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('customers', {
-      screen: 'profile',
-    });
-  };
+  //   navigation.reset({
+  //     //@ts-ignore
+  //     routes: [{ name: 'payments' }],
+  //   });
+  //   //@ts-ignore
+  //   navigation.navigate('customers', {
+  //     screen: 'profile',
+  //   });
+  // };
 
   const columns = useMemo(
     () => [
@@ -211,7 +219,7 @@ const ViewAllCustomer = (props) => {
             >
               <div
                 onClick={() => {
-                  handleClickCustomer(data.inviteId, data.customerName);
+                  // handleClickCustomer(data.inviteId, data.customerName);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -272,7 +280,7 @@ const ViewAllCustomer = (props) => {
                   color: Colors.zonoWhite,
                 }}
                 onClick={() => {
-                  handleClickCustomer(data.inviteId, data.customerName);
+                  // handleClickCustomer(data.inviteId, data.customerName);
                 }}
               >
                 <span style={{ borderBottom: '1px solid white' }}>
@@ -427,17 +435,17 @@ const ViewAllCustomer = (props) => {
       <>
         <Card
           title={'Total Customers'}
-          amount={dayBookData?.dueByCustomerReport?.totalCustomers ?? 0}
+          amount={response?.data?.totalCustomers ?? 0}
           color={Colors.zonoNeonGreen}
         />
         <Card
           title={'Total Invoices'}
-          amount={dayBookData?.dueByCustomerReport?.totalInvoices ?? 0}
+          amount={response?.data?.totalInvoices ?? 0}
           color={Colors.zonoMellowYellow}
         />
         <Card
           title={'Total Due Amount'}
-          amount={dayBookData?.dueByCustomerReport?.totalAmount ?? 0}
+          amount={response?.data?.totalAmount ?? 0}
           color={Colors.zonoBrightRed}
         />
       </>
@@ -463,14 +471,10 @@ const ViewAllCustomer = (props) => {
       handleDownload={handleDownload}
       isDownload={isDownload}
       noDataMessage={'No Customer Data Found'}
-      isLoading={dayBookData?.dueByCustomerReportLoadingState}
+      isLoading={response?.isSuccess}
       SummaryCards={SummaryCards}
     />
   );
 };
 
-const mapDispatchToProps = {
-  downloadDueByCustomers: dayBookOperations.downloadDueByCustomers,
-};
-
-export default connect(null, mapDispatchToProps)(ViewAllCustomer);
+export default ViewAllCustomer;

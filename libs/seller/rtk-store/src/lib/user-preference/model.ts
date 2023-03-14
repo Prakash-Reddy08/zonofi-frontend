@@ -16,6 +16,7 @@ export enum SelectedDateFilterType {
   HOME = 'homeFilters',
   SETTLEMENT = 'settlementFilters',
   CUSTOMER_LEDGER_SUMMARY = 'customerLedgerSummaryFilters',
+  CUSTOMER_LEDGER_SUMMARYY = 'customerLedgerSummaryDateFilters',
   OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
   TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
@@ -30,4 +31,5 @@ export enum FilterType {
   THIS_QUARTER = 'This Quarter',
   THIS_FINANCIAL_YEAR = 'This Year',
   SELECT_DATE_RANGE = 'Date Range',
+  SELECT_DATE = 'Select Date',
 }

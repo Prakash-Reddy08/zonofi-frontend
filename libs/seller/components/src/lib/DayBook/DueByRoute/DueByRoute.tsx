@@ -5,17 +5,17 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Tooltip, Treemap } from 'recharts';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import { useNavigation } from '@react-navigation/native';
 import { getFiscalDates } from '../helpers/helpers';
 import moment from 'moment';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
+import {
+  useLazyGetDueSellersByRoutesQuery,
+  useAppSelector,
+  getDateFilters,
+  SelectedDateFilterType,
+} from '@zonofi/seller-rtk-store';
 
 const COLORS = [
   '#46917C',
@@ -45,13 +45,9 @@ const VARIATION_COLORS = [
 
 export interface DueByRouteProps {
   workspaceID: string;
-  DueByRouteData: any;
 }
 
-export const DueByRoute: React.FC<DueByRouteProps> = ({
-  workspaceID,
-  DueByRouteData,
-}) => {
+export const DueByRoute: React.FC<DueByRouteProps> = ({ workspaceID }) => {
   const navigation = useNavigation();
   const navigateViewAllCollection = () => {
     //@ts-ignore
@@ -63,13 +59,14 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
     });
   };
   const [data, setData] = useState([]);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+
+  const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
 
   useEffect(() => {
     async function getData() {
-      await DueByRouteData({
+      fetch({
         workspaceId: workspaceID,
         startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
@@ -80,12 +77,10 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
     }
   }, [workspaceID, date]);
 
-  const dayBookState = useAppSelector(getDayBookState);
-
   useEffect(() => {
-    if (dayBookState?.dueByRoutes) {
+    if (response?.data) {
       setData(
-        dayBookState?.dueByRoutes?.records
+        response?.data?.records
           ?.slice(0, 10)
           ?.reduce((filteredResponse, item) => {
             filteredResponse.push({
@@ -102,7 +97,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
           }, []) ?? []
       );
     }
-  }, [dayBookState]);
+  }, [response?.data]);
 
   const [height, setHeight] = useState(0);
   const [width, setWidth] = useState(0);
@@ -293,7 +288,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
     <View style={styles.container}>
       <View style={styles.titleContainer}>
         <Text style={styles.titleText}>Due by routes</Text>
-        {!_.isEmpty(dayBookState?.dueByRoutes?.records) && (
+        {!_.isEmpty(response?.data?.records) && (
           <TouchableOpacity
             onPress={() => {
               navigateViewAllCollection();
@@ -312,8 +307,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
           flexDirection: 'column',
         }}
       >
-        {dayBookState?.dueByRouteLoadingState ? (
-          !_.isEmpty(dayBookState?.dueByRoutes.records) ? (
+        {response?.isSuccess ? (
+          !_.isEmpty(response?.data.records) ? (
             <Treemap
               width={width}
               height={height}
