@@ -49,9 +49,11 @@ import Blur from '../../BlurView/Blur';
 import {
   PaymentDetailsResponse,
   useGetCustomerPaymentsMutation,
+  useLazyDownloadPaymentsQuery,
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { downloadText } from '@zonofi/shared';
 
 interface PaymentsScreenProps {
   // getPaymentsTransactionsDataRecords: (
@@ -66,7 +68,7 @@ interface PaymentsScreenProps {
   uploadPayments: any;
   // getUploadPaymentHistory: any;
   getBatchLogs: any;
-  downloadPaymentCSV: any;
+  // downloadPaymentCSV: any;
 }
 
 const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
@@ -78,12 +80,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   uploadPayments,
   // getUploadPaymentHistory,
   getBatchLogs,
-  downloadPaymentCSV,
+  // downloadPaymentCSV,
 }) => {
   const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
   const [getCustomersList] = useLazyGetCustomerSearchRecordsQuery();
   const [getPaymentsTransactionsAggregatedData] =
     useLazyGetPaymentDetailsQuery();
+  const [downloadPaymentCSV] = useLazyDownloadPaymentsQuery();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.PAYMENT];
@@ -301,9 +304,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       getDaysDifference(requestObject.startDate, requestObject.endDate) <= 31
     ) {
       const response = await downloadPaymentCSV(requestObject);
-      if (response?.status === 200) {
+      if (response?.isSuccess) {
         if (response?.data) {
-          DocumentDownloaderWeb.downloadText(response.data, `payments.csv`);
+          downloadText(response.data, `payments.csv`);
         }
       }
     } else {

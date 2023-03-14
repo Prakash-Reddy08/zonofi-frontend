@@ -376,3 +376,31 @@ export interface InvoiceUpdateRequest {
   docNumber: string;
   invoiceStatus: string;
 }
+
+export interface UploadResponse {
+  success: boolean;
+  data: UploadResponseData;
+  msg: string;
+  errors: string;
+}
+
+export interface UploadResponseData {
+  id: string;
+  creationTime: Date;
+  startTime: null;
+  lastUpdatedTime: Date;
+  totalRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  processedRecords: number;
+  skippedRecords: null;
+  status: string;
+  source?: string;
+  taskType: string;
+  uploadedFileName?: string;
+  reprocessCount?: number;
+  workspaceId: string;
+  batchAttempts?: UploadResponseData[];
+  priority?: number;
+  batchId?: string;
+}

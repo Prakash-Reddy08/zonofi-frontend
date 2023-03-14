@@ -21,7 +21,7 @@ const ReduxContainerPaymentsScreen = (props: Props) => {
     uploadPayments,
     // getUploadPaymentHistory,
     getBatchLogs,
-    downloadPaymentCSV,
+    // downloadPaymentCSV,
   } = props;
   return (
     <PaymentsTransactionsScreen
@@ -35,7 +35,7 @@ const ReduxContainerPaymentsScreen = (props: Props) => {
       uploadPayments={uploadPayments}
       // getUploadPaymentHistory={getUploadPaymentHistory}
       getBatchLogs={getBatchLogs}
-      downloadPaymentCSV={downloadPaymentCSV}
+      // downloadPaymentCSV={downloadPaymentCSV}
     />
   );
 };
@@ -64,7 +64,7 @@ const mapDispatchToProps = {
   uploadPayments: paymentInvoiceOperations.uploadCSVFile,
   // getUploadPaymentHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
   getBatchLogs: importOperations.getBatchLogs,
-  downloadPaymentCSV: paymentsOperations.downloadPaymentCSV,
+  // downloadPaymentCSV: paymentsOperations.downloadPaymentCSV,
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);

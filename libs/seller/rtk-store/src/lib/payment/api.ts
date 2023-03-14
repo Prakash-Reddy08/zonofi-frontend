@@ -24,6 +24,7 @@ import {
 } from './model';
 import { Api } from '../../lib';
 import _ from 'lodash';
+import { downloadText } from '@zonofi/shared';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -218,6 +219,38 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadPayments: builder.query<any, PaymentsRequest>({
+      query(params) {
+        const queryParams = Object.keys(params)
+          .map((key) => {
+            const qString: string[] = [];
+            //@ts-ignore
+            if (Array.isArray(params[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                //@ts-ignore
+                const value = params[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(
+              //@ts-ignore
+              params[key]
+            )}`;
+          })
+          .join('&');
+        return {
+          url: `invoiceservice/payments/download?${queryParams}`,
+          method: 'GET',
+          responseHandler: (response) => {
+            return response.arrayBuffer();
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -238,4 +271,5 @@ export const {
   useLazyGetReceivedPaymentsQuery,
   useLazyGetRecievedPaymentDetailsQuery,
   useCancelPaymentMutation,
+  useLazyDownloadPaymentsQuery,
 } = paymentApi;

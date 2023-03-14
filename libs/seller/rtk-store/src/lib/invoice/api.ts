@@ -17,6 +17,7 @@ import {
   InvoiceCommunicationRequest,
   Invoice,
   InvoiceUpdateRequest,
+  UploadResponse,
 } from './model';
 
 export const invoiceApi = Api.injectEndpoints({
@@ -128,6 +129,44 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    uploadInvoices: builder.mutation<
+      UploadResponse,
+      { files: any[]; workspaceId: string }
+    >({
+      //@ts-ignore
+      query(arg) {
+        console.log(arg, 'fileUploadResult.output');
+        //@ts-ignore
+        if (!_.isEmpty(arg.files)) {
+          arg.files.forEach(async (file) => {
+            if (file.data) {
+              return {
+                url: `${getConfigValue(
+                  'API_ENDPOINT_INTEGRATION'
+                )}upload/invoices`,
+                method: 'POST',
+                body: {
+                  workspaceId: arg.workspaceId,
+                  records: file.data,
+                  fileName: file.name,
+                },
+              };
+            } else {
+              return {
+                url: `${getConfigValue(
+                  'API_ENDPOINT_INTEGRATION'
+                )}upload/invoices`,
+                method: 'POST',
+              };
+            }
+          });
+        }
+        return {
+          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}upload/invoices`,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -142,4 +181,5 @@ export const {
   useInvoiceCommunicationMutation,
   useLazyGetInvoiceDetailsQuery,
   useUpdateInvoiceMutation,
+  useUploadInvoicesMutation,
 } = invoiceApi;

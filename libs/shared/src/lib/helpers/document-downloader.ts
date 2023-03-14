@@ -1,7 +1,7 @@
 //@ts-nocheck
 //TO-DO
 import axios from 'axios';
-// import * as FileSaver from 'file-saver';
+import * as FileSaver from 'file-saver';
 
 export const documentDownloaderWeb = () => {
   return {
@@ -43,7 +43,7 @@ export const downloadPdf = (data: BlobPart, fileName: any) => {
     name: fileName,
   });
   // Save the file
-  // FileSaver.saveAs(fileToSave, fileName);
+  FileSaver.saveAs(fileToSave, fileName);
 };
 
 export const downloadText = (data: BlobPart, fileName: any) => {
@@ -55,7 +55,7 @@ export const downloadText = (data: BlobPart, fileName: any) => {
   });
 
   // Save the file
-  // FileSaver.saveAs(fileToSave, fileName);
+  FileSaver.saveAs(fileToSave, fileName);
 };
 
 const downloadFile = async (linkSource: string, fileName: string) => {
