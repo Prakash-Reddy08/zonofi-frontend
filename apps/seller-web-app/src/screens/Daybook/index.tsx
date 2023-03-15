@@ -13,8 +13,7 @@ export const DaybookLayout = (props) => {
         flex: 1,
       }}
     >
-      {/* <Daybook {...props} /> */}
-      Hello
+      <Daybook />
     </LinearGradient>
   );
 };

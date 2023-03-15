@@ -12,12 +12,6 @@ import {
   ProductsScreen,
   PaymentDetailsScreen,
   DivisionScreen,
-  CustomersScreen,
-  CustomerProfileScreen,
-  CustomerInvoiceScreen,
-  CustomerLedgerScreen,
-  CustomerTransactionScreen,
-  CustomerAccountDetailsScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -70,38 +64,8 @@ export const AppNavigator = () => {
           path={ROUTES.SALES_PRODUCTS_SCREEN}
           element={<ProductsScreen />}
         />
-        <Route 
-          path={ROUTES.CFA_SCREEN} 
-          element={<CfaScreen />} 
-        />
-        <Route 
-          path={ROUTES.DIVISIONS_SCREEN} 
-          element={<DivisionScreen />} 
-        />
-        <Route 
-          path={ROUTES.CUSTOMER_SCREEN} 
-          element={<CustomersScreen/>} 
-        />
-        <Route 
-          path={ROUTES.CUSTOMER_PROFILE_SCREEN} 
-          element={<CustomerProfileScreen/>} 
-        />
-        <Route 
-          path={ROUTES.CUSTOMER_LEDGER_SCREEN} 
-          element={<CustomerLedgerScreen/>} 
-        />
-        <Route 
-          path={ROUTES.CUSTOMER_INVOICE_SCREEN} 
-          element={<CustomerInvoiceScreen/>} 
-        />
-        <Route 
-          path={ROUTES.CUSTOMER_TRANSACTION_SCREEN} 
-          element={<CustomerTransactionScreen/>} 
-        />
-        <Route 
-          path={ROUTES.CUSTOMER_ACCOUNT_DETAILS_SCREEN} 
-          element={<CustomerAccountDetailsScreen/>} 
-        />
+        <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
+        <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
       </Routes>
     </BrowserRouter>
   );
