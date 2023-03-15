@@ -42,7 +42,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
         })}
       </View>
       {separator}
-      {TabList[selectedId].tabView}
+      {TabList[selectedId]?.tabView}
     </>
   );
 };

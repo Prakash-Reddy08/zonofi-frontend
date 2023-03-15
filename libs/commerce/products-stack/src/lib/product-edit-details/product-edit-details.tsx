@@ -18,12 +18,14 @@ export interface ProductEditDetailsProps {
   setProductData: (emptyState: ProductDetailsInputData) => void;
   productData: ProductDetailsInputData;
   taxResponse: DropDownOptions[];
+  selectedId: number;
 }
 
 export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
   setProductData,
   productData,
   taxResponse,
+  selectedId,
 }) => {
   const [focus, setFocus] = useState(false);
   const inputColor = focus
@@ -37,6 +39,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
       taxCategoryName: tax,
     });
   };
+
   const productEditDetails = [
     {
       heading: 'Product Identity',
@@ -65,7 +68,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
               onChangeText={(text) =>
                 setProductData({ ...productData, sku: text })
               }
-              disabled={!_.isEmpty(productData?.sku)}
+              disabled={selectedId !== 0}
               validation={[valueRequired]}
             />
           </View>
@@ -182,7 +185,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
   ];
 
   return (
-    <ScrollView scrollEnabled style={{ height: '72vh' }}>
+    <ScrollView scrollEnabled style={styles.scrollView}>
       {productEditDetails.map((item, key) => (
         <ProductDetailsItem
           key={key}
@@ -225,5 +228,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlignVertical: 'top',
   },
+  scrollView: { height: '75vh' },
 });
 export default ProductEditDetails;

@@ -629,5 +629,6 @@
   "PRODUCT_DETAILS": "Product Details",
   "EDIT_DETAILS": "Edit Details",
   "DIVISION": "Division",
-  "ENTER_PROMOTION_CODE": "Enter Promotion Code"
+  "ENTER_PROMOTION_CODE": "Enter Promotion Code",
+  "CREATE_PRODUCT": "Create Product"
 }

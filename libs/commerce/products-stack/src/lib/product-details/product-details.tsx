@@ -1,8 +1,10 @@
 import { AccordionList } from '@zonofi/commerce-design-system';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import { colors, DropDownOptions, fontConfig } from '@zonofi/shared';
+import { style } from 'd3';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { emptyState } from '../product-details-drawer/product-details-drawer';
 import ProductDetailsItemInfo from '../product-details-info-item/product-details-info-item';
 import ProductEditDetails from '../product-edit-details/product-edit-details';
 import ProductFeaturesItem from '../product-features-item/product-features-item';
@@ -14,6 +16,7 @@ export interface ProductDetailsProps {
   setProductData: (emptyState: ProductDetailsInputData) => void;
   productData: ProductDetailsInputData;
   taxResponse: DropDownOptions[];
+  selectedId: number;
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
@@ -22,6 +25,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   setProductData,
   productData,
   taxResponse,
+  selectedId,
 }) => {
   const ProductDetailsList = [
     {
@@ -63,7 +67,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     {
       title: 'Features',
       contents: (
-        <View style={{ paddingRight: '3%' }}>
+        <View style={styles.features}>
           {productDetails?.facets?.map((item) => {
             return (
               <ProductFeaturesItem
@@ -75,33 +79,20 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         </View>
       ),
     },
-    // {
-    //   title: 'Drug',
-    //   contents: <></>,
-    // },
-    // {
-    //   title: 'Molecule',
-    //   contents: <></>,
-    // },
-    // {
-    //   title: 'Shipping & Sizing',
-    //   contents: <></>,
-    // },
-    // {
-    //   title: 'Media',
-    //   contents: <></>,
-    // },
   ];
   return (
     <>
       {!editableView ? (
         <AccordionList list={ProductDetailsList} />
       ) : (
-        <ProductEditDetails
-          setProductData={setProductData}
-          productData={productData}
-          taxResponse={taxResponse}
-        />
+        <>
+          <ProductEditDetails
+            setProductData={setProductData}
+            productData={productData}
+            taxResponse={taxResponse}
+            selectedId={selectedId}
+          />
+        </>
       )}
     </>
   );
@@ -116,14 +107,9 @@ const styles = StyleSheet.create({
   identifiers: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // borderWidth: 1,
-    // borderRadius: 6,
-    // borderColor: colors.onyx.primary,
     paddingRight: '3%',
-    // paddingLeft: '-3%',
-
-    // alignItems: 'center',
     paddingVertical: '3%',
   },
+  features: { paddingRight: '3%' },
 });
 export default ProductDetails;

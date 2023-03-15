@@ -121,8 +121,8 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
     {
       heading: 'Base Unit And Pack Size',
       content: (
-        <View style={[styles.rowStyle, { alignItems: 'center' }]}>
-          <View style={{ width: '46%' }}>
+        <View style={[styles.rowStyle, styles.alignment]}>
+          <View style={styles.width}>
             <SelectDropDown
               title={'Base UOM'}
               optionList={BASEUOM}
@@ -175,7 +175,7 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
     {
       heading: 'Divisions',
       content: (
-        <View style={{ marginTop: '1%', width: '100%' }}>
+        <View style={styles.divisions}>
           <DropDownSearch
             color={'#2D7D9A'}
             optionList={divisionsList}
@@ -188,7 +188,7 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
     },
   ];
   return (
-    <ScrollView scrollEnabled style={{ height: '78vh', width: '100%' }}>
+    <ScrollView scrollEnabled style={styles.scrollView}>
       {productEditInventory.map((item, key) => (
         <ProductDetailsItem
           key={key}
@@ -205,8 +205,11 @@ const styles = StyleSheet.create({
   rowStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // alignItems: 'center',
     alignItems: 'flex-start',
   },
+  width: { width: '46%' },
+  scrollView: { height: '78vh', width: '100%' },
+  divisions: { marginTop: '1%', width: '100%' },
+  alignment: { alignItems: 'center' },
 });
 export default ProductEditInventory;

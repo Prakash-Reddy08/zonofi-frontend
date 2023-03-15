@@ -115,7 +115,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   }, [salesPage]);
 
   const storeFilterInputs = useAppSelector(getFilters);
-
+  console.log(storeFilterInputs, 'storeFilterInputs');
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {
       return (
@@ -259,6 +259,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       : [];
   };
 
+  console.log(accordionList(), 'accordionList');
   return (
     <TouchableOpacity
       onPress={() => {

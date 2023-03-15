@@ -6,6 +6,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import StepIndicator from 'react-native-step-indicator';
 
 /* eslint-disable-next-line */
 export interface CreateProductStepsProps {
@@ -54,6 +55,30 @@ export const CreateProductSteps: React.FC<CreateProductStepsProps> = ({
             <img src={SVGS.UserOutline} />
           </View>
         );
+      case 1:
+        return stepStatus === 'current' ? (
+          <View
+            style={[
+              styles.stepContainer,
+              {
+                borderColor: colors.starCommandBlue.color,
+              },
+            ]}
+          >
+            <img src={SVGS.AtSignGreen} />
+          </View>
+        ) : (
+          <View
+            style={[
+              styles.stepContainer,
+              {
+                borderColor: colors.pearlAqua.color,
+              },
+            ]}
+          >
+            <img src={SVGS.AtSign} />
+          </View>
+        );
       default:
         return stepStatus === 'unfinished' ? (
           <View
@@ -91,7 +116,18 @@ export const CreateProductSteps: React.FC<CreateProductStepsProps> = ({
         );
     }
   };
-  return <View></View>;
+  return (
+    <View style={{ paddingVertical: hp(3), marginHorizontal: -wp(5) }}>
+      <StepIndicator
+        currentPosition={currentStep}
+        stepCount={3}
+        customStyles={customStyles}
+        renderStepIndicator={({ position, stepStatus }) =>
+          renderStepIndicator(position, stepStatus)
+        }
+      />
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

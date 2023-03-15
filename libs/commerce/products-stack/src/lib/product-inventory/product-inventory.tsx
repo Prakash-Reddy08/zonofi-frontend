@@ -1,6 +1,6 @@
 import { AccordionList } from '@zonofi/commerce-design-system';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
-import { colors, DropDownOptions } from '@zonofi/shared';
+import { DropDownOptions } from '@zonofi/shared';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import ProductDetailsItemInfo from '../product-details-info-item/product-details-info-item';
@@ -31,7 +31,7 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
       title: 'Product Attributes',
       contents: (
         <View style={styles.attribute}>
-          <View style={[styles.justify, { width: '20%' }]}>
+          <View style={[styles.justify, styles.width20]}>
             <View style={styles.margin}>
               <ProductDetailsItemInfo
                 title={'SORT ORDER'}
@@ -43,7 +43,7 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
               value={productDetails?.minOrderQty}
             />
           </View>
-          <View style={[styles.justify, { width: '20%' }]}>
+          <View style={[styles.justify, styles.width20]}>
             <View style={styles.margin}>
               <ProductDetailsItemInfo
                 title={'MAX ORDER QTY'}
@@ -55,7 +55,7 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
               value={productDetails?.qtyMultiplier}
             />
           </View>
-          <View style={[styles.justify, { width: '50%' }]}>
+          <View style={[styles.justify, styles.width50]}>
             <View style={styles.margin}>
               <ProductDetailsItemInfo
                 title={'WARRANTY INFO'}
@@ -129,9 +129,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    // borderWidth: 1,
-    // borderRadius: 6,
-    // borderColor: colors.onyx.primary,
     paddingHorizontal: '3%',
     paddingVertical: '3%',
   },
@@ -142,9 +139,6 @@ const styles = StyleSheet.create({
   shipping: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // borderWidth: 1,
-    // borderRadius: 6,
-    // borderColor: colors.onyx.primary,
     paddingRight: '3%',
     alignItems: 'center',
     paddingVertical: '3%',
@@ -152,13 +146,11 @@ const styles = StyleSheet.create({
   baseUnit: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // borderWidth: 1,
-    // borderRadius: 6,
-    // borderColor: colors.onyx.primary,
-    // paddingHorizontal: '3%',
     alignItems: 'center',
     paddingVertical: '3%',
     paddingRight: '10%',
   },
+  width20: { width: '20%' },
+  width50: { width: '50%' },
 });
 export default ProductInventory;
