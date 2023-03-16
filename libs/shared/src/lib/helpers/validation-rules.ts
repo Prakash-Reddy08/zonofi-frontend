@@ -97,7 +97,7 @@ export const gstinValidate: ValidationRule = (
   value: string,
   error = 'Please enter valid gst number'
 ): ValidationResult => {
-  const reg = /^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][0-9][0-9A-Za-z][0-9]$/;
+  const reg = /^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][0-9][Z][0-9A-Za-z]$/;
   if (value) {
     if (reg.test(value) === false) {
       return { success: false, error };
