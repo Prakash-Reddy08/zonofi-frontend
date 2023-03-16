@@ -312,7 +312,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
             };
           } else {
             return {
-              buttonText: 'Create Division',
+              buttonText: 'Create CFA',
               onPress: onSave,
             };
           }

@@ -77,7 +77,7 @@ const SalesSettingsHeader = () => {
             />
           </Pressable>
           <View style={styles.tabView}>
-            {tab('Cfa', cfa, () => {
+            {tab('CFA', cfa, () => {
               navigateTo('cfa');
             })}
             {tab('Division', division, () => {

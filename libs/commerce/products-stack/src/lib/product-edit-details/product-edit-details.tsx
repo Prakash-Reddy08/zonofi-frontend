@@ -101,6 +101,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
               label={<Text style={styles.labelStyle}>Enter Description</Text>}
               selectionColor={colors.zonoWhite.color}
               numberOfLines={10}
+              maxLength={310}
               multiline={true}
               value={productData?.description ?? '-'}
               onChangeText={(text: any) =>
@@ -185,7 +186,15 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
   ];
 
   return (
-    <ScrollView scrollEnabled style={styles.scrollView}>
+    <ScrollView
+      scrollEnabled
+      style={styles.scrollView}
+      contentContainerStyle={{
+        alignItems: 'flex-start',
+        marginLeft: '-5%',
+        marginTop: '2%',
+      }}
+    >
       {productEditDetails.map((item, key) => (
         <ProductDetailsItem
           key={key}
@@ -203,8 +212,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    width: '31vw',
   },
-  dropDown: { marginTop: '1%', width: '100%' },
+  dropDown: { width: '31vw' },
   inputFontStyle: {
     ...fontConfig.default.regular,
     fontSize: 16,
@@ -222,12 +232,16 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: 'transparent',
     height: 152,
+    width: '31vw',
   },
   labelStyle: {
     color: colors.labelColor.grey,
     fontSize: 14,
     textAlignVertical: 'top',
   },
-  scrollView: { height: '75vh' },
+  scrollView: {
+    height: '75vh',
+    // width: '120%',
+  },
 });
 export default ProductEditDetails;

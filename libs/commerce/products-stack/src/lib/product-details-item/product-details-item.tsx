@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     // borderRadius: 4,
     flexDirection: 'row',
     marginLeft: '6.5%',
+    marginBottom: '2%',
     // marginRight: '5%',
     // paddingLeft: '2%',
     // paddingVertical: '1%',

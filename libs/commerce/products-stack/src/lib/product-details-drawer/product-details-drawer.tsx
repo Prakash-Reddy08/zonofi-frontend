@@ -203,6 +203,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         );
       }
       closeDrawer();
+      setFacetEdit(false);
       isValid && setProductData(emptyState);
     }
   }, [submitPostProduct?.isSuccess]);
@@ -612,9 +613,19 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           text="Facets"
           icon={
             focus ? (
-              <img src={SVGS.UserOutlineGreen} />
+              <Icon
+                name="inbox"
+                type="antdesign"
+                color={colors.mediumAquamarine.color}
+                size={24}
+              />
             ) : (
-              <img src={SVGS.UserOutline} />
+              <Icon
+                name="inbox"
+                type="antdesign"
+                color={colors.white.color}
+                size={24}
+              />
             )
           }
         />
@@ -713,7 +724,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             );
           })}
           <View style={styles.rowStyle}>
-            <View style={styles.dropDown}>
+            <View style={[styles.dropDown, { marginRight: '2%' }]}>
               <SelectDropDown
                 title={'Name'}
                 optionList={FACET_LIST}
@@ -737,7 +748,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={setFacetData}
-              style={{ alignSelf: 'center' }}
+              style={{ alignSelf: 'center', marginLeft: '2%' }}
             >
               <Icon
                 type={'antdesign'}
@@ -755,7 +766,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
-        onClose={closeDrawer}
+        onClose={() => {
+          closeDrawer();
+          setFacetEdit(false);
+        }}
         direction="right"
         style={styles.drawer}
         overlayOpacity={0.2}
@@ -772,7 +786,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             />
           ) : (
             <ProductDetailsHeader
-              closeDrawer={closeDrawer}
+              closeDrawer={() => {
+                closeDrawer();
+                setFacetEdit(false);
+              }}
               setFacetEdit={setFacetEdit}
               setSelectedFacetName={setSelectedFacetName}
             />
@@ -783,9 +800,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               <Text style={styles.regular}>{productDetails?.title}</Text>
             </View>
           ) : (
-            <View style={styles.productName}>
-              <Text style={styles.regular}></Text>
-            </View>
+            <>
+              {!editableView ? (
+                <View style={styles.productName}>
+                  <Text style={styles.regular}>{productDetails?.title}</Text>
+                </View>
+              ) : (
+                <View style={styles.productName}>
+                  <Text style={styles.regular}>{productDetails?.title}</Text>
+                </View>
+              )}
+            </>
           )}
         </View>
         <View style={styles.container}>
@@ -835,12 +860,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    width: '31vw',
   },
   flex: { flex: 2 },
   span2: {
     borderLeftWidth: 1,
     borderColor: colors.white.color,
-    borderType: 'solid',
+    // borderType: 'solid',
     color: colors.white.color,
     display: 'flex',
     alignItems: 'center',
@@ -863,9 +889,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   borderStyle: {
-    border: '1px solid #34353E',
-    borderRadius: 4,
-    width: 144,
+    borderRadius: 8,
+    width: '15vw',
     height: 'auto',
     minHeight: 50,
     display: 'flex',
@@ -873,11 +898,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 6,
     marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#34353E',
+    paddingLeft: '3%',
   },
   borderStyle2: {
-    border: '1px solid #34353E',
-    borderRadius: 4,
-    minWidth: '66%',
+    borderRadius: 8,
+    minWidth: '15vw',
     minHeight: 50,
     height: 'auto',
     display: 'flex',
@@ -885,6 +912,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 6,
     flexWrap: 'wrap',
+    borderWidth: 1,
+    borderColor: '#34353E',
+    paddingLeft: '3%',
   },
   text2: {
     color: colors.white.color,
@@ -909,8 +939,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   white: { color: colors.white.color },
-  margin: { marginTop: '3%' },
-  dropDown: { marginTop: '1%', width: '46%' },
+  margin: { marginTop: '3%', marginLeft: '1%' },
+  dropDown: { marginTop: '1%', width: '15vw' },
   icon: {
     height: 24,
     width: 24,

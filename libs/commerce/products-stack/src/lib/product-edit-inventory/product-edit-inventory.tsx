@@ -162,13 +162,15 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
               }
             />
           </View>
-          <ProductDetailsInputItem
-            label={'Volume'}
-            initialValue={productData?.volume?.toString()}
-            onChangeText={(text: any) =>
-              setProductData({ ...productData, volume: text })
-            }
-          />
+          <View style={{ width: '112%' }}>
+            <ProductDetailsInputItem
+              label={'Volume'}
+              initialValue={productData?.volume?.toString()}
+              onChangeText={(text: any) =>
+                setProductData({ ...productData, volume: text })
+              }
+            />
+          </View>
         </View>
       ),
     },
@@ -188,7 +190,15 @@ export const ProductEditInventory: React.FC<ProductEditInventoryProps> = ({
     },
   ];
   return (
-    <ScrollView scrollEnabled style={styles.scrollView}>
+    <ScrollView
+      scrollEnabled
+      style={styles.scrollView}
+      contentContainerStyle={{
+        alignItems: 'flex-start',
+        marginLeft: '-5%',
+        marginTop: '2%',
+      }}
+    >
       {productEditInventory.map((item, key) => (
         <ProductDetailsItem
           key={key}
@@ -206,10 +216,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    width: '31vw',
   },
-  width: { width: '46%' },
-  scrollView: { height: '78vh', width: '100%' },
-  divisions: { marginTop: '1%', width: '100%' },
+  width: { width: '15vw' },
+  scrollView: { height: '75vh', marginRight: '-1.5%' },
+  divisions: { marginTop: '1%', width: '31vw' },
   alignment: { alignItems: 'center' },
 });
 export default ProductEditInventory;

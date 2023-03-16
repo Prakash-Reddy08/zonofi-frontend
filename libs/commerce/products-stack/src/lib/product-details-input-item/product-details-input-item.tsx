@@ -30,7 +30,7 @@ export const ProductDetailsInputItem: React.FC<
     <View
       style={[
         !description && {
-          width: !width ? '48%' : '100%',
+          width: !width ? '48%' : '31vw',
         },
       ]}
     >
