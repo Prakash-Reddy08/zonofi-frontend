@@ -205,6 +205,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       closeDrawer();
       setFacetEdit(false);
       isValid && setProductData(emptyState);
+    } else {
+      setFacetEdit(true);
     }
   }, [submitPostProduct?.isSuccess]);
 
@@ -786,10 +788,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             />
           ) : (
             <ProductDetailsHeader
-              closeDrawer={() => {
-                closeDrawer();
-                setFacetEdit(false);
-              }}
+              closeDrawer={closeDrawer}
               setFacetEdit={setFacetEdit}
               setSelectedFacetName={setSelectedFacetName}
             />
