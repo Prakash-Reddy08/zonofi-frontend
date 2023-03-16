@@ -1,9 +1,4 @@
-import {
-  SVGS,
-  TabNavigator,
-  DrawerTab,
-  DrawerHeader,
-} from '@zonofi/commerce-design-system';
+import { SVGS, TabNavigator,DrawerHeader,DrawerTab } from '@zonofi/commerce-design-system';
 import {
   AssignRequest,
   CfaUpdateRequest,
@@ -25,6 +20,8 @@ import {
   ErrorVariants,
   fontConfig,
   Strings,
+  panNumberValidate,
+  gstinValidate
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
@@ -63,6 +60,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   onClose,
   locationId,
 }) => {
+  const [isValid, setIsValid] = useState(false);
   const [editable, setEditable] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [openModal, setOpenModal] = useState(false);
@@ -81,6 +79,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     useAssignTeamMemberToCfaMutation();
 
   const closeDrawer = () => {
+    setDetails(emptyState);
     setSelectedTab(0);
     onClose();
   };
@@ -150,7 +149,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
           return {
             id: x.teamMemberId,
             teamMemberName: x.teamMemberName ?? '-',
-            teamMemberCode: '-',
+            teamMemberPhone: x.phone??'-',
             role: x.userType ?? '-',
           };
         })
@@ -224,6 +223,20 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     }
     setEditable(false);
   };
+
+
+  useEffect(() => {
+    const {workspaceId, ...newDetails} = details;
+    if(Object.values(newDetails).every(x => (x!== null && x!==''))){
+      const panValidationResult = panNumberValidate(newDetails.businessPan);
+      const gstValidationResult = gstinValidate(newDetails.GSTNumber);
+      if(panValidationResult.success && gstValidationResult.success)
+      setIsValid(true);
+    }
+    else {
+      setIsValid(false);
+    }
+  }, [details]);
 
   useEffect(() => {
     if (updateResponse?.isSuccess) {
@@ -386,7 +399,9 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
             )}
           </View>
         </View>
-        <View style={styles.button}>
+        
+        { isValid ? (
+          <View style={styles.button}>
           <Button
             variant={'gradient'}
             text={getButtonDetails().buttonText}
@@ -394,7 +409,20 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
             gradientColors={Object.values(colors.blueGreenLinearGradient)}
             textStyle={styles.buttonText}
           />
-        </View>
+          </View>
+        ) : (          
+          <View style={styles.button}>
+          <Button
+            variant='plain'
+            text={getButtonDetails().buttonText}
+            disabled
+            textStyle={styles.buttonText}
+            style={{backgroundColor : 'grey',paddingVertical: 18,
+            borderRadius: 10,}}
+          />
+          </View>
+        )
+}
       </Drawer>
       <SearchModal
         openModal={openModal}

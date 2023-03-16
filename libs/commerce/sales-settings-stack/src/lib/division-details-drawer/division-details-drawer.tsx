@@ -136,7 +136,7 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
             return {
               id: x.teamMemberId,
               teamMemberName: x.teamMemberName ?? '-',
-              teamMemberCode: '-',
+              teamMemberPhone: x.phone ?? '-',
               role: x.userType,
             };
           })

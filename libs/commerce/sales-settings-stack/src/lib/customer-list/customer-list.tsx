@@ -101,40 +101,40 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         );
       },
     },
-    {
-      id: 'edit',
-      Header: () => tableHeader(''),
-      accessor: () => {
-        return (
-          <div style={{ width: '5vw' }}>
-            <div
-              style={{
-                backgroundColor: colors.onyx.color,
-                borderRadius: 6,
-                paddingLeft: 20,
-                paddingRight: 20,
-                paddingTop: 10,
-                paddingBottom: 10,
-                marginTop: 10,
-                marginBottom: 10,
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  ...fontConfig.default.medium,
-                  fontSize: 12,
-                  color: colors.white.color,
-                  textAlign: 'center',
-                }}
-              >
-                Edit
-              </div>
-            </div>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'edit',
+    //   Header: () => tableHeader(''),
+    //   accessor: () => {
+    //     return (
+    //       <div style={{ width: '5vw' }}>
+    //         <div
+    //           style={{
+    //             backgroundColor: colors.onyx.color,
+    //             borderRadius: 6,
+    //             paddingLeft: 20,
+    //             paddingRight: 20,
+    //             paddingTop: 10,
+    //             paddingBottom: 10,
+    //             marginTop: 10,
+    //             marginBottom: 10,
+    //             alignItems: 'center',
+    //           }}
+    //         >
+    //           <div
+    //             style={{
+    //               ...fontConfig.default.medium,
+    //               fontSize: 12,
+    //               color: colors.white.color,
+    //               textAlign: 'center',
+    //             }}
+    //           >
+    //             Edit
+    //           </div>
+    //         </div>
+    //       </div>
+    //     );
+    //   },
+    // },
   ];
 
   return (
