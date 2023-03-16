@@ -16,6 +16,9 @@ export const displayNotifications = async (
   message: FirebaseMessagingTypes.RemoteMessage | PnGcm
 ) => {
   const pnGCMMessage = message as PnGcm;
+  console.warn(pnGCMMessage.data.addInfo, 'pnGCMMessage');
+  console.log('messsage', message.data);
+
   if (message.data) {
     const notification = JSON.parse(
       pnGCMMessage.data.notification as string
@@ -31,13 +34,16 @@ export const displayNotifications = async (
     const userId = persistData
       ? JSON.parse(JSON.parse(persistData).userAuth).userData?.id
       : '';
-
+    console.warn(userId, 'userId');
+    console.warn(message, 'message');
     if (message) {
       switch (messageData.messageType) {
         case MessageType.TEXT_MESSAGE: {
           const addInfo = JSON.parse(
             messageData.addInfo as string
           ) as MessageAdditionalInfo;
+          console.log(addInfo.senderId, 'addInfo.senderId');
+          console.log('messsag122e', addInfo, userId === addInfo.senderId);
           if (userId !== addInfo?.senderId)
             displayNotification(
               notification.title,
