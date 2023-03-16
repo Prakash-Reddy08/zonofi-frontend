@@ -12,11 +12,13 @@ import {
 import { DropDownOptions, SelectDropDown, Strings } from '@zonofi/shared';
 import moment from 'moment';
 
-interface FulfillmentSelectInputProps {}
+interface FulfillmentSelectInputProps {
+  status: boolean,
+}
 
 export const FulfillmentSelectInput: React.FC<
   FulfillmentSelectInputProps
-> = () => {
+> = ({status}) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
   const order = useAppSelector(getActiveOrder);
   const orderRequest = useAppSelector(getOrderRequest);
@@ -83,6 +85,7 @@ export const FulfillmentSelectInput: React.FC<
     <SelectDropDown
       optionList={fulfillmentList}
       title={Strings.CFA_SELECTED}
+      disabled={status}
       initialValue={fulfillmentList.filter((x) => x.id === id)}
       onSelect={onItemPress}
     />

@@ -200,7 +200,7 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
         </View>
       </View>
       <View style={{ width: '12%' }}>
-        <FulfillmentSelectInput />
+        <FulfillmentSelectInput status={status !== 'Draft'} />
       </View>
       <View style={styles.summarView}>
         {summaryData?.map((el: any, index) => {
