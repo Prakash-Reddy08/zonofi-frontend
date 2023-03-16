@@ -67,7 +67,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   const [floatingIcon, setFloatingIcon] = useState(false);
   const workspaceData = useAppSelector(getWorkspace);
   const [expandedId, setExpandedId] = React.useState('my_channels');
-  const _onAccordionPress = (newExpandedId: string) =>
+  const onAccordionPress = (newExpandedId: string) =>
     expandedId === newExpandedId
       ? setExpandedId('')
       : setExpandedId(newExpandedId);
@@ -318,7 +318,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           >
             <List.AccordionGroup 
             expandedId={expandedId}
-            onAccordionPress={_onAccordionPress}>
+            onAccordionPress={onAccordionPress}>
               <List.Accordion
                 right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
                 left={({ color }) => (
