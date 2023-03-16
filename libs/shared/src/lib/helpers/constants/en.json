@@ -579,5 +579,6 @@
   "NO_DATA": "At this moment, there is no data.",
   "INV_NO": "INV No. X",
   "TAX_INCLUDED": "(IncludingTax)",
-  "LOGIN_ONBEHALF": "Login On Behalf"
+  "LOGIN_ONBEHALF": "Login On Behalf",
+  "INCORRECT_NUMBER": "The number you have entered is incorrect, Please try again..."
 }

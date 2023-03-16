@@ -38,6 +38,7 @@ import { MicroAppStack } from './microapp-stack';
 import { PrincipalStack } from './principal-stack';
 import { FeedsScreen } from '../screens';
 import { NotificationHeader } from '@zonofi/seller-home-stack';
+import { SettingsStack } from './settings-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -166,6 +167,13 @@ export const RootNavigator = () => {
                 />
               );
             },
+          }}
+        />
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK}
+          component={SettingsStack}
+          options={{
+            headerShown: false,
           }}
         />
       </>

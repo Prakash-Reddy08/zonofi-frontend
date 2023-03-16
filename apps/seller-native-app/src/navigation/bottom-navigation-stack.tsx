@@ -5,7 +5,12 @@ import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { CustomersScreen, MyChannelScreen, PaymentsScreen } from '../screens';
+import {
+  CustomersScreen,
+  LogoutScreen,
+  MyChannelScreen,
+  PaymentsScreen,
+} from '../screens';
 import { Svgs } from '../assets/svgs';
 import { SettingsStack } from './settings-stack';
 import { CustomerSideStackHeader } from '@zonofi/seller-customer-stack';
@@ -79,8 +84,8 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK}
-        component={SettingsStack}
+        name={SELLER_NATIVE_APP_ROUTES.LOGOUT_SCREEN}
+        component={LogoutScreen}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.SETTINGS,
