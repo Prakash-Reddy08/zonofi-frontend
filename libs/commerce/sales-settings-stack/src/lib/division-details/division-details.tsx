@@ -46,21 +46,21 @@ export const DivisionDetails: React.FC<DivisionDetailsProps> = ({
       onChange: (text) => updateDetails({ ...details, code: text }),
       editable: true,
     },
-    {
-      label: 'No. Of Customers',
-      validationRules: [],
-      initialValue: '',
-    },
-    {
-      label: 'No. Of Team Members',
-      validationRules: [],
-      initialValue: '',
-    },
-    {
-      label: 'No. Of Products',
-      validationRules: [],
-      initialValue: '',
-    },
+    // {
+    //   label: 'No. Of Customers',
+    //   validationRules: [],
+    //   initialValue: '',
+    // },
+    // {
+    //   label: 'No. Of Team Members',
+    //   validationRules: [],
+    //   initialValue: '',
+    // },
+    // {
+    //   label: 'No. Of Products',
+    //   validationRules: [],
+    //   initialValue: '',
+    // },
   ];
 
   return (

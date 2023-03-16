@@ -40,7 +40,7 @@ export const DropDownSearch: React.FC<DropDownSearchProps> = ({
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
-  const [options, setOptions] = useState<DropDownOptions[]>([]);
+  const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const [searchKey, setSearckKey] = useState('');
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export const DropDownSearch: React.FC<DropDownSearchProps> = ({
         x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
       temp.length === 0 ? setOptions([]) : setOptions(temp);
-    } else setOptions([]);
+    } else setOptions(optionList);
   }, [searchKey]);
 
   const backGrounds = [

@@ -9,19 +9,21 @@ export interface DrawerHeaderProps {
   header: string;
   subHeader: string;
   onClose: () => void;
+  createProduct?: boolean;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   header,
   subHeader,
   onClose,
+  createProduct,
 }) => {
   return (
     <View
       style={{
         backgroundColor: colors.gunMetal.teritiary,
         paddingHorizontal: 20,
-        paddingVertical: '2%',
+        paddingVertical: createProduct ? '4%' : '2%',
       }}
     >
       <View
@@ -48,22 +50,26 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           onPress={onClose}
         />
       </View>
-      <Divider
-        style={{
-          backgroundColor: colors.davysGrey.primary,
-          height: 1,
-          marginVertical: 20,
-        }}
-      />
-      <Text
-        style={{
-          ...fontConfig.default.regular,
-          fontSize: 20,
-          color: colors.white.color,
-        }}
-      >
-        {subHeader}
-      </Text>
+      {!createProduct && (
+        <>
+          <Divider
+            style={{
+              backgroundColor: colors.davysGrey.primary,
+              height: 1,
+              marginVertical: 20,
+            }}
+          />
+          <Text
+            style={{
+              ...fontConfig.default.regular,
+              fontSize: 20,
+              color: colors.white.color,
+            }}
+          >
+            {subHeader}
+          </Text>
+        </>
+      )}
     </View>
   );
 };
