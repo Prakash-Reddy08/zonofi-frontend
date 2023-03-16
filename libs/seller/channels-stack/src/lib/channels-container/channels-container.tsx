@@ -1,39 +1,40 @@
-import React, { useState } from 'react';
+import { AlertMessage, LoadingSpinner, colors } from '@zonofi/shared';
+import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
+import { List, useTheme } from 'react-native-paper';
 import {
+  Platform,
   ScrollView,
-  View,
   StyleSheet,
   Text,
-  Platform,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import { List, useTheme } from 'react-native-paper';
-import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import {
-  getAllChannels,
-  getWorkspace,
-  useLazyGetCustomerGroupChannelsQuery,
-  getCustomerChannelGroups,
-  unreadMessegeCountMyChannels,
-  unreadMessegeCountCustomerChannelsHeader,
-  getLinkedWorkspaces,
-  getChannelById,
-  getUserData,
-  getWorkspaces,
   Principal,
+  getAllChannels,
+  getChannelById,
+  getCustomerChannelGroups,
+  getLinkedWorkspaces,
+  getUserData,
+  getWorkspace,
+  getWorkspaces,
+  unreadMessegeCountCustomerChannelsHeader,
+  unreadMessegeCountMyChannels,
+  useLazyGetCustomerGroupChannelsQuery,
 } from '@zonofi/seller-rtk-store';
-import { fontConfig } from '@zonofi/seller-design-system';
+import React, { useState } from 'react';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+
+import ChannelHeader from '../channel-header/channel-header';
 import { ChannelList } from '../channel-list/channel-list';
-import _ from 'lodash';
-import moment from 'moment';
-import { AlertMessage, LoadingSpinner, colors } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
 import { FloatingAction } from 'react-native-floating-action';
-import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
-import ChannelHeader from '../channel-header/channel-header';
-import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
+import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
+import LinkedWorkspaceChannelList from '../linkedWorkspaceChannelList/linked-workspace-channelList';
+import _ from 'lodash';
+import { fontConfig } from '@zonofi/seller-design-system';
+import moment from 'moment';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -65,6 +66,11 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const workspaceData = useAppSelector(getWorkspace);
+  const [expandedId, setExpandedId] = React.useState('my_channels');
+  const onAccordionPress = (newExpandedId: string) =>
+    expandedId === newExpandedId
+      ? setExpandedId('')
+      : setExpandedId(newExpandedId);
 
   let channels = useAppSelector(getAllChannels);
   channels = selectedChannelWorkspaceId
@@ -297,8 +303,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
     }
   };
 
+
+
   return (
-    <View style={styles.mainView}>
+      <View style={styles.mainView}>
       {!customerGroupResponse.isFetching ? (
         <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
@@ -308,7 +316,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
             showsHorizontalScrollIndicator={false}
             style={{ maxHeight: '100vh' }}
           >
-            <List.AccordionGroup>
+            <List.AccordionGroup 
+            expandedId={expandedId}
+            onAccordionPress={onAccordionPress}>
               <List.Accordion
                 right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
                 left={({ color }) => (
