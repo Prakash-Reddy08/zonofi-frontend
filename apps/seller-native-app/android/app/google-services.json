@@ -1,62 +1,34 @@
 {
   "project_info": {
-    "project_number": "747001220431",
-    "project_id": "zono-enterprise-qa",
-    "storage_bucket": "zono-enterprise-qa.appspot.com"
+    "project_number": "784083848172",
+    "firebase_url": "https://zono-enterprise.firebaseio.com",
+    "project_id": "zono-enterprise",
+    "storage_bucket": "zono-enterprise.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:747001220431:android:c69be882a61044da41493a",
+        "mobilesdk_app_id": "1:784083848172:android:3d503d2fa04e3bef498ec9",
         "android_client_info": {
-          "package_name": "com.zono"
+          "package_name": "com.zono.enterprise"
         }
       },
       "oauth_client": [
         {
-          "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
+          "client_id": "784083848172-puif8s3cj88qd2pnj86vk1ckd0jhovf8.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyA0i6HxlSfYUUPickIaa0vRhU5dNyj-lAI"
+          "current_key": "AIzaSyAWIR2u0hdWZd16AhsUj3sH_xZqmpUTMa0"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:747001220431:android:9f051d59386c4f4141493a",
-        "android_client_info": {
-          "package_name": "com.zono.enterprise.qa"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyA0i6HxlSfYUUPickIaa0vRhU5dNyj-lAI"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
+              "client_id": "784083848172-puif8s3cj88qd2pnj86vk1ckd0jhovf8.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

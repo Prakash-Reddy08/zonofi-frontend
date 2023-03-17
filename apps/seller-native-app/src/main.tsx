@@ -12,6 +12,7 @@ messaging().setBackgroundMessageHandler(displayNotifications);
 
 notifee.onBackgroundEvent(async ({ type, detail }) => {
   const { notification, pressAction } = detail;
+  console.log(notification, 'notification');
   dispatch(
     storeNotification({
       notification: notification,

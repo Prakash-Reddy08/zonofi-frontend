@@ -9,6 +9,7 @@ import { useDispatch } from 'react-redux';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 
 import {
+  getUserData,
   getWorkspace,
   getWorkspaces,
   selectWorkspace,
@@ -26,7 +27,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const dispatch = useDispatch();
   const workspaces = useAppSelector(getWorkspaces);
   const selectedWorkspace = useAppSelector(getWorkspace);
-
+  const userData = useAppSelector(getUserData);
   const onChangeWorkspacePress = (workspace: Workspace) => {
     if (selectedWorkspace.id !== workspace.id) {
       dispatch(selectWorkspace(workspace));
@@ -63,15 +64,20 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
           }
           inactiveTintColor="white"
         />
-        <DrawerItem
-          label={Strings.LOGIN_ONBEHALF}
-          onPress={() =>
-            props.navigation.navigate(SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK, {
-              screen: SELLER_NATIVE_APP_ROUTES.LOGIN_ONBEHALF_SCREEN,
-            })
-          }
-          inactiveTintColor="white"
-        />
+        {userData?.role === 'support' && (
+          <DrawerItem
+            label={Strings.LOGIN_ONBEHALF}
+            onPress={() =>
+              props.navigation.navigate(
+                SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK,
+                {
+                  screen: SELLER_NATIVE_APP_ROUTES.LOGIN_ONBEHALF_SCREEN,
+                }
+              )
+            }
+            inactiveTintColor="white"
+          />
+        )}
       </DrawerContentScrollView>
     </GradientView>
   );

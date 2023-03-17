@@ -38,6 +38,7 @@ const App = () => {
   //SUBSCRIBE TO FIREBASE
   React.useEffect(() => {
     NativeModules.InAppUpdate.checkUpdate();
+    console.warn('pubNubClient');
     const unsubscribe = messaging().onMessage(displayNotifications);
     return () => {
       unsubscribe();
@@ -58,6 +59,7 @@ const App = () => {
       .getInitialNotification()
       .then((remoteMessage) => {
         notificationAppOpenedListener(remoteMessage);
+        console.warn('Initial Notification');
       });
   }, []);
 
