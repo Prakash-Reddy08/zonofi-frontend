@@ -2,13 +2,14 @@ import { fontConfig, LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
+  CustomersEntity,
   filterList,
   getFilterText,
   getSelectedCustomerGroup,
   getTeamMember,
   selectCustomerInfo,
   store,
-  useLazyGetCustomerGroupByIdQuery,
+  useGetCustomerGroupByIdMutation,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React, { useState } from 'react';
@@ -22,67 +23,60 @@ export interface CollectionListProps {
 }
 
 export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
-  const [fetch, response] = useLazyGetCustomerGroupByIdQuery();
-  const [fetchFilteredCustomers, filteredCustomersResponse] =
-    useLazyGetCustomerGroupByIdQuery();
+  const [fetch, response] = useGetCustomerGroupByIdMutation();
   const customerGroup = useAppSelector(getSelectedCustomerGroup);
-
+  const [page, setPage] = useState(1);
+  const [list, setList] = useState<CustomersEntity[]>([]);
+  const [fetchData, setFetchData] = useState(true);
   const teamMember = getTeamMember(store.getState());
   const dispatch = useDispatch();
   const filterText = useAppSelector(getFilterText);
-
+  console.warn(list, 'list modified');
   //TIme being -FIX
   React.useEffect(() => {
     dispatch(filterList(''));
   }, []);
 
   React.useEffect(() => {
-    if (customerGroup && teamMember) {
-      fetch({
-        customerGroupId: _.isEmpty(customerGroup?.customerGroupId)
-          ? undefined
-          : customerGroup?.customerGroupId,
-        teamMemberId: teamMember.teamInviteId,
-        sellerWorkspaceId: teamMember.senderWorkspace.id,
-        includeDueInvoice: true,
-        includeLastPayment: true,
-        includeLastPaidInvoice: true,
-        includeOverDue: true,
-      });
+    if (fetchData) {
+      if (customerGroup && teamMember) {
+        fetch({
+          customerGroupId: _.isEmpty(customerGroup?.customerGroupId)
+            ? undefined
+            : customerGroup?.customerGroupId,
+          teamMemberId: teamMember.teamInviteId,
+          sellerWorkspaceId: teamMember.senderWorkspace.id,
+          includeDueInvoice: true,
+          includeLastPayment: true,
+          includeLastPaidInvoice: true,
+          includeOverDue: true,
+          searchKey: filterText,
+          status: 'D',
+        });
+      }
     }
-  }, [customerGroup, teamMember]);
-
-  React.useEffect(() => {
-    if (Boolean(filterText) && teamMember && filterText?.length > 2) {
-      fetchFilteredCustomers({
-        customerGroupId: customerGroup.customerGroupId,
-        teamMemberId: teamMember.teamInviteId,
-        sellerWorkspaceId: teamMember.senderWorkspace.id,
-        includeDueInvoice: true,
-        includeLastPayment: true,
-        searchKey: filterText,
-        includeLastPaidInvoice: true,
-        includeOverDue: true,
-      });
-    }
-  }, [filterText]);
+  }, [customerGroup, teamMember, fetchData, filterText]);
 
   const canViewList = () => {
-    if (filterText?.length > 2) {
-      return !_.isEmpty(
-        filteredCustomersResponse?.data?.customers?.filter(
-          (x) => x.outStandingBalance != 0
-        )
-      );
-    } else
-      return !_.isEmpty(
-        response.data?.customers?.filter((x) => x.outStandingBalance != 0)
-      );
+    return !_.isEmpty(list);
   };
 
-  console.log(response, 'responseresponseresponse')
+  React.useEffect(() => {
+    if (response?.isSuccess) {
+      if (!_.isEmpty(response?.data?.customers)) {
+        setList([...list, ...(response?.data?.customers ?? [])]);
+      } else setFetchData(false);
+    }
+  }, [response]);
 
-  return response.isFetching ? (
+  console.log(page, 'page');
+  const onListEnd = () => {
+    if (fetchData) {
+      setPage(page + 1);
+    }
+  };
+
+  return response?.isLoading && page === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : canViewList() ? (
     <>
@@ -95,14 +89,12 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
             )}
       </Text>
       <FlatList
-        data={
-          filterText?.length > 2
-            ? filteredCustomersResponse?.data?.customers?.filter(
-                (x) => x.outStandingBalance != 0
-              )
-            : response.data?.customers?.filter((x) => x.outStandingBalance != 0)
-        }
+        data={response.data?.customers}
         keyExtractor={(item) => `key-${item.phone}`}
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
+        onEndReached={onListEnd}
+        extraData={response.data?.customers}
         renderItem={({ item }) => (
           <ItemCollectionList
             amount={item.outStandingBalance}

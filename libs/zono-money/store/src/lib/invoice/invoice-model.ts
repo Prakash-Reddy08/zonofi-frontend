@@ -279,6 +279,9 @@ export interface CustomerGroupParams {
   includeLastPaidInvoice: boolean;
   includeOverDue: boolean;
   searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
+  status?: string;
 }
 
 export interface CustomerGroupResponse {

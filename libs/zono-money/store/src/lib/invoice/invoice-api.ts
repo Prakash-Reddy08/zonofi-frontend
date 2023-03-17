@@ -139,7 +139,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    getCustomerGroupById: builder.query<
+    getCustomerGroupById: builder.mutation<
       CustomerGroupResponse,
       CustomerGroupParams
     >({
@@ -182,8 +182,9 @@ export const {
   useAggregatedInvoiceDetailsMutation,
   useLazyGetCustomerRoutesQuery,
   useGetCustomerRoutesQuery,
-  useLazyGetCustomerGroupByIdQuery,
-  useGetCustomerGroupByIdQuery,
+  // useLazyGetCustomerGroupByIdQuery,
+  // useGetCustomerGroupByIdQuery,
+  useGetCustomerGroupByIdMutation,
   useGetPendingInvoicesMutation,
   useGetGuestInvoiceDetailsBySellerMutation,
 } = invoiceApi;
