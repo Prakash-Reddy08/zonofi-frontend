@@ -17,7 +17,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
-  };
+};
 
 export const miscellaneousSlice = createSlice({
   name: SLICE_FEATURE_KEY,
@@ -76,6 +76,7 @@ export const miscellaneousSlice = createSlice({
     },
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
+    },
   },
 });
 

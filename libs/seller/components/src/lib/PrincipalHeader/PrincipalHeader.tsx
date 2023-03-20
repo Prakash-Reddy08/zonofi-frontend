@@ -54,6 +54,7 @@ import {
   OrderCartItemList,
   OrderCartModal,
 } from '@zonofi/commerce-order-stack';
+import { store as rtkStore } from '@zonofi/seller-rtk-store';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -107,6 +108,7 @@ const PrincipalHeader = ({
 
   useEffect(() => {
     const i = observeStore(rtkStore, (current: RootState) => {
+      const commerceAppParams = getCommerceAppParams(rtkStore);
       if (commerceAppParams?.route !== current?.route)
         dispatch(
           updateCommerceAppParams({
@@ -432,7 +434,7 @@ const PrincipalHeader = ({
               </View>
             </View>
           ) : ( */}
-          <View style={styles.tabView}>
+          {/* <View style={styles.tabView}>
             <TouchableOpacity
               style={{
                 marginLeft: route?.name !== 'principalLedger' ? '20%' : '10%',
@@ -475,7 +477,7 @@ const PrincipalHeader = ({
                 )}
               </Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
           {/* )} */}
         </View>
       </Animated.View>
@@ -524,33 +526,33 @@ const PrincipalHeader = ({
         //   !NewAppPrincipalIds?.includes(
         //     selectedPrincipal?.principalWorkspaceId
         //   ) &&
-        buttonVariant !== '' && (
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#5BBE84',
-              width: 141,
-              height: 34,
-              borderRadius: 4,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              marginRight: '3.7%',
-            }}
-            onPress={async () => {
-              await handleSubmitOrder();
-            }}
-          >
-            {submitloading ? (
-              <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-            ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                Confirm Order
-              </Text>
-            )}
-          </TouchableOpacity>
-        )
+        // buttonVariant !== '' && (
+        //   <TouchableOpacity
+        //     style={{
+        //       backgroundColor: '#5BBE84',
+        //       width: 141,
+        //       height: 34,
+        //       borderRadius: 4,
+        //       alignItems: 'center',
+        //       justifyContent: 'center',
+        //       flexDirection: 'row',
+        //       marginRight: '3.7%',
+        //     }}
+        //     onPress={async () => {
+        //       await handleSubmitOrder();
+        //     }}
+        //   >
+        //     {submitloading ? (
+        //       <ActivityIndicator size={'small'} color={'#FFFFFF'} />
+        //     ) : (
+        //       <Text style={[{ color: 'white', paddingLeft: 8 }]}>
+        //         Confirm Order
+        //       </Text>
+        //     )}
+        //   </TouchableOpacity>
+        // )
       }
-      {schemesApp && buttonVariant === 'CreateScheme' && (
+      {/* {schemesApp && buttonVariant === 'CreateScheme' && (
         <TouchableOpacity
           style={{
             backgroundColor: '#5BBE84',
@@ -570,7 +572,7 @@ const PrincipalHeader = ({
             Create Scheme
           </Text>
         </TouchableOpacity>
-      )}
+      )} */}
       <OrderCartModal />
     </View>
   );
