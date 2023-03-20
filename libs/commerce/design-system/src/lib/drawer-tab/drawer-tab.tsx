@@ -7,16 +7,18 @@ export interface DrawerTabProps {
   focused: boolean;
   icon: JSX.Element;
   text: string;
+  containerStyle?: any;
 }
 
 export const DrawerTab: React.FC<DrawerTabProps> = ({
   focused,
   icon,
   text,
+  containerStyle
 }) => {
   return (
     <View
-      style={{
+      style={[{
         backgroundColor: colors.charlestonGreen.secondary,
         borderRadius: 6,
         borderWidth: 1,
@@ -27,7 +29,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
-      }}
+      },containerStyle]}
     >
       {icon}
       <Text

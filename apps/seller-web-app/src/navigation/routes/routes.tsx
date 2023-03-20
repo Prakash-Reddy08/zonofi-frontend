@@ -367,7 +367,28 @@ const linking = {
               },
               settings: {
                 path: 'settings',
-                screens: { cfa: { path: 'cfa' } },
+                screens: {
+                  cfa: { 
+                    path: 'cfa',
+                  },
+                  divison: {
+                    path: 'divison',
+                  },
+                  configSettings: {
+                    path: 'configSettings',
+                    screens: {
+                      order: {
+                        path: 'order',
+                      },
+                      catalogue: {
+                        path: 'catalogue',
+                      },
+                      payment: {
+                        path: 'payment',
+                      },
+                    },
+                  },
+                },
               },
             },
           },

@@ -9,3 +9,5 @@ export * from './lib/commerce-design-system';
 export * from './lib/assets';
 export * from './lib/drawer-tab/drawer-tab';
 export * from './lib/drawer-header/drawer-header';
+export * from './lib/floating-text-input/floating-text-input';
+export * from './lib/select-drop-down/select-drop-down';
