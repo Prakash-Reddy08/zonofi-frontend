@@ -16,7 +16,8 @@ export const initialMiscellaneousState: Miscellaneous = {
     queryParams: '',
   },
   selectedChannelWorkspaceID: '',
-};
+  cartModalState: false,
+  };
 
 export const miscellaneousSlice = createSlice({
   name: SLICE_FEATURE_KEY,
@@ -67,6 +68,14 @@ export const miscellaneousSlice = createSlice({
     updateSelectedChannelWorkspaceID(state, action: PayloadAction<string>) {
       state.selectedChannelWorkspaceID = action.payload;
     },
+    closeCartModal(state) {
+      state.cartModalState = false;
+    },
+    openCartModal(state) {
+      state.cartModalState = true;
+    },
+    toggleCartModal(state) {
+      state.cartModalState = !state.cartModalState;
   },
 });
 
@@ -80,6 +89,9 @@ export const {
   updateSelectedFilters,
   updateSearchKey,
   updateSelectedChannelWorkspaceID,
+  openCartModal,
+  closeCartModal,
+  toggleCartModal,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -115,7 +127,12 @@ export const getSearchKey = createSelector(
   getMiscellaneousSliceState,
   (state) => state.searchKey
 );
+
 export const getSelectedChannelWorkspaceId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedChannelWorkspaceID
+);
+export const getCartModalState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.cartModalState
 );

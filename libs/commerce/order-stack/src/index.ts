@@ -1,3 +1,4 @@
+export * from './lib/order-cart-modal/OrderCartModal';
 export * from './lib/order-summary/order-summary';
 export * from './lib/order-summary/order-summary';
 export * from './lib/order-summary-item/order-summary-item';
@@ -11,3 +12,4 @@ export * from './lib/add-order-button/add-order-button';
 export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/fulfillment-select-input/fulfillment-select-input';
 export * from './lib/order-details-sort/order-details-sort';
+export * from './lib/order-cart-item-list/OrderCartItemList';
