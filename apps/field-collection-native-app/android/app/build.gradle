@@ -151,7 +151,7 @@ android {
         applicationId "com.fieldcollectionnativeapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode 12
         versionName "1.0"
         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
         
@@ -228,14 +228,24 @@ android {
             include (*reactNativeArchitectures())
         }
     }
-    signingConfigs {
+   signingConfigs {
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
-    }
+        // In production, you need to generate your own keystore file.
+        // See: https://reactnative.dev/docs/signed-apk-android
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            }
+        }
+     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
