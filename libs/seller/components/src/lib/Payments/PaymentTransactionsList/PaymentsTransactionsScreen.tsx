@@ -1,5 +1,4 @@
 import { useRoute, useNavigation } from '@react-navigation/native';
-import { AxiosResponse } from 'axios';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Pressable,
@@ -9,17 +8,6 @@ import {
   View,
 } from 'react-native';
 import { Modal } from 'react-native-paper';
-import {
-  PaymentsTransactionsAggregatedResponse,
-  PaymentsTransactionsEntity,
-  PaymentsTransactionsPayloadProps,
-  PaymentsTransactionsResponse,
-  getUserPreferencesState,
-  updateFilterInfo,
-  useAppSelector,
-  dispatch,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';
 import { PaymentsTransactionsTable } from './PaymentsTransactionsTable';
@@ -36,60 +24,45 @@ import { paymentStatuses } from '../helpers';
 import { Strings } from '../constants';
 import UploadPaymentsFloatingNav from './UploadPaymentsFloatingNav';
 import { AlertMessage } from '../../AlertMessage';
-import {
-  DocumentPickerWeb as DocumentPicker,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
+import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import { BlurView } from '../../BlurView';
-import Blur from '../../BlurView/Blur';
 import {
+  dispatch,
+  getDateFilters,
+  getPrincipalWorkspaceDetails,
   PaymentDetailsResponse,
+  PaymentsTransactionsEntity,
+  SelectedDateFilterType,
+  updateDateFilter,
+  useAppSelector,
   useGetCustomerPaymentsMutation,
   useLazyDownloadPaymentsQuery,
+  useLazyGetBatchLogsQuery,
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetPaymentDetailsQuery,
+  useUploadPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { downloadText } from '@zonofi/shared';
 
-interface PaymentsScreenProps {
-  // getPaymentsTransactionsDataRecords: (
-  //   payload: PaymentsTransactionsPayloadProps
-  // ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>;
-  workspaceId: string;
-  paymentTransactionsRecords: PaymentsTransactionsEntity[];
-  // getCustomersList: (payload: any) => Promise<AxiosResponse<any>>;
-  // getPaymentsTransactionsAggregatedData: (
-  //   payload: PaymentsTransactionsPayloadProps
-  // ) => Promise<AxiosResponse<PaymentsTransactionsAggregatedResponse>>;
-  uploadPayments: any;
-  // getUploadPaymentHistory: any;
-  getBatchLogs: any;
-  // downloadPaymentCSV: any;
-}
+interface PaymentsScreenProps {}
 
-const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
-  // getPaymentsTransactionsDataRecords: getPaymentsTransactionsDataRecords,
-  workspaceId,
-  paymentTransactionsRecords,
-  // getCustomersList: getCustomersList,
-  // getPaymentsTransactionsAggregatedData,
-  uploadPayments,
-  // getUploadPaymentHistory,
-  getBatchLogs,
-  // downloadPaymentCSV,
-}) => {
+const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
   const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
   const [getCustomersList] = useLazyGetCustomerSearchRecordsQuery();
   const [getPaymentsTransactionsAggregatedData] =
     useLazyGetPaymentDetailsQuery();
   const [downloadPaymentCSV] = useLazyDownloadPaymentsQuery();
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.PAYMENT];
+  const [uploadPayments] = useUploadPaymentsMutation();
+  const [getBatchLogs] = useLazyGetBatchLogsQuery();
+  const [paymentTransactionsRecords, setPaymentTransactionsRecords] =
+    useState<PaymentsTransactionsEntity[]>();
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.PAYMENT];
   const route = useRoute();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -149,7 +122,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
 
   const updatePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.PAYMENT,
         startDate: startDate,
         endDate: endDate,
@@ -193,13 +166,10 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     const fileUploadResult = await pickPaymentDocuments();
     if (fileUploadResult.type !== 'fail') {
       let files = await getModfiedPaymentsData(fileUploadResult.output);
-      await uploadPayments(
-        {
-          files: files,
-          onSuccess: onSuccess,
-        },
-        'Payment'
-      );
+      await uploadPayments({
+        files: files,
+        workspaceId: workspaceId,
+      });
     } else {
       AlertMessage('Payment Upload Issue', 'Please upload csv file only');
     }
@@ -252,7 +222,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     const response = await getBatchLogs({ batchId: batchId });
     let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
-    DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
+    downloadText(csvData, `${batchId}.csv`);
   };
 
   const convertToCsv = async (json) => {
@@ -388,6 +358,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
           startRecord: response.startRecord,
           totalRecords: response.total,
         });
+        setPaymentTransactionsRecords(response.payments);
       }
       if (aggregatedResponse) {
         setAggregatedData(aggregatedResponse);

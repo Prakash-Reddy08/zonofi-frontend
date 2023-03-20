@@ -1,53 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect, ConnectedProps } from 'react-redux';
 import { Colors } from '../colors';
 import _ from 'lodash';
 import InvoiceDetailsHeader from './InvoiceDetailsHeader';
 import InvoiceMainDetails from './InvoiceMainDetails';
 import PaymentsTable from './PaymentsTable/Table';
 import { useRoute } from '@react-navigation/native';
-import {
-  paymentInvoiceOperations,
-  invitesOperations,
-  BillDetail,
-  InvoicesEntity,
-  PaymentInvoiceByIdPayloadProps,
-  customerOperations,
-} from '@zonofi/seller-store';
 import { STRINGS } from '../strings';
 import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import ProvideContactModal, { CustomerData } from '../ProvideContactModal';
 import {
+  BillDetail,
   Invoice,
-  useInvoiceCommunicationMutation,
+  useLazyDownloadInvoiceDetailsQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetCustomerInviteDetailsQuery,
   useLazyGetInvoiceDetailsQuery,
+  useTriggerShareEventMutation,
   useUpdateInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
+import { downloadPdf } from '@zonofi/shared';
 
-interface Props extends PropsFromRedux {}
-
-const InvoiceDetailsScreen: React.FC<Props> = ({
-  // getPaymentInvoiceById,
-  // getInviteDetails,
-  // getCommunicationTemplateData,
-  // triggerShareEvent,
-  downloadInvoiceDetailsPdf,
-  // cancelInvoice,
-  // getInviteLink,
-  // updatePhone,
-  // getCustomerDetails,
-}) => {
+const InvoiceDetailsScreen = () => {
   const [getInviteDetails] = useLazyGetCustomerInviteDetailsQuery();
   const [getPaymentInvoiceById] = useLazyGetInvoiceDetailsQuery();
   const [getCommunicationTemplateData] = useLazyGetCommunicationTemplateQuery();
-  const [triggerShareEvent] = useInvoiceCommunicationMutation();
+  const [triggerShareEvent] = useTriggerShareEventMutation();
   const [cancelInvoice] = useUpdateInvoiceMutation();
+  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
   const [data, setData] = useState<Invoice>();
   const [billDetails, setBillDetails] = useState<BillDetail>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -210,25 +192,19 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       ...loaders,
       pdf: true,
     }));
+    const response = await downloadInvoiceDetailsPdf(id);
 
-    const requestObject = {
-      invoiceId: id,
-    };
-    const response = await downloadInvoiceDetailsPdf(requestObject);
-
-    if (response.status === 200) {
+    if (response.isSuccess) {
       setLoaders((loaders) => ({
         ...loaders,
         pdf: false,
       }));
-
-      DocumentDownloaderWeb.downloadPdf(response.data, `${id}.pdf`);
+      downloadPdf(response.data, `${id}.pdf`);
     } else {
       setLoaders((loaders) => ({
         ...loaders,
         pdf: false,
       }));
-
       AlertMessage(
         'ERROR',
         'Something went wrong, Please try after some time.'
@@ -316,20 +292,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  // getPaymentInvoiceById: paymentInvoiceOperations.getPaymentInvoiceById,
-  // getInviteDetails: invitesOperations.getInviteDetails,
-  // getInviteLink: invitesOperations.getInviteLink,
-  // getCommunicationTemplateData:
-  //   paymentInvoiceOperations.getCommunicationTemplateData,
-  // triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
-  downloadInvoiceDetailsPdf: paymentInvoiceOperations.downloadInvoiceDetailsPdf,
-  // cancelInvoice: paymentInvoiceOperations.cancelInvoice,
-  // updatePhone: customerOperations.updateMobileNumber,
-  // getCustomerDetails: customerOperations.getCustomerById,
-};
-const ReduxConnector = connect(null, mapDispatchToProps);
-
-type PropsFromRedux = ConnectedProps<typeof ReduxConnector>;
-
-export default ReduxConnector(InvoiceDetailsScreen);
+export default InvoiceDetailsScreen;

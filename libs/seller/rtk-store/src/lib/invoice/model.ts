@@ -215,14 +215,14 @@ export interface InvoicesEntity {
   inviteId: string;
   linkedWorkspacesId: string;
   eInvoice?: null[] | null;
-  payments: any[];
+  payments?: any[];
   isSelected?: boolean;
-  paidAmount?: string;
+  paidAmount?: number;
   dueDate: string;
-  pendingAmount?: string;
+  pendingAmount?: number;
   amountCleared: number;
   status: string;
-  outStandingAmount: 0;
+  outStandingAmount?: Number;
 }
 export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;
@@ -311,6 +311,9 @@ export interface InvoiceRequest {
   sortBy?: string;
   sortDirection?: string;
   workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string;
+  searchKey?: string;
 }
 
 export interface InvoiceList {
@@ -458,4 +461,104 @@ export interface TriggerShareEventRequest {
   communicationType: string;
   communicationEvent: string;
   workspaceId: string;
+}
+
+export interface InvoiceIds {
+  invoices: string[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface InvoiceIdsRequest {
+  endDueDate?: string;
+  startDueDate?: string;
+  workspaceId: string;
+}
+
+export interface InvoiceFilter {
+  workspaceId: string;
+  endDueDate: string;
+  startDueDate: string;
+  customerCode: string[];
+  customerIds: string[];
+  customerGroupId: string[];
+  pendingAmount: string;
+  pendingAmountOperation: string;
+}
+
+export interface FilteredInvoices {
+  totalInvoiceAmount: number;
+  totalPaidAmount: number;
+  pendingAmount: number;
+  formatedInvoices: FormatedInvoice[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface FormatedInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: null;
+  workspaceId: string;
+  inviteId: string;
+  docs: null;
+  info: null;
+  url: null;
+  linkedWorkspacesId: string;
+  locationId: null;
+}
+
+export interface BillDetail {
+  customer: {
+    name: string;
+    phoneNumber: string;
+  };
+  seller: {
+    name: string;
+    phoneNumber: string;
+  };
+}
+
+export interface PaymentInvoicesPayloadProps {
+  workspaceId: string;
+  inviteId?: string;
+  sortBy: string;
+  sortDirection: string;
+  startDate?: string;
+  endDate?: string;
+  customerName?: string;
+  status?: string[];
+  invoiceStatus?: string;
+  pageSize: number;
+  pageNo: number;
+  docNumber?: string;
+  invoiceDate?: string;
+  createdDate?: string;
+  searchKey?: string;
+  isNoNeedToDispatch?: boolean;
+  customerCode?: string[];
+  customerIds?: string[];
+  customerGroupId?: string[];
+  pendingAmount?: string;
+  pendingAmountOperation?: string;
 }

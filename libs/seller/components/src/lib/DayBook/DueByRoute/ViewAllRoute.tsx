@@ -4,10 +4,6 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
-import {
-  currencyFormat,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
 import {
   useLazyGetDueSellersByRoutesQuery,
@@ -18,6 +14,7 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { downloadText } from '@zonofi/shared';
 
 const ViewAllRoute = (props) => {
   const selectedDateFilters = useAppSelector(getDateFilters);
@@ -94,7 +91,7 @@ const ViewAllRoute = (props) => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `due_by_routes.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
       );

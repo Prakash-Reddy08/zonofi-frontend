@@ -4,27 +4,19 @@ import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text } from 'react-native';
-import {
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 //todo
 import { Container, Table } from 'react-bootstrap';
-import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { InvoicesEntity } from '@zonofi/seller-rtk-store';
 
 interface PaymentsInvoicesTableProps {
   id: string;
   workspaceId: string;
-  // getPaymentInvoiceRecords: (
-  //   payload: PaymentInvoicesPayloadProps
-  // ) => Promise<AxiosResponse<PaymentInvoices>>;
   selectedIds: string[];
-  setSelectedIds: (value: React.SetStateAction<string[]>) => void;
+  setSelectedIds: (value: string[]) => void;
   invoicesWithDetail: InvoicesEntity[];
   amountPaid: number;
   isChequeMode: boolean;

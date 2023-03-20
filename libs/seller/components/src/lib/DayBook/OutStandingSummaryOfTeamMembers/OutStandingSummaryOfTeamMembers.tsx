@@ -5,7 +5,6 @@ import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
-import { connect } from 'react-redux';
 import {
   getDateFilters,
   useAppSelector,
@@ -15,11 +14,8 @@ import {
   useLazyGetOutstandingSummaryOfTeamMembersQuery,
   useLazyDownloadTeamMemberOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  currencyFormat,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
+import { downloadText } from '@zonofi/shared';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
   const navigation = useNavigation();
@@ -100,10 +96,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
       if (downloadResponse?.data) {
-        DocumentDownloaderWeb.downloadText(
-          downloadResponse?.data,
-          `outstanding_by_team_members.csv`
-        );
+        downloadText(downloadResponse?.data, `outstanding_by_team_members.csv`);
         setIsDownload(true);
       }
     }

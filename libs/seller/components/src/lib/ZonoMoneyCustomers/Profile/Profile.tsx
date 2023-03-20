@@ -11,10 +11,7 @@ import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Header from '../Header';
 
-import {
-  getCustomerState,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store'
+import { getCustomerState, useAppSelector } from '@zonofi/seller-rtk-store';
 
 const Profile = () => {
   const customerData = useAppSelector(getCustomerState);
@@ -56,7 +53,7 @@ const Profile = () => {
               <View style={styles.horizontalLine} />
               <View style={styles.detailsContainer}>
                 <View style={styles.addressSection}>
-                  <CompanyDetails customer={customer} />
+                  <CompanyDetails />
                 </View>
 
                 <View style={styles.detailsSection}>
@@ -163,4 +160,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default Profile
+export default Profile;

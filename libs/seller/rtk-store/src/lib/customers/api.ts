@@ -40,8 +40,10 @@ import {
   updateVisits,
   updateMessageHistory,
 } from './slice';
+
 let INVITE_ID: string;
 let USER_ID: string;
+
 export const customersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({

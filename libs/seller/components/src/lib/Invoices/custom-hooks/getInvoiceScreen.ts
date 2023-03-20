@@ -2,13 +2,12 @@ import { ParamListBase, RouteProp } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment-timezone';
 import React from 'react';
-import { PaymentInvoicesPayloadProps } from '@zonofi/seller-store';
 import {
   mapSummaryStatusToInitialIdInvoice,
   splitStrToKeyValuePairInvoice,
 } from '../helpers/helpers';
 import { InvoicesDateFilterOption } from '../types/enum';
-import { Invoice } from '@zonofi/seller-rtk-store';
+import { Invoice, PaymentInvoicesPayloadProps } from '@zonofi/seller-rtk-store';
 
 const useInvoicePage = (
   date: {

@@ -287,6 +287,7 @@ export interface PaymentTransactions {
 }
 
 interface Customer {
+  teamMemberId?: string;
   id: string;
   phone?: string;
   senderUserId: string;
@@ -362,8 +363,8 @@ export interface CustomerSearchListRequest {
   customerGroupIds?: string[];
   customerCode?: string;
   inviteIds?: any[];
-  includeCustomerGroupAssignments: number;
-  includeWorkspaceMembers: number;
+  includeCustomerGroupAssignments?: number;
+  includeWorkspaceMembers?: number;
 }
 
 export interface LedgerDate {
@@ -376,11 +377,11 @@ export interface CustomerPartyAccountRequest {
   inviteId: string;
   startDate: string;
   endDate: string;
-  includeLastPayment: boolean;
-  pageSize: number;
-  pageNo: number;
-  includeDueInvoice: boolean;
-  includeOpeningBalance: boolean;
+  includeLastPayment?: boolean;
+  pageSize?: number;
+  pageNo?: number;
+  includeDueInvoice?: boolean;
+  includeOpeningBalance?: boolean;
 }
 
 export type CustomerPartyAccountResponse = CustomerPartyAccount;
@@ -434,6 +435,7 @@ interface Frequency {
   reminderJobHistory: ReminderJobHistory;
 }
 export interface ReminderRecord {
+  profilePic?: string;
   id: string;
   createdDate: string;
   updatedDate: string;

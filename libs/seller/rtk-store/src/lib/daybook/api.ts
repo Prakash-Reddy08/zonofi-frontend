@@ -82,7 +82,7 @@ export const daybookApi = Api.injectEndpoints({
       },
     }),
     getCollectionReport: builder.query<
-      CollectionReportResponse[],
+      CollectionReportResponse,
       CollectionReportRequest
     >({
       query(params: CollectionReportRequest) {
@@ -224,9 +224,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DownloadTeamMemberCollectionRequest) {
         return {
-          url: `${getConfigValue(
-            'API_ENDPOINT_INTEGRATION'
-          )}invoiceservice/reports/payments/download`,
+          url: `invoiceservice/reports/payments/download`,
           method: 'GET',
           params: params,
           responseHandler: (response) => {

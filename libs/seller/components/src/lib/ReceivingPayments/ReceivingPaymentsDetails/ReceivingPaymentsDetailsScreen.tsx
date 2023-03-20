@@ -2,14 +2,6 @@ import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect, ConnectedProps } from 'react-redux';
-import {
-  useAppSelector,
-  getReceivePaymentsState,
-  dispatch,
-  receivePaymentsOperations,
-  updateSelectedTeamMemberForReceivePayments,
-} from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import ReceivingPaymentsDetailsHeader from './ReceivingPaymentsDetailsHeader';
 import _ from 'lodash';
@@ -19,22 +11,26 @@ import ReceivingPaymentsDetailsTable from './ReceivingPaymentsDetailsTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { SVGS } from '../../Assets';
-import { useLazyGetRecievedPaymentDetailsQuery } from '@zonofi/seller-rtk-store';
-// interface Props extends PropsFromRedux {}
+import {
+  dispatch,
+  getReceivedPayments,
+  getReceivedPaymentsDetails,
+  updateSelectedTeamMemberForReceivePayments,
+  useAppSelector,
+  useLazyGetRecievedPaymentDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
-const ReceivingPaymentsDetailsScreen: React.FC = (
-  {
-    // getReceivedPaymentsDetails,
-  }
-) => {
-  const [getReceivedPaymentsDetails] = useLazyGetRecievedPaymentDetailsQuery();
+const ReceivingPaymentsDetailsScreen: React.FC = () => {
+  const [getReceivedPaymentsDetail, recievedPaymentResponse] =
+    useLazyGetRecievedPaymentDetailsQuery();
   const route = useRoute();
   const navigation = useNavigation();
   const paymentReceivedId = route.params['receivedId'];
   const [isLoading, setIsLoading] = useState(false);
-  const data = useAppSelector(getReceivePaymentsState)?.receivedPaymentsDetails;
-  const userData = useAppSelector(getReceivePaymentsState)
-    .receivePaymentsDetails?.selectedTeamMemberForReceivePayments;
+  const data = useAppSelector(getReceivedPayments);
+  const userData = useAppSelector(
+    getReceivedPaymentsDetails
+  )?.selectedTeamMemberForReceivePayments;
 
   useEffect(() => {
     async function getData() {
@@ -43,8 +39,8 @@ const ReceivingPaymentsDetailsScreen: React.FC = (
         const payloadObj = {
           paymentReceivedId: route.params['receivedId'],
         };
-        const response = await getReceivedPaymentsDetails(payloadObj).unwrap();
-        updateSelectedTeamMember(response);
+        await getReceivedPaymentsDetail(payloadObj);
+        updateSelectedTeamMember(recievedPaymentResponse);
         setIsLoading(false);
       } catch (error) {
         console.error(error);
@@ -105,8 +101,8 @@ const ReceivingPaymentsDetailsScreen: React.FC = (
               alignItems: 'center',
             }}
           />
-        ) : !_.isNull(data) && !_.isEmpty(data?.payments) ? (
-          <ReceivingPaymentsDetailsTable data={data?.payments ?? []} />
+        ) : !_.isNull(data) && !_.isEmpty(data?.records) ? (
+          <ReceivingPaymentsDetailsTable data={data?.records ?? []} />
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
@@ -266,12 +262,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  // getReceivedPaymentsDetails:
-  //   receivePaymentsOperations.getReceivedPaymentsDetails,
-};
-const ReduxConnector = connect(null, mapDispatchToProps);
-
-type PropsFromRedux = ConnectedProps<typeof ReduxConnector>;
-
-export default ReduxConnector(ReceivingPaymentsDetailsScreen);
+export default ReceivingPaymentsDetailsScreen;

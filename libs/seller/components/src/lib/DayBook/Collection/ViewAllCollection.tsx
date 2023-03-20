@@ -7,10 +7,6 @@ import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { updateDateFilters } from '../helpers/helpers';
 import {
-  DocumentDownloader as DocumentDownloaderWeb,
-  currencyFormat,
-} from '@zonofi/seller-helpers';
-import {
   getDateFilters,
   useLazyGetCollectionByTeamMembersQuery,
   SelectedDateFilterType,
@@ -18,8 +14,9 @@ import {
   getPrincipalWorkspaceDetails,
   useLazyDownloadCollectionByTeamMembersQuery,
 } from '@zonofi/seller-rtk-store';
+import { downloadText } from '@zonofi/shared';
 
-const ViewAllCollection = (props) => {
+const ViewAllCollection = () => {
   const navigation = useNavigation();
   const [data, setData] = useState([]);
   const selectedDateFilters = useAppSelector(getDateFilters);
@@ -96,7 +93,7 @@ const ViewAllCollection = (props) => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `collection_by_team_members.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
       );

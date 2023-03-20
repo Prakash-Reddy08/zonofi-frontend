@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { connect } from 'react-redux';
 import { ActivityIndicator, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -7,23 +6,21 @@ import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import SettlementHeader from './SettlementTable/tableHeader';
 import SettlementTable from './SettlementTable';
 import moment from 'moment';
-import {
-  dispatch,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  settlementOperations,
-  updateFilterInfo,
-  useAppSelector,
-  userOperations,
-} from '@zonofi/seller-store';
-import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/SettlementSlice';
 import useHomePage from '../Home/DateFilter/custom-hooks/getHomeScreen';
 import { getFiscalDates } from '../Home/helpers';
 import HeaderMain from './Header';
-import { useLazyGetPaymentSettlementsQuery } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getDateFilters,
+  getPrincipalWorkspaceDetails,
+  SelectedDateFilterType,
+  updateDateFilter,
+  useAppSelector,
+  useLazyGetPaymentSettlementsQuery,
+} from '@zonofi/seller-rtk-store';
 
-const SettlementContainer = (props) => {
-  const { workspaceId, isloading } = props;
+const SettlementContainer = () => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
   const [getSettlementListData, response] = useLazyGetPaymentSettlementsQuery();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -36,14 +33,10 @@ const SettlementContainer = (props) => {
     totalCount: 0,
   });
   const [searchText, setSearchText] = useState('');
-
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.SETTLEMENT];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.SETTLEMENT];
 
   const { getSelectedDate } = useHomePage(date);
-  const state = useAppSelector(getSettlementsState);
   const lastPage = Math.ceil(pagination.totalCount / 20);
 
   const getData = async () => {
@@ -101,7 +94,7 @@ const SettlementContainer = (props) => {
 
   const updateSettlementFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.SETTLEMENT,
         startDate: startDate,
         endDate: endDate,
@@ -173,12 +166,15 @@ const SettlementContainer = (props) => {
         setPagination={setPagination}
       />
 
-      {state?.isloading ? (
+      {response?.isFetching ? (
         <View style={{ marginTop: '21%' }}>
-          <ActivityIndicator size="large" color="#fff" {...props} />
+          <ActivityIndicator size="large" color="#fff" />
         </View>
       ) : (
-        <SettlementTable data={response.data} isloading={response.isFetching} />
+        <SettlementTable
+          data={response.data.settlements}
+          isloading={response.isFetching}
+        />
       )}
     </LinearGradient>
   );
@@ -193,14 +189,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  const user = userOperations.getUser();
-  const workspaceData = user.workspaceId;
-  return {
-    workspaceId: workspaceData,
-    userData: user,
-  };
-};
-export default connect(mapStateToProps, {
-  // getSettlementListData: settlementOperations.getSettlementListData,
-})(SettlementContainer);
+export default SettlementContainer;

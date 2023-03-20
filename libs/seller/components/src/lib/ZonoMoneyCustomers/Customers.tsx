@@ -26,7 +26,7 @@ import {
   useLazyGetRemindersQuery,
   useLazyGetCustomerSMSTemplateQuery,
   clearSelectedCustomers,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 import {
   DocumentDownloader,
   DocumentPickerWeb as DocumentPicker,
@@ -45,7 +45,7 @@ import {
   SendTemplateModal,
 } from './Reminders';
 
-const Customers = (props) => {
+const Customers = () => {
   const [pageNo, setPageNo] = useState(1);
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
@@ -89,16 +89,22 @@ const Customers = (props) => {
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
-  const [uploadCustomers] = useUploadCustomerCSVFileMutation()
-  const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery()
-  const [fetchOutstandingCustomerList, outstandingCustomerListRes] = useGetCustomerInvoicesMutation()
-  const [fetchCustomerSearchList, customerSearchListRes] = useLazyGetCustomerListSearchQuery()
-  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery()
-  const [createCustomerReminder, customerReminderRes] = useCreateCustomerReminderMutation()
-  const [sendSMSToCustomers, sendSMSToCustomersRes] = useSendSMSToCustomersMutation()
-  const [removeCustomerReminder, removeCustomerReminderRes] = useLazyRemoveCustomerReminderQuery()
-  const [fetchCustomerSMSTemplate, customerSMSTemplateRes] = useLazyGetCustomerSMSTemplateQuery()
-  const [fetchReminders] = useLazyGetRemindersQuery()
+  const [uploadCustomers] = useUploadCustomerCSVFileMutation();
+  const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
+  const [fetchOutstandingCustomerList, outstandingCustomerListRes] =
+    useGetCustomerInvoicesMutation();
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [createCustomerReminder, customerReminderRes] =
+    useCreateCustomerReminderMutation();
+  const [sendSMSToCustomers, sendSMSToCustomersRes] =
+    useSendSMSToCustomersMutation();
+  const [removeCustomerReminder, removeCustomerReminderRes] =
+    useLazyRemoveCustomerReminderQuery();
+  const [fetchCustomerSMSTemplate, customerSMSTemplateRes] =
+    useLazyGetCustomerSMSTemplateQuery();
+  const [fetchReminders] = useLazyGetRemindersQuery();
 
   useEffect(() => {
     isAllCustomersTab
@@ -134,7 +140,7 @@ const Customers = (props) => {
   }, [customerFilterInfo]);
 
   const buildData = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
       pageNo: pageNo,
@@ -150,17 +156,17 @@ const Customers = (props) => {
       setEndRecord(customerListRes?.data?.endRecord);
       setTotalCount(customerListRes?.data?.totalCount);
     }
-  },[customerListRes?.data])
-
+  }, [customerListRes?.data]);
 
   React.useEffect(() => {
     if (outstandingCustomerListRes?.data) {
       setIsLoading(false);
       setStartRecord(outstandingCustomerListRes?.data?.startRecord);
       setEndRecord(outstandingCustomerListRes?.data?.endRecord);
-      pageNo === 1 && setTotalCount(outstandingCustomerListRes?.data?.totalRecords);
+      pageNo === 1 &&
+        setTotalCount(outstandingCustomerListRes?.data?.totalRecords);
     }
-  },[outstandingCustomerListRes?.data])
+  }, [outstandingCustomerListRes?.data]);
 
   const buildOutstandingCustomerData = async () => {
     setIsLoading(true);
@@ -221,7 +227,7 @@ const Customers = (props) => {
 
   React.useEffect(() => {
     setIsLoading(false);
-  },[customerSearchListRes?.data])
+  }, [customerSearchListRes?.data]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -255,14 +261,12 @@ const Customers = (props) => {
     const fileUploadResult = await pickCustomersDocuments();
     if (fileUploadResult.type !== 'fail') {
       fileUploadResult.output.forEach(async (file) => {
-        await uploadCustomers(
-          {
-            workspaceId: workspaceId,
-            records: file.data,
-            fileName: file.name,
-            uploadType: 'customers'
-          },
-        );
+        await uploadCustomers({
+          workspaceId: workspaceId,
+          records: file.data,
+          fileName: file.name,
+          uploadType: 'customers',
+        });
       });
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
@@ -367,7 +371,7 @@ const Customers = (props) => {
     if (customerReminderRes?.data?.statusCode === 200) {
       setShowReminderSuccess(true);
     }
-  },[customerReminderRes?.data])
+  }, [customerReminderRes?.data]);
 
   const deleteReminder = async () => {
     const ids = reminderPayload?.inviteIds?.map((x) => x.inviteId);
@@ -382,7 +386,7 @@ const Customers = (props) => {
     if (removeCustomerReminderRes?.data?.statusCode === 200) {
       buildReminderData();
     }
-  },[removeCustomerReminderRes?.data])
+  }, [removeCustomerReminderRes?.data]);
 
   const buildReminderData = async () => {
     const payloadObj = { workspaceId: workspaceId };
@@ -406,7 +410,7 @@ const Customers = (props) => {
       dispatch(clearSelectedCustomers);
       AlertMessage('Success', 'SMS sent Successfully', true);
     }
-  },[sendSMSToCustomersRes?.data])
+  }, [sendSMSToCustomersRes?.data]);
 
   const getSMSTemplate = async () => {
     setIsTemplateLoading(true);
@@ -426,7 +430,7 @@ const Customers = (props) => {
       setTemplatebody(customerSMSTemplateRes?.data?.body ?? '');
       setIsTemplateLoading(false);
     }
-  },[customerSMSTemplateRes?.data])
+  }, [customerSMSTemplateRes?.data]);
 
   return (
     <>

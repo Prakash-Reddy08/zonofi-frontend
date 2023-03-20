@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
 import {
-  useLazyGetCommunicationTemplateDataQuery,
+  useLazyGetCommunicationTemplateQuery,
   useTriggerShareEventMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -41,7 +41,7 @@ const InvoicesScreen = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [fetchCommunicationTemplateData, templateDataRes] =
-    useLazyGetCommunicationTemplateDataQuery();
+    useLazyGetCommunicationTemplateQuery();
   const [triggerShareEvent, triggerShareEventRes] =
     useTriggerShareEventMutation();
   const navigation = useNavigation();

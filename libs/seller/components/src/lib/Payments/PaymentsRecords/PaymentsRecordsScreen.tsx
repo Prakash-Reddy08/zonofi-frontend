@@ -8,16 +8,6 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect, ConnectedProps } from 'react-redux';
-import {
-  PaymentsInvoicesEntity,
-  PaymentsTransactionDetailPayloadProps,
-  RecordDetails,
-  invitesOperations,
-  paymentInvoiceOperations,
-  userOperations,
-  paymentsOperations,
-} from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import PaymentRecordsDetails from './PaymentRecordsDetails';
 import PaymentRecordsHeader from './PaymentRecordsHeader';
@@ -27,26 +17,41 @@ import { getMapOfPaymentsMode } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../../AlertMessage';
 import { BlurView } from '../../BlurView';
+import {
+  getAllSentTeamInvites,
+  getPrincipalWorkspaceDetails,
+  RecordDetails,
+  useAppSelector,
+  useLazyGetChannelMembersSentInviteQuery,
+  useUpdatePaymentMutation,
+  useRecordPaymentMutation,
+  useGetCustomerPaymentsMutation,
+  useLazyDownloadPaymentDetailsQuery,
+  useLazyGetIndividualPaymentsQuery,
+  PaymentIdRequest,
+  useCancelPaymentMutation,
+  PaymentsInvoicesEntity,
+  useLazyGetCustomerListQuery,
+} from '@zonofi/seller-rtk-store';
+import { downloadPdf } from '@zonofi/shared';
 
-interface Props extends PropsFromRedux {}
-
-const PaymentsRecordsScreen: React.FC<Props> = ({
-  getPaymentInvoices,
-  recordPayment,
-  workspaceId,
-  getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById,
-  getCustomersList,
-  teamInvitesList,
-  getTeamInvite,
-  downloadPaymentDetailsPdf,
-  updatePayment,
-}) => {
+const PaymentsRecordsScreen: React.FC = () => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const teamInvitesList = useAppSelector(getAllSentTeamInvites);
+  const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
+  const [updatePayment, updateResponse] = useUpdatePaymentMutation();
+  const [recordPayment] = useRecordPaymentMutation();
+  const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
+  const [downloadPaymentDetailsPdf, downloadResponse] =
+    useLazyDownloadPaymentDetailsQuery();
+  const [getPaymentsTransactionsDataRecordById, paymentById] =
+    useLazyGetIndividualPaymentsQuery();
+  const [cancelPayment] = useCancelPaymentMutation();
+  const [getCustomerList, customerResponse] = useLazyGetCustomerListQuery();
   const route = useRoute();
   const [recordDetails, setRecordDetails] = useState<RecordDetails>({
     id: route.params['id'] ?? '',
@@ -176,24 +181,22 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
   }, [recordDetails]);
 
   const handleDownload = async (id: string) => {
-    let requestObject = {
-      paymentId: id,
-    };
-    let response = await downloadPaymentDetailsPdf(requestObject);
-    if (response.status === 200) {
-      DocumentDownloaderWeb.downloadPdf(response.data, `${id}.pdf`);
+    await downloadPaymentDetailsPdf(id);
+    if (downloadResponse.isSuccess) {
+      downloadPdf(downloadResponse.data, `${id}.pdf`);
     }
   };
 
   const getRecordDetails = async (id: string) => {
     setIsLoading(true);
-    let requestObject: PaymentsTransactionDetailPayloadProps = {
+    let requestObject: PaymentIdRequest = {
       paymentId: id,
+      includeSettlement: true,
     };
-    let response = await getPaymentsTransactionsDataRecordById(requestObject);
-    if (response && response.status === 200 && response.data) {
-      let data = response.data;
-      let invoices = response?.data?.paymentInvoiceMap?.map((i) => {
+    await getPaymentsTransactionsDataRecordById(requestObject);
+    if (paymentById && paymentById.isSuccess && paymentById.data) {
+      let data = paymentById.data;
+      let invoices = paymentById?.data?.paymentInvoiceMap?.map((i) => {
         let amountCleared = i.amountCleared;
         return {
           ...i.invoice,
@@ -205,7 +208,8 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
       });
       setRecordDetails({
         id: data.id ?? '',
-        customerName: data.customerName ?? '',
+        //@ts-ignore
+        customerName: data?.customerName ?? '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
         date: moment(data.createdDate).format('Do, MMM YYYY'),
@@ -224,6 +228,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
         currencyCode: 'INR',
         narration: data.narration,
         invoice: [],
+        //@ts-ignore
         invoicesWithDetail: invoices,
         status: data.status,
         paymentId: data.paymentRefCode,
@@ -241,9 +246,13 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
       workspaceId: workspaceId,
       inviteId: route.params['inviteId'],
     };
-    let response = await getCustomersList(requestObject);
-    if (response && response.status === 200 && response.data) {
-      let data = response.data;
+    await getCustomerList(requestObject);
+    if (
+      customerResponse &&
+      customerResponse.isSuccess &&
+      customerResponse.data
+    ) {
+      let data = customerResponse.data.records[0];
       let recordDetailsCopy = _.cloneDeep(recordDetails);
       recordDetailsCopy.customerName = data.companyName;
       recordDetailsCopy.teamMemberId = data.teamMemberId ?? '';
@@ -366,7 +375,6 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
       >
         <PaymentsInvoicesTable
           workspaceId={workspaceId}
-          getPaymentInvoiceRecords={getPaymentInvoices}
           selectedIds={selectedIds}
           setSelectedIds={setSelectedIds}
           setSelectedInvoices={setSelectedInvoices}
@@ -467,33 +475,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  const customerList = invitesOperations.getCustomersList;
-  const teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
-  return {
-    workspaceId: workspaceId,
-    customerList: customerList,
-    teamInvitesList: teamInvitesList,
-  };
-};
-
-const mapDispatchToProps = {
-  getPaymentInvoices: paymentInvoiceOperations.getPaymentInvoiceRecords,
-  recordPayment: paymentsOperations.recordPaymentOffline,
-  getPaymentsTransactionsDataRecords:
-    paymentsOperations.getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById:
-    paymentsOperations.getPaymentsTransactionsDataRecordById,
-  getCustomersList: invitesOperations.searchCustomerReports,
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-  downloadPaymentDetailsPdf: paymentsOperations.downloadPaymentDetailsPdf,
-  updatePayment: paymentsOperations.updatePayment,
-  cancelPayment: paymentsOperations.cancelPayment,
-};
-const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
-
-type PropsFromRedux = ConnectedProps<typeof ReduxConnector>;
-
-export default ReduxConnector(PaymentsRecordsScreen);
+export default PaymentsRecordsScreen;

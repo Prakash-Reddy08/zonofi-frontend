@@ -5,13 +5,6 @@ import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-// import {
-//   dispatch,
-//   updateInviteId,
-//   getCustomerPartyAccount,
-//   getCustomerSearchList,
-//   getCustomerState,
-// } from '@zonofi/seller-store';
 import {
   getDateFilters,
   useLazyGetCustomerLedgerSummaryQuery,
@@ -20,8 +13,8 @@ import {
   getPrincipalWorkspaceDetails,
   useLazyDownloadCustomerLedgerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
+import { downloadText } from '@zonofi/shared';
 
 const CustomerLedgerSummary = (props) => {
   // const customerState = useAppSelector(getCustomerState);
@@ -82,7 +75,7 @@ const CustomerLedgerSummary = (props) => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `customer_ledger_summary.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
       );

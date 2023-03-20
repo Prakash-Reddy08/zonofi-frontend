@@ -37,7 +37,7 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
   buttonText,
   isUploaded,
 }) => {
-  const [getUploadHistory] = useLazyGetUploadHistoryQuery();
+  const [getUploadHistory, response] = useLazyGetUploadHistoryQuery();
   const [data, setData] = useState([]);
   const [latestRecord, setLatestRecord] = useState(null);
   const MemomizedColumns = useMemo(() => Columns(downloadBatchLogCsv), []);
@@ -66,18 +66,15 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
       workspaceId: workspaceId,
       taskType: taskType,
     };
-    let response: UploadHistoryResponse;
-    try {
-      response = await getUploadHistory(payloadObj).unwrap();
-    } catch (error) {
-      console.error(error);
-    }
-    let groupByData = response.data.reduce((rv, x) => {
-      (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
-        rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
-      return rv;
-    }, {});
-    let finalData = [];
+    await getUploadHistory(payloadObj).unwrap();
+    let groupByData =
+      response?.data &&
+      response?.data?.data.reduce((rv: any, x) => {
+        (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
+          rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
+        return rv;
+      }, {});
+    let finalData: any[] = [];
     let i = 0;
     Object.keys(groupByData).map((d) => {
       let j = groupByData[d]?.length ?? 0;

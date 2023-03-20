@@ -112,7 +112,7 @@ const getUserPreferenceState = (rootState: RootState): userPreferenceState =>
 
 export const getDateFilters = createSelector(
   getUserPreferenceState,
-  (state) => state.selectedDateFilters
+  (state) => state?.selectedDateFilters
 );
 
 export const getDayBookLastRefreshedDateTime = createSelector(

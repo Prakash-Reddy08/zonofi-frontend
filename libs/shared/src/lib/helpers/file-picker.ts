@@ -120,7 +120,7 @@ const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   });
 };
 
-const getCSVDocumentAsync = async ({
+export const getCSVDocumentAsync = async ({
   type = '*/*',
   multiple = false,
   convertHeaderToCamelCase = false,

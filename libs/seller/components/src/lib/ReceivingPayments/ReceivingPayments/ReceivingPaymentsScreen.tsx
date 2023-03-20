@@ -25,15 +25,6 @@ import DropDown from '../DropDown';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import '../style.css';
-import {
-  useAppSelector,
-  getReceivePaymentsState,
-  getUserPreferencesState,
-  updateFilterInfo,
-  dispatch,
-  SelectedDateFilterType,
-  updateSelectedTeamMemberForReceivePayments,
-} from '@zonofi/seller-store';
 import { DateRangePickerModal } from '../../Payments/PaymentTransactionsList/DateFilter';
 import useReceivePaymentsPage from '../custom-hooks/getReceivePaymentsScreen';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
@@ -42,28 +33,26 @@ import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetReceivedPaymentsQuery,
-  useAppSelector as useRtkAppSelector,
   getAllSentTeamInvites,
+  getPrincipalWorkspaceDetails,
+  getUserData,
+  useAppSelector,
+  getDateFilters,
+  SelectedDateFilterType,
+  dispatch,
+  getReceivedPayments,
+  updateDateFilter,
+  updateSelectedTeamMemberForReceivePayments,
 } from '@zonofi/seller-rtk-store';
 
-interface ReceivingPaymentsScreenProps {
-  workspaceId: string;
-  // getReceivePaymentsList: any;
-  // teamInvitesList: any;
-  // getTeamInvite: any;
-  mobile: string;
-}
+interface ReceivingPaymentsScreenProps {}
 
-const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
-  workspaceId,
-  // getReceivePaymentsList,
-  // teamInvitesList,
-  // getTeamInvite,
-  mobile,
-}) => {
+const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const mobile = useAppSelector(getUserData)?.mobile;
   const [getReceivePaymentsList] = useLazyGetReceivedPaymentsQuery();
   const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
-  const teamInvitesList = useRtkAppSelector(getAllSentTeamInvites);
+  const teamInvitesList = useAppSelector(getAllSentTeamInvites);
   const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -82,14 +71,10 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   const [selectedTeamMemberId, setSelectedTeamMemberId] = useState('');
   const [cashierId, setCashierId] = useState('');
   const [cashierName, setCashierName] = useState('');
-  const receivePaymentsData = useAppSelector(getReceivePaymentsState);
-  const data = receivePaymentsData?.data;
+  const receivePaymentsData = useAppSelector(getReceivedPayments);
   const [sortDirection, setSortDirection] = useState(true);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.RECEIVE_PAYMENTS
-    ];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.RECEIVE_PAYMENTS];
 
   const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
   const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
@@ -99,7 +84,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
 
   const updateReceivePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.RECEIVE_PAYMENTS,
         startDate: startDate,
         endDate: endDate,
@@ -356,7 +341,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
         />
       </View>
       <View style={styles.subHeaderView}>
-        <ReceivingPaymentsSummary summaryData={data?.summary} />
+        <ReceivingPaymentsSummary summaryData={receivePaymentsData?.summary} />
         <View style={styles.paginationView}>
           <Text style={styles.paginationText}>
             {startRecord} - {endRecord} of {totalRecords}
@@ -416,10 +401,11 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
               alignItems: 'center',
             }}
           />
-        ) : !_.isNull(data) && !_.isEmpty(data?.records) ? (
+        ) : !_.isNull(receivePaymentsData) &&
+          !_.isEmpty(receivePaymentsData?.records) ? (
           <ReactTable
             columns={Columns(sortDirection, setSortDirection)}
-            data={data?.records ?? []}
+            data={receivePaymentsData?.records ?? []}
             isCustomer={false}
             navigation={navigateToDetails}
             padding={3}

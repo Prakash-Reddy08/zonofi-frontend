@@ -19,9 +19,10 @@ import {
   InvoiceUpdateRequest,
   UploadResponse,
   UploadCustomerCSVFileRequest,
-  CommunicationTemplateDataResponse,
-  CommunicationTemplateDataRequest,
-  TriggerShareEventRequest,
+  InvoiceIds,
+  InvoiceIdsRequest,
+  InvoiceFilter,
+  FilteredInvoices,
 } from './model';
 import {
   addAccountDetails,
@@ -106,27 +107,6 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    getCommunicationTemplateData: builder.query<
-      CommunicationTemplateDataResponse,
-      CommunicationTemplateDataRequest
-    >({
-      query(params: CommunicationTemplateDataRequest) {
-        return {
-          url: `invoiceservice/communication/invoices/template`,
-          method: 'GET',
-          params: params,
-        };
-      },
-    }),
-    triggerShareEvent: builder.mutation<string, TriggerShareEventRequest>({
-      query(params: TriggerShareEventRequest) {
-        return {
-          url: `invoiceservice/communication/invoices`,
-          method: 'POST',
-          body: params,
-        };
-      },
-    }),
     getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -161,7 +141,7 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    invoiceCommunication: builder.mutation<
+    triggerShareEvent: builder.mutation<
       {
         success: boolean;
         statusCode: number;
@@ -233,6 +213,37 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllIds: builder.mutation<InvoiceIds, InvoiceIdsRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/reports/invoices/allIds/${workspaceId}`,
+          body: body,
+          method: 'POST',
+        };
+      },
+    }),
+    filterInvoices: builder.mutation<FilteredInvoices, InvoiceFilter>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/reports/invoices/${workspaceId}`,
+          body: body,
+          method: 'POST',
+        };
+      },
+    }),
+    downloadInvoiceDetails: builder.query<any, string>({
+      query(arg) {
+        return {
+          url: `invoiceservice/invoice/download-invoice-details?invoiceId=${arg}`,
+          method: 'GET',
+          responseHandler(response) {
+            return response.arrayBuffer();
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -244,12 +255,12 @@ export const {
   useLazyGetInvoiceListQuery,
   useLazyGetUploadHistoryQuery,
   useLazyGetCommunicationTemplateQuery,
-  useInvoiceCommunicationMutation,
   useLazyGetInvoiceDetailsQuery,
   useUpdateInvoiceMutation,
   useUploadInvoicesMutation,
   useUploadCustomerCSVFileMutation,
-  useGetCommunicationTemplateDataQuery,
-  useLazyGetCommunicationTemplateDataQuery,
   useTriggerShareEventMutation,
+  useGetAllIdsMutation,
+  useFilterInvoicesMutation,
+  useLazyDownloadInvoiceDetailsQuery,
 } = invoiceApi;

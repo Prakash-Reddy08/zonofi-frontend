@@ -7,14 +7,6 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Header from '../ViewAll/Header';
 import {
-  PaymentsTransactionsEntity,
-  dispatch,
-  updateInviteId,
-  getCustomerSearchList,
-  getCustomerState,
-  getCustomerPartyAccount,
-} from '@zonofi/seller-store';
-import {
   getDateFilters,
   SelectedDateFilterType,
   useAppSelector,
@@ -22,17 +14,18 @@ import {
   useLazyGetCollectionReportQuery,
   useLazyGetCollectionReportSummaryQuery,
   useLazyDownloadTeamMemberCollectionQuery,
+  PaymentsTransactionsEntity,
 } from '@zonofi/seller-rtk-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Card from '../ViewAll/Card';
-import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
+import { updateDateFilters } from '../helpers/helpers';
 import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import ReactTable from '../../ReactTable';
 import { getMapOfPaymentsModeCode, PaymentModeObj } from '../../Payments';
+import { downloadText } from '@zonofi/shared';
 
 const borderColors = [
   Colors.zonoMellowYellow,
@@ -131,7 +124,7 @@ const CollectionSummary = () => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `${route.params['teamMemeberId']}.${
           downloadType === 'CSV' ? 'csv' : 'pdf'
@@ -459,7 +452,7 @@ const CollectionSummary = () => {
           handlePDF={handlePDF}
           handleCSV={handleCSV}
           isDownload={isDownload}
-          disableDownload={response?.data?.length > 0}
+          disableDownload={response?.data?.totalPaymentsCount > 0}
         />
       </View>
       <View style={styles.summaryCard}>
@@ -498,7 +491,7 @@ const CollectionSummary = () => {
         {response?.isSuccess ? (
           <ReactTable
             columns={columns}
-            data={response?.data ?? []}
+            data={response?.data?.payments ?? []}
             isSummary={true}
             navigation={() => {}}
             padding={20}

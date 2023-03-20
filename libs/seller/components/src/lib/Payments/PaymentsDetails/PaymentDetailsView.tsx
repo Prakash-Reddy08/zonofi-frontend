@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { RecordDetails } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsModeCode } from '../helpers';
@@ -13,6 +12,8 @@ import { PaymentModeCode } from '../types/enums';
 import { PaymentModeObj } from '../constants';
 import { PaymentSettleMentStatusEnum } from '../types/enums';
 import _ from 'lodash';
+import { RecordDetails } from '@zonofi/seller-rtk-store';
+
 interface PaymentDetailsViewProps {
   recordDetails: RecordDetails;
   customerName: any;

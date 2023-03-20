@@ -9,8 +9,7 @@ import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import { InvoiceFilter } from '../../InvoiceFilter';
 import LinearGradient from 'react-native-linear-gradient';
-
-import {dispatch, updateCustomerSelectedTab} from '@zonofi/seller-rtk-store'
+import { dispatch, updateCustomerSelectedTab } from '@zonofi/seller-rtk-store';
 
 const Header = (props) => {
   const {

@@ -1,14 +1,7 @@
 import { ViewAllCustomer } from '@zonofi/seller-components';
-import {
-  dayBookOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
-import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { connect } from 'react-redux';
 
-const DaybookViewAllDueByCustomer = (props) => {
+const DaybookViewAllDueByCustomer = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -18,25 +11,9 @@ const DaybookViewAllDueByCustomer = (props) => {
         flex: 1,
       }}
     >
-      <ViewAllCustomer {...props} />
+      <ViewAllCustomer />
     </LinearGradient>
   );
 };
 
-const mapDispatchToProps = {
-  dueByCustomerReport: dayBookOperations.getDueByCustomerReport,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-
-  return {
-    workspaceId: workspace?.id,
-  };
-};
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(DaybookViewAllDueByCustomer);
+export default DaybookViewAllDueByCustomer;

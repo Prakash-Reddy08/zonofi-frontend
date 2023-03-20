@@ -2,7 +2,7 @@ import { AccountDetails } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const CustomerAccountLayout = (props) => {
+export const CustomerAccountLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ export const CustomerAccountLayout = (props) => {
         flex: 1,
       }}
     >
-      <AccountDetails {...props} />
+      <AccountDetails />
     </LinearGradient>
   );
 };

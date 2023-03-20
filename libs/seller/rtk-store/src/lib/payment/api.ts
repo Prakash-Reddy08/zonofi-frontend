@@ -21,10 +21,12 @@ import {
   ReceivedPaymentsRequest,
   PaymentTransaction,
   RecivedPayment,
+  UpdatePaymentResponse,
+  UpdatePaymentRequest,
 } from './model';
-import { Api } from '../../lib';
+import { Api, updateReceivedPaymentsData, UploadResponse } from '../../lib';
 import _ from 'lodash';
-import { downloadText } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/shared';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -73,9 +75,9 @@ export const paymentApi = Api.injectEndpoints({
     getCustomerPayments: builder.mutation<PaymentsResponse, PaymentsRequest>({
       query(params: PaymentsRequest) {
         return {
-          url: `invoiceservice/payments/`,
+          url: `invoiceservice/payments`,
           method: 'GET',
-          params: params
+          params: params,
         };
       },
     }),
@@ -169,6 +171,23 @@ export const paymentApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updateReceivedPaymentsData(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    submitReceivedPayments: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/received',
+          params: arg,
+          method: 'POST',
+        };
+      },
     }),
     getRecievedPaymentDetails: builder.query<
       RecivedPayment,
@@ -231,6 +250,82 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadPaymentDetails: builder.query<any, string>({
+      query(arg) {
+        return {
+          url: `invoiceservice/payments/download-payment-details?paymentId=${arg}`,
+          method: 'GET',
+          responseHandler(response) {
+            return response.arrayBuffer();
+          },
+        };
+      },
+    }),
+    uploadPayments: builder.mutation<
+      UploadResponse,
+      { files: any[]; workspaceId: string }
+    >({
+      //@ts-ignore
+      query(arg) {
+        console.log(arg, 'fileUploadResult.output');
+        //@ts-ignore
+        if (!_.isEmpty(arg.files)) {
+          arg.files.forEach(async (file) => {
+            if (file.data) {
+              return {
+                url: `${getConfigValue(
+                  'API_ENDPOINT_INTEGRATION'
+                )}upload/payments`,
+                method: 'POST',
+                body: {
+                  workspaceId: arg.workspaceId,
+                  records: file.data,
+                  fileName: file.name,
+                },
+              };
+            } else {
+              return {
+                url: `${getConfigValue(
+                  'API_ENDPOINT_INTEGRATION'
+                )}upload/payments`,
+                method: 'POST',
+              };
+            }
+          });
+        }
+        return {
+          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}upload/payments`,
+          method: 'POST',
+        };
+      },
+    }),
+    getBatchLogs: builder.query<
+      any,
+      {
+        batchId: string;
+        pageNo?: number;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/logs`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    updatePayment: builder.mutation<
+      UpdatePaymentResponse,
+      UpdatePaymentRequest
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/edit',
+          method: 'PUT',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -252,4 +347,9 @@ export const {
   useLazyGetRecievedPaymentDetailsQuery,
   useCancelPaymentMutation,
   useLazyDownloadPaymentsQuery,
+  useLazyDownloadPaymentDetailsQuery,
+  useUploadPaymentsMutation,
+  useLazyGetBatchLogsQuery,
+  useUpdatePaymentMutation,
+  useSubmitReceivedPaymentsMutation,
 } = paymentApi;

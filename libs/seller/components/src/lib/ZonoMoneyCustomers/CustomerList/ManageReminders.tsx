@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
@@ -16,25 +15,23 @@ import {
   updateReminderPayload,
   selectSingleReminder,
   updateReminderSelectionById,
-} from '@zonofi/seller-rtk-store'
-
+  ReminderRecord,
+} from '@zonofi/seller-rtk-store';
 
 import { currencyFormat } from '@zonofi/seller-helpers';
 //todo
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
-const ManageReminders = ({
-  imageChar,
-  setShowReminderMethod,
-}) => {
+const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const customerState = useAppSelector(getCustomerState);
   const remindersData = customerState?.remindersData;
   const isAllSelected = customerState?.isSelectAllReminders;
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
   const [idList, setIdList] = useState([]);
-  const [fetchReminders] = useLazyGetRemindersQuery()
-  const [removeCustomerReminder, removeCustomerReminderRes] = useLazyRemoveCustomerReminderQuery()
+  const [fetchReminders] = useLazyGetRemindersQuery();
+  const [removeCustomerReminder, removeCustomerReminderRes] =
+    useLazyRemoveCustomerReminderQuery();
 
   useEffect(() => {
     setIdList(
@@ -45,7 +42,7 @@ const ManageReminders = ({
         .map((x) => {
           return {
             inviteId: x.inviteId ?? '',
-            profilePic: x.profilePic ?? '',
+            profilePic: x?.profilePic ?? '',
             companyName: x.customerName ?? '',
           };
         })
@@ -167,7 +164,7 @@ const ManageReminders = ({
           </div>
         );
       },
-      accessor: (data: { customerName: string }) => {
+      accessor: (data: ReminderRecord) => {
         const customerName = data.customerName ?? 'Unknown';
         return (
           <div
@@ -268,7 +265,7 @@ const ManageReminders = ({
           </div>
         );
       },
-      accessor: (data: { scheduledTime: string }) => {
+      accessor: (data: ReminderRecord) => {
         const scheduledTime = data.scheduledTime ?? '-';
         return (
           <div
@@ -320,8 +317,8 @@ const ManageReminders = ({
           </div>
         );
       },
-      accessor: (data: { triggerAmount: number }) => {
-        const triggerAmount = data?.triggerAmount ?? '-';
+      accessor: (data: ReminderRecord) => {
+        const triggerAmount = data?.triggerAmount ?? 0;
         return (
           <div
             style={{
@@ -362,7 +359,7 @@ const ManageReminders = ({
           ></div>
         );
       },
-      accessor: (data) => {
+      accessor: (data: ReminderRecord) => {
         const scheduledTime = moment(data?.scheduledTime, 'HH:mm:ss').format(
           'h:mm A'
         );
@@ -450,7 +447,7 @@ const ManageReminders = ({
           ></div>
         );
       },
-      accessor: (data) => {
+      accessor: (data: ReminderRecord) => {
         return (
           <div
             style={{
@@ -493,6 +490,5 @@ const ManageReminders = ({
     />
   );
 };
-
 
 export default ManageReminders;

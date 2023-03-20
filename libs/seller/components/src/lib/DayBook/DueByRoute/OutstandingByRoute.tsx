@@ -6,14 +6,6 @@ import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { connect } from 'react-redux';
-import {
-  dispatch,
-  updateInviteId,
-  getCustomerSearchList,
-  getCustomerState,
-  getCustomerPartyAccount,
-} from '@zonofi/seller-store';
 import {
   getDateFilters,
   useLazyGetOutstandingRouteSummaryQuery,
@@ -23,13 +15,13 @@ import {
   useLazyDownloadOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text } from 'react-native';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
   getFitlerSelectionOptionQueryParamCode,
 } from '../../Invoices';
 import { SVGS } from '../../Assets';
+import { downloadText } from '@zonofi/shared';
 
 const OutStandingByRoute = () => {
   const route = useRoute();
@@ -62,7 +54,7 @@ const OutStandingByRoute = () => {
 
   const getData = async () => {
     const payload = {
-      sellerWorkspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: workspaceId,
       startDate:
         date?.type === 'Select Date'
           ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
@@ -118,7 +110,7 @@ const OutStandingByRoute = () => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `${route.params['routeId']}.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
       );

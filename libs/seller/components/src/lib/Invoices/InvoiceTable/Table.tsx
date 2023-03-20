@@ -24,7 +24,7 @@ import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
 import _ from 'lodash';
-import { useInvoiceCommunicationMutation } from '@zonofi/seller-rtk-store';
+import { useTriggerShareEventMutation } from '@zonofi/seller-rtk-store';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -74,7 +74,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   // updatePhone,
   // getCustomerDetails,
 }) => {
-  const [triggerShareEvent] = useInvoiceCommunicationMutation();
+  const [triggerShareEvent] = useTriggerShareEventMutation();
   const [isSearchView, setIsSearchView] = useState(false);
 
   const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =

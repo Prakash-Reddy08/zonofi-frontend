@@ -28,36 +28,86 @@ export interface CollectionReportRequest {
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
-  teamMemberId: string;
+  teamMemberId?: string;
+  pageSize?: number;
+  pageNo?: number;
+  type?: string;
 }
 
 export interface CollectionReportResponse {
-  amountPaid: number;
-  bankAccountNumber: string;
-  bankName: string;
-  buyerWorkspaceId: string;
-  createdDate: string;
-  currencyCode: string;
-  customerCode: string;
-  customerName: string;
+  payments: CollectionReportPayment[];
+  totalAmountPaid?: number;
+  totalPaymentsCount?: number;
+  offlinePaymentsInfo?: CollectionReportOfflinePaymentsInfo;
+  statusCode: number;
+  responseStatus: string;
+  total?: number;
+  startRecord?: number;
+  endRecord?: number;
+}
+
+export interface CollectionReportOfflinePaymentsInfo {
+  PaymentType: string;
+  totalAmountPaid: number;
+  totalOfflnPayments: number;
+}
+
+export interface CollectionReportPayment {
   id: string;
-  instrumentDate: string;
-  instrumentNumber: string;
-  inviteId: string;
-  invoices: { invoiceId: string }[];
-  narration: string;
-  paymentDate: string;
-  paymentMode: string;
+  paymentRequestId: null;
+  customerName: string;
+  customerCode: string;
+  paymentDate: Date;
   paymentRefCode: string;
-  paymentRequestId: string;
+  amountPaid: number;
   paymentType: string;
+  paymentMode: string;
+  upiId: null;
+  inviteId: string;
   sellerWorkspaceId: string;
-  source: string;
+  buyerWorkspaceId: null;
   status: string;
+  subStatus: string;
+  createdDate: Date;
+  updatedDate: Date;
+  currencyCode: string;
+  instrumentNumber: string;
+  instrumentDate: Date;
+  bankName: string;
+  bankAccountNumber: string;
+  narration: string;
   teamMemberId: string;
   teamMemberName: string;
-  updatedDate: string;
-  upiId: string;
+  source: string;
+  invoices: CollectionReportInvoice[];
+}
+
+export interface CollectionReportInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: null;
+  workspaceId: string;
+  inviteId: string;
+  docs: null;
+  info: null;
+  url: null;
+  linkedWorkspacesId: string;
+  locationId: null;
+  amountCleared: number;
 }
 
 export interface CollectionSummaryReportResponse {

@@ -10,42 +10,46 @@ import Header from './Header';
 import { useRoute } from '@react-navigation/native';
 import TableData from './TableData';
 import {
-  paymentsOperations,
-  paymentInvoiceOperations,
-} from '@zonofi/seller-store';
-import {
   useLazyDownloadOutstandingSummaryQuery,
   useLazyDownloadTeamMemberCollectionQuery,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useLazyGetCollectionReportQuery,
+  useLazyGetOutstandingRouteSummaryQuery,
+  useGetAllIdsMutation,
+  useTriggerShareEventMutation,
+  useFilterInvoicesMutation,
+  useLazyGetCommunicationTemplateQuery,
 } from '@zonofi/seller-rtk-store';
-import { connect } from 'react-redux';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
 import { AlertMessage } from '../../../AlertMessage';
 import _isUndefined from 'lodash/isUndefined';
 import { FilterInputs, AppliedFiltersView } from '../../../InvoiceFilter';
 import _ from 'lodash';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
+import { downloadText } from '@zonofi/shared';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-const ViewAllTableData = ({
-  getPaymentsDaybookData,
-  getInvoicesDaybookData,
-  getAllIdsFromServer,
-  triggerSMS,
-  smartFilter,
-  getCommunicationTemplateData,
-}) => {
+
+const ViewAllTableData = () => {
   const [downloadCollection, collectionDownloadResponse] =
     useLazyDownloadTeamMemberCollectionQuery();
   const [downloadOutstanding, outstandingDownloadResponse] =
     useLazyDownloadOutstandingSummaryQuery();
+  const [getPaymentsDaybookData, paymentsDaybookData] =
+    useLazyGetCollectionReportQuery();
+  const [getInvoicesDaybookData, invoiceDaybookData] =
+    useLazyGetOutstandingRouteSummaryQuery();
+  const [getAllIdsFromServer, allIds] = useGetAllIdsMutation();
+  const [triggerSMS, smsResponse] = useTriggerShareEventMutation();
+  const [smartFilter, filteredResponse] = useFilterInvoicesMutation();
+  const [getCommunicationTemplateData, communicationTemplate] =
+    useLazyGetCommunicationTemplateQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
   const [collectionDownloadType, setCollectionDownloadType] = useState('');
   const [outstandingDownloadType, setOutstandingDownloadType] = useState('');
@@ -145,20 +149,21 @@ const ViewAllTableData = ({
       )} 00:00:00`,
       type: 'L',
     };
-    const response = await getPaymentsDaybookData(payloadObj);
-    if (response?.status === 200) {
-      setData(response?.data?.payments);
+    await getPaymentsDaybookData(payloadObj);
+    if (paymentsDaybookData.isSuccess) {
+      setData(paymentsDaybookData?.data?.payments);
       setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.total,
+        startRecord: paymentsDaybookData?.data?.startRecord,
+        endRecord: paymentsDaybookData?.data?.endRecord,
+        totalRecords: paymentsDaybookData?.data?.total,
       });
       setIsLoading(false);
     } else {
       setIsLoading(false);
       AlertMessage(
         'Warning',
-        response?.data?.message,
+        //@ts-ignore
+        paymentsDaybookData?.data?.message,
         false,
         8000,
         false,
@@ -184,20 +189,21 @@ const ViewAllTableData = ({
       onlyCheques: true,
       type: 'L',
     };
-    const response = await getPaymentsDaybookData(payloadObj);
-    if (response?.status === 200) {
-      setData(response?.data?.payments);
+    await getPaymentsDaybookData(payloadObj);
+    if (paymentsDaybookData.isSuccess) {
+      setData(paymentsDaybookData?.data?.payments);
       setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.total,
+        startRecord: paymentsDaybookData?.data?.startRecord,
+        endRecord: paymentsDaybookData?.data?.endRecord,
+        totalRecords: paymentsDaybookData?.data?.total,
       });
       setIsLoading(false);
     } else {
       setIsLoading(false);
       AlertMessage(
         'Warning',
-        response?.data?.message,
+        //@ts-ignore
+        paymentsDaybookData?.data?.message,
         false,
         8000,
         false,
@@ -222,17 +228,17 @@ const ViewAllTableData = ({
       sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
       sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
-    const response = await getInvoicesDaybookData(payloadObj);
-    if (response?.status === 200) {
+    await getInvoicesDaybookData(payloadObj);
+    if (invoiceDaybookData.isSuccess) {
       setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.totalInvoices,
+        startRecord: invoiceDaybookData?.data?.startRecord,
+        endRecord: invoiceDaybookData?.data?.endRecord,
+        totalRecords: invoiceDaybookData?.data?.totalInvoices,
       });
-      updateSelectedState(response?.data?.invoices);
+      updateSelectedState(invoiceDaybookData?.data?.invoices);
       setSummary({
-        ...response?.data?.summary,
-        totalInvoices: response?.data?.totalInvoices,
+        ...invoiceDaybookData?.data?.summary,
+        totalInvoices: invoiceDaybookData?.data?.totalInvoices,
       });
 
       setIsLoading(false);
@@ -240,7 +246,8 @@ const ViewAllTableData = ({
       setIsLoading(false);
       AlertMessage(
         'Warning',
-        response?.data?.message,
+        //@ts-ignore
+        invoiceDaybookData?.data?.message,
         false,
         8000,
         false,
@@ -260,7 +267,6 @@ const ViewAllTableData = ({
         return 'Cheques to be deposited';
       default:
         return null;
-        break;
     }
   };
 
@@ -278,11 +284,12 @@ const ViewAllTableData = ({
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
+      workspaceId: workspaceId,
     };
-    let ids = await getAllIdsFromServer(payload);
-    if (ids.data.invoices) {
+    await getAllIdsFromServer(payload);
+    if (allIds.data.invoices) {
       setSelectState(
-        ids.data.invoices.map((item) => ({
+        allIds.data.invoices.map((item) => ({
           value: item,
           selected: selected,
         }))
@@ -306,13 +313,13 @@ const ViewAllTableData = ({
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await triggerSMS(payLoad);
+    await triggerSMS(payLoad);
     setSMSState({
       ...smsState,
       loading: false,
       disabled: false,
     });
-    if (response && response.status === 200 && response.data.success) {
+    if (smsResponse && smsResponse.isSuccess && smsResponse.data.success) {
       AlertMessage('SMS sent', 'SMS has been sent!!', true);
       setSelectState(
         selectState.map((x) => ({
@@ -343,9 +350,9 @@ const ViewAllTableData = ({
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
-      setTemplatebody(response.data?.body ?? '');
+    await getCommunicationTemplateData(payloadObj);
+    if (communicationTemplate.isSuccess) {
+      setTemplatebody(communicationTemplate.data?.body ?? '');
       setIsTemplateLoading(false);
     }
   };
@@ -395,6 +402,7 @@ const ViewAllTableData = ({
   const filterInvoices = async (filters: FilterInputs) => {
     setLoading(true);
     let payload = {
+      workspaceId: workspaceId,
       endDueDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
@@ -421,14 +429,14 @@ const ViewAllTableData = ({
           ? ''
           : filters.pendingAmount.key,
     };
-    const response = await smartFilter(payload);
+    await smartFilter(payload);
     setLoading(false);
-    updateSelectedState(response?.data?.formatedInvoices);
-    if (response?.status === 200) {
+    updateSelectedState(filteredResponse?.data?.formatedInvoices);
+    if (filteredResponse.isSuccess) {
       setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.total,
+        startRecord: filteredResponse?.data?.startRecord,
+        endRecord: filteredResponse?.data?.endRecord,
+        totalRecords: filteredResponse?.data?.total,
       });
     } else {
       setData([]);
@@ -502,7 +510,7 @@ const ViewAllTableData = ({
         route.name === 'collection'
           ? 'collection_summary'
           : 'cheques_deposited';
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         collectionDownloadResponse?.data,
         `${fileName}.${collectionDownloadType === 'CSV' ? 'csv' : 'pdf'}`
       );
@@ -528,7 +536,7 @@ const ViewAllTableData = ({
 
   useEffect(() => {
     if (outstandingDownloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         outstandingDownloadResponse?.data,
         `outstanding_summary.${
           outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
@@ -782,14 +790,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  getPaymentsDaybookData: paymentsOperations.getPaymentsDaybookData,
-  getInvoicesDaybookData: paymentInvoiceOperations.getInvoicesDaybookData,
-  getAllIdsFromServer: paymentInvoiceOperations.getAllIdsFromServer,
-  triggerSMS: paymentInvoiceOperations.sendSMS,
-  smartFilter: paymentInvoiceOperations.smartFilter,
-  getCommunicationTemplateData:
-    paymentInvoiceOperations.getCommunicationTemplateData,
-};
-
-export default connect(null, mapDispatchToProps)(ViewAllTableData);
+export default ViewAllTableData;

@@ -3,10 +3,10 @@ import React, { useMemo, useState } from 'react';
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
-import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
 //todo
 import { Table } from 'react-bootstrap';
 import { useNavigation } from '@react-navigation/native';
+import { PaymentsTransactionsEntity } from '@zonofi/seller-rtk-store';
 
 interface PaymentsTransactionsTableProps {
   loadingStatus: {

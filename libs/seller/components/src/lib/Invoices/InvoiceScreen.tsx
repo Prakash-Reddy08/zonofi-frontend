@@ -7,23 +7,9 @@ import InvoiceHeader from './InvoiceHeader';
 import TabledInvoice from './InvoiceTable/Table';
 import SummaryCardGroup from './SummaryCardGroup';
 import {
-  InvoiceAsyncStateStatus,
   InvoicePaymentSummaryStatus,
   InvoiceSummaryCardGroupType,
 } from './types/enum';
-import {
-  AggregationResultPayloadProps,
-  AggregationResultResponse,
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-  getUserPreferencesState,
-  updateFilterInfo,
-  useAppSelector,
-  SelectedDateFilterType,
-  dispatch,
-} from '@zonofi/seller-store';
-import { AxiosResponse } from 'axios';
 import { mapInitialIdToSummaryStatus } from './helpers/helpers';
 //todo
 import moment from 'moment-timezone';
@@ -33,10 +19,7 @@ import InvoiceDateCalendarModal from './InvoiceDateCalendarModal';
 import { SVGS } from '../Assets';
 import useInvoicePage from './custom-hooks/getInvoiceScreen';
 import UploadInvoicesFloatingNav from './UploadInvoicesFloatingNav';
-import {
-  DocumentPickerWeb as DocumentPicker,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
+import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';
@@ -48,62 +31,40 @@ import _isUndefined from 'lodash/isUndefined';
 import { BlurView } from '../BlurView';
 import { SendTemplateModal } from '../ZonoMoneyCustomers/Reminders';
 import {
-  Invoice,
-  useInvoiceCommunicationMutation,
+  dispatch,
+  getDateFilters,
+  getPrincipalWorkspaceDetails,
+  SelectedDateFilterType,
+  updateDateFilter,
+  useAppSelector,
+  useLazyGetBatchLogsQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetDaybookSummaryQuery,
   useLazyGetInvoiceListQuery,
   useLazyGetUploadHistoryQuery,
+  useTriggerShareEventMutation,
+  useUploadInvoicesMutation,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
+import { downloadText } from '@zonofi/shared';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-interface InvoiceScreenProps {
-  // getPaymentInvoiceRecords: (
-  //   payload: PaymentInvoicesPayloadProps
-  // ) => Promise<AxiosResponse<PaymentInvoices>>;
-  workspaceId: string;
-  invoiceDetails: InvoicesEntity[];
-  userName: string;
-  // getPaymentAggregationResults: (
-  //   payload: AggregationResultPayloadProps
-  // ) => Promise<AxiosResponse<AggregationResultResponse>>;
-  // getUploadInvoiceHistory: any;
-  uploadInvoices: any;
-  getBatchLogs: any;
-  // getCommunicationTemplateData: any;
-  // triggerShareEvent: any;
-  // triggerSMS: any;
-  // getInviteLink: any;
-  // updatePhone: any;
-  // getCustomerDetails: any;
-}
+interface InvoiceScreenProps {}
 
-const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
-  // getPaymentInvoiceRecords,
-  workspaceId,
-  // getPaymentAggregationResults,
-  // getUploadInvoiceHistory,
-  invoiceDetails,
-  uploadInvoices,
-  getBatchLogs,
-  // getCommunicationTemplateData,
-  // triggerShareEvent,
-  // triggerSMS,
-  // getInviteLink,
-  // updatePhone,
-  // getCustomerDetails,
-}) => {
+const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
   const [getPaymentInvoiceRecords] = useLazyGetInvoiceListQuery();
   const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
   const [getUploadInvoiceHistory] = useLazyGetUploadHistoryQuery();
   const [getCommunicationTemplate] = useLazyGetCommunicationTemplateQuery();
-  const [triggerSMS] = useInvoiceCommunicationMutation();
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.INVOICE];
+  const [triggerSMS] = useTriggerShareEventMutation();
+  const [uploadInvoices] = useUploadInvoicesMutation();
+  const [getBatchLogs] = useLazyGetBatchLogsQuery();
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.INVOICE];
   const linkTo = useLinkTo();
   const route = useRoute();
   const navigation = useNavigation();
@@ -162,7 +123,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
 
   const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.INVOICE,
         startDate: startDate,
         endDate: endDate,
@@ -193,9 +154,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   console.log(data, 'sms');
 
   useEffect(() => {
-    setData(invoiceDetails);
-    updateSelectedState(invoiceDetails);
-  }, [invoiceDetails]);
+    setData(tableData);
+    updateSelectedState(tableData);
+  }, [tableData]);
 
   useEffect(() => {
     let thisFiscalStart = '';
@@ -442,13 +403,10 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           'Please upload invoices which are not paid yet'
         );
       } else {
-        await uploadInvoices(
-          {
-            files: fileUploadResult.output,
-            onSuccess: onSuccess,
-          },
-          'Invoice'
-        );
+        await uploadInvoices({
+          files: fileUploadResult.output,
+          workspaceId: workspaceId,
+        });
       }
     } else {
       AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
@@ -607,7 +565,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     const response = await getBatchLogs({ batchId: batchId });
     let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
-    DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
+    downloadText(csvData, `${batchId}.csv`);
   };
 
   const convertToCsv = async (json: any) => {

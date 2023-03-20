@@ -1,19 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
-import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import { CardName, ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { connect } from 'react-redux';
-import {
-  dispatch,
-  updateInviteId,
-  getCustomerState,
-  getCustomerPartyAccount,
-  getCustomerSearchList,
-} from '@zonofi/seller-store';
 import {
   getDateFilters,
   useLazyGetOutstandingRouteSummaryQuery,
@@ -23,7 +14,6 @@ import {
   useLazyDownloadOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
@@ -31,6 +21,7 @@ import {
 } from '../../Invoices';
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
+import { downloadText } from '@zonofi/shared';
 
 const TeamMemberOutstanding = () => {
   const route = useRoute();
@@ -124,7 +115,7 @@ const TeamMemberOutstanding = () => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `${route.params['teamMemberId']}.${
           downloadType === 'CSV' ? 'csv' : 'pdf'

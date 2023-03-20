@@ -1,23 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
-import {
-  currencyFormat,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
 import { getFiscalDates } from '../helpers/helpers';
-import { connect } from 'react-redux';
-import {
-  dispatch,
-  updateInviteId,
-  getCustomerState,
-  userOperations,
-  getCustomerPartyAccount,
-  getCustomerSearchList,
-} from '@zonofi/seller-store';
 import {
   useLazyGetDueByCustomersReportQuery,
   getDateFilters,
@@ -27,14 +14,11 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import Card from '../ViewAll/Card';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
+import { downloadText } from '@zonofi/shared';
 
-const ViewAllCustomer = (props) => {
-  const customerState = useAppSelector(getCustomerState);
-  const user = userOperations.getUser();
-  const navigation = useNavigation();
+const ViewAllCustomer = () => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_CUSTOMER];
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
@@ -112,7 +96,7 @@ const ViewAllCustomer = (props) => {
 
   useEffect(() => {
     if (downloadResponse?.isSuccess) {
-      DocumentDownloaderWeb.downloadText(
+      downloadText(
         downloadResponse?.data,
         `due_by_customers.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
       );
