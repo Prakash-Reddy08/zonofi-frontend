@@ -498,7 +498,7 @@ const PrincipalHeader = ({
                 <img src={SVGS.SearchIcon} />
               </TouchableOpacity>
               <SmartFilter
-                listInputItemOptions={[ListInputItemOptions.productsFacets]}
+                listInputItemOptions={[ListInputItemOptions.products]}
               />
             </>
           ) : (

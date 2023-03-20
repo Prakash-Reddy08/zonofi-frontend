@@ -1,20 +1,26 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Fulfillment } from '../../screens';
+import { SalesSettings } from '../../screens';
 import { SalesSettingsHeader } from '@zonofi/seller-components';
 
-const SalesSettings = createStackNavigator();
+const SalesSettingsStack = createStackNavigator();
 
 const SalesSettingsNavigator = () => {
   return (
-    <SalesSettings.Navigator>
-      <SalesSettings.Screen
+    <SalesSettingsStack.Navigator>
+      <SalesSettingsStack.Screen
         name="cfa"
-        component={Fulfillment}
+        component={SalesSettings}
         initialParams={{ salesPage: true }}
         options={{ header: () => <SalesSettingsHeader /> }}
       />
-    </SalesSettings.Navigator>
+      <SalesSettingsStack.Screen
+        name="division"
+        component={SalesSettings}
+        initialParams={{ salesPage: true }}
+        options={{ header: () => <SalesSettingsHeader /> }}
+      />
+    </SalesSettingsStack.Navigator>
   );
 };
 

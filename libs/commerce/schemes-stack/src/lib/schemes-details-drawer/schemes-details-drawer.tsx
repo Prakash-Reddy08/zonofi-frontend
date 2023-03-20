@@ -173,6 +173,12 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           ) : (
             <ScrollView>
               <FloatingLabelInput
+                label={'Promotion Code'}
+                initialValue={response.data?.promotionCode ?? ''}
+                validationRules={[]}
+                disabled={true}
+              />
+              <FloatingLabelInput
                 label={'Name'}
                 initialValue={response.data?.name ?? ''}
                 validationRules={[]}
@@ -308,80 +314,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                       </View>
                     )
                   ) : (
-                    <View>
-                      <Text style={styles.regularText}>
-                        <Text
-                          style={{
-                            ...fontConfig.default.boldItalic,
-                          }}
-                        >
-                          buy_x_get_y_free
-                        </Text>{' '}
-                        is a type of promotional offer that allows customers to
-                        purchase a certain number of items (X) and receive a
-                        certain number of additional items (Y) for free. Here
-                        are a few examples of how a "Buy X get Y free" promotion
-                        could be structured,
-                      </Text>
-                      <Text style={styles.regularText}>
-                        <Text
-                          style={{
-                            ...fontConfig.default.semiBold,
-                            fontSize: 14,
-                          }}
-                        >
-                          Buy one get one free:
-                        </Text>{' '}
-                        Distributors can purchase one item and receive a second
-                        item of the same type for free.
-                      </Text>
-                      <Text style={styles.regularText}>
-                        <Text
-                          style={{
-                            ...fontConfig.default.semiBold,
-                            fontSize: 14,
-                          }}
-                        >
-                          Buy two get one free:
-                        </Text>{' '}
-                        Distributors can purchase two items and receive a third
-                        item of the same type for free.
-                      </Text>
-                      <Text
-                        style={{
-                          ...fontConfig.default.semiBold,
-                          fontSize: 14,
-                          color: colors.manatee.color,
-                          lineHeight: 19,
-                          paddingTop: '1%',
-                        }}
-                      >
-                        Conditions
-                      </Text>
-                      <Text style={[styles.regularText, { paddingTop: 0 }]}>
-                        Specify the number of items (qtyX) that must be
-                        purchased in order to qualify for the promotion, as well
-                        as the specific product variants (variantIdsX) that are
-                        eligible for the promotion
-                      </Text>
-                      <Text
-                        style={{
-                          ...fontConfig.default.semiBold,
-                          fontSize: 14,
-                          color: colors.manatee.color,
-                          lineHeight: 19,
-                          paddingTop: '1%',
-                        }}
-                      >
-                        Actions
-                      </Text>
-                      <Text style={[styles.regularText, { paddingTop: 0 }]}>
-                        Specify the number of free items (qtyY) that will be
-                        given to the distributor, as well as the specific
-                        product variants(variantIdsY) that will be given for
-                        free.{' '}
-                      </Text>
-                    </View>
+                    <View/>
                   )
                 ) : selection === SchemeActionButtons.CONDITIONS ? (
                   <View>

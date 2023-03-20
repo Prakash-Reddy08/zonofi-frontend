@@ -80,32 +80,13 @@ export interface State {
 }
 
 export interface CfaTeamMember {
-  id: string;
-  inviteId: string;
-  status: string;
+  teamMemberId: string;
+  teamMemberName: string;
   userId: string;
-  seller: CfaSeller;
-  buyer: CfaBuyer;
-}
-
-export interface CfaBuyer {
-  workspaceId: null | string;
-  phone: string;
-  email: null | string;
-  customerCode: null | string;
-  name: null | string;
-  userId: string | null;
-}
-
-export interface CfaSeller {
   workspaceId: string;
-  name: string;
-  shortName: string;
-  address: null | string;
   phone: string;
-  userId: string;
+  userType: string;
 }
-
 export interface AssignRequest {
   workspaceId: string;
   inviteId?: string;

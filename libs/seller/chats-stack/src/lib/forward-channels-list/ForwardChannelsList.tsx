@@ -25,7 +25,7 @@ import {
 export interface ForwardChannelsListProps {
   onChannelPress: (channel: Channel) => void;
   forwardSelectedChannels: any;
-  selectedMessageId:string;
+  selectedMessageId: string;
 }
 
 enum ChannelType {
@@ -45,7 +45,6 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
     ChannelType.MyChannels
   );
 
-  const user = getUserData(store?.getState());
   const workspaceData = getWorkspace(store?.getState());
   const channels = useAppSelector(getAllChannels);
   const customerGroupChannels = useAppSelector(getCustomerChannelGroups);
@@ -128,7 +127,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                           selectedChannels={forwardSelectedChannels}
                           channel={channel}
                           onChannelPress={onChannelPress}
-                          // selectedChannelId={selectedChannelId}
+                        // selectedChannelId={selectedChannelId}
                         />
                       </View>
                     )
@@ -153,7 +152,7 @@ export const ForwardChannelsList: React.FC<ForwardChannelsListProps> = ({
                                 selectedChannels={forwardSelectedChannels}
                                 channel={channel}
                                 onChannelPress={onChannelPress}
-                                // selectedChannelId={selectedChannelId}
+                              // selectedChannelId={selectedChannelId}
                               />
                             )}
                           </View>

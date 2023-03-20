@@ -625,6 +625,12 @@
   "TOTAL_ORDERS": "Total Orders",
   "TOTAL_AMOUNT_SAVED": "Total Amount Saved",
   "CFA": "CFA",
+  "PAYMENT_DETAIL": "Payment Details",
+  "PRODUCT_DETAILS": "Product Details",
+  "EDIT_DETAILS": "Edit Details",
+  "DIVISION": "Division",
+  "ENTER_PROMOTION_CODE": "Enter Promotion Code",
+  "CREATE_PRODUCT": "Create Product",
   "YOUR_CART": "Your Cart",
   "TOTAL_SKU_COUNT": "Total Sku Count",
   "SKU_NUMBER_X": "SKU • X",
@@ -635,4 +641,5 @@
   "INCLUDING_ALL_TAXES": "Including all taxes",
   "PLACE_ORDER": "Place Order",
   "PAYMENT_DETAIL": "Payment Details"
+
 }

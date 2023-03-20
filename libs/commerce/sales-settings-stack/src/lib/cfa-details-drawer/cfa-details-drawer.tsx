@@ -1,4 +1,9 @@
-import { SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import {
+  SVGS,
+  TabNavigator,
+  DrawerTab,
+  DrawerHeader,
+} from '@zonofi/commerce-design-system';
 import {
   AssignRequest,
   CfaUpdateRequest,
@@ -29,8 +34,6 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
-import DrawerHeader from '../drawer-header/drawer-header';
-import DrawerTab from '../drawer-tab/drawer-tab';
 import SearchModal from '../search-modal/search-modal';
 import TeamMemberList, {
   TeamMemberData,
@@ -133,7 +136,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
             id: x.userId ?? `${i}`,
             customerCode: x.customerCode ?? '-',
             customerName: x.name ?? '-',
-            mobile: x.phone,
+            mobile: x.phone ?? '',
           };
         })
       );
@@ -145,10 +148,10 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       setTeamMemberData(
         cfaTeamMembers.data?.map((x) => {
           return {
-            id: x.id,
-            teamMemberName: x.buyer.name ?? '-',
-            teamMemberCode: x.buyer.customerCode ?? '-',
-            role: '-',
+            id: x.teamMemberId,
+            teamMemberName: x.teamMemberName ?? '-',
+            teamMemberCode: '-',
+            role: x.userType ?? '-',
           };
         })
       );
@@ -302,10 +305,17 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     switch (selectedTab) {
       case 0:
         if (editable) {
-          return {
-            buttonText: 'Save Changes',
-            onPress: onSave,
-          };
+          if (!_.isEmpty(locationId)) {
+            return {
+              buttonText: 'Save Changes',
+              onPress: onSave,
+            };
+          } else {
+            return {
+              buttonText: 'Create CFA',
+              onPress: onSave,
+            };
+          }
         } else {
           return {
             buttonText: 'Edit Details',
@@ -404,20 +414,9 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: '3%',
-    paddingVertical: '2%',
-    justifyContent: 'space-between',
-    height: '78%',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingVertical: '1%',
-  },
-  heading: {
-    ...fontConfig.default.regular,
-    fontSize: 20,
-    color: colors.white.color,
+    justifyContent: 'space-between',
+    height: '75%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,

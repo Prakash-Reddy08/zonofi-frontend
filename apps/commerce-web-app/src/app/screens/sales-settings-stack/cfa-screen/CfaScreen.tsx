@@ -1,4 +1,4 @@
-import { colors, LinearGradientCard } from '@zonofi/shared';
+import { LinearGradientCard } from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import _ from 'lodash';
 import {

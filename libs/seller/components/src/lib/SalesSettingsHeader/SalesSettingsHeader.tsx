@@ -20,12 +20,13 @@ import {
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 
-const SalesSettingsHeader = ({ linkedWorkSpaces, workspaceData }) => {
+const SalesSettingsHeader = () => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
   const cfa = route.name === 'cfa';
+  const division = route.name === 'division';
 
   const navigateTo = (screen, params = {}) => {
     navigation.navigate(screen, params);
@@ -79,6 +80,9 @@ const SalesSettingsHeader = ({ linkedWorkSpaces, workspaceData }) => {
             {tab('CFA', cfa, () => {
               navigateTo('cfa');
             })}
+            {tab('Division', division, () => {
+              navigateTo('division');
+            })}
           </View>
         </View>
       </Animated.View>
@@ -98,6 +102,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: '15rem',
+    width: '100%',
   },
   tab: {
     color: '#909195',
@@ -131,27 +136,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaces = linkedWorkspacesOperations
-    ?.getAllLinkedWorkspaces()
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspaceData?.id) {
-        return item;
-      }
-    });
-  return {
-    workspaceData,
-    user,
-    linkedWorkSpaces,
-  };
-};
-const mapDispatchToProps = {
-  getLedgerPartyList: ledgerOperations.getLedgerPartyList,
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(SalesSettingsHeader);
+export default SalesSettingsHeader;

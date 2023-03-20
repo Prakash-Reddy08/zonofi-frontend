@@ -116,12 +116,6 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   //     setButtonVariant('');
   //   }
   // }, [route, commerceAppParams]);
-  console.log(
-    route?.name,
-    commerceAppParams,
-    buttonVariant,
-    'commerceAppParams'
-  );
 
   useEffect(() => {
     if (commerceAppParams?.route === 'schemes') {
@@ -321,6 +315,27 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </View>
         </Animated.View>
+        {customers && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            <SmartFilter
+              listInputItemOptions={[
+                ListInputItemOptions.customers,
+                ListInputItemOptions.routes,
+                ListInputItemOptions.divisions,
+              ]}
+              stringInputItemOptions={[
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ]}
+              salesPage={true}
+            />
+          </View>
+        )}
         {products && (
           <View
             style={{
@@ -340,7 +355,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
                   <img src={SVGS.SearchIcon} />
                 </TouchableOpacity>
                 <SmartFilter
-                  listInputItemOptions={[ListInputItemOptions.productsFacets]}
+                  listInputItemOptions={[ListInputItemOptions.products]}
                   salesPage={true}
                 />
                 <TouchableOpacity onPress={() => createProduct(true)}>
@@ -385,27 +400,6 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </TouchableOpacity>
         )}
-        {/* {schemesApp && buttonVariant === 'CreateScheme' && (
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#5BBE84',
-              width: 141,
-              height: 34,
-              borderRadius: 4,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              // marginRight: '2%',
-            }}
-            onPress={() => {
-              linkTo('/admin/sales/createScheme');
-            }}
-          >
-            <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-              Create Scheme
-            </Text>
-          </TouchableOpacity>
-        )} */}
         {invoices && (
           <View
             style={{
