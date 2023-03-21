@@ -9,7 +9,6 @@ import ZonoMoneyDownLoad from './ZonoMoneyDownLoad';
 import InvoicesGraph from './InvoicesGraph';
 import PaymentsGraph from './PaymentsGraph';
 import PaymentsModeGraph from './PaymentsModeGraph';
-import { connect } from 'react-redux';
 import { HomeInvoiceAging } from './InvoiceAging';
 import { Orders } from './OrdersClaims/Orders';
 import { Claims } from './OrdersClaims/Claims';
@@ -18,55 +17,58 @@ import useHomePage from './DateFilter/custom-hooks/getHomeScreen';
 import DateRangePickerModal from './DateFilter/DateRangePickerModal/index';
 import _ from 'lodash';
 import Header from './HomeHeader';
-import {
-  userOperations,
-  workspacesOperations,
-  linkedWorkspacesOperations,
-  ledgerOperations,
-  paymentsOperations,
-  paymentInvoiceOperations,
-  claimsOperations,
-  linkedWorkspacesModel,
-  ordersOperations,
-  eventsOperations,
-  getHomePageLastRefreshedDateTime,
-  getUserPreferencesState,
-  updateFilterInfo,
-  updateHomePageLastRefreshedDateTime,
-  useAppSelector,
-  SelectedDateFilterType,
-  dispatch,
-  dayBookOperations,
-  invitesOperations,
-  getSelectedPrincipal,
+
+import { 
+  getSelectedPrincipalAccount,
   updateSelectedPrincipal,
-} from '@zonofi/seller-store';
+  getHomePageLastRefreshedDateTime,
+  updateHomePageLastRefreshedDateTime,
+  updateDateFilter,
+  SelectedDateFilterType,
+  getUserPreferencesState,
+  dispatch,
+  getLinkedWorkspaces,
+  useAppSelector,
+  getWorkspace, 
+  useLazyGetWorkspaceQuery,
+  useLazyGetTeamInviteQuery,
+  getEvents,
+} from '@zonofi/seller-rtk-store'
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
 
-const Home = (props) => {
-  const {
-    workspace,
-    linkedWorkSpaces,
-    ledgerBalance,
-    paymentModeData,
-    InvoiceData,
-    claimsData,
-    getOrders,
-    getEvents,
-    HomeInvoiceAgingData,
-    paymentData,
-    events,
-    teamInvites,
-    getReceivedTeamInvites,
-    workspaceObject,
-  } = props;
+const Home = () => {
 
-  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipal);
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery()
+  const [fetchTeamInvites, teamInvitesresponse] = useLazyGetTeamInviteQuery()
+  const events = useAppSelector(getEvents)
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount)
+  
+  const workspace = useAppSelector(getWorkspace)
 
+  let teamInvites = [];
+  console.log('teamInvitesresponse', teamInvitesresponse?.data)
+  if (teamInvitesresponse?.data) {
+    teamInvites = teamInvitesresponse?.data?.filter((i) => ['P', 'N'].includes(i.inviteStatus))
+  }
+
+  const workspaceObject = {};
+  linkedWorkSpaces.map((el) => {
+    workspaceObject[el?.id] = el.spaceName;
+    workspaceObject[el?.principalWorkspaceId] = el.spaceName;
+    workspaceObject[el?.clientWorkspaceId] = el.spaceName;
+  });
   // const [currentFY, setCurrentFY] = useState({});
+  
+
+  React.useEffect(() => {
+    fetchWorkspace()
+    fetchTeamInvites()
+    
+  },[])
 
   React.useEffect(() => {
     if (!_.isEmpty(linkedWorkSpaces) && !selectedLinkedWorkSpace.id) {
@@ -78,6 +80,7 @@ const Home = (props) => {
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
           workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
+          referenceNumber: 0
         })
       );
     }
@@ -90,7 +93,7 @@ const Home = (props) => {
   const [selectedInviteId, setSelectedInviteId] = useState('');
 
   useEffect(() => {
-    let height = window.innerHeight;
+    const height = window.innerHeight;
     setHeight(height);
   }, [window.innerHeight]);
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
@@ -102,13 +105,13 @@ const Home = (props) => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.HOME,
         startDate: startDate,
         endDate: endDate,
@@ -124,9 +127,7 @@ const Home = (props) => {
       return '';
     }
   };
-  const lastRefreshedDateTime = useAppSelector(
-    getHomePageLastRefreshedDateTime
-  );
+  const lastRefreshedDateTime = useAppSelector(getHomePageLastRefreshedDateTime);
 
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
@@ -183,27 +184,17 @@ const Home = (props) => {
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
                         linkedWorkspaceID={selectedLinkedWorkSpace?.id}
-                        ledgerBalance={ledgerBalance}
                         workSpaceId={workspace?.id}
                       />
                     </View>
                     <View style={styles.OrdersClaims}>
                       <Orders
                         selectedPrincipal={selectedLinkedWorkSpace}
-                        // sellerWorkspaceId={
-                        //   selectedLinkedWorkSpace?.principalWorkspaceId ?? ''
-                        // }
                         customerId={selectedLinkedWorkSpace?.inviteId}
-                        getOrders={getOrders}
                         workspaceId={workspace?.id}
                       />
                       <Claims
-                        // principalWorkspaceID={
-                        //   selectedLinkedWorkSpace?.principalWorkspaceId
-                        // }
-                        // inviteId={selectedLinkedWorkSpace?.inviteId ?? ''}
                         selectedPrincipal={selectedLinkedWorkSpace}
-                        claimsData={claimsData}
                         workspaceId={workspace?.id}
                       />
                     </View>
@@ -233,7 +224,6 @@ const Home = (props) => {
                         );
                       }}
                       selectedId={date?.type}
-                      // selectedId={''}
                       selectedDay={getDateRangeString()}
                     />
                   </View>
@@ -241,21 +231,21 @@ const Home = (props) => {
                   <View style={styles.graphViewOne}>
                     <InvoicesGraph
                       workspaceID={workspace?.id}
-                      InvoiceData={InvoiceData}
+                      date={date}
                     />
                     <PaymentsGraph
-                      paymentData={paymentData}
                       workspaceID={workspace?.id}
+                      date={date}
                     />
                   </View>
                   <View style={styles.graphViewTwo}>
                     <HomeInvoiceAging
                       workspaceID={workspace?.id}
-                      invoiceAgingData={HomeInvoiceAgingData}
+                      date={date}
                     />
                     <PaymentsModeGraph
                       workspaceID={workspace?.id}
-                      paymentModeData={paymentModeData}
+                      date={date}
                     />
                   </View>
                 </>
@@ -265,7 +255,6 @@ const Home = (props) => {
 
           <View style={styles.timeline}>
             <TimeLine
-              getEvents={getEvents}
               workSpaceId={workspace?.id}
               events={events}
               lastRefreshedDateTime={lastRefreshedDateTime}
@@ -288,7 +277,6 @@ const Home = (props) => {
         <InviteModal
           modalVisible={modalVisible}
           setModalVisible={setModalVisible}
-          getReceivedTeamInvites={getReceivedTeamInvites}
           inviteId={selectedInviteId}
         />
       )}
@@ -304,8 +292,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -411,47 +399,5 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  ledgerBalance: ledgerOperations.getLedgerBalance,
-  paymentModeData: paymentsOperations.getPaymentModeChartData,
-  InvoiceData: paymentInvoiceOperations.getInvoicesChartData,
-  claimsData: claimsOperations.getClaims,
-  getOrders: ordersOperations.ordersData,
-  getEvents: eventsOperations.getEventsFromServer,
-  HomeInvoiceAgingData: paymentInvoiceOperations.getInvoiceAgingChartData,
-  paymentData: paymentsOperations.getPaymentsChartData,
-  getReceivedTeamInvites: invitesOperations.getRecievedTeamInvites,
-};
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  let linkedWorkSpaces = linkedWorkspacesOperations
-    //@ts-ignore
-    ?.getAllLinkedWorkspaces()
-    //@ts-ignore
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspace?.id) {
-        return item;
-      }
-    });
-  const workspaceId = user?.workspaceId ?? '';
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
-  const pendingTeamInvites = invitesOperations.getPendingTeamInvites();
-  let workspaceObject = {};
-  linkedWorkSpaces.map((el) => {
-    workspaceObject[el?.id] = el.spaceName;
-    workspaceObject[el?.principalWorkspaceId] = el.spaceName;
-    workspaceObject[el?.clientWorkspaceId] = el.spaceName;
-  });
-  return {
-    workspace: workspace,
-    linkedWorkSpaces: linkedWorkSpaces,
-    events: events,
-    teamInvites: pendingTeamInvites,
-    workspaceObject: workspaceObject,
-  };
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Home);
+export default Home;

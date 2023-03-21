@@ -9,7 +9,7 @@ const WORKSPACE_FEATURE_KEY = 'workspace';
 interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  selectedPrincipal?: Principal;
+  selectedPrincipal: Principal | undefined;
 }
 export const initialWorkspaceState: workspaceState = {
   workspace: {

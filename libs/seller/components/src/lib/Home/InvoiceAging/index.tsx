@@ -4,35 +4,23 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import _ from 'lodash';
-import {
-  getDayBookState,
-  DueTodayByCustomerSegment,
-  useAppSelector,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
+
 import { InvoiceAgingCode, InvoiceAging as aging } from '../types/enum';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { useLazyGetInvoiceAgingGraphDataQuery } from '@zonofi/seller-rtk-store';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
-  invoiceAgingData: any;
+  date: any;
 }
 export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   workspaceID,
-  invoiceAgingData,
+  date
 }) => {
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters
-    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
-    : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [fetch] = useLazyGetInvoiceAgingGraphDataQuery();
   useEffect(() => {
     if (workspaceID) {
       getData();
@@ -41,15 +29,15 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
 
   const getData = async () => {
     setIsLoading(true);
-    let payloadObj = {
+    const payloadObj = {
       endDate: date?.endDate,
       startDate: date?.startDate,
       workspaceId: workspaceID,
     };
-    const response = await invoiceAgingData(payloadObj);
-    if (response?.status === 200) {
-      let invoiceAgingItems = arrangeInvoiceAging(response?.data);
-      let items = invoiceAgingItems.map((item, index) => {
+    try {
+      const response = await fetch(payloadObj).unwrap();
+      const invoiceAgingItems = arrangeInvoiceAging(response);
+      const items = invoiceAgingItems.map((item, index) => {
         return {
           duration: getMapOfInvoiceAgingCode(invoiceAgingOrder[index]) ?? '',
           Invoices: item?.valueInvoices ?? 0,
@@ -57,8 +45,12 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
         };
       });
       setData(items);
+      setIsLoading(false)
+    } catch (error) {
+      console.log(error)
+      setIsLoading(false)
     }
-    setIsLoading(false);
+
   };
 
   const getMapOfInvoiceAgingCode = (code: string) => {
@@ -86,7 +78,7 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   const arrangeInvoiceAging = (items) => {
     const order = invoiceAgingOrder;
     const finalOrder = order.map((value) => {
-      let output = items.filter((item) => {
+      const output = items.filter((item) => {
         if (item.durationType === value) {
           return item;
         }

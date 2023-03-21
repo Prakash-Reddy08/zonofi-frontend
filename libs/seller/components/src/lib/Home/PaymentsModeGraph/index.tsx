@@ -5,61 +5,56 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Cell, PieChart, Pie, ResponsiveContainer, Legend } from 'recharts';
 import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';
-import {
-  getUserPreferencesState,
-  useAppSelector,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { useLazyGetPaymentModeGraphDataQuery } from '@zonofi/seller-rtk-store';
 
 interface PaymentsModeGraphProps {
   workspaceID: string;
-  paymentModeData: any;
+  date: any;
 }
 
 interface Response {
   countTransactions: number;
   valueTransactions: number;
   paymentMode: string;
+
 }
 
 const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
   workspaceID,
-  paymentModeData,
+  date
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters
-    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
-    : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
 
   const [isLoading, setIsLoading] = useState(true);
   const RADIAN = Math.PI / 180;
+  const [fetch] = useLazyGetPaymentModeGraphDataQuery()
 
   const getData = async () => {
-    let payloadObj = {
+    const payloadObj = {
       endDate: date?.endDate,
       startDate: date?.startDate,
       workspaceId: workspaceID,
     };
-    const response = await paymentModeData(payloadObj);
-    setIsLoading(false);
-    if (response?.status === 200) {
+
+    try {
+      const response = await fetch(payloadObj).unwrap()
+      setIsLoading(false);
       setData(
-        response?.data?.map((item) => {
+        response.map((item) => {
           return { value: item.valueTransactions, name: item.paymentMode };
         })
       );
+
+    } catch (error) {
+      console.log(error)
     }
+
   };
   useEffect(() => {
     if (workspaceID) {
@@ -70,7 +65,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
-    let width = window.innerWidth;
+    const width = window.innerWidth;
     setWidth(width);
   }, [window.innerWidth]);
 
@@ -102,7 +97,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
   };
 
   const renderLegendText = (value: string) => {
-    let result = data.filter((item) => value === item.name && item.value);
+    const result = data.filter((item) => value === item.name && item.value);
     return (
       <>
         <span

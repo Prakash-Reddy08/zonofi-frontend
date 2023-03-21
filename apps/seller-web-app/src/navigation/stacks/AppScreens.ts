@@ -9,7 +9,7 @@ import {
   ChequeBookPartyLedgerDetails,
   LoginOnBehalfLayout,
   ThreadsLayout,
-  HomeLayout,
+  Home,
   ReportsLayout,
   EInvoiceLayout,
   GSTNReportsLayout,
@@ -34,7 +34,7 @@ export const screens = [
     path: 'home',
     name: 'Home',
     icon: 'stream',
-    component: HomeLayout,
+    component: Home,
     layout: '/admin',
   },
   {

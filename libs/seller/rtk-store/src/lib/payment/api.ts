@@ -23,6 +23,10 @@ import {
   RecivedPayment,
   UpdatePaymentResponse,
   UpdatePaymentRequest,
+  PaymentModeGraphResponse,
+  GraphRequest,
+  CustomerTransactionsGraphData,
+  CustomerTransactionsGraphResponse,
 } from './model';
 import { Api, updateReceivedPaymentsData, UploadResponse } from '../../lib';
 import _ from 'lodash';
@@ -326,6 +330,30 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    getPaymentModeGraphData: builder.query<
+      PaymentModeGraphResponse,
+      GraphRequest
+    >({
+      query(params) {
+        return {
+          url: `https://integration.zonoapp.com/stage/api/reports/get-daily-transanctions-by-paymentmode`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getCustomerTransactionsGraphData: builder.query<
+      CustomerTransactionsGraphResponse,
+      GraphRequest
+    >({
+      query(params) {
+        return {
+          url: `https://integration.zonoapp.com/stage/api/reports/get-daily-transanctions-by-customer`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -352,4 +380,8 @@ export const {
   useLazyGetBatchLogsQuery,
   useUpdatePaymentMutation,
   useSubmitReceivedPaymentsMutation,
+  useLazyGetPaymentModeGraphDataQuery,
+  useGetPaymentModeGraphDataQuery,
+  useLazyGetCustomerTransactionsGraphDataQuery,
+  useGetCustomerTransactionsGraphDataQuery,
 } = paymentApi;

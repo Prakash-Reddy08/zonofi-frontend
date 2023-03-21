@@ -23,6 +23,9 @@ import {
   InvoiceIdsRequest,
   InvoiceFilter,
   FilteredInvoices,
+  InvoiceAgingGraphDataResponse,
+  GraphDataRequest,
+  InvoiceReportsGraphDataResponse,
 } from './model';
 import {
   addAccountDetails,
@@ -244,6 +247,30 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getInvoiceAgingGraphData: builder.query<
+      InvoiceAgingGraphDataResponse,
+      GraphDataRequest
+    >({
+      query(params) {
+        return {
+          url: `https://integration.zonoapp.com/stage/api/reports/get-invoice-aging-report`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getInvoiceDailyReportsGraphData: builder.query<
+      InvoiceReportsGraphDataResponse,
+      GraphDataRequest
+    >({
+      query(params) {
+        return {
+          url: `https://integration.zonoapp.com/stage/api/reports/get-daily-invoice-reports`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -263,4 +290,8 @@ export const {
   useGetAllIdsMutation,
   useFilterInvoicesMutation,
   useLazyDownloadInvoiceDetailsQuery,
+  useGetInvoiceAgingGraphDataQuery,
+  useLazyGetInvoiceAgingGraphDataQuery,
+  useLazyGetInvoiceDailyReportsGraphDataQuery,
+  useGetInvoiceDailyReportsGraphDataQuery,
 } = invoiceApi;
