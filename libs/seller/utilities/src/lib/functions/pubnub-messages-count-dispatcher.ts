@@ -8,10 +8,8 @@ import {
   updateLastMessageTimeToken,
   updateUnreadMessageCountsThreads,
   getThreadsSorted,
-  updateUnreadMessageCounts,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
-import * as channelsOperations from '@zonofi/seller-rtk-store';
 
 export const updateHistoryUnreadMessageCounts = async (
   pubNub: Pubnub,

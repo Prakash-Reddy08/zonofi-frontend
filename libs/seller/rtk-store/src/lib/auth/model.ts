@@ -1,6 +1,7 @@
 import { AppName, DevicePlatform } from '@zonofi/shared';
 
 export interface User {
+  teamInviteId: any;
   mobile: string;
   firstName: string;
   lastName: string;
@@ -22,6 +23,8 @@ export interface User {
   integrationToken: string;
   alertMessage?: string;
   attemptsLeft?: number;
+  resendAttemptsLeft?: number;
+  loginAttemptsLeftmessage?: string;
 }
 
 export interface SendOTPRequest {

@@ -85,6 +85,18 @@ export const initialUserPreferenceState: userPreferenceState = {
       startDate: moment().format('DD/MM/YYYY'),
       type: FilterType.TODAY,
     },
+    [SelectedDateFilterType.INVOICE]: {
+      segment: SelectedDateFilterType.INVOICE,
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: FilterType.TODAY,
+    },
+    [SelectedDateFilterType.SETTLEMENT]: {
+      segment: SelectedDateFilterType.SETTLEMENT,
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: FilterType.TODAY,
+    },
   },
   dayBookLastRefreshedDateTime: 0,
 };

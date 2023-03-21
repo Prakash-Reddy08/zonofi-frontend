@@ -36,7 +36,7 @@ export const userSlice = createSlice({
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
       state.userData = action.payload;
-      // state.token = action.payload.token;
+      state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
@@ -132,4 +132,11 @@ export const getLastMessageTimeToken = createSelector(
 export const getFCMToken = createSelector(
   getUserAuthState,
   (state) => state.fcmToken
+);
+
+export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getIsAuthenticated = createSelector(
+  getUserAuthState,
+  (state) => state.isAuthenticated
 );

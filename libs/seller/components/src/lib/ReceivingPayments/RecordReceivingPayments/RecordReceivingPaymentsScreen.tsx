@@ -34,10 +34,6 @@ import {
   useSubmitReceivedPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 
-interface SelectState {
-  value: string;
-  selected: boolean;
-}
 interface PaymentNarration {
   paymentTransactionId: string;
   narration: string;
