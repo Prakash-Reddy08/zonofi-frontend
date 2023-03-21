@@ -54,7 +54,7 @@ import {
   OrderCartItemList,
   OrderCartModal,
 } from '@zonofi/commerce-order-stack';
-import { store as rtkStore } from '@zonofi/seller-rtk-store';
+import { store as rtkStore, getActiveCartOrder, useAppSelector as rtkAppSelector } from '@zonofi/seller-rtk-store';
 
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -85,9 +85,14 @@ const PrincipalHeader = ({
     dispatchAppliedFilters,
     selectCommerceRoute,
     dispatchSearchKey,
-    dispatchOpenCartModal,
+    dispatchOpenCartModal
   } = useRTKStore();
   const commerceRoute = selectCommerceRoute();
+
+  const cartOrderDetails = rtkAppSelector(getActiveCartOrder);
+  const noOfItemsInCart = cartOrderDetails?.orderLine?.length;
+
+  console.log('Rakshit23',cartOrderDetails?.orderLine);
 
   function observeStore(
     store: RootState,
@@ -108,6 +113,7 @@ const PrincipalHeader = ({
 
   useEffect(() => {
     const i = observeStore(rtkStore, (current: RootState) => {
+      console.log('Abbas', rtkStore.getState().Orders.activeOrder);
       const commerceAppParams = getCommerceAppParams(rtkStore);
       if (commerceAppParams?.route !== current?.route)
         dispatch(
@@ -517,7 +523,37 @@ const PrincipalHeader = ({
         }}
         onPress={dispatchOpenCartModal}
       >
-        <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
+        <EasyIcon name="shopping-cart" type="feather" color="white" size={22} /> 
+        {/* {noOfItemsInCart > 0 ? (
+                  <View
+                    style={{     
+                      position: 'absolute',
+                      width: 16,
+                      height: 16,
+                      borderRadius: 15 / 2,
+                      right: 10,
+                      top: +10,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <Text
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: "#FFFFFF",
+                        fontSize: 8,
+                      }}>
+                      123
+                    </Text>
+                  </View>
+                ) : null} */}
+            <Text
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: "#FFFFFF",
+                        fontSize: 12,
+                      }}>123</Text>    
       </TouchableOpacity>
       {
         // ordersApp &&
@@ -571,7 +607,6 @@ const PrincipalHeader = ({
           </Text>
         </TouchableOpacity>
       )} */}
-      <OrderCartModal />
     </View>
   );
 };

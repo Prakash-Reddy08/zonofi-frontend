@@ -12,6 +12,9 @@ import {
   CustomerMetadataRequest,
   getProductsDetailsResponse,
   getProductsDetailsRequest,
+  activeOrderResponse,
+  CreateActiveOrderRequest,
+  CreateActiveOrderResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -93,6 +96,33 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    getCartDetails: builder.query<
+    activeOrderResponse,
+      { customerId: string; workspaceId: string }
+    >({
+      query(args) {
+        const { customerId, workspaceId } = args;
+
+        return {
+          url: `commerce-v2/orders/active/order/${workspaceId}`,
+          method: 'GET',
+          params: { customerId },
+        };
+      },
+    }),
+    createActiveOrder: builder.mutation<
+    CreateActiveOrderResponse,
+      { CreateActiveOrderRequest: CreateActiveOrderRequest; workspaceId?: string; }
+    >({
+      query: (arg) => {
+        const { CreateActiveOrderRequest, workspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/additemtoactiveorder/${workspaceId}`,
+          body: CreateActiveOrderRequest,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -106,4 +136,6 @@ export const {
   useLazyGetCustomerMetadataQuery,
   useGetProductsDetailsMutation,
   useUpdateOrderItemMutation,
+  useLazyGetCartDetailsQuery,
+  useCreateActiveOrderMutation
 } = ordersApi;

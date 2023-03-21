@@ -16,6 +16,7 @@ import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { OrderCartModal } from '@zonofi/commerce-order-stack';
 
 const App = ({
   token,
@@ -65,6 +66,7 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
+          <OrderCartModal />
           <ToastComponent/>
         </PersistGate>
       </Provider>

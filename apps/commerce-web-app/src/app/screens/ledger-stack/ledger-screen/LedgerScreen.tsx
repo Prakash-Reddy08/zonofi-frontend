@@ -19,6 +19,7 @@ import {
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetCartDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -43,6 +44,7 @@ export const LedgerScreen: React.FC = () => {
   });
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
+  const [fetchActiveOrder, responseActiveOrder] = useLazyGetCartDetailsQuery();
 
   const navigateToPaymentDetails = (id: string) => {
     navigate(
@@ -51,6 +53,20 @@ export const LedgerScreen: React.FC = () => {
       )}/ledger/details?paymentId=${id}`
     );
   };
+
+  useEffect(() => {
+    if (
+      principalWorkspaceDetails?.sellerId &&
+      principalWorkspaceDetails?.inviteId
+    )
+      fetchActiveOrder({
+        workspaceId: principalWorkspaceDetails?.sellerId,
+        customerId: principalWorkspaceDetails?.inviteId,
+      });
+  }, [principalWorkspaceDetails]);
+
+  console.log('Rakshit2', responseActiveOrder);
+  //const numberOfItemsInCart = responseActiveOrder?.data?.orderLine?.length;
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {

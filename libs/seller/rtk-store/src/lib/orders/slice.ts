@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ordersApi } from './api';
 import {
+  activeOrderResponse,
   CreateOrderRequest,
   CreateOrderResponse,
   FulfillmentLocation,
@@ -17,6 +18,7 @@ interface OrderData {
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
   fulfillmentLocations: FulfillmentLocation[] | null;
   modifiedProductIds: string[];
+  activeOrder: activeOrderResponse | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -30,6 +32,27 @@ export const initialOrderState: OrderData = {
   },
   fulfillmentLocations: null,
   modifiedProductIds: [],
+  // activeOrder: null,
+  activeOrder: {
+  id: 0,
+  documentDate: '',
+  status: '',
+  orderConfirmationETA: '',
+  subTotal: '',
+  subTotalWithTax: '',
+  subTotalWithTaxAmount: '',
+  taxAmount: '',
+  total: '',
+  totalWithTax: '',
+  fullFillmentLocationId: '',
+  createdAt: '',
+  updatedAt: '',
+  orderHistory: [''],
+  orderLine: [],
+  totalQuantity: 0,
+  discount: '',
+  facets: []
+  },
 };
 
 export const ordersSlice = createSlice({
@@ -54,6 +77,10 @@ export const ordersSlice = createSlice({
     updateModifiedProductIds(state, action: PayloadAction<string[]>) {
       state.modifiedProductIds = action.payload;
     },
+    addActiveOrder(state, action: PayloadAction<activeOrderResponse>){
+      state.activeOrder = action.payload;
+    },
+    // updateActiveOrder(state, action): PayloadAction<activeOrderResponse></activeOrderResponse></activeOrderResponse>
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -72,6 +99,13 @@ export const ordersSlice = createSlice({
       ordersApi.endpoints.getFulfillmentLocations.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.addFulfillments(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.getCartDetails.matchFulfilled,
+      (state, action) => {
+        console.log("Rakshit234",state);
+        ordersSlice.caseReducers.addActiveOrder(state, action);
       }
     );
   },
@@ -108,4 +142,13 @@ export const getFulfillmentLocations = createSelector(
 export const getModifiedProductIds = createSelector(
   getOrdersSliceState,
   (state) => state?.modifiedProductIds
+);
+export const getActiveCartOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activeOrder
+);
+
+export const updateActiveOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activeOrder?.orderLine 
 );

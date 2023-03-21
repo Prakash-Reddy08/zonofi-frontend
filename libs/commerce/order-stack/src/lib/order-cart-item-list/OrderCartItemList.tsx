@@ -5,7 +5,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
   Strings,
 } from '@zonofi/shared';
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -25,6 +25,9 @@ enum OperationType {
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
   list,
 }) => {
+
+  const [cartList, updateCartList] = useState(list);
+
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,

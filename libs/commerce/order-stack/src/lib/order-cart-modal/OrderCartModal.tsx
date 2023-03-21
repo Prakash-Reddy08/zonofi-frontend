@@ -1,4 +1,5 @@
-import React from 'react';
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+import React, { useEffect,useState } from 'react';
 import {
   View,
   Text,
@@ -20,6 +21,15 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 
+import {
+  getActiveCartOrder,
+  getOrdersSliceState,
+  OrderLine,
+  useAppSelector,
+  useCreateActiveOrderMutation,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
+
 /* eslint-disable-next-line */
 export interface OrderCartModalProps {}
 
@@ -39,6 +49,48 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
     },
   ];
+
+  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  
+
+  const [addToActiveOrder, addToActiveOrderResponse] = useCreateActiveOrderMutation();
+  // const [cardOrderState, setCartOrderState] = useState(cartOrderDetails);
+  
+
+  const cartOrderDetails = useAppSelector(getActiveCartOrder);
+  const noOfItemsInCart = cartOrderDetails?.orderLine?.length;
+  console.log('rakshit56',cartOrderDetails);
+  const activeOrderDetails = cartOrderDetails?.orderLine;
+  
+  const postBody = {
+  CreateActiveOrderRequest : {
+    customerId: principalWorkspaceDetails?.inviteId,
+    lines: [
+        {
+            productVariantId: "5706",
+            quantity: 20
+        },
+        {
+            productVariantId: "5705",
+            quantity: 10
+        },
+        {
+            productVariantId: "4770",
+            quantity: 10
+        }
+    ]
+},
+  workspaceId : principalWorkspaceDetails?.sellerId
+}
+
+useEffect(() => {
+  if(principalWorkspaceDetails?.sellerId){
+    placeActiveOrder()}
+}, [principalWorkspaceDetails]);
+
+  const placeActiveOrder= () => {
+    addToActiveOrder(postBody);
+  }
 
   const cartItems = [
     {
@@ -87,6 +139,21 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       discountedAmount: 0,
     },
   ];
+
+  const cartItems1 = activeOrderDetails?.map((item: OrderLine) => {
+    const x= {
+    skuId : item?.id,
+    productName : item?.skuName,
+    productDescription : `Pack of 12`,
+    productQty : item?.quantity,
+    discount : item.proratedLinePrice === item.discountedLinePrice? false : true,
+    originalAmount : item?.proratedLinePrice,
+    discountedAmount : item?.discountedLinePrice,
+  }
+    return x;
+  });
+
+  console.log('RakshitYay',cartItems1);
 
   const [modalState, setModalState] = React.useState<boolean | undefined>(
     false
@@ -153,7 +220,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               </View>
             ))}
           </View>
-          <OrderCartItemList list={cartItems} />
+          <OrderCartItemList list={cartItems1} />
           <View style={styles.buttonContainer}>
             <Button
               text={Strings.PLACE_ORDER}
@@ -161,6 +228,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               gradientColors={Object.values(colors.blueGreenLinearGradient)}
               textStyle={styles.semiBoldWhite16}
               style={styles.button}
+              onPress={placeActiveOrder}
             />
           </View>
         </View>

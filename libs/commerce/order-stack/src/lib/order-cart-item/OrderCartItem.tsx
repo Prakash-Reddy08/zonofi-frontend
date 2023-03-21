@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
@@ -23,9 +23,22 @@ interface Item {
 }
 export interface OrderCartItemProps {
   item: Item;
+  // updateCartList : (any[]);
+  // list: Item[] | null;
 }
 
-export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
+export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item}) => {
+  const[quantity,setQuantity] = useState(item.productQty);
+
+  // useEffect(() =>{
+  //   if(quantity > 0){
+  //   const cartItem = list?.find(x => {if(x.skuId === item.skuId)
+  //                               return x;});
+  //   cartItem.productQty = quantity;
+  //     } } ) 
+  //   updateCartList(quantity);
+  //   }
+  // }, [quantity]);
   return (
     <View style={styles.container}>
       <View>
@@ -88,7 +101,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         <View style={styles.counterContainer}>
           <EasyIcon
             onPress={() => {
-              console.log('minus');
+              setQuantity(quantity-1);
             }}
             type="antdesign"
             name="minus"
@@ -98,12 +111,12 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           />
 
           <View style={styles.count}>
-            <Text style={styles.medium16White}>12</Text>
+            <Text style={styles.medium16White}>{quantity}</Text>
           </View>
 
           <EasyIcon
             onPress={() => {
-              console.log('plus');
+              setQuantity(quantity+1);
             }}
             type="antdesign"
             name="plus"

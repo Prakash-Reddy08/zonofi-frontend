@@ -240,7 +240,7 @@ export interface OrderLine {
   unitPrice: string;
   linePrice: string;
   linePriceWithTax: number;
-  discountedLinePrice: number;
+  discountedLinePrice: string;
   discountedLinePriceWithTax: number;
   proratedUnitPriceWithTax: number;
   uom: string;
@@ -379,4 +379,69 @@ interface ProductVariantAttribute {
   minOrderQty: number;
   maxOrderQty: number;
   qtyMultiplier: number;
+}
+
+export interface activeOrderResponse{
+  id: number
+  documentDate: string
+  status: string
+  orderConfirmationETA: string
+  subTotal: string
+  subTotalWithTax: string
+  subTotalWithTaxAmount: string
+  taxAmount: string
+  total: string
+  totalWithTax: string
+  fullFillmentLocationId: string
+  createdAt: string
+  updatedAt: string
+  orderHistory: any[]
+  orderLine: OrderLine[]
+  totalQuantity: number
+  discount: string
+  facets: any[]
+}
+
+export interface OrderLine {
+  id: number
+  // productVariantId: number
+  sku: string
+  skuName: string
+  facets: any[]
+  quantity: number
+  unitPrice: string
+  linePrice: string
+  // linePriceWithTax: string
+  discountedLinePrice: string
+  // discountedLinePriceWithTax: string
+  discountedUnitPriceWithTax: string
+  // proratedUnitPriceWithTax: string
+  proratedLinePrice: string
+  proratedLinePriceWithTax: string
+  lineTax: string
+  uom: string
+  orderLineHistory: any[]
+  productVariantAttribute: any
+}
+
+export interface CreateActiveOrderRequest {
+  customerId: string
+  fullFillmentLocationId?: string
+  lines: Line[]
+}
+
+export interface Line {
+  productVariantId: string
+  quantity: number
+}
+
+export interface CreateActiveOrderResponse {
+  id: number
+  status: string
+  suggestedValue: string
+  suggestedValueWithTax: string
+  changedValue: any
+  taxAmount: string
+  discount: string
+  orderLine: OrderLine[]
 }
