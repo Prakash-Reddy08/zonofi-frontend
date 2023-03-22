@@ -79,7 +79,6 @@ const PrincipalHeader = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
-  const [open, setOpen] = useState(false);
   const [text, setText] = useState(searchKey);
   const {
     dispatchAppliedFilters,

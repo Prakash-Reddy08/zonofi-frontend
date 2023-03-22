@@ -13,6 +13,7 @@ import {
   getProductsDetailsResponse,
   getProductsDetailsRequest,
   ActiveOrderResponse,
+  AddItemToActiveOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -103,6 +104,16 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    UpdateActiveOrderItem: builder.mutation<
+      CreateOrderResponse,
+      { body: AddItemToActiveOrder; sellerWorkspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -117,4 +128,5 @@ export const {
   useGetProductsDetailsMutation,
   useUpdateOrderItemMutation,
   useLazyGetActiveOrderQuery,
+  useUpdateActiveOrderItemMutation,
 } = ordersApi;

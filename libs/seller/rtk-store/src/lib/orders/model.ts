@@ -421,3 +421,12 @@ export interface FacetValue {
   facetValueCode: string;
   product: number;
 }
+export interface AddItemToActiveOrder {
+  customerId: string;
+  lines: Line[];
+}
+
+export interface Line {
+  productVariantId: string;
+  quantity: number;
+}

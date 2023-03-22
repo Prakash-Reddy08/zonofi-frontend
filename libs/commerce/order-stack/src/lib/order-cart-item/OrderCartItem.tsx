@@ -6,27 +6,58 @@ import {
   colors,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
   Strings,
 } from '@zonofi/shared';
 import EasyIcon from 'react-native-easy-icon';
-import { OrderLine } from '@zonofi/seller-rtk-store';
+import {
+  getPrincipalWorkspaceDetails,
+  OrderLine,
+  useAppSelector,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
 
-/* eslint-disable-next-line */
-interface Item {
-  skuId: string;
-  productName: string;
-  productDescription: string;
-  productQty: number;
-  discount: boolean;
-  originalAmount: number;
-  discountedAmount: number;
-}
 export interface OrderCartItemProps {
   item: OrderLine;
 }
 
+enum Action {
+  add = 'add',
+  remove = 'remove',
+  delete = 'delete',
+}
+
 export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
+  const [post, response] = useUpdateActiveOrderItemMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const changeQuantity = (action: Action) => {
+    !response.isLoading &&
+      post({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          lines: [
+            {
+              productVariantId: item?.productVariantId,
+              quantity: getQuantity(action),
+            },
+          ],
+        },
+      });
+    function getQuantity(action: Action) {
+      switch (action) {
+        case Action.add:
+          return item?.quantity + 1;
+        case Action.delete:
+          return item?.quantity - 1;
+        case Action.remove:
+          return 0;
+        default:
+          throw new Error("invalid action");
+      }
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View>
@@ -75,7 +106,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         <TouchableOpacity
           style={styles.trashButton}
           onPress={() => {
-            console.log('trash');
+            changeQuantity(Action.remove);
           }}
         >
           <EasyIcon
@@ -89,7 +120,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         <View style={styles.counterContainer}>
           <EasyIcon
             onPress={() => {
-              console.log('minus');
+              changeQuantity(Action.delete);
             }}
             type="antdesign"
             name="minus"
@@ -104,7 +135,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
 
           <EasyIcon
             onPress={() => {
-              console.log('plus');
+              changeQuantity(Action.add);
             }}
             type="antdesign"
             name="plus"
