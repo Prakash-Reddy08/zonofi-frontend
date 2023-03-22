@@ -1,3 +1,4 @@
+import { activeOrderResponse } from '@zonofi/seller-rtk-store';
 import {
   colors,
   fontConfig,
@@ -5,6 +6,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
   Strings,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import React, {useState, useEffect} from 'react';
 
 import { View, Text, FlatList, StyleSheet } from 'react-native';
@@ -12,8 +14,20 @@ import { Divider } from 'react-native-paper';
 import { OrderCartItem } from '../order-cart-item/OrderCartItem';
 
 /* eslint-disable-next-line */
+// type SetStateFunction<T> = (newState: T | ((prevState: T) => T)) => null;
+interface Item {
+  skuId: number;
+  productName: string;
+  productDescription: string;
+  productQty: number;
+  discount: boolean;
+  originalAmount: string;
+  discountedAmount: string;
+}
 export interface OrderCartItemListProps {
-  list: any[];
+  list: Item[];
+  activeOrder: activeOrderResponse;
+  updateActiveOrder: React.Dispatch<React.SetStateAction<activeOrderResponse | null>>;
 }
 
 enum OperationType {
@@ -23,10 +37,21 @@ enum OperationType {
 }
 
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
-  list,
+  list, activeOrder , updateActiveOrder
 }) => {
 
   const [cartList, updateCartList] = useState(list);
+
+  useEffect(() =>{
+    console.log('gravity');
+    if(activeOrder!=null){
+    cartList?.forEach((x) => {
+      const index = _.findIndex(activeOrder?.orderLine, {id : x.skuId});
+      activeOrder.orderLine[index].quantity = x.productQty;
+    }) 
+  }
+  updateActiveOrder(activeOrder);
+  },[cartList]);
 
   const paymentSummary = [
     {
@@ -101,12 +126,14 @@ export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
     return total;
   };
   return (
+    <>
+    ( cartList ?
     <FlatList
       data={list}
       style={styles.container}
       ItemSeparatorComponent={({}) => <Divider style={styles.divider} />}
       renderItem={({ index, item, separators }) => (
-        <OrderCartItem item={item} />
+        ( <OrderCartItem item={item} list={cartList} updateCartList={updateCartList}/>)
       )}
       ListFooterComponent={({}) => (
         <View style={styles.footerContainer}>
@@ -148,7 +175,8 @@ export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
           </View>
         </View>
       )}
-    />
+    /> : '')
+    </>
   );
 };
 

@@ -30,6 +30,16 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 
+interface Item {
+  skuId: number;
+  productName: string;
+  productDescription: string;
+  productQty: number;
+  discount: boolean;
+  originalAmount: string;
+  discountedAmount: string;
+}
+
 /* eslint-disable-next-line */
 export interface OrderCartModalProps {}
 
@@ -58,9 +68,13 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   
 
   const cartOrderDetails = useAppSelector(getActiveCartOrder);
-  const noOfItemsInCart = cartOrderDetails?.orderLine?.length;
-  console.log('rakshit56',cartOrderDetails);
-  const activeOrderDetails = cartOrderDetails?.orderLine;
+  const [activeOrder,updateActiveOrder] = useState(cartOrderDetails);
+
+  const noOfItemsInCart = activeOrder?.orderLine?.length;
+  console.log('rakshit56',activeOrder);
+  const activeOrderDetails = activeOrder?.orderLine;
+
+  
   
   const postBody = {
   CreateActiveOrderRequest : {
@@ -140,8 +154,8 @@ useEffect(() => {
     },
   ];
 
-  const cartItems1 = activeOrderDetails?.map((item: OrderLine) => {
-    const x= {
+  const cartItems1 : Item[] | undefined = activeOrderDetails?.map((item: OrderLine) => {
+    const x: Item= {
     skuId : item?.id,
     productName : item?.skuName,
     productDescription : `Pack of 12`,
@@ -177,6 +191,9 @@ useEffect(() => {
   };
 
   return (
+    // eslint-disable-next-line react/jsx-no-useless-fragment
+    <>
+    { (cartItems1 && activeOrder) && (
     <ReactNativeModal
       coverScreen={false}
       isVisible={modalState}
@@ -220,7 +237,7 @@ useEffect(() => {
               </View>
             ))}
           </View>
-          <OrderCartItemList list={cartItems1} />
+           <OrderCartItemList list={cartItems1} activeOrder={activeOrder} updateActiveOrder={updateActiveOrder}/> 
           <View style={styles.buttonContainer}>
             <Button
               text={Strings.PLACE_ORDER}
@@ -233,7 +250,8 @@ useEffect(() => {
           </View>
         </View>
       </View>
-    </ReactNativeModal>
+    </ReactNativeModal> ) }
+    </>
   );
 };
 

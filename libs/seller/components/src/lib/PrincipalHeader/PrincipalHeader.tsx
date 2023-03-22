@@ -88,11 +88,8 @@ const PrincipalHeader = ({
     dispatchOpenCartModal
   } = useRTKStore();
   const commerceRoute = selectCommerceRoute();
+  const [noOfItemsInCart,setNoOfItemsInCart] = useState(0);
 
-  const cartOrderDetails = rtkAppSelector(getActiveCartOrder);
-  const noOfItemsInCart = cartOrderDetails?.orderLine?.length;
-
-  console.log('Rakshit23',cartOrderDetails?.orderLine);
 
   function observeStore(
     store: RootState,
@@ -113,7 +110,8 @@ const PrincipalHeader = ({
 
   useEffect(() => {
     const i = observeStore(rtkStore, (current: RootState) => {
-      console.log('Abbas', rtkStore.getState().Orders.activeOrder);
+      console.log('Abbas', rtkStore.getState().Orders.activeOrder.orderLine.length);
+      setNoOfItemsInCart(rtkStore.getState().Orders.activeOrder.orderLine.length);
       const commerceAppParams = getCommerceAppParams(rtkStore);
       if (commerceAppParams?.route !== current?.route)
         dispatch(
@@ -127,6 +125,11 @@ const PrincipalHeader = ({
       i();
     };
   }, []);
+
+  useEffect(() => {
+    setNoOfItemsInCart(rtkStore.getState().Orders.activeOrder.orderLine.length);
+    console.log('simran', noOfItemsInCart);
+  }, [rtkStore.getState().Orders.activeOrder.orderLine.length]);
 
   const handleSubmitOrder = async () => {
     setSubmitLoading(true);
@@ -553,7 +556,7 @@ const PrincipalHeader = ({
                         justifyContent: 'center',
                         color: "#FFFFFF",
                         fontSize: 12,
-                      }}>123</Text>    
+                      }}>{noOfItemsInCart>0 ? noOfItemsInCart : ''}</Text>    
       </TouchableOpacity>
       {
         // ordersApp &&

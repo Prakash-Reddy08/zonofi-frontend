@@ -10,54 +10,59 @@ import {
   Strings,
 } from '@zonofi/shared';
 import EasyIcon from 'react-native-easy-icon';
+import _ from 'lodash';
+
+type SetStateFunction<T> = (newState: T | ((prevState: T) => T)) => void;
 
 /* eslint-disable-next-line */
 interface Item {
-  skuId: string;
+  skuId: number;
   productName: string;
   productDescription: string;
   productQty: number;
   discount: boolean;
-  originalAmount: number;
-  discountedAmount: number;
+  originalAmount: string;
+  discountedAmount: string;
 }
+
 export interface OrderCartItemProps {
   item: Item;
-  // updateCartList : (any[]);
-  // list: Item[] | null;
+  list: Item[];
+  updateCartList : React.Dispatch<React.SetStateAction<Item[]>>;
 }
 
-export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item}) => {
-  const[quantity,setQuantity] = useState(item.productQty);
+export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item, updateCartList, list }) => {
+  const[quantity,setQuantity] = useState(item?.productQty);
 
-  // useEffect(() =>{
-  //   if(quantity > 0){
-  //   const cartItem = list?.find(x => {if(x.skuId === item.skuId)
-  //                               return x;});
-  //   cartItem.productQty = quantity;
-  //     } } ) 
-  //   updateCartList(quantity);
-  //   }
-  // }, [quantity]);
+  useEffect(() =>{
+    if(quantity !== undefined && list !== null && item !== null){
+      if(quantity > 0){
+      const index = _.findIndex(list, {skuId: item.skuId});
+      // Replace item at index using native splice
+      list[index].productQty = quantity;
+      updateCartList(list);
+      }
+    }
+  }, [quantity]);
   return (
     <View style={styles.container}>
       <View>
         <Text style={styles.regular12Manatee}>
-          {Strings.SKU_NUMBER_X.replace('X', item.skuId)}
+          {Strings.SKU_NUMBER_X.replace('X', String(item?.skuId))}
         </Text>
         <Text style={[styles.regular16White, styles.pTop3]}>
-          {item.productName}
+          {item?.productName}
         </Text>
         <Text style={[styles.regular14White, styles.pTop5, styles.pBottom10]}>
-          {item.productDescription}
+          {item?.productDescription}
         </Text>
         <View style={styles.flexRow}>
-          {item.discount ? (
+          {item?.discount ? (
             <View style={styles.flexRow}>
               <Text style={styles.regular24White}>
                 {Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  item.originalAmount.toLocaleString()
+                  item?.originalAmount.toLocaleString()
                 )}
               </Text>
 
@@ -69,7 +74,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item}) => {
               >
                 {Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  item.originalAmount.toLocaleString()
+                  item?.originalAmount.toLocaleString()
                 )}
               </Text>
             </View>
@@ -77,7 +82,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item}) => {
             <Text style={styles.regular24White}>
               {Strings.AMOUNT_RUPPES.replace(
                 'X',
-                item.originalAmount.toLocaleString()
+                item?.originalAmount.toLocaleString()
               )}
             </Text>
           )}

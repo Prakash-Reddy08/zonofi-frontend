@@ -77,6 +77,7 @@ export const miscellaneousSlice = createSlice({
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
   },
+}
 });
 
 export const miscellaneousReducer = miscellaneousSlice.reducer;
