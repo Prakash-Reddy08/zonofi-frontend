@@ -369,8 +369,8 @@ export interface ActiveOrderResponse {
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
-  subTotalWithTaxAmount: string;
-  taxAmount: string;
+  subTotalWithTaxAmount: number;
+  taxAmount: number;
   total: string;
   totalWithTax: string;
   fullFillmentLocationId: string;
@@ -379,8 +379,9 @@ export interface ActiveOrderResponse {
   orderHistory: any[];
   orderLine: OrderLine[];
   totalQuantity: number;
-  discount: string;
+  discount: number;
   facets: Facet2[];
+  orderMetaData?: OrderMetaData;
 }
 
 export interface OrderLine {
@@ -400,6 +401,8 @@ export interface OrderLine {
   orderLineHistory: any[];
   productVariantAttribute: any;
   productVariantId: string;
+  discount?: number;
+  description?: string;
 }
 
 export interface Facet {

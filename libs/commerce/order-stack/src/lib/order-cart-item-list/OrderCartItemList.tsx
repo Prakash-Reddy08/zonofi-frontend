@@ -1,3 +1,4 @@
+import { ActiveOrderResponse } from '@zonofi/seller-rtk-store';
 import {
   colors,
   fontConfig,
@@ -13,7 +14,7 @@ import { OrderCartItem } from '../order-cart-item/OrderCartItem';
 
 /* eslint-disable-next-line */
 export interface OrderCartItemListProps {
-  list: any[];
+  activeOrder: ActiveOrderResponse | null;
 }
 
 enum OperationType {
@@ -23,7 +24,7 @@ enum OperationType {
 }
 
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
-  list,
+  activeOrder,
 }) => {
   const paymentSummary = [
     {
@@ -99,13 +100,13 @@ export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
   };
   return (
     <FlatList
-      data={list}
+      data={activeOrder?.orderLine}
       style={styles.container}
-      ItemSeparatorComponent={({}) => <Divider style={styles.divider} />}
+      ItemSeparatorComponent={({ }) => <Divider style={styles.divider} />}
       renderItem={({ index, item, separators }) => (
         <OrderCartItem item={item} />
       )}
-      ListFooterComponent={({}) => (
+      ListFooterComponent={({ }) => (
         <View style={styles.footerContainer}>
           <Text style={styles.semiBoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
           <Divider style={styles.divider} />

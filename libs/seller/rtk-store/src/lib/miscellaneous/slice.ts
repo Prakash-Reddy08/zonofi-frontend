@@ -135,5 +135,5 @@ export const getSelectedChannelWorkspaceId = createSelector(
 );
 export const getCartModalState = createSelector(
   getMiscellaneousSliceState,
-  (state) => state.cartModalState
+  (state) => state?.cartModalState
 );

@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ordersApi } from './api';
 import {
+  ActiveOrderResponse,
   CreateOrderRequest,
   CreateOrderResponse,
   FulfillmentLocation,
@@ -17,6 +18,7 @@ interface OrderData {
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
   fulfillmentLocations: FulfillmentLocation[] | null;
   modifiedProductIds: string[];
+  activeOrder: ActiveOrderResponse | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -30,6 +32,7 @@ export const initialOrderState: OrderData = {
   },
   fulfillmentLocations: null,
   modifiedProductIds: [],
+  activeOrder: null,
 };
 
 export const ordersSlice = createSlice({
@@ -54,6 +57,9 @@ export const ordersSlice = createSlice({
     updateModifiedProductIds(state, action: PayloadAction<string[]>) {
       state.modifiedProductIds = action.payload;
     },
+    updateActiveOrder(state, action: PayloadAction<ActiveOrderResponse>) {
+      state.activeOrder = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -74,6 +80,12 @@ export const ordersSlice = createSlice({
         ordersSlice.caseReducers.addFulfillments(state, action);
       }
     );
+    builder.addMatcher(
+      ordersApi.endpoints.getActiveOrder.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.updateActiveOrder(state, action);
+      }
+    );
   },
 });
 
@@ -84,15 +96,16 @@ export const {
   updatePrincipalWorkspaceDetails,
   addOrderRequest,
   updateModifiedProductIds,
+  updateActiveOrder,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
   rootState[SLICE_FEATURE_KEY];
 
-export const getActiveOrder = createSelector(
-  getOrdersSliceState,
-  (state) => state?.order
-);
+// export const getActiveOrder = createSelector(
+//   getOrdersSliceState,
+//   (state) => state?.order
+// );
 export const getPrincipalWorkspaceDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.principalWorkspaceDetails
@@ -108,4 +121,8 @@ export const getFulfillmentLocations = createSelector(
 export const getModifiedProductIds = createSelector(
   getOrdersSliceState,
   (state) => state?.modifiedProductIds
+);
+export const getActiveOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activeOrder
 );

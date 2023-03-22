@@ -19,94 +19,41 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
+import {
+  closeCartModal,
+  dispatch,
+  getActiveOrder,
+  getCartModalState,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
-export interface OrderCartModalProps {}
+export interface OrderCartModalProps { }
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
+
+  const activeOrder = useAppSelector(getActiveOrder);
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
-      amount: '25',
+      amount: activeOrder?.orderLine?.length || 0,
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
+      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.totalWithTax),
     },
 
     {
       title: Strings.NET_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', '50,000'),
+      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.total),
     },
   ];
 
-  const cartItems = [
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199,
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199,
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199,
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: true,
-      originalAmount: 2900,
-      discountedAmount: 2199,
-    },
-    {
-      skuId: '834AE36442',
-      productName: 'Goodknight Active +Coil (Low Smoke)',
-      productDescription: 'Pack of 12',
-      productQty: 10,
-      discount: false,
-      originalAmount: 2100,
-      discountedAmount: 0,
-    },
-  ];
 
-  const [modalState, setModalState] = React.useState<boolean | undefined>(
-    false
-  );
 
-  const { observeStore, dispatchCloseCartModal } = useRTKStore();
 
-  React.useEffect(() => {
-    const d = observeStore((curr) => {
-      setModalState(curr?.miscellaneous?.cartModalState);
-    });
-
-    return () => {
-      d();
-    };
-  }, []);
-
-  const closeModal = () => {
-    dispatchCloseCartModal();
-    setModalState(false);
+  const modalState = useAppSelector(getCartModalState); const closeModal = () => {
+    dispatch(closeCartModal());
   };
 
   return (
@@ -153,7 +100,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               </View>
             ))}
           </View>
-          <OrderCartItemList list={cartItems} />
+          <OrderCartItemList activeOrder={activeOrder} />
           <View style={styles.buttonContainer}>
             <Button
               text={Strings.PLACE_ORDER}

@@ -10,6 +10,7 @@ import {
   Strings,
 } from '@zonofi/shared';
 import EasyIcon from 'react-native-easy-icon';
+import { OrderLine } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 interface Item {
@@ -22,7 +23,7 @@ interface Item {
   discountedAmount: number;
 }
 export interface OrderCartItemProps {
-  item: Item;
+  item: OrderLine;
 }
 
 export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
@@ -30,13 +31,13 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
     <View style={styles.container}>
       <View>
         <Text style={styles.regular12Manatee}>
-          {Strings.SKU_NUMBER_X.replace('X', item.skuId)}
+          {Strings.SKU_NUMBER_X.replace('X', item.sku)}
         </Text>
         <Text style={[styles.regular16White, styles.pTop3]}>
-          {item.productName}
+          {item.skuName}
         </Text>
         <Text style={[styles.regular14White, styles.pTop5, styles.pBottom10]}>
-          {item.productDescription}
+          {item.skuName}
         </Text>
         <View style={styles.flexRow}>
           {item.discount ? (
@@ -44,7 +45,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
               <Text style={styles.regular24White}>
                 {Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  item.originalAmount.toLocaleString()
+                  item.unitPrice.toLocaleString()
                 )}
               </Text>
 
@@ -56,7 +57,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
               >
                 {Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  item.originalAmount.toLocaleString()
+                  item.unitPrice.toLocaleString()
                 )}
               </Text>
             </View>
@@ -64,7 +65,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
             <Text style={styles.regular24White}>
               {Strings.AMOUNT_RUPPES.replace(
                 'X',
-                item.originalAmount.toLocaleString()
+                item.unitPrice.toLocaleString()
               )}
             </Text>
           )}
@@ -98,7 +99,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           />
 
           <View style={styles.count}>
-            <Text style={styles.medium16White}>12</Text>
+            <Text style={styles.medium16White}>{item.quantity}</Text>
           </View>
 
           <EasyIcon

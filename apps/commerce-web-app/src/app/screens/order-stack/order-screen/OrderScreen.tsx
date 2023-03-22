@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
-import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
+import {
+  OrderCartModal,
+  OrderList,
+  OrderSummary,
+} from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
   useAppSelector,
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
+  useLazyGetActiveOrderQuery,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -17,19 +23,6 @@ import { View } from 'react-native';
 import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
 import { SVGS } from '@zonofi/commerce-design-system';
-
-const Filters = [
-  { name: 'Cancelled', value: ['Cancelled'] },
-  { name: 'Confirmed', value: ['Confirmed'] },
-  {
-    name: 'Active',
-    value: ['Modifying', 'PaymentAuthorized'],
-  },
-  {
-    name: 'Waiting for Confirmation',
-    value: ['WaitingForCNF'],
-  },
-];
 
 export const OrderScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -61,18 +54,10 @@ export const OrderScreen: React.FC = () => {
   const handleSortBy = (value: string, type: string) => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
+  const activeOrder = useAppSelector(getActiveOrder);
 
   const navigate = useNavigate();
-
-  const onFilterSelection = (item: { name: string; value: string[] }) => {
-    const oldSelectedFilter = new Map(selectedFilters);
-    if (oldSelectedFilter.get(`${item.name}`)) {
-      oldSelectedFilter.delete(`${item.name}`);
-    } else {
-      oldSelectedFilter.set(`${item.name}`, item.value);
-    }
-    setSelectedFilters(oldSelectedFilter);
-  };
 
   React.useEffect(() => {
     let temp: string[] = [];
@@ -83,6 +68,13 @@ export const OrderScreen: React.FC = () => {
     }
     setFilters(temp);
   }, [selectedFilters]);
+
+  React.useEffect(() => {
+    fetchActiveOrder({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      customerInviteId: selectedPrincipal?.inviteId,
+    });
+  }, [selectedPrincipal]);
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -106,8 +98,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }
@@ -131,6 +123,7 @@ export const OrderScreen: React.FC = () => {
         </View>
       ) : (
         <>
+          <OrderCartModal />
           <OrderSummary
             totalRecords={response?.data?.totalRecords ?? 0}
             dateSelectionRange={dateSelectionRange}

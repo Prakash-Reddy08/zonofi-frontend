@@ -85,7 +85,7 @@ const PrincipalHeader = ({
     dispatchAppliedFilters,
     selectCommerceRoute,
     dispatchSearchKey,
-    dispatchOpenCartModal,
+    dispatchToggleCartModal,
   } = useRTKStore();
   const commerceRoute = selectCommerceRoute();
 
@@ -517,7 +517,7 @@ const PrincipalHeader = ({
           borderRadius: 10,
           marginRight: 60,
         }}
-        onPress={dispatchOpenCartModal}
+        onPress={dispatchToggleCartModal}
       >
         <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
       </TouchableOpacity>
@@ -573,7 +573,7 @@ const PrincipalHeader = ({
           </Text>
         </TouchableOpacity>
       )} */}
-      <OrderCartModal />
+      {/* <OrderCartModal /> */}
     </View>
   );
 };

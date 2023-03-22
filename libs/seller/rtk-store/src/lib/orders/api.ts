@@ -85,7 +85,7 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
     getActiveOrder: builder.query<
-      ActiveOrderResponse[],
+      ActiveOrderResponse,
       { sellerWorkspaceId: string; customerInviteId: string }
     >({
       query: (args) => ({
