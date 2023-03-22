@@ -231,25 +231,6 @@ export interface OrderMetaData {
 //   totalWithTax: string;
 // }
 
-export interface OrderLine {
-  id: number;
-  sku: string;
-  skuName: string;
-  facets: any[];
-  quantity: number;
-  unitPrice: string;
-  linePrice: string;
-  linePriceWithTax: number;
-  discountedLinePrice: number;
-  discountedLinePriceWithTax: number;
-  proratedUnitPriceWithTax: number;
-  uom: string;
-  orderLineMetaData: OrderLineMetaData;
-  orderLineHistory: any[];
-  productVariantAttribute: any;
-  productVariantId: string;
-}
-
 export interface OrderLineMetaData {
   id: string;
   orderLinesId: number;
@@ -379,4 +360,61 @@ interface ProductVariantAttribute {
   minOrderQty: number;
   maxOrderQty: number;
   qtyMultiplier: number;
+}
+
+export interface ActiveOrderResponse {
+  id: number;
+  documentDate: any;
+  status: string;
+  orderConfirmationETA: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  subTotalWithTaxAmount: string;
+  taxAmount: string;
+  total: string;
+  totalWithTax: string;
+  fullFillmentLocationId: string;
+  createdAt: string;
+  updatedAt: string;
+  orderHistory: any[];
+  orderLine: OrderLine[];
+  totalQuantity: number;
+  discount: string;
+  facets: Facet2[];
+}
+
+export interface OrderLine {
+  id: number;
+  sku: string;
+  skuName: string;
+  facets: any[];
+  quantity: number;
+  unitPrice: string;
+  linePrice: string;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  proratedUnitPriceWithTax: number;
+  uom: string;
+  orderLineMetaData: OrderLineMetaData;
+  orderLineHistory: any[];
+  productVariantAttribute: any;
+  productVariantId: string;
+}
+
+export interface Facet {
+  facetName: string;
+  facetValue: string;
+  facetValueCode: string;
+}
+
+export interface Facet2 {
+  facetName: string;
+  facetValues: FacetValue[];
+}
+
+export interface FacetValue {
+  facetValue: string;
+  facetValueCode: string;
+  product: number;
 }
