@@ -27,6 +27,8 @@ import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
 import { dayBookSlice } from '../daybook';
 import { customersSlice } from '../customers';
+import { hierarchySlice } from '../hierarchy';
+import { importsSlice } from '../Imports';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -63,6 +65,8 @@ const appReducer = combineReducers({
   [productsSlice.name]: productsSlice.reducer,
   [threadsSlice.name]: threadsSlice.reducer,
   [dayBookSlice.name]: dayBookSlice.reducer,
+  [hierarchySlice.name]: hierarchySlice.reducer,
+  [importsSlice.name]: importsSlice.reducer,
 });
 
 export default appReducer;
