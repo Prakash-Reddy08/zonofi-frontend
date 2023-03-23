@@ -320,7 +320,7 @@ const SalesHeader = ({ disable = false }) => {
               alignItems: 'center',
             }}
           >
-            <SmartFilter
+            {/* <SmartFilter
               listInputItemOptions={[
                 ListInputItemOptions.customers,
                 ListInputItemOptions.routes,
@@ -331,7 +331,7 @@ const SalesHeader = ({ disable = false }) => {
                 StringInputItemOptions.mobileNumber,
               ]}
               salesPage={true}
-            />
+            /> */}
           </View>
         )}
         {products && (

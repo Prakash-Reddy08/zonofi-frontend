@@ -1,4 +1,9 @@
-import { SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import {
+  DrawerHeader,
+  DrawerTab,
+  SVGS,
+  TabNavigator,
+} from '@zonofi/commerce-design-system';
 import {
   CreateDivision,
   dispatch,
@@ -27,8 +32,6 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
 import DivisionDetails from '../division-details/division-details';
-import DrawerHeader from '../drawer-header/drawer-header';
-import DrawerTab from '../drawer-tab/drawer-tab';
 import SearchModal from '../search-modal/search-modal';
 import TeamMemberList, {
   TeamMemberData,

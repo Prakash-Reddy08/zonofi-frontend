@@ -49,13 +49,13 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const [options, setOptions] = useState(optionList);
-  const [searchKey, setSearckKey] = useState('');
+  // const [searchKey, setSearckKey] = useState('');
 
   useEffect(() => {
     if (initialValue) {
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
-      setSearckKey('');
+      // setSearckKey('');
       setOptions(optionList);
     }
   }, [initialValue]);
@@ -104,15 +104,15 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     setValue(options.filter((x) => selectedItem.includes(x.id)));
   }, [selectedItem]);
 
-  useEffect(() => {
-    if (searchKey.length > 2) {
-      let temp: DropDownOptions[];
-      temp = optionList.filter((x) =>
-        x.mainText.toLowerCase().includes(searchKey.toLowerCase())
-      );
-      temp.length === 0 ? setOptions(optionList) : setOptions(temp);
-    } else setOptions(optionList);
-  }, [searchKey]);
+  // useEffect(() => {
+  //   if (searchKey.length > 2) {
+  //     let temp: DropDownOptions[];
+  //     temp = optionList.filter((x) =>
+  //       x.mainText.toLowerCase().includes(searchKey.toLowerCase())
+  //     );
+  //     temp.length === 0 ? setOptions(optionList) : setOptions(temp);
+  //   } else setOptions(optionList);
+  // }, [searchKey]);
 
   const backGrounds = [
     colors.pastelRed.color,
@@ -172,7 +172,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         },
       ]}
     >
-      {enableSearch ? (
+      {/* {enableSearch ? (
         <View
           style={{
             // borderColor: colors.onyx.color,
@@ -215,7 +215,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             style={{ marginHorizontal: 3 }}
           />
         </View>
-      ) : null}
+      ) : null} */}
       <FlatList
         data={options}
         renderItem={({ item }) => (
