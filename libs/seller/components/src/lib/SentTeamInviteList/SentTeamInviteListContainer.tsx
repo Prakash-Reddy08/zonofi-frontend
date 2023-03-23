@@ -1,23 +1,18 @@
-// @ts-nocheck
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Modal } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
-import { useIsFocused, useLinkTo } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useLinkTo,
+  useNavigation,
+} from '@react-navigation/native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 //Todo
 import Icon from 'react-native-easy-icon';
 import Header from './Header';
-import {
-  userOperations,
-  invitesOperations,
-  ISentInvites,
-  workspacesOperations,
-  WorkspacePayload,
-  sessionOperations,
-} from '@zonofi/seller-store';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ListView from './ListView';
 import ListViewWeb from './ListView.web';
@@ -27,40 +22,72 @@ import {
   AddTeamInviteContainerWeb,
 } from '../AddTeamInvite';
 import { BlurView } from '../BlurView';
+import {
+  getAllSentTeamInvites,
+  getPrincipalWorkspaceDetails,
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetChannelMembersSentInviteQuery,
+  useReinviteTeamMemberMutation,
+  useRevokeTeamMemberMutation,
+  useUpdateInviteStatusMutation,
+  useUpdateTeamMemberRoleMutation,
+} from '@zonofi/seller-rtk-store';
 // import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
 
 interface TeamLIstProps {
-  getTeamInvite: (arg1) => void;
-  teamInvitesList: ISentInvites[];
-  workspaceData: WorkspacePayload;
-  navigation: any;
-  reInviteTeamMember: Function;
-  promoteTeamMemberAsAdmin: Function;
-  revokeAccessForTeamMember: Function;
-  inviteTeam: Function;
-  userData: any;
+  // getTeamInvite: (arg1) => void;
+  // teamInvitesList: ISentInvites[];
+  // workspaceData: WorkspacePayload;
+  // navigation: any;
+  // reInviteTeamMember: Function;
+  // promoteTeamMemberAsAdmin: Function;
+  // revokeAccessForTeamMember: Function;
+  // inviteTeam: Function;
+  // userData: any;
 }
 
 const isWebPlatform = isWeb();
 
 const SentTeamInviteListContainer = (props: TeamLIstProps) => {
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  // const workspaceId = useAppSelector(getWorkspaceId);
   const [showModal, setShowModal] = useState(false);
-  const {
-    getTeamInvite,
-    teamInvitesList,
-    workspaceData,
-    promoteTeamMemberAsAdmin,
-    revokeAccessForTeamMember,
-    inviteTeam,
-    userData,
-  } = props;
+  const [getTeamInvite, getTeamInviteResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+  const [teamInvitesList, setTeamInvitesList] = useState([]);
+  const workspaceData = useAppSelector(getWorkspace);
+  // const teamInvitesList = useAppSelector(getAllSentTeamInvites);
+  const [promoteTeamMemberAsAdmin] = useUpdateTeamMemberRoleMutation();
+  const [revokeAccessForTeamMember] = useRevokeTeamMemberMutation();
+  const [inviteTeam] = useUpdateInviteStatusMutation();
+  const [reInviteTeamMember] = useReinviteTeamMemberMutation();
+  const navigation = useNavigation();
+  const userData = useAppSelector(getUserData);
+  // const {
+  //   getTeamInvite,
+  //   teamInvitesList,
+  //   workspaceData,
+  //   promoteTeamMemberAsAdmin,
+  //   revokeAccessForTeamMember,
+  //   inviteTeam,
+  //   userData,
+  // } = props;
   const theme = useTheme() as any;
   const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   useEffect(() => {
-    getTeamInvite({ workspaceId: workspaceData.id });
+    getTeamInvite({ workspaceId: workspaceId });
   }, [isFocused, showModal]);
+
+  useEffect(() => {
+    if (getTeamInviteResponse?.isSuccess) {
+      setTeamInvitesList(getTeamInviteResponse?.data);
+      console.log(teamInvitesList, 'response');
+    }
+  }, [getTeamInviteResponse]);
 
   const onAddTeamClick = () => {
     linkTo('/admin/teaminvites/addTeams');
@@ -91,7 +118,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
             />
           ) : (
             <View style={{ flex: 1 }}>
-              <AddTeamInviteContainer {...props} />
+              {/* <AddTeamInviteContainer {...props} /> */}
             </View>
           )}
         </View>
@@ -133,7 +160,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
   };
 
   const onPromoteAsAdmin = async (member) => {
-    promoteTeamMemberAsAdmin({
+    await promoteTeamMemberAsAdmin({
       userRole: 'admin',
       workspaceId: member?.senderWorkspace?.id,
       userId: member?.id,
@@ -142,7 +169,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
   };
 
   const onRevokeAccess = async (member) => {
-    revokeAccessForTeamMember({
+    await revokeAccessForTeamMember({
       workspaceId: member?.senderWorkspace?.id,
       userId: member?.userId,
       id: member?.id,
@@ -229,6 +256,8 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
           )}
         </View>
       );
+    } else {
+      return null;
     }
   };
 
@@ -244,7 +273,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
       >
         <Header
           goBack={() => {
-            props.navigation.goBack();
+            navigation.goBack();
           }}
           headerTitle={'Team'}
         />
@@ -254,8 +283,9 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
               invitesList={teamInvitesList}
               onAddTeamClick={onAddTeamClick}
               onAddTeamClickWeb={onAddTeamClickWeb}
-              onReInvite={props.reInviteTeamMember}
-              isAdmin={workspaceData?.role === 'admin'}
+              onReInvite={reInviteTeamMember}
+              // isAdmin={workspaceData?.role === 'admin'}
+              isAdmin={true}
               onPromoteAsAdmin={onPromoteAsAdmin}
               onRevokeAccess={onRevokeAccess}
               onNavigationToGroup={onNavigationToGroup}
@@ -267,7 +297,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
               invitesList={teamInvitesList}
               onAddTeamClick={onAddTeamClick}
               onAddTeamClickWeb={onAddTeamClickWeb}
-              onReInvite={props.reInviteTeamMember}
+              onReInvite={reInviteTeamMember}
               isAdmin={workspaceData?.role === 'admin'}
               onPromoteAsAdmin={onPromoteAsAdmin}
               onRevokeAccess={onRevokeAccess}
@@ -309,28 +339,30 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  let teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
-  return {
-    userData: userOperations.getUser(),
-    workspaceData,
-    teamInvitesList,
-  };
-};
+// const mapStateToProps = (state) => {
+//   let user = userOperations.getUser();
+//   //@ts-ignore
+//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+//   let teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
+//   return {
+//     userData: userOperations.getUser(),
+//     workspaceData,
+//     teamInvitesList,
+//   };
+// };
 
-const mapDispatchToProps = {
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-  reInviteTeamMember: invitesOperations.reInviteTeamMember,
-  promoteTeamMemberAsAdmin: invitesOperations.promoteTeamMemberAsAdmin,
-  revokeAccessForTeamMember: invitesOperations.revokeAccessForTeamMember,
-  inviteTeam: invitesOperations.inviteTeam,
-  openChannelModal: sessionOperations.writeSessionData,
-};
+// const mapDispatchToProps = {
+//   getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
+//   reInviteTeamMember: invitesOperations.reInviteTeamMember,
+//   promoteTeamMemberAsAdmin: invitesOperations.promoteTeamMemberAsAdmin,
+//   revokeAccessForTeamMember: invitesOperations.revokeAccessForTeamMember,
+//   inviteTeam: invitesOperations.inviteTeam,
+//   openChannelModal: sessionOperations.writeSessionData,
+// };
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(SentTeamInviteListContainer);
+// export default connect(
+//   mapStateToProps,
+//   mapDispatchToProps
+// )(SentTeamInviteListContainer);
+
+export default SentTeamInviteListContainer;

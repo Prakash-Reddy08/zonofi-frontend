@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -9,24 +9,40 @@ import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
 import {
-  userOperations,
-  workspacesOperations,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
+  getHierarchyItems,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetHierarchyListQuery,
+} from '@zonofi/seller-rtk-store';
+// import {
+//   userOperations,
+//   workspacesOperations,
+//   hierarchyOperations,
+// } from '@zonofi/seller-store';
 
 const HierarchyList = (props) => {
-  const { workspaceData, getHierarchyList, hierarchyList } = props;
+  // const { workspaceData, getHierarchyList, hierarchyList } = props;
+  const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  // const [hierarchyList, setHierarchyList] = useState([]);
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-
   useEffect(() => {
     buildData();
   }, []);
 
+  // useEffect(() => {
+  //   if (getHierarchyListResponse?.isSuccess) {
+  //     setHierarchyList(getHierarchyListResponse?.data);
+  //   }
+  // }, [getHierarchyListResponse]);
+
   const buildData = () => {
-    getHierarchyList({ workspaceId: workspaceData.id });
+    getHierarchyList({ workspaceId: workspaceId });
   };
+  // const hierarchyList = useAppSelector(getHierarchyItems);
+  const hierarchyList = [];
 
   return (
     <View style={{ flex: 1 }}>
@@ -122,19 +138,20 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  let hierarchyList = hierarchyOperations.getHierarchyItems();
-  return {
-    workspaceData,
-    hierarchyList,
-  };
-};
+// const mapStateToProps = () => {
+//   let user = userOperations.getUser();
+//   //@ts-ignore
+//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+//   let hierarchyList = hierarchyOperations.getHierarchyItems();
+//   return {
+//     workspaceData,
+//     hierarchyList,
+//   };
+// };
 
-const mapDispatchToProps = {
-  getHierarchyList: hierarchyOperations.getHierarchyList,
-};
+// const mapDispatchToProps = {
+//   getHierarchyList: hierarchyOperations.getHierarchyList,
+// };
 
-export default connect(mapStateToProps, mapDispatchToProps)(HierarchyList);
+// export default connect(mapStateToProps, mapDispatchToProps)(HierarchyList);
+export default HierarchyList;

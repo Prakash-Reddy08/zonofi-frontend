@@ -23,7 +23,7 @@ const notAcceptedTeamInvitesStatus = createSelector(getInvitesState, (invite) =>
 export const getAllSentTeamInvites = (
   invitesState: any = getInvitesState()
 ) => {
-  return sentTeamInvitesNativeSelectors.selectAll(invitesState);
+  return sentTeamInvitesNativeSelectors?.selectAll(invitesState);
 };
 
 // export const getAllSentTeamInvitesInWorkspace = (
