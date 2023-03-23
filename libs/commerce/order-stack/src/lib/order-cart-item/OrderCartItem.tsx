@@ -6,6 +6,7 @@ import {
   colors,
   fontConfig,
   heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
   Strings,
 } from '@zonofi/shared';
 import EasyIcon from 'react-native-easy-icon';
@@ -64,9 +65,21 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         <Text style={styles.regular12Manatee}>
           {Strings.SKU_NUMBER_X.replace('X', item.sku)}
         </Text>
+        <View>
+        <View style={{flexDirection: 'row'}}>
         <Text style={[styles.regular16White, styles.pTop3]}>
           {item.skuName}
         </Text>
+        <View style={styles.pTop3}> 
+        { item.discount && <EasyIcon 
+                            type="material-community"
+                            name="sale"
+                            size={20}
+                            color= {colors.darkGunmetal.tertiary} />
+        }
+        </View>
+        </View>
+        </View>  
         <Text style={[styles.regular14White, styles.pTop5, styles.pBottom10]}>
           {item.skuName}
         </Text>
@@ -76,12 +89,12 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
               <Text style={styles.regular24White}>
                 {Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  item.unitPrice.toLocaleString()
+                    item.unitPrice.toLocaleString()
                 )}
               </Text>
 
               <Text
-                style={[
+                style={[  
                   styles.regular14Manatee,
                   styles.strikeThroughTextDecoration,
                 ]}
@@ -116,8 +129,8 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
             size={22}
           />
         </TouchableOpacity>
-
-        <View style={styles.counterContainer}>
+        
+        <View style={styles.counterContainer}> 
           <EasyIcon
             onPress={() => {
               changeQuantity(Action.delete);
@@ -143,9 +156,9 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
             color={colors.white.color}
             style={styles.incrementButtons}
           />
+          </View>
         </View>
       </View>
-    </View>
   );
 };
 
@@ -200,13 +213,13 @@ const styles = StyleSheet.create({
   flexEndColumn: { flexDirection: 'column', alignItems: 'flex-end' },
   trashButton: {
     backgroundColor: colors.onyx.color,
-    height: hvp(50),
-    width: hvp(50),
-    borderRadius: hvp(50) / 2,
+    height: hvp(40),
+    width: hvp(40),
+    borderRadius: hvp(40) / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  counterContainer: {
+    counterContainer: {
     flexDirection: 'row',
     backgroundColor: colors.onyx.color,
     borderRadius: 6,

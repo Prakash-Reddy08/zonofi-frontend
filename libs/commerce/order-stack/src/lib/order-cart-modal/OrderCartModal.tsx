@@ -80,12 +80,12 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       <View style={styles.flexRowJustifyEnd}>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.regularWhite22}>{Strings.YOUR_CART}</Text>
+            <Text style={styles.regularWhite25}>{Strings.YOUR_CART}</Text>
             <EasyIcon
-              name="closecircle"
-              type={'antdesign'}
-              color={colors.onyx.color}
-              size={21}
+              name="close-circle"
+              type={'ionicon'}
+              color={colors.graniteGrey.color}
+              size={25}
               onPress={() => {
                 closeModal();
               }}
@@ -94,9 +94,9 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
           <Divider style={styles.divider} />
           <View style={styles.flexRowCenter}>
             {cartSummaryItems.map((val) => (
-              <View style={styles.summaryItemContainer}>
+                <View style={val.title !== 'Net Order Value' ? styles.summaryItemContainer : styles.summaryItemContainer2} >
                 <Text style={styles.regularSilver12}>{val.title}</Text>
-                <Text style={styles.regularWhite18}>{val.amount}</Text>
+                <Text style={val.title !== 'Net Order Value' ? styles.regularWhite18 : styles.regularGreen18}>{val.amount}</Text>
               </View>
             ))}
           </View>
@@ -149,10 +149,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginVertical: 17,
   },
-  regularWhite22: {
+  regularWhite25: {
     ...fontConfig.default.regular,
     color: colors.white.color,
-    fontSize: 22,
+    fontSize: 25,
   },
   regularSilver12: {
     color: colors.metallicSilver.color,
@@ -164,22 +164,37 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 18,
   },
+  regularGreen18: {
+    color: colors.crayolaGreen.color,
+    ...fontConfig.default.regular,
+    fontSize: 18,
+  },
   flexRowCenter: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
   flexRowJustifyEnd: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
-  summaryItemContainer: {
+    summaryItemContainer: {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 20,
-    paddingHorizontal: 20,
-    borderRightWidth: 2,
+    paddingHorizontal: 30,
+    borderRightWidth: 0.8,
     borderRightColor: 'white',
+    flex: 1
+  },
+  summaryItemContainer2: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 20,
+    paddingHorizontal: 30,
+    flex: 1
   },
   buttonContainer: {
     backgroundColor: colors.gunMetal.teritiary,
