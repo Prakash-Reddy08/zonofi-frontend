@@ -190,7 +190,7 @@ const filtersSlice = createSlice({
       action.payload.facets?.forEach((x) => {
         filtersSlice.caseReducers.addListInputItems(state, {
           payload: {
-            key: x.facetCode,
+            key: x.name,
             inputItems: x.values?.map((y) => {
               return {
                 id: y.id,

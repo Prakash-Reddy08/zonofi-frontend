@@ -103,7 +103,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const facetData = useAppSelector(getFacetsData);
-  const [postDivisionsToProduct] = useAddDivisionsToProductMutation();
+  const [postDivisionsToProduct, addDivisionsToProductResponse] =
+    useAddDivisionsToProductMutation();
   const [fetchDivisions] = useLazyGetDivisionsQuery();
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
@@ -152,14 +153,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         ],
       },
     });
-    selectedDivisions?.length > 0 &&
-      postDivisionsToProduct({
-        body: {
-          divisionIds: selectedDivisions,
-          productVariantIds: [selectedId],
-        },
-        workspaceId: selectedPrincipal.sellerId,
-      });
   };
 
   const productCreation = () => {
@@ -182,7 +175,30 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   }, []);
 
   useEffect(() => {
-    if (submitPostProduct?.isSuccess) {
+    if (submitPostProduct?.isSuccess && submitPostProduct?.data) {
+      selectedDivisions?.length > 0 &&
+        postDivisionsToProduct({
+          body: {
+            divisionIds: selectedDivisions,
+            productVariantIds:
+              submitPostProduct?.data?.variants?.map((x) => x?.id) ?? [],
+          },
+          workspaceId: selectedPrincipal.sellerId,
+        });
+      closeDrawer();
+      setFacetEdit(false);
+      isValid && setProductData(emptyState);
+    } else {
+      setFacetEdit(true);
+    }
+  }, [submitPostProduct?.isSuccess]);
+
+  useEffect(() => {
+    if (
+      (submitPostProduct?.isSuccess &&
+        addDivisionsToProductResponse.isUninitialized) ||
+      addDivisionsToProductResponse.isSuccess
+    ) {
       if (createProduct) {
         dispatch(
           showToast({
@@ -202,13 +218,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           })
         );
       }
-      closeDrawer();
-      setFacetEdit(false);
-      isValid && setProductData(emptyState);
-    } else {
-      setFacetEdit(true);
     }
-  }, [submitPostProduct?.isSuccess]);
+  }, [addDivisionsToProductResponse]);
 
   useEffect(() => {
     editableView &&
