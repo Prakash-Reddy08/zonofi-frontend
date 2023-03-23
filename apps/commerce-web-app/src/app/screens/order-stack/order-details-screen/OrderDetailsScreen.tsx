@@ -27,12 +27,11 @@ import {
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { FloatingNav } from '@zonofi/commerce-design-system';
 
 export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const orderDetails = useAppSelector(getActiveOrder);
   const principalWorkspaceDetails = useAppSelector(
@@ -185,11 +184,7 @@ export const OrderDetailsScreen: React.FC = () => {
           <>
             <OrderSummaryHeader
               navigate={() => {
-                navigate(
-                  checkSales
-                    ? `${ROUTES.SALES_ORDER_LIST}`
-                    : `${ROUTES.PRINCIPAL_ORDER_LIST}`
-                );
+                window.history.back()
               }}
               summaryData={summaryData}
             />

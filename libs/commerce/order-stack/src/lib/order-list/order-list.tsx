@@ -15,6 +15,7 @@ import {
   OrderData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 interface OrderListProps {
   handleSortBy: (value: string, type: string) => void;
@@ -24,7 +25,6 @@ interface OrderListProps {
   setSortByOrderDate: (value: string) => void;
   transactionType?: string;
   orderList?: OrderData[];
-  navigate: (path?: string) => void;
   inviteId: string;
 }
 
@@ -36,9 +36,24 @@ export const OrderList: React.FC<OrderListProps> = ({
   setSortByOrderDate,
   transactionType,
   orderList,
-  navigate,
   inviteId,
 }) => {
+
+  const navigation = useNavigation()
+  
+  const navigateTo = (screen: string, params: any) => {
+    const routeType =  checkRouteType(
+      principalWorkspaceDetails?.type ?? ''
+    )
+    navigation.reset({
+      // @ts-ignore
+      routes: [{ name: routeType }],
+    });
+    // @ts-ignore
+    navigation.navigate(screen, params);
+  };
+
+
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -403,11 +418,7 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columns = useMemo(() => columnData, []);
 
   const handleNavigate = (id: number) => {
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type ?? ''
-      )}/orderDetails?oid=${id}`
-    );
+    navigateTo(`orderDetails`, {oid: id});
   };
 
   return (

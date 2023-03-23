@@ -47,7 +47,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
+  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder', 'orderDetails'];
   const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
   const ledger = route.name === 'ledger';

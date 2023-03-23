@@ -153,7 +153,6 @@ export const OrderScreen: React.FC = () => {
             setSortByOrderValue={setSortByOrderValue}
             sortByOrderDate={sortByOrderDate}
             setSortByOrderDate={setSortByOrderDate}
-            navigate={navigate}
             inviteId={selectedPrincipal.inviteId}
           />
         </>

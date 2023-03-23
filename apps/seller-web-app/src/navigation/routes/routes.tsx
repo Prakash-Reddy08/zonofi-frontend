@@ -325,6 +325,9 @@ const linking = {
               orders: {
                 path: 'orders',
               },
+              orderDetails: {
+                path: 'orderDetails',
+              },
               claims: {
                 path: 'claims',
               },

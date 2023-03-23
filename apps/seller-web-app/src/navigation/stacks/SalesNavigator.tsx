@@ -58,6 +58,13 @@ const SalesNavigator = (props) => {
           header: () => <SalesHeader />,
         }}
       />
+      <Sales.Screen 
+        name="orderDetails"
+        component={CommerceOrderAppWebView}
+        options={{
+          header: () => <SalesHeader />,
+        }}
+      />
       <Sales.Screen
         name="products"
         component={CommerceProducts}
