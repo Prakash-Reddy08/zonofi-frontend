@@ -30,6 +30,7 @@ import File from './svgs/File.svg';
 import FileGreen from './svgs/FileGreen.svg';
 import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
+import ArrowDown from './pngs/arrowDown.png'
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -65,3 +66,7 @@ export const SVGS = {
   UserOutlineGreen: UserOutlineGreen,
   SearchIconGrey: SearchIconGrey,
 };
+
+export const PNGS = {
+  ArrowDown: ArrowDown,
+}
