@@ -93,6 +93,7 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}`,
         method: 'GET',
       }),
+      providesTags: ['ActiveOrder'],
     }),
     UpdateOrderItem: builder.mutation<
       CreateOrderResponse,
@@ -113,6 +114,17 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            ordersApi.endpoints.getActiveOrder.initiate({
+              sellerWorkspaceId: request?.sellerWorkspaceId,
+              customerInviteId: request?.body.customerId,
+            })
+          );
+        });
+      },
     }),
   }),
 });

@@ -123,7 +123,6 @@ export const OrderScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <OrderCartModal />
           <OrderSummary
             totalRecords={response?.data?.totalRecords ?? 0}
             dateSelectionRange={dateSelectionRange}
@@ -139,6 +138,7 @@ export const OrderScreen: React.FC = () => {
             totalOrderValue={response?.data?.totalOrderValue ?? '0'}
             totalAmountSaved={response?.data?.totalAmountSaved ?? '0'}
           />
+          {/* <OrderCartModal /> */}
           <OrderList
             orderList={response?.data?.order}
             handleSortBy={handleSortBy}

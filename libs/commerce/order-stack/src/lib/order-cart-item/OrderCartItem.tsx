@@ -14,6 +14,7 @@ import {
   getPrincipalWorkspaceDetails,
   OrderLine,
   useAppSelector,
+  useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 
@@ -26,10 +27,18 @@ enum Action {
   remove = 'remove',
   delete = 'delete',
 }
-
 export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
+
+  // React.useEffect(() => {
+  //   if (response?.isSuccess)
+  //     fetchActiveOrder({
+  //       sellerWorkspaceId: selectedPrincipal?.sellerId,
+  //       customerInviteId: selectedPrincipal?.inviteId,
+  //     });
+  // }, [response]);
 
   const changeQuantity = (action: Action) => {
     !response.isLoading &&
@@ -54,14 +63,25 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         case Action.remove:
           return 0;
         default:
-          throw new Error("invalid action");
+          throw new Error('invalid action');
       }
     }
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: response?.isLoading
+            ? colors.manatee.color
+            : 'transparent',
+        },
+      ]}
+    >
       <View>
+        <Text style={styles.regular12Manatee}>
+        </Text>
         <Text style={styles.regular12Manatee}>
           {Strings.SKU_NUMBER_X.replace('X', item.sku)}
         </Text>

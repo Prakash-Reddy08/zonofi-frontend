@@ -31,7 +31,6 @@ import {
 export interface OrderCartModalProps { }
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
-
   const activeOrder = useAppSelector(getActiveOrder);
   const cartSummaryItems = [
     {
@@ -49,10 +48,8 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
     },
   ];
 
-
-
-
-  const modalState = useAppSelector(getCartModalState); const closeModal = () => {
+  const modalState = useAppSelector(getCartModalState);
+  const closeModal = () => {
     dispatch(closeCartModal());
   };
 
