@@ -30,7 +30,7 @@ enum OperationType {
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
   activeOrder,
 }) => {
-  const [modalVisible, setModalVisible] = useState(true)
+  const [modalVisible, setModalVisible] = useState(false)
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
@@ -188,15 +188,16 @@ export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
       </View>
     </View>
      }
-     {modalVisible && 
+     {!modalVisible && 
        <TouchableOpacity
        onPress={() => {
          setModalVisible(true);
        }}
      >
+      <div style={{height:70}} />
        <Image 
          source={{uri: PNGS.ArrowUp }} 
-         style={styles.arrowDown}
+         style={styles.arrowUp}
        />
      </TouchableOpacity>
      } 
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
   arrowUp: {
     alignSelf: 'center', 
     position: 'absolute',
-    top: '65%',   
+    top: -30,   
     height: 36,
     width: 36,
   },
