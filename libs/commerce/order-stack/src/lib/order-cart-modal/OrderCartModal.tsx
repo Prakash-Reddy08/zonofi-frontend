@@ -194,7 +194,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
         />
       </TouchableOpacity>
       <View style={styles.footerContainer}>
-        <Text style={styles.semiBoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
+        <Text style={styles.BoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
         <Divider style={styles.divider} />
 
         {paymentSummary.map((val) => (
