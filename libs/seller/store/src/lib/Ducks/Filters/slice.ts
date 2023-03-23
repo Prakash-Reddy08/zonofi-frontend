@@ -194,7 +194,7 @@ const filtersSlice = createSlice({
             inputItems: x.values?.map((y) => {
               return {
                 id: y.id,
-                value: y.facetValueCode,
+                value: y.facetValue,
                 selected: false,
                 parentId: x.id,
               };
