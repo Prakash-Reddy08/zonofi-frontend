@@ -1,3 +1,4 @@
+import React,{useState} from 'react';
 import { ActiveOrderResponse } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -5,10 +6,13 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
   Strings,
+  Button,
 } from '@zonofi/shared';
-import React from 'react';
+import EasyIcon from 'react-native-easy-icon';
+import ReactNativeModal from 'react-native-modal';
+import { PNGS } from '@zonofi/commerce-design-system';
 
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet,TouchableOpacity, Image  } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { OrderCartItem } from '../order-cart-item/OrderCartItem';
 
@@ -26,6 +30,7 @@ enum OperationType {
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
   activeOrder,
 }) => {
+  const [modalVisible, setModalVisible] = useState(true)
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
@@ -99,54 +104,103 @@ export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
     return total;
   };
   return (
-    <FlatList
-      data={activeOrder?.orderLine}
-      style={styles.container}
-      ItemSeparatorComponent={({ }) => <Divider style={styles.divider} />}
-      renderItem={({ index, item, separators }) => (
-        <OrderCartItem item={item} />
-      )}
-      ListFooterComponent={({ }) => (
-        <View style={styles.footerContainer}>
-          <Text style={styles.semiBoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
-          <Divider style={styles.divider} />
+    <>
+      <FlatList
+        data={activeOrder?.orderLine}
+        style={styles.container}
+        ItemSeparatorComponent={({ }) => <Divider style={styles.divider} />}
+        renderItem={({ index, item, separators }) => (
+          <OrderCartItem item={item} />
+        )}
+      />
+     {modalVisible && 
+      <View
+      style={styles.paymentModal}
+      >
+      <TouchableOpacity
+        onPress={() => {
+          setModalVisible(false);
+        }}
+      >
+        <Image 
+          source={{uri: PNGS.ArrowDown }} 
+          style={styles.arrowDown}
+        />
+      </TouchableOpacity>
+      <View style={styles.footerContainer}>
+        <Text style={styles.semiBoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
+        <Divider style={styles.divider} />
 
-          {paymentSummary.map((val) => (
-            <View style={styles.summaryItemContainer}>
-              <Text style={styles.manteeRegular14}>{val.label}</Text>
+        {paymentSummary.map((val) => (
+          <View style={styles.summaryItemContainer}>
+            <Text style={styles.manteeRegular14}>{val.label}</Text>
 
-              <Text
-                style={[
-                  styles.semiBold16,
-                  {
-                    color: parseText(val).color,
-                  },
-                ]}
-              >
-                {parseText(val).value}
-              </Text>
-            </View>
-          ))}
-          <Divider style={styles.divider} />
-
-          <View style={styles.paymentTotalContainer}>
-            <View>
-              <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
-              <Text style={[styles.regularWhite12, styles.pTop10]}>
-                {Strings.INCLUDING_ALL_TAXES}
-              </Text>
-            </View>
-
-            <Text style={styles.munsellGreenBold22}>
-              {Strings.AMOUNT_RUPPES.replace(
-                'X',
-                calculateSummary(paymentSummary).toLocaleString()
-              )}
+            <Text
+              style={[
+                styles.semiBold16,
+                {
+                  color: parseText(val).color,
+                },
+              ]}
+            >
+              {parseText(val).value}
             </Text>
           </View>
+        ))}
+        <Divider style={styles.divider} />
+
+        <View style={styles.paymentTotalContainer}>
+          <View>
+            <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
+            <Text style={[styles.regularWhite12, styles.pTop10]}>
+              {Strings.INCLUDING_ALL_TAXES}
+            </Text>
+          </View>
+
+          <Text style={styles.munsellGreenBold22}>
+            {Strings.AMOUNT_RUPPES.replace(
+              'X',
+              calculateSummary(paymentSummary).toLocaleString()
+            )}
+          </Text>
         </View>
-      )}
-    />
+        <View style={styles.paymentTotal}>
+          <View>
+            <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
+            <Text style={styles.munsellGreenBold22}>
+            {Strings.AMOUNT_RUPPES.replace(
+              'X',
+              calculateSummary(paymentSummary).toLocaleString()
+            )}
+            </Text>
+          </View>
+          <View style={styles.buttonContainer}>
+            <Button
+              text={Strings.PLACE_ORDER}
+              variant="gradient"
+              gradientColors={Object.values(colors.blueGreenLinearGradient)}
+              textStyle={styles.semiBoldWhite16}
+              style={styles.button}
+            />
+          </View>
+          
+        </View>
+      </View>
+    </View>
+     }
+     {modalVisible && 
+       <TouchableOpacity
+       onPress={() => {
+         setModalVisible(true);
+       }}
+     >
+       <Image 
+         source={{uri: PNGS.ArrowUp }} 
+         style={styles.arrowDown}
+       />
+     </TouchableOpacity>
+     } 
+    </>
   );
 };
 
@@ -159,7 +213,6 @@ const styles = StyleSheet.create({
   },
   footerContainer: {
     flexDirection: 'column',
-    backgroundColor: '#1A1B22',
     paddingHorizontal: 20,
     paddingVertical: 20,
     marginHorizontal: 10,
@@ -169,6 +222,8 @@ const styles = StyleSheet.create({
     ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
+    marginTop: 5,
+    textAlign: 'center',
   },
   regularWhite12: {
     color: colors.white.color,
@@ -196,9 +251,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 5,
   },
+  paymentTotal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   munsellGreenBold22: {
     color: colors.munsellGreen.color,
     ...fontConfig.default.bold,
     fontSize: 22,
   },
+  paymentModal: {
+    backgroundColor: colors?.gunMetal.teritiary,
+    height: 440,
+    position: 'absolute',
+    top: '45%',
+    width: '100%',
+  },
+  arrowDown: {
+    alignSelf: 'center', 
+    position: 'absolute',
+    transition: 'width 3s',
+    transitionDelay: '1s',
+    top: -18,   
+    height: 36,
+    width: 36,
+  },
+  arrowUp: {
+    alignSelf: 'center', 
+    position: 'absolute',
+    top: '65%',   
+    height: 36,
+    width: 36,
+  },
+  buttonContainer: {
+    backgroundColor: colors.gunMetal.teritiary,
+    paddingVertical: 19,
+  },
+  button: {
+    width: 277, 
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 19,
+    borderRadius: 6,
+  },   
 });

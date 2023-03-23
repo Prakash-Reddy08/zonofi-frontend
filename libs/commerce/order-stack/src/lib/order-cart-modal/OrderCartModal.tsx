@@ -98,15 +98,6 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
             ))}
           </View>
           <OrderCartItemList activeOrder={activeOrder} />
-          <View style={styles.buttonContainer}>
-            <Button
-              text={Strings.PLACE_ORDER}
-              variant="gradient"
-              gradientColors={Object.values(colors.blueGreenLinearGradient)}
-              textStyle={styles.semiBoldWhite16}
-              style={styles.button}
-            />
-          </View>
         </View>
       </View>
     </ReactNativeModal>
@@ -143,8 +134,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginVertical: 17,
+    marginHorizontal: 10,
+    marginVertical: 10,
   },
   regularWhite25: {
     ...fontConfig.default.regular,
