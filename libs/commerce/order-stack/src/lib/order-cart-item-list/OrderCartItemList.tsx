@@ -30,7 +30,7 @@ enum OperationType {
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
   activeOrder,
 }) => {
-  const [modalVisible, setModalVisible] = useState(false)
+  const [modalVisible, setModalVisible] = useState(true)
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
