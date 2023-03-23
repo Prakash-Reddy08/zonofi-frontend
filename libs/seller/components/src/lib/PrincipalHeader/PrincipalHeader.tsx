@@ -38,7 +38,7 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
-import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
+import { RootState,getActiveOrder, store as rtkStore } from '@zonofi/seller-rtk-store';
 import EasyIcon from 'react-native-easy-icon';
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -46,6 +46,8 @@ const PrincipalHeader = ({
   workspaceData,
   getLedgerPartyList,
 }) => {
+  const activeOrder = useAppSelector(() => getActiveOrder(rtkStore.getState()));
+  console.log('activeOrder', activeOrder)
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -554,8 +556,9 @@ const PrincipalHeader = ({
       )}
       <TouchableOpacity
         style={{
-          backgroundColor: 'grey',
+          backgroundColor: '#34353E',
           padding: 10,
+          flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
           borderRadius: 10,
@@ -563,6 +566,29 @@ const PrincipalHeader = ({
         }}
         onPress={dispatchToggleCartModal}
       >
+        {!activeOrder?.orderLine?.length > 0 && (
+          <View 
+          style={{
+            backgroundColor: "#EB7554",
+            height: 20, 
+            width: 20, 
+            borderRadius: 25,
+            alignSelf: 'flex-end',
+            marginLeft: 22,
+            position: 'absolute',
+            top: -7,
+            left: 11,
+            justifyContent: 'center',
+        }}>
+           <Text 
+            style={{
+              color: "#ffffff", 
+              textAlign: 'center', 
+              fontWeight: 600, 
+              fontSize: 14
+            }}>{activeOrder?.orderLine?.length ?? 2}</Text>
+        </View>
+        )}
         <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
       </TouchableOpacity>
     </View>
