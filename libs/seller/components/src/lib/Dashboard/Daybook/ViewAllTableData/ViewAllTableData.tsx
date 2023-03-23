@@ -12,7 +12,7 @@ import TableData from './TableData';
 import {
   useLazyDownloadOutstandingSummaryQuery,
   useLazyDownloadTeamMemberCollectionQuery,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetCollectionReportQuery,
   useLazyGetOutstandingRouteSummaryQuery,
@@ -50,7 +50,7 @@ const ViewAllTableData = () => {
   const [smartFilter, filteredResponse] = useFilterInvoicesMutation();
   const [getCommunicationTemplateData, communicationTemplate] =
     useLazyGetCommunicationTemplateQuery();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [collectionDownloadType, setCollectionDownloadType] = useState('');
   const [outstandingDownloadType, setOutstandingDownloadType] = useState('');
   const route = useRoute();

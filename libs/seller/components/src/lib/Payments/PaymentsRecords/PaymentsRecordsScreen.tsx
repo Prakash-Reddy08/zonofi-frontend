@@ -23,7 +23,7 @@ import { AlertMessage } from '../../AlertMessage';
 import { BlurView } from '../../BlurView';
 import {
   getAllSentTeamInvites,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   RecordDetails,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
@@ -40,7 +40,7 @@ import {
 import { downloadPdf } from '@zonofi/shared';
 
 const PaymentsRecordsScreen: React.FC = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const teamInvitesList = useAppSelector(getAllSentTeamInvites);
   const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
   const [updatePayment, updateResponse] = useUpdatePaymentMutation();

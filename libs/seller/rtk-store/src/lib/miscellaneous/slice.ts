@@ -1,7 +1,8 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { AppParams, FilterInputs, Miscellaneous, ChannelType } from './model';
+import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
+import { FilterInputs } from '../filter';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -61,9 +62,9 @@ export const miscellaneousSlice = createSlice({
     updateSelectedFilters(state, action: PayloadAction<FilterInputs>) {
       state.selectedFilters = action.payload;
     },
-    updateSearchKey(state, action: PayloadAction<string>) {
-      state.searchKey = action.payload;
-    },
+    // updateSearchKey(state, action: PayloadAction<string>) {
+    //   state.searchKey = action.payload;
+    // },
     updateSelectedChannelWorkspaceID(state, action: PayloadAction<string>) {
       state.selectedChannelWorkspaceID = action.payload;
     },
@@ -78,7 +79,7 @@ export const {
   updateSellerWebAppTokens,
   updateAppParams,
   updateSelectedFilters,
-  updateSearchKey,
+  // updateSearchKey,
   updateSelectedChannelWorkspaceID,
 } = miscellaneousSlice.actions;
 
@@ -111,10 +112,10 @@ export const getSelectedFilters = createSelector(
   (state) => state.selectedFilters
 );
 
-export const getSearchKey = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.searchKey
-);
+// export const getSearchKey = createSelector(
+//   getMiscellaneousSliceState,
+//   (state) => state.searchKey
+// );
 export const getSelectedChannelWorkspaceId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedChannelWorkspaceID

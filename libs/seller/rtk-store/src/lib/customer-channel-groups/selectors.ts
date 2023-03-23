@@ -58,3 +58,7 @@ export const getCustomerChannelItemById = (
 export const getCustomerChannelItemsCount = (
   customerChannels = getCustomerChannelStore()
 ) => customerChannelGroupsSelectors.selectTotal(store?.getState());
+
+export const getCustomerChannelItems = (
+  customerChannels = getCustomerChannelStore()
+) => customerChannelGroupsSelectors.selectAll(store?.getState());

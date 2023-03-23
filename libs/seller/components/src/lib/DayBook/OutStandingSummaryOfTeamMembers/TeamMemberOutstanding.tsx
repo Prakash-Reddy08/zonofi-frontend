@@ -10,7 +10,7 @@ import {
   useLazyGetOutstandingRouteSummaryQuery,
   SelectedDateFilterType,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyDownloadOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
@@ -49,15 +49,12 @@ const TeamMemberOutstanding = () => {
   const [downloadFile, downloadResponse] =
     useLazyDownloadOutstandingSummaryQuery();
 
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  )?.sellerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [downloadType, setDownloadType] = useState('');
 
   const getData = async () => {
     const payload = {
-      sellerWorkspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: workspaceId,
       startDate:
         date?.type === 'Select Date'
           ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
@@ -105,7 +102,7 @@ const TeamMemberOutstanding = () => {
         : getFiscalDates().thisFiscalStart;
 
     downloadFile({
-      sellerWorkspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
       teamMemberId: route.params['teamMemberId'],
@@ -663,7 +660,7 @@ const TeamMemberOutstanding = () => {
 
   useEffect(() => {
     getData();
-  }, [date, sellerWorkspaceId, pageNo, sortBy]);
+  }, [date, workspaceId, pageNo, sortBy]);
 
   return (
     <ViewAll

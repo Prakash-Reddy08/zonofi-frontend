@@ -20,7 +20,7 @@ import {
   updateDayBookLastRefreshedDateTime,
   SelectedDateFilterType,
   dispatch,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
 const Daybook = () => {
@@ -28,7 +28,7 @@ const Daybook = () => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const { getDateFilter } = useDaybookPage(date);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     updateDateFilters(
@@ -96,17 +96,14 @@ const Daybook = () => {
         />
       </View>
       <View style={styles.detailsContainer}>
-        <TimeLine
-          workSpaceId={selectedPrincipal?.customerId}
-          headerText={'Payment Updates'}
-        />
+        <TimeLine workSpaceId={workspaceId} headerText={'Payment Updates'} />
         <View style={styles.details}>
-          <DaybookSummary workspaceId={selectedPrincipal?.customerId} />
+          <DaybookSummary workspaceId={workspaceId} />
           <View style={styles.middileContainer}>
-            <DueByCustomer workspaceID={selectedPrincipal?.customerId} />
-            <Collection workSpaceId={selectedPrincipal?.customerId} />
+            <DueByCustomer workspaceID={workspaceId} />
+            <Collection workSpaceId={workspaceId} />
           </View>
-          <DueByRoute workspaceID={selectedPrincipal?.customerId} />
+          <DueByRoute workspaceID={workspaceId} />
         </View>
       </View>
       {openDatePickerModal && (

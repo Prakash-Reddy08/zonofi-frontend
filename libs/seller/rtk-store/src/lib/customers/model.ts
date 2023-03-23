@@ -28,7 +28,7 @@ export interface CreateCustomerReminderResponse {
 }
 
 export interface CustomerListResponse {
-  records?: Customer[];
+  records?: CustomerData[];
   totalCount: number | null;
   startRecord: number | null;
   endRecord: number | null;
@@ -286,7 +286,7 @@ export interface PaymentTransactions {
   pageNo?: number;
 }
 
-interface Customer {
+export interface CustomerData {
   teamMemberId?: string;
   id: string;
   phone?: string;
@@ -337,12 +337,12 @@ interface Customer {
   isSelected?: boolean;
 }
 
-export type OutStandingCustomers = Array<Customer>;
+export type OutStandingCustomers = Array<CustomerData>;
 
-export type Customers = { [id: string]: Customer };
+export type Customers = { [id: string]: CustomerData };
 
 export interface CustomerPartyAccount {
-  customers: Customer[];
+  customers: CustomerData[];
   totalRecords: number;
   startRecord: number;
   endRecord: number;
@@ -613,4 +613,13 @@ export interface Invite {
   status: string;
   createdDate: Date;
   updatedDate: Date;
+}
+
+export interface CustomerSummaryResponse {
+  workspaceId: string;
+  outstandingAmt: number;
+  channelId: number;
+  totalOrders: number;
+  pendingDeliveryOrders: number;
+  creationDate: string;
 }

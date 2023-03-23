@@ -1,4 +1,4 @@
-// @ts-nocheck
+//@ts-nocheck
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Animated,
@@ -9,37 +9,30 @@ import {
   TextInput,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme, ActivityIndicator } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
-import { connect } from 'react-redux';
 import { SVGS } from '../Assets';
-import {
-  getSelectedPrincipal,
-  ledgerOperations,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-  dispatch,
-  updateSelectedPrincipal,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  changeOrderDetailsStatus,
-  getAppliedFilters,
-  updateCommerceAppParams,
-  getCommerceAppParams,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
-import { useRTKStore } from '@zonofi/seller-utilities';
-import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
+import {
+  dispatch,
+  getAppliedFilters,
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  updateCreateProduct,
+  updateSearchKey,
+  updateSelectedPrincipal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
-const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
+const SalesHeader = ({ disable = false }) => {
   const ref = useRef();
   const theme = useTheme();
   const { fonts, fontSize } = theme;
@@ -53,52 +46,54 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   const ledger = route.name === 'ledger';
   const invoices = route.name === 'invoices';
   const customers = route.name === 'customers';
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [buttonVariant, setButtonVariant] = useState('');
   const [submitloading, setSubmitLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [text, setText] = useState('');
-  const {
-    dispatchAppliedFilters,
-    selectCommerceRoute,
-    dispatchSearchKey,
-    createProduct,
-  } = useRTKStore();
-  const commerceAppParams = useAppSelector(getCommerceAppParams);
+  const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  // const {
+  //   dispatchAppliedFilters,
+  //   selectCommerceRoute,
+  //   dispatchSearchKey,
+  //   createProduct,
+  // } = useRTKStore();
+  // const commerceAppParams = useAppSelector(getCommerceAppParams);
 
-  function observeStore(
-    store: RootState,
-    onChange: (currentState: RootState) => void
-  ) {
-    let currentState;
-    const handleChange = () => {
-      const nextState = rtkStore.getState().miscellaneous.appParams;
-      if (nextState !== currentState) {
-        currentState = nextState;
-        onChange(currentState);
-      }
-    };
-    const unsubscribe = store.subscribe(handleChange);
-    handleChange();
-    return unsubscribe;
-  }
+  // function observeStore(
+  //   store: RootState,
+  //   onChange: (currentState: RootState) => void
+  // ) {
+  //   let currentState;
+  //   const handleChange = () => {
+  //     const nextState = rtkStore.getState().miscellaneous.appParams;
+  //     if (nextState !== currentState) {
+  //       currentState = nextState;
+  //       onChange(currentState);
+  //     }
+  //   };
+  //   const unsubscribe = store.subscribe(handleChange);
+  //   handleChange();
+  //   return unsubscribe;
+  // }
 
-  useEffect(() => {
-    const i = observeStore(rtkStore, (current: RootState) => {
-      if (commerceAppParams?.route !== current?.route)
-        dispatch(
-          updateCommerceAppParams({
-            route: current?.route,
-            queryParams: current?.queryParams,
-          })
-        );
-    });
-    return () => {
-      i();
-    };
-  });
+  // useEffect(() => {
+  //   const i = observeStore(rtkStore, (current: RootState) => {
+  //     if (commerceAppParams?.route !== current?.route)
+  //       dispatch(
+  //         updateCommerceAppParams({
+  //           route: current?.route,
+  //           queryParams: current?.queryParams,
+  //         })
+  //       );
+  //   });
+  //   return () => {
+  //     i();
+  //   };
+  // });
 
   // useEffect(() => {
   //   if (
@@ -117,23 +112,23 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
   //   }
   // }, [route, commerceAppParams]);
 
-  useEffect(() => {
-    if (commerceAppParams?.route === 'schemes') {
-      setButtonVariant('CreateScheme');
-    } else {
-      setButtonVariant('');
-    }
-  }, [commerceAppParams]);
+  // useEffect(() => {
+  //   if (commerceAppParams?.route === 'schemes') {
+  //     setButtonVariant('CreateScheme');
+  //   } else {
+  //     setButtonVariant('');
+  //   }
+  // }, [commerceAppParams]);
 
-  useEffect(() => {
-    dispatchAppliedFilters(appliedFilters);
-  }, [appliedFilters]);
+  // useEffect(() => {
+  //   dispatchAppliedFilters(appliedFilters);
+  // }, [appliedFilters]);
 
   const navigateTo = (screen, params) => {
     navigation.navigate(screen, params);
     setIsSearchActive(false);
     setText('');
-    dispatchSearchKey('');
+    dispatch(updateSearchKey(''));
   };
 
   React.useEffect(() => {
@@ -158,6 +153,9 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           id: '',
           customerName: 'All',
           workspaceId: '',
+          inviteId: '',
+          principalWorkspaceId: '',
+          spaceName: '',
         })
       );
     }
@@ -167,18 +165,18 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
     });
   }, []);
 
-  const handleSubmitOrder = async () => {
-    setSubmitLoading(true);
-    const payload = {
-      workspaceId: workspaceData?.id,
-      //bad Patch
-      orderId: orderId,
-      status: buttonVariant === 'SubmitOrder' ? 'WaitingForCNF' : 'Billed',
-    };
-    const res = await dispatch(changeOrderDetailsStatus(payload));
-    AlertMessage('Success', `Order ${orderId} updated successfully`, true);
-    setSubmitLoading(false);
-  };
+  // const handleSubmitOrder = async () => {
+  //   setSubmitLoading(true);
+  //   const payload = {
+  //     workspaceId: workspaceData?.id,
+  //     //bad Patch
+  //     orderId: orderId,
+  //     status: buttonVariant === 'SubmitOrder' ? 'WaitingForCNF' : 'Billed',
+  //   };
+  //   const res = await dispatch(changeOrderDetailsStatus(payload));
+  //   AlertMessage('Success', `Order ${orderId} updated successfully`, true);
+  //   setSubmitLoading(false);
+  // };
 
   const tab = (title, selected, onPress, disabled = false) => {
     return (
@@ -213,13 +211,13 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder="Search product..."
+            placeholder="Search..."
             placeholderTextColor="#9295a5"
             style={[
               {
                 color: 'white',
                 paddingVertical: 0,
-                width: '21rem',
+                width: '8vw',
               },
             ]}
           />
@@ -230,12 +228,12 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             color={'#9295A5'}
             onPress={() => {
               setText('');
-              dispatchSearchKey('');
+              dispatch(updateSearchKey(''));
             }}
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
+          <TouchableOpacity onPress={() => dispatch(updateSearchKey(text))}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
@@ -243,7 +241,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           onPress={() => {
             setIsSearchActive(false);
             setText('');
-            dispatchSearchKey('');
+            dispatch(updateSearchKey(''));
           }}
         >
           <img src={SVGS.CloseIconSVG} alt="" height="20px" />
@@ -358,7 +356,9 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
                   listInputItemOptions={[ListInputItemOptions.products]}
                   salesPage={true}
                 />
-                <TouchableOpacity onPress={() => createProduct(true)}>
+                <TouchableOpacity
+                  onPress={() => dispatch(updateCreateProduct(true))}
+                >
                   <LinearGradient
                     colors={['#49CCA0', '#00AA70']}
                     start={{ x: 0, y: 0.5 }}
@@ -374,7 +374,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
             )}
           </View>
         )}
-        {ordersApp && buttonVariant !== '' && (
+        {/* {ordersApp && buttonVariant !== '' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -399,7 +399,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
               </Text>
             )}
           </TouchableOpacity>
-        )}
+        )} */}
         {invoices && (
           <View
             style={{
@@ -447,7 +447,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
           <TouchableOpacity
             onPress={() => {
               navigateTo('settings');
-              ref.current.close();
+              ref?.current?.close();
             }}
           >
             <Text
@@ -565,24 +565,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaces = linkedWorkspacesOperations
-    ?.getAllLinkedWorkspaces()
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspaceData?.id) {
-        return item;
-      }
-    });
-  return {
-    workspaceData,
-    user,
-    linkedWorkSpaces,
-  };
-};
-const mapDispatchToProps = {
-  getLedgerPartyList: ledgerOperations.getLedgerPartyList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SalesHeader);
+export default SalesHeader;

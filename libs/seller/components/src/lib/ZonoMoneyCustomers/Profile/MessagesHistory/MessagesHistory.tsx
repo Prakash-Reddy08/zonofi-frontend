@@ -5,8 +5,8 @@ import { Colors } from '../../colors';
 import {
   useAppSelector,
   getCustomerState,
-  getPrincipalWorkspaceDetails,
-  useLazyGetMessageHistoryQuery
+  getWorkspaceId,
+  useLazyGetMessageHistoryQuery,
 } from '@zonofi/seller-rtk-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { NoMessagesView } from './NoMessagesView';
@@ -14,11 +14,11 @@ import { NoMessagesView } from './NoMessagesView';
 import moment from 'moment-timezone';
 
 const MessagesHistory = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const customerState = useAppSelector(getCustomerState);
   const customer = customerState?.customers[customerState?.inviteId];
   const data = customer?.messageHistory;
-  const [fetchMessageHistory] = useLazyGetMessageHistoryQuery()
+  const [fetchMessageHistory] = useLazyGetMessageHistoryQuery();
 
   useEffect(() => {
     if (customerState?.inviteId) {

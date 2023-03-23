@@ -49,8 +49,8 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
                     token={token}
                     clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                    inviteId={selectedPrincipal.inviteId}
-                    principalId={selectedPrincipal.id}
+                    inviteId={selectedPrincipal?.inviteId}
+                    principalId={selectedPrincipal?.id}
                     principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
                     orderId={route?.params?.orderId}
                   />

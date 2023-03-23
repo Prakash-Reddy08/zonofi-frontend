@@ -23,7 +23,7 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../../AlertMessage';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   getReceivedPayments,
   getReceivedPaymentsDetails,
   updateSelectedTeamMemberForReceivePayments,
@@ -40,7 +40,7 @@ interface PaymentNarration {
 }
 
 const RecordReceivingPaymentsScreen: React.FC = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [submitReceivedPayments, submitResponse] =
     useSubmitReceivedPaymentsMutation();
   const [getPaymentsList] = useGetCustomerPaymentsMutation();

@@ -21,7 +21,7 @@ export enum SelectedDateFilterType {
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
   TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
   RECEIVE_PAYMENTS = 'receivePaymentsFilters',
-  SALES_INVOICE = 'salesInvoiceFilters'
+  SALES_INVOICE = 'salesInvoiceFilters',
 }
 
 export enum FilterType {
@@ -57,11 +57,11 @@ export interface CustomerBankDetails {
 }
 
 export interface SelectedPrincipal {
-  customerName: string,
-  id: string,
-  inviteId: string,
-  principalWorkspaceId: string,
-  spaceName: string,
-  workspaceId: string,
-  referenceNumber?: number,
+  customerName: string;
+  id: string;
+  inviteId?: string;
+  principalWorkspaceId?: string;
+  spaceName?: string;
+  workspaceId: string;
+  referenceNumber?: number;
 }

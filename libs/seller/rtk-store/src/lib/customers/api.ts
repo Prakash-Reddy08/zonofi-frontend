@@ -25,6 +25,7 @@ import {
   MessageHistoryRequest,
   MessageHistoryResponse,
   CustomerSearchResponse,
+  CustomerSummaryResponse,
 } from './model';
 import { Api, dispatch } from '../../lib';
 import _ from 'lodash';
@@ -330,6 +331,14 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerSummary: builder.query<CustomerSummaryResponse[], string>({
+      query(arg) {
+        return {
+          url: `commerce-v2/customer/summary/${arg}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -359,4 +368,5 @@ export const {
   useGetMessageHistoryQuery,
   useLazyGetMessageHistoryQuery,
   useLazySearchCustomerQuery,
+  useLazyGetCustomerSummaryQuery,
 } = customersApi;

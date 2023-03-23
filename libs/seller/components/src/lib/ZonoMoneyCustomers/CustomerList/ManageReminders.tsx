@@ -9,7 +9,7 @@ import {
   dispatch,
   getCustomerState,
   updateSelectAllReminders,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyGetRemindersQuery,
   useLazyRemoveCustomerReminderQuery,
   updateReminderPayload,
@@ -27,7 +27,7 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const customerState = useAppSelector(getCustomerState);
   const remindersData = customerState?.remindersData;
   const isAllSelected = customerState?.isSelectAllReminders;
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [idList, setIdList] = useState([]);
   const [fetchReminders] = useLazyGetRemindersQuery();
   const [removeCustomerReminder, removeCustomerReminderRes] =

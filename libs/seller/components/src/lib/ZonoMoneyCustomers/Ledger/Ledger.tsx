@@ -9,7 +9,7 @@ import LedgerDetails from './customerDetails';
 
 import {
   useAppSelector,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   getCustomerState,
   useGetCustomerLedgerMutation,
   useLazyGetCustomerPartyAccountQuery,
@@ -21,16 +21,17 @@ import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
 const Ledger = () => {
-
   const customerState = useAppSelector(getCustomerState);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [summaryLoader, setSummaryLoader] = useState(false);
   const [tableLoader, setTableLoader] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('null');
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
-  const [fetchLedgerTableList, ledgerTableListRes] = useGetCustomerLedgerMutation()
-  const [fetchCustomerPartyAccount, customerPartyAccountRes] = useLazyGetCustomerPartyAccountQuery()
-  const [downloadLedger, downloadLedgerRes] = useLazyDownloadLedgerQuery()
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchLedgerTableList, ledgerTableListRes] =
+    useGetCustomerLedgerMutation();
+  const [fetchCustomerPartyAccount, customerPartyAccountRes] =
+    useLazyGetCustomerPartyAccountQuery();
+  const [downloadLedger, downloadLedgerRes] = useLazyDownloadLedgerQuery();
 
   const [pagination, setPagination] = useState({
     pageNo: 1,
@@ -141,7 +142,7 @@ const Ledger = () => {
     await fetchLedgerTableList(ledgerObj);
     setTableLoader(false);
   };
-  
+
   React.useEffect(() => {
     if (ledgerTableListRes?.data) {
       setPagination({
@@ -153,8 +154,8 @@ const Ledger = () => {
     } else {
       setTableLoader(false);
     }
-  },[ledgerTableListRes?.data])
-  
+  }, [ledgerTableListRes?.data]);
+
   useEffect(() => {
     setSummaryLoader(true);
     getLedgerSummary();
@@ -176,7 +177,7 @@ const Ledger = () => {
     };
     setPdfDownloading(true);
     await downloadLedger(obj);
-    const data = downloadLedgerRes?.data && downloadLedgerRes?.data
+    const data = downloadLedgerRes?.data && downloadLedgerRes?.data;
     DocumentDownloaderWeb.downloadPdf(data, `${workspaceId}.pdf`);
     setPdfDownloading(false);
   };
@@ -273,6 +274,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-
-
-export default Ledger
+export default Ledger;

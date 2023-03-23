@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   dispatch,
   getCustomerState,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   updateInviteId,
   useAppSelector,
   useLazyGetCustomerListSearchQuery,
@@ -30,7 +30,7 @@ import {
 const handleClickCustomer = async (inviteId, customerName) => {
   const navigation = useNavigation();
   const customerState = useAppSelector(getCustomerState);
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
   const [getCustomerSearchList] = useLazyGetCustomerListSearchQuery();
 
@@ -251,7 +251,7 @@ export const DueColumns = (setSort, sortBy) => {
   const navigation = useNavigation();
   const customerState = useAppSelector(getCustomerState);
   // const user = userOperations.getUser();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [show, setShow] = useState({
     due: false,
@@ -533,7 +533,7 @@ export const DepositedColumns = () => {
   const navigation = useNavigation();
   // const user = userOperations.getUser();
   const customerState = useAppSelector(getCustomerState);
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({

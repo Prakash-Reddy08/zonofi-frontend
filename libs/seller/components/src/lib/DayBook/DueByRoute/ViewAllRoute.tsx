@@ -11,7 +11,7 @@ import {
   SelectedDateFilterType,
   useAppSelector,
   getDateFilters,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import { downloadText } from '@zonofi/shared';
@@ -22,7 +22,7 @@ const ViewAllRoute = (props) => {
   const navigation = useNavigation();
   const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
   const [downloadFile, downloadResponse] = useLazyDownloadDueByRoutesQuery();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [downloadType, setDownloadType] = useState('');
 
   const [data, setData] = useState([]);

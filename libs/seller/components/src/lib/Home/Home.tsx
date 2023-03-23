@@ -14,11 +14,10 @@ import { Orders } from './OrdersClaims/Orders';
 import { Claims } from './OrdersClaims/Claims';
 import moment from 'moment-timezone';
 import useHomePage from './DateFilter/custom-hooks/getHomeScreen';
-import DateRangePickerModal from './DateFilter/DateRangePickerModal/index';
+import DateRangePickerModal from './DateFilter/DateRangePickerModal';
 import _ from 'lodash';
 import Header from './HomeHeader';
-
-import { 
+import {
   getSelectedPrincipalAccount,
   updateSelectedPrincipal,
   getHomePageLastRefreshedDateTime,
@@ -29,46 +28,42 @@ import {
   dispatch,
   getLinkedWorkspaces,
   useAppSelector,
-  getWorkspace, 
+  getWorkspace,
   useLazyGetWorkspaceQuery,
   useLazyGetTeamInviteQuery,
   getEvents,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
 
 const Home = () => {
-
-  const [fetchWorkspace] = useLazyGetWorkspaceQuery()
-  const [fetchTeamInvites, teamInvitesresponse] = useLazyGetTeamInviteQuery()
-  const events = useAppSelector(getEvents)
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const [fetchTeamInvites, teamInvitesresponse] = useLazyGetTeamInviteQuery();
+  const events = useAppSelector(getEvents);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount)
-  
-  const workspace = useAppSelector(getWorkspace)
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  const workspace = useAppSelector(getWorkspace);
 
   let teamInvites = [];
-  console.log('teamInvitesresponse', teamInvitesresponse?.data)
   if (teamInvitesresponse?.data) {
-    teamInvites = teamInvitesresponse?.data?.filter((i) => ['P', 'N'].includes(i.inviteStatus))
+    teamInvites = teamInvitesresponse?.data?.filter((i) =>
+      ['P', 'N'].includes(i.inviteStatus)
+    );
   }
 
   const workspaceObject = {};
-  linkedWorkSpaces.map((el) => {
+  linkedWorkSpaces?.map((el) => {
     workspaceObject[el?.id] = el.spaceName;
     workspaceObject[el?.principalWorkspaceId] = el.spaceName;
     workspaceObject[el?.clientWorkspaceId] = el.spaceName;
   });
-  // const [currentFY, setCurrentFY] = useState({});
-  
 
   React.useEffect(() => {
-    fetchWorkspace()
-    fetchTeamInvites()
-    
-  },[])
+    fetchWorkspace();
+    fetchTeamInvites();
+  }, []);
 
   React.useEffect(() => {
     if (!_.isEmpty(linkedWorkSpaces) && !selectedLinkedWorkSpace.id) {
@@ -80,11 +75,12 @@ const Home = () => {
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
           workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
-          referenceNumber: 0
+          referenceNumber: 0,
         })
       );
     }
   }, [workspace?.id]);
+
   const [height, setHeight] = useState(0);
   const pendingTeamInvites = teamInvites?.filter((invite) => {
     return invite.inviteStatus === 'P';
@@ -96,19 +92,18 @@ const Home = () => {
     const height = window.innerHeight;
     setHeight(height);
   }, [window.innerHeight]);
+
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  useEffect(() => {
-    console.log(userPreferencesData, 'userPreferencesData');
-  }, [userPreferencesData]);
 
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
+
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateDateFilter({
@@ -119,6 +114,7 @@ const Home = () => {
       })
     );
   };
+
   const { getSelectedDate } = useHomePage(date);
   const getDateRangeString = () => {
     if (!_.isUndefined(date)) {
@@ -127,11 +123,15 @@ const Home = () => {
       return '';
     }
   };
-  const lastRefreshedDateTime = useAppSelector(getHomePageLastRefreshedDateTime);
+
+  const lastRefreshedDateTime = useAppSelector(
+    getHomePageLastRefreshedDateTime
+  );
 
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
+
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}
@@ -229,20 +229,11 @@ const Home = () => {
                   </View>
                   <View style={styles.highLight} />
                   <View style={styles.graphViewOne}>
-                    <InvoicesGraph
-                      workspaceID={workspace?.id}
-                      date={date}
-                    />
-                    <PaymentsGraph
-                      workspaceID={workspace?.id}
-                      date={date}
-                    />
+                    <InvoicesGraph workspaceID={workspace?.id} date={date} />
+                    <PaymentsGraph workspaceID={workspace?.id} date={date} />
                   </View>
                   <View style={styles.graphViewTwo}>
-                    <HomeInvoiceAging
-                      workspaceID={workspace?.id}
-                      date={date}
-                    />
+                    <HomeInvoiceAging workspaceID={workspace?.id} date={date} />
                     <PaymentsModeGraph
                       workspaceID={workspace?.id}
                       date={date}
@@ -292,8 +283,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -398,6 +389,5 @@ const styles = EStyleSheet.create({
     height: '100%',
   },
 });
-
 
 export default Home;

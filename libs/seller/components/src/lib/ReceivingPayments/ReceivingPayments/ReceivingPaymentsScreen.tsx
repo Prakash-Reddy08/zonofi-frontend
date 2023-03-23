@@ -34,7 +34,7 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetReceivedPaymentsQuery,
   getAllSentTeamInvites,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   getUserData,
   useAppSelector,
   getDateFilters,
@@ -48,7 +48,7 @@ import {
 interface ReceivingPaymentsScreenProps {}
 
 const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const mobile = useAppSelector(getUserData)?.mobile;
   const [getReceivePaymentsList] = useLazyGetReceivedPaymentsQuery();
   const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();

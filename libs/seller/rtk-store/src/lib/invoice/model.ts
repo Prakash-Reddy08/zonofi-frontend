@@ -574,7 +574,6 @@ interface InvoiceAgingGraphData {
   valueInvoices: number;
   durationType: string;
 }
-export type InvoiceAgingGraphDataResponse = Array<InvoiceAgingGraphData>;
 
 export interface InvoiceReportsGraphData {
   xAxis: string;
@@ -583,8 +582,6 @@ export interface InvoiceReportsGraphData {
   countInvoices: number;
   valueInvoices: number;
 }
-
-export type InvoiceReportsGraphDataResponse = Array<InvoiceReportsGraphData>;
 
 export interface GraphDataRequest {
   startDate: string;

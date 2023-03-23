@@ -1,14 +1,10 @@
-
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import {
-  dispatch,
-  updateSelectedPrincipal,
-} from '@zonofi/seller-store';
 import moment from 'moment';
+import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
 const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const imageChar = (name) => {

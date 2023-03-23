@@ -28,6 +28,7 @@ import { productsSlice } from '../products';
 import { dayBookSlice } from '../daybook';
 import { customersSlice } from '../customers';
 import { sessionSlice } from '../session';
+import { filtersSlice } from '../filter';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -65,6 +66,7 @@ const appReducer = combineReducers({
   [threadsSlice.name]: threadsSlice.reducer,
   [dayBookSlice.name]: dayBookSlice.reducer,
   [sessionSlice.name]: sessionSlice.reducer,
+  [filtersSlice.name]: filtersSlice.reducer,
 });
 
 export default appReducer;

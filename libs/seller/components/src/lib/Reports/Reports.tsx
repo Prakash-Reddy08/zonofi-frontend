@@ -1,23 +1,13 @@
-//todo
 import { useLinkTo } from '@react-navigation/native';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { connect } from 'react-redux';
 import { Header } from './Header';
 import Icon from 'react-native-easy-icon';
-import { getFiscalDates, updateDateFilters } from '../DayBook/helpers/helpers';
-import {
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  useAppSelector,
-} from '@zonofi/seller-store';
 
-const Reports = (props) => {
+const Reports = () => {
   const linkTo = useLinkTo();
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-
   const renderButton = (text: string, onPress: () => void, posMid = false) => {
     return (
       <TouchableOpacity
@@ -145,8 +135,4 @@ const styles = StyleSheet.create({
   buttonText: { fontFamily: 'Fira Sans', fontSize: 14, color: '#FFFFFF' },
 });
 
-const mapDispatchToProps = {};
-
-const mapStateToProps = () => {};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Reports);
+export default Reports;

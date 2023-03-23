@@ -35,7 +35,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const editIcon = selectedPrincipal?.type === 'S';
   const [molecule, setMolecule] = useState([]);
   const createProduct = useAppSelector(getCreateProduct);
   const appliedFilters = useAppSelector(getSelectedFilters);

@@ -10,7 +10,7 @@ import {
   useLazyGetCustomerLedgerSummaryQuery,
   SelectedDateFilterType,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyDownloadCustomerLedgerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
@@ -33,7 +33,7 @@ const CustomerLedgerSummary = (props) => {
   const [fetch, response] = useLazyGetCustomerLedgerSummaryQuery();
   const [downloadFile, downloadResponse] =
     useLazyDownloadCustomerLedgerSummaryQuery();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     async function getData() {
       fetch({

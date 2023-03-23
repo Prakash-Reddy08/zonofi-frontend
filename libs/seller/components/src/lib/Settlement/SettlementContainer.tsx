@@ -12,7 +12,7 @@ import HeaderMain from './Header';
 import {
   dispatch,
   getDateFilters,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   SelectedDateFilterType,
   updateDateFilter,
   useAppSelector,
@@ -20,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 const SettlementContainer = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getSettlementListData, response] = useLazyGetPaymentSettlementsQuery();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =

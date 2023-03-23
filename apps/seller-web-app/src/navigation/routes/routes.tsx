@@ -52,6 +52,7 @@ import {
   getAllThreads,
   getChannelsCount,
   getIsAuthenticated,
+  getToken,
   getUserData,
   getWorkspace,
   getWorkspaces,
@@ -110,6 +111,7 @@ function Routes() {
   const [sendLoginInfoToServer] = useSendLoginInfoToServerMutation();
   const [getEkycDetails] = useLazyGetKycDetailsQuery();
   const [getInvoicesDataFromServer] = useLazyGetInvoiceListQuery();
+  const token = useAppSelector(getToken);
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
   useReduxDevToolsExtension(navigatorRef);
@@ -772,8 +774,10 @@ function Routes() {
     if (workspaceData?.timeZone) {
       moment.tz.setDefault(workspaceData.timeZone);
     }
-    getEkycData();
-    getInvoicesData();
+    if (token) {
+      getEkycData();
+      getInvoicesData();
+    }
   }, [workspaceData?.id]);
 
   const getEkycData = async () => {
@@ -868,7 +872,7 @@ function Routes() {
   useEffect(() => {
     sendLoginInfo();
     setupBugsnag();
-    // setUpAnalytics();
+    setUpAnalytics();
   }, [sendLoginInfo, setUpAnalytics, setupBugsnag]);
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;

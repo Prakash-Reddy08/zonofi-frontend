@@ -11,7 +11,7 @@ import {
   useLazyGetCollectionByTeamMembersQuery,
   SelectedDateFilterType,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyDownloadCollectionByTeamMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import { downloadText } from '@zonofi/shared';
@@ -23,7 +23,7 @@ const ViewAllCollection = () => {
   const date =
     selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION];
   const [fetch, response] = useLazyGetCollectionByTeamMembersQuery();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [dateKey, setDateKey] = useState(true);
   const [isDownload, setIsDownload] = useState(true);
   const [downloadFile, downloadResponse] =

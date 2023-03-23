@@ -11,7 +11,7 @@ import {
   useLazyGetOutstandingRouteSummaryQuery,
   SelectedDateFilterType,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyDownloadOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text } from 'react-native';
@@ -46,10 +46,7 @@ const OutStandingByRoute = () => {
     sortBy: '',
     sortDirection: true,
   });
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  )?.sellerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [downloadType, setDownloadType] = useState('');
 
   const getData = async () => {
@@ -100,7 +97,7 @@ const OutStandingByRoute = () => {
         ? moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : getFiscalDates().thisFiscalStart;
     downloadFile({
-      sellerWorkspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
       customerGroupId: route.params['routeId'],
@@ -690,7 +687,7 @@ const OutStandingByRoute = () => {
 
   useEffect(() => {
     getData();
-  }, [date, sellerWorkspaceId, pageNo, sortBy]);
+  }, [date, workspaceId, pageNo, sortBy]);
 
   return (
     <ViewAll

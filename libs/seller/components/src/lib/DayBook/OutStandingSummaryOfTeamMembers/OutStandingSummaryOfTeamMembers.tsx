@@ -10,7 +10,7 @@ import {
   useAppSelector,
   getOutstandingSummaryOfTeamMember,
   SelectedDateFilterType,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyGetOutstandingSummaryOfTeamMembersQuery,
   useLazyDownloadTeamMemberOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
@@ -27,7 +27,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   const outstandingSummaryOfTeamMember = useAppSelector(
     getOutstandingSummaryOfTeamMember
   );
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetch, response] = useLazyGetOutstandingSummaryOfTeamMembersQuery();
   const [download, downloadResponse] =
     useLazyDownloadTeamMemberOutstandingSummaryQuery();

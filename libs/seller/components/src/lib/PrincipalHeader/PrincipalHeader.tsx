@@ -1,5 +1,5 @@
-// @ts-nocheck
-import React, { useEffect, useState } from 'react';
+//@ts-nocheck
+import React, { useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -10,42 +10,29 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { ActivityIndicator, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { connect } from 'react-redux';
 import { SVGS } from '../Assets';
-import {
-  getSelectedPrincipal,
-  ledgerOperations,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-  dispatch,
-  updateSelectedPrincipal,
-  ListInputItemOptions,
-  changeOrderDetailsStatus,
-  getAppliedFilters,
-  updateCommerceAppParams,
-  getCommerceAppParams,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
-import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
-import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { useRTKStore } from '@zonofi/seller-utilities';
-import { RootState, store as rtkStore } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getAppliedFilters,
+  getSelectedPrincipalAccount,
+  ListInputItemOptions,
+  updateSearchKey,
+  updateSelectedPrincipal,
+  useAppSelector,
+  getWorkspace,
+  getLinkedWorkspaces,
+} from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/shared';
 
-const PrincipalHeader = ({
-  linkedWorkSpaces,
-  disable = false,
-  workspaceData,
-  getLedgerPartyList,
-}) => {
+const PrincipalHeader = ({ disable = false }) => {
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -58,68 +45,71 @@ const PrincipalHeader = ({
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const products = route.name === 'products';
   const [show, setShow] = useState(false);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [submitloading, setSubmitLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
-    useRTKStore();
-  const commerceAppParams = useAppSelector(getCommerceAppParams);
+  const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  // const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
+  //   useRTKStore();
+  // const commerceAppParams = useAppSelector(getCommerceAppParams);
 
-  function observeStore(
-    store: RootState,
-    onChange: (currentState: RootState) => void
-  ) {
-    let currentState;
-    const handleChange = () => {
-      const nextState = rtkStore.getState().miscellaneous.appParams;
-      if (nextState !== currentState) {
-        currentState = nextState;
-        onChange(currentState);
-      }
-    };
-    const unsubscribe = store.subscribe(handleChange);
-    handleChange();
-    return unsubscribe;
-  }
+  // function observeStore(
+  //   store: RootState,
+  //   onChange: (currentState: RootState) => void
+  // ) {
+  //   let currentState;
+  //   const handleChange = () => {
+  //     const nextState = rtkStore.getState().miscellaneous.appParams;
+  //     if (nextState !== currentState) {
+  //       currentState = nextState;
+  //       onChange(currentState);
+  //     }
+  //   };
+  //   const unsubscribe = store.subscribe(handleChange);
+  //   handleChange();
+  //   return unsubscribe;
+  // }
 
-  useEffect(() => {
-    const i = observeStore(rtkStore, (current: RootState) => {
-      if (commerceAppParams?.route !== current?.route)
-        dispatch(
-          updateCommerceAppParams({
-            route: current?.route,
-            queryParams: current?.queryParams,
-          })
-        );
-    });
-    return () => {
-      i();
-    };
-  }, []);
+  // useEffect(() => {
+  //   const i = observeStore(rtkStore, (current: RootState) => {
+  //     if (commerceAppParams?.route !== current?.route)
+  //       dispatch(
+  //         updateCommerceAppParams({
+  //           route: current?.route,
+  //           queryParams: current?.queryParams,
+  //         })
+  //       );
+  //   });
+  //   return () => {
+  //     i();
+  //   };
+  // }, []);
 
-  const handleSubmitOrder = async () => {
-    setSubmitLoading(true);
-    const payload = {
-      workspaceId: selectedPrincipal.principalWorkspaceId,
-      orderId: commerceAppParams?.queryParams,
-      status: 'Confirmed',
-    };
-    await dispatch(changeOrderDetailsStatus(payload));
-    linkTo('/admin/principal/orders');
+  // const handleSubmitOrder = async () => {
+  //   setSubmitLoading(true);
+  //   const payload = {
+  //     workspaceId: selectedPrincipal.principalWorkspaceId,
+  //     orderId: commerceAppParams?.queryParams,
+  //     status: 'Confirmed',
+  //   };
+  //   await dispatch(changeOrderDetailsStatus(payload));
+  //   linkTo('/admin/principal/orders');
 
-    AlertMessage(
-      'Success',
-      `Order ${commerceAppParams?.queryParams} updated successfully`,
-      true
-    );
-    setSubmitLoading(false);
-  };
-  const NewAppPrincipalIds: string[] = envConfig
-    .getConfigValue('NEW_COMMERCE_APP_PIDs')
-    ?.split(',');
+  //   AlertMessage(
+  //     'Success',
+  //     `Order ${commerceAppParams?.queryParams} updated successfully`,
+  //     true
+  //   );
+  //   setSubmitLoading(false);
+  // };
+
+  const NewAppPrincipalIds: string[] = getConfigValue(
+    'NEW_COMMERCE_APP_PIDs'
+  )?.split(',');
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -128,12 +118,12 @@ const PrincipalHeader = ({
     navigation.navigate(screen, params);
     setIsSearchActive(false);
     setText('');
-    dispatchSearchKey('');
+    dispatch(updateSearchKey(''));
   };
 
-  useEffect(() => {
-    dispatchAppliedFilters(appliedFilters);
-  }, [appliedFilters]);
+  // useEffect(() => {
+  //   dispatchAppliedFilters(appliedFilters);
+  // }, [appliedFilters]);
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -190,12 +180,12 @@ const PrincipalHeader = ({
             color={'#9295A5'}
             onPress={() => {
               setText('');
-              dispatchSearchKey('');
+              dispatch(updateSearchKey(''));
             }}
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
+          <TouchableOpacity onPress={() => dispatch(updateSearchKey(text))}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
@@ -203,7 +193,7 @@ const PrincipalHeader = ({
           onPress={() => {
             setIsSearchActive(false);
             setText('');
-            dispatchSearchKey('');
+            dispatch(updateSearchKey(''));
           }}
         >
           <img src={SVGS.CloseIconSVG} alt="" height="20px" />
@@ -419,9 +409,7 @@ const PrincipalHeader = ({
               <TouchableOpacity
                 style={{ marginLeft: '20%' }}
                 onPress={() => {
-                  !NewAppPrincipalIds?.includes(
-                    selectedPrincipal?.principalWorkspaceId
-                  )
+                  !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
                     ? navigateTo('orders')
                     : navigateTo('order');
                 }}
@@ -609,7 +597,6 @@ const PrincipalHeader = ({
                   selectedPrincipal?.customerName === 'All' &&
                   selectedPrincipal.id === ''
                 }
-                getLedgerPartyList={getLedgerPartyList}
                 selectedLinkedWorkSpace={selectedPrincipal}
                 linkedWorkSpaces={linkedWorkSpaces ?? []}
                 show={show}
@@ -859,24 +846,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaces = linkedWorkspacesOperations
-    ?.getAllLinkedWorkspaces()
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspaceData?.id) {
-        return item;
-      }
-    });
-  return {
-    workspaceData,
-    user,
-    linkedWorkSpaces,
-  };
-};
-const mapDispatchToProps = {
-  getLedgerPartyList: ledgerOperations.getLedgerPartyList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(PrincipalHeader);
+export default PrincipalHeader;

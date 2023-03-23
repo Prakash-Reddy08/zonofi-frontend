@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useState, Dispatch, SetStateAction } from 'react';
 import { Text, View, Modal, TouchableOpacity, Platform } from 'react-native';
 //todo
@@ -6,15 +5,15 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 //todo
 import Icon from 'react-native-easy-icon';
-import { IRecievedInvites } from '@zonofi/seller-store';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle, isWeb } from '@zonofi/seller-helpers';
+import { TeamInvite } from '@zonofi/seller-rtk-store';
+import { imageTitle, isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 
 interface IProps {
   onAcceptInvite: (arg1) => void;
-  invites: IRecievedInvites[];
+  invites: TeamInvite[];
   acceptPendingTeamInvite: boolean;
   setAcceptPendingTeamInvite?: Dispatch<SetStateAction<boolean>>;
 }
@@ -103,6 +102,7 @@ const AcceptModal = (props: IProps) => {
                 <Icon
                   style={{ color: colors.textColor2, fontSize: 30 }}
                   name="md-close-circle"
+                  type={'ionicon'}
                 />
               </TouchableOpacity>
             </View>

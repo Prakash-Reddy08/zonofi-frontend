@@ -11,9 +11,9 @@ import {
   useAppSelector,
   getCustomerState,
   useLazyGetInvoicesTableListQuery,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyGetCustomerByIdQuery,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 
 import InvoicesScreen from './InvoicesScreen';
 
@@ -40,9 +40,11 @@ const Invoice = () => {
   const customerData = useAppSelector(getCustomerState);
   const inviteId = customerData?.inviteId;
   const dates = customerData?.invoiceFilterInputs;
-  const [fetchInvoicesTableList, invoicesTableListRes] = useLazyGetInvoicesTableListQuery()
-  const [fetchCustomerDetails, customerDetailsRes] =  useLazyGetCustomerByIdQuery() 
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const [fetchInvoicesTableList, invoicesTableListRes] =
+    useLazyGetInvoicesTableListQuery();
+  const [fetchCustomerDetails, customerDetailsRes] =
+    useLazyGetCustomerByIdQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     setIsTableLoading(true);
@@ -82,8 +84,10 @@ const Invoice = () => {
   };
 
   const customerMobile = async (inviteId: string, workspaceId: string) => {
-    await fetchCustomerDetails({inviteId, workspaceId});
-    return customerDetailsRes?.data && customerDetailsRes?.data?.records[0].phone;
+    await fetchCustomerDetails({ inviteId, workspaceId });
+    return (
+      customerDetailsRes?.data && customerDetailsRes?.data?.records[0].phone
+    );
   };
 
   return (
@@ -209,5 +213,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-
-export default Invoice
+export default Invoice;

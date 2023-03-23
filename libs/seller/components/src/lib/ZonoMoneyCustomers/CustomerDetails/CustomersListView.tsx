@@ -19,11 +19,11 @@ import {
   ledgerInformation,
   invoiceInformation,
   paymentInformation,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetCustomerPartyAccountQuery,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import CustomersItem from './CustomersItem';
 //todo
@@ -35,7 +35,7 @@ const CustomersList = () => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
   const customerState = useAppSelector(getCustomerState);
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   //const [selectedId, setSelectedId] = useState('');
   const selectedId = useAppSelector(getInviteId);
   const customerList = Object.values(customerState?.customers);
@@ -45,9 +45,9 @@ const CustomersList = () => {
     Object.values(customerState?.searchedCustomer);
   //const customerId = customerData?.inviteId;
   console.log(selectedId, 'selectedID');
-  const [fetchCustomerList] = useLazyGetCustomerListQuery()
-  const [fetchCustomerSearchList] = useLazyGetCustomerListSearchQuery()
-  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery()
+  const [fetchCustomerList] = useLazyGetCustomerListQuery();
+  const [fetchCustomerSearchList] = useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
 
   useEffect(() => {
     customerSearch?.length >= 3 &&
@@ -177,59 +177,59 @@ const CustomersList = () => {
   };
   const headerSearchForWeb = () => {
     return (
-        <View style={styles.inputView}>
-          <TextInput
-            style={styles.textINputWithCustomer}
-            onChangeText={setCustomerSearch}
-            value={customerSearch}
-            placeholder={'Search Customer'}
-            placeholderTextColor="#9295a5"
-            onKeyPress={handleKeyDown}
-          />
-          {!customerSearch ? (
-            <TouchableOpacity
-              onPress={() => handleKeyDown}
-              style={styles.searchButton}
-            >
-              <img src={SVGS.SearchIcon} alt="" />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              onPress={() => {
-                setCustomerSearch('');
-              }}
-              style={styles.searchButton}
-            >
-              <img src={SVGS.CloseIconSVG} alt="" />
-            </TouchableOpacity>
-          )}
-        </View>
+      <View style={styles.inputView}>
+        <TextInput
+          style={styles.textINputWithCustomer}
+          onChangeText={setCustomerSearch}
+          value={customerSearch}
+          placeholder={'Search Customer'}
+          placeholderTextColor="#9295a5"
+          onKeyPress={handleKeyDown}
+        />
+        {!customerSearch ? (
+          <TouchableOpacity
+            onPress={() => handleKeyDown}
+            style={styles.searchButton}
+          >
+            <img src={SVGS.SearchIcon} alt="" />
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => {
+              setCustomerSearch('');
+            }}
+            style={styles.searchButton}
+          >
+            <img src={SVGS.CloseIconSVG} alt="" />
+          </TouchableOpacity>
+        )}
+      </View>
     );
   };
   return (
-      <View style={styles.customersList}>
-        {
-          <>
-            <View
-              style={{
-                height: 65,
-                alignItems: 'center',
-              }}
-            >
-              {headerSearchForWeb()}
-            </View>
-            <FlatList
-              data={customerSearch?.length >= 3 ? searchList : customerList}
-              keyExtractor={(item, index) => `key-${item?.id}`}
-              renderItem={renderCustomers}
-              ListFooterComponent={renderFooter}
-              onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.5}
-              showsHorizontalScrollIndicator={false}
-            />
-          </>
-        }
-      </View>
+    <View style={styles.customersList}>
+      {
+        <>
+          <View
+            style={{
+              height: 65,
+              alignItems: 'center',
+            }}
+          >
+            {headerSearchForWeb()}
+          </View>
+          <FlatList
+            data={customerSearch?.length >= 3 ? searchList : customerList}
+            keyExtractor={(item, index) => `key-${item?.id}`}
+            renderItem={renderCustomers}
+            ListFooterComponent={renderFooter}
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.5}
+            showsHorizontalScrollIndicator={false}
+          />
+        </>
+      }
+    </View>
   );
 };
 
@@ -282,6 +282,5 @@ const styles = EStyleSheet.create({
     padding: 10,
   },
 });
-
 
 export default CustomersList;

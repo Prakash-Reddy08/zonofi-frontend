@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import { useTheme } from 'react-native-paper';
@@ -6,17 +5,13 @@ import _orderBy from 'lodash/orderBy';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {
-  imageTitle,
-  isWeb,
-  titleTruncate,
-  AnalyticsService,
-} from '@zonofi/seller-helpers';
+import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-utilities';
+import { titleTruncate } from '@zonofi/shared';
 import CustomAvatar from '../CustomAvatar';
 import {
-  channelsOperations,
+  getChannelsById,
   unreadMessegeCountMyChannels,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import ChannelItem from './ChannelItem';
 import { ForwardChannelItem } from '../Forward';
 
@@ -37,16 +32,13 @@ const LinkedWorkspaceChannelList = (props) => {
   let title = item ? imageTitle(channelName, 1) : '';
   let unreadCountTotal: number;
 
-  if (item.channels.length > 0) {
+  if (item.channels?.length > 0) {
     //@ts-ignore
     unreadCountTotal = unreadMessegeCountMyChannels(item.channels);
   }
 
   const renderItem = (item) => {
-    let channels = item?.channels
-      ? //@ts-ignore
-        channelsOperations.getChannelsById(item?.channels)
-      : [];
+    let channels = item?.channels ? getChannelsById(item?.channels) : [];
     let orderedChannels = _orderBy(
       channels,
       [
@@ -100,6 +92,7 @@ const LinkedWorkspaceChannelList = (props) => {
         </View>
       );
     }
+    return null;
   };
 
   return (

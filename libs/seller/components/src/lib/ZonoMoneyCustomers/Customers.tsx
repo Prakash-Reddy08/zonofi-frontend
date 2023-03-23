@@ -14,7 +14,7 @@ import {
   dispatch,
   useAppSelector,
   getCustomerState,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyGetCustomerListQuery,
   useGetCustomerInvoicesMutation,
   useLazyGetCustomerListSearchQuery,
@@ -59,7 +59,7 @@ const Customers = () => {
   const [outstandingAmount, setOutstandingAmount] = useState('');
   const [outstandingAmountOperator, setOutstandingAmountOperator] =
     useState('');
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);

@@ -33,7 +33,7 @@ import { BlurView } from '../../BlurView';
 import {
   dispatch,
   getDateFilters,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   PaymentDetailsResponse,
   PaymentsTransactionsEntity,
   SelectedDateFilterType,
@@ -51,7 +51,7 @@ import { downloadText } from '@zonofi/shared';
 interface PaymentsScreenProps {}
 
 const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
   const [getCustomersList] = useLazyGetCustomerSearchRecordsQuery();
   const [getPaymentsTransactionsAggregatedData] =

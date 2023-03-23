@@ -11,7 +11,7 @@ import {
   SelectedDateFilterType,
   useAppSelector,
   useLazyDownloadDueByCustomersQuery,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
@@ -21,7 +21,7 @@ import { downloadText } from '@zonofi/shared';
 const ViewAllCustomer = () => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_CUSTOMER];
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [downloadFile, downloadResponse] = useLazyDownloadDueByCustomersQuery();
   const [data, setData] = useState([]);
   const [startRecord, setStartRecord] = useState(0);

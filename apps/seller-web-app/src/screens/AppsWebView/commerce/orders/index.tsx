@@ -58,8 +58,8 @@ const CommerceOrderAppWebView: React.FC<OrderScreenProps> = ({
                         : linkedWorkspace?.clientWorkspaceId
                     }
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                    inviteId={selectedPrincipal.inviteId}
-                    principalId={selectedPrincipal.id}
+                    inviteId={selectedPrincipal?.inviteId}
+                    principalId={selectedPrincipal?.id}
                     principalWorkspaceId={
                       route?.params?.salesPage
                         ? workspaceData?.id

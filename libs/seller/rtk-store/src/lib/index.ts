@@ -32,3 +32,4 @@ export * from './threads';
 export * from './cfa';
 export * from './division';
 export * from './session';
+export * from './filter';

@@ -421,4 +421,4 @@ export interface LineCountBySkuTypeEntity {
   linesOpted: number;
 }
 
-export type LatestOrderDetailsResponse = Array<LatestOrderDetailsData>
+export type LatestOrderDetailsResponse = Array<LatestOrderDetailsData>;

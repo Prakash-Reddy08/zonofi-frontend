@@ -15,31 +15,32 @@ import { colors } from './colors';
 import { FilterIcon } from '../Icons';
 import { SmartFilterGradiantButton } from './GradiantButton';
 import { SmartFilterSearchBar } from './SearchBar';
-import {
-  useAppSelector,
-  dispatch,
-  userOperations,
-  customersList,
-  getFilters,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  updateListInputItem,
-  updateListSearchInputItem,
-  updateAppliedFilters,
-  updateBooleanInputItem,
-  BooleanInputItemOptions,
-  addBooleanInputItem,
-  hierarchyRoutesList,
-  getSelectedPrincipal,
-  addStringInputItems,
-  updateStringInputItems,
-  productsList,
-  divisionsList,
-} from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
 import { connect } from 'react-redux';
+import {
+  getWorkspaceId,
+  useLazyFilterDivisionListQuery,
+  useLazyFilterHierarchyListQuery,
+  useLazyFilterCustomerListQuery,
+  useLazyFilterProductsListQuery,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  BooleanInputItemOptions,
+  useAppSelector,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  dispatch,
+  addBooleanInputItem,
+  addStringInputItems,
+  getFilters,
+  updateBooleanInputItem,
+  updateListSearchInputItem,
+  updateListInputItem,
+  updateStringInputItems,
+  updateAppliedFilters,
+} from '@zonofi/seller-rtk-store';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -54,18 +55,18 @@ interface SmartFilterProps {
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
-  workspaceId,
   listInputItemOptions,
-  customersList,
-  productsList,
-  divisionsList,
   booleanInputItemOptions,
   stringInputItemOptions,
-  hierarchyRoutesList,
   salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [customersList] = useLazyFilterCustomerListQuery();
+  const [divisionsList] = useLazyFilterDivisionListQuery();
+  const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
+  const [productsList] = useLazyFilterProductsListQuery();
 
   useEffect(() => {
     listInputItemOptions &&
@@ -80,7 +81,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.products:
             salesPage
               ? productsList({
-                  workspaceId: workspaceId,
+                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
                 })
               : productsList({
                   sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -365,18 +366,4 @@ const styles = StyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  return {
-    workspaceId: user.workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  customersList: customersList,
-  hierarchyRoutesList: hierarchyRoutesList,
-  productsList: productsList,
-  divisionsList: divisionsList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);
+export default SmartFilter;

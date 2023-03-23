@@ -26,7 +26,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
 import { BlurView } from '../../BlurView';
 import {
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   PaymentIdRequest,
   PaymentsRequest,
   RecordDetails,
@@ -42,7 +42,7 @@ import {
 import { downloadPdf } from '@zonofi/shared';
 
 const PaymentsDetailsScreen = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
   const [getPaymentsTransactionsDataRecordById] =
     useLazyGetIndividualPaymentsQuery();

@@ -1,4 +1,3 @@
-//@ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { View, Dimensions, Text } from 'react-native';
 import {
@@ -27,18 +26,20 @@ import {
   eventsOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import { MarketPromotionLabel, AnalyticsService } from '@zonofi/seller-helpers';
-import {getEvents, store} from '@zonofi/seller-rtk-store'
+import { getEvents, store } from '@zonofi/seller-rtk-store';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+
+const MarketPromotionLabel = 'Marketing Promotions';
 
 const ChatsLayout = (props) => {
   const { width, height } = Dimensions.get('window');
   const [channelItem, setChannelItem] = useState();
   const [showChannelDetails, setShowChannelDetails] = useState(false);
   const [showEvents, setShowEvents] = useState(true);
-  const events = useAppSelector(() => getEvents(store.getState()))
+  const events = useAppSelector(() => getEvents(store.getState()));
   const linkTo = useLinkTo();
   const route = useRoute();
-  
+
   console.log('Utkarsha routes', route);
   //@ts-ignore
   const channelID = route?.params?.channelID ?? '';
@@ -218,10 +219,12 @@ const ChatsLayout = (props) => {
             events={events}
             lastRefreshedDateTime={lastRefreshedDateTime}
             selectedPrincipal={''}
+            workspaceObject={props?.workspaceData}
           />
         </View>
       );
     }
+    return null;
   };
 
   return (

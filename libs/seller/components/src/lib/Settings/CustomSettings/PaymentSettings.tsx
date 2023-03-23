@@ -102,7 +102,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
         <PreferenceSelectionCard
-          iconName={SVGS.Bank}
+          iconName={SVGS.BankIcon}
           paymentType={PaymentMode.Net_Banking}
           isSelected={settings?.netBanking}
           onChange={setPaymentPreferences}

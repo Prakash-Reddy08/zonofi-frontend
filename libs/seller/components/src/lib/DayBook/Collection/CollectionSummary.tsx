@@ -10,7 +10,7 @@ import {
   getDateFilters,
   SelectedDateFilterType,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useLazyGetCollectionReportQuery,
   useLazyGetCollectionReportSummaryQuery,
   useLazyDownloadTeamMemberCollectionQuery,
@@ -47,7 +47,7 @@ const CollectionSummary = () => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
     selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY];
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCollectionReport, response] = useLazyGetCollectionReportQuery();
   const [fetchSummary, summaryResponse] =
     useLazyGetCollectionReportSummaryQuery();

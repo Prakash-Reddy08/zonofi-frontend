@@ -33,7 +33,7 @@ import { SendTemplateModal } from '../ZonoMoneyCustomers/Reminders';
 import {
   dispatch,
   getDateFilters,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   SelectedDateFilterType,
   updateDateFilter,
   useAppSelector,
@@ -55,7 +55,7 @@ interface SelectState {
 interface InvoiceScreenProps {}
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentInvoiceRecords] = useLazyGetInvoiceListQuery();
   const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
   const [getUploadInvoiceHistory] = useLazyGetUploadHistoryQuery();
