@@ -32,13 +32,6 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
 
-  // React.useEffect(() => {
-  //   if (response?.isSuccess)
-  //     fetchActiveOrder({
-  //       sellerWorkspaceId: selectedPrincipal?.sellerId,
-  //       customerInviteId: selectedPrincipal?.inviteId,
-  //     });
-  // }, [response]);
 
   const changeQuantity = (action: Action) => {
     !response.isLoading &&
@@ -86,20 +79,20 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           {Strings.SKU_NUMBER_X.replace('X', item.sku)}
         </Text>
         <View>
-        <View style={{flexDirection: 'row'}}>
-        <Text style={[styles.regular16White, styles.pTop3]}>
-          {item.skuName}
-        </Text>
-        <View style={styles.pTop3}> 
-        { item.discount && <EasyIcon 
-                            type="material-community"
-                            name="sale"
-                            size={20}
-                            color= {colors.darkGunmetal.tertiary} />
-        }
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={[styles.regular16White, styles.pTop3]}>
+              {item.skuName}
+            </Text>
+            <View style={styles.pTop3}>
+              {item.discount && <EasyIcon
+                type="material-community"
+                name="sale"
+                size={20}
+                color={colors.darkGunmetal.tertiary} />
+              }
+            </View>
+          </View>
         </View>
-        </View>
-        </View>  
         <Text style={[styles.regular14White, styles.pTop5, styles.pBottom10]}>
           {item.skuName}
         </Text>
@@ -109,12 +102,12 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
               <Text style={styles.regular24White}>
                 {Strings.AMOUNT_RUPPES.replace(
                   'X',
-                    item.unitPrice.toLocaleString()
+                  item.unitPrice.toLocaleString()
                 )}
               </Text>
 
               <Text
-                style={[  
+                style={[
                   styles.regular14Manatee,
                   styles.strikeThroughTextDecoration,
                 ]}
@@ -149,8 +142,8 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
             size={22}
           />
         </TouchableOpacity>
-        
-        <View style={styles.counterContainer}> 
+
+        <View style={styles.counterContainer}>
           <EasyIcon
             onPress={() => {
               changeQuantity(Action.delete);
@@ -176,9 +169,9 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
             color={colors.white.color}
             style={styles.incrementButtons}
           />
-          </View>
         </View>
       </View>
+    </View>
   );
 };
 
@@ -239,7 +232,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-    counterContainer: {
+  counterContainer: {
     flexDirection: 'row',
     backgroundColor: colors.onyx.color,
     borderRadius: 6,

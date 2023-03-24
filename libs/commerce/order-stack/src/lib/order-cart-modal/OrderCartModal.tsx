@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import { Divider } from 'react-native-paper';
 import EasyIcon from 'react-native-easy-icon';
 import { OrderCartItemList } from '../order-cart-item-list/OrderCartItemList';
 import { useRTKStore } from '@zonofi/seller-utilities';
-import {PNGS} from '@zonofi/commerce-design-system'
+import { PNGS } from '@zonofi/commerce-design-system'
 import {
   colors,
   fontConfig,
@@ -40,27 +40,27 @@ export interface OrderCartModalProps { }
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const activeOrder = useAppSelector(getActiveOrder);
-  const [modalVisible, setModalVisible] = useState(true)
+  const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] = useState(false)
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
-      amount: activeOrder?.orderLine?.length || 0,
+      amount: activeOrder?.totalQuantity,
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.totalWithTax),
+      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.totalWithTax?.toLocaleString()),
     },
 
     {
       title: Strings.NET_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.total),
+      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.total.toLocaleString()),
     },
   ];
 
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
-      amount: 50000,
+      amount: activeOrder?.subTotal,
       type: OperationType.NONE,
     },
     {
@@ -70,49 +70,25 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
     },
     {
       label: Strings.TOTAL_ORDER_VALUE,
-      amount: 45600,
+      amount: activeOrder?.subTotalWithTax,
       type: OperationType.NONE,
     },
     {
       label: Strings.TAX,
-      amount: 3400,
+      amount: activeOrder?.taxAmount,
       type: OperationType.ADD,
-    },
-    {
-      label: Strings.TOTAL_TAX,
-      amount: 3400,
-      type: OperationType.ADD,
-    },
+    }
   ];
 
-  const calculateSummary = (
-    paymentSummaryItems: {
-      label: any;
-      amount: number;
-      type: string;
-    }[]
-  ) => {
-    let total = 0;
-    paymentSummaryItems.forEach((val) => {
-      if (val.type === OperationType.ADD) {
-        total = total + val.amount;
-      } else if (val.type === OperationType.SUBTRACT) {
-        total = total - val.amount;
-      } else {
-        total = total + val.amount;
-      }
-    });
 
-    return total;
-  };
   const parseText = (paymentSummaryItem: {
     label: any;
-    amount: number;
+    amount: number | undefined;
     type: string;
   }) => {
     let value = Strings.AMOUNT_RUPPES.replace(
       'X',
-      paymentSummaryItem.amount.toLocaleString()
+      paymentSummaryItem?.amount?.toLocaleString()
     );
     let color = colors.white.color;
 
@@ -172,102 +148,102 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
           <Divider style={styles.divider} />
           <View style={styles.flexRowCenter}>
             {cartSummaryItems.map((val) => (
-                <View style={val.title !== 'Net Order Value' ? styles.summaryItemContainer : styles.summaryItemContainer2} >
+              <View style={val.title !== 'Net Order Value' ? styles.summaryItemContainer : styles.summaryItemContainer2} >
                 <Text style={styles.regularSilver12}>{val.title}</Text>
                 <Text style={val.title !== 'Net Order Value' ? styles.regularWhite18 : styles.regularGreen18}>{val.amount}</Text>
               </View>
             ))}
           </View>
-          <OrderCartItemList activeOrder={activeOrder} />
-          {modalVisible && 
-      <View
-      style={styles.paymentModal}
-      >
-      <TouchableOpacity
-        onPress={() => {
-          setModalVisible(false);
-        }}
-      >
-        <Image 
-          source={{uri: PNGS.ArrowDown }} 
-          style={styles.arrowDown}
-        />
-      </TouchableOpacity>
-      <View style={styles.footerContainer}>
-        <Text style={styles.BoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
-        <Divider style={styles.divider} />
-
-        {paymentSummary.map((val) => (
-          <View style={styles.summaryItemContainer3}>
-            <Text style={styles.manteeRegular14}>{val.label}</Text>
-
-            <Text
-              style={[
-                styles.semiBold16,
-                {
-                  color: parseText(val).color,
-                },
-              ]}
+          <OrderCartItemList orderLine={activeOrder?.orderLine || []} />
+          {paymentSummaryModalVisible &&
+            <View
+              style={styles.paymentModal}
             >
-              {parseText(val).value}
-            </Text>
-          </View>
-        ))}
-        <Divider style={styles.divider} />
+              <TouchableOpacity
+                onPress={() => {
+                  setPaymentSummaryModalVisible(false);
+                }}
+              >
+                <Image
+                  source={{ uri: PNGS.ArrowDown }}
+                  style={styles.arrowDown}
+                />
+              </TouchableOpacity>
+              <View style={styles.footerContainer}>
+                <Text style={styles.BoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
+                <Divider style={styles.divider} />
 
-        <View style={styles.paymentTotalContainer}>
-          <View>
-            <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
-            <Text style={[styles.regularWhite12, styles.pTop10]}>
-              {Strings.INCLUDING_ALL_TAXES}
-            </Text>
-          </View>
+                {paymentSummary.map((val) => (
+                  <View style={styles.summaryItemContainer3}>
+                    <Text style={styles.manteeRegular14}>{val.label}</Text>
 
-          <Text style={styles.munsellGreenBold22}>
-            {Strings.AMOUNT_RUPPES.replace(
-              'X',
-              calculateSummary(paymentSummary).toLocaleString()
-            )}
-          </Text>
+                    <Text
+                      style={[
+                        styles.semiBold16,
+                        {
+                          color: parseText(val).color,
+                        },
+                      ]}
+                    >
+                      {parseText(val).value}
+                    </Text>
+                  </View>
+                ))}
+                <Divider style={styles.divider} />
+
+                <View style={styles.paymentTotalContainer}>
+                  <View>
+                    <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
+                    <Text style={[styles.regularWhite12, styles.pTop10]}>
+                      {Strings.INCLUDING_ALL_TAXES}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.munsellGreenBold22}>
+                    {Strings.AMOUNT_RUPPES.replace(
+                      'X',
+                      activeOrder?.subTotalWithTaxAmount?.toLocaleString()
+                    )}
+                  </Text>
+                </View>
+                <View style={styles.paymentTotal}>
+                  <View>
+                    <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
+                    <Text style={styles.munsellGreenBold22}>
+                      {Strings.AMOUNT_RUPPES.replace(
+                        'X',
+                        activeOrder?.subTotalWithTaxAmount?.toLocaleString()
+                      )}
+                    </Text>
+                  </View>
+                  <View style={styles.orderButtonContainer}>
+                    <Button
+                      text={Strings.PLACE_ORDER}
+                      variant="gradient"
+                      gradientColors={Object.values(colors.blueGreenLinearGradient)}
+                      textStyle={styles.BoldWhite16}
+                      style={styles.orderButton}
+                    />
+                  </View>
+
+                </View>
+              </View>
+            </View>
+          }
+          {!paymentSummaryModalVisible &&
+            <TouchableOpacity
+              onPress={() => {
+                setPaymentSummaryModalVisible(true);
+              }}
+            >
+              <View style={{ height: 68 }} />
+              <Image
+                source={{ uri: PNGS.ArrowUp }}
+                style={styles.arrowUp}
+              />
+            </TouchableOpacity>
+          }
         </View>
-        <View style={styles.paymentTotal}>
-          <View>
-            <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
-            <Text style={styles.munsellGreenBold22}>
-            {Strings.AMOUNT_RUPPES.replace(
-              'X',
-              calculateSummary(paymentSummary).toLocaleString()
-            )}
-            </Text>
-          </View>
-          <View style={styles.orderButtonContainer}>
-            <Button
-              text={Strings.PLACE_ORDER}
-              variant="gradient"
-              gradientColors={Object.values(colors.blueGreenLinearGradient)}
-              textStyle={styles.BoldWhite16}
-              style={styles.orderButton}
-            />
-          </View>
-          
-        </View>
-      </View>
-    </View>
-     }
-     {!modalVisible && 
-       <TouchableOpacity
-       onPress={() => {
-         setModalVisible(true);
-       }}
-     >
-      <div style={{height:68}} />
-       <Image 
-         source={{uri: PNGS.ArrowUp }} 
-         style={styles.arrowUp}
-       />
-     </TouchableOpacity>
-     } 
-      </View>
       </View>
     </ReactNativeModal>
   );
@@ -335,7 +311,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
-    summaryItemContainer: {
+  summaryItemContainer: {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
@@ -427,18 +403,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   arrowDown: {
-    alignSelf: 'center', 
+    alignSelf: 'center',
     position: 'absolute',
     transition: 'width 3s',
     transitionDelay: '1s',
-    top: -18,   
+    top: -18,
     height: 36,
     width: 36,
   },
   arrowUp: {
-    alignSelf: 'center', 
+    alignSelf: 'center',
     position: 'absolute',
-    top: -30,   
+    top: -30,
     height: 36,
     width: 36,
   },
@@ -447,10 +423,10 @@ const styles = StyleSheet.create({
     paddingVertical: 19,
   },
   orderButton: {
-    width: 277, 
+    width: 277,
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 19,
     borderRadius: 6,
-  },   
+  },
 });

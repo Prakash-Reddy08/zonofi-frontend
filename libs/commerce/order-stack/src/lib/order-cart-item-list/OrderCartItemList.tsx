@@ -1,29 +1,29 @@
 import React from 'react';
-import { ActiveOrderResponse } from '@zonofi/seller-rtk-store';
-import {colors} from '@zonofi/shared';
+import { ActiveOrderResponse, OrderLine } from '@zonofi/seller-rtk-store';
+import { colors } from '@zonofi/shared';
 
-import {FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { OrderCartItem } from '../order-cart-item/OrderCartItem';
 
 /* eslint-disable-next-line */
 export interface OrderCartItemListProps {
-  activeOrder: ActiveOrderResponse | null;
+  orderLine: OrderLine[];
 }
 
 
 export const OrderCartItemList: React.FC<OrderCartItemListProps> = ({
-  activeOrder,
+  orderLine,
 }) => {
   return (
-      <FlatList
-        data={activeOrder?.orderLine}
-        style={styles.container}
-        ItemSeparatorComponent={({}) => <Divider style={styles.divider} />}
-        renderItem={({ index, item, separators }) => (
-          <OrderCartItem item={item} />
-        )}
-      />
+    <FlatList
+      data={orderLine}
+      style={styles.container}
+      ItemSeparatorComponent={({ }) => <Divider style={styles.divider} />}
+      renderItem={({ index, item, separators }) => (
+        <OrderCartItem item={item} />
+      )}
+    />
   );
 };
 

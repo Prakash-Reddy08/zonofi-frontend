@@ -367,12 +367,12 @@ export interface ActiveOrderResponse {
   documentDate: any;
   status: string;
   orderConfirmationETA: string;
-  subTotal: string;
-  subTotalWithTax: string;
+  subTotal: number;
+  subTotalWithTax: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
   total: string;
-  totalWithTax: string;
+  totalWithTax: number;
   fullFillmentLocationId: string;
   createdAt: string;
   updatedAt: string;

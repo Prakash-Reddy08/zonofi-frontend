@@ -56,7 +56,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
           <Text style={styles.fontWhite14}>
-            {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
+            {currencyFormat.format(orderDetails?.subTotalWithTax)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', width: '15%' }}>
