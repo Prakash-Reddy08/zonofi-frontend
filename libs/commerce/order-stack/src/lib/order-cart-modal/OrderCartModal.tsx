@@ -193,8 +193,8 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
 
                 <View style={styles.paymentTotalContainer}>
                   <View>
-                    <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
-                    <Text style={[styles.regularWhite12, styles.pTop10]}>
+                    <Text style={styles.BoldWhite22}>{Strings.TOTAL}</Text>
+                    <Text style={[styles.regularWhite12]}>
                       {Strings.INCLUDING_ALL_TAXES}
                     </Text>
                   </View>
@@ -208,7 +208,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                 </View>
                 <View style={styles.paymentTotal}>
                   <View>
-                    <Text style={styles.munsellGreenBold22}>{Strings.TOTAL}</Text>
+                    <Text style={styles.BoldWhite16}>{Strings.Total_Amount}</Text>
                     <Text style={styles.munsellGreenBold22}>
                       {Strings.AMOUNT_RUPPES.replace(
                         'X',
@@ -359,6 +359,12 @@ const styles = StyleSheet.create({
     marginTop: 5,
     textAlign: 'center',
   },
+  BoldWhite22: {
+    ...fontConfig.default.bold,
+    color: colors.white.color,
+    fontSize: 22,
+    marginTop: 5,
+   },
   regularWhite12: {
     color: colors.white.color,
     fontSize: 12,
