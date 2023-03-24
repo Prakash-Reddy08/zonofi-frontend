@@ -185,11 +185,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           },
           workspaceId: selectedPrincipal.sellerId,
         });
-      closeDrawer();
-      setFacetEdit(false);
-      isValid && setProductData(emptyState);
-    } else {
-      setFacetEdit(true);
     }
   }, [submitPostProduct?.isSuccess]);
 
@@ -218,6 +213,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           })
         );
       }
+      closeDrawer();
+      setFacetEdit(false);
+      isValid && setProductData(emptyState);
+    } else {
+      setFacetEdit(true);
     }
   }, [addDivisionsToProductResponse]);
 
