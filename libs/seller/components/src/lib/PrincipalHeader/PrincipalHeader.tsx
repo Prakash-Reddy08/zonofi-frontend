@@ -125,7 +125,14 @@ const PrincipalHeader = ({
     navigation.reset({
       routes: [{ name: 'Principal' }],
     });
-    navigation.navigate(screen, params);
+    // navigation.navigate(screen, params);
+    if (params) {
+      const paramss = Object.values(params).join('&');
+      linkTo(`/admin/principal/${screen}?${paramss}`);
+    } else {
+      linkTo(`/admin/principal/${screen}`);
+    }
+
     setIsSearchActive(false);
     setText('');
     dispatchSearchKey('');

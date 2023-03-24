@@ -33,6 +33,8 @@ import {
 } from '@zonofi/seller-store';
 import { envConfig } from '@zonofi/seller-helpers';
 import ProductsLayout from '../../screens/Sales/ProductsLayout';
+import { GradientView } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const Principal = createStackNavigator();
 
@@ -149,6 +151,38 @@ const PrincipalsNavigator = (props) => {
           }}
         />
       )}
+      <Principal.Screen
+        name="NotFoundPrincipal"
+        component={() => (
+          <GradientView
+            style={{ alignItems: 'center', justifyContent: 'center' }}
+          >
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <Icon
+                name="shield-lock"
+                type="material-community"
+                color="white"
+                size={120}
+              />
+              <Text
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 22,
+                  fontWeight: 'bold',
+                  color: 'white',
+                  marginTop: 60,
+                }}
+              >
+                Sorry, you don't have permission to access this resource.
+              </Text>
+            </View>
+          </GradientView>
+        )}
+        options={{
+          header: () => <PrincipalHeader />,
+          title: 'Access Denied',
+        }}
+      />
     </Principal.Navigator>
   );
 };

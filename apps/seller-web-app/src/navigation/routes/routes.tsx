@@ -6,6 +6,8 @@ import {
   useNavigationState,
   RouteProp,
   useLinkTo,
+  getPathFromState,
+  LinkingOptions,
 } from '@react-navigation/native';
 import {
   createStackNavigator,
@@ -29,6 +31,7 @@ import {
   dispatch,
   clearSession,
   eventsOperations,
+  Api,
 } from '@zonofi/seller-store';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
@@ -66,10 +69,53 @@ import Icon from 'react-native-easy-icon';
 import queryString from 'query-string';
 
 import _ from 'lodash';
+import { GradientView, LinkingConfig } from '@zonofi/shared';
+import { rbacConfig } from 'libs/shared/src/lib/rbac';
+import app from '../../app/app';
 
 const env = envConfig.getConfigValue('ENV');
+
+const regenrateToken = () => {
+  Api.post('regenerate/token', tokens).then((res) => {
+    if (res.status === 200) {
+      dispatch(
+        authenticationTokenOperations.writeAuthenticationTokenData({
+          param: 'token',
+          value: res.data.token,
+        })
+      );
+      dispatch(
+        authenticationTokenOperations.writeAuthenticationTokenData({
+          param: 'refreshToken',
+          value: res.data.refreshToken,
+        })
+      );
+      for (const req of requestQueue) {
+        Api(req);
+      }
+      isTokenRefreshing = false;
+      return Api(originalRequest);
+    } else if (res?.status === 401) {
+      dispatch(userOperations.logout());
+      //@ts-ignore
+      //TO-DO
+      // if (res?.message?.includes('Error verifying refreshToken')) {
+      //   AlertMessage('ERROR', 'Session expired, please relogin');
+      // } else {
+      //   AlertMessage(
+      //     'ERROR',
+      //     'Too many active sessions found. Please relogin'
+      //   );
+      // }
+    } else if (res.status === 422 || !tokens.refreshToken) {
+      dispatch(userOperations.logout());
+    }
+    isTokenRefreshing = false;
+  });
+};
 const WorkspaceListVertical = (props) => {
   const { workspaces, workspaceId } = props;
+
   return (
     <>
       {workspaces.map((workspace, key) => {
@@ -281,8 +327,27 @@ const getValidPath = (path: string) => {
   return path;
 };
 
+const getLinkingPathOptions = (): Pick<
+  LinkingOptions<any>,
+  'getStateFromPath' | 'getPathFromState'
+> => {
+  let currentUrl = '';
+
+  return {
+    getStateFromPath: (path, config) => {
+      currentUrl = path;
+      console.log(currentUrl, 'CURRURL1');
+      return getStateFromPath(currentUrl, config);
+    },
+    getPathFromState: (state, config) => {
+      const path = getPathFromState(state, config);
+      console.log(path, currentUrl, state, 'CURRURL');
+      return path === '/NotFound' ? currentUrl : path;
+    },
+  };
+};
 const linking = {
-  prefixes: ['zono://'], // Todo: YKS - Read documentation
+  // Todo: YKS - Read documentation
   config: {
     screens: {
       AuthStack: {
@@ -338,6 +403,7 @@ const linking = {
               products: {
                 path: 'products',
               },
+              NotFoundPrincipal: '*',
             },
           },
           sales: {
@@ -613,6 +679,7 @@ const linking = {
           batchlog: {
             path: '/imports/batchlog',
           },
+          NotFound: '*',
         },
       },
       CreateWorkspace: {
@@ -653,20 +720,21 @@ const linking = {
       },
     },
   },
-  getStateFromPath(path, config) {
-    // You can perform own checks on the path
-    // console.log('in get state from path', path, config);
-    let redirectPaths = {
-      // '/out': '/login',
-      '/channels': '/admin/channels',
-      '/chat': '/admin/channels/chat',
-      '/admin/chat': '/admin/channels/chat',
-      '/admin/teaminvites/addTeams': '/admin/teaminvites/sentTeamInvitesList',
-    };
-    path = redirectPaths[path] ? redirectPaths[path] : path;
-    path = getValidPath(path);
-    return getStateFromPath(path, config);
-  },
+  ...getLinkingPathOptions(),
+  // getStateFromPath(path, config) {
+  //   // You can perform own checks on the path
+  //   // console.log('in get state from path', path, config);
+  //   let redirectPaths = {
+  //     // '/out': '/login',
+  //     '/channels': '/admin/channels',
+  //     '/chat': '/admin/channels/chat',
+  //     '/admin/chat': '/admin/channels/chat',
+  //     '/admin/teaminvites/addTeams': '/admin/teaminvites/sentTeamInvitesList',
+  //   };
+  //   path = redirectPaths[path] ? redirectPaths[path] : path;
+  //   path = getValidPath(path);
+  //   return getStateFromPath(path, config);
+  // },
 };
 
 type AppStackParamList = {
@@ -691,6 +759,60 @@ type AppProps = {
 };
 
 const AppStack = createStackNavigator<AppStackParamList>();
+
+const getLinking = (linking: LinkingConfig) => {
+  // if (user.role) {
+  //   switch (user.role) {
+  //     case RBACRoles.ROLE1:
+  const moduleConfig = rbacConfig.roles.role1.module;
+  let appScreensObject = { ...linking.config.screens.App.screens };
+  const appScreens = Object.keys(appScreensObject);
+
+  const link = {};
+
+  moduleConfig.forEach((module) => {
+    appScreens.forEach((routeModuleName) => {
+      if (module.name === routeModuleName) {
+        if (appScreensObject[routeModuleName]) {
+          const moduleEntities = module.entities.map((val) => val.path);
+          console.log(
+            moduleEntities,
+            appScreensObject[routeModuleName],
+            'LINKER12'
+          );
+
+          link[routeModuleName] = {
+            path: routeModuleName,
+            screens: _.pick(
+              appScreensObject[routeModuleName]?.screens,
+              moduleEntities
+            ),
+          };
+
+          if (routeModuleName === 'principal') {
+            link[routeModuleName].screens = {
+              ...link[routeModuleName].screens,
+              selectPrincipal: {
+                path: 'selectPrincipal',
+              },
+              NotFoundPrincipal: '*',
+            };
+          }
+        }
+      }
+    });
+  });
+
+  appScreensObject = {
+    home: 'home',
+    ...link,
+    NotFound: '*',
+  };
+
+  linking.config.screens.App.screens = appScreensObject;
+  console.log(linking, 'LINKING');
+  return linking;
+};
 const AppStackWithLayout = WithLayout((props) => {
   return (
     <View
@@ -711,6 +833,42 @@ const AppStackWithLayout = WithLayout((props) => {
         }}
       >
         {getAppStackScreens(screens)}
+        <Stack.Screen
+          name="NotFound"
+          options={{
+            title: 'Access Denied',
+          }}
+          component={({ route }) => {
+            return (
+              <GradientView
+                style={{ alignItems: 'center', justifyContent: 'center' }}
+              >
+                <View
+                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Icon
+                    name="shield-lock"
+                    type="material-community"
+                    color="white"
+                    size={120}
+                  />
+                  <Text
+                    style={{
+                      fontFamily: 'Fira Sans',
+                      fontSize: 22,
+                      fontWeight: 'bold',
+                      color: 'white',
+                      marginTop: 60,
+                    }}
+                  >
+                    Sorry, you don't have permission to access this resource.
+                  </Text>
+                </View>
+              </GradientView>
+            );
+          }}
+        />
+
         {/* <Stack.Screen
           name="channelDetails"
           component={Chats}
@@ -906,7 +1064,8 @@ function Routes({
   //   threadCount,
   //   channelCount,
   // );
-
+  //@ts-ignore
+  const newLinking = getLinking(linking);
   return (
     <View
       style={{
@@ -916,7 +1075,7 @@ function Routes({
     >
       <NavigationContainer
         //@ts-ignore
-        linking={linking}
+        linking={newLinking}
         ref={navigatorRef}
         onReady={() => {
           // console.log('in ready', NavigationService.getCurrentRoute());
@@ -1060,6 +1219,7 @@ const renderAppSidebar = (
   channelCount,
   isInZonoMoney
 ) => {
+  const linkTo = useLinkTo();
   const getPathAndParamsFromLocation = (location) => {
     // const queryString = require('query-string');
     const path = encodeURI(location.pathname.substr(1));
@@ -1090,13 +1250,19 @@ const renderAppSidebar = (
           key={key}
           style={{ marginTop: 8 }}
           onPress={() => {
-            navigation.reset({
-              routes: [{ name: 'channels' }],
-            });
+            // navigation.reset({
+            //   routes: [{ name: 'channels' }],
+            // });
             if (`${prop.path}` === 'invites') {
               navigation.navigate('invites', { screen: 'customers' });
             } else {
-              navigation.navigate('App', { screen: `${prop.path}` });
+              // setTimeout(() => {
+              //   linkTo(`/admin/${prop.path}`);
+              // }, 100);
+              // setTimeout(() => {
+              linkTo(`/admin/${prop.path}`);
+              // }, 10);
+              // navigation.navigate('App', { screen: `${prop.path}` });
             }
           }}
         >

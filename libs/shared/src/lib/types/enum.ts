@@ -265,3 +265,18 @@ export enum RouteType {
   SALES = 'S',
   PRINCIPAL = 'P',
 }
+
+export enum RBACRoles {
+  WAREHOUSE_CFA = 'CFA',
+  ADMIN = 'admin',
+  SALESREP = 'salesRep',
+  ALL = 'ALL',
+  ROLE1 = 'role1',
+  ROLE2 = 'role2',
+}
+
+export enum RBACPermissions {
+  READ = 'read',
+  WRITE = 'write',
+  VIEW = 'view',
+}

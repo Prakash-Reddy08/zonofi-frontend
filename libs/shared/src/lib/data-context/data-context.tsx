@@ -1,5 +1,6 @@
 import React, { createContext, useState } from 'react';
-import { SharedContext } from '../types';
+import { rbacConfig } from '../rbac';
+import { RBACConfig, SharedContext } from '../types';
 export interface DataContextProps {
   children: JSX.Element;
 }
@@ -12,6 +13,7 @@ const initialState: SharedContext = {
 export const SharedDataContext = createContext<Record<string, any>>({});
 export function SharedDataProvider({ children }: DataContextProps) {
   const [sharedContext, setSharedContext] = useState(initialState);
+
   return (
     <SharedDataContext.Provider value={{ sharedContext, setSharedContext }}>
       {children}

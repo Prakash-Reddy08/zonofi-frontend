@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   getSelectedPrincipal,
@@ -24,6 +24,7 @@ const PrincipalSelectionScreen = ({
 }) => {
   const route = useRoute();
   const navigation = useNavigation();
+  const linkTo = useLinkTo();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [principalData, setPrincipalData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -39,10 +40,11 @@ const PrincipalSelectionScreen = ({
   }, [workspaceData?.id]);
 
   const navigateTo = (screen, params) => {
-    navigation.reset({
-      routes: [{ name: 'Principal' }],
-    });
-    navigation.navigate('ledger', params);
+    // navigation.reset({
+    //   routes: [{ name: 'Principal' }, { name: 'NotFoundPrincipal' }],
+    // });
+    // navigation.navigate('ledger', params);
+    linkTo(`/admin/principal/ledger`);
   };
 
   React.useEffect(() => {
