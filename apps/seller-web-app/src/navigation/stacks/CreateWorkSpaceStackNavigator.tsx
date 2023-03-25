@@ -7,7 +7,6 @@ import {
   CreateWorkspaceLayout,
   SuccessWorkspaceLayout,
 } from '../../screens';
-
 import React from 'react';
 
 export type CreateWorkspaceStackParamList = {

@@ -7,17 +7,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
 import Icon from 'react-native-easy-icon';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import DateInput from '../EInvoices/DatePicker';
 import Header from '../EInvoices/header';
-import {
-  importOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import moment from 'moment';
 import RenderTableList from './RenderTableList';
 import Popover from './Popover';
@@ -42,16 +36,8 @@ const taskStatus = {
   R: 'Retry',
   CR: 'Created',
 };
-const Imports = (props) => {
-  const {
-    // workspaceData,
-    uploadFile,
-    // importsList,
-    // isGSTCredentialProvided,
-    // user,
-    // getBatchesList,
-    // getAuthorizationToken,
-  } = props;
+const Imports = (props: { uploadFile: any }) => {
+  const { uploadFile } = props;
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
@@ -83,7 +69,7 @@ const Imports = (props) => {
   const buildData = async (payloadObj) => {
     const response = await getBatchesList({
       ...payloadObj,
-      workspaceId: '6a7b0da6-9bd6-41ee-b3aa-ad47b85dddd0',
+      workspaceId: workspaceData.id,
       pageNo: pageNo,
       pageSize: pageLimit,
       taskType: taskType,
@@ -130,8 +116,7 @@ const Imports = (props) => {
   const dateFilter = async () => {
     setPageNo(1);
     await buildData({
-      // workspaceId: user.workspaceId,
-      workspaceId: '6a7b0da6-9bd6-41ee-b3aa-ad47b85dddd0',
+      workspaceId: workspaceData.id,
       sortBy: 'creationTime',
       sortDirection: 'DESC',
       startDate: moment(startDate).format('DD/MM/YYYY'),
@@ -159,7 +144,7 @@ const Imports = (props) => {
       console.log('loadNextPage', ...args, isNextPage, pageNo);
       setIsNextPageLoading(false);
       let payloadObj = {
-        workspaceId: user.workspaceId,
+        workspaceId: workspaceData.id,
         pageNo: pageNo === 1 ? pageNo + 1 : pageNo,
         pageSize: pageLimit,
         taskType: taskType,
@@ -185,7 +170,7 @@ const Imports = (props) => {
     setSortBy(sortName);
     setSortType(type);
     let payloadObj = {
-      workspaceId: props.user.workspaceId,
+      workspaceId: workspaceData.id,
       pageNo: 1,
       pageSize: pageLimit,
       taskType: taskType,
@@ -367,7 +352,7 @@ const Imports = (props) => {
   const uploadImportsFiles = (files, type) => {
     uploadFile(
       {
-        workspaceId: user.workspaceId,
+        workspaceId: workspaceData.id,
         files,
         onSuccess: onUploadSuccess,
       },
@@ -1085,7 +1070,7 @@ const styles = EStyleSheet.create({
 // const mapStateToProps = () => {
 //   const user = userOperations.getUser();
 //   //@ts-ignore
-//   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+//   const workspaceData = workspacesOperations.getWorkspaceById(workspaceData.id);
 //   const isGSTCredentialProvided = !_isEmpty(
 //     workspaceData?.businessDetails?.gstPortalUserName
 //   );

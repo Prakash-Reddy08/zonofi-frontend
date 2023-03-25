@@ -2,8 +2,8 @@ import React, { Component } from 'react';
 import { View, Animated, TextInput, Platform, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
-import { isWeb } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
+import { isWeb } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 export class FloatingTextInput extends Component {
@@ -279,9 +279,9 @@ export class FloatingTextInput extends Component {
             !!this.props.isDeleteIconVisible && (
               <Icon
                 type="entypo"
+                name="circle-with-cross                "
                 //@ts-ignore
                 onPress={this.props.onDelete}
-                name="circle-with-cross"
                 color={'#34353e'}
                 size={30}
                 //@ts-ignore

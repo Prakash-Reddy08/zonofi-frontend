@@ -1,21 +1,21 @@
 import { AppName, DevicePlatform } from '@zonofi/shared';
 
 export interface User {
-  teamInviteId: any;
+  teamInviteId?: string;
   mobile: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email?: string;
   id: string;
   role: string;
-  profilePic: string;
-  contentType: string;
-  systemFirstName: string;
-  systemLastName: string;
-  city: string;
-  subtitle: string;
-  registeredOn: string;
-  address: string;
+  profilePic?: string;
+  contentType?: string;
+  systemFirstName?: string;
+  systemLastName?: string;
+  city?: string;
+  subtitle?: string;
+  registeredOn?: string;
+  address?: string;
   userType: string;
   token: string;
   refreshToken: string;

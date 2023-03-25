@@ -1,14 +1,19 @@
-import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import {
+  createEntityAdapter,
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { RootState } from '../../lib';
+import { CreateUserResponse, RootState, store } from '../../lib';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, User } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
 export interface UserAuthState {
-  userData?: User;
+  userData: User;
   isAuthenticated: boolean;
   error?: string;
   token?: string;
@@ -20,6 +25,18 @@ export interface UserAuthState {
 }
 
 export const initialUserAuthState: UserAuthState = {
+  userData: {
+    mobile: '',
+    firstName: '',
+    lastName: '',
+    id: '',
+    role: '',
+    userType: '',
+    token: '',
+    refreshToken: '',
+    isVerified: false,
+    integrationToken: '',
+  },
   isAuthenticated: false,
   otp: '',
   feedsScreenLastVisitedTime: 0,
@@ -65,9 +82,11 @@ export const userSlice = createSlice({
     updateLastMessageTimeToken(state, action: PayloadAction<number>) {
       state.lastMessageTimeToken = action?.payload;
     },
-
     addToken(state, action: PayloadAction<string>) {
       state.token = action?.payload;
+    },
+    updateUser(state, action: PayloadAction<CreateUserResponse>) {
+      state.userData = { ...state.userData, ...action.payload };
     },
   },
   extraReducers: (builder) => {
@@ -104,6 +123,7 @@ export const {
   storeFCMToken,
   updateToken,
   addToken,
+  updateUser,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -140,3 +160,16 @@ export const getIsAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isAuthenticated
 );
+
+export const userAdapter = createEntityAdapter<User>({
+  selectId: (user) => user.id,
+});
+
+export const userSelectors = userAdapter.getSelectors(
+  //@ts-ignore
+  (state: RootState) => state.user
+);
+
+export const getUser = () => {
+  return store.getState().userAuth.userData;
+};

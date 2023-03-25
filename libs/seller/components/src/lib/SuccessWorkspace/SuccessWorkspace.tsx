@@ -1,36 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { View, StatusBar } from 'react-native';
-import { connect } from 'react-redux';
-import { useTheme } from 'react-native-paper';
-
-import {
-  workspacesOperations,
-  sessionOperations,
-  userOperations,
-  dispatch,
-  WorkspacePayload,
-} from '@zonofi/seller-store';
 import SuccessScreen from './SuccessScreen';
+import {
+  dispatch,
+  getAllSessionData,
+  getWorkspace,
+  getWorkspaces,
+  selectWorkspace,
+  useAppSelector,
+  writeSessionData,
+} from '@zonofi/seller-rtk-store';
 
-interface Props {
-  getWorkspaces: (arg1) => void;
-  switchWorkspace: (arg1) => void;
-  workspaceData: WorkspacePayload;
-  isWorkspaceCreationFlowInApp: boolean;
-  navigation: any;
-  workspaceId: string;
-}
-
-const SuccessWorkspace = (props: Props) => {
-  const theme: any = useTheme();
-  const { colors } = theme;
-  const {
-    getWorkspaces,
-    workspaceData,
-    isWorkspaceCreationFlowInApp,
-    navigation,
-    workspaceId,
-  } = props;
+const SuccessWorkspace = (props: { workspaceId: string }) => {
+  const { workspaceId } = props;
+  const workspaceData = useAppSelector(getWorkspaces);
+  const workspace = useAppSelector(getWorkspace);
+  const sessionData = getAllSessionData();
+  const isWorkspaceCreationFlowInApp =
+    sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -48,7 +35,7 @@ const SuccessWorkspace = (props: Props) => {
   };
 
   const onClick = () => {
-    props.switchWorkspace(workspaceId);
+    dispatch(selectWorkspace(workspaceData.find((x) => x.id === workspaceId)));
 
     if (isWorkspaceCreationFlowInApp) {
       // if (!isWeb()) {
@@ -56,7 +43,7 @@ const SuccessWorkspace = (props: Props) => {
       //   navigation.jumpTo('App');
       // } else {
       dispatch(
-        sessionOperations.writeSessionData({
+        writeSessionData({
           param: 'isWorkspaceCreationFlowInApp',
           value: false,
         })
@@ -64,7 +51,7 @@ const SuccessWorkspace = (props: Props) => {
       // }
     } else {
       dispatch(
-        sessionOperations.writeSessionData({
+        writeSessionData({
           param: 'isSuccess',
           value: false,
         })
@@ -80,7 +67,7 @@ const SuccessWorkspace = (props: Props) => {
       <View style={{ flex: 1 }}>
         <SuccessScreen
           isLoading={isLoading}
-          title={workspaceData?.spaceName}
+          title={workspace?.spaceName}
           description={description}
           onClick={onClick}
         />
@@ -89,23 +76,4 @@ const SuccessWorkspace = (props: Props) => {
   );
 };
 
-const mapStateToProps = ({ sessionData }, props) => {
-  const { workspaceId } = props;
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
-  const isWorkspaceCreationFlowInApp =
-    sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;
-  return {
-    workspaceData: workspaceData,
-    isWorkspaceCreationFlowInApp,
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getWorkspaces: workspacesOperations.getWorkspacesFromServer,
-  switchWorkspace: workspacesOperations.switchWorkspace,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SuccessWorkspace);
+export default SuccessWorkspace;

@@ -1,30 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Modal } from 'react-native';
-import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import {
   useIsFocused,
   useLinkTo,
   useNavigation,
 } from '@react-navigation/native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-//Todo
 import Icon from 'react-native-easy-icon';
 import Header from './Header';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ListView from './ListView';
 import ListViewWeb from './ListView.web';
-import { GroupOperations } from '../GroupOperations';
-import {
-  AddTeamInviteContainer,
-  AddTeamInviteContainerWeb,
-} from '../AddTeamInvite';
+import { AddTeamInviteContainerWeb } from '../AddTeamInvite';
 import { BlurView } from '../BlurView';
 import {
-  getAllSentTeamInvites,
-  getPrincipalWorkspaceDetails,
   getUserData,
   getWorkspace,
   useAppSelector,
@@ -34,46 +25,24 @@ import {
   useUpdateInviteStatusMutation,
   useUpdateTeamMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
-// import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
 
-interface TeamLIstProps {
-  // getTeamInvite: (arg1) => void;
-  // teamInvitesList: ISentInvites[];
-  // workspaceData: WorkspacePayload;
-  // navigation: any;
-  // reInviteTeamMember: Function;
-  // promoteTeamMemberAsAdmin: Function;
-  // revokeAccessForTeamMember: Function;
-  // inviteTeam: Function;
-  // userData: any;
-}
+interface TeamLIstProps {}
 
 const isWebPlatform = isWeb();
 
 const SentTeamInviteListContainer = (props: TeamLIstProps) => {
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
-  // const workspaceId = useAppSelector(getWorkspaceId);
   const [showModal, setShowModal] = useState(false);
   const [getTeamInvite, getTeamInviteResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamInvitesList, setTeamInvitesList] = useState([]);
   const workspaceData = useAppSelector(getWorkspace);
-  // const teamInvitesList = useAppSelector(getAllSentTeamInvites);
+  const workspaceId = workspaceData.id;
   const [promoteTeamMemberAsAdmin] = useUpdateTeamMemberRoleMutation();
   const [revokeAccessForTeamMember] = useRevokeTeamMemberMutation();
   const [inviteTeam] = useUpdateInviteStatusMutation();
   const [reInviteTeamMember] = useReinviteTeamMemberMutation();
   const navigation = useNavigation();
   const userData = useAppSelector(getUserData);
-  // const {
-  //   getTeamInvite,
-  //   teamInvitesList,
-  //   workspaceData,
-  //   promoteTeamMemberAsAdmin,
-  //   revokeAccessForTeamMember,
-  //   inviteTeam,
-  //   userData,
-  // } = props;
   const theme = useTheme() as any;
   const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme;
@@ -284,8 +253,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
               onAddTeamClick={onAddTeamClick}
               onAddTeamClickWeb={onAddTeamClickWeb}
               onReInvite={reInviteTeamMember}
-              // isAdmin={workspaceData?.role === 'admin'}
-              isAdmin={true}
+              isAdmin={workspaceData?.role === 'admin'}
               onPromoteAsAdmin={onPromoteAsAdmin}
               onRevokeAccess={onRevokeAccess}
               onNavigationToGroup={onNavigationToGroup}

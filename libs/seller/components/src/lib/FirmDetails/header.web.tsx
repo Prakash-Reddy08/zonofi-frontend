@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, Pressable, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-vector-icons/Entypo';
 
 export default (props) => {
   const { goBack = () => {} } = props;

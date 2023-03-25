@@ -1,4 +1,4 @@
-import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
 import { eventsApi } from '../events';
 import { RootState, store } from '../root';
 import _forEach from 'lodash/forEach';
@@ -70,10 +70,15 @@ export const sessionReducer = sessionSlice.reducer;
 
 export const { writeSessionData } = sessionSlice.actions;
 
-export const getSessionSliceState = (rootState: RootState): any =>
-  rootState[SESSION_FEATURE_KEY];
+export const sessionAdapter = createEntityAdapter<any>({
+  selectId: (session) => session.id,
+});
 
-export const getAllSessionData = createSelector(
-  getSessionSliceState,
-  (state) => state
+export const sessionSelectors = sessionAdapter.getSelectors(
+  //@ts-ignore
+  (state: RootState) => state.session
 );
+
+export const getAllSessionData = () => {
+  return store.getState().sessionData;
+};

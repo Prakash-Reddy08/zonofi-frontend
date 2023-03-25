@@ -1,5 +1,10 @@
-import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import {
+  createEntityAdapter,
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from '@reduxjs/toolkit';
+import { RootState, store } from '../root';
 import { Workspace, Principal } from './model';
 import { workspaceApi } from './api';
 import _ from 'lodash';
@@ -119,3 +124,20 @@ export const getWorkspaces = createSelector(
   getWorkspaceState,
   (state) => state?.workspaces
 );
+
+export const workspaceAdapter = createEntityAdapter<Workspace>({
+  selectId: (workspace) => workspace.id,
+});
+
+export const workspaceSelectors = workspaceAdapter.getSelectors(
+  //@ts-ignore
+  (state: RootState) => state.workspace
+);
+
+export const getWorkspaceCount = () => {
+  return store.getState().workspace.workspaces.length;
+};
+
+export const getIsInZonoMoney = () => {
+  return store.getState().workspace.workspace.isInZonoMoney ?? false;
+};

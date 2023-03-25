@@ -1,9 +1,9 @@
-import { Api } from '../../lib';
-import { 
-  CreateUserRequest, 
-  CreateUserResponse, 
-  InviteViaEmailResponse, 
-  InviteViaEmailRequest
+import { Api, updateUser } from '../../lib';
+import {
+  CreateUserRequest,
+  CreateUserResponse,
+  InviteViaEmailResponse,
+  InviteViaEmailRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -12,20 +12,37 @@ export const onboardingApi = Api.injectEndpoints({
       query(params) {
         return { url: `users`, method: 'PUT', body: params };
       },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updateUser(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
     }),
-    InviteViaEmail: builder.mutation<InviteViaEmailResponse, InviteViaEmailRequest>({
+    InviteViaEmail: builder.mutation<
+      InviteViaEmailResponse,
+      InviteViaEmailRequest
+    >({
       query(params: InviteViaEmailRequest) {
-        return { 
-          url: `send/principalinvites/email`, 
-          method: 'POST', 
-          body: params 
+        return {
+          url: `send/principalinvites/email`,
+          method: 'POST',
+          body: params,
         };
+      },
+    }),
+    getGSTDetails: builder.query<any, string>({
+      query(arg) {
+        return { url: `/gst/${arg}`, method: 'GET' };
       },
     }),
   }),
 });
 
-export const { 
+export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
+  useLazyGetGSTDetailsQuery,
 } = onboardingApi;

@@ -1,36 +1,35 @@
 import React, { useState } from 'react';
 import { Text, View, Image, ScrollView } from 'react-native';
 import { useTheme, Button, Modal } from 'react-native-paper';
-import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {
-  workspacesOperations,
-  invitesOperations,
-  userOperations,
-  sessionOperations,
-  dispatch,
-} from '@zonofi/seller-store';
-import { isWeb, AnalyticsService, Api } from '@zonofi/seller-helpers';
 import { PNGS } from '../Assets';
 import SuccessInviteScreen from '../SuccessInviteScreen/SuccessInviteScreen';
 import { BlurView } from '../BlurView';
+import {
+  dispatch,
+  getTeamInvites,
+  useAcceptTeamInviteMutation,
+  useAppSelector,
+  writeSessionData,
+} from '@zonofi/seller-rtk-store';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 
-const AcceptTeamInvite = (props) => {
+const AcceptTeamInvite = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-
+  const teamInviteData = useAppSelector(getTeamInvites);
+  const [acceptTeamInvite, response] = useAcceptTeamInviteMutation();
   const theme = useTheme();
   const linkTo = useLinkTo();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const { updateUser, teamInviteData, user } = props;
 
   const onClick = () => {
     dispatch(
-      sessionOperations.writeSessionData({
+      writeSessionData({
         param: 'isSuccess',
         value: false,
       })
@@ -56,13 +55,14 @@ const AcceptTeamInvite = (props) => {
 
   const handleAcceptInvite = async () => {
     let teamInviteId = teamInviteData[0].id;
-    const response = await Api.put(`teaminvite/accept/${teamInviteId}`);
+    await acceptTeamInvite(teamInviteId);
     if (response?.data.success) {
-      // getWorkspace();
-      props.writeSessionData({
-        param: 'isSuccess',
-        value: true,
-      });
+      dispatch(
+        writeSessionData({
+          param: 'isSuccess',
+          value: true,
+        })
+      );
       if (isWebPlatform) {
         setShowSuccessModal(true);
       } else {
@@ -277,17 +277,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  return {
-    teamInviteData: invitesOperations.getAllRecievedTeamInvites(),
-    user: userOperations.getUser(),
-  };
-};
-
-const mapDispatchToProps = {
-  getWorkspace: workspacesOperations.getWorkspacesFromServer,
-  updateUser: userOperations.updateUser,
-  writeSessionData: sessionOperations.writeSessionData,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(AcceptTeamInvite);
+export default AcceptTeamInvite;

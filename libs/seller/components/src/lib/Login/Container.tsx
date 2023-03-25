@@ -21,7 +21,7 @@ const Container = () => {
   const [loginAttemptsMessage, setLoginAttemptsMessage] = useState('');
   const [onSendOTP, sendOtpResponse] = useSendOTPMutation();
   const [onVerifyOTP, verifyOtpResponse] = useVerifyOTPMutation();
-  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const onEditPhoneNumber = () => setOTPForm(false);
 
   useEffect(() => {}, [failedCounts]);
@@ -76,11 +76,16 @@ const Container = () => {
         setResendAttemptsCount(0);
       }
       if (verifyOtpResponse?.data?.token) {
-        dispatch(authenticate());
         fetchWorkspace();
       }
     }
   }, [verifyOtpResponse]);
+
+  useEffect(() => {
+    if (workspaceResponse.isSuccess && workspaceResponse.data) {
+      dispatch(authenticate());
+    }
+  }, [workspaceResponse]);
 
   const onResendOTP = async (mobile) => {
     await onSendOTP({ mobile });

@@ -13,12 +13,11 @@ import { BlurView } from '@zonofi/seller-components';
 import {
   dispatch,
   getAllSessionData,
-  useAppSelector,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
 
 const RootModal = () => {
-  const sessionData = useAppSelector(getAllSessionData);
+  const sessionData = getAllSessionData();
   const isModalVisible = sessionData?.session?.rootModal?.visible ?? false;
   const url = sessionData?.session?.rootModal?.url ?? '';
   // const { isModalVisible, oncloseModal, url } = props;

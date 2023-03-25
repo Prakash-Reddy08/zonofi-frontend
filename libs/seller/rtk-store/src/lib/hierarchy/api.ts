@@ -13,20 +13,19 @@ export const hierarchyApi = Api.injectEndpoints({
         },
       }
     ),
-    // getHierarchy: builder.query<
-    //   HierarchyResponse,
-    //   { workspaceId: string; params: { groupsHierarchyId: string } }
-    // >({
-    //   query(arg) {
-    //     return {
-    //       url: `groups-hierarchies/${arg?.workspaceId}`,
-    //       method: 'GET',
-    //       params: arg?.params,
-    //     };
-    //   },
-    // }),
+    getHierarchy: builder.query<
+      HierarchyResponse,
+      { workspaceId: string; params: { groupsHierarchyId: string } }
+    >({
+      query(arg) {
+        return {
+          url: `groups-hierarchies/${arg?.workspaceId}`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetHierarchyListQuery, useLazyGetHierarchyListQuery } =
-  hierarchyApi;
+export const { useLazyGetHierarchyListQuery } = hierarchyApi;
