@@ -94,6 +94,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         paddingHorizontal: '2%',
         flexDirection: 'row',
         alignItems: 'center',
+        zIndex: 300,
         justifyContent: 'space-between',
       }}
     >
@@ -106,8 +107,8 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       <LedgerSummaryCard data={summary} />
       <View style={{ paddingHorizontal: 3, alignItems: 'flex-end' }}>
         <Calendar
-          startDate={dateSelectionRange.startDate}
-          endDate={dateSelectionRange.endDate}
+          startDate={dateSelectionRange?.startDate ??  new Date()}
+          endDate={dateSelectionRange?.endDate ?? new Date()}
           setDateSelectionRange={setDateSelectionRange}
           setDateRange={setIsDateRange}
         />

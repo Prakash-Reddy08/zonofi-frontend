@@ -92,6 +92,8 @@ Api.interceptors.response.use(
   (error) => {
     if (error.response) {
       const originalRequest = error.config;
+      const user = userOperations.getUser();
+
       if (error.response.status === 401) {
         const tokens = authenticationTokenOperations.getAllTokens();
         if (
@@ -102,8 +104,12 @@ Api.interceptors.response.use(
             dispatch(userOperations.logout());
           } else {
             isTokenRefreshing = true;
-            //@ts-ignore
-            return Api.post('regenerate/token', tokens).then((res) => {
+
+            return Api.post('regenerate/token', {
+              ...tokens,
+              workspaceId: user?.workspaceId,
+              //@ts-ignore
+            }).then((res) => {
               if (res.status === 200) {
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
