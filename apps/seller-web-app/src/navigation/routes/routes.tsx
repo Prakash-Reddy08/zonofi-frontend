@@ -46,6 +46,7 @@ import Icon from 'react-native-easy-icon';
 import queryString from 'query-string';
 import _ from 'lodash';
 import {
+  clearSession,
   dispatch,
   getAllSessionData,
   getAllThreads,
@@ -58,6 +59,7 @@ import {
   getWorkspace,
   getWorkspaceCount,
   getWorkspaces,
+  removeEvents,
   selectWorkspace,
   unreadMessageCountThread,
   unreadMessegeCountChannel,
@@ -85,8 +87,8 @@ const WorkspaceList = (props) => {
             }}
             onPress={() => {
               dispatch(selectWorkspace(workspace));
-              // dispatch(clearSession());
-              // dispatch(eventsOperations.removeEvents());
+              dispatch(clearSession());
+              dispatch(removeEvents());
             }}
           >
             <CustomAvatar

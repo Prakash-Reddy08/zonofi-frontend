@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { 
+import {
   Customers,
   ReminderPayload,
   CustomerListResponse,
@@ -11,9 +11,9 @@ import {
   CustomerAccountDetails,
   CustomerPaymentInvoices,
   Visits,
-  MessageHistory
+  MessageHistory,
 } from './model';
-import {CustomerInvoicesResponse} from '../invoice/model'
+import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
 import moment from 'moment-timezone';
 import _ from 'lodash';
@@ -140,17 +140,20 @@ export const customersSlice = createSlice({
       };
     },
     getSearchedList(state, action: PayloadAction<CustomerListResponse>) {
-        state.searchedCustomer = {};
-        const customers = action.payload.records;
-        customers?.forEach((customer) => {
-          state.searchedCustomer[customer.id] = customer;
-          state.customers[customer.id] = customer;
-        });
-        state.customerFilterInfo = action.payload;
+      state.searchedCustomer = {};
+      const customers = action.payload.records;
+      customers?.forEach((customer) => {
+        state.searchedCustomer[customer.id] = customer;
+        state.customers[customer.id] = customer;
+      });
+      state.customerFilterInfo = action.payload;
     },
     updatePatyAccountBook(
       state,
-      action: PayloadAction<{ partyAccountBook: CustomerPartyAccountBook; id: string }>
+      action: PayloadAction<{
+        partyAccountBook: CustomerPartyAccountBook;
+        id: string;
+      }>
     ) {
       state.customers[action.payload.id].partyAccountBook =
         action.payload.partyAccountBook;
@@ -179,7 +182,10 @@ export const customersSlice = createSlice({
     },
     addAccountDetails(
       state,
-      action: PayloadAction<{ accountDetails: CustomerAccountDetails; id: string }>
+      action: PayloadAction<{
+        accountDetails: CustomerAccountDetails;
+        id: string;
+      }>
     ) {
       state.customers[action.payload.id].accountDetails =
         action.payload.accountDetails;
@@ -226,7 +232,10 @@ export const customersSlice = createSlice({
             (x) => x.inviteId !== state.outStandingCustomers[index]?.inviteId
           ));
     },
-    updateSelectAllReminders(state, action: PayloadAction<{isAllSelected: boolean}>) {
+    updateSelectAllReminders(
+      state,
+      action: PayloadAction<{ isAllSelected: boolean }>
+    ) {
       state.isSelectAllReminders = action.payload?.isAllSelected;
       const data = state.remindersData.map((reminder) => {
         return {
@@ -286,11 +295,13 @@ export const customersSlice = createSlice({
       state.searchedCustomer = initialCustomerState.searchedCustomer;
       state.totalCount = initialCustomerState.totalCount;
       state.customerUpdateState = initialCustomerState.customerUpdateState;
-      state.ledgerSearchFilterInputs = initialCustomerState.ledgerSearchFilterInputs;
+      state.ledgerSearchFilterInputs =
+        initialCustomerState.ledgerSearchFilterInputs;
       state.invoiceFilterInputs = initialCustomerState.invoiceFilterInputs;
       state.inviteId = initialCustomerState.inviteId;
       state.filterCustomerData = initialCustomerState.filterCustomerData;
-      state.filterSearchedCustomer = initialCustomerState.filterSearchedCustomer;
+      state.filterSearchedCustomer =
+        initialCustomerState.filterSearchedCustomer;
     },
     clearReminderPayload(state) {
       state.reminderPayload = initialCustomerState.reminderPayload;
@@ -338,6 +349,7 @@ export const {
   filterSearchedList,
   addFilterCustomerList,
   clearReminderPayload,
+  clearSession,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -356,5 +368,4 @@ export const getCustomerState = createSelector(
 export const getInviteId = createSelector(
   getCustomersSliceState,
   (state) => state.inviteId
-
 );

@@ -7,8 +7,13 @@ import {
   isValidState,
 } from '@zonofi/seller-helpers';
 import React, { useState, useEffect } from 'react';
-
 import FirmDetails from './FirmDetails';
+import {
+  getHierarchyItems,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
 
 const Container = (props) => {
   const [name, setName] = useState('');
@@ -26,26 +31,26 @@ const Container = (props) => {
   const [hierarchyId, setHierarchyId] = useState('');
   const [routesHierarchyId, setRoutesHierarchyId] = useState('');
   const [isSaveActive, setIsSaveActive] = useState(false);
-  const [hierarchyData, setHierarchyData] = useState();
+  const [hierarchyData, setHierarchyData] = useState<any[]>();
   const [firmEmail, setFirmEmail] = useState('');
   const [gst, setGst] = useState('');
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const hierarchyList = getHierarchyItems();
+  const throwError = () => {
+    setIsLoading(false);
+    AlertMessage('SOMETHING WENT WRONG', 'Please try again!');
+  };
 
-  const {
-    workspaceData,
-    hierarchyList,
-    workspaceId,
-    getWorkspace,
-    throwError,
-    setIsLoading,
-  } = props;
+  const { setIsLoading } = props;
 
   const setFirmDetailsIntialValues = () => {
-    const physicalAddress =
-      workspaceData?.businessDetails?.physicalAddress ?? {};
-    const initialAddress = workspaceData?.address ?? {};
+    const physicalAddress = workspaceData?.businessDetails?.physicalAddress;
+    const initialAddress = workspaceData?.address;
 
     setName(workspaceData?.businessDetails?.companyName || '');
-    setApartment(physicalAddress?.apartment ?? initialAddress?.apartment ?? '');
+    setApartment(physicalAddress?.apartment ?? '');
     setNeighborhood(
       physicalAddress?.neighborhood ?? initialAddress?.neighborhood ?? ''
     );
@@ -56,7 +61,7 @@ const Container = (props) => {
     setCurrency(workspaceData?.defaultCurrencyCode ?? '');
     setTimeZone(workspaceData?.timeZone ?? '');
     setHierarchyId(workspaceData?.businessDetails?.routeHierarchy ?? '');
-    setRoutesHierarchyId(workspaceData?.businessDetails?.ro ?? '');
+    setRoutesHierarchyId(workspaceData?.businessDetails?.routeHierarchy ?? '');
     setSpaceName(workspaceData?.spaceName ?? '');
     setFirmEmail(workspaceData?.businessDetails?.companyEmail ?? '');
     setGst(workspaceData?.businessDetails?.gstin ?? '');
@@ -122,8 +127,8 @@ const Container = (props) => {
       AlertMessage('INVALID STATE', 'Please enter a valid state name');
     } else if (!isValidPostcode(postcode)) {
       AlertMessage('INVALID PINCODE', 'Please enter a valid pincode');
-    // } else if (!isValidGST(gst)) {
-    //   AlertMessage('INVALID GST', 'Please enter a valid GST Number');
+      // } else if (!isValidGST(gst)) {
+      //   AlertMessage('INVALID GST', 'Please enter a valid GST Number');
     } else {
       const response = await props.updateWorkspaceDetails({
         physicalAddress,
@@ -139,7 +144,7 @@ const Container = (props) => {
       });
 
       if (response?.status === 200) {
-        getWorkspace();
+        fetchWorkspace();
       } else {
         setFirmDetailsIntialValues();
         throwError();
@@ -182,7 +187,6 @@ const Container = (props) => {
       firmEmail={firmEmail}
       setFirmEmail={setFirmEmail}
       workspaceData={workspaceData}
-      updateWorkspaceDetails={props.updateWorkspaceDetails}
       setGst={setGst}
     />
   );

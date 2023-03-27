@@ -12,6 +12,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   useLazyDownloadCustomerLedgerSummaryQuery,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import { downloadText } from '@zonofi/shared';
@@ -90,6 +92,19 @@ const CustomerLedgerSummary = (props) => {
   const onPreviousPage = () => {
     setPageNo(pageNo - 1);
   };
+
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -164,7 +179,7 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 onClick={() => {
-                  // handleClickCustomer(data.inviteId, data.customerName);
+                  handleClickCustomer(data.inviteId);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',

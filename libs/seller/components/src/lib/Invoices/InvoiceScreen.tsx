@@ -26,7 +26,6 @@ import { UploadInvoiceKeyMapper } from './types/constants';
 import { InvoiceColumnTypes } from './types/enum';
 import { AlertMessage } from '../AlertMessage';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
-import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import { BlurView } from '../BlurView';
 import { SendTemplateModal } from '../ZonoMoneyCustomers/Reminders';
@@ -43,10 +42,17 @@ import {
   useLazyGetInvoiceListQuery,
   useLazyGetBatchesListQuery,
   useTriggerShareEventMutation,
-  useUploadInvoicesMutation,
   Invoice,
+  useUploadCSVFileMutation,
+  UploadTypes,
+  FilterInputs,
+  StringInputItemOptions,
+  InputItem,
+  ListInputItemOptions,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { downloadText } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../SmartFilter';
 
 interface SelectState {
   value: string;
@@ -61,7 +67,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const [getUploadInvoiceHistory] = useLazyGetBatchesListQuery();
   const [getCommunicationTemplate] = useLazyGetCommunicationTemplateQuery();
   const [triggerSMS] = useTriggerShareEventMutation();
-  const [uploadInvoices] = useUploadInvoicesMutation();
+  const [uploadInvoices, uploadResponse] = useUploadCSVFileMutation();
   const [getBatchLogs] = useLazyGetBatchLogsQuery();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.INVOICE];
@@ -131,9 +137,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       })
     );
   };
-
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [data, setData] = useState([]);
   const [customerCode, setCustomerCode] = useState([]);
   const [customerIds, setCustomerIds] = useState([]);
@@ -150,7 +153,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
-
+  const appliedFilters = useAppSelector(getAppliedFilters);
   console.log(data, 'sms');
 
   useEffect(() => {
@@ -403,15 +406,25 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
           'Please upload invoices which are not paid yet'
         );
       } else {
-        await uploadInvoices({
-          files: fileUploadResult.output,
-          workspaceId: workspaceId,
+        fileUploadResult.output.forEach(async (file) => {
+          await uploadInvoices({
+            workspaceId: workspaceId,
+            records: file.data,
+            fileName: file.name,
+            uploadType: UploadTypes.invoices,
+          });
         });
       }
     } else {
       AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
     }
   };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
 
   const onSuccess = () => {
     buildUploadInvoiceData();
@@ -476,23 +489,27 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   };
 
   const filterInvoices = (filters: FilterInputs) => {
-    const customerCode = !_.isEmpty(filters.customerCode)
-      ? [filters.customerCode]
+    const customerCode = filters?.stringInputItem
+      ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
       : [];
-    const customerIds = filters.customers.map((x) => {
-      return x.id;
-    });
-    const customerGroupId = filters.routes.map((x) => {
-      return x.id;
-    });
-    const pendingAmount =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-        ? ''
-        : filters.pendingAmount.value;
-    const pendingAmountOperation =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-        ? ''
-        : filters.pendingAmount.key;
+    const customerIds: InputItem[] =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.customers]?.filter(
+        (x) => x.selected
+      );
+    const customerGroupId: InputItem[] =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.routes]?.filter(
+        (x) => x.selected
+      );
+    // const pendingAmount =
+    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+    //     ? ''
+    //     : filters.pendingAmount.value;
+    // const pendingAmountOperation =
+    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+    //     ? ''
+    //     : filters.pendingAmount.key;
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);
@@ -501,15 +518,15 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
     setPendingAmountOperation(pendingAmountOperation);
   };
 
-  const appliedFilterState = (filters: FilterInputs) => {
-    const state =
-      !_.isNil(filters) &&
-      (!_.isEmpty(filters.customerCode) ||
-        filters.customers.length > 0 ||
-        filters.routes.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
-    return state;
-  };
+  // const appliedFilterState = (filters: FilterInputs) => {
+  //   const state =
+  //     !_.isNil(filters) &&
+  //     (!_.isEmpty(filters.customerCode) ||
+  //       filters.customers.length > 0 ||
+  //       filters.routes.length > 0 ||
+  //       parseFloat(filters.pendingAmount.value) > 0);
+  //   return state;
+  // };
 
   useEffect(() => {
     if (appliedFilters) {
@@ -729,9 +746,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
           selectedId={date.type}
           latestInvoice={latestInvoice}
           setShowUploadInvoicesModal={setShowUploadInvoicesModal}
-          setSelectedFilters={setSelectedFilters}
-          workspaceId={workspaceId}
-          appliedFilters={appliedFilters}
           smsState={smsState}
           setShowTemplateModal={setShowTemplateModal}
         />
@@ -788,19 +802,14 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
           </TouchableOpacity>
         </View>
       </View>
-      {selectedFilters && (
-        <View style={styles.filterView}>
-          <AppliedFiltersView
-            setAppliedFilters={setAppliedFilters}
-            selectedFilters={selectedFilters}
-          />
-        </View>
-      )}
+      <View style={styles.filterView}>
+        <AppliedSmartFilterView />
+      </View>
       <View
         style={[
           styles.invoiceTable,
           {
-            height: appliedFilterState(appliedFilters) ? '72.173%' : '79.173%',
+            height: appliedFilters ? '72.173%' : '79.173%',
           },
         ]}
       >

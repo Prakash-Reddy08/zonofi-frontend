@@ -11,7 +11,7 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { SVGS } from '../Assets';
 import _ from 'lodash';
@@ -37,7 +37,6 @@ const PrincipalHeader = ({ disable = false }) => {
   const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
-  const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
@@ -46,8 +45,6 @@ const PrincipalHeader = ({ disable = false }) => {
   const products = route.name === 'products';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [submitloading, setSubmitLoading] = useState(false);
-  const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchKey] = useState('');
   const [text, setText] = useState(searchKey);

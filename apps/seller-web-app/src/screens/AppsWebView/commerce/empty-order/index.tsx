@@ -1,32 +1,23 @@
 import React, { Suspense } from 'react';
-import {
-  authenticationTokenOperations,
-  getSelectedPrincipal,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { View } from 'react-native';
-import { connect } from 'react-redux';
-import { Text } from 'react-native';
+import { LoadingSpinner } from '@zonofi/shared';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getToken,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useRoute } from '@react-navigation/native';
 
-interface EmptyOrderScreenProps {
-  workspaceData: any;
-  token: string;
-  route: any;
-}
-
-const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
-  workspaceData,
-  token,
-  route,
-}) => {
+const CommerceEmptyOrderAppWebView: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-  const linkedWorkspace =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+  const workspaceData = useAppSelector(getWorkspace);
+  const token = useAppSelector(getToken);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const route = useRoute();
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -43,16 +34,29 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
                 backgroundColor: '#21222b',
               }}
             >
-              <Suspense fallback={<Text>...LOADING</Text>}>
-                <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
+              <Suspense
+                fallback={
+                  <View style={{ height: '100vh' }}>
+                    <LoadingSpinner size={'large'} />
+                  </View>
+                }
+              >
+                <View
+                  style={{ flex: 1, backgroundColor: '#000000', height: 600 }}
+                >
                   <CommerceWebApp
                     token={token}
                     clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    //@ts-ignore
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal?.inviteId}
                     principalId={selectedPrincipal?.id}
-                    principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-                    orderId={route?.params?.orderId}
+                    principalWorkspaceId={
+                      //@ts-ignore
+                      route?.params?.salesPage
+                        ? workspaceData?.id
+                        : linkedWorkspace?.principalWorkspaceId
+                    }
                   />
                 </View>
               </Suspense>
@@ -64,16 +68,4 @@ const CommerceEmptyOrderAppWebView: React.FC<EmptyOrderScreenProps> = ({
   );
 };
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user?.workspaceId
-  );
-  const token = authenticationTokenOperations.getAllTokens().token;
-
-  return {
-    workspaceData,
-    token,
-  };
-};
-export default connect(mapStateToProps, null)(CommerceEmptyOrderAppWebView);
+export default CommerceEmptyOrderAppWebView;

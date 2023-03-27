@@ -1,29 +1,23 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
-import { InvoiceFilter } from '../../InvoiceFilter';
 import Popup from 'reactjs-popup';
 import DateFilterPickerModal from '../../Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../../Payments/types/enums';
 import { DateRangePicker } from '../../Invoices';
+import { SmartFilter } from '../../SmartFilter';
 
 interface ReceivingPaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
   selectedId: string;
   dateRange: string;
-  workspaceId: string;
-  setSelectedFilters: any;
-  appliedFilters: any;
 }
 
 const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
   getDateSelectedId,
   selectedId,
   dateRange,
-  workspaceId,
-  setSelectedFilters,
-  appliedFilters,
 }) => {
   return (
     <View style={styles.mainView}>
@@ -42,13 +36,7 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
             padding: 10,
           }}
         >
-          <InvoiceFilter
-            setSelectedFilters={setSelectedFilters}
-            workspaceID={workspaceId}
-            appliedFilters={appliedFilters}
-            screenForFilters={'receivedPayments'}
-            isReceivePayments={true}
-          />
+          <SmartFilter />
         </View>
         <Popup
           trigger={

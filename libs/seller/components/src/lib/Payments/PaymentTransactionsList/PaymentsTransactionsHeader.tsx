@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, TextInput, Pressable } from 'react-native';
-import { SVGS } from '../../Assets';
+import { View, TouchableOpacity, TextInput } from 'react-native';
 import { DateRangePicker } from '../../Invoices';
-import RenderFilterOption from './RenderFilterOption';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -14,13 +12,17 @@ import { Text } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload } from '../../Icons';
-import { InvoiceFilter } from '../../InvoiceFilter';
+import { SmartFilter } from '../../SmartFilter';
+import {
+  BooleanInputItemOptions,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface PaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
   selectedId: string;
   dateRange: string;
-  setShowCustomersModal: (value: React.SetStateAction<boolean>) => void;
   selectedFilter: any;
   setSelectedFilter: (value: React.SetStateAction<any>) => void;
   setSearchText: (value: React.SetStateAction<string>) => void;
@@ -35,7 +37,6 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
   getDateSelectedId,
   selectedId,
   dateRange,
-  setShowCustomersModal,
   selectedFilter,
   setSelectedFilter,
   setSearchText,
@@ -45,10 +46,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
   appliedFilters,
   workspaceId,
 }) => {
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [text, setText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [openSwitchOptions, setOpenSwitchOptions] = useState(false);
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
 
@@ -171,12 +170,18 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                 padding: 10,
               }}
             >
-              <InvoiceFilter
-                setSelectedFilters={setSelectedFilters}
-                workspaceID={workspaceId}
-                appliedFilters={appliedFilters}
-                includePayments={true}
-                screenForFilters={'payments'}
+              <SmartFilter
+                booleanInputItemOptions={[
+                  BooleanInputItemOptions.PendingPayment,
+                ]}
+                listInputItemOptions={[
+                  ListInputItemOptions.status,
+                  ListInputItemOptions.customers,
+                ]}
+                stringInputItemOptions={[
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.paymentId,
+                ]}
               />
             </View>
             <Popup

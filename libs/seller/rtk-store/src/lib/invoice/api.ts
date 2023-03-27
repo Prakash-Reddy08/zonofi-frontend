@@ -15,8 +15,6 @@ import {
   InvoiceCommunicationRequest,
   Invoice,
   InvoiceUpdateRequest,
-  UploadResponse,
-  UploadCustomerCSVFileRequest,
   InvoiceIds,
   InvoiceIdsRequest,
   InvoiceFilter,
@@ -91,23 +89,6 @@ export const invoiceApi = Api.injectEndpoints({
         }
       },
     }),
-    uploadCustomerCSVFile: builder.mutation<
-      CustomerInvoicesResponse,
-      UploadCustomerCSVFileRequest
-    >({
-      query(payload: UploadCustomerCSVFileRequest) {
-        const { uploadType, ...params } = payload;
-        return {
-          url: `upload/${uploadType}`,
-          method: 'POST',
-          headers: {
-            workspaceId: params.workspaceId,
-            module: 'integration',
-          },
-          body: params,
-        };
-      },
-    }),
     getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -161,44 +142,6 @@ export const invoiceApi = Api.injectEndpoints({
           url: `invoiceservice/invoice/${workspaceId}`,
           method: 'POST',
           body: body,
-        };
-      },
-    }),
-    uploadInvoices: builder.mutation<
-      UploadResponse,
-      { files: any[]; workspaceId: string }
-    >({
-      //@ts-ignore
-      query(arg) {
-        console.log(arg, 'fileUploadResult.output');
-        //@ts-ignore
-        if (!_.isEmpty(arg.files)) {
-          arg.files.forEach(async (file) => {
-            if (file.data) {
-              return {
-                url: `${getConfigValue(
-                  'API_ENDPOINT_INTEGRATION'
-                )}upload/invoices`,
-                method: 'POST',
-                body: {
-                  workspaceId: arg.workspaceId,
-                  records: file.data,
-                  fileName: file.name,
-                },
-              };
-            } else {
-              return {
-                url: `${getConfigValue(
-                  'API_ENDPOINT_INTEGRATION'
-                )}upload/invoices`,
-                method: 'POST',
-              };
-            }
-          });
-        }
-        return {
-          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}upload/invoices`,
-          method: 'POST',
         };
       },
     }),
@@ -273,8 +216,6 @@ export const {
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
   useUpdateInvoiceMutation,
-  useUploadInvoicesMutation,
-  useUploadCustomerCSVFileMutation,
   useTriggerShareEventMutation,
   useGetAllIdsMutation,
   useFilterInvoicesMutation,

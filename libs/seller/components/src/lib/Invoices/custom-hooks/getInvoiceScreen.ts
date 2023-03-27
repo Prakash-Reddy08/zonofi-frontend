@@ -30,12 +30,12 @@ const useInvoicePage = (
   searchDate: string,
   pageNo: number,
   workspaceId: string,
-  pageLimit: number,
-  customerCode: string[],
-  customerIds: string[],
-  customerGroupId: string[],
-  pendingAmount: string,
-  pendingAmountOperation: string
+  pageLimit?: number,
+  customerCode?: string[],
+  customerIds?: string[],
+  customerGroupId?: string[],
+  pendingAmount?: string,
+  pendingAmountOperation?: string
 ) => {
   const getInvoiceRecords = async (
     setRecordRanges: (

@@ -7,9 +7,12 @@ import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import { useNavigation } from '@react-navigation/native';
-import { InvoiceFilter } from '../../InvoiceFilter';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { truncate } from 'lodash';
+import { SmartFilter } from '../../SmartFilter';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface InvoiceHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -17,9 +20,6 @@ interface InvoiceHeaderProps {
   dateRange: string;
   latestInvoice: any;
   setShowUploadInvoicesModal: any;
-  setSelectedFilters: any;
-  workspaceId: string;
-  appliedFilters: any;
   smsState: any;
   setShowTemplateModal: any;
 }
@@ -30,14 +30,9 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
   dateRange,
   latestInvoice,
   setShowUploadInvoicesModal,
-  setSelectedFilters,
-  workspaceId,
-  appliedFilters,
   smsState,
   setShowTemplateModal,
 }) => {
-  const navigation = useNavigation();
-  const [openSwitchOptions, setOpenSwitchOptions] = useState(false);
   return (
     <View
       style={{
@@ -114,11 +109,12 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
               padding: 10,
             }}
           >
-            <InvoiceFilter
-              setSelectedFilters={setSelectedFilters}
-              workspaceID={workspaceId}
-              appliedFilters={appliedFilters}
-              screenForFilters={'invoices'}
+            <SmartFilter
+              listInputItemOptions={[
+                ListInputItemOptions.customers,
+                ListInputItemOptions.routes,
+              ]}
+              stringInputItemOptions={[StringInputItemOptions.customerCode]}
             />
           </View>
           <Popup

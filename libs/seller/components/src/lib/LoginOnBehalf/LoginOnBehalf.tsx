@@ -1,29 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Text, Button, useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import Header from './Header';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 import {
-  userOperations,
-  workspacesOperations,
   clearSession,
   dispatch,
-  eventsOperations,
+  getWorkspace,
+  removeEvents,
   updateSelectedPrincipal,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
-import { useLinkTo } from '@react-navigation/native';
-import { useNavigation } from '@react-navigation/native';
+  useAppSelector,
+  useLoginOnBehalfMutation,
+} from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;
 
 const LoginOnBehalf = (props) => {
-  const { onLoginOnBehalf, channelId } = props;
+  const channelId = useAppSelector(getWorkspace).channels.find(
+    (x) => x.isDefault
+  ).id;
+  const [onLoginOnBehalf, response] = useLoginOnBehalfMutation();
   const [phone, setPhone] = useState('');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
   const [warning, setWarning] = useState(false);
@@ -67,8 +68,11 @@ const LoginOnBehalf = (props) => {
   };
 
   const onLoginSubmit = async (mobile) => {
-    const response = await onLoginOnBehalf(mobile);
-    if (response.status === 200 && channelId && isWebPlatform) {
+    await onLoginOnBehalf({ mobile: mobile });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && channelId && isWebPlatform) {
       dispatch(clearSession);
       dispatch(
         updateSelectedPrincipal({
@@ -77,7 +81,7 @@ const LoginOnBehalf = (props) => {
           workspaceId: '',
         })
       );
-      dispatch(eventsOperations?.removeEvents());
+      dispatch(removeEvents());
       linkTo(`/admin/channels/chat?channelID=${channelId}`);
     } else if (!isWebPlatform) {
       linkTo('/admin');
@@ -87,7 +91,7 @@ const LoginOnBehalf = (props) => {
         'The number you have entered is incorrect, Please try again...'
       );
     }
-  };
+  }, [response]);
 
   const renderLoginForm = () => {
     const isLoginButtonDisabled = false; // phone.length !== 10;
@@ -363,18 +367,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const channelId = workspaceData?.defaultChannelId ?? '';
-  return {
-    channelId,
-  };
-};
-
-const mapDispatchToProps = {
-  onLoginOnBehalf: userOperations.onLoginOnBehalf,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(LoginOnBehalf);
+export default LoginOnBehalf;

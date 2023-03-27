@@ -28,25 +28,31 @@ import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
-import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import { BlurView } from '../../BlurView';
 import {
+  BooleanInputItemOptions,
   dispatch,
+  FilterInputs,
   getDateFilters,
   getWorkspaceId,
+  InputItem,
+  ListInputItemOptions,
   PaymentDetailsResponse,
   PaymentsTransactionsEntity,
   SelectedDateFilterType,
+  StringInputItemOptions,
   updateDateFilter,
+  UploadTypes,
   useAppSelector,
   useGetCustomerPaymentsMutation,
   useLazyDownloadPaymentsQuery,
   useLazyGetBatchLogsQuery,
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetPaymentDetailsQuery,
-  useUploadPaymentsMutation,
+  useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { downloadText } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../../SmartFilter';
 
 interface PaymentsScreenProps {}
 
@@ -57,7 +63,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   const [getPaymentsTransactionsAggregatedData] =
     useLazyGetPaymentDetailsQuery();
   const [downloadPaymentCSV] = useLazyDownloadPaymentsQuery();
-  const [uploadPayments] = useUploadPaymentsMutation();
+  const [uploadPayments, uploadResponse] = useUploadCSVFileMutation();
   const [getBatchLogs] = useLazyGetBatchLogsQuery();
   const [paymentTransactionsRecords, setPaymentTransactionsRecords] =
     useState<PaymentsTransactionsEntity[]>();
@@ -166,9 +172,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     const fileUploadResult = await pickPaymentDocuments();
     if (fileUploadResult.type !== 'fail') {
       let files = await getModfiedPaymentsData(fileUploadResult.output);
-      await uploadPayments({
-        files: files,
-        workspaceId: workspaceId,
+      files.forEach(async (file) => {
+        await uploadPayments({
+          workspaceId: workspaceId,
+          records: file.data,
+          fileName: file.name,
+          uploadType: UploadTypes.payments,
+        });
       });
     } else {
       AlertMessage('Payment Upload Issue', 'Please upload csv file only');
@@ -179,6 +189,12 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     setIsUploaded(!isUploaded);
     AlertMessage('Payment Upload', 'Upload Started', true);
   };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
 
   const getModfiedPaymentsData = async (files) => {
     files.forEach(async (file) => {
@@ -608,44 +624,51 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const filterPayments = (filters: FilterInputs) => {
-    const customerCode = !_.isEmpty(filters.customerCode)
-      ? [filters.customerCode]
+    const customerCode = filters?.stringInputItem
+      ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
       : [];
-    const paymentId = !_.isEmpty(filters.paymentId) ? [filters.paymentId] : [];
-    const customerIds = filters.customers.map((x) => {
-      return x.id;
-    });
-    const paymentStatus = filters.status.map((x) => {
-      return x.id;
-    });
-    filters.includePendingPayments && paymentStatus.push('C');
-    const pendingAmount =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-        ? ''
-        : filters.pendingAmount.value;
-    const pendingAmountOperation =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-        ? ''
-        : filters.pendingAmount.key;
+    const customerIds: InputItem[] =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.customers]?.filter(
+        (x) => x.selected
+      );
+    const paymentId = filters?.stringInputItem
+      ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
+      : [];
+    const paymentStatus: InputItem[] =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.status]?.filter(
+        (x) => x.selected
+      );
+    const includePendingPayments =
+      filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment];
+    // const pendingAmount =
+    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+    //     ? ''
+    //     : filters.pendingAmount.value;
+    // const pendingAmountOperation =
+    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+    //     ? ''
+    //     : filters.pendingAmount.key;
     setPageNo(1);
     setCustomerCode(customerCode);
     setPaymentId(paymentId);
     setCustomerIds(customerIds);
-    setPaymentStatus(paymentStatus);
+    setPaymentStatus(paymentStatus.map((x) => x.value));
     setPendingAmount(pendingAmount);
     setPendingAmountOperation(pendingAmountOperation);
   };
 
-  const appliedFilterState = (filters: FilterInputs) => {
-    const state =
-      !_.isNil(filters) &&
-      (!_.isEmpty(filters.customerCode) ||
-        !_.isEmpty(filters.paymentId) ||
-        filters.customers.length > 0 ||
-        filters.status.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
-    return state;
-  };
+  // const appliedFilterState = (filters: FilterInputs) => {
+  //   const state =
+  //     !_.isNil(filters) &&
+  //     (!_.isEmpty(filters.customerCode) ||
+  //       !_.isEmpty(filters.paymentId) ||
+  //       filters.customers.length > 0 ||
+  //       filters.status.length > 0 ||
+  //       parseFloat(filters.pendingAmount.value) > 0);
+  //   return state;
+  // };
 
   useEffect(() => {
     if (appliedFilters) {
@@ -675,7 +698,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
             }}
             dateRange={getDateRangeString()}
             selectedId={date.type}
-            setShowCustomersModal={setShowCustomersModal}
             selectedFilter={selectedFilter}
             setSelectedFilter={setSelectedFilter}
             setSearchText={setSearchText}
@@ -724,17 +746,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         </View>
         {selectedFilters && (
           <View style={styles.filterView}>
-            <AppliedFiltersView
-              setAppliedFilters={setAppliedFilters}
-              selectedFilters={selectedFilters}
-              includePayments={true}
-            />
+            <AppliedSmartFilterView />
           </View>
         )}
         <View
           style={[
             styles.tranasactionTableView,
-            { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
+            { height: appliedFilters ? '76%' : '81%' },
           ]}
         >
           <PaymentsTransactionsTable

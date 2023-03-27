@@ -26,7 +26,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
-    data: tableData,
+    data: tableData ?? [],
   });
   const [hoveredItemId, setHoveredItemId] = useState('');
   const navigation = useNavigation();

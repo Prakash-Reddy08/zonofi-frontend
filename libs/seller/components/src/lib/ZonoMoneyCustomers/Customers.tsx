@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from './colors';
 import LinearGradient from 'react-native-linear-gradient';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import Header from './Header';
@@ -22,17 +21,16 @@ import {
   useCreateCustomerReminderMutation,
   useSendSMSToCustomersMutation,
   useLazyRemoveCustomerReminderQuery,
-  useUploadCustomerCSVFileMutation,
   useLazyGetRemindersQuery,
   useLazyGetCustomerSMSTemplateQuery,
   clearSelectedCustomers,
+  useUploadCSVFileMutation,
+  UploadTypes,
+  getAppliedFilters,
+  StringInputItemOptions,
+  InputItem,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import {
-  DocumentDownloader,
-  DocumentPickerWeb as DocumentPicker,
-} from '@zonofi/seller-helpers';
-import { envConfig } from '@zonofi/seller-helpers';
-import { FilterInputs, AppliedFiltersView } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import {
@@ -44,14 +42,18 @@ import {
   ReminderHeader,
   SendTemplateModal,
 } from './Reminders';
+import {
+  downloadFile,
+  getConfigValue,
+  getCSVDocumentAsync,
+} from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../SmartFilter';
 
 const Customers = () => {
   const [pageNo, setPageNo] = useState(1);
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const linkTo = useLinkTo();
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [customerCode, setCustomerCode] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
@@ -69,6 +71,7 @@ const Customers = () => {
   const data = Object.values(customerState?.customers);
   const outstandingData = customerState?.outStandingCustomers;
   const reminderPayload = customerState?.reminderPayload;
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const customerList = data.slice(
     startRecord - 1,
     Math.ceil(endRecord / 20) * 20
@@ -89,7 +92,7 @@ const Customers = () => {
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
-  const [uploadCustomers] = useUploadCustomerCSVFileMutation();
+  const [uploadCustomers, uploadResponse] = useUploadCSVFileMutation();
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
   const [fetchOutstandingCustomerList, outstandingCustomerListRes] =
     useGetCustomerInvoicesMutation();
@@ -259,13 +262,15 @@ const Customers = () => {
 
   const handleCustomerUpload = async () => {
     const fileUploadResult = await pickCustomersDocuments();
+    //@ts-ignore
     if (fileUploadResult.type !== 'fail') {
+      //@ts-ignore
       fileUploadResult.output.forEach(async (file) => {
         await uploadCustomers({
           workspaceId: workspaceId,
           records: file.data,
           fileName: file.name,
-          uploadType: 'customers',
+          uploadType: UploadTypes.customers,
         });
       });
     } else {
@@ -273,8 +278,18 @@ const Customers = () => {
     }
   };
 
+  const onSuccess = () => {
+    AlertMessage('Customer Upload', 'Upload Started', true);
+  };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
+
   const pickCustomersDocuments = async () => {
-    const result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -283,9 +298,9 @@ const Customers = () => {
     return result;
   };
 
-  const downloadFile = () => {
-    const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
-    DocumentDownloader.downloadFile(
+  const downloadSampleFile = () => {
+    const publicLink = getConfigValue('S3_BUCKET_PUBLIC');
+    downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
       'SampleCustomerUploadFile.csv'
     );
@@ -311,41 +326,45 @@ const Customers = () => {
     fetchCustomerPartyAccount(payloadObj);
   };
 
-  const appliedFilterState = (filters: FilterInputs) => {
-    const state =
-      !_.isNil(filters) &&
-      (!_.isEmpty(filters.customerCode) ||
-        !_.isEmpty(filters.mobileNumber) ||
-        filters.customers.length > 0 ||
-        filters.routes.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
-    return state;
-  };
+  // const appliedFilterState = (filters: FilterInputs) => {
+  //   const state =
+  //     !_.isNil(filters) &&
+  //     (!_.isEmpty(filters.customerCode) ||
+  //       !_.isEmpty(filters.mobileNumber) ||
+  //       filters.customers.length > 0 ||
+  //       filters.routes.length > 0 ||
+  //       parseFloat(filters.pendingAmount.value) > 0);
+  //   return state;
+  // };
 
   useEffect(() => {
     if (appliedFilters) {
-      const customerCode = !_.isEmpty(appliedFilters?.customerCode)
-        ? appliedFilters?.customerCode
+      const customerCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]
         : '';
-      const mobileNumber = !_.isEmpty(appliedFilters?.mobileNumber)
-        ? appliedFilters?.mobileNumber
+      const mobileNumber = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]
         : '';
-      const customerIds = appliedFilters?.customers?.map((x) => {
-        return x.id;
-      });
-      const customerGroupId = appliedFilters?.routes?.map((x) => {
-        return x.id;
-      });
-      const outstandingAmount =
-        appliedFilters?.pendingAmount?.value === '0' &&
-        appliedFilters?.pendingAmount?.key === 'lt'
-          ? ''
-          : appliedFilters?.pendingAmount?.value;
-      const outstandingAmountOperator =
-        appliedFilters?.pendingAmount?.value === '0' &&
-        appliedFilters?.pendingAmount?.key === 'lt'
-          ? ''
-          : appliedFilters?.pendingAmount?.key;
+      const customerIds: InputItem[] =
+        appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+          (x) => x.selected
+        );
+      const customerGroupId: InputItem[] =
+        appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
+          (x) => x.selected
+        );
+      // const outstandingAmount =
+      //   appliedFilters?.pendingAmount?.value === '0' &&
+      //   appliedFilters?.pendingAmount?.key === 'lt'
+      //     ? ''
+      //     : appliedFilters?.pendingAmount?.value;
+      // const outstandingAmountOperator =
+      //   appliedFilters?.pendingAmount?.value === '0' &&
+      //   appliedFilters?.pendingAmount?.key === 'lt'
+      //     ? ''
+      //     : appliedFilters?.pendingAmount?.key;
       setIsLoading(true);
       setPageNo(1);
       setCustomerGroupId(customerGroupId);
@@ -457,7 +476,6 @@ const Customers = () => {
               pageNo={pageNo}
               setPageNo={setPageNo}
               screenName={'list'}
-              setSelectedFilters={setSelectedFilters}
               workspaceId={workspaceId}
               appliedFilters={appliedFilters}
               isAllCustomersTab={isAllCustomersTab}
@@ -498,18 +516,13 @@ const Customers = () => {
             width: '100%',
           }}
         >
-          {selectedFilters && (
-            <View style={styles.filterView}>
-              <AppliedFiltersView
-                setAppliedFilters={setAppliedFilters}
-                selectedFilters={selectedFilters}
-              />
-            </View>
-          )}
+          <View style={styles.filterView}>
+            <AppliedSmartFilterView />
+          </View>
           <View
             style={[
               styles.detailsContainer,
-              { height: appliedFilterState(appliedFilters) ? '95%' : '100%' },
+              { height: appliedFilters ? '95%' : '100%' },
             ]}
           >
             <CustomerList
@@ -538,7 +551,7 @@ const Customers = () => {
               navigateToImports={navigateToCustomerImports}
               onAddCustomerClick={onAddCustomerClick}
               handleCustomerUpload={handleCustomerUpload}
-              downloadFile={downloadFile}
+              downloadFile={downloadSampleFile}
               navigateToCustomerHelpSection={navigateToCustomerHelpSection}
               setIsManageReminders={setIsManageReminders}
             />

@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api, updateLinkedWorkspaces } from '../../lib';
 import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
 import { addWorkspace } from './slice';
@@ -33,6 +33,9 @@ export const workspaceApi = Api.injectEndpoints({
                 if (principal?.channels) {
                   dispatch(updateChannels(principal.channels));
                 }
+                dispatch(
+                  updateLinkedWorkspaces({ ...principal, id: principal.id })
+                );
               });
             }
           });
@@ -46,8 +49,30 @@ export const workspaceApi = Api.injectEndpoints({
         return { url: `workspaces`, method: 'POST', body: arg };
       },
     }),
+    updateWorkspaceDetails: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'workspace/details',
+          method: 'PUT',
+          body: arg,
+        };
+      },
+    }),
+    updateWorkspaceCredentials: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'workspace-details/credentials',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetWorkspaceQuery, useCreateWorkspaceMutation } =
-  workspaceApi;
+export const {
+  useLazyGetWorkspaceQuery,
+  useCreateWorkspaceMutation,
+  useUpdateWorkspaceCredentialsMutation,
+  useUpdateWorkspaceDetailsMutation,
+} = workspaceApi;

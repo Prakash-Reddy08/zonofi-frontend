@@ -16,7 +16,7 @@ import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
 import { onboardingSlice } from '../onboarding';
-import { linkedWorkspacesReducer } from '../linked-workspaces';
+import { linkedWorkspacesSlice } from '../linked-workspaces';
 import { sentTeamInvitesSlice } from '../sent-team-invites';
 import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
@@ -57,7 +57,7 @@ const appReducer = combineReducers({
   [inviteSlice.name]: inviteSlice.reducer,
   [onboardingSlice.name]: onboardingSlice.reducer,
   [mediaSlice.name]: mediaSlice.reducer,
-  linkedWorkspacesData: linkedWorkspacesReducer,
+  [linkedWorkspacesSlice.name]: linkedWorkspacesSlice.reducer,
   [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [kycSlice.name]: kycSlice.reducer,

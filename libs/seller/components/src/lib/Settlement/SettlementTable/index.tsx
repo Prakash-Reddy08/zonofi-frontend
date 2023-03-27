@@ -6,15 +6,10 @@ import _ from 'lodash';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentSettleMentStatusEnum } from '../../Payments';
 import ReactTable from '../../ReactTable';
-import { useAppSelector } from '@zonofi/seller-store';
-import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/Operations';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
+
 const SettlementTable = (props) => {
-  // const {isSpace} = props;
-
-  const state = useAppSelector(getSettlementsState);
-
   const navigation = useNavigation();
   const getPaymentStatusByEnumValue = (enumValue) => {
     let keys = Object.keys(PaymentSettleMentStatusEnum).filter(

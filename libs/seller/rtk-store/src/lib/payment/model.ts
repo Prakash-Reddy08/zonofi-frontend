@@ -1370,3 +1370,20 @@ export interface CustomerTransactionsGraphData {
 
 export type CustomerTransactionsGraphResponse =
   Array<CustomerTransactionsGraphData>;
+
+export interface PaymentPreferencesResponse {
+  linkSetting: PaymentPreferences;
+  statusCode: number;
+  responseStatus: string;
+  message?: string;
+}
+
+interface PaymentPreferences {
+  sellerWorkspaceId?: string;
+  expiry?: number;
+  upi: boolean;
+  netBanking: boolean;
+  wallet: boolean;
+  creditCard: boolean;
+  debitCard: boolean;
+}

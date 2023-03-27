@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner } from '@zonofi/shared';
 import {
-  getLinkedWorkspaceById,
+  getLinkedWorkspaces,
   getSelectedPrincipal,
   getToken,
   getWorkspace,
@@ -14,21 +14,13 @@ const CommerceLedger: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
-  let linkedWorkspace;
-  getLinkedWorkspaceById(selectedPrincipal?.id, linkedWorkspace);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+    (x) => x.id === selectedPrincipal?.id
+  );
   const route = useRoute();
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
-  );
-
-  console.log(
-    token,
-    linkedWorkspace,
-    route.params,
-    selectedPrincipal,
-    workspaceData,
-    'CommerceWebApp'
   );
 
   return (

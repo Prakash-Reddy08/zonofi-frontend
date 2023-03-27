@@ -1,6 +1,5 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-
 // Note: As per project convention, we should import from Layout here
 // As of now directly referencing the Features folder intentionally
 import {
@@ -32,17 +31,14 @@ import {
   ReceivingPaymentsLayout,
   RecordReceivingPaymentsLayout,
   ReceivingPaymentsDetailsLayout,
-  CommerceEmptyOrderAppWebView
+  SettlementHomeLayout,
 } from '../../screens';
-
-import { connect } from 'react-redux';
-import {
-  ekycOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { useRoute } from '@react-navigation/native';
-import SettlementHomeLayout from '../../screens/Settlement/SettlementLayout';
+import {
+  getKycData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const Payments = createStackNavigator();
 const InovicesStack = createStackNavigator();
@@ -80,17 +76,17 @@ function CustomerStackScreen() {
     >
       {/* here we need to pass the key in the props for status and
       change the component to payment invoice */}
-      <InovicesStack.Screen name="list" component={CommerceEmptyOrderAppWebView} />
-      <InovicesStack.Screen name="profile" component={CommerceEmptyOrderAppWebView} />
-      <InovicesStack.Screen name="ledger" component={CommerceEmptyOrderAppWebView} />
-      <InovicesStack.Screen name="invoice" component={CommerceEmptyOrderAppWebView} />
+      <InovicesStack.Screen name="list" component={ZonoMoneyCustomersLayout} />
+      <InovicesStack.Screen name="profile" component={CustomerProfileLayout} />
+      <InovicesStack.Screen name="ledger" component={CustomerLedgerLayout} />
+      <InovicesStack.Screen name="invoice" component={CustomerInvoiceLayout} />
       <InovicesStack.Screen
         name="transaction"
-        component={CommerceEmptyOrderAppWebView}
+        component={CustomerTransactionLayout}
       />
       <InovicesStack.Screen
         name="accountDetails"
-        component={CommerceEmptyOrderAppWebView}
+        component={CustomerAccountLayout}
       />
     </InovicesStack.Navigator>
   );
@@ -161,9 +157,12 @@ function EkycStackScreen() {
   );
 }
 
-const PaymentsNavigator = (props) => {
-  const { ekycData, isInZonoMoney, isPaymentInvoicesAvailable } = props;
-  const isKycCompleted = isInZonoMoney;
+const PaymentsNavigator = () => {
+  const ekycData = useAppSelector(getKycData);
+  const workspaceData = useAppSelector(getWorkspace);
+  const isPaymentInvoicesAvailable =
+    workspaceData.isPaymentInvoicesAvailable ?? false;
+  const isKycCompleted = workspaceData.isInZonoMoney ?? false;
   const isInitStep = ['INIT', undefined].includes(ekycData?.kycStatus);
   const route = useRoute();
   return (
@@ -238,13 +237,5 @@ const PaymentsNavigator = (props) => {
     </>
   );
 };
-const mapStateToProps = () => {
-  const ekycData = ekycOperations.getEkycData();
-  const workspaceId = userOperations.getUser()?.workspaceId;
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
-  const isPaymentInvoicesAvailable = workspaceData?.isPaymentInvoicesAvailable;
-  const isInZonoMoney = workspaceData?.isInZonoMoney;
-  return { ekycData, isInZonoMoney, isPaymentInvoicesAvailable };
-};
-export default connect(mapStateToProps)(PaymentsNavigator);
+
+export default PaymentsNavigator;

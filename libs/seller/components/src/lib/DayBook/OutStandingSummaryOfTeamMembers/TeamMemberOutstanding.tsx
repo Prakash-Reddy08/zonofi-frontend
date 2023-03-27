@@ -12,6 +12,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   useLazyDownloadOutstandingSummaryQuery,
+  updateInviteId,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -128,6 +130,19 @@ const TeamMemberOutstanding = () => {
       sortDirection: !sortBy.sortDirection,
     });
   };
+
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
+
   const getSvgComponent = (flip) => {
     console.log(flip);
     return flip ? (
@@ -357,7 +372,7 @@ const TeamMemberOutstanding = () => {
             >
               <div
                 onClick={() => {
-                  // handleClickCustomer(data.inviteId, data.customerName);
+                  handleClickCustomer(data.inviteId);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',

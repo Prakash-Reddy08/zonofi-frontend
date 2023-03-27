@@ -15,6 +15,9 @@ import {
   useLazyGetCollectionReportSummaryQuery,
   useLazyDownloadTeamMemberCollectionQuery,
   PaymentsTransactionsEntity,
+  dispatch,
+  updateInviteId,
+  getCustomerState,
 } from '@zonofi/seller-rtk-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
@@ -42,7 +45,7 @@ const borderColors = [
 const CollectionSummary = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  // const customerState = useAppSelector(getCustomerState);
+  const customerState = useAppSelector(getCustomerState);
 
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
@@ -100,6 +103,18 @@ const CollectionSummary = () => {
         id: id,
         inviteId: inviteId,
       },
+    });
+  };
+
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
     });
   };
 
@@ -201,20 +216,7 @@ const CollectionSummary = () => {
       accessor: (data: PaymentsTransactionsEntity) => {
         return (
           <div
-            onClick={() => {
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('payments', {
-                screen: 'details',
-                params: {
-                  id: data.id,
-                  inviteId: data.inviteId,
-                },
-              });
-            }}
+            onClick={() => navigateDetailPage(data.id, data.inviteId)}
             style={{
               alignItems: 'center',
               width: '100%',
@@ -250,36 +252,6 @@ const CollectionSummary = () => {
         );
       },
       accessor: (data: PaymentsTransactionsEntity) => {
-        // const handleClickCustomer = (inviteId, customerName) => {
-        //   dispatch(updateInviteId(inviteId));
-        //   dispatch(
-        //     getCustomerSearchList({
-        //       workspaceId: workspaceId,
-        //       searchKey: customerName,
-        //     })
-        //   );
-        //   let ledgerDate = {
-        //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
-        //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-        //   };
-        //   const payloadObj = {
-        //     workspaceId: workspaceId,
-        //     inviteId: inviteId,
-        //     dates: ledgerDate,
-        //   };
-
-        //   dispatch(getCustomerPartyAccount(payloadObj));
-
-        //   navigation.reset({
-        //     //@ts-ignore
-        //     routes: [{ name: 'payments' }],
-        //   });
-        //   //@ts-ignore
-        //   navigation.navigate('customers', {
-        //     screen: 'profile',
-        //   });
-        // };
-
         return (
           <div
             style={{
@@ -292,7 +264,7 @@ const CollectionSummary = () => {
           >
             <div
               onClick={() => {
-                // handleClickCustomer(data.inviteId, data.customerName);
+                handleClickCustomer(data.inviteId);
               }}
               style={{
                 fontFamily: 'Fira Sans',

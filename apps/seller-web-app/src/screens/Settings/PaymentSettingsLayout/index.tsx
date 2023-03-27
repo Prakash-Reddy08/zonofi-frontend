@@ -8,7 +8,7 @@ import {
   userPreferenceOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-const PaymentSettingsLayout = (props) => {
+const PaymentSettingsLayout = () => {
   const { width, height } = Dimensions.get('window');
   console.log('dim', width, height);
   let isIpad = false;
@@ -24,8 +24,7 @@ const PaymentSettingsLayout = (props) => {
         flex: 1,
       }}
     >
-      <PaymentSettings {...props}
-      />
+      <PaymentSettings />
     </LinearGradient>
   );
 };
@@ -38,9 +37,12 @@ const mapStateToProps = () => {
   const user = userOperations.getUser();
   //@ts-ignore
   const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  return{
-   workspaceId: workspace?.id
-  }
+  return {
+    workspaceId: workspace?.id,
+  };
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(PaymentSettingsLayout);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(PaymentSettingsLayout);

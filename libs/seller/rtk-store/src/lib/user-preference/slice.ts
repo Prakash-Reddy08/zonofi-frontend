@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment';
+import { paymentApi } from '../payment';
 import { RootState } from '../root';
 import {
   FilterType,
@@ -336,6 +337,36 @@ export const userPreferenceSlice = createSlice({
     updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {
       state.customerBankDetails = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      paymentApi.endpoints.getPaymentPreferences.matchFulfilled,
+      (state, actions) => {
+        let obj;
+        obj = {
+          upi: actions.payload?.linkSetting?.upi ? true : false,
+          netBanking: actions.payload?.linkSetting?.netBanking ? true : false,
+          wallet: actions.payload?.linkSetting?.wallet ? true : false,
+          creditCard: actions.payload?.linkSetting?.creditCard ? true : false,
+          debitCard: actions.payload?.linkSetting?.debitCard ? true : false,
+        };
+        state.paymentPreferences = obj;
+      }
+    );
+    builder.addMatcher(
+      paymentApi.endpoints.updatePaymentPreferences.matchFulfilled,
+      (state, actions) => {
+        let obj;
+        obj = {
+          upi: actions.payload?.linkSetting?.upi ? true : false,
+          netBanking: actions.payload?.linkSetting?.netBanking ? true : false,
+          wallet: actions.payload?.linkSetting?.wallet ? true : false,
+          creditCard: actions.payload?.linkSetting?.creditCard ? true : false,
+          debitCard: actions.payload?.linkSetting?.debitCard ? true : false,
+        };
+        state.paymentPreferences = obj;
+      }
+    );
   },
 });
 

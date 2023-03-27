@@ -18,7 +18,6 @@ import { SmartFilterSearchBar } from './SearchBar';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
-import { connect } from 'react-redux';
 import {
   getWorkspaceId,
   useLazyFilterDivisionListQuery,
@@ -29,7 +28,6 @@ import {
   StringInputItemOptions,
   BooleanInputItemOptions,
   useAppSelector,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   dispatch,
   addBooleanInputItem,
@@ -46,12 +44,7 @@ interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
-  workspaceId?: string;
-  customersList?: any;
-  hierarchyRoutesList?: any;
   salesPage?: boolean;
-  productsList?: any;
-  divisionsList?: any;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({

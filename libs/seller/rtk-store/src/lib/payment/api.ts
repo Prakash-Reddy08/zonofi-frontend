@@ -25,10 +25,10 @@ import {
   UpdatePaymentRequest,
   PaymentModeGraphResponse,
   GraphRequest,
-  CustomerTransactionsGraphData,
   CustomerTransactionsGraphResponse,
+  PaymentPreferencesResponse,
 } from './model';
-import { Api, updateReceivedPaymentsData, UploadResponse } from '../../lib';
+import { Api, updateReceivedPaymentsData } from '../../lib';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/shared';
 
@@ -78,10 +78,10 @@ export const paymentApi = Api.injectEndpoints({
     }),
     getCustomerPayments: builder.mutation<PaymentsResponse, PaymentsRequest>({
       query(params: PaymentsRequest) {
+        const queryParams = getQueryParams(params);
         return {
-          url: `invoiceservice/payments`,
+          url: `invoiceservice/payments?${queryParams}`,
           method: 'GET',
-          params: params,
         };
       },
     }),
@@ -89,11 +89,11 @@ export const paymentApi = Api.injectEndpoints({
       PaymentDetailsResponse,
       PaymentDetailsRequest
     >({
-      query(PaymentDetailsRequest: PaymentDetailsRequest) {
+      query(params: PaymentDetailsRequest) {
+        const queryParams = getQueryParams(params);
         return {
-          url: `invoiceservice/payments/aggregated`,
+          url: `invoiceservice/payments/aggregated?${queryParams}`,
           method: 'GET',
-          params: PaymentDetailsRequest,
         };
       },
     }),
@@ -224,27 +224,7 @@ export const paymentApi = Api.injectEndpoints({
     }),
     downloadPayments: builder.query<any, PaymentsRequest>({
       query(params) {
-        const queryParams = Object.keys(params)
-          .map((key) => {
-            const qString: string[] = [];
-            //@ts-ignore
-            if (Array.isArray(params[key])) {
-              //@ts-ignore
-              for (let index = 0; index < params[key].length; index++) {
-                //@ts-ignore
-                const value = params[key][index];
-                qString.push(
-                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-                );
-              }
-              return qString.join('&');
-            }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              //@ts-ignore
-              params[key]
-            )}`;
-          })
-          .join('&');
+        const queryParams = getQueryParams(params);
         return {
           url: `invoiceservice/payments/download?${queryParams}`,
           method: 'GET',
@@ -262,44 +242,6 @@ export const paymentApi = Api.injectEndpoints({
           responseHandler(response) {
             return response.arrayBuffer();
           },
-        };
-      },
-    }),
-    uploadPayments: builder.mutation<
-      UploadResponse,
-      { files: any[]; workspaceId: string }
-    >({
-      //@ts-ignore
-      query(arg) {
-        console.log(arg, 'fileUploadResult.output');
-        //@ts-ignore
-        if (!_.isEmpty(arg.files)) {
-          arg.files.forEach(async (file) => {
-            if (file.data) {
-              return {
-                url: `${getConfigValue(
-                  'API_ENDPOINT_INTEGRATION'
-                )}upload/payments`,
-                method: 'POST',
-                body: {
-                  workspaceId: arg.workspaceId,
-                  records: file.data,
-                  fileName: file.name,
-                },
-              };
-            } else {
-              return {
-                url: `${getConfigValue(
-                  'API_ENDPOINT_INTEGRATION'
-                )}upload/payments`,
-                method: 'POST',
-              };
-            }
-          });
-        }
-        return {
-          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}upload/payments`,
-          method: 'POST',
         };
       },
     }),
@@ -343,6 +285,25 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    getPaymentPreferences: builder.query<PaymentPreferencesResponse, any>({
+      query(arg) {
+        return {
+          url: `invoiceservice/settings/paymentlink/${arg?.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updatePaymentPreferences: builder.mutation<PaymentPreferencesResponse, any>(
+      {
+        query(arg) {
+          return {
+            url: `invoiceservice/settings/paymentlink`,
+            method: 'POST',
+            body: arg,
+          };
+        },
+      }
+    ),
   }),
 });
 
@@ -365,11 +326,37 @@ export const {
   useCancelPaymentMutation,
   useLazyDownloadPaymentsQuery,
   useLazyDownloadPaymentDetailsQuery,
-  useUploadPaymentsMutation,
   useUpdatePaymentMutation,
   useSubmitReceivedPaymentsMutation,
   useLazyGetPaymentModeGraphDataQuery,
   useGetPaymentModeGraphDataQuery,
   useLazyGetCustomerTransactionsGraphDataQuery,
   useGetCustomerTransactionsGraphDataQuery,
+  useLazyGetPaymentPreferencesQuery,
+  useUpdatePaymentPreferencesMutation,
 } = paymentApi;
+
+const getQueryParams = (params: any) => {
+  const queryParams = Object.keys(params)
+    .map((key) => {
+      const qString: string[] = [];
+      //@ts-ignore
+      if (Array.isArray(params[key])) {
+        //@ts-ignore
+        for (let index = 0; index < params[key].length; index++) {
+          //@ts-ignore
+          const value = params[key][index];
+          qString.push(
+            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+          );
+        }
+        return qString.join('&');
+      }
+      return `${encodeURIComponent(key)}=${encodeURIComponent(
+        //@ts-ignore
+        params[key]
+      )}`;
+    })
+    .join('&');
+  return queryParams;
+};

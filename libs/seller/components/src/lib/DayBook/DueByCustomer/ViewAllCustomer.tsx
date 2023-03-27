@@ -12,13 +12,17 @@ import {
   useAppSelector,
   useLazyDownloadDueByCustomersQuery,
   getWorkspaceId,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-rtk-store';
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
 import { downloadText } from '@zonofi/shared';
+import { useNavigation } from '@react-navigation/native';
 
 const ViewAllCustomer = () => {
+  const navigation = useNavigation();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_CUSTOMER];
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -130,6 +134,18 @@ const ViewAllCustomer = () => {
       />
     );
   };
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
 
   // const handleClickCustomer = (inviteId, customerName) => {
   //   dispatch(updateInviteId(inviteId));
@@ -203,7 +219,7 @@ const ViewAllCustomer = () => {
             >
               <div
                 onClick={() => {
-                  // handleClickCustomer(data.inviteId, data.customerName);
+                  handleClickCustomer(data.inviteId);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -264,7 +280,7 @@ const ViewAllCustomer = () => {
                   color: Colors.zonoWhite,
                 }}
                 onClick={() => {
-                  // handleClickCustomer(data.inviteId, data.customerName);
+                  handleClickCustomer(data.inviteId);
                 }}
               >
                 <span style={{ borderBottom: '1px solid white' }}>

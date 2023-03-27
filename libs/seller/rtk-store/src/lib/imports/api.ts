@@ -1,6 +1,11 @@
 import { getConfigValue } from '@zonofi/shared';
 import { Api } from '..';
-import { BatchesListRequest, BatchesListResponse } from './model';
+import {
+  BatchesListRequest,
+  BatchesListResponse,
+  UploadCSVFileRequest,
+  UploadResponse,
+} from './model';
 
 export const importsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -58,6 +63,22 @@ export const importsApi = Api.injectEndpoints({
         };
       },
     }),
+    uploadCSVFile: builder.mutation<UploadResponse, UploadCSVFileRequest>({
+      query(payload: UploadCSVFileRequest) {
+        const { uploadType, ...params } = payload;
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}upload/${uploadType}`,
+          method: 'POST',
+          headers: {
+            workspaceId: params.workspaceId,
+            module: 'integration',
+          },
+          body: params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -66,4 +87,5 @@ export const {
   useLazyGetBatchesListQuery,
   useLazyGetBatchLogsQuery,
   useLazyGetBulkBatchLogsQuery,
+  useUploadCSVFileMutation,
 } = importsApi;

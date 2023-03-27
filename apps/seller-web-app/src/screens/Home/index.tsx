@@ -1,16 +1,8 @@
-import React, { useEffect } from 'react';
-import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
+import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { Home } from '@zonofi/seller-components';
 
 export const HomeLayout = () => {
-  const { width, height } = Dimensions.get('window');
-  console.log('dim', width, height);
-  let isIpad = false;
-  if (width < 1024) {
-    isIpad = true;
-  }
-
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}

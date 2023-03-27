@@ -1,50 +1,42 @@
-import React, { Suspense } from 'react';
-import {
-  authenticationTokenOperations,
-  getSelectedPrincipal,
-  linkedWorkspacesOperations,
-  productsOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
+import React, { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
-import { connect } from 'react-redux';
-import { LoadingSpinner } from '@zonofi/shared';
+import { getCSVDocumentAsync, LoadingSpinner } from '@zonofi/shared';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getToken,
+  getWorkspace,
+  UploadTypes,
+  useAppSelector,
+  useUploadCSVFileMutation,
+} from '@zonofi/seller-rtk-store';
+import { useRoute } from '@react-navigation/native';
 import {
   UploadSalesFloatingNav,
   AlertMessage,
   AppliedSmartFilterView,
 } from '@zonofi/seller-components';
-import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 
-interface ProductsScreenProps {
-  workspaceData: any;
-  token: string;
-  route: any;
-  uploadProducts: any;
-}
-
-const CommerceProducts: React.FC<ProductsScreenProps> = ({
-  workspaceData,
-  token,
-  route,
-  uploadProducts,
-}) => {
+const CommerceProducts: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const linkedWorkspace =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+  const workspaceData = useAppSelector(getWorkspace);
+  const token = useAppSelector(getToken);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const route = useRoute();
+  const [uploadProducts, uploadResponse] = useUploadCSVFileMutation();
 
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);
   };
+
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
   );
 
   const pickDocuments = async () => {
-    const result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await getCSVDocumentAsync({
       type: 'text/csv',
       mapper: [],
     });
@@ -53,15 +45,28 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
 
   const handleProductsUpload = async () => {
     const fileUploadResult = await pickDocuments();
+    //@ts-ignore
     if (fileUploadResult.type !== 'fail') {
-      await uploadProducts({
-        files: fileUploadResult.output,
-        onSuccess: onSuccess,
+      //@ts-ignore
+      fileUploadResult.output.forEach(async (file) => {
+        await uploadProducts({
+          workspaceId: workspaceData.id,
+          records: file.data,
+          fileName: file.name,
+          uploadType: UploadTypes.products,
+        });
       });
     } else {
       AlertMessage('Product Upload Issue', 'Please upload csv file only');
     }
   };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
+
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
       <AppliedSmartFilterView />
@@ -76,41 +81,29 @@ const CommerceProducts: React.FC<ProductsScreenProps> = ({
           <CommerceWebApp
             token={token}
             clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+            //@ts-ignore
             transactionType={route?.params?.salesPage ? 'S' : 'P'}
             inviteId={selectedPrincipal?.inviteId}
             principalId={selectedPrincipal?.id}
             principalWorkspaceId={
+              //@ts-ignore
               route?.params?.salesPage
                 ? workspaceData?.id
                 : linkedWorkspace?.principalWorkspaceId
             }
           />
-          {route?.params?.salesPage && (
-            <UploadSalesFloatingNav
-              handleProductsUpload={handleProductsUpload}
-            />
-          )}
+          {
+            //@ts-ignore
+            route?.params?.salesPage && (
+              <UploadSalesFloatingNav
+                handleProductsUpload={handleProductsUpload}
+              />
+            )
+          }
         </View>
       </Suspense>
     </View>
   );
 };
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user?.workspaceId
-  );
-  const token = authenticationTokenOperations.getAllTokens().token;
-
-  return {
-    workspaceData,
-    token,
-  };
-};
-
-const mapDispatchToProps = {
-  uploadProducts: productsOperations.uploadProductsCSV,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(CommerceProducts);
+export default CommerceProducts;

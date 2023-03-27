@@ -172,7 +172,7 @@ const SettlementContainer = () => {
         </View>
       ) : (
         <SettlementTable
-          data={response.data.settlements}
+          data={response.data?.settlements}
           isloading={response.isFetching}
         />
       )}

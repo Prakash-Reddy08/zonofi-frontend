@@ -27,7 +27,6 @@ import 'react-datepicker/dist/react-datepicker.css';
 import '../style.css';
 import { DateRangePickerModal } from '../../Payments/PaymentTransactionsList/DateFilter';
 import useReceivePaymentsPage from '../custom-hooks/getReceivePaymentsScreen';
-import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import {
@@ -43,7 +42,11 @@ import {
   getReceivedPayments,
   updateDateFilter,
   updateSelectedTeamMemberForReceivePayments,
+  FilterInputs,
+  getAppliedFilters,
+  sentTeamInvite,
 } from '@zonofi/seller-rtk-store';
+import { AppliedSmartFilterView } from '../../SmartFilter';
 
 interface ReceivingPaymentsScreenProps {}
 
@@ -51,8 +54,8 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const mobile = useAppSelector(getUserData)?.mobile;
   const [getReceivePaymentsList] = useLazyGetReceivedPaymentsQuery();
-  const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
-  const teamInvitesList = useAppSelector(getAllSentTeamInvites);
+  const [getTeamInvite, teamInvitesList] =
+    useLazyGetChannelMembersSentInviteQuery();
   const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -75,13 +78,10 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
   const [sortDirection, setSortDirection] = useState(true);
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.RECEIVE_PAYMENTS];
-
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [teamMemberIds, setTeamMemberIds] = useState([]);
   const [receivedAmount, setReceivedAmount] = useState('');
   const [receivedAmountOperation, setReceivedAmountOperation] = useState('');
-
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const updateReceivePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateDateFilter({
@@ -128,24 +128,20 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
   };
 
   useEffect(() => {
+    getTeamInvite({ workspaceId: workspaceId });
+  }, []);
+
+  useEffect(() => {
     setTeamMembers(getTeamList());
   }, [teamInvitesList]);
 
-  useEffect(() => {
-    try {
-      getTeamInvite({ workspaceId: workspaceId });
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
-
   const getTeamList = () => {
-    const teamList = teamInvitesList.filter(
+    const teamList = teamInvitesList.data?.filter(
       (member) => member?.inviteStatus === 'A'
     );
-    const cashierData = teamList.filter((member) => member?.mobile === mobile);
-    setCashierId(cashierData[0]?.id);
-    setCashierName(cashierData[0]?.name);
+    const cashierData = teamList?.filter((member) => member?.mobile === mobile);
+    setCashierId(cashierData ? cashierData[0]?.id : '');
+    setCashierName(cashierData ? cashierData[0]?.name : '');
     return teamList;
   };
 
@@ -216,30 +212,30 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
   };
 
   const filterReceivedPayments = (filters: FilterInputs) => {
-    const teamMemberIds = filters.teamMembers.map((x) => {
-      return x.id;
-    });
-    const receivedAmount =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-        ? ''
-        : filters.pendingAmount.value;
-    const receivedAmountOperation =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
-        ? ''
-        : filters.pendingAmount.key;
-    setPageNo(1);
-    setTeamMemberIds(teamMemberIds);
-    setReceivedAmount(receivedAmount);
-    setReceivedAmountOperation(receivedAmountOperation);
+    // const teamMemberIds = filters.teamMembers.map((x) => {
+    //   return x.id;
+    // });
+    // const receivedAmount =
+    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+    //     ? ''
+    //     : filters.pendingAmount.value;
+    // const receivedAmountOperation =
+    //   filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+    //     ? ''
+    //     : filters.pendingAmount.key;
+    // setPageNo(1);
+    // setTeamMemberIds(teamMemberIds);
+    // setReceivedAmount(receivedAmount);
+    // setReceivedAmountOperation(receivedAmountOperation);
   };
 
-  const appliedFilterState = (filters: FilterInputs) => {
-    const state =
-      !_.isNil(filters) &&
-      (filters.teamMembers.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
-    return state;
-  };
+  // const appliedFilterState = (filters: FilterInputs) => {
+  //   const state =
+  //     !_.isNil(filters) &&
+  //     (filters.teamMembers.length > 0 ||
+  //       parseFloat(filters.pendingAmount.value) > 0);
+  //   return state;
+  // };
 
   useEffect(() => {
     if (appliedFilters) {
@@ -335,9 +331,6 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
           }}
           dateRange={getDateRangeString()}
           selectedId={date.type}
-          workspaceId={workspaceId}
-          setSelectedFilters={setSelectedFilters}
-          appliedFilters={appliedFilters}
         />
       </View>
       <View style={styles.subHeaderView}>
@@ -375,19 +368,13 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = () => {
           </TouchableOpacity>
         </View>
       </View>
-      {selectedFilters && (
-        <View style={styles.filterView}>
-          <AppliedFiltersView
-            setAppliedFilters={setAppliedFilters}
-            selectedFilters={selectedFilters}
-            isReceivePayments={true}
-          />
-        </View>
-      )}
+      <View style={styles.filterView}>
+        <AppliedSmartFilterView />
+      </View>
       <View
         style={[
           styles.tranasactionTableView,
-          { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
+          { height: appliedFilters ? '76%' : '81%' },
         ]}
       >
         {isLoading ? (

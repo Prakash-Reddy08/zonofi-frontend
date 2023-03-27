@@ -13,6 +13,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   useLazyDownloadOutstandingSummaryQuery,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text } from 'react-native';
 import {
@@ -119,6 +121,18 @@ const OutStandingByRoute = () => {
     setSort({
       sortBy: val,
       sortDirection: !sortBy.sortDirection,
+    });
+  };
+
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
     });
   };
 
@@ -427,7 +441,7 @@ const OutStandingByRoute = () => {
             >
               <div
                 onClick={() => {
-                  // handleClickCustomer(data.inviteId, data.customerName);
+                  handleClickCustomer(data.inviteId);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
