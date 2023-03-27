@@ -5,7 +5,6 @@ import { TextInput, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
-
 interface ImportDataList {
     id: string,
     serialNo: number,
@@ -205,11 +204,40 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
         {
           id: 'masterDataTitle',
           Header: () => {
-            return tableHeader('Master Data Title');
+            const height = importData.length * 58
+            return (
+              <>
+                <div 
+                  style={{
+                    flexDirection: 'column',
+                    position: 'absolute',
+                    left: '38%',
+                    top: 0,
+                    height: height,
+                    width: '35vw',   
+                    backgroundColor: colors.darkGunmetal.color,
+              }}
+            >
+               
+              <p 
+                style={{
+                  padding: 20,
+                  color: colors.zonoWhite.color,
+                  ...fontConfig.default.regular,
+                  textAlign: 'left',
+              }}
+              >
+                Master Data
+              </p>
+            <div style={{ border: '0.2px solid #292933', marginTop: 10 }} />
+            </div>
+              {tableHeader('Master Data Title')}
+            </>
+            )
           },
           accessor: (data: ImportDataList) => {
             const handleSearch = () => {}
-            const backgroundColor = data?.status === 'Product Matched' ? '#21222B' : '#1A1B22'
+            // const backgroundColor = data?.status === 'Product Matched' ? '#21222B' : '#1A1B22'
             return (
               <div>
                 {data.status === 'Product Matched' ? (
@@ -218,7 +246,6 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                     textAlign: 'left',
                     fontSize: '14px',
                     ...fontConfig.default.regular,
-                    backgroundColor,
                     marginLeft: -135,
                     height: 39,
                   }}
@@ -226,16 +253,30 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   {data.masterDataTitle}
                 </div>
                 ) : (
-                  <div style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    border: '1px solid #34353E',
-                    borderRadius: 3,
-                    height: 39,
-                    width: "90%", 
-                    marginLeft: -135,
-                  }}>
+                  <>
+                  <div 
+                    style={{
+                      width: '35vw', 
+                      height: 58,
+                      backgroundColor: '#1A1B22',
+                      border: '1px solid #E85B49',
+                      borderRadius: 5,
+                      position: 'relative',
+                    }}
+                  />
+                  <div 
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      border: '1px solid #34353E',
+                      borderRadius: 3,
+                      height: 39,
+                      width: "90%", 
+                      marginLeft: -135,
+                      zIndex: 400,
+                    }}
+                  >
                     <TouchableOpacity onPress={handleSearch} style={styles['searchButton']}>
                         <img alt="" src={SVGS.SearchIcon} />
                     </TouchableOpacity>
@@ -253,8 +294,9 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                       ]}
                     />
                   </div>
+                  </>
                 )}
-              </div>             
+              </div> 
             );
           },
         },
@@ -279,7 +321,14 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                     <p style={{color: '#ffffff'}}>{data.masterSKU}</p>
                   </div>
                 ) : (
-                  <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+                  <div 
+                    style={{
+                      display: 'flex', 
+                      flexDirection: 'row', 
+                      alignItems: 'center',
+                      zIndex: 400
+                    }}
+                  >
                     <p style={{color: '#6ED2FF', marginRight: 3}}>Find Product</p>
                     <img alt="→" style={{height: 12, width: 12}} src={SVGS.rightArrowCircleIconActive} />
                   </div>
