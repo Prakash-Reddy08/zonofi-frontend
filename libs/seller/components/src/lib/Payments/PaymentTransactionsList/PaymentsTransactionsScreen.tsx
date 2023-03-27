@@ -219,7 +219,10 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const downloadBatchLogCsv = async (batchId) => {
-    const response = await getBatchLogs({ batchId: batchId });
+    const response = await getBatchLogs({
+      batchId: batchId,
+      workspaceId: workspaceId,
+    });
     let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
     downloadText(csvData, `${batchId}.csv`);

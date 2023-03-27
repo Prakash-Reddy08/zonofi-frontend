@@ -30,7 +30,7 @@ import { customersSlice } from '../customers';
 import { sessionSlice } from '../session';
 import { filtersSlice } from '../filter';
 import { hierarchySlice } from '../hierarchy';
-import { importsSlice } from '../Imports';
+import { importsSlice } from '../imports';
 
 const messagesPersistConfig = {
   key: 'messages',

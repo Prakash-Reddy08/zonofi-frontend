@@ -4,9 +4,9 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import { hierarchyApi } from './api';
-import { HierarchyPayload } from './types';
+import { HierarchyList, HierarchyPayload } from './model';
 
-export const hierarchyAdapter = createEntityAdapter<HierarchyPayload>({
+export const hierarchyAdapter = createEntityAdapter<HierarchyList>({
   selectId: (hierarchyItem) => hierarchyItem.id,
 });
 
@@ -19,7 +19,8 @@ export const hierarchySlice = createSlice({
     updateHierarchyItem: hierarchyAdapter.upsertOne,
     updateHierarchyItems: hierarchyAdapter.upsertMany,
     getHierarchySuccess(state, action: PayloadAction<any>) {
-      hierarchyAdapter.setAll(state, action.payload.hierarchyItems);
+      console.log(action.payload, 'hierarchy');
+      hierarchyAdapter.setAll(state, action.payload);
       return state;
     },
     getHierarchyFailed(state, action: PayloadAction<string>) {
@@ -34,21 +35,6 @@ export const hierarchySlice = createSlice({
       }
     );
   },
-  //   extraReducers: {
-  //     // [(getEventsFromServer.pending as unknown) as string]: (state) => {
-  //     //   state.isLoading = true;
-  //     // },
-  //     // [(getEventsFromServer.fulfilled as unknown) as string]: (state, action) => {
-  //     //   state.isLoading = false;
-  //     //   if (action?.payload) {
-  //     //     eventsAdapter.upsertMany(state, action.payload);
-  //     //   }
-  //     // },
-  //     // [(getEventsFromServer.rejected as unknown) as string]: (state) => {
-  //     //   state.isLoading = false;
-  //     //   AlertMessage('Network failure!', 'Events could not be fetched');
-  //     // },
-  //   },
 });
 
 export const {

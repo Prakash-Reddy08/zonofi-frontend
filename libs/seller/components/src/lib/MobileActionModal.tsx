@@ -5,10 +5,11 @@ import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import CustomAvatar from './CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
+import { imageTitle } from '@zonofi/seller-utilities';
 const height = Dimensions.get('window').height;
 const width = Dimensions.get('window').width;
+
 const MobileActionModal = (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;

@@ -10,7 +10,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import Header from './Header';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ListView from './ListView';
 import ListViewWeb from './ListView.web';
 import { AddTeamInviteContainerWeb } from '../AddTeamInvite';
@@ -25,12 +24,12 @@ import {
   useUpdateInviteStatusMutation,
   useUpdateTeamMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
-
-interface TeamLIstProps {}
+import { isWeb } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 
-const SentTeamInviteListContainer = (props: TeamLIstProps) => {
+const SentTeamInviteListContainer = () => {
   const [showModal, setShowModal] = useState(false);
   const [getTeamInvite, getTeamInviteResponse] =
     useLazyGetChannelMembersSentInviteQuery();
@@ -82,7 +81,6 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
         <View style={styles.Modal}>
           {isWebPlatform ? (
             <AddTeamInviteContainerWeb
-              {...props}
               onModalClose={() => setShowModal(false)}
             />
           ) : (
@@ -306,31 +304,5 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
 });
-
-// const mapStateToProps = (state) => {
-//   let user = userOperations.getUser();
-//   //@ts-ignore
-//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-//   let teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
-//   return {
-//     userData: userOperations.getUser(),
-//     workspaceData,
-//     teamInvitesList,
-//   };
-// };
-
-// const mapDispatchToProps = {
-//   getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-//   reInviteTeamMember: invitesOperations.reInviteTeamMember,
-//   promoteTeamMemberAsAdmin: invitesOperations.promoteTeamMemberAsAdmin,
-//   revokeAccessForTeamMember: invitesOperations.revokeAccessForTeamMember,
-//   inviteTeam: invitesOperations.inviteTeam,
-//   openChannelModal: sessionOperations.writeSessionData,
-// };
-
-// export default connect(
-//   mapStateToProps,
-//   mapDispatchToProps
-// )(SentTeamInviteListContainer);
 
 export default SentTeamInviteListContainer;

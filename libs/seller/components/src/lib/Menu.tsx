@@ -33,7 +33,7 @@ const Menu = (props) => {
     if (workspaceData) {
       getHierarchyList({ workspaceId: workspaceData.id });
     }
-  }, [getHierarchyList, workspaceData]);
+  }, [workspaceData]);
 
   return (
     <View style={styles['mainView']}>

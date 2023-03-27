@@ -1,11 +1,10 @@
 import { hierarchyAdapter } from './slice';
-import { store } from '../root';
-// import { RootState } from '../../lib';
+import { RootState, store } from '../root';
 import { EntityId } from '@reduxjs/toolkit';
 
 export const hierarchySelectors = hierarchyAdapter.getSelectors(
   //@ts-ignore
-  (state) => state.hierarchy
+  (state: RootState) => state.hierarchyItem
 );
 
 export const eventsNativeSelectors = hierarchyAdapter.getSelectors();

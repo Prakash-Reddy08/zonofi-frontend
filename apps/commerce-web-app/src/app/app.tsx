@@ -65,7 +65,7 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
-          <ToastComponent/>
+          <ToastComponent />
         </PersistGate>
       </Provider>
     </SafeAreaView>

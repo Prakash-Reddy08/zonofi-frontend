@@ -303,21 +303,6 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
-    getBatchLogs: builder.query<
-      any,
-      {
-        batchId: string;
-        pageNo?: number;
-      }
-    >({
-      query(arg) {
-        return {
-          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/logs`,
-          method: 'GET',
-          params: arg,
-        };
-      },
-    }),
     updatePayment: builder.mutation<
       UpdatePaymentResponse,
       UpdatePaymentRequest
@@ -336,7 +321,9 @@ export const paymentApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `https://integration.zonoapp.com/stage/api/reports/get-daily-transanctions-by-paymentmode`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-daily-transanctions-by-paymentmode`,
           method: 'GET',
           params: params,
         };
@@ -348,7 +335,9 @@ export const paymentApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `https://integration.zonoapp.com/stage/api/reports/get-daily-transanctions-by-customer`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-daily-transanctions-by-customer`,
           method: 'GET',
           params: params,
         };
@@ -377,7 +366,6 @@ export const {
   useLazyDownloadPaymentsQuery,
   useLazyDownloadPaymentDetailsQuery,
   useUploadPaymentsMutation,
-  useLazyGetBatchLogsQuery,
   useUpdatePaymentMutation,
   useSubmitReceivedPaymentsMutation,
   useLazyGetPaymentModeGraphDataQuery,

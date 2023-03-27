@@ -17,7 +17,7 @@ export default (props) => {
   const [edit, setEdit] = useState(false);
   const [heading, setHeading] = useState(title);
   const [text, setText] = useState(title);
-
+  console.log(title, 'title');
   useEffect(() => {
     setHeading(title);
   }, [title]);

@@ -69,16 +69,3 @@ export const sessionSlice = createSlice({
 export const sessionReducer = sessionSlice.reducer;
 
 export const { writeSessionData } = sessionSlice.actions;
-
-export const sessionAdapter = createEntityAdapter<any>({
-  selectId: (session) => session.id,
-});
-
-export const sessionSelectors = sessionAdapter.getSelectors(
-  //@ts-ignore
-  (state: RootState) => state.session
-);
-
-export const getAllSessionData = () => {
-  return store.getState().sessionData;
-};

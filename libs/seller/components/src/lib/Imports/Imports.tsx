@@ -67,27 +67,33 @@ const Imports = (props: { uploadFile: any }) => {
   );
   const tableBodyRef = useRef(null);
   const buildData = async (payloadObj) => {
-    const response = await getBatchesList({
+    await getBatchesList({
       ...payloadObj,
       workspaceId: workspaceData.id,
       pageNo: pageNo,
       pageSize: pageLimit,
       taskType: taskType,
     });
-    console.log('rensponse index', response);
+  };
+
+  useEffect(() => {
+    console.log('rensponse index', getBatchesListResponse);
     if (getBatchesListResponse?.isSuccess) {
       if (tableBodyRef.current) tableBodyRef.current.scrollTo(0, 0);
       setRecordRanges({
-        endRecord: response.data.endRecord,
-        startRecord: response.data.startRecord,
-        totalRecords: response.data.totalRecord,
+        endRecord: getBatchesListResponse.data.endRecord,
+        startRecord: getBatchesListResponse.data.startRecord,
+        totalRecords: getBatchesListResponse.data.totalRecord,
       });
     }
     setLoading(false);
-  };
-  const importsList = useAppSelector(getAllImports);
+  }, [getBatchesListResponse]);
+
+  const importsList = getAllImports();
 
   const [data, setData] = useState(importsList);
+
+  console.log(data, importsList, 'rensponse');
 
   useEffect(() => {
     setData(importsList);

@@ -1,12 +1,7 @@
-import {
-  createEntityAdapter,
-  createSelector,
-  createSlice,
-  PayloadAction,
-} from '@reduxjs/toolkit';
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { CreateUserResponse, RootState, store } from '../../lib';
+import { CreateUserResponse, RootState } from '../../lib';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, User } from './model';
 
@@ -160,16 +155,3 @@ export const getIsAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isAuthenticated
 );
-
-export const userAdapter = createEntityAdapter<User>({
-  selectId: (user) => user.id,
-});
-
-export const userSelectors = userAdapter.getSelectors(
-  //@ts-ignore
-  (state: RootState) => state.user
-);
-
-export const getUser = () => {
-  return store.getState().userAuth.userData;
-};

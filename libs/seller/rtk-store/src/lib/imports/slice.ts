@@ -1,4 +1,5 @@
 import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
+import { importsApi } from './api';
 
 export const ImportAdapter = createEntityAdapter({
   // Keep the "all IDs" array sorted based on book titles
@@ -20,25 +21,21 @@ export const importsSlice = createSlice({
     removeImport: ImportAdapter.removeOne,
     removeImports: ImportAdapter.removeMany,
     getImportsSuccess(state, action) {
-      console.log('in get Import success', state, action);
-      ImportAdapter.setAll(state, action.payload);
-
-      console.log('state', state);
+      ImportAdapter.setAll(state, action.payload.data);
       return state;
     },
     getImportsFailed(state, action) {
       console.log('in get Import failure', state, action);
     },
   },
-  //   extraReducers: {
-  //     [progressImportslice.actions.uploadImportsuccess]: (state, action) => {
-  //       const id = action.payload;
-  //       const Import = getProgressInvoiceById(id);
-  //       console.log('in Import add success Import slice', id, Import);
-  //       ImportAdapter.upsertOne(state, Import);
-  //       return state;
-  //     },
-  //   },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      importsApi.endpoints.getBatchesList.matchFulfilled,
+      (state, action) => {
+        importsSlice.caseReducers.getImportsSuccess(state, action);
+      }
+    );
+  },
 });
 
 export const {

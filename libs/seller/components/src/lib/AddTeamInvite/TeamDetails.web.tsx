@@ -1,13 +1,18 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, ScrollView, ActivityIndicator, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  ActivityIndicator,
+  Platform,
+} from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-// import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Icon from 'react-native-easy-icon';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
@@ -20,20 +25,25 @@ interface TeamListProps {
 const TeamDetails = (props: TeamListProps) => {
   const scrollViewRef = useRef() as any;
   const [inputCount, setInputCount] = useState(1);
-  const [dropDownShown, setDropDownShown] = useState(false)
+  const [dropDownShown, setDropDownShown] = useState(false);
   const theme = useTheme() as any;
-  const [userType, setUserType] = useState('')
-  const [phone, setPhone] = useState('')
+  const [userType, setUserType] = useState('');
+  const [phone, setPhone] = useState('');
   const { data, setData, onSend, isLoading, errMsg } = props;
-  const [errorMsg, setErrorMsg] = useState(errMsg)
+  const [errorMsg, setErrorMsg] = useState(errMsg);
   const userTypeOptions = ['CFA', 'Sales'];
 
+  React.useEffect(() => {
+    phone.length === 10 && setErrorMsg('');
+  }, [phone]);
 
-  React.useEffect(() => {phone.length === 10 && setErrorMsg('') },[phone])
+  React.useEffect(() => {
+    userType !== '' && setErrorMsg('');
+  }, [userType]);
 
-  React.useEffect(() => {userType !== '' && setErrorMsg('')},[userType])
-
-  React.useEffect(() => {setErrorMsg(errMsg)},[errMsg])
+  React.useEffect(() => {
+    setErrorMsg(errMsg);
+  }, [errMsg]);
 
   const formatPhone = (rawPhone, index) => {
     let phone = rawPhone.match(/\d+/g) || [];
@@ -83,7 +93,7 @@ const TeamDetails = (props: TeamListProps) => {
       });
     }
     setData(newData);
-  }
+  };
 
   // styles
   const backgroundColor = 'transparent';
@@ -212,8 +222,8 @@ const TeamDetails = (props: TeamListProps) => {
             onChangeCountryCode={(v) => v}
             value={data[0]?.phone ?? ''}
             onChangeText={(v) => {
-              setPhone(v)
-              formatPhone(v, 0)
+              setPhone(v);
+              formatPhone(v, 0);
             }}
             keyboardType="numeric"
             isDeleteIconVisible={isDeleteIconVisible}
@@ -221,17 +231,17 @@ const TeamDetails = (props: TeamListProps) => {
             titleActiveSize={14}
             titleInActiveSize={18}
           />
-          <View style={{width: 320, marginTop: 20}}>
+          <View style={{ width: 320, marginTop: 20 }}>
             <SelectDropDown
               data={userTypeOptions}
               title="Role"
               showDropdown={dropDownShown}
               setShowDropdown={setDropDownShown}
               selectedValue={userType}
-              changeSelected={(v) => { 
-                setUserType(v)
-                inviteUserType(v, 0)
-                setDropDownShown(false)
+              changeSelected={(v) => {
+                setUserType(v);
+                inviteUserType(v, 0);
+                setDropDownShown(false);
               }}
               onOpen={() => {}}
             />
@@ -366,7 +376,7 @@ const TeamDetails = (props: TeamListProps) => {
           </Button>
         </View>
       )}
-    <Text style={styles.errorMsg}>{errorMsg}</Text>  
+      <Text style={styles.errorMsg}>{errorMsg}</Text>
     </View>
   );
 };
@@ -486,7 +496,7 @@ const styles = EStyleSheet.create({
       android: 'FiraSans-SemiBold',
       web: 'Fira Sans, sans-serif',
     }),
-  }
+  },
 });
 
 export default TeamDetails;

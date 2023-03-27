@@ -10,8 +10,6 @@ import {
   ListInvoices,
   InvoiceList,
   InvoiceRequest,
-  UploadHistoryRequest,
-  UploadHistoryResponse,
   CommunicationResponse,
   CommunicationRequest,
   InvoiceCommunicationRequest,
@@ -117,18 +115,6 @@ export const invoiceApi = Api.injectEndpoints({
           url: `invoiceservice/invoices/${workspaceId}`,
           params: params,
           method: 'GET',
-        };
-      },
-    }),
-    getUploadHistory: builder.query<
-      UploadHistoryResponse,
-      UploadHistoryRequest
-    >({
-      query(arg) {
-        return {
-          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/list`,
-          method: 'GET',
-          params: arg,
         };
       },
     }),
@@ -253,7 +239,9 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `https://integration.zonoapp.com/stage/api/reports/get-invoice-aging-report`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-invoice-aging-report`,
           method: 'GET',
           params: params,
         };
@@ -265,7 +253,9 @@ export const invoiceApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `https://integration.zonoapp.com/stage/api/reports/get-daily-invoice-reports`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-daily-invoice-reports`,
           method: 'GET',
           params: params,
         };
@@ -280,7 +270,6 @@ export const {
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetInvoiceListQuery,
-  useLazyGetUploadHistoryQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
   useUpdateInvoiceMutation,

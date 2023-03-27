@@ -1,0 +1,69 @@
+import { getConfigValue } from '@zonofi/shared';
+import { Api } from '..';
+import { BatchesListRequest, BatchesListResponse } from './model';
+
+export const importsApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    getBatchesList: builder.query<BatchesListResponse, BatchesListRequest>({
+      query(params: BatchesListRequest) {
+        return {
+          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/list`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getBatchLogs: builder.query<
+      any,
+      {
+        batchId: string;
+        pageNo?: number;
+        workspaceId: string;
+      }
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `${getConfigValue('API_ENDPOINT_INTEGRATION')}api/batches/logs`,
+          method: 'GET',
+          params: params,
+          headers: {
+            module: 'integration',
+            workspaceid: workspaceId,
+          },
+        };
+      },
+    }),
+    getBulkBatchLogs: builder.query<
+      any,
+      {
+        batchId: string;
+        pageNo?: number;
+        includeRecords?: boolean;
+        workspaceId: string;
+      }
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/batches/bulk/logs`,
+          method: 'GET',
+          params: params,
+          headers: {
+            module: 'integration',
+            workspaceid: workspaceId,
+          },
+        };
+      },
+    }),
+  }),
+  overrideExisting: true,
+});
+
+export const {
+  useLazyGetBatchesListQuery,
+  useLazyGetBatchLogsQuery,
+  useLazyGetBulkBatchLogsQuery,
+} = importsApi;

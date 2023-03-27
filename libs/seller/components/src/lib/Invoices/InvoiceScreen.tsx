@@ -41,7 +41,7 @@ import {
   useLazyGetCommunicationTemplateQuery,
   useLazyGetDaybookSummaryQuery,
   useLazyGetInvoiceListQuery,
-  useLazyGetUploadHistoryQuery,
+  useLazyGetBatchesListQuery,
   useTriggerShareEventMutation,
   useUploadInvoicesMutation,
   Invoice,
@@ -58,7 +58,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentInvoiceRecords] = useLazyGetInvoiceListQuery();
   const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
-  const [getUploadInvoiceHistory] = useLazyGetUploadHistoryQuery();
+  const [getUploadInvoiceHistory] = useLazyGetBatchesListQuery();
   const [getCommunicationTemplate] = useLazyGetCommunicationTemplateQuery();
   const [triggerSMS] = useTriggerShareEventMutation();
   const [uploadInvoices] = useUploadInvoicesMutation();
@@ -562,7 +562,10 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   };
 
   const downloadBatchLogCsv = async (batchId) => {
-    const response = await getBatchLogs({ batchId: batchId });
+    const response = await getBatchLogs({
+      batchId: batchId,
+      workspaceId: workspaceId,
+    });
     let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
     downloadText(csvData, `${batchId}.csv`);

@@ -1,30 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
-
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
-
 import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
 import {
   getHierarchyItems,
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-// import {
-//   userOperations,
-//   workspacesOperations,
-//   hierarchyOperations,
-// } from '@zonofi/seller-store';
 
 const HierarchyList = (props) => {
-  // const { workspaceData, getHierarchyList, hierarchyList } = props;
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
-  // const [hierarchyList, setHierarchyList] = useState([]);
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.customerId;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -32,17 +22,11 @@ const HierarchyList = (props) => {
     buildData();
   }, []);
 
-  // useEffect(() => {
-  //   if (getHierarchyListResponse?.isSuccess) {
-  //     setHierarchyList(getHierarchyListResponse?.data);
-  //   }
-  // }, [getHierarchyListResponse]);
-
   const buildData = () => {
     getHierarchyList({ workspaceId: workspaceId });
   };
-  // const hierarchyList = useAppSelector(getHierarchyItems);
-  const hierarchyList = [];
+
+  const hierarchyList = getHierarchyItems();
 
   return (
     <View style={{ flex: 1 }}>

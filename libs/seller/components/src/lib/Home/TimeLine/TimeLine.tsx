@@ -4,12 +4,12 @@ import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
 import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
-import { 
-  useLazyGetEventsQuery, 
+import {
+  useLazyGetEventsQuery,
   EntityType,
   useAppSelector,
   getEvents,
-} from '@zonofi/seller-rtk-store' 
+} from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import OnHoverScrollContainer, {
@@ -17,7 +17,7 @@ import OnHoverScrollContainer, {
 } from '../../CustomScrollDiv';
 
 export interface TimeLineProps {
-  getEvents?: any,
+  getEvents?: any;
   workSpaceId: string;
   lastRefreshedDateTime?: number;
   events?: any;
@@ -36,8 +36,8 @@ export const TimeLine: React.FC<TimeLineProps> = ({
 }) => {
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
-  const [fetchEvents] = useLazyGetEventsQuery();
-  
+  const [fetchEvents, response] = useLazyGetEventsQuery();
+
   const [stopFetching, setStopFetching] = useState(false);
 
   useEffect(() => {
@@ -61,7 +61,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     }
   }, [events]);
 
-
   const getEventsFromServer = async () => {
     await fetchEvents({
       workspaceId: workSpaceId,
@@ -70,14 +69,16 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         pageNo: pageNo,
       },
     });
-    // if (!events.length) {
-    //   setStopFetching(true);
-    // }
   };
 
+  useEffect(() => {
+    if (_.isEmpty(response.data)) {
+      setStopFetching(true);
+    }
+  }, [response]);
 
   const applyReadNotification = (data: any) => {
-    console.log('events47', data)
+    console.log('events47', data);
     return data?.map((item) => ({
       ...item,
       isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,
@@ -98,14 +99,14 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
       <ClassnameWrapper>
-          <FlatList
-            data={data}
-            renderItem={({ item }) => (
-              <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
-            )}
-            onEndReached={onFetchNewData}
-            extraData={data}
-          />
+        <FlatList
+          data={data}
+          renderItem={({ item }) => (
+            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+          )}
+          onEndReached={onFetchNewData}
+          extraData={data}
+        />
       </ClassnameWrapper>
 
       {/* </OnHoverScrollContainer> */}

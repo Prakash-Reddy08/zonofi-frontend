@@ -9,10 +9,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
 import { isWeb } from '@zonofi/seller-helpers';
-import {
-  UploadHistoryResponse,
-  useLazyGetUploadHistoryQuery,
-} from '@zonofi/seller-rtk-store';
+import { useLazyGetBatchesListQuery } from '@zonofi/seller-rtk-store';
 
 interface UploadHistoryTableProps {
   label: string;
@@ -21,7 +18,6 @@ interface UploadHistoryTableProps {
   handleUpload: () => {};
   downloadBatchLogCsv: (batchId: any) => void;
   workspaceId: string;
-  // getUploadHistory: any;
   buttonText: string;
   isUploaded: any;
 }
@@ -33,11 +29,10 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
   handleUpload,
   downloadBatchLogCsv,
   workspaceId,
-  // getUploadHistory,
   buttonText,
   isUploaded,
 }) => {
-  const [getUploadHistory, response] = useLazyGetUploadHistoryQuery();
+  const [getUploadHistory, response] = useLazyGetBatchesListQuery();
   const [data, setData] = useState([]);
   const [latestRecord, setLatestRecord] = useState(null);
   const MemomizedColumns = useMemo(() => Columns(downloadBatchLogCsv), []);

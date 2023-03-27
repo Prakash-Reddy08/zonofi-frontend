@@ -348,40 +348,6 @@ export interface InvPayment {
   instrumentNumber: string;
 }
 
-export interface UploadHistoryResponse {
-  success: boolean;
-  errors: Error;
-  data: Datum[];
-  totalRecord: number;
-  startRecord: number;
-  endRecord: number;
-}
-
-export interface Datum {
-  id: string;
-  creationTime: string;
-  startTime: string;
-  lastUpdatedTime: string;
-  totalRecords: number;
-  failedRecords: number;
-  successfulRecords: number;
-  processedRecords: number;
-  skippedRecords: number | null;
-  status: string;
-  source: string;
-  taskType: string;
-  uploadedFileName: string;
-  reprocessCount: number;
-  workspaceId: string;
-}
-
-export interface UploadHistoryRequest {
-  workspaceId: string;
-  pageNo?: number;
-  pageSize?: number;
-  taskType: string;
-}
-
 export interface CommunicationRequest {
   workspaceId: string;
   invoiceId: string;
