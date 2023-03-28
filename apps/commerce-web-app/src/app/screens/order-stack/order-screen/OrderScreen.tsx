@@ -151,29 +151,31 @@ export const OrderScreen: React.FC = () => {
           />
         </>
       )}
-      <FloatingAction
-        actions={[
-          {
-            text: 'Search and Order',
-            name: 'searchAndOrder',
-            icon: <img src={SVGS.SearchIcon} />,
-            textBackground: colors.darkCharcoal.color,
-            textColor: colors.white.color,
-            color: colors.darkCharcoal.color,
-          },
-        ]}
-        onPressItem={() => {
-          setOpenOptions(!openOptions);
-          navigate(ROUTES.EMPTY_ORDERS_SCREEN);
-        }}
-        onPressMain={() => setOpenOptions(!openOptions)}
-        onPressBackdrop={() => setOpenOptions(false)}
-        visible={!checkSales}
-        color={
-          openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
-        }
-        overlayColor={colors.onyx.opacity20}
-      />
+      {activeOrder !== null && (
+        <FloatingAction
+          actions={[
+            {
+              text: 'Search and Order',
+              name: 'searchAndOrder',
+              icon: <img src={SVGS.SearchIcon} />,
+              textBackground: colors.darkCharcoal.color,
+              textColor: colors.white.color,
+              color: colors.darkCharcoal.color,
+            },
+          ]}
+          onPressItem={() => {
+            setOpenOptions(!openOptions);
+            navigate(ROUTES.EMPTY_ORDERS_SCREEN);
+          }}
+          onPressMain={() => setOpenOptions(!openOptions)}
+          onPressBackdrop={() => setOpenOptions(false)}
+          visible={!checkSales}
+          color={
+            openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
+          }
+          overlayColor={colors.onyx.opacity20}
+        />
+      )}
     </LinearGradientCard>
   );
 };
