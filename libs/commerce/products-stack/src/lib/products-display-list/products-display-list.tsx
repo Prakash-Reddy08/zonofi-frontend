@@ -3,18 +3,27 @@ import {
   Facets,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  getActiveOrder,
+  useUpdateActiveOrderItemMutation
 } from '@zonofi/seller-rtk-store';
-import { ReactTable, titleTruncate } from '@zonofi/shared';
+import { colors, ReactTable, titleTruncate, heightPercentageToDPBoundsViewPort as hvp, fontConfig, } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
-import { View } from 'react-native';
+import { string } from 'prop-types';
+import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import EasyIcon from 'react-native-easy-icon';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 export interface ProductsDisplayListProps {
   facets: Facets[];
   data: any;
   setIsOpen: (state: boolean) => void;
   setEditableView: (state: boolean) => void;
   setSelectedId: (id: number) => void;
+}
+enum Action {
+  add = 'add',
+  delete = 'delete',
 }
 
 export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
@@ -25,6 +34,42 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   setSelectedId,
 }) => {
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const activeOrder = useAppSelector(getActiveOrder);
+  const [post, response] = useUpdateActiveOrderItemMutation();
+  const [isAddToCart, setIsAddToCart] = useState(false);
+
+  console.log('Rakshit-product',data);
+  console.log('Rakshit-product2',activeOrder);
+  let productQuantityInCart: number;
+
+  const changeQuantity = (action: Action, productVariantId : string, quantity : number) => {
+    !response.isLoading &&
+      post({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          lines: [
+            {
+              productVariantId: productVariantId,
+              quantity: getQuantity(action),
+            },
+          ],
+        },
+      });
+    function getQuantity(action: Action) {
+      switch (action) {
+        case Action.add:
+          return quantity + 1;
+        case Action.delete:
+          return quantity - 1;
+        default:
+          throw new Error('invalid action');
+      }
+    }
+  };
+
+  
 
   const columns = [
     {
@@ -366,6 +411,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       id: 'edit',
       Header: () => {
         return (
+          // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
             {editIcon && (
               <div
@@ -427,6 +473,121 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         );
       },
     },
+    {
+      id: 'addToCart',
+      Header: () => {
+        return (
+          // eslint-disable-next-line react/jsx-no-useless-fragment
+          <>
+              <div
+                style={{
+                  alignItems: 'center',
+              width: '40%',
+              display: 'flex',
+              textAlign: 'start',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              marginLeft: '35%',
+              justifyContent: 'flex-end',
+              color: '#9295A5',
+                }}
+              >Cart status</div>
+          </>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              // width: '5%',
+              display: 'flex',
+              textAlign: 'start',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              // marginLeft: '17%',
+              justifyContent: 'center',
+              color: data.color,
+            }}
+          >
+              { !activeOrder?.orderLine?.find((order) => {
+                console.log("Rakshit001", order.productVariantId);
+                console.log("Rakshit002", parseInt(data.productVariantId));
+
+                if(parseInt(order.productVariantId) === parseInt(data.productVariantId)){
+                  productQuantityInCart = order.quantity;
+                  return true;
+                }
+                }) ? ( 
+                  <div style={{ width: '5vw' }}>
+                  <TouchableOpacity onPress={() => {
+                      changeQuantity(Action.add, data.productVariantId, 0);
+                      setIsOpen(false);
+                    }}>
+                  <div
+                    style={{
+                      backgroundColor: colors.onyx.color,
+                      borderRadius: 6,  
+                      paddingLeft: 20,
+                      paddingRight: 20,
+                      paddingTop: 10,
+                      paddingBottom: 10,
+                      marginTop: 10,
+                      marginBottom: 10,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <div
+                      style={{
+                        ...fontConfig.default.medium,
+                        fontSize: 12,
+                        color: colors.white.color,
+                        textAlign: 'center',
+                      }}
+                    >
+                      Add to cart
+                    </div>
+                  </div>
+                  </TouchableOpacity>
+                </div>
+                ) : 
+              <View style={styles.counterContainer}>
+              <EasyIcon
+                onPress={() => {
+                  changeQuantity(Action.delete, data.productVariantId, productQuantityInCart);
+                  setIsAddToCart(true);
+                }}
+                type="antdesign"
+                name="minus"
+                color={colors.white.color}
+                size={22}
+                style={styles.incrementButtons}
+              />
+
+              <View style={styles.count}>
+                {/* <Text> */}
+                  {productQuantityInCart}
+                {/* </Text> */}
+              </View>
+
+              <EasyIcon
+                onPress={() => {
+                  changeQuantity(Action.add, data.productVariantId, productQuantityInCart);
+                }}
+                type="antdesign"
+                name="plus"
+                size={22}
+                color={colors.white.color}
+                style={styles.incrementButtons}
+              />
+            </View>
+              } 
+          </div>
+        );
+      },
+    },
   ];
 
   const requiredColumns = editIcon
@@ -441,6 +602,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           'drug',
           'molecule',
           'edit',
+          'addToCart'
         ].includes(x.id)
       )
     : columns.filter((x) =>
@@ -453,6 +615,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           'hsn-code',
           'drug',
           'molecule',
+          'addToCart'
         ].includes(x.id)
       );
   return (
@@ -467,7 +630,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         data={data ?? []}
         isCustomer={false}
         navigation={(id: number) => {
-          setIsOpen(true);
+          console.log('zonohr',requiredColumns);
+          if(requiredColumns?.find((x)=> x.id === 'addToCart')){
+          setIsOpen(false);
+          }
           setSelectedId(id);
         }}
       />
@@ -492,4 +658,20 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   );
 };
 
+const styles= StyleSheet.create({
+  counterContainer: {
+    flexDirection: 'row',
+    backgroundColor: colors.onyx.color,
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: hvp(3),
+  },
+  count: {
+    backgroundColor: colors.darkGunmetal.color,
+    padding: 12,
+  },
+  incrementButtons: { paddingHorizontal: 10, paddingVertical: 5 },
+});
 export default ProductsDisplayList;
+	
