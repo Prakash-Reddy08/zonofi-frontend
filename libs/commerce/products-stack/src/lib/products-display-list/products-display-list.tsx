@@ -4,12 +4,17 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   getActiveOrder,
-  useUpdateActiveOrderItemMutation
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { colors, ReactTable, titleTruncate, heightPercentageToDPBoundsViewPort as hvp, fontConfig, } from '@zonofi/shared';
+import {
+  colors,
+  ReactTable,
+  titleTruncate,
+  heightPercentageToDPBoundsViewPort as hvp,
+  fontConfig,
+} from '@zonofi/shared';
 import _ from 'lodash';
-import { string } from 'prop-types';
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EasyIcon from 'react-native-easy-icon';
@@ -37,13 +42,12 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const activeOrder = useAppSelector(getActiveOrder);
   const [post, response] = useUpdateActiveOrderItemMutation();
-  const [isAddToCart, setIsAddToCart] = useState(false);
 
-  console.log('Rakshit-product',data);
-  console.log('Rakshit-product2',activeOrder);
-  let productQuantityInCart: number;
-
-  const changeQuantity = (action: Action, productVariantId : string, quantity : number) => {
+  const changeQuantity = (
+    action: Action,
+    productVariantId: string,
+    quantity: number
+  ) => {
     !response.isLoading &&
       post({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -68,8 +72,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       }
     }
   };
-
-  
 
   const columns = [
     {
@@ -477,11 +479,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       id: 'addToCart',
       Header: () => {
         return (
-          // eslint-disable-next-line react/jsx-no-useless-fragment
-          <>
-              <div
-                style={{
-                  alignItems: 'center',
+
+          <div
+            style={{
+              alignItems: 'center',
               width: '40%',
               display: 'flex',
               textAlign: 'start',
@@ -491,12 +492,18 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               marginLeft: '35%',
               justifyContent: 'flex-end',
               color: '#9295A5',
-                }}
-              >Cart status</div>
-          </>
+            }}
+          >
+            Cart status
+          </div>
+
         );
       },
       accessor: (data: any) => {
+        const productQuantityInCart =
+          activeOrder?.orderLine?.find(
+            (x) => parseInt(x.productVariantId) === parseInt(data.productVariantId)
+          )?.quantity || 0;
         return (
           <div
             style={{
@@ -512,24 +519,17 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               color: data.color,
             }}
           >
-              { !activeOrder?.orderLine?.find((order) => {
-                console.log("Rakshit001", order.productVariantId);
-                console.log("Rakshit002", parseInt(data.productVariantId));
-
-                if(parseInt(order.productVariantId) === parseInt(data.productVariantId)){
-                  productQuantityInCart = order.quantity;
-                  return true;
-                }
-                }) ? ( 
-                  <div style={{ width: '5vw' }}>
-                  <TouchableOpacity onPress={() => {
-                      changeQuantity(Action.add, data.productVariantId, 0);
-                      setIsOpen(false);
-                    }}>
+            {productQuantityInCart === 0 ? (
+              <div style={{ width: '5vw' }}>
+                <TouchableOpacity
+                  onPress={async () => {
+                    changeQuantity(Action.add, data.productVariantId, 0);
+                  }}
+                >
                   <div
                     style={{
                       backgroundColor: colors.onyx.color,
-                      borderRadius: 6,  
+                      borderRadius: 6,
                       paddingLeft: 20,
                       paddingRight: 20,
                       paddingTop: 10,
@@ -550,40 +550,45 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                       Add to cart
                     </div>
                   </div>
-                  </TouchableOpacity>
-                </div>
-                ) : 
+                </TouchableOpacity>
+              </div>
+            ) : (
               <View style={styles.counterContainer}>
-              <EasyIcon
-                onPress={() => {
-                  changeQuantity(Action.delete, data.productVariantId, productQuantityInCart);
-                  setIsAddToCart(true);
-                }}
-                type="antdesign"
-                name="minus"
-                color={colors.white.color}
-                size={22}
-                style={styles.incrementButtons}
-              />
+                <EasyIcon
+                  onPress={() => {
+                    changeQuantity(
+                      Action.delete,
+                      data.productVariantId,
+                      productQuantityInCart
+                    );
+                  }}
+                  type="antdesign"
+                  name="minus"
+                  color={colors.white.color}
+                  size={22}
+                  style={styles.incrementButtons}
+                />
 
-              <View style={styles.count}>
-                {/* <Text> */}
+                <View style={styles.count}>
                   {productQuantityInCart}
-                {/* </Text> */}
-              </View>
+                </View>
 
-              <EasyIcon
-                onPress={() => {
-                  changeQuantity(Action.add, data.productVariantId, productQuantityInCart);
-                }}
-                type="antdesign"
-                name="plus"
-                size={22}
-                color={colors.white.color}
-                style={styles.incrementButtons}
-              />
-            </View>
-              } 
+                <EasyIcon
+                  onPress={() => {
+                    changeQuantity(
+                      Action.add,
+                      data.productVariantId,
+                      productQuantityInCart
+                    );
+                  }}
+                  type="antdesign"
+                  name="plus"
+                  size={22}
+                  color={colors.white.color}
+                  style={styles.incrementButtons}
+                />
+              </View>
+            )}
           </div>
         );
       },
@@ -592,32 +597,32 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
 
   const requiredColumns = editIcon
     ? columns.filter((x) =>
-        [
-          'sku-code',
-          'product-title',
-          'upc',
-          'base-uom',
-          'mrp',
-          'hsn-code',
-          'drug',
-          'molecule',
-          'edit',
-          'addToCart'
-        ].includes(x.id)
-      )
+      [
+        'sku-code',
+        'product-title',
+        'upc',
+        'base-uom',
+        'mrp',
+        'hsn-code',
+        'drug',
+        'molecule',
+        'edit',
+        'addToCart',
+      ].includes(x.id)
+    )
     : columns.filter((x) =>
-        [
-          'sku-code',
-          'product-title',
-          'upc',
-          'base-uom',
-          'mrp',
-          'hsn-code',
-          'drug',
-          'molecule',
-          'addToCart'
-        ].includes(x.id)
-      );
+      [
+        'sku-code',
+        'product-title',
+        'upc',
+        'base-uom',
+        'mrp',
+        'hsn-code',
+        'drug',
+        'molecule',
+        'addToCart',
+      ].includes(x.id)
+    );
   return (
     <View
       style={{
@@ -630,35 +635,15 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         data={data ?? []}
         isCustomer={false}
         navigation={(id: number) => {
-          console.log('zonohr',requiredColumns);
-          if(requiredColumns?.find((x)=> x.id === 'addToCart')){
-          setIsOpen(false);
-          }
+          !response?.isLoading && setIsOpen(true);
           setSelectedId(id);
         }}
       />
-      {/* ) : ( */}
-      {/* <View
-          style={{
-            marginTop: '19%',
-          }}
-        >
-          <Text
-            style={{
-              color: 'gray',
-              fontSize: 18,
-              textAlign: 'center',
-            }}
-          >
-            No Product Data found
-          </Text>
-        </View>
-      )} */}
     </View>
   );
 };
 
-const styles= StyleSheet.create({
+const styles = StyleSheet.create({
   counterContainer: {
     flexDirection: 'row',
     backgroundColor: colors.onyx.color,
@@ -674,4 +659,3 @@ const styles= StyleSheet.create({
   incrementButtons: { paddingHorizontal: 10, paddingVertical: 5 },
 });
 export default ProductsDisplayList;
-	
