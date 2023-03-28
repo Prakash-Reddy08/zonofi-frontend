@@ -1,10 +1,12 @@
 /* eslint-disable-next-line */
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   Facets,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   getActiveOrder,
   useUpdateActiveOrderItemMutation,
+  OrderLine,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -14,11 +16,13 @@ import {
   fontConfig,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EasyIcon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import { ActivityIndicator } from 'react-native-paper';
+import Popup from 'reactjs-popup';
 export interface ProductsDisplayListProps {
   facets: Facets[];
   data: any;
@@ -26,10 +30,14 @@ export interface ProductsDisplayListProps {
   setEditableView: (state: boolean) => void;
   setSelectedId: (id: number) => void;
 }
-enum Action {
-  add = 'add',
-  delete = 'delete',
+
+interface ProductQnty {
+  id: number;
+  quantity: number;
+  update: boolean;
+  addLoading?: boolean;
 }
+
 
 export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   facets,
@@ -42,12 +50,54 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const activeOrder = useAppSelector(getActiveOrder);
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [focusedInputId, setFocusedInputId] = useState<string>();
+  const [productQnty, setProductQnty] = useState<ProductQnty[]>();
+  const [editedId, setEditedId] = useState('');
+  
 
-  const changeQuantity = (
-    action: Action,
-    productVariantId: string,
-    quantity: number
+  useEffect(() => {
+    console.log(productQnty, 'productQntyproductQntyproductQnty')
+  }, [productQnty]);
+
+  const updateQuantity = (productId: string, value: string) => {
+    setProductQnty(
+      productQnty?.map((x) => {
+        return x.id === parseInt(productId)
+          ? {
+              ...x,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+            }
+          : x;
+      })
+    );
+  }  
+    const setUpdateQuantityLoading = (id?: string) => {
+      if (id) {
+        setProductQnty(
+          productQnty?.map((x) => {
+            return x.id === parseInt(id)
+              ? {
+                  ...x,
+                  addLoading: true,
+                }
+              : x;
+          })
+        );
+      } else {
+        setProductQnty(
+          productQnty?.map((x) => {
+            return x.addLoading ? { ...x, addLoading: false } : x;
+          })
+        );
+      }
+    };
+  
+  const changeQuantityToCart = (
+    productVariantId: string
   ) => {
+    setUpdateQuantityLoading(productVariantId);
+    setEditedId(productVariantId);
     !response.isLoading &&
       post({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -56,22 +106,31 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           lines: [
             {
               productVariantId: productVariantId,
-              quantity: getQuantity(action),
+              quantity: productQnty?.find((x) => x.id === parseInt(productVariantId))?.quantity ?? 0,
             },
           ],
         },
       });
-    function getQuantity(action: Action) {
-      switch (action) {
-        case Action.add:
-          return quantity + 1;
-        case Action.delete:
-          return quantity - 1;
-        default:
-          throw new Error('invalid action');
-      }
-    }
   };
+  
+  useEffect(() => {
+    const productQuantity =  data.map((product : any) => 
+    {   const newObject = {
+      id: parseInt(product?.productVariantId) ?? '',
+      quantity: 
+      activeOrder?.orderLine?.find(
+        (x) => parseInt(x.productVariantId) === parseInt(product.productVariantId)
+      )?.quantity || 0,
+      update: false,  
+    }
+      return newObject;
+    });
+    console.log(productQuantity, 'productQuantity');
+    setProductQnty(productQuantity);
+    console.log('Rakshit@#1',productQnty);
+    setUpdateQuantityLoading();
+  }, [activeOrder]);
+
 
   const columns = [
     {
@@ -500,10 +559,43 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         );
       },
       accessor: (data: any) => {
-        const productQuantityInCart =
-          activeOrder?.orderLine?.find(
-            (x) => parseInt(x.productVariantId) === parseInt(data.productVariantId)
-          )?.quantity || 0;
+        const selectedOrder = productQnty?.find(
+          (x) => x.id === parseInt(data.productVariantId)
+        );
+        console.log("Rakshit@#",selectedOrder);
+        const qnty = selectedOrder?.quantity ?? 0;
+        const updateQuantityLoading = response?.isLoading;
+        const changeQuantity = selectedOrder?.update ?? false;
+
+        const minOrderQty =
+          _.isUndefined(data?.minOrderQty) ||
+          data?.minOrderQty === 0
+            ? 1
+            : data?.minOrderQty ?? 1;
+
+        const maxOrderQty =
+          _.isUndefined(data?.maxOrderQty) ||
+          data?.maxOrderQty === 0
+            ? 1000
+            : data?.maxOrderQty ?? 1000;
+
+        const qtyMultiplier =
+          _.isUndefined(data?.qtyMultiplier) ||
+          data?.qtyMultiplier === 0
+            ? 1
+            : data?.qtyMultiplier ?? 1;
+
+        const baseUOM = data?.baseUom ?? 'PCS';
+
+        const isAllowedQnty =
+          minOrderQty <= qnty &&
+          qnty <= maxOrderQty &&
+          qnty % qtyMultiplier === 0;
+
+        const isAllowedMultiplier =
+          minOrderQty > qnty ||
+          qnty > maxOrderQty ||
+          qnty % qtyMultiplier !== 0;
         return (
           <div
             style={{
@@ -519,11 +611,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               color: data.color,
             }}
           >
-            {productQuantityInCart === 0 ? (
+            {selectedOrder?.quantity === 0 ? (
               <div style={{ width: '5vw' }}>
                 <TouchableOpacity
                   onPress={async () => {
-                    changeQuantity(Action.add, data.productVariantId, 0);
+          // (x) => parseInt(x.productVariantId) === parseInt(data.productVariantId)
+                    updateQuantity(data?.productVariantId, '1');
+                    changeQuantityToCart(data.productVariantId);
                   }}
                 >
                   <div
@@ -553,41 +647,159 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                 </TouchableOpacity>
               </div>
             ) : (
-              <View style={styles.counterContainer}>
-                <EasyIcon
-                  onPress={() => {
-                    changeQuantity(
-                      Action.delete,
-                      data.productVariantId,
-                      productQuantityInCart
-                    );
-                  }}
-                  type="antdesign"
-                  name="minus"
-                  color={colors.white.color}
-                  size={22}
-                  style={styles.incrementButtons}
-                />
-
-                <View style={styles.count}>
-                  {productQuantityInCart}
-                </View>
-
-                <EasyIcon
-                  onPress={() => {
-                    changeQuantity(
-                      Action.add,
-                      data.productVariantId,
-                      productQuantityInCart
-                    );
-                  }}
-                  type="antdesign"
-                  name="plus"
-                  size={22}
-                  color={colors.white.color}
-                  style={styles.incrementButtons}
-                />
-              </View>
+              <div
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              display: 'flex',
+              alignItems: 'flex-start',
+              // paddingLeft: '45%',
+              width: '13vw',
+            }}
+          >
+            <div
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'flex-start',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              {isAllowedMultiplier && (
+                <div style={{ marginLeft: -20 }}>
+                  <Popup
+                    trigger={
+                      <img
+                        src={SVGS.infoOutlineIcon}
+                        style={{
+                          cursor: 'pointer',
+                          zIndex: 9999,
+                        }}
+                      />
+                    }
+                    on={['click']}
+                    position={['bottom center', 'top center']}
+                    closeOnDocumentClick
+                    contentStyle={{ zIndex: 1500 }}
+                    arrowStyle={{ color: '#34353e' }}
+                  >
+                    <div
+                      style={{
+                        backgroundColor: '#34353e',
+                        padding: '15px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#9295a5',
+                          fontSize: '10px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '1px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        INCORRECT Quantity
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: '#fff',
+                          fontSize: '14px',
+                          paddingTop: '6px',
+                          fontFamily: 'Fira Sans',
+                        }}
+                      >
+                        {qnty % qtyMultiplier !== 0
+                          ? `Please enter a quantity in multipliers of 
+                        ${qtyMultiplier}`
+                          : `Please enter a quantity between the range ${minOrderQty}
+                        - ${maxOrderQty}`}
+                      </p>
+                    </div>
+                  </Popup>
+                </div>
+              )}
+              {changeQuantity &&
+                isAllowedQnty &&
+                (!_.isUndefined(updateQuantityLoading)
+                  ? updateQuantityLoading && (
+                      <ActivityIndicator
+                        color={colors.white.color}
+                        size={20}
+                        style={{ marginLeft: -20 }}
+                      />
+                    )
+                  : null)}
+              {   isAllowedQnty && (
+                  <Icon
+                    type="material"
+                    name="check-circle"
+                    color={colors.munsellGreen.color}
+                    size={20}
+                    style={{ marginLeft: -20 }}
+                  />
+                )}
+              <input
+                className={
+                  (isAllowedQnty && changeQuantity)
+                    ? 'editInputBoxSuccess'
+                    : isAllowedMultiplier
+                    ? 'editInputBoxFailed'
+                    : 'editInputBox'
+                }
+                onChange={(e) => {
+                  updateQuantity(data?.productVariantId, e.target.value);
+                }}
+                value={qnty}
+                style={{
+                  width: 47,
+                  height: 30,
+                  display: 'inline-block',
+                  padding: 3,
+                  borderWidth: 2,
+                  borderRadius: 8,
+                  color: '#FFFFFF',
+                  backgroundColor: colors.eerieBlack.primary,
+                  borderStyle: 'solid',
+                  textAlign: 'center',
+                  alignSelf: 'center',
+                  marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
+                }}
+                onBlur={() => isAllowedQnty && changeQuantityToCart(data?.productVariantId)}
+                onFocus={() => {
+                  setFocusedInputId(data?.productVariantId);
+                }}
+              />
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  color: '#9295A5',
+                  marginLeft: 5,
+                }}
+              >
+                {baseUOM}
+              </div>
+            </div>
+            {focusedInputId === data?.productVariantId && (
+              <div
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: colors.lightGrey.color,
+                  fontFamily: 'Fira Sans',
+                  marginTop: 6,
+                  paddingLeft: 5,
+                  marginLeft: 5,
+                  fontStyle: 'italic',
+                }}
+              >
+                Limit • {minOrderQty} - {maxOrderQty}
+              </div>
+            )}
+          </div>
             )}
           </div>
         );
@@ -623,6 +835,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         'addToCart',
       ].includes(x.id)
     );
+
   return (
     <View
       style={{
@@ -658,4 +871,5 @@ const styles = StyleSheet.create({
   },
   incrementButtons: { paddingHorizontal: 10, paddingVertical: 5 },
 });
+
 export default ProductsDisplayList;
