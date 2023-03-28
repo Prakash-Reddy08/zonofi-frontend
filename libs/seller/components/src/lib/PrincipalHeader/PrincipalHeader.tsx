@@ -571,6 +571,7 @@ const PrincipalHeader = ({
           borderRadius: 10,
           marginRight: 60,
         }}
+        disabled={commerceAppParams?.cartCount === 0}
         onPress={dispatchToggleCartModal}
       >
         {commerceAppParams?.cartCount > 0 && (

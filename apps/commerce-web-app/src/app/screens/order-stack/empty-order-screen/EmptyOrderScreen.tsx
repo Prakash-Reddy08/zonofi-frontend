@@ -36,11 +36,6 @@ export const EmptyOrderScreen: React.FC = () => {
     navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}`);
   };
 
-  // React.useEffect(() => {
-  //   if (response.isSuccess) {
-  //     dispatch(addOrderRequest(response?.originalArgs?.body));
-  //   }
-  // }, [response]);
 
   const fetchFulfillmentAndCreateOrder = async () => {
     await fetchLocation({
@@ -48,32 +43,7 @@ export const EmptyOrderScreen: React.FC = () => {
       inviteId: principalWorkspaceDetails?.inviteId,
     })
       .unwrap()
-      .then((val) => {
-        // post({
-        //   body: {
-        //     documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
-        //     customerId: principalWorkspaceDetails?.inviteId,
-        //     status: OrderStatus.PAYMENT_AUTHORIZED,
-        //     fullFillmentLocationId: val?.locations?.find((x) => x.isDefault)
-        //       ?.id,
-        //     orderMetaData: {
-        //       refOrderNumber:
-        //         'testingEmptyOrder' + Math.floor(Math.random() * 486),
-        //       suggestedOrderNumber: 'testingBilledSug001',
-        //       erpOrderNumber: `${moment()
-        //         .format('MMM')
-        //         .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-        //           Math.random() * 486
-        //         )}`,
-        //       erpOrderDate: moment().format('YYYY-MM-DD'),
-        //       generationType: 'S',
-        //     },
-        //     orderLine: [],
-        //     sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        //     customerWorkspaceId: principalWorkspaceDetails?.customerId,
-        //   },
-        //   workspaceId: principalWorkspaceDetails.sellerId,
-        // });
+      .then(() => {
         post({
           sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
           body: {

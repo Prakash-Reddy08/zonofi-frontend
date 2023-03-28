@@ -11,6 +11,7 @@ import {
   dispatch,
 } from '@zonofi/seller-store';
 import Icon from 'react-native-easy-icon';
+import { useRTKStore } from '@zonofi/seller-utilities';
 
 const Menu = (props) => {
   const {
@@ -26,6 +27,7 @@ const Menu = (props) => {
   const navigation = useNavigation();
   let title = props.workspaceTitle.split(' ').join('');
   const { userRole } = props;
+  const { dispatchClearStore } = useRTKStore();
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -166,7 +168,8 @@ const Menu = (props) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            dispatch(userOperations.logout());  
+            dispatch(userOperations.logout());
+            dispatchClearStore();
           }}
           style={[styles['logout']]}
         >
@@ -234,7 +237,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
+const mapStateToProps = ({ }, props) => {
   //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(props.id);
   let hierarchyList = hierarchyOperations.getHierarchyItems();
