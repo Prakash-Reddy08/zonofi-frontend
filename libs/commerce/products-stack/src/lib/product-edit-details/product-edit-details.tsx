@@ -141,7 +141,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
               onSelect={onSelectTaxCategory}
             />
           </View>
-          <View style={styles.rowStyle}>
+          {/* <View style={styles.rowStyle}>
             <ProductDetailsInputItem
               label={'UPC'}
               initialValue={productData?.upc ?? '-'}
@@ -156,7 +156,7 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
                 setProductData({ ...productData, hsn: text })
               }
             />
-          </View>
+          </View> */}
         </View>
       ),
     },

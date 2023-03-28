@@ -44,7 +44,7 @@ export const EmptyOrderScreen: React.FC = () => {
     })
       .unwrap()
       .then(() => {
-        post({
+       post({
           sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
           body: {
             customerId: principalWorkspaceDetails?.inviteId,

@@ -16,6 +16,7 @@ import { paymentInvoiceOperations } from '../Invoices';
 import moment from 'moment-timezone';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
+import { authenticationTokenOperations } from '../AuthenticationToken';
 
 export const getWorkspacesFromServer = (payload) => async (dispatch) => {
   const callback = payload?.successCallBack;
@@ -297,17 +298,31 @@ export const createWorkspace = (payload) => async (dispatch) => {
   try {
     const response = await Api.post('workspaces', workspaceObj);
     const workspace = response.data;
-    // let user = userOperations.getUser();
-    // let userData = {...user, workspaceId: workspace.id};
-    // dispatch(
-    //   sessionOperations.writeSessionData({
-    //     param: 'isSuccess',
-    //     value: true,
-    //   }),
-    // );
-    // dispatch(userOperations.updateUser(userData));
-    console.log('8237498732', workspace);
     if (response?.status === 200) {
+      const tokens = authenticationTokenOperations.getAllTokens();
+      Api.post('regenerate/token', {
+        ...tokens,
+        workspaceId: workspace.id,
+      }).then((res) => {
+        if (res.status === 200) {
+          dispatch(
+            authenticationTokenOperations.writeAuthenticationTokenData({
+              param: 'token',
+              value: res.data.token,
+            })
+          );
+          dispatch(
+            authenticationTokenOperations.writeAuthenticationTokenData({
+              param: 'refreshToken',
+              value: res.data.refreshToken,
+            })
+          );
+        } else if (res?.status === 401) {
+          dispatch(userOperations.logout());
+        } else if (res.status === 422 || !tokens.refreshToken) {
+          dispatch(userOperations.logout());
+        }
+      });
       dispatch(addWorkspace(workspace));
     }
     // }
@@ -372,6 +387,30 @@ export const switchWorkspace = (payload) => async (dispatch) => {
   const id = payload;
   const user = userOperations.getUser();
   try {
+    const tokens = authenticationTokenOperations.getAllTokens();
+    Api.post('regenerate/token', {
+      ...tokens,
+      workspaceId: id,
+    }).then((res) => {
+      if (res.status === 200) {
+        dispatch(
+          authenticationTokenOperations.writeAuthenticationTokenData({
+            param: 'token',
+            value: res.data.token,
+          })
+        );
+        dispatch(
+          authenticationTokenOperations.writeAuthenticationTokenData({
+            param: 'refreshToken',
+            value: res.data.refreshToken,
+          })
+        );
+      } else if (res?.status === 401) {
+        dispatch(userOperations.logout());
+      } else if (res.status === 422 || !tokens.refreshToken) {
+        dispatch(userOperations.logout());
+      }
+    });
     dispatch(userOperations.updateUser({ ...user, workspaceId: id }));
   } catch (err) {
     console.log('error in workspace change', 1);
