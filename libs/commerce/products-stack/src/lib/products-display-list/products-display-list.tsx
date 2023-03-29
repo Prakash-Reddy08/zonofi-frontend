@@ -19,7 +19,6 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import EasyIcon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ActivityIndicator } from 'react-native-paper';
 import Popup from 'reactjs-popup';
@@ -51,7 +50,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const activeOrder = useAppSelector(getActiveOrder);
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [focusedInputId, setFocusedInputId] = useState<string>();
-  const [productQnty, setProductQnty] = useState<ProductQnty[]>();
+  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [editedId, setEditedId] = useState('');
   
 
@@ -72,7 +71,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       })
     );
   }  
-    const setUpdateQuantityLoading = (id?: string) => {
+  const setUpdateQuantityLoading = (id?: string) => {
       if (id) {
         setProductQnty(
           productQnty?.map((x) => {
@@ -106,7 +105,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           lines: [
             {
               productVariantId: productVariantId,
-              quantity: productQnty?.find((x) => x.id === parseInt(productVariantId))?.quantity ?? 0,
+              quantity: productQnty?.find((x) => x.id === parseInt(productVariantId))?.quantity ?? 1,
             },
           ],
         },
@@ -114,9 +113,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   };
   
   useEffect(() => {
-    const productQuantity =  data.map((product : any) => 
-    {   const newObject = {
-      id: parseInt(product?.productVariantId) ?? '',
+    const productQuantity=  data?.map((product : any) => 
+    { const newObject = {
+      id: parseInt(product?.productVariantId),
       quantity: 
       activeOrder?.orderLine?.find(
         (x) => parseInt(x.productVariantId) === parseInt(product.productVariantId)
@@ -125,10 +124,19 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     }
       return newObject;
     });
-    console.log(productQuantity, 'productQuantity');
     setProductQnty(productQuantity);
-    console.log('Rakshit@#1',productQnty);
-    setUpdateQuantityLoading();
+    // setProductQnty(
+    //   data?.map((product : any) => {
+    //   return {
+    //   id: parseInt(product?.productVariantId),
+    //   quantity: 
+    //   activeOrder?.orderLine?.find(
+    //     (x) => parseInt(x.productVariantId) === parseInt(product.productVariantId)
+    //   )?.quantity || 0,
+    //   update: false,
+    //     }
+    //   })  
+    // );
   }, [activeOrder]);
 
 
@@ -549,7 +557,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               fontSize: 14,
               fontFamily: 'Fira Sans',
               marginLeft: '35%',
-              justifyContent: 'flex-end',
+              justifyContent: 'flex-start',
               color: '#9295A5',
             }}
           >
@@ -559,10 +567,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         );
       },
       accessor: (data: any) => {
+        const prductInACart = activeOrder?.orderLine?.find(
+          (x) => parseInt(x.productVariantId) === parseInt(data.productVariantId)
+        )?.quantity || 0;
+
         const selectedOrder = productQnty?.find(
           (x) => x.id === parseInt(data.productVariantId)
         );
-        console.log("Rakshit@#",selectedOrder);
         const qnty = selectedOrder?.quantity ?? 0;
         const updateQuantityLoading = response?.isLoading;
         const changeQuantity = selectedOrder?.update ?? false;
@@ -611,7 +622,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               color: data.color,
             }}
           >
-            {selectedOrder?.quantity === 0 ? (
+            {prductInACart === 0 ? (
               <div style={{ width: '5vw' }}>
                 <TouchableOpacity
                   onPress={async () => {
@@ -653,14 +664,14 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               justifyContent: 'center',
               display: 'flex',
               alignItems: 'flex-start',
-              // paddingLeft: '45%',
+              paddingLeft: '40%',
               width: '13vw',
             }}
           >
             <div
               style={{
                 flexDirection: 'row',
-                justifyContent: 'flex-start',
+                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -711,7 +722,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                           fontFamily: 'Fira Sans',
                         }}
                       >
-                        {qnty % qtyMultiplier !== 0
+                        {prductInACart % qtyMultiplier !== 0
                           ? `Please enter a quantity in multipliers of 
                         ${qtyMultiplier}`
                           : `Please enter a quantity between the range ${minOrderQty}
@@ -742,17 +753,18 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   />
                 )}
               <input
-                className={
-                  (isAllowedQnty && changeQuantity)
-                    ? 'editInputBoxSuccess'
-                    : isAllowedMultiplier
-                    ? 'editInputBoxFailed'
-                    : 'editInputBox'
-                }
+                // className={
+                //   (isAllowedQnty && changeQuantity)
+                //     ? 'editInputBoxSuccess'
+                //     : isAllowedMultiplier
+                //     ? 'editInputBoxFailed'
+                //     : 'editInputBox'
+                // }
+                className= { !changeQuantity? 'editInputBox' : 'editInputBoxFailed'}
                 onChange={(e) => {
                   updateQuantity(data?.productVariantId, e.target.value);
                 }}
-                value={qnty}
+                value={prductInACart}
                 style={{
                   width: 47,
                   height: 30,
