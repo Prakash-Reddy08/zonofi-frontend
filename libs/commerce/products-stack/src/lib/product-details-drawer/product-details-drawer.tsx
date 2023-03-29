@@ -219,7 +219,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     } else {
       setFacetEdit(true);
     }
-  }, [addDivisionsToProductResponse]);
+  }, [addDivisionsToProductResponse, submitPostProduct]);
 
   useEffect(() => {
     editableView &&

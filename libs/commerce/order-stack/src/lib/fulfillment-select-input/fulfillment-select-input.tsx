@@ -85,6 +85,7 @@ export const FulfillmentSelectInput: React.FC<
       title={Strings.CFA_SELECTED}
       initialValue={fulfillmentList.filter((x) => x.id === id)}
       onSelect={onItemPress}
+      disabled={order?.status !== 'PaymentAuthorized'}
     />
   ) : null;
 };
