@@ -258,7 +258,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                         updateOrder({
                           body: {
                             documentDate: activeOrder?.documentDate,
-                            status: OrderStatus.CONFIRMED,
+                            status: OrderStatus.WAITING_FOR_CONFIRMATION,
                             orderMetaData: { ...activeOrder?.orderMetaData },
                             orderLine: [],
                           },
