@@ -3,13 +3,13 @@ import _ from 'lodash';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
-import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { ActiveOrderResponse, CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 interface OrderDetailsSummaryProps {
-  orderDetails: CreateOrderResponse;
+  orderDetails: ActiveOrderResponse;
   outstandingAmount: number;
   handleShowModal: () => void;
   filterType?: string;
@@ -56,7 +56,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
           <Text style={styles.fontWhite14}>
-            {currencyFormat.format(parseInt(orderDetails?.subTotalWithTax))}
+            {currencyFormat.format(orderDetails?.subTotalWithTax)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', width: '15%' }}>
@@ -78,7 +78,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           >
             <Text style={[styles.fontGrey14]}>{Strings.SORT_BY}</Text>
             <Text style={[styles.fontWhite14]}>
-              {renderSortValue(filterType)}
+              {filterType && renderSortValue(filterType)}
               <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
             </Text>
           </Pressable>

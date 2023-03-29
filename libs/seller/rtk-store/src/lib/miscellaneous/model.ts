@@ -31,11 +31,13 @@ export interface Miscellaneous {
   selectedFilters?: FilterInputs;
   searchKey?: string;
   selectedChannelWorkspaceID: string;
+  cartModalState?: boolean;
 }
 
 export interface AppParams {
   route: string;
   queryParams: string;
+  cartCount: number;
 }
 
 export type ListInputItem = {

@@ -231,25 +231,6 @@ export interface OrderMetaData {
 //   totalWithTax: string;
 // }
 
-export interface OrderLine {
-  id: number;
-  sku: string;
-  skuName: string;
-  facets: any[];
-  quantity: number;
-  unitPrice: string;
-  linePrice: string;
-  linePriceWithTax: number;
-  discountedLinePrice: number;
-  discountedLinePriceWithTax: number;
-  proratedUnitPriceWithTax: number;
-  uom: string;
-  orderLineMetaData: OrderLineMetaData;
-  orderLineHistory: any[];
-  productVariantAttribute: any;
-  productVariantId: string;
-}
-
 export interface OrderLineMetaData {
   id: string;
   orderLinesId: number;
@@ -379,4 +360,73 @@ interface ProductVariantAttribute {
   minOrderQty: number;
   maxOrderQty: number;
   qtyMultiplier: number;
+}
+
+export interface ActiveOrderResponse {
+  id: number;
+  documentDate: any;
+  status: string;
+  orderConfirmationETA: string;
+  subTotal: number;
+  subTotalWithTax: number;
+  subTotalWithTaxAmount: number;
+  taxAmount: number;
+  total: string;
+  totalWithTax: number;
+  fullFillmentLocationId: string;
+  createdAt: string;
+  updatedAt: string;
+  orderHistory: any[];
+  orderLine: OrderLine[];
+  totalQuantity: number;
+  discount: number;
+  facets: Facet2[];
+  orderMetaData?: OrderMetaData;
+}
+
+export interface OrderLine {
+  id: number;
+  sku: string;
+  skuName: string;
+  facets: any[];
+  quantity: number;
+  unitPrice: string;
+  linePrice: string;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  proratedUnitPriceWithTax: number;
+  uom: string;
+  orderLineMetaData: OrderLineMetaData;
+  orderLineHistory: any[];
+  productVariantAttribute: any;
+  productVariantId: string;
+  discount?: number;
+  description?: string;
+}
+
+export interface Facet {
+  facetName: string;
+  facetValue: string;
+  facetValueCode: string;
+}
+
+export interface Facet2 {
+  facetName: string;
+  facetValues: FacetValue[];
+}
+
+export interface FacetValue {
+  facetValue: string;
+  facetValueCode: string;
+  product: number;
+}
+export interface AddItemToActiveOrder {
+  customerId: string;
+  lines: Line[];
+}
+
+export interface Line {
+  productVariantId: string;
+  quantity: number;
 }

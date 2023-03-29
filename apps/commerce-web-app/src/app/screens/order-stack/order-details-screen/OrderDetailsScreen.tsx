@@ -128,7 +128,7 @@ export const OrderDetailsScreen: React.FC = () => {
     },
     {
       label: Strings.ORDER_VALUE,
-      value: currencyFormat.format(parseInt(orderDetails?.subTotal)),
+      value: currencyFormat.format(orderDetails?.subTotal),
       color: null,
     },
     {
@@ -150,7 +150,7 @@ export const OrderDetailsScreen: React.FC = () => {
     },
     {
       label: Strings.NET_ORDER_VALUE,
-      value: currencyFormat.format(parseInt(orderDetails?.subTotalWithTax)),
+      value: currencyFormat.format(orderDetails?.subTotalWithTax),
       color: colors.mediumAquamarine.color,
     },
   ];
