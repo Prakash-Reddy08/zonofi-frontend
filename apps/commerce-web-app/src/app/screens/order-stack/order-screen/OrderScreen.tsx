@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
+import { useNavigation } from '@react-navigation/native'; 
 import {
   useAppSelector,
   useLazyListOrdersQuery,
@@ -14,7 +14,6 @@ import {
   LoadingSpinner,
 } from '@zonofi/shared';
 import { View } from 'react-native';
-import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
 import { SVGS } from '@zonofi/commerce-design-system';
 
@@ -62,7 +61,7 @@ export const OrderScreen: React.FC = () => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
 
-  const navigate = useNavigate();
+  const navigation = useNavigation();
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     const oldSelectedFilter = new Map(selectedFilters);
@@ -170,7 +169,8 @@ export const OrderScreen: React.FC = () => {
         ]}
         onPressItem={() => {
           setOpenOptions(!openOptions);
-          navigate(ROUTES.EMPTY_ORDERS_SCREEN);
+          // @ts-ignore
+          navigation.navigate('emptyOrder');
         }}
         onPressMain={() => setOpenOptions(!openOptions)}
         onPressBackdrop={() => setOpenOptions(false)}

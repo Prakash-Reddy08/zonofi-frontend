@@ -94,6 +94,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         paddingHorizontal: '2%',
         flexDirection: 'row',
         alignItems: 'center',
+        zIndex: 400,
         justifyContent: 'space-between',
       }}
     >

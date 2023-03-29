@@ -16,28 +16,40 @@ import {
   useCreateOrUpdateOrderMutation,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../../navigation/routes';
+import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
+import { checkRouteType } from '@zonofi/shared';
 
 export const EmptyOrderScreen: React.FC = () => {
   const [post, response] = useCreateOrUpdateOrderMutation();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
-  const navigate = useNavigate();
+  const navigation = useNavigation();
   const storeToken = useAppSelector(getToken);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
-
+  const routeType =  checkRouteType(
+    principalWorkspaceDetails?.type ?? ''
+  )
   const navigateToOrderScreen = () => {
-    navigate(`${ROUTES.PRINCIPAL_ORDER_LIST}`);
+    navigation.reset({
+      // @ts-ignore
+      routes: [{ name: routeType }],
+    });
+    // @ts-ignore
+    navigation.navigate('orders');
   };
 
   const navigateToDetails = () => {
-    navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}`);
+    navigation.reset({
+      // @ts-ignore
+      routes: [{ name: routeType }],
+    });
+    // @ts-ignore
+    navigation.navigate('orderDetails');
   };
 
   React.useEffect(() => {
