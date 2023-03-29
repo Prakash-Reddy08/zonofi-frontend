@@ -71,7 +71,7 @@ const Container = (props) => {
   ) : (
     <Settings
       updateWorkspaceCredentials={updateWorkspaceCredentials}
-      updateUserToServer={updateUserToServer}
+      ={updateUserToServer}
       userData={userData}
       setIsLoading={setIsLoading}
       getWorkspace={getWorkspace}

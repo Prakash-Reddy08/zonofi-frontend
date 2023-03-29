@@ -6,6 +6,8 @@ import {
   User,
   FCMTokenRequest,
   FCMTokenResponse,
+  UpdateUserResponse,
+  UpdateUserRequest
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -46,8 +48,25 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    updateUser: build.mutation<
+    UpdateUserResponse, 
+    UpdateUserRequest
+    >({
+      query: (updateUserRequest: UpdateUserRequest) => {
+        return {
+          url: 'user',
+          body: updateUserRequest,
+          method: 'PUT',
+        };
+      },
+      transformResponse: (response, meta, arg) => {
+        return {
+          userObj: {...arg},
+          response: response,
+        }
+      },
+    }),
   }),
-
   overrideExisting: true,
 });
 

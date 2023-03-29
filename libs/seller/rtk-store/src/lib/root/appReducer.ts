@@ -25,6 +25,7 @@ import { mediaSlice } from '../media';
 import { threadsSlice } from '../threads';
 import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
+import { invoicesReducer } from '../eInvoices'
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -51,6 +52,7 @@ const appReducer = combineReducers({
   [onboardingSlice.name]: onboardingSlice.reducer,
   [mediaSlice.name]: mediaSlice.reducer,
   linkedWorkspacesData: linkedWorkspacesReducer,
+  einvoicesData: invoicesReducer,
   [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [kycSlice.name]: kycSlice.reducer,

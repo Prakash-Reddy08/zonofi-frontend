@@ -12,9 +12,10 @@ import Header from './header';
 import RenderTableList from './RenderTableList';
 import DateInput from './DatePicker';
 import RenderUploadLogModal from './RenderUploadLogModal';
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 import {
   userOperations,
-  dispatch,
   workspacesOperations,
   invoicesOperations,
 } from '@zonofi/seller-store';
@@ -27,6 +28,15 @@ import NoInvoices from './NoInvoices';
 import SubHeader from './SubHeader';
 import { useLinkTo } from '@react-navigation/native';
 import { BlurView } from '../BlurView';
+import { 
+  addProgressInvoices,
+  getPrincipalWorkspaceDetails,
+  useLazyUploadInvoicesQuery,
+  getSelectedPrincipal,
+  useAppSelector,
+  dispatch,
+  getUserData
+} from '@zonofi/seller-rtk-store';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 
@@ -34,7 +44,7 @@ const Invoices = (props) => {
   const {
     user,
     getInvoicesList,
-    uploadInvoices,
+    // uploadInvoices,
     invoicesList,
     isGSTCredentialProvided,
     getAuthorizationToken,
@@ -42,9 +52,12 @@ const Invoices = (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
   const [showUploadView, setShowUploadView] = useState(true);
+  const [uploadInvoices, uploadInvoicesResponse] = useLazyUploadInvoicesQuery()
   // const date = new Date();
   // date.setDate(date.getDate() - 7);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal).clientWorkspaceId;
   const [startDate, setStartDate] = useState(moment().format('DD/MM/YYYY'));
   const [endDate, setEndDate] = useState(moment().format('DD/MM/YYYY'));
   const [pageNo, setPageNo] = useState(1);
@@ -67,6 +80,7 @@ const Invoices = (props) => {
   const [endRecord, setEndRecord] = useState(0);
   const [isSwitchOn, setIsSwitchOn] = useState(false);
   const [isSelectAll, setIsSelectAll] = useState(false);
+  const userId = dispatch(getUserData).id
 
   useEffect(() => {
     if (token) {
@@ -112,7 +126,7 @@ const Invoices = (props) => {
 
   const buildData = async () => {
     setPageNo(1);
-    let payloadObj: any = {
+    const payloadObj: any = {
       pageNo: 1,
       pageSize: 10,
       status: searchStatus?.status === 'ALL' ? '' : searchStatus?.status,
@@ -151,7 +165,7 @@ const Invoices = (props) => {
     setSelectedStatus('');
     setSelectedRows(new Map());
     setPageNo(1);
-    let payloadObj: any = {
+    const payloadObj: any = {
       pageNo: 1,
       pageSize: 10,
       sortBy: 'invoiceDate',
@@ -193,7 +207,7 @@ const Invoices = (props) => {
     setSelectedStatus('');
     setSelectedRows(new Map());
     setPageNo(1);
-    let payloadObj: any = {
+    const payloadObj: any = {
       pageNo: 1,
       pageSize: 10,
       status: searchStatus?.status === 'ALL' ? '' : searchStatus?.status,
@@ -227,7 +241,7 @@ const Invoices = (props) => {
   };
 
   const onNextPage = () => {
-    let payloadObj: any = {
+    const payloadObj: any = {
       eInvoice: true,
       pageNo: pageNo + 1,
       pageSize: 10,
@@ -238,7 +252,7 @@ const Invoices = (props) => {
   };
 
   const onPreviousPage = () => {
-    let payloadObj: any = {
+    const payloadObj: any = {
       eInvoice: true,
       pageNo: pageNo - 1,
       pageSize: 10,
@@ -291,7 +305,7 @@ const Invoices = (props) => {
   };
 
   const pickDocuments = async () => {
-    let result = await DocumentPicker.getJSONDocumentAsync({
+    const result = await DocumentPicker.getJSONDocumentAsync({
       type: '.json',
       multiple: true,
     });
@@ -307,7 +321,7 @@ const Invoices = (props) => {
     setSelectedStatus('');
     setSearchStatus('');
     setSelectedRows(new Map());
-    let payloadObj: any = {
+    const payloadObj: any = {
       pageNo,
       pageSize: 10,
       isSort: true,
@@ -341,14 +355,84 @@ const Invoices = (props) => {
       onRefresh();
     }, 10000);
   };
+  const getValidatedInvoices = (files) => {
+    const progressInvoices = [];
+    let process = false;
+    files.map((file) => {
+      if (Array.isArray(file.data)) {
+        file.data.map((inv) => {
+          if (inv.DocDtls.No) {
+            progressInvoices.push({
+              id: `${file.name}_${inv.DocDtls.No}`,
+              invoiceNo: inv.DocDtls.No,
+              filename: file.name,
+              data: inv,
+              status: 'P',
+            });
+          }
+        });
+        process = true;
+      } else if (typeof file.data === 'object' && file?.data?.DocDtls?.No) {
+        const inv = file.data;
+        progressInvoices.push({
+          id: `${file.name}_${inv.DocDtls.No}`,
+          invoiceNo: inv.DocDtls.No,
+          filename: file.name,
+          data: inv,
+          status: 'P',
+        });
+        process = true;
+      } else {
+        progressInvoices.push({
+          id: `${file.name}`,
+          filename: file.name,
+          data: file.data,
+          status: 'F',
+          errors: {
+            file: {
+              message: 'file is not in right format',
+            },
+          },
+        });
+      }
+    });
+  
+    return [progressInvoices, process];
+  };
 
   const uploadInvoiceFiles = (files) => {
-    uploadInvoices({ files, onSuccess: onUploadSuccess });
+    const [progressInvoices, proceedToUpload] = getValidatedInvoices(files);
+    //@ts-ignore
+    dispatch(addProgressInvoices(progressInvoices));
+    if (proceedToUpload) {
+      files.forEach(async (file) => {
+        if (file.data) {
+          uploadInvoices({workspaceId, onSuccess: onUploadSuccess, ...file.data})
+        }
+      });
+    }
   };
+   
+  React.useEffect(() => {
+    if (uploadInvoicesResponse?.isError) {
+      //@ts-ignore
+      if (uploadInvoicesResponse?.error?.status === 401) {
+        dispatch(getAuthorizationToken({ workspaceId }));
+        handleUpload()
+      } else {
+        console.log('32432', uploadInvoicesResponse?.error);
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+        bugsnagService.notify({ error: 'Error in uploading invoices' });
+      }
+  } 
+  },[uploadInvoicesResponse])
 
   const downloadInvoiceFiles = async (ids, status, format) => {
     console.log('invoices to download', ids);
-    let obj = {
+    const obj = {
       invoiceIds: ids,
       downloadType: status === 'F' ? 'E' : 'I',
       downloadFormat: format ?? 'text/csv',
@@ -356,7 +440,7 @@ const Invoices = (props) => {
       endDate: moment(endDate, 'DD/MM/YYYY').format('YYYY-MM-DD 23:59:59'),
     };
     const { workspaceId } = user;
-    let url = `${API_ENDPOINT}invoiceservice/invoices/download/${workspaceId}`;
+    const url = `${API_ENDPOINT}invoiceservice/invoices/download/${workspaceId}`;
     const response = await axios({
       method: 'post',
       url: url,
@@ -494,7 +578,7 @@ const Invoices = (props) => {
         onToggleSwitch={onToggleSwitch}
       />
       <View style={{ paddingHorizontal: 25, flex: 1 }}>
-        {true || invoicesList?.length ? (
+        {invoicesList?.length > 0 ? (
           <div className="tooltipBoundary">
             <RenderTableList
               customersList={invoicesList}
