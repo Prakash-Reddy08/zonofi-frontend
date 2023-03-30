@@ -782,6 +782,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         onClose={() => {
           closeDrawer();
           setFacetEdit(false);
+          setProductData(emptyState);
         }}
         direction="right"
         style={styles.drawer}
