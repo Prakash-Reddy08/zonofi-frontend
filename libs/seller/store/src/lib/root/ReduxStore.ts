@@ -30,6 +30,7 @@ export function configureStore(initialState) {
       'mediaData',
       'onBoardingData',
       'threadsData',
+      'invoicesData',
       'hierarchyData',
       'customersData',
       'userPreferencesData',

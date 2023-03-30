@@ -9,7 +9,7 @@ const ProgressiveInvoicesList = (props) => {
   const { item } = props;
 
   const renderText = () => {
-    let textColor =
+    const textColor =
       item.status === 'P'
         ? '#2a9ed4'
         : item.status === 'S'
@@ -17,7 +17,7 @@ const ProgressiveInvoicesList = (props) => {
         : '#e85b49';
     if (Array.isArray(item.messages)) {
       return item.messages.map((message) => {
-        let statusText =
+        const statusText =
           item.status === 'P'
             ? 'In Progress'
             : item.status === 'S'
@@ -36,7 +36,7 @@ const ProgressiveInvoicesList = (props) => {
         );
       });
     } else {
-      let statusText =
+      const statusText =
         item.status === 'P'
           ? 'In Progress'
           : item.status === 'S'

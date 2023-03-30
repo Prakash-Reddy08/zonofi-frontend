@@ -4,8 +4,6 @@ import moment from 'moment';
 import { RootState } from '../../lib';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, User } from './model';
-import { createUUID } from '@zonofi/seller-utilities';
-
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -71,6 +69,9 @@ export const userSlice = createSlice({
     addToken(state, action: PayloadAction<string>) {
       state.token = action?.payload;
     },
+    updateUser(state, action: PayloadAction<User>) {
+      state.userData = action.payload
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -94,32 +95,9 @@ export const userSlice = createSlice({
     builder.addMatcher(
       userApi.endpoints.updateUser.matchFulfilled,
       (state, action) => {
-        const {userObj, response} = action.payload
-        const user = {
-          ...response,
-        };
-        let mediaItem = {};
-        if (action.payload?.contentType) {
-          mediaItem = {
-            mediaID: createUUID(),
-            channelID: '',
-            userID: response?.id,
-            mimeType: userObj?.contentType,
-            contentUrl: `${response.id}.${
-              userObj?.contentType.split('/')[1]
-            }`,
-            contentType: 'image',
-            isLoading: false,
-            localPath: '',
-            storageStatus: 'P',
-            messageID: '',
-          };
-          user.avatar = mediaItem;
+        userSlice.caseReducers.updateUser(state, action);
       }
-     }
     );
-    
-
   },
 });
 

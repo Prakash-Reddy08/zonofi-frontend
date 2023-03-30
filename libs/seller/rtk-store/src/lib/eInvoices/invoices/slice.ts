@@ -1,15 +1,18 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
-import {eInvoicesApi} from './api'
+import { createEntityAdapter, createSelector, createSlice } from '@reduxjs/toolkit';
+import { eInvoicesApi } from './api'
+import { RootState } from '../../root';
 
 export const InvoiceAdapter = createEntityAdapter({
   //@ts-ignore
   selectId: (invoices) => invoices?.id,
 });
+export const E_INVOICES_FEATURE_KEY = 'einvoicesData';
 
 const initialState = InvoiceAdapter.getInitialState()
+export const eInvoicesSelectors = InvoiceAdapter.getSelectors();
 
 export const eInvoicesSlice = createSlice({
-  name: 'invoices',
+  name: 'eInvoices',
   initialState: initialState,
   reducers: {
     addInvoice: InvoiceAdapter.addOne,
@@ -34,10 +37,15 @@ export const eInvoicesSlice = createSlice({
         }
     );
     builder.addMatcher(
-      eInvoicesApi.endpoints.getAuthorizationToken.matchFulfilled,
+      eInvoicesApi.endpoints.deleteInvoice.matchFulfilled,
         (state, action) => {
-          const {token, userId} = action.payload
-          
+          eInvoicesSlice.caseReducers.removeInvoice(state, action.payload)
+        }
+    );
+    builder.addMatcher(
+      eInvoicesApi.endpoints.cancelInvoice.matchFulfilled,
+        (state, action) => {
+          eInvoicesSlice.caseReducers.updateInvoice(state,{ id: action.payload, status: 'C' })
         }
     );
   },
@@ -53,3 +61,14 @@ export const {
   getInvoicesSuccess,
   getInvoicesFailed,
 } = eInvoicesSlice.actions;
+
+export const getEInvoicesSliceState = (rootState: RootState) =>
+  rootState[E_INVOICES_FEATURE_KEY];
+
+export const getAllInvoices = createSelector(
+  getEInvoicesSliceState,
+    (state) => {
+      const invoices = state.eInvoices
+      return eInvoicesSelectors.selectAll(invoices)
+    }
+);

@@ -3,10 +3,8 @@ export interface UploadInvoicesRequest {
     onSuccess: () => void;
 }
 
-export interface UploadInvoices {
+export interface UploadInvoicesResponse {
     invoices: any,
-    file: any,
-    onSuccess: () => void;
 }
 
 export interface UpdatedInv {

@@ -1,7 +1,8 @@
 import { Api } from "../../api";
 import {    
   UploadInvoicesResponse,
-  UploadInvoicesRequest
+  UploadInvoicesRequest,
+  UpdatedInv
 } from './model'
 
 export const progressInvoicesApi = Api.injectEndpoints({
@@ -15,13 +16,22 @@ export const progressInvoicesApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
-      transformResponse: (response, meta, arg) => {
+      transformResponse: (response: any, meta, arg) => {
         const {workspaceId, onSuccess, ...otherParams} = arg
-        return {
-          file: otherParams,
-          onSuccess: onSuccess,
-          invoices: response,
-        };
+        const file: any = otherParams
+        const modifiedInvoices = response.map((invoice: any, index: number) => {
+          const filename = file.name;
+          const updatedInv: UpdatedInv = {
+            id: `${filename}_${file.data[index].DocDtls.No}`,
+            status: invoice.success ? 'S' : 'F',
+          };
+          if (!invoice.success) {
+            updatedInv['errors'] = invoice.result;
+          }
+          return updatedInv;
+        });
+        onSuccess()
+        return modifiedInvoices;
       },
     }),
   }),

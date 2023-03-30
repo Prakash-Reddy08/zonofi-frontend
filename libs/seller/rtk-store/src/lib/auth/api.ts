@@ -7,8 +7,11 @@ import {
   FCMTokenRequest,
   FCMTokenResponse,
   UpdateUserResponse,
-  UpdateUserRequest
+  UpdateUserRequest,
+  Avatar
 } from './model';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+import { createUUID} from '@zonofi/seller-helpers';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -59,11 +62,31 @@ export const userApi = Api.injectEndpoints({
           method: 'PUT',
         };
       },
-      transformResponse: (response, meta, arg) => {
-        return {
-          userObj: {...arg},
-          response: response,
+      transformResponse: (response: User, meta, arg) => {
+        const user = {
+          ...response,
+        };
+        let mediaItem: Avatar;
+        if (response?.contentType) {
+          mediaItem = {
+            mediaID: createUUID(),
+            channelID: '',
+            userID: response?.id,
+            mimeType: arg?.contentType ?? '',
+            contentUrl: `${response.id}.${
+              //@ts-ignore
+              arg?.contentType.split('/')[1] ?? ''
+            }`,
+            contentType: 'image',
+            isLoading: false,
+            localPath: '',
+            storageStatus: 'P',
+            messageID: '',
+          };
+          user.avatar = mediaItem;
         }
+        if (arg.successCallBack) arg.successCallBack();   
+        return user
       },
     }),
   }),
@@ -76,4 +99,5 @@ export const {
   useUpdateFCMTokenMutation,
   useLazyGetUserQuery,
   useGetUserQuery,
+  useUpdateUserMutation,
 } = userApi;

@@ -15,7 +15,16 @@ import Icon from 'react-native-easy-icon';
 import ReactTable from './ReactTable';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
-import { invoicesOperations, dispatch } from '@zonofi/seller-store';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useDeleteInvoiceMutation,
+  useRetryInvoiceMutation,
+  useCancelInvoiceMutation,
+} from '@zonofi/seller-rtk-store'
+import { AlertMessage } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 const width = Dimensions.get('window').width;
 
@@ -26,6 +35,64 @@ const RenderTableList = (props) => {
   const [sortByDate, setSortByDate] = useState(true);
   const [sortByInvoice, setSortByInvoice] = useState(true);
   const [sortByTotal, setSortByTotal] = useState(true);
+  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
+  const [deleteInvoice, deleteInvoiceRes] = useDeleteInvoiceMutation()
+  const [retryInvoice, retryInvoiceRes] = useRetryInvoiceMutation() 
+  const [cancelInvoice, cancelInvoiceRes] = useCancelInvoiceMutation()
+  const [selectedId, setSelectedId] = useState()
+
+  React.useEffect(() => {
+    if (deleteInvoiceRes?.isError){
+      //@ts-ignore
+      if (deleteInvoiceRes?.error?.status === 401) {
+        props.getAuthorizationToken({ workspaceId });
+        !_.isUndefined(selectedId) &&
+        deleteInvoice({workspaceId, id: selectedId})
+      } else {
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+        bugsnagService.notify({ error: 'Error in deleting invoice' });
+      }
+    }
+  },[deleteInvoiceRes])
+
+  React.useEffect(() => {
+    if (retryInvoiceRes?.isSuccess){
+      props.handleRefresh()
+    }
+    //@ts-ignore
+    if (retryInvoiceRes?.error?.status === 401) {
+      props.getAuthorizationToken({ workspaceId });
+      !_.isUndefined(selectedId) &&
+      retryInvoice({workspaceId, id: selectedId})
+    } else {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in retry invoice' });
+    }
+  },[retryInvoiceRes])
+
+  React.useEffect(() => {
+    if (cancelInvoiceRes?.isError){
+      //@ts-ignore
+      if (cancelInvoiceRes?.error?.status === 401) {
+        props.getAuthorizationToken({ workspaceId });
+        !_.isUndefined(selectedId) &&
+        cancelInvoice({workspaceId, id: selectedId})
+      } else {
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+        bugsnagService.notify({ error: 'Error in cancelling invoice' });
+      }
+    }
+  },[cancelInvoiceRes])
+
   const {
     selectedRows,
     setSelectedRows,
@@ -70,7 +137,7 @@ const RenderTableList = (props) => {
   };
 
   const renderItem = (item, text, type) => {
-    let textColor = type === 'delete' ? '#e85b49' : colors.white;
+    const textColor = type === 'delete' ? '#e85b49' : colors.white;
     return (
       <TouchableRipple
         onPress={() => onHandleMsgType(item, type)}
@@ -133,28 +200,26 @@ const RenderTableList = (props) => {
   };
 
   const onHandleMsgType = (item, type) => {
-    let { id } = item;
+    const { id } = item;
     switch (type) {
       case 'delete':
-        dispatch(invoicesOperations.deleteInvoice({ id }));
+        setSelectedId(id)
+        deleteInvoice({workspaceId, id });
         break;
       case 'log':
         props.renderLog(item);
         // props.handleReply();
         break;
       case 'retry':
-        dispatch(
-          invoicesOperations.retryInvoice({
-            id,
-            onSuccess: props.handleRefresh,
-          })
-        );
+        setSelectedId(id)
+        retryInvoice({id, workspaceId})
         break;
       case 'download':
         props.downloadInvoiceFiles([id], item.status);
         break;
       case 'cancel':
-        dispatch(invoicesOperations.cancelInvoice({ id }));
+        setSelectedId(id)
+        cancelInvoice({id, workspaceId});
         break;
       default:
         break;
@@ -162,7 +227,7 @@ const RenderTableList = (props) => {
   };
 
   const renderPopOver = (item) => {
-    let status = item.original.status ?? 'F';
+    const status = item.original.status ?? 'F';
     return (
       <View>
         <Popup
@@ -227,7 +292,7 @@ const RenderTableList = (props) => {
     {
       id: 'selectedId',
       Header: (header) => {
-        let data = header.data;
+        const data = header.data;
         return (
           <View style={[styles.headerRows, { paddingRight: 15, width: 50 }]}>
             <TouchableOpacity
@@ -268,8 +333,8 @@ const RenderTableList = (props) => {
         );
       },
       Cell: ({ row }) => {
-        let item = row.original;
-        let isSelected = selectedRows.get(`${item.id}`);
+        const item = row.original;
+        const isSelected = selectedRows.get(`${item.id}`);
         return (
           <TouchableOpacity
             onPress={() => {
@@ -322,7 +387,7 @@ const RenderTableList = (props) => {
               }}
               onPress={() => {
                 setSortByName(!sortByName);
-                let type = sortByName ? 'DESC' : 'ASC';
+                const type = sortByName ? 'DESC' : 'ASC';
                 props.sortBy('customerName', type);
               }}
             >
@@ -357,8 +422,8 @@ const RenderTableList = (props) => {
         );
       },
       Cell: ({ row }) => {
-        let profilePic = row.original?.inviteDetails?.profilePic ?? '';
-        let name = row.original?.customerName ?? '';
+        const profilePic = row.original?.inviteDetails?.profilePic ?? '';
+        const name = row.original?.customerName ?? '';
         return (
           <View
             style={{
@@ -391,7 +456,7 @@ const RenderTableList = (props) => {
             <TouchableOpacity
               onPress={() => {
                 setSortByDate(!sortByDate);
-                let type = sortByDate ? 'ASC' : 'DESC';
+                const type = sortByDate ? 'ASC' : 'DESC';
                 props.sortBy('invoiceDate', type);
               }}
               style={{
@@ -435,7 +500,7 @@ const RenderTableList = (props) => {
         );
       },
       Cell: ({ row }) => {
-        let invoiceDate = row.original?.invoiceDate ?? '-';
+        const invoiceDate = row.original?.invoiceDate ?? '-';
         // let location = address.substring(0, address.length - 1);
         return (
           <View
@@ -469,7 +534,7 @@ const RenderTableList = (props) => {
             <TouchableOpacity
               onPress={() => {
                 setSortByInvoice(!sortByInvoice);
-                let type = sortByInvoice ? 'DESC' : 'ASC';
+                const type = sortByInvoice ? 'DESC' : 'ASC';
                 props.sortBy('docNumber', type);
               }}
               style={{
@@ -509,7 +574,7 @@ const RenderTableList = (props) => {
         );
       },
       Cell: ({ row }) => {
-        let invoiceNumber = row?.original?.docNumber ?? '-';
+        const invoiceNumber = row?.original?.docNumber ?? '-';
         return (
           <View
             style={[
@@ -546,7 +611,7 @@ const RenderTableList = (props) => {
             <TouchableOpacity
               onPress={() => {
                 setSortByTotal(!sortByTotal);
-                let type = sortByTotal ? 'DESC' : 'ASC';
+                const type = sortByTotal ? 'DESC' : 'ASC';
                 props.sortBy('invoiceAmount', type);
               }}
               style={{
@@ -586,7 +651,7 @@ const RenderTableList = (props) => {
         );
       },
       Cell: ({ row }) => {
-        let invoiceAmount = row.original?.invoiceAmount ?? 0;
+        const invoiceAmount = row.original?.invoiceAmount ?? 0;
         return (
           <View
             style={[
@@ -627,7 +692,7 @@ const RenderTableList = (props) => {
         );
       },
       Cell: ({ row }) => {
-        let status = row.original?.status ?? 'P';
+        const status = row.original?.status ?? 'P';
         return (
           <View
             style={{

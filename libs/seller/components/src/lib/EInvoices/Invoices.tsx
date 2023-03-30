@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, Platform, Modal } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect } from 'react-redux';
 import moment from 'moment-timezone';
 import axios from 'axios';
 import Icon from 'react-native-easy-icon';
@@ -14,11 +13,7 @@ import DateInput from './DatePicker';
 import RenderUploadLogModal from './RenderUploadLogModal';
 import { AlertMessage } from '@zonofi/shared';
 import { bugsnagService } from '@zonofi/seller-utilities';
-import {
-  userOperations,
-  workspacesOperations,
-  invoicesOperations,
-} from '@zonofi/seller-store';
+
 import {
   DocumentPickerWeb as DocumentPicker,
   DocumentDownloader,
@@ -32,8 +27,14 @@ import {
   addProgressInvoices,
   getPrincipalWorkspaceDetails,
   useLazyUploadInvoicesQuery,
-  getSelectedPrincipal,
+  useLazyGetAuthorizationTokenQuery,
+  useLazyGetInvoicesFromServerQuery,
+  getAllProgressInvoices,
+  deleteAllProgressInvoices,
+  useUpdateUserMutation,
+  getAllInvoices,
   useAppSelector,
+  getWorkspace,
   dispatch,
   getUserData
 } from '@zonofi/seller-rtk-store';
@@ -41,23 +42,26 @@ import {
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 
 const Invoices = (props) => {
-  const {
-    user,
-    getInvoicesList,
-    // uploadInvoices,
-    invoicesList,
-    isGSTCredentialProvided,
-    getAuthorizationToken,
-  } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails).customerId;
   const [showUploadView, setShowUploadView] = useState(true);
+  const [getInvoicesList, invoicesListRes] = useLazyGetInvoicesFromServerQuery()
   const [uploadInvoices, uploadInvoicesResponse] = useLazyUploadInvoicesQuery()
+  const [getAuthorizationToken, authorizationTokenRes] = useLazyGetAuthorizationTokenQuery()
+  const [updateUser, updateUserRes] = useUpdateUserMutation()
+  const progressInvoices = dispatch(getAllProgressInvoices)
+  const invoicesList = dispatch(getAllInvoices)
+  const userData = dispatch(getUserData)
+  const userId = userData?.id
+  const workspaceData = dispatch(getWorkspace)
+  const isGSTCredentialProvided = !_isEmpty(
+    workspaceData?.businessDetails?.gstPortalUserName
+  );
+
   // const date = new Date();
   // date.setDate(date.getDate() - 7);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal).clientWorkspaceId;
   const [startDate, setStartDate] = useState(moment().format('DD/MM/YYYY'));
   const [endDate, setEndDate] = useState(moment().format('DD/MM/YYYY'));
   const [pageNo, setPageNo] = useState(1);
@@ -80,7 +84,7 @@ const Invoices = (props) => {
   const [endRecord, setEndRecord] = useState(0);
   const [isSwitchOn, setIsSwitchOn] = useState(false);
   const [isSelectAll, setIsSelectAll] = useState(false);
-  const userId = dispatch(getUserData).id
+
 
   useEffect(() => {
     if (token) {
@@ -102,7 +106,7 @@ const Invoices = (props) => {
 
   useEffect(() => {
     setShowUploadView(true);
-  }, [props.progressInvoices.length]);
+  }, [progressInvoices.length]);
 
   useEffect(() => {
     if (!isGSTCredentialProvided) {
@@ -113,16 +117,41 @@ const Invoices = (props) => {
   }, [isGSTCredentialProvided]);
 
   const handleAuthToken = async () => {
-    let userToken = user.integrationToken;
+    const userToken = userData.integrationToken;
     if (!userToken) {
-      userToken = await getAuthorizationToken({
-        workspaceId: user.workspaceId,
+      getAuthorizationToken({
+        workspaceId: workspaceId,
       });
     }
-    if (userToken) {
+  };
+
+
+  useEffect(() => {
+    if(invoicesListRes?.data) {
+      setStartRecord(invoicesListRes?.data?.invoices.startRecord ?? 0);
+      setEndRecord(invoicesListRes?.data?.invoices.endRecord ?? 0);
+      setTotalInvoices(invoicesListRes?.data?.invoices.totalInvoices ?? 0);
+    }
+
+  },[invoicesListRes?.data])
+
+  React.useEffect(() => {
+    if(authorizationTokenRes?.data.token) {
+      const userObj = {integrationToken: authorizationTokenRes?.data.token, id: userId}
+      updateUser(userObj)
       setToken(true);
     }
-  };
+  },[authorizationTokenRes?.data])
+
+  React.useEffect(() => {
+    if(updateUserRes?.isError) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in updating user' });
+    }
+  },[updateUserRes])
 
   const buildData = async () => {
     setPageNo(1);
@@ -155,11 +184,10 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    getInvoicesList({workspaceId, ...payloadObj});
+
   };
+
 
   const dateFilter = async () => {
     setSelectedStatus('');
@@ -196,10 +224,7 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    getInvoicesList({workspaceId, ...payloadObj});
   };
 
   const searchInvoice = async () => {
@@ -234,10 +259,7 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    getInvoicesList({workspaceId, ...payloadObj});
   };
 
   const onNextPage = () => {
@@ -284,10 +306,7 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    getInvoicesList({workspaceId, ...payloadObj});
   };
 
   const onStartDateChange = (e) => {
@@ -339,10 +358,7 @@ const Invoices = (props) => {
       payloadObj.sortBy = sortName;
       payloadObj.sortDirection = type;
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    getInvoicesList({workspaceId, ...payloadObj});
   };
 
   const onRefresh = () => {
@@ -417,7 +433,7 @@ const Invoices = (props) => {
     if (uploadInvoicesResponse?.isError) {
       //@ts-ignore
       if (uploadInvoicesResponse?.error?.status === 401) {
-        dispatch(getAuthorizationToken({ workspaceId }));
+        getAuthorizationToken({ workspaceId });
         handleUpload()
       } else {
         console.log('32432', uploadInvoicesResponse?.error);
@@ -439,7 +455,6 @@ const Invoices = (props) => {
       startDate: moment(startDate, 'DD/MM/YYYY').format('YYYY-MM-DD 00:00:00'),
       endDate: moment(endDate, 'DD/MM/YYYY').format('YYYY-MM-DD 23:59:59'),
     };
-    const { workspaceId } = user;
     const url = `${API_ENDPOINT}invoiceservice/invoices/download/${workspaceId}`;
     const response = await axios({
       method: 'post',
@@ -447,7 +462,7 @@ const Invoices = (props) => {
       responseType: format === 'application/json' ? 'json' : 'arraybuffer',
       data: obj,
       headers: {
-        Authorization: `Bearer ${user?.token}`,
+        Authorization: `Bearer ${userData?.token}`,
       },
     });
     // const response: any = await API_ENDPOINT.post('invoices/download', ids);
@@ -583,6 +598,7 @@ const Invoices = (props) => {
             <RenderTableList
               customersList={invoicesList}
               sortBy={handleSortBy}
+              getAuthorizationToken={getAuthorizationToken}
               // loadNextPage={loadNextPage}
               // hasNextPage={hasNextPage}
               // isNextPageLoading={isNextPageLoading}
@@ -605,7 +621,7 @@ const Invoices = (props) => {
               isSwitchOn={isSwitchOn}
               isGSTCredentialProvided={isGSTCredentialProvided}
               deleteAllProgressInvoices={
-                invoicesOperations.deleteAllProgressInvoices
+                deleteAllProgressInvoices
               }
               handleUpload={handleUpload}
               isSelectAll={isSelectAll}
@@ -616,7 +632,7 @@ const Invoices = (props) => {
           <NoInvoices
             isGSTCredentialProvided={isGSTCredentialProvided}
             deleteAllProgressInvoices={
-              invoicesOperations.deleteAllProgressInvoices
+              deleteAllProgressInvoices
             }
             handleUpload={handleUpload}
           />
@@ -626,17 +642,17 @@ const Invoices = (props) => {
         style={styles.iconView}
         disabled={!isGSTCredentialProvided}
         onPress={() => {
-          dispatch(invoicesOperations.deleteAllProgressInvoices());
+          dispatch(deleteAllProgressInvoices);
           handleUpload();
         }}
       >
         <Icon type="ionicon" name="ios-add-outline" style={styles.iconStyle} />
       </TouchableOpacity>
       <View style={{ position: 'absolute', bottom: 20, right: 90 }}>
-        {props.progressInvoices.length && showUploadView && (
+        {progressInvoices.length && showUploadView && (
           <UploadView
             handleUpload={handleUpload}
-            progressInvoices={props.progressInvoices}
+            progressInvoices={progressInvoices}
             handleShowUploadView={setShowUploadView}
           />
         )}
@@ -645,8 +661,8 @@ const Invoices = (props) => {
         <RenderUploadLogModal
           isModalVisible={showModal}
           item={uploadItem}
-          id={user.workspaceId}
-          token={user.token}
+          id={workspaceId}
+          token={userData?.token}
           oncloseModal={() => setShowModal(false)}
         />
       )}
@@ -781,31 +797,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user.workspaceId
-  ) as any;
-  const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName
-  );
-
-  return {
-    //@ts-ignore
-    invoicesList: invoicesOperations.getAllInvoices(),
-    //@ts-ignore
-    progressInvoices: invoicesOperations.getAllProgressInvoices(),
-    user,
-    isGSTCredentialProvided,
-  };
-};
-
-const mapDispatchToProps = {
-  getInvoicesList: invoicesOperations.getInvoicesFromServer,
-  uploadInvoices: invoicesOperations.uploadInvoices,
-  getAuthorizationToken: invoicesOperations.getAuthorizationToken,
-  getUploadInvoiceHistory: invoicesOperations.getUploadInvoiceHistoryFromServer,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Invoices);
+export default Invoices;

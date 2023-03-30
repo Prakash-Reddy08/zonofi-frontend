@@ -1,11 +1,13 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
-import {UpdatedInv} from './model'
+import { createEntityAdapter, createSelector, createSlice } from '@reduxjs/toolkit';
+import { RootState } from '../../root';
 import {progressInvoicesApi} from './api'
 export const progressInvoiceAdapter = createEntityAdapter({
   //@ts-ignore
   selectId: (invoice) => invoice?.id,
 });
 const initialState = progressInvoiceAdapter.getInitialState();
+export const E_INVOICES_FEATURE_KEY = 'einvoicesData';
+export const progressInvoicesSelectors = progressInvoiceAdapter.getSelectors();
 
 export const progressInvoiceSlice = createSlice({
   name: 'progressInvoices',
@@ -34,20 +36,7 @@ export const progressInvoiceSlice = createSlice({
     builder.addMatcher(
       progressInvoicesApi.endpoints.uploadInvoices.matchFulfilled,
         (state, action) => {
-          const {invoices, onSuccess, file} = action.payload;
-          const modifiedInvoices = invoices.map((invoice: any, index: number) => {
-            const filename = file.name;
-            const updatedInv: UpdatedInv = {
-              id: `${filename}_${file.data[index].DocDtls.No}`,
-              status: invoice.success ? 'S' : 'F',
-            };
-            if (!invoice.success) {
-              updatedInv['errors'] = invoice.result;
-            }
-            return updatedInv;
-          });
-          progressInvoiceSlice.caseReducers.uploadFileSuccess(state, modifiedInvoices);
-          onSuccess()
+          progressInvoiceSlice.caseReducers.uploadFileSuccess(state, action);
         }
     );
   },
@@ -66,3 +55,13 @@ export const {
 
 export default progressInvoiceSlice.reducer;
 
+export const getEInvoicesSliceState = (rootState: RootState) =>
+  rootState[E_INVOICES_FEATURE_KEY];
+
+export const getAllProgressInvoices = createSelector(
+  getEInvoicesSliceState,
+    (state) => {
+      const progressInvoices = state.progressInvoices
+      return progressInvoicesSelectors.selectAll(progressInvoices)
+    }
+);

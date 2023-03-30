@@ -1,6 +1,6 @@
 import { AppName, DevicePlatform } from '@zonofi/shared';
 
-export interface User {
+export interface UserModel {
   mobile: string;
   firstName: string;
   lastName: string;
@@ -37,7 +37,7 @@ interface address {
   suburb: string;
 }
 
-interface avatar {
+export interface Avatar {
   mediaID: string;
   channelID: string;
   userID: string;
@@ -49,11 +49,12 @@ interface avatar {
   storageStatus: string;
   messageID: string;
 }
-export interface UserModel {
+export interface User {
   mobile: string;
   firstName: string;
   lastName: string;
   email: string;
+  role: string;
   id: string;
   profilePic: string;
   contentType: string;
@@ -61,17 +62,20 @@ export interface UserModel {
   systemLastName: string;
   city: string;
   subtitle: string;
-  company: string;
-  name: string;
-  registeredOn: string | undefined;
-  address: address;
+  company?: string;
+  name?: string;
+  registeredOn: string;
+  address: address | string;
   userType: string;
+  refreshToken: string;
   token: string;
   isVerified: boolean;
   integrationToken: null;
-  workspaceId: string;
-  lastMessageTimetoken: string;
-  avatar: avatar;
+  workspaceId?: string;
+  lastMessageTimetoken?: string;
+  avatar?: Avatar;
+  alertMessage?: string;
+  attemptsLeft?: number;
 }
 export interface SendOTPRequest {
   mobile: string;
@@ -122,9 +126,7 @@ export interface UpdateUserRequest {
   integrationToken: string;
   id: string;
   contentType?: string;
+  successCallBack?: () => void;
 }
 
-export interface UpdateUserResponse  {
-  response: unknown,
-  userObj: UpdateUserRequest
-}
+export type UpdateUserResponse = User

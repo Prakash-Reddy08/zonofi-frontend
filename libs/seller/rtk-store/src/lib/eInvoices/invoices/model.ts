@@ -13,7 +13,7 @@ export interface GetInvoicesRequest {
     workspaceId: string;
 }
 
-interface InvoicesResponse {
+export interface InvoicesResponse {
     startRecord: number,
     endRecord: number,
     totalInvoices: number,
@@ -26,10 +26,11 @@ export interface GetInvoicesResponse {
 }
 export interface AuthorizationTokenRequest {
     workspaceId: string;
-    userId: string;
 }
 
-export interface AuthorizationTokenResponse {
-    token: string;
-    userId?: string;
+export interface deleteInvoiceRequest {
+    workspaceId: string;
+    id: string;
 }
+export type retryInvoiceRequest =  deleteInvoiceRequest
+export type cancelInvoiceRequest = deleteInvoiceRequest
