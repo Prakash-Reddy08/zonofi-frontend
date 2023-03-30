@@ -262,7 +262,6 @@ export const logout =
   (payload = '') =>
   async (dispatch) => {
     try {
-      console.log('logout1', payload);
       const user = await getUser();
       const authenticationToken =
         await authenticationTokenOperations.getAllTokens();

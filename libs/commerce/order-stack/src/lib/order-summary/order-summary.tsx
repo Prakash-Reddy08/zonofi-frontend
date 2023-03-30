@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     paddingHorizontal: '1%',
     paddingVertical: '1%',
-    zIndex: 9999,
+    zIndex: 0,
   },
   rowContainer: {
     flexDirection: 'row',

@@ -18,6 +18,7 @@ import {
   useAppSelector,
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
+  useLazyGetActiveOrderQuery,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -41,6 +42,7 @@ export const LedgerScreen: React.FC = () => {
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
 
@@ -51,6 +53,14 @@ export const LedgerScreen: React.FC = () => {
       )}/ledger/details?paymentId=${id}`
     );
   };
+
+  useEffect(() => {
+    fetchActiveOrder({
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      customerInviteId: principalWorkspaceDetails?.inviteId
+    })
+  }, [principalWorkspaceDetails])
+
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {

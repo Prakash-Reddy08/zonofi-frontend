@@ -34,6 +34,8 @@ import {
   updateModifiedProductsList,
   dispatch,
   ModifiedProducts,
+  useUpdateActiveOrderItemMutation,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -60,7 +62,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   setIsRefreshSummary,
 }) => {
   const [fetch, response] = useGetProductsListMutation();
-  const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
+  const [addToOrder, addToOrderResponse] = useUpdateActiveOrderItemMutation();
   const [fetchOrder] = useLazyGetOrderDetailQuery();
   const [searchKey, setSearchKey] = useState('');
   const [pageNo, setPageNo] = useState(1);
@@ -72,6 +74,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const order = useAppSelector(getActiveOrder);
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
+  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails)
 
   const modifiedProducts = useAppSelector(getModifiedProductsList);
   const modifiedIds =
@@ -133,13 +136,14 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
 
   const addProductsToOrder = async () => {
     await addToOrder({
-      body: { orderId: String(order?.id), lines: modifiedProducts },
-      workspaceId: workspaceId,
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      body: { customerId: principalWorkspaceDetails?.inviteId, lines: modifiedProducts },
+
     });
-    fetchOrder({
-      workspaceId: workspaceId,
-      orderId: order?.id ?? 0,
-    });
+    // fetchOrder({
+    //   workspaceId: workspaceId,
+    //   orderId: order?.id ?? 0,
+    // });
     onClose();
     setIsRefreshSummary && setIsRefreshSummary(true);
     navigate && navigate();
@@ -251,9 +255,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
               colors={
                 modifiedProducts?.length > 0
                   ? [
-                      colors.blueGreenLinearGradient.firstColor,
-                      colors.blueGreenLinearGradient.secondColor,
-                    ]
+                    colors.blueGreenLinearGradient.firstColor,
+                    colors.blueGreenLinearGradient.secondColor,
+                  ]
                   : [colors.onyx.color, colors.onyx.color]
               }
               start={{ x: 0, y: 1 }}
@@ -264,12 +268,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                 onPress={
                   fromSchemes
                     ? () => {
-                        addItem(modifiedIds);
-                        onClose();
-                      }
+                      addItem(modifiedIds);
+                      onClose();
+                    }
                     : () => {
-                        addProductsToOrder();
-                      }
+                      addProductsToOrder();
+                    }
                 }
                 style={styles.modalButton}
                 disabled={
