@@ -57,10 +57,9 @@ export const LedgerScreen: React.FC = () => {
   useEffect(() => {
     fetchActiveOrder({
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      customerInviteId: principalWorkspaceDetails?.inviteId
-    })
-  }, [principalWorkspaceDetails])
-
+      customerInviteId: principalWorkspaceDetails?.inviteId,
+    });
+  }, [principalWorkspaceDetails]);
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
@@ -137,7 +136,9 @@ export const LedgerScreen: React.FC = () => {
             endRecord={response?.data?.endRecord ?? 0}
             totalRecords={response?.data?.totalPartyAccountBook ?? 0}
             pageNo={pageNo}
-            lastPage={response?.data?.totalPartyAccountBook ?? 0 / pageNo}
+            lastPage={Math.ceil(
+              response?.data?.totalPartyAccountBook / pageSize
+            )}
             setPageNo={setPageNo}
             summaryData={summaryData}
           />
