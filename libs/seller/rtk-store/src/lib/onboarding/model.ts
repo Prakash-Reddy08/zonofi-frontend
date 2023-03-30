@@ -15,7 +15,7 @@ export interface CreateUserResponse {
 export interface InviteViaEmailRequest {
   inviteId: string;
   senderWorkspaceId: string;
-  reInviteType: string;
+  reInviteType?: string;
 }
 
 export interface InviteViaEmailResponse {

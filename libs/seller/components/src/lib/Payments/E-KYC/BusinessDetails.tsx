@@ -11,28 +11,25 @@ import { MoreVertIcon, FileUpload, PdfIcon } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
 import { AlertMessage } from '../../AlertMessage';
-// import ImagePicker from 'react-native-image-crop-picker';
-import { isWeb, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
-import { userOperations, ekycOperations } from '@zonofi/seller-store';
-//todo
 import moment from 'moment-timezone';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
+import { isWeb, pickImagesWeb } from '@zonofi/seller-utilities';
+import {
+  getKycData,
+  getWorkspaceId,
+  useAppSelector,
+  useGetSignUrlMutation,
+  useLazyGetKycDetailsQuery,
+  useUpdatePanDetailsMutation,
+} from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 
-const BusinessDetails = ({
-  setCurrentStep,
-  workspaceId,
-  getEkycDetails,
-  ekycData,
-  updatePanDetails,
-  signUrl,
-}) => {
+const BusinessDetails = () => {
   const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const { colors } = theme;
   const styles = makeStyles(colors);
   const [panCardNo, setPanCardNo] = useState('');
   const [pic, setPic] = useState('');
@@ -41,6 +38,11 @@ const BusinessDetails = ({
   const [documentDate, setDocumentDate] = useState('');
   const [fileName, setFileName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const ekycData = useAppSelector(getKycData);
+  const [getEkycDetails] = useLazyGetKycDetailsQuery();
+  const [updatePanDetails, response] = useUpdatePanDetailsMutation();
+  const [getSignUrl, signUrl] = useGetSignUrlMutation();
 
   const handlePanCardNumber = (e) => {
     setPanCardNo(e);
@@ -77,19 +79,23 @@ const BusinessDetails = ({
       destination: 'businessDocs',
       fileName: `/${fileName}`,
       workspaceId: workspaceId,
+      type: type,
     };
-    const response = await signUrl(payloadObj);
-    if (response.status === 200) {
-      setPic(response?.data?.presignedUrl);
-      setContentType(type === 'pdf' ? 'application/pdf' : 'image/png');
-      getBase64FromUrl(response?.data?.presignedUrl).then((result: string) =>
+    await getSignUrl(payloadObj);
+  };
+
+  useEffect(() => {
+    if (signUrl.isSuccess && signUrl.data) {
+      setPic(signUrl?.data?.presignedUrl);
+      setContentType(signUrl.originalArgs.contentType);
+      getBase64FromUrl(signUrl?.data?.presignedUrl).then((result: string) =>
         setBase64(result.replace('data:', '').replace(/^.+,/, ''))
       );
       setDocumentDate(moment().format(Strings.DATE_FORMAT_API));
     } else {
       console.log('Error in getting image path');
     }
-  };
+  }, [signUrl]);
 
   const getEkycData = async () => {
     try {
@@ -97,7 +103,7 @@ const BusinessDetails = ({
         workspaceId: workspaceId,
         includeStep: true,
       };
-      const response: any = await getEkycDetails(payload);
+      await getEkycDetails(payload);
     } catch (error) {
       console.log('error');
     }
@@ -112,14 +118,18 @@ const BusinessDetails = ({
       base64Content: base64,
       contentType: contentType,
     };
-    const response = await updatePanDetails(panCardObj);
-    if (response.status === 200) {
+    await updatePanDetails(panCardObj);
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
       getEkycData();
       setIsLoading(false);
     } else {
       console.log('Error in posting pan details');
     }
-  };
+  }, [response]);
+
   const handleSubmit = () => {
     if (pancardValidation(panCardNo)) {
       if (pic) {
@@ -147,7 +157,7 @@ const BusinessDetails = ({
     });
   };
   const uploadPanImage = async () => {
-    const media = await mediaService.pickImagesWeb();
+    const media = await pickImagesWeb();
     setPic(media[0].path);
     setDocumentDate(moment().format(Strings.DATE_FORMAT_API));
     setBase64(media[0].path.replace('data:', '').replace(/^.+,/, ''));
@@ -438,19 +448,4 @@ const makeStyles = (colors: any) =>
     },
   });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const ekycData = ekycOperations.getEkycData();
-  return {
-    workspaceId: user.workspaceId,
-    ekycData: ekycData,
-  };
-};
-
-const mapDispatchToProps = {
-  updatePanDetails: ekycOperations.updatePanDetails,
-  getEkycDetails: ekycOperations.getEkycDetails,
-  signUrl: ekycOperations.signUrl,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(BusinessDetails);
+export default BusinessDetails;

@@ -1,62 +1,36 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, PermissionsAndroid, Platform, Modal } from 'react-native';
-//todo
 import Geolocation from '@react-native-community/geolocation';
 import axios from 'axios';
 import { useLinkTo, useIsFocused } from '@react-navigation/native';
-import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
-//todo
 import LocationServicesDialogBox from 'react-native-android-location-services-dialog-box';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-
 import LocationHeader from './LocationHeader';
 import LocationFooter from './LocationFooter';
 import LocationMapView from './LocationMapView';
 import LocationSearchModal from './LocationSearchModal';
 import { isWeb, envConfig } from '@zonofi/seller-helpers';
-import {
-  workspacesOperations,
-  sessionOperations,
-  userOperations,
-} from '@zonofi/seller-store';
 import { SuccessWorkspace } from '../SuccessWorkspace';
 import { BlurView } from '../BlurView';
+import {
+  dispatch,
+  getAllSessionData,
+  useCreateWorkspaceMutation,
+  writeSessionData,
+} from '@zonofi/seller-rtk-store';
 
 const GOOGLE_API_KEY = envConfig.getConfigValue('GOOGLE_API_KEY');
 const isWebPlatform = isWeb();
 
-// type LocationScreenNavigationProp = StackNavigationProp<
-//   RegistrationStackParamList,
-//   'Location'
-// >;
-
-// type LocationScreenRouteProp = RouteProp<
-//   RegistrationStackParamList,
-//   'Location'
-// >;
-
-// type Props = {
-//   route: LocationScreenRouteProp;
-//   navigation: LocationScreenNavigationProp;
-// };
-
-// type keyType = {
-//   long_name: string;
-//   short_name: string;
-//   types: string[];
-// };
-
-// export interface RegionInterface {
-//   latitude: number;
-//   longitude: number;
-// }
-
 const Location = (props) => {
-  const { route, isWorkspaceCreationFlowInApp } = props;
+  const [createWorkspace, workspaceResponse] = useCreateWorkspaceMutation();
+  const sessionData = getAllSessionData();
+  const isWorkspaceCreationFlowInApp =
+    sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;
+  const { route } = props;
   const {
     params: {
       gst,
@@ -298,15 +272,14 @@ const Location = (props) => {
       companyEmail: firmEmail,
     };
     if (!isWorkspaceCreationFlowInApp) {
-      props.writeSessionData({
-        param: 'isSuccess',
-        value: true,
-      });
+      dispatch(
+        writeSessionData({
+          param: 'isSuccess',
+          value: true,
+        })
+      );
     }
-    props.createWorkspace({
-      workspaceObj: workspaceObj,
-      successCallBack: onSuccess,
-    });
+    createWorkspace(workspaceObj);
   };
 
   const onSuccess = (workspace) => {
@@ -317,9 +290,13 @@ const Location = (props) => {
     } else {
       linkTo(`/workspace/create/workspace-success?workspaceId=${workspace.id}`);
     }
-
-    // props.navigation.navigate('SelectCommunity', {user: user});
   };
+
+  useEffect(() => {
+    if (workspaceResponse.isSuccess && workspaceResponse.data) {
+      onSuccess(workspaceResponse.data);
+    }
+  }, [workspaceResponse]);
 
   return (
     <View
@@ -397,18 +374,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ sessionData }) => {
-  const isWorkspaceCreationFlowInApp =
-    sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;
-  return {
-    userData: userOperations.getUser(),
-    isWorkspaceCreationFlowInApp,
-  };
-};
-
-const mapDispatchToProps = {
-  createWorkspace: workspacesOperations.createWorkspace,
-  writeSessionData: sessionOperations.writeSessionData,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Location);
+export default Location;

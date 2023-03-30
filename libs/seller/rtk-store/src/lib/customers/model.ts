@@ -356,6 +356,7 @@ export interface CustomerListRequest {
   pageNo?: number;
   pageSize?: number;
   workspaceId: string;
+  searchKey?: string;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;
@@ -517,6 +518,7 @@ export interface UpdateMobileNumberRequest {
   inviteId: string;
   senderWorkspaceId: string;
   phone: string;
+  inviteDetails?: any;
 }
 
 export interface UpdateMobileNumberResponse {

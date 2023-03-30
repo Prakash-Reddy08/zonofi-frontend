@@ -1,51 +1,65 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, ScrollView, ActivityIndicator } from 'react-native';
-import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import CollapsibleHeader from './remove';
 import {
-  workspacesOperations,
-  userOperations,
-  channelsOperations,
-  invitesOperations,
-} from '@zonofi/seller-store';
-
-const isWebPlatform = isWeb();
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetAssignedCustomerInfoQuery,
+  useLazyGetChannelMembersSentInviteQuery,
+  useLazyGetGroupAssignmentQuery,
+  useRemoveCustomersGroupAssignmentMutation,
+  useRemoveGroupAssignmentMutation,
+} from '@zonofi/seller-rtk-store';
+import { isWeb } from '@zonofi/seller-utilities';
 
 const GroupOperations = (props) => {
+  const {
+    data,
+    showPopupUser,
+    customerPage,
+    setShowModal,
+    pageNo,
+    getCustomersList,
+  } = props;
+
+  const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
+  const [getEditAssignmentInfo] = useLazyGetGroupAssignmentQuery();
+  const [getEditAssignmentInfoCustomer] = useLazyGetAssignedCustomerInfoQuery();
+  const [removeGroupAssignment] = useRemoveGroupAssignmentMutation();
+  const [removeCustomersGroupAssignment] =
+    useRemoveCustomersGroupAssignmentMutation();
+  const userData = useAppSelector(getUserData);
+  const workspaceData = useAppSelector(getWorkspace);
+
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [info, setInfo] = useState();
   const [loading, setLoading] = useState(false);
-
-  const linkTo = useLinkTo();
-  const [data, setData] = useState();
+  const [groupData, setGroupData] = useState([]);
 
   async function buildData() {
     setLoading(true);
     let payload = {
-      workspaceId:
-        props?.data?.senderWorkspace?.id ?? props?.data?.senderWorkspaceId,
-      inviteId: props?.data?.id,
+      workspaceId: data?.senderWorkspace?.id ?? data?.senderWorkspaceId,
+      inviteId: data?.id,
     };
 
-    let response = props.customerPage
-      ? await props.getEditAssignmentInfoCustomer(payload)
-      : await props.getEditAssignmentInfo(payload);
+    let response = customerPage
+      ? await getEditAssignmentInfoCustomer(payload)
+      : await getEditAssignmentInfo(payload);
 
     if (response) {
-      setData(response.map((v) => ({ ...v, isShow: true })));
+      setGroupData(response.data.map((v) => ({ ...v, isShow: true })));
       setInfo({
         //@ts-ignore
-        id: props?.data?.id,
-        workspaceId:
-          props?.data?.senderWorkspace?.id ?? props?.data?.senderWorkspaceId,
-        name: props?.data?.name,
+        id: data?.id,
+        workspaceId: data?.senderWorkspace?.id ?? data?.senderWorkspaceId,
+        name: data?.name,
       });
     }
     setLoading(false);
@@ -55,9 +69,11 @@ const GroupOperations = (props) => {
   }, []);
 
   const updateData = (id) => {
-    setData(
+    setGroupData(
       //@ts-ignore
-      data.map((v) => (v.id === id ? { ...v, isShow: !v.isShow } : { ...v }))
+      groupData.map((v) =>
+        v.id === id ? { ...v, isShow: !v.isShow } : { ...v }
+      )
     );
   };
 
@@ -94,7 +110,7 @@ const GroupOperations = (props) => {
               De-select the group names to remove the assignments
             </Text>
 
-            <View>{props.showPopupUser(props?.data)}</View>
+            <View>{showPopupUser(data)}</View>
           </View>
         )}
 
@@ -111,17 +127,15 @@ const GroupOperations = (props) => {
           </View>
         ) : (
           <CollapsibleHeader
-            arr={data}
+            arr={groupData}
             allData={info}
-            removeGroupAssignment={props.removeGroupAssignment}
-            setShowModal={props.setShowModal}
-            getTeamInvite={props.getTeamInvite}
+            removeGroupAssignment={removeGroupAssignment}
+            setShowModal={setShowModal}
+            getTeamInvite={getTeamInvite}
             updateData={updateData}
-            removeCustomersGroupAssignment={
-              props.removeCustomersGroupAssignment
-            }
-            customerPage={props.customerPage}
-            customerPageNo={props.pageNo}
+            removeCustomersGroupAssignment={removeCustomersGroupAssignment}
+            customerPage={customerPage}
+            customerPageNo={pageNo}
           />
         )}
       </View>
@@ -136,27 +150,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let channels = channelsOperations.getAllChannels();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user?.workspaceId);
-
-  return {
-    workspaceData: workspaceData,
-    userData: user,
-  };
-};
-
-const mapDispatchToProps = {
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-  getEditAssignmentInfo: invitesOperations.getEditAssignmentInfo,
-  getEditAssignmentInfoCustomer:
-    invitesOperations.getEditAssignmentInfoCustomer,
-  removeGroupAssignment: invitesOperations.removeGroupAssignment,
-  removeCustomersGroupAssignment:
-    invitesOperations.removeCustomersGroupAssignment,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(GroupOperations);
+export default GroupOperations;

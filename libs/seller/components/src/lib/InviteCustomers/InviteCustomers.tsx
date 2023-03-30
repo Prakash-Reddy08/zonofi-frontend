@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Text, View, ScrollView, ActivityIndicator } from 'react-native';
-import { connect } from 'react-redux';
 import { Snackbar, Button, useTheme } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -11,29 +10,44 @@ import AddressDetails from './AddressDetails';
 import ContactPerson from './ContactPerson';
 import FirmDetails from './FirmDetails';
 import { AlertMessage } from '../AlertMessage';
-
 import {
   isWeb,
   isValidPhone,
   isValidName,
   AnalyticsService,
-} from '@zonofi/seller-helpers';
+} from '@zonofi/seller-utilities';
 import {
-  invitesOperations,
-  userOperations,
+  getCustomerList,
+  getSentPrincipalInvites,
+  getWorkspaceId,
   useAppSelector,
-  getCustomerState,
-} from '@zonofi/seller-store';
+  useGetAllCountriesQuery,
+  useGetAllStatesQuery,
+  useSendPrincipalInviteMutation,
+  useUpdateMobileNumberMutation,
+} from '@zonofi/seller-rtk-store';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 const Container = (props) => {
   const totalSteps = 3;
+  const navigation = useNavigation();
+  const route = useRoute() as any;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const customerData = useAppSelector(getCustomerState);
-  const customerDetails = {
-    ...customerData?.data[props.route?.params?.id ?? ''],
-    ...props.customerDetails,
-  };
+  const inviteId = route?.params?.id ?? '';
+  const customerData = useAppSelector(getCustomerList);
+  const inviteList = useAppSelector(getSentPrincipalInvites) ?? [];
+  const inviteDetails = inviteList.find((x) => x.id === inviteId);
+  const [addCustomer, addCustomerResponse] = useSendPrincipalInviteMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [editCustomerDetails, editCustomerResponse] =
+    useUpdateMobileNumberMutation();
+  const customerDetails = inviteId
+    ? {
+        ...customerData[inviteId],
+        ...inviteDetails,
+      }
+    : undefined;
   // On web, if steps are to be persisted, we can store state in redux
   // For now, keeping the logic bare minimum
   const [currentStep, setCurrentStep] = useState(1);
@@ -60,13 +74,15 @@ const Container = (props) => {
   const [zone, setZone] = useState('');
   const [region, setRegion] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const pageNo = props?.route?.params?.pageNo ?? 1;
+  const pageNo = route?.params?.pageNo ?? 1;
   const [addressLine1, setAddressLine1] = useState('');
   const [addressLine2, setAddressLine2] = useState('');
   const [state, setState] = useState('');
   const [country, setCountry] = useState('');
   const [city, setCity] = useState('');
   const [pincode, setPincode] = useState(customerDetails?.postalCode ?? '');
+  const states = useGetAllStatesQuery();
+  const countries = useGetAllCountriesQuery();
   const [statesData, setStatesData] = useState([]);
   const [countriesData, setCountriesData] = useState([]);
 
@@ -74,9 +90,13 @@ const Container = (props) => {
   let validMobileNo = isValidPhone(customerMobile);
 
   useEffect(() => {
-    getStatesList();
-    getCountriesList();
-  }, []);
+    if (states.isSuccess && states.data) {
+      setStatesData(states.data);
+    }
+    if (countries.isSuccess && countries.data) {
+      setCountriesData(countries.data);
+    }
+  }, [states, countries]);
 
   useEffect(() => {
     setCity(customerDetails?.cityName);
@@ -87,11 +107,12 @@ const Container = (props) => {
       setAddressLine2(JSON.parse(customerDetails?.physicalAddress)?.address2);
     }
   }, [statesData, countriesData]);
+
   const goBack = () => {
     if (isWeb()) {
       window.history.back();
     } else {
-      props.navigation.goBack();
+      navigation.goBack();
     }
   };
 
@@ -113,16 +134,6 @@ const Container = (props) => {
   const getCountryIdByName = (name) => {
     const country = countriesData.filter((item) => name === item.name);
     return country[0]?.id;
-  };
-
-  const getStatesList = async () => {
-    const response: any = await props.getStates();
-    setStatesData(response);
-  };
-
-  const getCountriesList = async () => {
-    const response: any = await props.getCountries();
-    setCountriesData(response);
   };
 
   const onAddCustomer = async () => {
@@ -164,25 +175,14 @@ const Container = (props) => {
     }
 
     if (validName && validMobileNo) {
-      const response = await props.addCustomer({
+      await addCustomer({
         phone: `091${customerMobile}`,
         // invitedUserId: "string",
-        senderWorkspaceId: props.workspaceId,
+        senderWorkspaceId: workspaceId,
         inviteDetails: inviteDetailsObj,
         inviteStatus: 'sent',
       });
       setIsLoading(false);
-      if (response?.payload?.data?.success) {
-        // TODO: Replace this with linkTo
-        props.navigation.goBack();
-        AlertMessage(
-          '',
-          `${response?.payload?.data?.companyName} customer is added to the customer master`,
-          true
-        );
-      } else {
-        console.log(response);
-      }
     } else {
       if (!validName) {
         AlertMessage(
@@ -197,6 +197,20 @@ const Container = (props) => {
       }
     }
   };
+
+  useEffect(() => {
+    if (addCustomerResponse.isSuccess && addCustomerResponse.data?.success) {
+      // TODO: Replace this with linkTo
+      navigation.goBack();
+      AlertMessage(
+        '',
+        `${addCustomerResponse.data?.companyName} customer is added to the customer master`,
+        true
+      );
+    } else {
+      console.log(addCustomerResponse.error);
+    }
+  }, [addCustomerResponse]);
 
   const editCustomer = async () => {
     setIsLoading(true);
@@ -237,13 +251,12 @@ const Container = (props) => {
     }
 
     if (validName && validMobileNo) {
-      await props.editCustomer({
-        inviteId: props.customerDetails?.id,
+      await editCustomerDetails({
+        senderWorkspaceId: workspaceId,
+        inviteId: customerDetails?.id,
         phone: `091${customerMobile}`,
         inviteDetails: inviteDetailsObj,
       });
-      props.navigation.goBack();
-      setIsLoading(false);
     } else {
       if (!validName) {
         AlertMessage(
@@ -258,6 +271,13 @@ const Container = (props) => {
       }
     }
   };
+
+  useEffect(() => {
+    if (editCustomerResponse.isSuccess && editCustomerResponse.data) {
+      navigation.goBack();
+      setIsLoading(false);
+    }
+  }, [editCustomerResponse]);
 
   const onSelectCluster = (item) => {
     setZone(item);
@@ -328,10 +348,7 @@ const Container = (props) => {
         contentContainerStyle={[styles.container, props.containerStyle]}
       >
         <AddCustomer {...addCustomersProps} />
-        <ContactPerson
-          {...contactPersonProps}
-          isEditable={props.route?.params?.id}
-        />
+        <ContactPerson {...contactPersonProps} isEditable={!inviteId} />
         <FirmDetails {...firmDetailsProps} onSelectCluster={onSelectCluster} />
         <AddressDetails {...addressDetailsProps} />
         {true ? (
@@ -346,7 +363,7 @@ const Container = (props) => {
               style={[styles.loginButton]}
               // disabled={isButtonEnable}
               onPress={() => {
-                if (props.route?.params?.id) {
+                if (inviteId) {
                   editCustomer();
                 } else {
                   onAddCustomer();
@@ -364,7 +381,7 @@ const Container = (props) => {
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                {props.route?.params?.id ? 'Save Customer' : 'Add Customer'}
+                {inviteId ? 'Save Customer' : 'Add Customer'}
               </Text>
             </Button>
             <View style={{ position: 'absolute', right: 60, top: 5 }}>
@@ -392,7 +409,7 @@ const Container = (props) => {
         )}
       </ScrollView>
       {error && renderError()}
-      {props.isLoading && <LoadingOverlay />}
+      {isLoading && <LoadingOverlay />}
     </View>
   );
 };
@@ -417,32 +434,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-interface ActionProps {
-  addCustomer: Function;
-}
-
-interface StateProps {
-  isLoading: Boolean;
-  workspaceId: string;
-}
-
-const mapStateToProps = (state, props) => {
-  let id = props.route?.params?.id ?? '';
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  let customerDetails = invitesOperations.getSentPrincipalInviteById(id);
-  return {
-    isLoading: invitesOperations.isSentPrincipalInvitesLoading(),
-    workspaceId,
-    customerDetails,
-  } as StateProps;
-};
-
-const mapDispatchToProps = {
-  addCustomer: invitesOperations.sendPrincipalInvite,
-  editCustomer: invitesOperations.editCustomer,
-  getStates: invitesOperations.getStates,
-  getCountries: invitesOperations.getCountries,
-} as ActionProps;
-
-export default connect(mapStateToProps, mapDispatchToProps)(Container);
+export default Container;

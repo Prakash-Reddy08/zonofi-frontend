@@ -488,7 +488,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
             handleUpload={handlePaymentUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            // getUploadHistory={getUploadPaymentHistory}
             buttonText={'Upload Payment'}
             isUploaded={isUploaded}
           />

@@ -93,7 +93,6 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: `customers/${workspaceId}?${queryParams}`,
           method: 'GET',
-          // params: paramObject,
         };
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {

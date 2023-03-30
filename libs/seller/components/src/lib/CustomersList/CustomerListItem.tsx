@@ -1,11 +1,11 @@
 import { useLinkTo } from '@react-navigation/native';
+import { imageTitle } from '@zonofi/seller-utilities';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
 
 const CustomerListItem = (props) => {
   const theme = useTheme() as any;

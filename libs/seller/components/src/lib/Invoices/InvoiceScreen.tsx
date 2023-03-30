@@ -480,7 +480,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             handleUpload={handlePaymentInvoiceUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            // getUploadHistory={getUploadInvoiceHistory}
             buttonText={'Upload Invoice'}
             isUploaded={isUploaded}
           />

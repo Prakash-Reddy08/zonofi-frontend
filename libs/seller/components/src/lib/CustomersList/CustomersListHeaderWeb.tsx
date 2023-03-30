@@ -16,7 +16,6 @@ export default (props) => {
     headerTitle = 'Customers',
     onSearch = () => {},
     workspaceData,
-    senderID,
     buildData,
     removeFilter,
     senderIdState,
@@ -28,7 +27,7 @@ export default (props) => {
     totalRecords,
     searchedKeyCustomerPage,
     lastPage,
-    getPageNoChannels,
+    pageNo,
     text,
     setText,
   } = props;
@@ -147,7 +146,7 @@ export default (props) => {
             </View>
           </View>
         )}
-        {senderIdState !== 'null' && senderID ? (
+        {senderIdState ? (
           <TouchableOpacity
             onPress={() => filterRemove()}
             style={styles.filterRemoveStyle}
@@ -183,7 +182,7 @@ export default (props) => {
                     {`${startRecord}-${endRecord} of ${totalRecords}`}
                   </Text>
                   <TouchableOpacity
-                    disabled={getPageNoChannels() === 1 ? true : false}
+                    disabled={pageNo === 1}
                     onPress={() => {
                       onPreviousPage();
                     }}
@@ -199,7 +198,7 @@ export default (props) => {
                     onPress={() => {
                       onNextPage();
                     }}
-                    disabled={lastPage === getPageNoChannels() ? true : false}
+                    disabled={lastPage === pageNo}
                   >
                     <Icon
                       type="entypo"

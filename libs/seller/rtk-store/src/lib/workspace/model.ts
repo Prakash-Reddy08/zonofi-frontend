@@ -148,5 +148,5 @@ export interface WorkspacePostRequest {
   gstin?: string;
   spaceName: string;
   companyEmail?: string;
-  principal: string[];
+  principal?: string[];
 }

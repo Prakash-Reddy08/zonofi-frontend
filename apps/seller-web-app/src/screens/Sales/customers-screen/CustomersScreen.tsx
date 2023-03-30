@@ -27,19 +27,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  console.log(appliedFilters, 'appliedFilters');
-
-  // const customerState = useAppSelector(getCustomerState);
-  // const searchList =
-  //   customerState.searchedCustomer &&
-  //   Object.values(customerState?.searchedCustomer);
-
-  // const customerList = Object.values(customerState?.data);
-
-  // const customerList = data.slice(
-  //   startRecord - 1,
-  //   Math.ceil(endRecord / 20) * 20
-  // );
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);

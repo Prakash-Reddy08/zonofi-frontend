@@ -125,3 +125,30 @@ export interface InviteBuyer {
   customerCode?: string;
   userId?: string;
 }
+
+export interface PrincipalInviteObject {
+  address: null;
+  businessPAN: string | null;
+  companyName: string | null;
+  createdDate: string | null;
+  customerGroups: any;
+  distributorCode: string | null;
+  gstin: string | null;
+  physicalAddress: string | null;
+  postalCode: string | null;
+  profilePic: null;
+  senderUserId: string | null;
+  senderWorkspaceId: string | null;
+  spaceName: null;
+  status: string | null;
+  success: string | null;
+  updatedDate: string | null;
+  workspaceMembersCount: number;
+  name: string | null;
+  phone: string | null;
+  id: string | null;
+  stateId: string | null;
+  countryId: string | null;
+  email: string | null;
+  cityName: string | null;
+}

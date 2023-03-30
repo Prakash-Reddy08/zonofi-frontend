@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import { Text, TouchableOpacity, View, Modal } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import LoadingOverlay from '../LoadingOverlay';
 import HeaderWeb from './CustomersListHeaderWeb';
 import HeaderMobile from './CustomersListHeaderMobile';
@@ -14,34 +13,21 @@ import CustomerListGrid from './CustomerListGrid.web';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { AlertMessage } from '../AlertMessage';
 import { TabledUploadHistory } from '../UploadHistoryTable';
-import {
-  isWeb,
-  AnalyticsService,
-  envConfig,
-  DocumentDownloader,
-  DocumentPickerWeb as DocumentPicker,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
-import {
-  invitesOperations,
-  userOperations,
-  workspacesOperations,
-  onBoardingOperations,
-  channelsOperations,
-  endRecordsStore,
-  importOperations,
-  filterIdStore,
-  getPageNoChannels,
-  startRecordsStore,
-  totalRecordsStore,
-  paymentInvoiceOperations,
-} from '@zonofi/seller-store';
 import { BlurView } from '../BlurView';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { downloadFile, downloadText, getConfigValue } from '@zonofi/shared';
+import {
+  getWorkspace,
+  UploadTypes,
+  useAppSelector,
+  useLazyGetBatchLogsQuery,
+  useLazyGetCustomerListQuery,
+  useUploadCSVFileMutation,
+} from '@zonofi/seller-rtk-store';
 
-const Container = (props) => {
+const Container = () => {
   const linkTo = useLinkTo();
-  const theme = useTheme();
-  //@ts-ignore
+  const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const [stopFetching, setStopFetching] = useState(false);
   const [pageNo, setPageNo] = useState(0);
@@ -52,141 +38,105 @@ const Container = (props) => {
   const [endRecord, setEndRecord] = useState(0);
   const [searchText, setSearchText] = useState('');
   const [count, setCount] = useState(1);
-  const [senderIdState, setSenderIdState] = useState();
+  const [senderIdState, setSenderIdState] = useState('');
   const [text, setText] = useState('');
   const [fetchedAll, setFetchedAll] = useState(false);
-  const {
-    customersList,
-    getCustomersList,
-    isLoading,
-    route,
-    workspaceData,
-    reInviteCustomer,
-    inviteUploadedCustomer,
-    inviteViaEmail,
-    uploadCustomers,
-    workspaceId,
-    getUploadCustomerHistory,
-    getBatchLogs,
-  } = props;
-
-  const lastPage = Math.ceil(totalRecordsStore() / 10);
-  const senderID = filterIdStore();
+  const [customerList, setCustomerList] = useState([]);
+  const [getCustomersList, response] = useLazyGetCustomerListQuery();
+  const route = useRoute();
+  const workspaceData = useAppSelector(getWorkspace);
+  const [uploadCustomers, uploadResponse] = useUploadCSVFileMutation();
+  const [getBatchLogs, batchLog] = useLazyGetBatchLogsQuery();
+  const workspaceId = workspaceData.id;
+  const lastPage = Math.ceil(totalRecords / 10);
+  //@ts-ignore
   const searchedKeyCustomerPage = route?.params?.searchKey;
   const [showUploadCustomerModal, setShowUploadCustomerModal] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
   const navigation = useNavigation();
 
   useEffect(() => {
-    setSenderIdState(senderID);
-  }, [senderID]);
-
-  useEffect(() => {
-    //@ts-ignore
     buildData();
-  }, [getPageNoChannels()]);
+  }, [pageNo]);
 
-  const buildData = async (count) => {
-    const pageNoCurrent = getPageNoChannels();
+  const buildData = async (count = 1) => {
     let workspaceId = workspaceData?.id;
 
     if (isWeb()) {
-      props.updateFilter('');
+      setSenderIdState('');
       /// to remove filter for data
-      const response = await getCustomersList({
+      await getCustomersList({
         workspaceId,
-        pageNo: pageNoCurrent,
+        pageNo: count,
         pageSize: 10,
       });
-
-      if (response?.data?.records?.length) {
-        setStopFetching(true);
-        setFetchedAll(false);
-        props.updateStartRecord(response?.data?.startRecord);
-        props.updateEndRecord(response?.data?.endRecord);
-        props.updateTotalRecord(response?.data?.totalCount);
-      } else {
-        setStopFetching(false);
-        setFetchedAll(true);
-      }
-      setIsLoader(false);
     } else {
       setIsLoader(true);
-      const response =
-        !text &&
-        !senderID &&
-        (await getCustomersList({
+      if (!text && !senderIdState) {
+        await getCustomersList({
           workspaceId,
           pageNo: count,
           pageSize: 10,
-        }));
-      if (response?.data?.records?.length) {
-        setStopFetching(true);
-        setFetchedAll(false);
-        props.updateStartRecord(response?.data?.startRecord);
-        props.updateEndRecord(response?.data?.endRecord);
-        props.updateTotalRecord(response?.data?.totalCount);
-      } else {
-        setStopFetching(false);
-        setFetchedAll(true);
+        });
       }
-      setIsLoader(false);
     }
-    setIsLoader(false);
-    isWeb() && linkTo(`/admin/invites/customers?&searchKey`);
   };
 
   const removeFilter = async () => {
-    const pageNoCurrent = getPageNoChannels();
     let workspaceId = workspaceData?.id;
-    props.updateFilter('');
+    setSenderIdState('');
     setCount(1);
-    isWeb() && linkTo(`/admin/invites/customers`);
 
-    const response = await getCustomersList({
+    await getCustomersList({
       workspaceId,
-      pageNo: isWeb() ? pageNoCurrent : 1,
+      pageNo: 1,
       pageSize: 10,
     });
-
-    if (response?.data?.records?.length) {
-      setStopFetching(true);
-      props.updateStartRecord(response?.data?.startRecord);
-      props.updateEndRecord(response?.data?.endRecord);
-      props.updateTotalRecord(response?.data?.totalCount);
-    } else {
-      setStopFetching(false);
-    }
-    setIsLoader(false);
   };
 
   useEffect(() => {
-    setTotalRecords(totalRecordsStore());
-    setStartRecord(startRecordsStore());
-    setEndRecord(endRecordsStore());
-  }, [totalRecordsStore(), startRecordsStore(), endRecordsStore()]);
+    if (response.isSuccess && response.data) {
+      if (response?.data?.records?.length) {
+        setStopFetching(true);
+        setStartRecord(response?.data?.startRecord);
+        setEndRecord(response?.data?.endRecord);
+        setTotalRecords(response?.data?.totalCount);
+        setCustomerList(response.data?.records);
+      } else {
+        setStopFetching(false);
+      }
+      setIsLoader(false);
+      if (isWeb()) {
+        if (searchedKeyCustomerPage) {
+          linkTo(
+            `/admin/invites/customers?searchKey=${searchedKeyCustomerPage}`
+          );
+        } else {
+          linkTo(`/admin/invites/customers`);
+        }
+      }
+    }
+  }, [response]);
 
   const onNextPage = () => {
-    props.updatePageNumber(lastPage);
+    setPageNo(pageNo + 1);
   };
 
   const onPreviousPage = () => {
-    props.updatePageNumber2(lastPage);
+    setPageNo(pageNo - 1);
   };
 
   const onPagination = () => {
     /// mobile Api calls customerList
 
-    if (count <= lastPage && !text && !senderID) {
-      props.updatePageNumber(lastPage);
+    if (count <= lastPage && !text && !senderIdState) {
+      // props.updatePageNumber(lastPage);
       setCount((prev) => prev + 1);
       buildData(count);
     }
   };
 
-  // TODO: Replace this with linkTo
   const onAddCustomerClick = () => {
-    console.log('ADD_CUSTOMER', 12345);
     AnalyticsService.logEvent({
       category: 'Customer',
       action: 'add_cunstomer',
@@ -212,18 +162,27 @@ const Container = (props) => {
 
   const handleCustomerUpload = async () => {
     const fileUploadResult = await pickCustomersDocuments();
+    //@ts-ignore
     if (fileUploadResult.type !== 'fail') {
-      await uploadCustomers(
-        {
-          files: fileUploadResult.output,
-          onSuccess: onSuccess,
-        },
-        'Customer'
-      );
+      //@ts-ignore
+      fileUploadResult.output.forEach(async (file) => {
+        await uploadCustomers({
+          workspaceId: workspaceId,
+          records: file.data,
+          fileName: file.name,
+          uploadType: UploadTypes.customers,
+        });
+      });
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
     }
   };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
 
   const onSuccess = () => {
     setIsUploaded(!isUploaded);
@@ -241,10 +200,10 @@ const Container = (props) => {
   };
 
   const downloadBatchLogCsv = async (batchId) => {
-    const response = await getBatchLogs({ batchId: batchId });
-    let logs = Object.keys(response).map((r) => response[r]);
+    await getBatchLogs({ batchId: batchId, workspaceId: workspaceId });
+    let logs = Object.keys(batchLog.data).map((r) => batchLog.data[r]);
     const csvData = await convertToCsv([].concat(...logs));
-    DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
+    downloadText(csvData, `${batchId}.csv`);
   };
 
   const convertToCsv = async (json) => {
@@ -273,9 +232,9 @@ const Container = (props) => {
     );
   };
 
-  const downloadFile = () => {
-    const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
-    DocumentDownloader.downloadFile(
+  const downloadSampleFile = () => {
+    const publicLink = getConfigValue('S3_BUCKET_PUBLIC');
+    downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
       'SampleCustomerUploadFile.csv'
     );
@@ -284,7 +243,7 @@ const Container = (props) => {
   ///Search requ
   const onSearch = async (searchCustomer) => {
     let workspaceId = workspaceData?.id;
-    const response = await getCustomersList({
+    await getCustomersList({
       workspaceId,
       searchKey: searchCustomer,
     });
@@ -322,7 +281,6 @@ const Container = (props) => {
             handleUpload={handleCustomerUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            // getUploadHistory={getUploadCustomerHistory}
             buttonText={'Upload Customers'}
             isUploaded={isUploaded}
           />
@@ -331,75 +289,67 @@ const Container = (props) => {
     );
   };
 
-  //@ts-ignore
   const renderEmptyScreen = () => {
-    if (!customersList?.length) {
-      return (
-        <View
-          style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}
-        >
-          <Icon type="font-awesome" name="group" size={60} color="#9295a5" />
+    return (
+      <View style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}>
+        <Icon type="font-awesome" name="group" size={60} color="#9295a5" />
 
-          {text ? (
+        {text ? (
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p2,
+              {
+                color: '#9295a5',
+                marginVertical: 15,
+                textAlign: 'center',
+                lineHeight: 24,
+              },
+            ]}
+          >
+            Sorry no Search result Found.
+          </Text>
+        ) : (
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p2,
+              {
+                color: '#9295a5',
+                marginVertical: 15,
+                textAlign: 'center',
+                lineHeight: 24,
+              },
+            ]}
+          >
+            There are no customers. {'\n'} To get started, add a customer.
+          </Text>
+        )}
+        {workspaceData?.role === 'admin' && (
+          <TouchableOpacity style={styles.button} onPress={onAddCustomerClick}>
+            <Icon
+              type="ionicon"
+              name="add-outline"
+              size={22}
+              //@ts-ignore
+              color={colors.white}
+              style={{ paddingRight: 2, paddingTop: 3 }}
+            />
             <Text
               style={[
-                fonts.regular,
-                fontSize.p2,
-                {
-                  color: '#9295a5',
-                  marginVertical: 15,
-                  textAlign: 'center',
-                  lineHeight: 24,
-                },
-              ]}
-            >
-              Sorry no Search result Found.
-            </Text>
-          ) : (
-            <Text
-              style={[
-                fonts.regular,
-                fontSize.p2,
-                {
-                  color: '#9295a5',
-                  marginVertical: 15,
-                  textAlign: 'center',
-                  lineHeight: 24,
-                },
-              ]}
-            >
-              There are no customers. {'\n'} To get started, add a customer.
-            </Text>
-          )}
-          {workspaceData?.role === 'admin' && (
-            <TouchableOpacity
-              style={styles.button}
-              onPress={onAddCustomerClick}
-            >
-              <Icon
-                type="ionicon"
-                name="add-outline"
-                size={22}
                 //@ts-ignore
-                color={colors.white}
-                style={{ paddingRight: 2, paddingTop: 3 }}
-              />
-              <Text
-                style={[
-                  //@ts-ignore
-                  fonts.semiBold,
-                  fontSize.p1,
-                  //@ts-ignore
-                  { color: colors.white, paddingTop: isWeb() ? 3 : 0 },
-                ]}
-              >
-                {isWeb() ? 'Add Customer' : 'Send Invite'}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      );
-    }
+                fonts.semiBold,
+                fontSize.p1,
+                //@ts-ignore
+                { color: colors.white, paddingTop: isWeb() ? 3 : 0 },
+              ]}
+            >
+              {isWeb() ? 'Add Customer' : 'Send Invite'}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
   };
 
   return (
@@ -418,7 +368,7 @@ const Container = (props) => {
             if (isWeb()) {
               window.history.back();
             } else {
-              props.navigation.goBack();
+              navigation.goBack();
             }
           }}
           workspaceData={workspaceData}
@@ -427,18 +377,17 @@ const Container = (props) => {
           setSearchText={setSearchText}
           buildData={buildData}
           route={route}
-          senderID={senderID}
           removeFilter={removeFilter}
           senderIdState={senderIdState}
           setSenderIdState={setSenderIdState}
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}
-          totalRecords={totalRecordsStore()}
-          endRecord={endRecordsStore()}
-          startRecord={startRecordsStore()}
+          totalRecords={totalRecords}
+          endRecord={endRecord}
+          startRecord={startRecord}
           searchedKeyCustomerPage={searchedKeyCustomerPage}
           lastPage={lastPage}
-          getPageNoChannels={getPageNoChannels}
+          pageNo={pageNo}
           text={text}
           setText={setText}
         />
@@ -446,7 +395,7 @@ const Container = (props) => {
         <HeaderMobile
           avatarTitle={'Mahesh'}
           goBack={() => {
-            props.navigation.goBack();
+            navigation.goBack();
           }}
           workspaceData={workspaceData}
           onSearch={onSearch}
@@ -454,55 +403,46 @@ const Container = (props) => {
           setSearchText={setSearchText}
           buildData={buildData}
           route={route}
-          senderID={senderID}
           removeFilter={removeFilter}
           senderIdState={senderIdState}
           setSenderIdState={setSenderIdState}
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}
-          totalRecords={totalRecordsStore()}
-          endRecord={endRecordsStore()}
-          startRecord={startRecordsStore()}
+          totalRecords={totalRecords}
+          endRecord={endRecord}
+          startRecord={startRecord}
           searchedKeyCustomerPage={searchedKeyCustomerPage}
           lastPage={lastPage}
-          getPageNoChannels={getPageNoChannels}
           text={text}
           setText={setText}
         />
       )}
-      {isLoading && <LoadingOverlay />}
-      {renderEmptyScreen()}
-      {customersList?.length > 0 && (
-        //@ts-ignore
-        <View style={{ flex: 1 }} className="tooltipBoundary">
+      {isLoader && <LoadingOverlay />}
+      {totalRecords === 0 && renderEmptyScreen()}
+      {customerList?.length > 0 && (
+        <View style={{ flex: 1 }}>
           {!isWeb() ? (
             <CustomersListMobile
-              customersList={customersList}
-              reInviteCustomer={reInviteCustomer}
-              inviteUploadedCustomer={inviteUploadedCustomer}
+              customersList={customerList}
               onEdit={onEdit}
               onPagination={onPagination}
               isLoading={isLoader}
               onNavigationToGroup={onNavigationToGroup}
-              inviteViaEmail={inviteViaEmail}
               fetchedAll={fetchedAll}
             />
           ) : (
             <CustomerListGrid
-              customersList={customersList}
-              reInviteCustomer={reInviteCustomer}
-              inviteUploadedCustomer={inviteUploadedCustomer}
+              customersList={customerList}
               onEdit={onEdit}
-              inviteViaEmail={inviteViaEmail}
               setInviteSuccessModal={setInviteSuccessModal}
               inviteSuccessModal={inviteSuccessModal}
               onNavigationToGroup={onNavigationToGroup}
               onNextPage={onNextPage}
-              pageNo={getPageNoChannels()}
+              pageNo={pageNo}
               onPreviousPage={onPreviousPage}
-              totalRecords={totalRecordsStore()}
-              endRecord={endRecordsStore()}
-              startRecord={startRecordsStore()}
+              totalRecords={totalRecords}
+              endRecord={endRecord}
+              startRecord={startRecord}
               searchedKeyCustomerPage={searchedKeyCustomerPage}
               getCustomersList={getCustomersList}
             />
@@ -526,12 +466,12 @@ const Container = (props) => {
           <Text style={{ fontSize: 14, color: '#fff' }}>Loading ...</Text>
         </View>
       )}
-      {workspaceData?.role === 'admin' && customersList?.length > 0 && (
+      {workspaceData?.role === 'admin' && customerList?.length > 0 && (
         <CustomersFloatingNav
           navigateToImports={navigateToCustomerImports}
           onAddCustomerClick={onAddCustomerClick}
           handleCustomerUpload={handleCustomerUpload}
-          downloadFile={downloadFile}
+          downloadFile={downloadSampleFile}
           navigateToCustomerHelpSection={navigateToCustomerHelpSection}
         />
       )}
@@ -586,34 +526,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
-  return {
-    isLoading: invitesOperations.isSentPrincipalInvitesLoading(),
-    workspaceData,
-    customersList: invitesOperations.getSentPrincipalInvites(),
-    state,
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getCustomersList: invitesOperations.getCustomersList,
-  reInviteCustomer: invitesOperations.reInviteCustomer,
-  inviteViaEmail: onBoardingOperations.InviteViaEmail,
-  inviteUploadedCustomer: invitesOperations.inviteUploadedCustomer,
-  searchCustomerReports: invitesOperations.searchCustomerReports,
-  updatePageNumber: channelsOperations.updatePageNumber,
-  updatePageNumber2: channelsOperations.updatePageNumber2,
-  updateStartRecord: channelsOperations.updateStartRecord,
-  updateEndRecord: channelsOperations.updateEndRecord,
-  updateTotalRecord: channelsOperations.updateTotalRecord,
-  uploadCustomers: paymentInvoiceOperations.uploadCSVFile,
-  getUploadCustomerHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
-  getBatchLogs: importOperations.getBatchLogs,
-  updateFilter: channelsOperations.filterCustomerGroupId,
-};
-export default connect(mapStateToProps, mapDispatchToProps)(Container);
+export default Container;

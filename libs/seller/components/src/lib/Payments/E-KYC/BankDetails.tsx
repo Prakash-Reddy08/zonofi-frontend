@@ -14,19 +14,20 @@ import ItemListLayout from './ItemListLayout';
 import ConfirmModal from './ConfirmModal';
 import Header from './Header';
 import { AlertMessage } from '../../AlertMessage';
-import { isWeb } from '@zonofi/seller-helpers';
 import { Strings } from '../constants';
 import { Correct } from '../../Icons';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
-import {
-  userOperations,
-  ekycOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
 import { BlurView } from '../../BlurView';
+import { isWeb } from '@zonofi/seller-utilities';
+import {
+  getKycData,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetKycDetailsQuery,
+  useUpdateBankDetailsMutation,
+} from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 
@@ -62,14 +63,7 @@ const dummyBranch = [
   { id: 14, name: 'Malkgri', subText: 'Hyd' },
 ];
 
-const BankDetails = ({
-  setCurrentStep,
-  workspaceId,
-  getEkycDetails,
-  ekycData,
-  updateBankDetails,
-  workspaceData,
-}) => {
+const BankDetails = ({ setCurrentStep }) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const styles = makeStyles(colors);
@@ -87,6 +81,11 @@ const BankDetails = ({
   const [showCheckBranch, setShowCheckBranch] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const ekycData = useAppSelector(getKycData);
+  const [getEkycDetails] = useLazyGetKycDetailsQuery();
+  const [updateBankDetails, response] = useUpdateBankDetailsMutation();
 
   const handleChange = (e, callback) => {
     callback(e);
@@ -149,14 +148,17 @@ const BankDetails = ({
       IFSCCode: ifscCode,
       isUsedForSettlement: true,
     };
-    const response = await updateBankDetails(bankAccountObj);
-    if (response.status === 200) {
+    await updateBankDetails(bankAccountObj);
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
       getEkycData();
       setIsLoading(false);
     } else {
       console.log('Error in posting bank details');
     }
-  };
+  }, [response]);
   const handleSubmit = () => {
     if (validateBankAccount(bankAccountNo)) {
       if (validateBankIfsc(ifscCode)) {
@@ -707,21 +709,4 @@ const makeStyles = (colors: any) =>
     },
   });
 
-const mapStateToProps = (state) => {
-  const user = userOperations.getUser();
-  const ekycData = ekycOperations.getEkycData();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    workspaceId: user.workspaceId,
-    ekycData,
-    workspaceData,
-  };
-};
-
-const mapDispatchToProps = {
-  updateBankDetails: ekycOperations.updateBankDetails,
-  getEkycDetails: ekycOperations.getEkycDetails,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(BankDetails);
+export default BankDetails;

@@ -21,7 +21,7 @@ export const onboardingApi = Api.injectEndpoints({
         }
       },
     }),
-    InviteViaEmail: builder.mutation<
+    inviteViaEmail: builder.mutation<
       InviteViaEmailResponse,
       InviteViaEmailRequest
     >({

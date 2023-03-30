@@ -1,8 +1,15 @@
-import { Api, updateLinkedWorkspaces } from '../../lib';
+import {
+  Api,
+  updateLinkedWorkspaces,
+  useLazyGetInvoiceListQuery,
+  useLazyGetKycDetailsQuery,
+} from '../../lib';
 import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
 import { addWorkspace } from './slice';
 import _ from 'lodash';
+import { KYCStatus } from '@zonofi/shared';
+import moment from 'moment';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -16,12 +23,43 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const workspaces = data.map((x) => ({
-            ...x,
-            isInZonoMoney: true,
-            isPaymentInvoicesAvailable: true,
-          }));
-          dispatch(addWorkspace(workspaces));
+          const [getKycDetails, kycResponse] = useLazyGetKycDetailsQuery();
+          const [getInvoiceList, invoiceResponse] =
+            useLazyGetInvoiceListQuery();
+          data.map(async (x) => {
+            await getKycDetails({ workspaceId: x.id, includeStep: true });
+            if (kycResponse.isSuccess && kycResponse.data) {
+              x = {
+                ...x,
+                isInZonoMoney:
+                  kycResponse.data.kycStatus === KYCStatus.APPROVED,
+              };
+            }
+            if (x.isInZonoMoney) {
+              const payloadInvoice = {
+                endDate: `${moment()
+                  .endOf('year')
+                  .format('YYYY-MM-DD')} 23:59:59`,
+                startDate: `${moment()
+                  .startOf('year')
+                  .format('YYYY-MM-DD')} 00:00:00`,
+                isNoNeedToDispatch: true,
+                pageNo: 1,
+                pageSize: 1,
+                workspaceId: x.id,
+              };
+              await getInvoiceList(payloadInvoice);
+              if (invoiceResponse.isSuccess && invoiceResponse.data) {
+                x = {
+                  ...x,
+                  isPaymentInvoicesAvailable:
+                    invoiceResponse.data.totalInvoices > 0,
+                };
+              }
+            }
+            return x;
+          });
+          dispatch(addWorkspace(data));
           data.map(async (workspace) => {
             //defaultChannels
             if (workspace?.channels) {

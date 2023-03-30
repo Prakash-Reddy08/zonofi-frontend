@@ -8,11 +8,13 @@ import {
   getWorkspaces,
   selectWorkspace,
   useAppSelector,
+  useLazyGetWorkspaceQuery,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
 
 const SuccessWorkspace = (props: { workspaceId: string }) => {
   const { workspaceId } = props;
+  const [fetchWorkspace, response] = useLazyGetWorkspaceQuery();
   const workspaceData = useAppSelector(getWorkspaces);
   const workspace = useAppSelector(getWorkspace);
   const sessionData = getAllSessionData();
@@ -27,8 +29,14 @@ const SuccessWorkspace = (props: { workspaceId: string }) => {
 
   const buildData = () => {
     setIsLoading(true);
-    getWorkspaces({ successCallBack: onSuccess });
+    fetchWorkspace();
   };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      onSuccess();
+    }
+  }, [response]);
 
   const onSuccess = () => {
     setIsLoading(false);
