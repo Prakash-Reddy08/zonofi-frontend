@@ -5,6 +5,7 @@ import {
   getUserData,
   useLazyGetEventsQuery,
   getWorkspace,
+  getEvents,
 } from '@zonofi/seller-rtk-store';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
@@ -16,7 +17,7 @@ const CommunicationWebApp = React.lazy(
 
 export const CommunicationWebAppScreen: React.FC = () => {
   const tokens = useAppSelector(getToken);
-  const [getEvents] = useLazyGetEventsQuery();
+  const [getTimelineEvents] = useLazyGetEventsQuery();
   const user = useAppSelector(getUserData);
   const workspace = useAppSelector(getWorkspace);
   const events = useAppSelector(getEvents);
@@ -44,7 +45,7 @@ export const CommunicationWebAppScreen: React.FC = () => {
             }}
           >
             <TimeLine
-              getEvents={getEvents}
+              getEvents={getTimelineEvents}
               workSpaceId={workspace.id}
               events={events}
               workspaceObject={workspace}

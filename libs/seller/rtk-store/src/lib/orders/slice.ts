@@ -8,7 +8,7 @@ import {
   FulfillmentLocation,
   FulfillmentLocationResponse,
   PrincipalWorkspaceDetails,
-  LatestOrderDetailsResponse
+  LatestOrderDetailsResponse,
 } from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
@@ -62,7 +62,7 @@ export const ordersSlice = createSlice({
     },
     addLatestOrders(state, action: PayloadAction<LatestOrderDetailsResponse>) {
       state.latestOrders = action.payload;
-    }
+    },
     updateActiveOrder(state, action: PayloadAction<ActiveOrderResponse>) {
       state.activeOrder = action.payload;
     },
@@ -91,7 +91,8 @@ export const ordersSlice = createSlice({
       (state, action) => {
         ordersSlice.caseReducers.addLatestOrders(state, action);
       }
-    )
+    );
+    builder.addMatcher(
       ordersApi.endpoints.getActiveOrder.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.updateActiveOrder(state, action);
@@ -136,7 +137,8 @@ export const getModifiedProductIds = createSelector(
 export const getLatestOrders = createSelector(
   getOrdersSliceState,
   (state) => state?.latestOrders
-)
+);
+
 export const getActiveOrder = createSelector(
   getOrdersSliceState,
   (state) => state?.activeOrder

@@ -12,7 +12,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { SVGS } from '../Assets';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -21,7 +20,6 @@ import CustomersDropDown from './CustomersDropDown';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import {
   dispatch,
-  getAppliedFilters,
   getSelectedPrincipalAccount,
   ListInputItemOptions,
   updateSearchKey,
@@ -31,14 +29,15 @@ import {
   getLinkedWorkspaces,
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
-import { getConfigValue } from '@zonofi/shared';
+import { colors, getConfigValue } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const PrincipalHeader = ({ disable = false }) => {
   const activeOrder = useAppSelector(getActiveOrder);
   console.log('activeOrder', activeOrder);
-  const theme = useTheme();
+  const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
-  const route = useRoute();
+  const route = useRoute() as any;
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
@@ -53,6 +52,7 @@ const PrincipalHeader = ({ disable = false }) => {
   const [text, setText] = useState(searchKey);
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const cartCount = 10;
   // const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
   //   useRTKStore();
   // const commerceAppParams = useAppSelector(getCommerceAppParams);
@@ -76,7 +76,7 @@ const PrincipalHeader = ({ disable = false }) => {
 
   // useEffect(() => {
   //   const i = observeStore(rtkStore, (current: RootState) => {
-  //     if (commerceAppParams?.route !== current?.route)
+  //     if (route !== current?.route)
   //       dispatch(
   //         updateCommerceAppParams({
   //           route: current?.route,
@@ -113,8 +113,10 @@ const PrincipalHeader = ({ disable = false }) => {
 
   const navigateTo = (screen, params) => {
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'Principal' }],
     });
+    //@ts-ignore
     navigation.navigate(screen, params);
     setIsSearchActive(false);
     setText('');
@@ -152,6 +154,7 @@ const PrincipalHeader = ({ disable = false }) => {
     }
 
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'Principal' }],
     });
   }, []);
@@ -214,8 +217,9 @@ const PrincipalHeader = ({ disable = false }) => {
               }}
             >
               <Icon
+                type="ionicon"
                 name="chevron-back"
-                color={colors.zonoWhite}
+                color={colors.zonoWhite.color}
                 size={32}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
               />
@@ -550,10 +554,10 @@ const PrincipalHeader = ({ disable = false }) => {
           borderRadius: 10,
           marginRight: 60,
         }}
-        disabled={commerceAppParams?.cartCount === 0}
-        onPress={dispatchToggleCartModal}
+        disabled={cartCount === 0}
+        // onPress={dispatchToggleCartModal}
       >
-        {commerceAppParams?.cartCount > 0 && (
+        {cartCount > 0 && (
           <View
             style={{
               backgroundColor: '#EB7554',
@@ -576,11 +580,11 @@ const PrincipalHeader = ({ disable = false }) => {
                 fontSize: 14,
               }}
             >
-              {commerceAppParams?.cartCount}
+              {cartCount}
             </Text>
           </View>
         )}
-        <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
+        <Icon name="shopping-cart" type="feather" color="white" size={22} />
       </TouchableOpacity>
     </View>
   ) : (
@@ -595,8 +599,9 @@ const PrincipalHeader = ({ disable = false }) => {
               }}
             >
               <Icon
+                type="ionicon"
                 name="chevron-back"
-                color={colors.zonoWhite}
+                color={colors.zonoWhite.color}
                 size={32}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
               />

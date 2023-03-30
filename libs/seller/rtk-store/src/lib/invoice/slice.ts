@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../root';
+import { RootState, store } from '../root';
+import { invoiceApi } from './api';
 import { Customer, SelectedInvoices } from './model';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';

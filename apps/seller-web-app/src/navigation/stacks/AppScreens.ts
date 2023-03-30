@@ -43,24 +43,7 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: CommunicationWebAppScreen,
     layout: '/admin',
-    // hide: true,
   },
-  // {
-  //   path: 'channels',
-  //   name: 'Home',
-  //   icon: 'stream',
-  //   component: ChatsLayout,
-  //   layout: '/admin',
-  //   hide: true,
-  // },
-  // {
-  //   path: 'threads',
-  //   name: 'Threads',
-  //   icon: 'pe-7s-upload',
-  //   component: ThreadsLayout,
-  //   layout: '/admin',
-  //   hide: true,
-  // },
   {
     path: 'principal',
     name: 'Principal',
@@ -76,14 +59,6 @@ export const screens = [
     component: SalesNavigator,
     layout: '/admin',
   },
-  // {
-  //   path: 'ledgerDetails',
-  //   name: 'LedgerDetails',
-  //   icon: 'clipboard-pencil',
-  //   component: PartyLedgerDetails,
-  //   layout: '/admin',
-  //   hide: true,
-  // },
   {
     path: 'invites',
     name: 'Invites',
@@ -98,7 +73,6 @@ export const screens = [
     component: PaymentsNavigator,
     layout: '/admin',
   },
-
   {
     path: 'chequeBookPartyList',
     name: 'ChequeBookPartyList',

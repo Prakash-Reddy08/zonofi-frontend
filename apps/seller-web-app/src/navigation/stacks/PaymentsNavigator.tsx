@@ -165,6 +165,8 @@ const PaymentsNavigator = () => {
   const isKycCompleted = workspaceData.isInZonoMoney ?? false;
   const isInitStep = ['INIT', undefined].includes(ekycData?.kycStatus);
   const route = useRoute();
+  console.log(workspaceData, isKycCompleted, 'workspaceData');
+
   return (
     <>
       <Payments.Navigator

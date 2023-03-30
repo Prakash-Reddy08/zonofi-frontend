@@ -4,11 +4,14 @@ import { AlertMessage } from '../AlertMessage';
 import {
   authenticate,
   dispatch,
+  useLazyGetInvoiceListQuery,
+  useLazyGetKycDetailsQuery,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
   useVerifyOTPMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 const Container = () => {
   const [showOTPForm, setOTPForm] = useState(false);
@@ -22,6 +25,8 @@ const Container = () => {
   const [onSendOTP, sendOtpResponse] = useSendOTPMutation();
   const [onVerifyOTP, verifyOtpResponse] = useVerifyOTPMutation();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const [getKycDetails, kycResponse] = useLazyGetKycDetailsQuery();
+  const [getInvoiceList, invoiceResponse] = useLazyGetInvoiceListQuery();
   const onEditPhoneNumber = () => setOTPForm(false);
 
   useEffect(() => {}, [failedCounts]);
@@ -83,6 +88,18 @@ const Container = () => {
 
   useEffect(() => {
     if (workspaceResponse.isSuccess && workspaceResponse.data) {
+      workspaceResponse.data.map((x) => {
+        getKycDetails({ workspaceId: x.id, includeStep: true });
+        getInvoiceList({
+          endDate: `${moment().endOf('year').format('YYYY-MM-DD')} 23:59:59`,
+          startDate: `${moment()
+            .startOf('year')
+            .format('YYYY-MM-DD')} 00:00:00`,
+          pageNo: 1,
+          pageSize: 1,
+          workspaceId: x.id,
+        });
+      });
       dispatch(authenticate());
     }
   }, [workspaceResponse]);

@@ -15,7 +15,12 @@ import { AlertMessage } from '../AlertMessage';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import { BlurView } from '../BlurView';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
-import { downloadFile, downloadText, getConfigValue } from '@zonofi/shared';
+import {
+  downloadFile,
+  downloadText,
+  getConfigValue,
+  getCSVDocumentAsync,
+} from '@zonofi/shared';
 import {
   getWorkspace,
   UploadTypes,
@@ -190,8 +195,7 @@ const Container = () => {
   };
 
   const pickCustomersDocuments = async () => {
-    //@ts-ignore
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    let result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
