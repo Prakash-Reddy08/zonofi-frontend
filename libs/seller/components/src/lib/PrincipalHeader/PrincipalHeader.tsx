@@ -29,10 +29,13 @@ import {
   useAppSelector,
   getWorkspace,
   getLinkedWorkspaces,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
 const PrincipalHeader = ({ disable = false }) => {
+  const activeOrder = useAppSelector(getActiveOrder);
+  console.log('activeOrder', activeOrder);
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -537,36 +540,48 @@ const PrincipalHeader = ({ disable = false }) => {
           )}
         </View>
       )}
-
-      {/* {ordersApp &&
-        !NewAppPrincipalIds?.includes(
-          selectedPrincipal?.principalWorkspaceId
-        ) &&
-        commerceAppParams?.route === 'orderDetails' && (
-          <TouchableOpacity
+      <TouchableOpacity
+        style={{
+          backgroundColor: '#34353E',
+          padding: 10,
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          borderRadius: 10,
+          marginRight: 60,
+        }}
+        disabled={commerceAppParams?.cartCount === 0}
+        onPress={dispatchToggleCartModal}
+      >
+        {commerceAppParams?.cartCount > 0 && (
+          <View
             style={{
-              backgroundColor: '#5BBE84',
-              width: 141,
-              height: 34,
-              borderRadius: 4,
-              alignItems: 'center',
+              backgroundColor: '#EB7554',
+              height: 30,
+              width: 30,
+              borderRadius: 25,
+              alignSelf: 'flex-end',
+              marginLeft: 22,
+              position: 'absolute',
+              top: -7,
+              left: 11,
               justifyContent: 'center',
-              flexDirection: 'row',
-              marginRight: '3.7%',
             }}
-            onPress={async () => { await handleSubmitOrder() }}
           >
-            {
-              submitloading ? (
-                <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-              ) : (
-                <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                  Confirm Order
-                </Text>
-              )
-            }
-          </TouchableOpacity>
-        )} */}
+            <Text
+              style={{
+                color: '#ffffff',
+                textAlign: 'center',
+                fontWeight: 600,
+                fontSize: 14,
+              }}
+            >
+              {commerceAppParams?.cartCount}
+            </Text>
+          </View>
+        )}
+        <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
+      </TouchableOpacity>
     </View>
   ) : (
     <View style={[styles.mainView]}>

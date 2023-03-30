@@ -390,6 +390,9 @@ const linking = {
               emptyOrder: {
                 path: 'emptyOrder',
               },
+              cart: {
+                path: 'cart',
+              },
               orders: {
                 path: 'orders',
               },

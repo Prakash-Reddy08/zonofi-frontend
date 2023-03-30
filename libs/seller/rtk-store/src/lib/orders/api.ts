@@ -14,6 +14,8 @@ import {
   getProductsDetailsRequest,
   LatestOrderDetailsResponse,
   LatestOrderDetailsRequest,
+  ActiveOrderResponse,
+  AddItemToActiveOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -85,7 +87,17 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    UpdateOrderItem: builder.mutation<
+    getActiveOrder: builder.query<
+      ActiveOrderResponse,
+      { sellerWorkspaceId: string; customerInviteId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}`,
+        method: 'GET',
+      }),
+      providesTags: ['ActiveOrder'],
+    }),
+    UpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest; workspaceId: string }
     >({
@@ -94,10 +106,43 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          if (request?.body.customerId)
+            dispatch(
+              ordersApi.endpoints.getActiveOrder.initiate({
+                sellerWorkspaceId: request?.workspaceId,
+                customerInviteId: request?.body.customerId,
+              })
+            );
+        });
+      },
+    }),
+    UpdateActiveOrderItem: builder.mutation<
+      CreateOrderResponse,
+      { body: AddItemToActiveOrder; sellerWorkspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            ordersApi.endpoints.getActiveOrder.initiate({
+              sellerWorkspaceId: request?.sellerWorkspaceId,
+              customerInviteId: request?.body.customerId,
+            })
+          );
+        });
+      },
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
-      {body: LatestOrderDetailsRequest; workspaceId: string}
+      { body: LatestOrderDetailsRequest; workspaceId: string }
     >({
       query(args) {
         return {
@@ -119,7 +164,9 @@ export const {
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,
   useGetProductsDetailsMutation,
-  useUpdateOrderItemMutation,
   useLazyGetLatestOrdersDetailsQuery,
   useGetLatestOrdersDetailsQuery,
+  useUpdateOrderMutation,
+  useLazyGetActiveOrderQuery,
+  useUpdateActiveOrderItemMutation,
 } = ordersApi;
