@@ -153,13 +153,13 @@ export const screens = [
     layout: '/admin',
     hide: true,
   },
-  {
-    path: 'invoices',
-    name: 'eInvoice',
-    icon: 'clipboard-pencil',
-    component: EInvoiceLayout,
-    layout: '/admin',
-  },
+  // {
+  //   path: 'invoices',
+  //   name: 'eInvoice',
+  //   icon: 'clipboard-pencil',
+  //   component: EInvoiceLayout,
+  //   layout: '/admin',
+  // },
   {
     path: 'reports',
     name: 'Reports',

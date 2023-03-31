@@ -14,6 +14,7 @@ import {
   removeEvents,
   updateSelectedPrincipal,
   useAppSelector,
+  useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
 
@@ -23,7 +24,7 @@ const MOBILE_DIGITS = 10;
 const LoginOnBehalf = () => {
   const channelId = useAppSelector(getWorkspace).channels.find(
     (x) => x.isDefault
-  ).id;
+  )?.id;
   const [onLoginOnBehalf, response] = useLoginOnBehalfMutation();
   const [phone, setPhone] = useState('');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
@@ -33,6 +34,7 @@ const LoginOnBehalf = () => {
   const { fonts } = theme;
   const [disabled, setDisabled] = useState(true);
   const navigation = useNavigation();
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
 
   const formatPhoneCountryCode = (phone, countryCode) => {
     return countryCode.length < 3
@@ -73,20 +75,7 @@ const LoginOnBehalf = () => {
 
   useEffect(() => {
     if (response.isSuccess && channelId) {
-      if (isWebPlatform) {
-        dispatch(clearSession);
-        dispatch(
-          updateSelectedPrincipal({
-            customerName: '',
-            id: '',
-            workspaceId: '',
-          })
-        );
-        linkTo(`/admin/channels/chat?channelID=${channelId}`);
-        dispatch(removeEvents());
-      } else if (!isWebPlatform) {
-        linkTo('/admin');
-      }
+      fetchWorkspace();
     } else if (response.isError) {
       AlertMessage(
         'INCORRECT NUMBER',
@@ -94,6 +83,23 @@ const LoginOnBehalf = () => {
       );
     }
   }, [response]);
+
+  useEffect(() => {
+    if (isWebPlatform) {
+      dispatch(clearSession);
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: '',
+          id: '',
+          workspaceId: '',
+        })
+      );
+      linkTo(`/admin/channels/chat?channelID=${channelId}`);
+      dispatch(removeEvents());
+    } else if (!isWebPlatform) {
+      linkTo('/admin');
+    }
+  }, [workspaceResponse]);
 
   const renderLoginForm = () => {
     const isLoginButtonDisabled = false; // phone.length !== 10;
