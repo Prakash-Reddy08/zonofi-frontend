@@ -53,7 +53,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [editedId, setEditedId] = useState('');
   
-
+  console.log(data, 'rakshti1234');
   useEffect(() => {
     console.log(productQnty, 'productQntyproductQntyproductQnty')
   }, [productQnty]);
@@ -93,10 +93,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     };
   
   const changeQuantityToCart = (
-    productVariantId: string
+    id: string
   ) => {
-    setUpdateQuantityLoading(productVariantId);
-    setEditedId(productVariantId);
+    setUpdateQuantityLoading(id);
+    setEditedId(id);
     !response.isLoading &&
       post({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -104,8 +104,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           customerId: selectedPrincipal?.inviteId,
           lines: [
             {
-              productVariantId: productVariantId,
-              quantity: productQnty?.find((x) => x.id === parseInt(productVariantId))?.quantity ?? 1,
+              productVariantId: id,
+              quantity: productQnty?.find((x) => x.id === parseInt(id))?.quantity === 0 ? 1 : productQnty?.find((x) => x.id === parseInt(id))?.quantity ?? 1,
             },
           ],
         },
@@ -115,28 +115,16 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   useEffect(() => {
     const productQuantity=  data?.map((product : any) => 
     { const newObject = {
-      id: parseInt(product?.productVariantId),
+      id: parseInt(product?.id),
       quantity: 
       activeOrder?.orderLine?.find(
-        (x) => parseInt(x.productVariantId) === parseInt(product.productVariantId)
+        (x) => parseInt(x.productVariantId) === parseInt(product.id)
       )?.quantity || 0,
       update: false,  
     }
       return newObject;
     });
     setProductQnty(productQuantity);
-    // setProductQnty(
-    //   data?.map((product : any) => {
-    //   return {
-    //   id: parseInt(product?.productVariantId),
-    //   quantity: 
-    //   activeOrder?.orderLine?.find(
-    //     (x) => parseInt(x.productVariantId) === parseInt(product.productVariantId)
-    //   )?.quantity || 0,
-    //   update: false,
-    //     }
-    //   })  
-    // );
   }, [activeOrder]);
 
 
@@ -568,11 +556,11 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       },
       accessor: (data: any) => {
         const prductInACart = activeOrder?.orderLine?.find(
-          (x) => parseInt(x.productVariantId) === parseInt(data.productVariantId)
+          (x) => parseInt(x.productVariantId) === parseInt(data.id)
         )?.quantity || 0;
 
         const selectedOrder = productQnty?.find(
-          (x) => x.id === parseInt(data.productVariantId)
+          (x) => x.id === parseInt(data.id)
         );
         const qnty = selectedOrder?.quantity ?? 0;
         const updateQuantityLoading = response?.isLoading;
@@ -625,23 +613,22 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             {prductInACart === 0 ? (
               <div style={{ width: '5vw' }}>
                 <TouchableOpacity
-                  onPress={async () => {
-          // (x) => parseInt(x.productVariantId) === parseInt(data.productVariantId)
-                    updateQuantity(data?.productVariantId, '1');
-                    changeQuantityToCart(data.productVariantId);
+                  onPress={async () => {          
+                    await updateQuantity(data?.id, '1');
+                    changeQuantityToCart(data?.id);
                   }}
                 >
                   <div
                     style={{
                       backgroundColor: colors.onyx.color,
                       borderRadius: 6,
-                      paddingLeft: 20,
-                      paddingRight: 20,
+                      paddingLeft:'20%',
+                      paddingRight:'20%',
                       paddingTop: 10,
                       paddingBottom: 10,
                       marginTop: 10,
                       marginBottom: 10,
-                      alignItems: 'center',
+                      alignItems: 'flex-start',
                     }}
                   >
                     <div
@@ -663,9 +650,14 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               flexDirection: 'column',
               justifyContent: 'center',
               display: 'flex',
-              alignItems: 'flex-start',
-              paddingLeft: '40%',
-              width: '13vw',
+              alignItems: 'center',
+              paddingLeft: '20%',
+              paddingRight: '20%',
+              paddingTop: 10,
+              paddingBottom: 10,
+              marginTop: 10,
+              marginBottom: 10,
+              width: '5vw',
             }}
           >
             <div
@@ -762,9 +754,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                 // }
                 className= { !changeQuantity? 'editInputBox' : 'editInputBoxFailed'}
                 onChange={(e) => {
-                  updateQuantity(data?.productVariantId, e.target.value);
+                  updateQuantity(data?.id, e.target.value);
                 }}
-                value={prductInACart}
+                value={qnty}
                 style={{
                   width: 47,
                   height: 30,
@@ -779,9 +771,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   alignSelf: 'center',
                   marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                 }}
-                onBlur={() => isAllowedQnty && changeQuantityToCart(data?.productVariantId)}
+                onBlur={() => isAllowedQnty && changeQuantityToCart(data?.id)}
                 onFocus={() => {
-                  setFocusedInputId(data?.productVariantId);
+                  setFocusedInputId(data?.id);
                 }}
               />
               <div
@@ -795,7 +787,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                 {baseUOM}
               </div>
             </div>
-            {focusedInputId === data?.productVariantId && (
+            {focusedInputId === data?.id && (
               <div
                 style={{
                   fontSize: '12px',
@@ -860,7 +852,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         data={data ?? []}
         isCustomer={false}
         navigation={(id: number) => {
-          !response?.isLoading && setIsOpen(true);
+          _.some(activeOrder?.orderLine, ['productVariantId',id]) ? !response?.isLoading && setIsOpen(true) : '';
           setSelectedId(id);
         }}
       />
