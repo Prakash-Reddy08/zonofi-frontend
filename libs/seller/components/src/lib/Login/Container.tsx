@@ -6,12 +6,15 @@ import {
   dispatch,
   useLazyGetInvoiceListQuery,
   useLazyGetKycDetailsQuery,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
   useVerifyOTPMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
 
 const Container = () => {
   const [showOTPForm, setOTPForm] = useState(false);
@@ -24,9 +27,12 @@ const Container = () => {
   const [loginAttemptsMessage, setLoginAttemptsMessage] = useState('');
   const [onSendOTP, sendOtpResponse] = useSendOTPMutation();
   const [onVerifyOTP, verifyOtpResponse] = useVerifyOTPMutation();
+  const [fetchTeamInvites, teamInvites] = useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvites, principalInvites] =
+    useLazyGetPrincipalInviteQuery();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [getKycDetails, kycResponse] = useLazyGetKycDetailsQuery();
-  const [getInvoiceList, invoiceResponse] = useLazyGetInvoiceListQuery();
+  const [getKycDetails] = useLazyGetKycDetailsQuery();
+  const [getInvoiceList] = useLazyGetInvoiceListQuery();
   const onEditPhoneNumber = () => setOTPForm(false);
 
   useEffect(() => {}, [failedCounts]);
@@ -81,28 +87,43 @@ const Container = () => {
         setResendAttemptsCount(0);
       }
       if (verifyOtpResponse?.data?.token) {
+        fetchTeamInvites();
+        fetchPrincipalInvites();
         fetchWorkspace();
       }
     }
   }, [verifyOtpResponse]);
 
   useEffect(() => {
-    if (workspaceResponse.isSuccess && workspaceResponse.data) {
-      workspaceResponse.data.map((x) => {
-        getKycDetails({ workspaceId: x.id, includeStep: true });
-        getInvoiceList({
-          endDate: `${moment().endOf('year').format('YYYY-MM-DD')} 23:59:59`,
-          startDate: `${moment()
-            .startOf('year')
-            .format('YYYY-MM-DD')} 00:00:00`,
-          pageNo: 1,
-          pageSize: 1,
-          workspaceId: x.id,
+    if (
+      teamInvites.isSuccess &&
+      principalInvites.isSuccess &&
+      workspaceResponse.isSuccess &&
+      workspaceResponse.data
+    ) {
+      if (!_.isEmpty(workspaceResponse.data)) {
+        workspaceResponse.data.map(async (x) => {
+          await getKycDetails({ workspaceId: x.id, includeStep: true });
+          await getInvoiceList({
+            endDate: `${moment().endOf('year').format('YYYY-MM-DD')} 23:59:59`,
+            startDate: `${moment()
+              .startOf('year')
+              .format('YYYY-MM-DD')} 00:00:00`,
+            pageNo: 1,
+            pageSize: 1,
+            workspaceId: x.id,
+          });
         });
-      });
+      }
+      dispatch(
+        writeSessionData({
+          param: 'isOnBoardingSuccess',
+          value: true,
+        })
+      );
       dispatch(authenticate());
     }
-  }, [workspaceResponse]);
+  }, [workspaceResponse, principalInvites, teamInvites]);
 
   const onResendOTP = async (mobile) => {
     await onSendOTP({ mobile });

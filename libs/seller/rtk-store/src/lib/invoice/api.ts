@@ -1,5 +1,5 @@
 import { getConfigValue } from '@zonofi/shared';
-import { Api } from '../../lib';
+import { addWorkspace, Api, store } from '../../lib';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -98,6 +98,20 @@ export const invoiceApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      // async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      //   try {
+      //     const { data } = await queryFulfilled;
+      //     let workspaces = store.getState().workspace.workspaces;
+      //     workspaces = workspaces.map((x) =>
+      //       x.id === id.workspaceId
+      //         ? { ...x, isPaymentInvoicesAvailable: data.totalInvoices > 0 }
+      //         : x
+      //     );
+      //     dispatch(addWorkspace(workspaces));
+      //   } catch (err) {
+      //     console.log(err, 'dispatchErr');
+      //   }
+      // },
     }),
     getCommunicationTemplate: builder.query<
       CommunicationResponse,

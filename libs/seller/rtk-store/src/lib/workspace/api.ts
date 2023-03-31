@@ -1,15 +1,7 @@
-import {
-  Api,
-  updateLinkedWorkspaces,
-  useLazyGetInvoiceListQuery,
-  useLazyGetKycDetailsQuery,
-} from '../../lib';
+import { addWorkspace, Api, store, updateLinkedWorkspaces } from '../../lib';
 import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
-import { addWorkspace } from './slice';
 import _ from 'lodash';
-import { KYCStatus } from '@zonofi/shared';
-import moment from 'moment';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -23,6 +15,25 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
+          const workspaces = data.map((x) => ({
+            ...x,
+            isInZonoMoney: true,
+            isPaymentInvoicesAvailable: true,
+          }));
+          dispatch(addWorkspace(workspaces));
+          // if (!_.isEmpty(store.getState().workspace.workspaces)) {
+          //   const workspaceIds = data.map((x) => x.id);
+          //   let workspaces = store.getState().workspace.workspaces;
+          //   console.log(workspaces, 'workspaces');
+          //   workspaces = workspaces.map((x) =>
+          //     workspaceIds.includes(x.id)
+          //       ? { ...x, ...data.find((y) => y.id === x.id) }
+          //       : x
+          //   );
+          //   dispatch(addWorkspace(workspaces));
+          // } else {
+          //   dispatch(addWorkspace(data));
+          // }
           data.map(async (workspace) => {
             //defaultChannels
             if (workspace?.channels) {

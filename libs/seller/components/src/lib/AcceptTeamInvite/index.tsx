@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View, Image, ScrollView } from 'react-native';
 import { useTheme, Button, Modal } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
@@ -56,20 +56,25 @@ const AcceptTeamInvite = () => {
   const handleAcceptInvite = async () => {
     let teamInviteId = teamInviteData[0].id;
     await acceptTeamInvite(teamInviteId);
-    if (response?.data.success) {
-      dispatch(
-        writeSessionData({
-          param: 'isSuccess',
-          value: true,
-        })
-      );
-      if (isWebPlatform) {
-        setShowSuccessModal(true);
-      } else {
-        linkTo('/teaminvite-success');
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      if (response?.data.success) {
+        dispatch(
+          writeSessionData({
+            param: 'isSuccess',
+            value: true,
+          })
+        );
+        if (isWebPlatform) {
+          setShowSuccessModal(true);
+        } else {
+          linkTo('/teaminvite-success');
+        }
       }
     }
-  };
+  }, [response]);
 
   const renderLogo = () => (
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoSimple }} />

@@ -80,7 +80,7 @@ export const userSlice = createSlice({
     addToken(state, action: PayloadAction<string>) {
       state.token = action?.payload;
     },
-    updateUser(state, action: PayloadAction<CreateUserResponse>) {
+    updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
       state.userData = { ...state.userData, ...action.payload };
     },
   },

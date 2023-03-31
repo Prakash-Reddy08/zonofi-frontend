@@ -80,34 +80,6 @@ export const workspaceSlice = createSlice({
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
   },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      workspaceApi.endpoints.getWorkspace.matchFulfilled,
-      (state, action) => {
-        workspaceSlice.caseReducers.addWorkspace(state, action);
-      }
-    );
-    builder.addMatcher(
-      kycApi.endpoints.getKycDetails.matchFulfilled,
-      (state, action) => {
-        const val = action.payload.kycStatus === KYCStatus.APPROVED;
-        workspaceSlice.caseReducers.updateIsInZonoMoney(state, {
-          ...action,
-          payload: val,
-        });
-      }
-    );
-    builder.addMatcher(
-      invoiceApi.endpoints.getInvoiceList.matchFulfilled,
-      (state, action) => {
-        const val = action.payload.totalInvoices > 0;
-        workspaceSlice.caseReducers.updateIsPaymentInvoicesAvailable(state, {
-          ...action,
-          payload: val,
-        });
-      }
-    );
-  },
 });
 
 export const workspaceReducer = workspaceSlice.reducer;

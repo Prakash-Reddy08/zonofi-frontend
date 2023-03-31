@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api, store, updateUser } from '../../lib';
 import {
   PrincipalInvite,
   PrincipalInviteResponse,
@@ -20,6 +20,16 @@ export const inviteApi = Api.injectEndpoints({
       },
       transformResponse: (response: TeamInviteResponse) => {
         return response.teamInvites;
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          let user = store.getState().userAuth.userData;
+          user = { ...user, teamInviteId: data[0].id };
+          dispatch(updateUser(user));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     getPrincipalInvite: builder.query<PrincipalInvite[], void>({
