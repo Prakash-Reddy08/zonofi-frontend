@@ -53,7 +53,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [editedId, setEditedId] = useState('');
   
-  console.log(data, 'rakshti1234');
+  console.log(data, 'rakshit1234');
   useEffect(() => {
     console.log(productQnty, 'productQntyproductQntyproductQnty')
   }, [productQnty]);
@@ -95,7 +95,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const changeQuantityToCart = (
     id: string
   ) => {
-    setUpdateQuantityLoading(id);
+    // setUpdateQuantityLoading(id);
     setEditedId(id);
     !response.isLoading &&
       post({
@@ -113,6 +113,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   };
   
   useEffect(() => {
+    console.log("Rakshit1", data);
     const productQuantity=  data?.map((product : any) => 
     { const newObject = {
       id: parseInt(product?.id),
@@ -124,8 +125,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     }
       return newObject;
     });
+    console.log("Rakshit", productQuantity);
     setProductQnty(productQuantity);
-  }, [activeOrder]);
+  }, [activeOrder , data]);
 
 
   const columns = [
