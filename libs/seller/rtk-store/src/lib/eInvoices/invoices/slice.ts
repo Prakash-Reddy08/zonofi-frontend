@@ -6,7 +6,7 @@ export const InvoiceAdapter = createEntityAdapter({
   //@ts-ignore
   selectId: (invoices) => invoices?.id,
 });
-export const E_INVOICES_FEATURE_KEY = 'einvoicesData';
+const E_INVOICES_FEATURE_KEY = 'einvoicesData';
 
 const initialState = InvoiceAdapter.getInitialState()
 export const eInvoicesSelectors = InvoiceAdapter.getSelectors();
@@ -62,7 +62,7 @@ export const {
   getInvoicesFailed,
 } = eInvoicesSlice.actions;
 
-export const getEInvoicesSliceState = (rootState: RootState) =>
+const getEInvoicesSliceState = (rootState: RootState) =>
   rootState[E_INVOICES_FEATURE_KEY];
 
 export const getAllInvoices = createSelector(

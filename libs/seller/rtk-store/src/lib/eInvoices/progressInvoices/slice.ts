@@ -6,7 +6,7 @@ export const progressInvoiceAdapter = createEntityAdapter({
   selectId: (invoice) => invoice?.id,
 });
 const initialState = progressInvoiceAdapter.getInitialState();
-export const E_INVOICES_FEATURE_KEY = 'einvoicesData';
+const E_INVOICES_FEATURE_KEY = 'einvoicesData';
 export const progressInvoicesSelectors = progressInvoiceAdapter.getSelectors();
 
 export const progressInvoiceSlice = createSlice({
@@ -55,7 +55,7 @@ export const {
 
 export default progressInvoiceSlice.reducer;
 
-export const getEInvoicesSliceState = (rootState: RootState) =>
+const getEInvoicesSliceState = (rootState: RootState) =>
   rootState[E_INVOICES_FEATURE_KEY];
 
 export const getAllProgressInvoices = createSelector(
