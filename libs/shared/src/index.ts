@@ -39,3 +39,4 @@ export * from './lib/helpers/query-error-type';
 export * from './lib/pagination/pagination';
 export * from './lib/data-context/data-context';
 export * from './lib/dropdown-search/dropdown-search';
+export * from './lib/contexts/ThemeContext';

@@ -11,7 +11,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
-import { SharedDataProvider } from '@zonofi/shared';
+import { SharedDataProvider, ThemeContextProvider } from '@zonofi/shared';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -39,9 +39,11 @@ export default () => {
 
           <ReduxProvider store={store}>
             <PersistGate loading={null} persistor={persistor}>
-              <PaperProvider theme={ZonoDarkTheme}>
-                <Routes />
-              </PaperProvider>
+              <ThemeContextProvider>
+                <PaperProvider theme={ZonoDarkTheme}>
+                  <Routes />
+                </PaperProvider>
+              </ThemeContextProvider>
               <ToastComponent />
             </PersistGate>
           </ReduxProvider>

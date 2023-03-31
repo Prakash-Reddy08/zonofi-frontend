@@ -104,3 +104,13 @@ export interface DropDownOptions {
   icon?: React.ReactChild;
   id: string;
 }
+
+export interface AppTheme {
+  dark: Theme;
+  light: Theme;
+}
+
+export interface Theme {
+  primary: string;
+  secondary: string;
+}

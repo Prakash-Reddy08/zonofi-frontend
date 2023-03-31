@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -45,6 +45,7 @@ import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
+import { ThemeContext } from '@zonofi/shared';
 
 const Home = (props) => {
   const {
@@ -65,6 +66,8 @@ const Home = (props) => {
   } = props;
 
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipal);
+
+  const currentTheme = useContext(ThemeContext).theme;
 
   // const [currentFY, setCurrentFY] = useState({});
 
