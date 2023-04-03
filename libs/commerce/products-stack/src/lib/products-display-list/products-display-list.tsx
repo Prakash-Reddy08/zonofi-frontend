@@ -52,11 +52,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   const [focusedInputId, setFocusedInputId] = useState<string>();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [editedId, setEditedId] = useState('');
-  
-  console.log(data, 'rakshit1234');
-  useEffect(() => {
-    console.log(productQnty, 'productQntyproductQntyproductQnty')
-  }, [productQnty]);
 
   const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
@@ -71,26 +66,26 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       })
     );
   }  
-  const setUpdateQuantityLoading = (id?: string) => {
-      if (id) {
-        setProductQnty(
-          productQnty?.map((x) => {
-            return x.id === parseInt(id)
-              ? {
-                  ...x,
-                  addLoading: true,
-                }
-              : x;
-          })
-        );
-      } else {
-        setProductQnty(
-          productQnty?.map((x) => {
-            return x.addLoading ? { ...x, addLoading: false } : x;
-          })
-        );
-      }
-    };
+  // const setUpdateQuantityLoading = (id?: string) => {
+  //     if (id) {
+  //       setProductQnty(
+  //         productQnty?.map((x) => {
+  //           return x.id === parseInt(id)
+  //             ? {
+  //                 ...x,
+  //                 addLoading: true,
+  //               }
+  //             : x;
+  //         })
+  //       );
+  //     } else {
+  //       setProductQnty(
+  //         productQnty?.map((x) => {
+  //           return x.addLoading ? { ...x, addLoading: false } : x;
+  //         })
+  //       );
+  //     }
+  //   };
   
   const changeQuantityToCart = (
     id: string
@@ -113,7 +108,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   };
   
   useEffect(() => {
-    console.log("Rakshit1", data);
     const productQuantity=  data?.map((product : any) => 
     { const newObject = {
       id: parseInt(product?.id),
@@ -125,7 +119,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     }
       return newObject;
     });
-    console.log("Rakshit", productQuantity);
     setProductQnty(productQuantity);
   }, [activeOrder , data]);
 
@@ -616,7 +609,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               <div style={{ width: '5vw' }}>
                 <TouchableOpacity
                   onPress={async () => {          
-                    await updateQuantity(data?.id, '1');
+                    await updateQuantity(data?.id, minOrderQty);
                     changeQuantityToCart(data?.id);
                   }}
                 >
@@ -854,7 +847,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         data={data ?? []}
         isCustomer={false}
         navigation={(id: number) => {
-          _.some(activeOrder?.orderLine, ['productVariantId',id]) ? !response?.isLoading && setIsOpen(true) : '';
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+          !_.some(activeOrder?.orderLine, ['productVariantId',id]) ? !response?.isLoading && setIsOpen(true) : '';
           setSelectedId(id);
         }}
       />
