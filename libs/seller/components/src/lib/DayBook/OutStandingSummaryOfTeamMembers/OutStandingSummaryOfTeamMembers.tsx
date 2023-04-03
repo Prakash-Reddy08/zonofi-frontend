@@ -14,10 +14,7 @@ import {
   dayBookOperations,
   userOperations,
 } from '@zonofi/seller-store';
-import {
-  currencyFormat,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
@@ -39,7 +36,8 @@ const OutStandingSummaryOfTeamMembers = (props) => {
     async function getData() {
       await outstandingTeamMemberSummary({
         workspaceId: workspaceId,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
@@ -77,9 +75,10 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   const updateDaybookFilterInfo = () => {
     updateDateFilters(
       SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
@@ -92,7 +91,8 @@ const OutStandingSummaryOfTeamMembers = (props) => {
 
     const response = await downloadTemaMemberOutstandingSummary({
       workspaceId: workspaceId,
-      startDate: getFiscalDates().thisFiscalStart,
+      startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+        .thisFiscalStart,
       endDate: toDate,
       format: type,
     });

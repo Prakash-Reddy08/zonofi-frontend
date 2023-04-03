@@ -70,7 +70,10 @@ const OutStandingByRoute = ({
           ? `${moment(date?.startDate, 'DD/MM/YYYY').format(
               'YYYY-MM-DD'
             )} 00:00:00`
-          : `${getFiscalDates().thisFiscalStart} 00:00:00`,
+          : `${
+              getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+                .thisFiscalStart
+            } 00:00:00`,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
@@ -102,7 +105,7 @@ const OutStandingByRoute = ({
     fromDate =
       date?.type === 'Select Date'
         ? moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
-        : getFiscalDates().thisFiscalStart;
+        : getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY')).thisFiscalStart;
     const response = await downloadOutstandingSummary({
       sellerWorkspaceId: workspace?.id,
       startDate: fromDate,
