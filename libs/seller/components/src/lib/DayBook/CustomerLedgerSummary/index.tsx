@@ -45,7 +45,8 @@ const CustomerLedgerSummary = (props) => {
     async function getData() {
       const response = await customerLederSummary({
         workspaceId: workspaceId,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
       });
@@ -75,7 +76,8 @@ const CustomerLedgerSummary = (props) => {
 
     const response = await downloadCustomerLedgerSummary({
       workspaceId: workspaceId,
-      startDate: getFiscalDates().thisFiscalStart,
+      startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+        .thisFiscalStart,
       endDate: toDate,
       format: type,
     });

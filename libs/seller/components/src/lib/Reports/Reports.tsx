@@ -1,4 +1,3 @@
-//todo
 import { useLinkTo } from '@react-navigation/native';
 import moment from 'moment';
 import React from 'react';
@@ -7,12 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { connect } from 'react-redux';
 import { Header } from './Header';
 import Icon from 'react-native-easy-icon';
-import { getFiscalDates, updateDateFilters } from '../DayBook/helpers/helpers';
-import {
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  useAppSelector,
-} from '@zonofi/seller-store';
+import { getUserPreferencesState, useAppSelector } from '@zonofi/seller-store';
 
 const Reports = (props) => {
   const linkTo = useLinkTo();
