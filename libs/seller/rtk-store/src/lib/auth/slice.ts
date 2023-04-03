@@ -58,6 +58,7 @@ export const userSlice = createSlice({
     logOut(state) {
       state.isAuthenticated = initialUserAuthState.isAuthenticated;
       state.otp = initialUserAuthState.otp;
+      state.token = initialUserAuthState.token;
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
     },

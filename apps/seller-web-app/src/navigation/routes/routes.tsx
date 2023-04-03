@@ -877,7 +877,7 @@ function Routes() {
   }, [user]);
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-
+  console.log(isLoginScreenVisible, 'isLoginScreenVisible');
   return (
     <View
       style={{
@@ -914,20 +914,20 @@ function Routes() {
               animationEnabled: false,
             }}
           >
-            {isLoginScreenVisible && (
-              <Stack.Screen
-                name="AuthStack"
-                component={CreateLoginStackNavigator}
-              />
-            )}
-            {isLoginScreenVisible && isOnBoarding && (
-              <Stack.Screen
-                name="OnBoarding"
-                component={CreateOnBoardingStackNavigator}
-              />
-            )}
-            {!isLoginScreenVisible &&
-            !(workSpacesPresentInStore && !isSuccess) ? (
+            {isLoginScreenVisible ? (
+              <>
+                <Stack.Screen
+                  name="AuthStack"
+                  component={CreateLoginStackNavigator}
+                />
+                {isOnBoarding && (
+                  <Stack.Screen
+                    name="OnBoarding"
+                    component={CreateOnBoardingStackNavigator}
+                  />
+                )}
+              </>
+            ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen

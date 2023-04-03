@@ -85,19 +85,21 @@ const LoginOnBehalf = () => {
   }, [response]);
 
   useEffect(() => {
-    if (isWebPlatform) {
-      dispatch(clearSession);
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: '',
-          id: '',
-          workspaceId: '',
-        })
-      );
-      linkTo(`/admin/channels/chat?channelID=${channelId}`);
-      dispatch(removeEvents());
-    } else if (!isWebPlatform) {
-      linkTo('/admin');
+    if (workspaceResponse.isSuccess && workspaceResponse.data) {
+      if (isWebPlatform) {
+        dispatch(clearSession);
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: '',
+            id: '',
+            workspaceId: '',
+          })
+        );
+        linkTo(`/admin/home`);
+        dispatch(removeEvents());
+      } else if (!isWebPlatform) {
+        linkTo('/admin');
+      }
     }
   }, [workspaceResponse]);
 

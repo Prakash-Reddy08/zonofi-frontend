@@ -13,6 +13,7 @@ import {
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
+import { NavigationService } from '@zonofi/seller-utilities';
 
 const Menu = () => {
   const theme = useTheme() as any;
@@ -169,6 +170,7 @@ const Menu = () => {
         <TouchableOpacity
           onPress={() => {
             dispatch(logOut());
+            linkTo('/login');
           }}
           style={[styles['logout']]}
         >
