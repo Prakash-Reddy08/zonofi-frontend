@@ -26,7 +26,7 @@ import moment from 'moment-timezone';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import Card from '../ViewAll/Card';
-import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
+import { updateDateFilters } from '../helpers/helpers';
 import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
