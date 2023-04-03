@@ -71,8 +71,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
     async function getData() {
       await DueByRouteData({
         workspaceId: workspaceID,
-        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
-          .thisFiscalStart,
+        startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
