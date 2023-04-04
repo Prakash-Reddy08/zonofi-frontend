@@ -148,6 +148,9 @@ export const LedgerScreen: React.FC = () => {
             <LedgerList
               ledgers={response.data?.partyAccountBook}
               navigateToPaymentDetails={navigateToPaymentDetails}
+              isSales={
+                checkRouteType(principalWorkspaceDetails?.type) === 'sales'
+              }
             />
           )}
         </>
