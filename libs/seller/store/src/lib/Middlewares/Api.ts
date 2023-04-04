@@ -98,7 +98,7 @@ Api.interceptors.response.use(
       const originalRequest = error.config;
       const retryCount = cache.get(error.request.responseURL) || 0;
       console.log(retryCount, 'retryCount');
-      if (error.response.status === 401 && retryCount <= MAX_FAILED_REQUESTS) {
+      if (error.response.status === 401 && retryCount < MAX_FAILED_REQUESTS) {
         const tokens = authenticationTokenOperations.getAllTokens();
         if (
           !isTokenRefreshing &&
@@ -112,7 +112,7 @@ Api.interceptors.response.use(
             return Api.post('regenerate/token', tokens).then((res) => {
               if (res.status === 200) {
                 let failedRequestCount =
-                  cache.get(error.request.responseURL) || 0;
+                  cache.get(error.request.responseURL) || 1;
                 cache.set(error.request.responseURL, ++failedRequestCount);
 
                 dispatch(
