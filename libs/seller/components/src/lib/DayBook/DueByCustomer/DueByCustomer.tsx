@@ -31,7 +31,8 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
     async function getData() {
       fetch({
         workspaceId: workspaceID,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }

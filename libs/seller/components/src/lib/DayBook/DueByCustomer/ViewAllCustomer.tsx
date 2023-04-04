@@ -50,7 +50,8 @@ const ViewAllCustomer = () => {
     async function getData() {
       fetch({
         workspaceId: workspaceId,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
         sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'amount',
@@ -88,12 +89,12 @@ const ViewAllCustomer = () => {
     setDownloadType(type);
     setIsDownload(false);
     let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    toDate = moment(date?.endDate, 'DD/MM/YYYY');
 
     downloadFile({
       workspaceId: workspaceId,
-      startDate: getFiscalDates().thisFiscalStart,
-      endDate: toDate,
+      startDate: getFiscalDates(toDate).thisFiscalStart,
+      endDate: toDate.format('YYYY-MM-DD'),
       format: type,
     });
   };

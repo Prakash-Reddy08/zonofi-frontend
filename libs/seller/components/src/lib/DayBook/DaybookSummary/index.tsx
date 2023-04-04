@@ -35,7 +35,9 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
     fetch({
       workspaceId: workspaceId,
       daybookSummaryRequest: {
-        startDate: `${getFiscalDates().thisFiscalStart} 00:00:00`,
+        startDate: `${
+          getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY')).thisFiscalStart
+        } 00:00:00`,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )} 23:59:59`,

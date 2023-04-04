@@ -46,9 +46,10 @@ const ViewAllRoute = (props) => {
   const updateDaybookFilterInfo = () => {
     updateDateFilters(
       SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
@@ -58,7 +59,8 @@ const ViewAllRoute = (props) => {
     async function getData() {
       fetch({
         workspaceId: workspaceId,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
@@ -79,12 +81,12 @@ const ViewAllRoute = (props) => {
     setDownloadType(type);
     setIsDownload(false);
     let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    toDate = moment(date?.endDate, 'DD/MM/YYYY');
 
     downloadFile({
       workspaceId: workspaceId,
-      startDate: getFiscalDates().thisFiscalStart,
-      endDate: toDate,
+      startDate: getFiscalDates(toDate).thisFiscalStart,
+      endDate: toDate.format('YYYY-MM-DD'),
       format: type,
     });
   };

@@ -6,7 +6,7 @@ import CollectionBarChart from './ CollectionBarChart';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import _ from 'lodash';
-import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
+import { updateDateFilters } from '../helpers/helpers';
 import { useNavigation } from '@react-navigation/native';
 import {
   getDateFilters,

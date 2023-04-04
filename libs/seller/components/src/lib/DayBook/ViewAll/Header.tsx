@@ -6,7 +6,7 @@ import Popup from 'reactjs-popup';
 import DayPicker from '../DateFilter/DayPicker/DayPicker';
 import DayFilterPickerModal from '../DateFilter/DayFilterPickerModal/DayFilterPickerModal';
 import { DayFilterOption } from '../types/enum';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   getDateFilters,
   useAppSelector,
@@ -59,25 +59,28 @@ const Header = ({ title, ...props }) => {
     route.name === 'teamCollection' && props.setDateKey(true);
     updateDateFilters(
       SelectedDateFilterType.DAYBOOK,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
     updateDateFilters(
       SelectedDateFilterType.DUE_BY_CUSTOMER,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
     updateDateFilters(
       SelectedDateFilterType.DUE_BY_ROUTE,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
