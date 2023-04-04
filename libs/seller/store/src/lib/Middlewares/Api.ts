@@ -10,6 +10,8 @@ const API_ENDPOINT_INTEGRATION = envConfig.getConfigValue(
   'API_ENDPOINT_INTEGRATION'
 );
 let isTokenRefreshing = false;
+const MAX_FAILED_REQUESTS = 5;
+const cache = new Map();
 const requestQueue = [];
 
 function buildHeadersInstance() {
@@ -87,14 +89,15 @@ Api.interceptors.request.use(
 // response parse
 Api.interceptors.response.use(
   (response) => {
+    cache.get(response.config.baseURL + response.config.url) &&
+      cache.set(response.request, 0);
     return response;
   },
   (error) => {
     if (error.response) {
       const originalRequest = error.config;
-      const user = userOperations.getUser();
-
-      if (error.response.status === 401) {
+      const retryCount = cache.get(error.request.responseURL) || 0;
+      if (error.response.status === 401 && retryCount < MAX_FAILED_REQUESTS) {
         const tokens = authenticationTokenOperations.getAllTokens();
         if (
           !isTokenRefreshing &&
@@ -104,13 +107,13 @@ Api.interceptors.response.use(
             dispatch(userOperations.logout());
           } else {
             isTokenRefreshing = true;
-
-            return Api.post('regenerate/token', {
-              ...tokens,
-              workspaceId: user?.workspaceId,
-              //@ts-ignore
-            }).then((res) => {
+            //@ts-ignore
+            return Api.post('regenerate/token', tokens).then((res) => {
               if (res.status === 200) {
+                let failedRequestCount =
+                  cache.get(error.request.responseURL) || 1;
+                cache.set(error.request.responseURL, ++failedRequestCount);
+
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
                     param: 'token',
