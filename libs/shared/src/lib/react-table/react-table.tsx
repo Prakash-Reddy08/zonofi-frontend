@@ -111,6 +111,8 @@ export const ReactTable = (props: any) => {
                       paddingBottom: padding,
                     }}
                     {...cell.getCellProps()}
+                    onClick={(e) => props.excludeColumnIds.includes(cell.column.id) &&
+                    e.stopPropagation()}
                   >
                     {cell.render('Cell')}
                   </td>

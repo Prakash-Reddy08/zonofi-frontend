@@ -65,27 +65,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           : x;
       })
     );
-  }  
-  // const setUpdateQuantityLoading = (id?: string) => {
-  //     if (id) {
-  //       setProductQnty(
-  //         productQnty?.map((x) => {
-  //           return x.id === parseInt(id)
-  //             ? {
-  //                 ...x,
-  //                 addLoading: true,
-  //               }
-  //             : x;
-  //         })
-  //       );
-  //     } else {
-  //       setProductQnty(
-  //         productQnty?.map((x) => {
-  //           return x.addLoading ? { ...x, addLoading: false } : x;
-  //         })
-  //       );
-  //     }
-  //   };
+  }
   
   const changeQuantityToCart = (
     id: string
@@ -730,7 +710,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                       />
                     )
                   : null)}
-              {   isAllowedQnty && (
+              { !changeQuantity && (
                   <Icon
                     type="material"
                     name="check-circle"
@@ -740,13 +720,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   />
                 )}
               <input
-                // className={
-                //   (isAllowedQnty && changeQuantity)
-                //     ? 'editInputBoxSuccess'
-                //     : isAllowedMultiplier
-                //     ? 'editInputBoxFailed'
-                //     : 'editInputBox'
-                // }
                 className= { !changeQuantity? 'editInputBox' : 'editInputBoxFailed'}
                 onChange={(e) => {
                   updateQuantity(data?.id, e.target.value);
@@ -847,10 +820,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         data={data ?? []}
         isCustomer={false}
         navigation={(id: number) => {
-          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-          !_.some(activeOrder?.orderLine, ['productVariantId',id]) ? !response?.isLoading && setIsOpen(true) : '';
-          setSelectedId(id);
+          setIsOpen(true);
+          setSelectedId(id);  
         }}
+        excludeColumnIds= {['addToCart']}
       />
     </View>
   );
@@ -858,7 +831,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
 
 const styles = StyleSheet.create({
   counterContainer: {
-    flexDirection: 'row',
+    flexDirection: 'row', 
     backgroundColor: colors.onyx.color,
     borderRadius: 6,
     justifyContent: 'center',
