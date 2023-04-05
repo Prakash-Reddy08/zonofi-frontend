@@ -304,8 +304,6 @@ const SalesHeader = ({ disable = false }) => {
                   navigateTo('invoices');
                 })}
                 {tab('Products', products, () => {
-                  dispatchSearchKey('');
-                  setText('');
                   navigateTo('products');
                 })}
                 {tab('Schemes', schemesApp, () => {

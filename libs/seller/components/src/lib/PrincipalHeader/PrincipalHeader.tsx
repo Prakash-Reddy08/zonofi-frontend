@@ -48,8 +48,7 @@ const PrincipalHeader = ({ disable = false }) => {
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [isSearchActive, setIsSearchActive] = useState(false);
-  const [searchKey] = useState('');
-  const [text, setText] = useState(searchKey);
+  const [text, setText] = useState('');
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const cartCount = 10;
