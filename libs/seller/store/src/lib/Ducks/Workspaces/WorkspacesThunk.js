@@ -39,57 +39,57 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
       // dispatch(getWorkspacesSuccess({ workspaces: workspaces }));
       let i = 0;
       for (i = 0; i < workspaces?.length; i++) {
-        workspaces[i].isInZonoMoney = true;
-        workspaces[i].isPaymentInvoicesAvailable = true;
-        // const response1 = await Api.get(
-        //   `invoiceservice/kyc?workspaceId=${workspaces[i].id}`
-        // );
-        // if (response1 && response1.status === 200) {
-        //   workspaces[i].isInZonoMoney =
-        //     response1.data?.kycStatus === 'APPROVED';
-        //   if (workspaces[i].isInZonoMoney) {
-        //     const payloadInvoice = {
-        //       endDate: `${moment()
-        //         .endOf('year')
-        //         .format('YYYY-MM-DD')} 23:59:59`,
-        //       startDate: `${moment()
-        //         .startOf('year')
-        //         .format('YYYY-MM-DD')} 00:00:00`,
-        //       isNoNeedToDispatch: true,
-        //       pageNo: 1,
-        //       pageSize: 1,
-        //       workspaceId: workspaces[i].id,
-        //     };
-        //     const params = _pickBy({ pageNo: 1, pageSize: 1 }, _identity);
-        //     const queryParams = Object.keys(params)
-        //       .map((key) => {
-        //         const qString = [];
-        //         if (Array.isArray(params[key])) {
-        //           //@ts-ignore
-        //           for (let index = 0; index < params[key].length; index++) {
-        //             const value = params[key][index];
-        //             qString.push(
-        //               `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-        //             );
-        //           }
-        //           return qString.join('&');
-        //         }
-        //         return `${encodeURIComponent(key)}=${encodeURIComponent(
-        //           params[key]
-        //         )}`;
-        //       })
-        //       .join('&');
-        //     const responseInvoice = await Api.get(
-        //       `invoiceservice/invoices/${workspaces[i].id}?${queryParams}`
-        //     );
-        //     if (responseInvoice && responseInvoice.status === 200) {
-        //       //@ts-ignore
-        //       paymentInvoiceOperations.getPaymentInvoiceRecords(payloadInvoice);
-        //       workspaces[i].isPaymentInvoicesAvailable =
-        //         responseInvoice.data.totalInvoices > 0;
-        //     }
-        //   }
-        // }
+        // workspaces[i].isInZonoMoney = true;
+        // workspaces[i].isPaymentInvoicesAvailable = true;
+        const response1 = await Api.get(
+          `invoiceservice/kyc?workspaceId=${workspaces[i].id}`
+        );
+        if (response1 && response1.status === 200) {
+          workspaces[i].isInZonoMoney =
+            response1.data?.kycStatus === 'APPROVED';
+          if (workspaces[i].isInZonoMoney) {
+            const payloadInvoice = {
+              endDate: `${moment()
+                .endOf('year')
+                .format('YYYY-MM-DD')} 23:59:59`,
+              startDate: `${moment()
+                .startOf('year')
+                .format('YYYY-MM-DD')} 00:00:00`,
+              isNoNeedToDispatch: true,
+              pageNo: 1,
+              pageSize: 1,
+              workspaceId: workspaces[i].id,
+            };
+            const params = _pickBy({ pageNo: 1, pageSize: 1 }, _identity);
+            const queryParams = Object.keys(params)
+              .map((key) => {
+                const qString = [];
+                if (Array.isArray(params[key])) {
+                  //@ts-ignore
+                  for (let index = 0; index < params[key].length; index++) {
+                    const value = params[key][index];
+                    qString.push(
+                      `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                    );
+                  }
+                  return qString.join('&');
+                }
+                return `${encodeURIComponent(key)}=${encodeURIComponent(
+                  params[key]
+                )}`;
+              })
+              .join('&');
+            const responseInvoice = await Api.get(
+              `invoiceservice/invoices/${workspaces[i].id}?${queryParams}`
+            );
+            if (responseInvoice && responseInvoice.status === 200) {
+              //@ts-ignore
+              paymentInvoiceOperations.getPaymentInvoiceRecords(payloadInvoice);
+              workspaces[i].isPaymentInvoicesAvailable =
+                responseInvoice.data.totalInvoices > 0;
+            }
+          }
+        }
       }
 
       const channels = [];

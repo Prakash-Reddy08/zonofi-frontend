@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { Api } from '@zonofi/seller-helpers';
 import { Customers, ProductsDivisions, ProductsFacets, Routes } from './model';
+import { Api } from '../../Middlewares';
 
 export const customersList = createAsyncThunk(
   'customers/all',
