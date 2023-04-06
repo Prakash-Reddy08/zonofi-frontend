@@ -8,7 +8,6 @@ import { dispatch, store } from '../root/root';
 import { authenticationTokenOperations } from '../Ducks';
 import { envConfig, createUUID } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import { Strings } from '@zonofi/shared';
 // import { AlertMessage } from '@zonofi/shared';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
@@ -17,6 +16,7 @@ const API_ENDPOINT_INTEGRATION = envConfig.getConfigValue(
 );
 let isTokenRefreshing = false;
 const MAX_FAILED_REQUESTS = 5;
+const RETRY_AFTER_TIME_WINDOW = 30;
 const requestQueue = [];
 
 function buildHeadersInstance() {
@@ -124,7 +124,7 @@ Api.interceptors.response.use(
         retryPolicy.count < MAX_FAILED_REQUESTS &&
         retryPolicy.time >=
           moment()
-            .subtract(parseInt(Strings.TimeoutInMins), 'minutes')
+            .subtract(RETRY_AFTER_TIME_WINDOW, 'minutes')
             .valueOf()
       ) {
         const tokens = authenticationTokenOperations.getAllTokens();
@@ -145,7 +145,7 @@ Api.interceptors.response.use(
                     id: error.request.responseURL,
                     params: {
                       count: ++failedRequestCount,
-                      time: 123,
+                      time: retryPolicy.time,
                     },
                   })
                 );
