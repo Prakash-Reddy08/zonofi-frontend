@@ -52,12 +52,10 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
               return '4vw';
           }
         };
-        let backgroundColor 
-        const marginLeft = headerText === 'Title' || headerText === 'Master Data Title' ? -160 : -50
-      if (headerText === 'Master Data Title' || headerText === 'Master SKU') {
-        backgroundColor = '#21222B'
-      }
-
+        let marginLeft = headerText === 'Title' || headerText === 'Master Data Title' ? -207 : -50
+        if (headerText === 'SKU') {
+          marginLeft = -125
+        }
         return (
           <p
             style={{
@@ -65,8 +63,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
               ...fontConfig.default.regular,
               marginLeft,
               color: colors.manatee.color,
-              width: renderWidth(),
-              backgroundColor,
+              width: renderWidth()
             }}
           >
             {headerText}
@@ -173,7 +170,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   textAlign: 'left',
                   fontSize: '14px',
                   ...fontConfig.default.regular,
-                  marginLeft: -95,
+                  marginLeft: -145,
                 }}
               >
                 {data.title}
@@ -193,7 +190,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   textAlign: 'left',
                   fontSize: '14px',
                   ...fontConfig.default.regular,
-                  marginLeft: 14,
+                  marginLeft: -60,
                 }}
               >
                 {data.sku}
@@ -211,7 +208,7 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                   style={{
                     flexDirection: 'column',
                     position: 'absolute',
-                    left: '38%',
+                    left: '41%',
                     top: 0,
                     height: height,
                     width: '35vw',   
@@ -261,7 +258,8 @@ export const ImportDataList: React.FC<ImportDataTableProps> = ({
                       backgroundColor: '#1A1B22',
                       border: '1px solid #E85B49',
                       borderRadius: 5,
-                      position: 'relative',
+                      position: 'absolute',
+                      left: '41%',
                     }}
                   />
                   <div 
