@@ -14,6 +14,8 @@ export {
   getToastState,
   updateBankDetails,
   getBankAccountDetails,
+  getUrlRetryCountList,
+  updateUrlRetryCountList,
 } from './userPreferencesSlice';
 export {
   getPaymentPreferences,

@@ -9,6 +9,7 @@ import {
   PaymentPreferences,
   Toast,
   CustomerBankDetails,
+  urlRetryCount
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -27,6 +28,7 @@ export interface UserPreferencesState {
     route: string;
     queryParams: string;
   };
+  urlRetryCountList : urlRetryCount[];
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -165,6 +167,7 @@ const initialState: UserPreferencesState = {
     route: '',
     queryParams: '',
   },
+  urlRetryCountList : [],
 };
 
 const userPreferencesSlice = createSlice({
@@ -213,6 +216,10 @@ const userPreferencesSlice = createSlice({
       action: PayloadAction<{ route: string; queryParams: string }>
     ) {
       state.commerceAppParams = action.payload;
+    },
+    updateUrlRetryCountList(state, action: PayloadAction<urlRetryCount[]>) {
+      console.log("Rakshit12345");
+      state.urlRetryCountList = action.payload;
     },
   },
 });
@@ -285,6 +292,14 @@ export const getCommerceAppParams = createSelector(
     state?.userPreferencesData?.userPreferences?.commerceAppParams,
   (commerceAppParams: { route: string; queryParams: string }) => {
     return commerceAppParams;
+  },
+);
+
+export const getUrlRetryCountList = createSelector(
+  (state: RootState) => state?.userPreferencesData?.userPreferences?.urlRetryCountList,
+  (urlRetryCountList : urlRetryCount[]) => {
+    console.log("Rakshit123456", urlRetryCountList);
+    return urlRetryCountList;
   }
 );
 
@@ -301,6 +316,7 @@ export const {
   hideToast,
   updateBankDetails,
   updateCommerceAppParams,
+  updateUrlRetryCountList,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

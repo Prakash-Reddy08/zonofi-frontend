@@ -37,6 +37,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
+  console.log("Rakshit12345",store.getState(),getRefreshToken(store.getState()));
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
@@ -55,6 +56,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       api,
       extraOptions
     );
+    console.log("Rakshit1234",refreshResult);
     if (refreshResult.data) {
       //@ts-ignore
       const tokens: RefreshTokenResponse = refreshResult.data;
