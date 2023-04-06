@@ -9,7 +9,6 @@ import {
   PaymentPreferences,
   Toast,
   CustomerBankDetails,
-  urlRetryCount
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -28,7 +27,12 @@ export interface UserPreferencesState {
     route: string;
     queryParams: string;
   };
-  urlRetryCountList : urlRetryCount[];
+  retryPolicies: {
+    [id: string]: {
+      count: number;
+      time: number;
+    };
+  };
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -167,7 +171,7 @@ const initialState: UserPreferencesState = {
     route: '',
     queryParams: '',
   },
-  urlRetryCountList : [],
+  retryPolicies: {},
 };
 
 const userPreferencesSlice = createSlice({
@@ -217,9 +221,17 @@ const userPreferencesSlice = createSlice({
     ) {
       state.commerceAppParams = action.payload;
     },
-    updateUrlRetryCountList(state, action: PayloadAction<urlRetryCount[]>) {
-      console.log("Rakshit12345");
-      state.urlRetryCountList = action.payload;
+    updateRetryPolicy(
+      state,
+      action: PayloadAction<{
+        id: string;
+        params: {
+          count: number;
+          time: number;
+        };
+      }>
+    ) {
+      state.retryPolicies[action.payload.id] = action.payload.params;
     },
   },
 });
@@ -292,14 +304,16 @@ export const getCommerceAppParams = createSelector(
     state?.userPreferencesData?.userPreferences?.commerceAppParams,
   (commerceAppParams: { route: string; queryParams: string }) => {
     return commerceAppParams;
-  },
+  }
 );
 
-export const getUrlRetryCountList = createSelector(
-  (state: RootState) => state?.userPreferencesData?.userPreferences?.urlRetryCountList,
-  (urlRetryCountList : urlRetryCount[]) => {
-    console.log("Rakshit123456", urlRetryCountList);
-    return urlRetryCountList;
+const selectItems = (state) =>
+  state?.userPreferencesData?.userPreferences?.retryPolicies;
+const selectFilter = (state, filter) => filter;
+export const selectRetryPolicy = createSelector(
+  [selectItems, selectFilter],
+  (items, filter: string) => {
+    return items[filter];
   }
 );
 
@@ -316,7 +330,7 @@ export const {
   hideToast,
   updateBankDetails,
   updateCommerceAppParams,
-  updateUrlRetryCountList,
+  updateRetryPolicy,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

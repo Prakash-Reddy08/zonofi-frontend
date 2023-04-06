@@ -1,10 +1,14 @@
 import axios from 'axios';
-import { urlRetryCount, userOperations, userPreferenceOperations} from '../Ducks';
-import { dispatch , store} from '../root/root';
+import {
+  updateRetryPolicy,
+  userOperations,
+  userPreferenceOperations,
+} from '../Ducks';
+import { dispatch, store } from '../root/root';
 import { authenticationTokenOperations } from '../Ducks';
 import { envConfig, createUUID } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import {Strings} from '@zonofi/shared';
+import { Strings } from '@zonofi/shared';
 // import { AlertMessage } from '@zonofi/shared';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
@@ -90,25 +94,41 @@ Api.interceptors.request.use(
 // response parse
 Api.interceptors.response.use(
   (response) => {
-    const cache = userPreferenceOperations.getUrlRetryCountList(store.getState());
-    const errorIndex : number= cache?.findIndex(errorLog => errorLog.url === response.config.baseURL + response.config.url);
-    if(errorIndex !== -1 && errorIndex !== undefined){
-    cache[errorIndex].retry = 0;
-    cache[errorIndex].firstErrorTime = 0;
-    dispatch(userPreferenceOperations.updateUrlRetryCountList(cache));   
+    const retryPolicy = userPreferenceOperations.selectRetryPolicy(
+      store.getState(),
+      response.config.baseURL + response.config.url
+    );
+
+    if (retryPolicy) {
+      dispatch(
+        updateRetryPolicy({
+          id: response.config.baseURL + response.config.url,
+          params: {
+            count: 0,
+            time: 123,
+          },
+        })
+      );
     }
     return response;
   },
   (error) => {
     if (error.response) {
-      const cache = userPreferenceOperations.getUrlRetryCountList(store.getState());
+      const retryPolicy = userPreferenceOperations.selectRetryPolicy(
+        store.getState(),
+        error.request.responseURL
+      );
       const originalRequest = error.config;
-      const errorStored : urlRetryCount = cache?.find(errorLog => errorLog.url === error.request.responseURL) || {url: error.request.responseURL, retry: 0, firstErrorTime: moment().valueOf()};
-      const retryCount = errorStored?.retry || 0;
-      console.log(retryCount, 'retryCount');
-      const firstErrorTime = errorStored?.firstErrorTime || moment().valueOf();
-      const minErrorTime = moment().subtract(parseInt(Strings.TimeoutInMins),'minutes').valueOf();
-      if (error.response.status === 401 && retryCount < MAX_FAILED_REQUESTS && firstErrorTime >= minErrorTime) {
+      const retryCount = retryPolicy?.count || 0;
+      const retryWindow = retryPolicy?.time || moment().valueOf();
+      if (
+        error.response.status === 401 &&
+        retryCount < MAX_FAILED_REQUESTS &&
+        retryWindow >=
+          moment()
+            .subtract(parseInt(Strings.TimeoutInMins), 'minutes')
+            .valueOf()
+      ) {
         const tokens = authenticationTokenOperations.getAllTokens();
         if (
           !isTokenRefreshing &&
@@ -121,13 +141,16 @@ Api.interceptors.response.use(
             //@ts-ignore
             return Api.post('regenerate/token', tokens).then((res) => {
               if (res.status === 200) {
-                // let failedRequestCount =
-                //   cache.get(error.request.responseURL) || 1;
-                // cache.set(error.request.responseURL, ++failedRequestCount);
-                errorStored.retry = retryCount + 1;
-                const errorIndex : number= cache?.findIndex(errorLog => errorLog.url === error.request.responseURL);
-                errorIndex !== -1 && errorIndex !== undefined ? cache[errorIndex].retry = retryCount + 1 : cache.push(errorStored); 
-                dispatch(userPreferenceOperations.updateUrlRetryCountList(cache));  
+                let failedRequestCount = retryPolicy?.count || 1;
+                dispatch(
+                  updateRetryPolicy({
+                    id: error.request.responseURL,
+                    params: {
+                      count: ++failedRequestCount,
+                      time: 123,
+                    },
+                  })
+                );
 
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({

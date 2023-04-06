@@ -104,8 +104,3 @@ export interface CustomerBankDetails {
   IFSCCode: string;
   bankName: string;
 }
-export interface urlRetryCount{
-  url : string,
-  retry : number,
-  firstErrorTime : number,
-}
