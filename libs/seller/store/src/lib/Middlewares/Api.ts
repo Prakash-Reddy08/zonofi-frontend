@@ -98,14 +98,13 @@ Api.interceptors.response.use(
       store.getState(),
       response.config.baseURL + response.config.url
     );
-
     if (retryPolicy) {
       dispatch(
         updateRetryPolicy({
           id: response.config.baseURL + response.config.url,
           params: {
             count: 0,
-            time: 123,
+            time: moment().valueOf(),
           },
         })
       );
@@ -119,12 +118,11 @@ Api.interceptors.response.use(
         error.request.responseURL
       );
       const originalRequest = error.config;
-      const retryCount = retryPolicy?.count || 0;
-      const retryWindow = retryPolicy?.time || moment().valueOf();
+
       if (
         error.response.status === 401 &&
-        retryCount < MAX_FAILED_REQUESTS &&
-        retryWindow >=
+        retryPolicy.count < MAX_FAILED_REQUESTS &&
+        retryPolicy.time >=
           moment()
             .subtract(parseInt(Strings.TimeoutInMins), 'minutes')
             .valueOf()

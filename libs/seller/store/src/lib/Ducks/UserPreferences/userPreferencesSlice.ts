@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import moment from 'moment-timezone';
+import moment from 'moment';
 import { RootState } from '../../root/ReduxStore';
 import {
   SelectedDateFilter,
@@ -307,13 +307,18 @@ export const getCommerceAppParams = createSelector(
   }
 );
 
-const selectItems = (state) =>
-  state?.userPreferencesData?.userPreferences?.retryPolicies;
-const selectFilter = (state, filter) => filter;
 export const selectRetryPolicy = createSelector(
-  [selectItems, selectFilter],
+  [
+    (state) => state?.userPreferencesData?.userPreferences?.retryPolicies,
+    (state, filter) => filter,
+  ],
   (items, filter: string) => {
-    return items[filter];
+    return (
+      items[filter] || {
+        count: 0,
+        time: moment().valueOf(),
+      }
+    );
   }
 );
 
