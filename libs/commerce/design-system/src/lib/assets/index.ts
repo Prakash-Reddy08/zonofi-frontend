@@ -32,6 +32,7 @@ import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
 import ArrowDown from './pngs/arrowDown.png';
 import ArrowUp from './pngs/arrowUp.png';
+import FilterIcon from './svgs/FilterIcon';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -41,6 +42,7 @@ export const SVGS = {
   SearchIcon: SearchIcon,
   DropDown: DropDown,
   Filter: Filter,
+  FilterIcon: FilterIcon,
   Sort: Sort,
   LeftArrowCircleIcon: LeftArrowCircleIcon,
   rightArrowCircleIconActive: rightArrowCircleIconActive,
