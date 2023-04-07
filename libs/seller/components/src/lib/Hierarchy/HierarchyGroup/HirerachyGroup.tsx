@@ -64,7 +64,7 @@ const HirerachyGroup = () => {
       let childGroup = getParentGroupID(dimensionArray, prevParentId);
       prevParentId = childGroup.id;
       level = level + 1;
-      childGroup.level = level;
+      childGroup = { ...childGroup, level: level };
       lineage = childGroup.lineage;
       arr.push(childGroup);
     }

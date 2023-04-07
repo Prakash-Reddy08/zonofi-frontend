@@ -16,7 +16,6 @@ import { SVGS } from '../../Assets';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
 import { BlurView } from '../../BlurView';
-import ProvideContactModal from '../ProvideContactModal';
 import _ from 'lodash';
 import {
   useLazyGetCustomerByIdQuery,

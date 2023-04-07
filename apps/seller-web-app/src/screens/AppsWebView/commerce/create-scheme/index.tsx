@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { LoadingSpinner } from '@zonofi/shared';
 import {
   getLinkedWorkspaces,
-  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
   getToken,
   getWorkspace,
   useAppSelector,
@@ -11,7 +11,7 @@ import {
 import { useRoute } from '@react-navigation/native';
 
 const CommerceCreateScheme: React.FC = () => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(

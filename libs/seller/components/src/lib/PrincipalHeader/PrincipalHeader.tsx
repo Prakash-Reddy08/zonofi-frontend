@@ -28,13 +28,12 @@ import {
   getWorkspace,
   getLinkedWorkspaces,
   getActiveOrder,
+  toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { colors, getConfigValue } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 const PrincipalHeader = ({ disable = false }) => {
-  const activeOrder = useAppSelector(getActiveOrder);
-  console.log('activeOrder', activeOrder);
   const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
   const route = useRoute() as any;
@@ -51,7 +50,8 @@ const PrincipalHeader = ({ disable = false }) => {
   const [text, setText] = useState('');
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const cartCount = 10;
+  const activeOrder = useAppSelector(getActiveOrder);
+  const cartCount = activeOrder?.orderLine?.length ?? 0;
   // const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
   //   useRTKStore();
   // const commerceAppParams = useAppSelector(getCommerceAppParams);
@@ -264,7 +264,7 @@ const PrincipalHeader = ({ disable = false }) => {
                   />
                 )}
               </View>
-              <View style={{ marginLeft: '20%' }}>
+              <View style={{ marginLeft: '15%' }}>
                 <Text
                   style={[
                     fonts.regular,
@@ -380,7 +380,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('checkBook', {
                     id: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
@@ -410,7 +410,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
                     ? navigateTo('orders')
@@ -437,7 +437,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('claims');
                 }}
@@ -462,7 +462,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('products');
                 }}
@@ -488,7 +488,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('schemes');
                 }}
@@ -516,75 +516,82 @@ const PrincipalHeader = ({ disable = false }) => {
           )}
         </View>
       </Animated.View>
-      {products && (
-        <View
-          style={{
-            marginHorizontal: '3%',
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          {!isSearchActive ? (
-            <>
-              <TouchableOpacity
-                onPress={() => {
-                  setIsSearchActive(true);
-                }}
-                style={styles.searchButton}
-              >
-                <img src={SVGS.SearchIcon} />
-              </TouchableOpacity>
-              <SmartFilter
-                listInputItemOptions={[ListInputItemOptions.products]}
-              />
-            </>
-          ) : (
-            renderSearch()
-          )}
-        </View>
-      )}
-      <TouchableOpacity
+      <View
         style={{
-          backgroundColor: '#34353E',
-          padding: 10,
-          flexDirection: 'column',
-          justifyContent: 'center',
+          flexDirection: 'row',
           alignItems: 'center',
-          borderRadius: 10,
-          marginRight: 60,
         }}
-        disabled={cartCount === 0}
-        // onPress={dispatchToggleCartModal}
       >
-        {cartCount > 0 && (
+        {products && (
           <View
             style={{
-              backgroundColor: '#EB7554',
-              height: 30,
-              width: 30,
-              borderRadius: 25,
-              alignSelf: 'flex-end',
-              marginLeft: 22,
-              position: 'absolute',
-              top: -7,
-              left: 11,
-              justifyContent: 'center',
+              marginHorizontal: '3%',
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
-            <Text
-              style={{
-                color: '#ffffff',
-                textAlign: 'center',
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              {cartCount}
-            </Text>
+            {!isSearchActive ? (
+              <>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsSearchActive(true);
+                  }}
+                  style={styles.searchButton}
+                >
+                  <img src={SVGS.SearchIcon} />
+                </TouchableOpacity>
+                <SmartFilter
+                  listInputItemOptions={[ListInputItemOptions.products]}
+                />
+              </>
+            ) : (
+              renderSearch()
+            )}
           </View>
         )}
-        <Icon name="shopping-cart" type="feather" color="white" size={22} />
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#34353E',
+            padding: 10,
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderRadius: 10,
+            marginRight: 60,
+          }}
+          disabled={cartCount === 0}
+          onPress={() => dispatch(toggleCartModal())}
+        >
+          {cartCount > 0 && (
+            <View
+              style={{
+                backgroundColor: '#EB7554',
+                height: 30,
+                width: 30,
+                borderRadius: 25,
+                alignSelf: 'flex-end',
+                marginLeft: 22,
+                position: 'absolute',
+                top: -7,
+                left: 11,
+                justifyContent: 'center',
+              }}
+            >
+              <Text
+                style={{
+                  color: '#ffffff',
+                  textAlign: 'center',
+                  fontWeight: 600,
+                  fontSize: 14,
+                }}
+              >
+                {cartCount}
+              </Text>
+            </View>
+          )}
+          <Icon name="shopping-cart" type="feather" color="white" size={22} />
+        </TouchableOpacity>
+      </View>
     </View>
   ) : (
     <View style={[styles.mainView]}>

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { getCSVDocumentAsync, LoadingSpinner } from '@zonofi/shared';
 import {
   getLinkedWorkspaces,
-  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
   getToken,
   getWorkspace,
   UploadTypes,
@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-components';
 
 const CommerceProducts: React.FC = () => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(

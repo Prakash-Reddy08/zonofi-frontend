@@ -47,7 +47,6 @@ import {
   UploadTypes,
   FilterInputs,
   StringInputItemOptions,
-  InputItem,
   ListInputItemOptions,
   getAppliedFilters,
   ArithmeticOperatorInputOptions,
@@ -155,6 +154,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isFilter, setIsFilter] = useState(false);
   console.log(data, 'sms');
 
   useEffect(() => {
@@ -503,30 +503,30 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         ?.filter((x) => x.selected)
         .map((x) => x.id);
     const pendingAmount =
-      appliedFilters?.arithmeticOperatorInputItem &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
       ].value === 0 &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
       ].operator === 'lt'
         ? ''
-        : appliedFilters?.arithmeticOperatorInputItem
-        ? appliedFilters?.arithmeticOperatorInputItem[
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ].value.toString()
         : '';
     const pendingAmountOperation =
-      appliedFilters?.arithmeticOperatorInputItem &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
       ].value === 0 &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
       ].operator === 'lt'
         ? ''
-        : appliedFilters?.arithmeticOperatorInputItem
-        ? appliedFilters?.arithmeticOperatorInputItem[
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ].operator
         : '';
@@ -830,7 +830,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         style={[
           styles.invoiceTable,
           {
-            height: appliedFilters ? '72.173%' : '79.173%',
+            height: isFilter ? '72.173%' : '79.173%',
           },
         ]}
       >

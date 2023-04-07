@@ -72,6 +72,8 @@ const ReceivingPaymentsScreen: React.FC = () => {
   const [receivedAmount, setReceivedAmount] = useState('');
   const [receivedAmountOperation, setReceivedAmountOperation] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isFilter, setIsFilter] = useState(false);
+
   const updateReceivePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateDateFilter({
@@ -239,6 +241,11 @@ const ReceivingPaymentsScreen: React.FC = () => {
     setTeamMemberIds(teamMemberIds);
     setReceivedAmount(receivedAmount);
     setReceivedAmountOperation(receivedAmountOperation);
+    let temp = false;
+    [teamMemberIds, receivedAmount, receivedAmountOperation].map(
+      (x) => temp || !_.isEmpty(x)
+    );
+    setIsFilter(temp);
   };
 
   // const appliedFilterState = (filters: FilterInputs) => {
@@ -386,7 +393,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
       <View
         style={[
           styles.tranasactionTableView,
-          { height: appliedFilters ? '76%' : '81%' },
+          { height: isFilter ? '76%' : '81%' },
         ]}
       >
         {isLoading ? (

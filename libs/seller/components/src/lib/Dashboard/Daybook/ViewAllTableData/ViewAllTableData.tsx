@@ -20,16 +20,20 @@ import {
   useTriggerShareEventMutation,
   useFilterInvoicesMutation,
   useLazyGetCommunicationTemplateQuery,
+  FilterInputs,
+  StringInputItemOptions,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
 import { AlertMessage } from '../../../AlertMessage';
 import _isUndefined from 'lodash/isUndefined';
-import { FilterInputs, AppliedFiltersView } from '../../../InvoiceFilter';
 import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
 import { downloadText } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../../../SmartFilter';
 
 interface SelectState {
   value: string;
@@ -150,28 +154,56 @@ const ViewAllTableData = () => {
       type: 'L',
     };
     await getPaymentsDaybookData(payloadObj);
-    if (paymentsDaybookData.isSuccess) {
-      setData(paymentsDaybookData?.data?.payments);
-      setRecordRanges({
-        startRecord: paymentsDaybookData?.data?.startRecord,
-        endRecord: paymentsDaybookData?.data?.endRecord,
-        totalRecords: paymentsDaybookData?.data?.total,
-      });
-      setIsLoading(false);
-    } else {
-      setIsLoading(false);
-      AlertMessage(
-        'Warning',
-        //@ts-ignore
-        paymentsDaybookData?.data?.message,
-        false,
-        8000,
-        false,
-        '',
-        true
-      );
-    }
   };
+
+  useEffect(() => {
+    if (route.name === 'due') {
+      if (invoiceDaybookData.isSuccess) {
+        setRecordRanges({
+          startRecord: invoiceDaybookData?.data?.startRecord,
+          endRecord: invoiceDaybookData?.data?.endRecord,
+          totalRecords: invoiceDaybookData?.data?.totalInvoices,
+        });
+        updateSelectedState(invoiceDaybookData?.data?.invoices);
+        setSummary({
+          ...invoiceDaybookData?.data?.summary,
+          totalInvoices: invoiceDaybookData?.data?.totalInvoices,
+        });
+      } else if (invoiceDaybookData.isError) {
+        AlertMessage(
+          'Warning',
+          //@ts-ignore
+          invoiceDaybookData?.data?.message,
+          false,
+          8000,
+          false,
+          '',
+          true
+        );
+      }
+    } else {
+      if (paymentsDaybookData.isSuccess) {
+        setData(paymentsDaybookData?.data?.payments);
+        setRecordRanges({
+          startRecord: paymentsDaybookData?.data?.startRecord,
+          endRecord: paymentsDaybookData?.data?.endRecord,
+          totalRecords: paymentsDaybookData?.data?.total,
+        });
+      } else if (paymentsDaybookData.isError) {
+        AlertMessage(
+          'Warning',
+          //@ts-ignore
+          paymentsDaybookData?.data?.message,
+          false,
+          8000,
+          false,
+          '',
+          true
+        );
+      }
+    }
+    setIsLoading(false);
+  }, [route, paymentsDaybookData, invoiceDaybookData]);
 
   const getChequeDepositedData = async () => {
     setIsLoading(true);
@@ -198,7 +230,7 @@ const ViewAllTableData = () => {
         totalRecords: paymentsDaybookData?.data?.total,
       });
       setIsLoading(false);
-    } else {
+    } else if (paymentsDaybookData.isError) {
       setIsLoading(false);
       AlertMessage(
         'Warning',
@@ -229,32 +261,6 @@ const ViewAllTableData = () => {
       sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     await getInvoicesDaybookData(payloadObj);
-    if (invoiceDaybookData.isSuccess) {
-      setRecordRanges({
-        startRecord: invoiceDaybookData?.data?.startRecord,
-        endRecord: invoiceDaybookData?.data?.endRecord,
-        totalRecords: invoiceDaybookData?.data?.totalInvoices,
-      });
-      updateSelectedState(invoiceDaybookData?.data?.invoices);
-      setSummary({
-        ...invoiceDaybookData?.data?.summary,
-        totalInvoices: invoiceDaybookData?.data?.totalInvoices,
-      });
-
-      setIsLoading(false);
-    } else {
-      setIsLoading(false);
-      AlertMessage(
-        'Warning',
-        //@ts-ignore
-        invoiceDaybookData?.data?.message,
-        false,
-        8000,
-        false,
-        '',
-        true
-      );
-    }
   };
 
   const getHeaderTitle = (name: string) => {
@@ -271,6 +277,7 @@ const ViewAllTableData = () => {
   };
 
   const goBack = () => {
+    console.log(window.history, 'History');
     window.history.back();
   };
 
@@ -327,7 +334,7 @@ const ViewAllTableData = () => {
           selected: false,
         }))
       );
-    } else {
+    } else if (smsResponse.isError) {
       AlertMessage('SMS Failed', 'Something Went wrong...');
     }
     // setSmsLoading(false);
@@ -409,25 +416,47 @@ const ViewAllTableData = () => {
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
-      customerCode: !_.isEmpty(filters.customerCode)
-        ? [filters.customerCode]
+      customerCode: filters?.stringInputItem
+        ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
         : [],
-      customerIds: filters.customers.map((x) => {
-        return x.id;
-      }),
-      customerGroupId: filters.routes.map((x) => {
-        return x.id;
-      }),
+      customerIds:
+        filters?.listInputItem &&
+        filters?.listInputItem[ListInputItemOptions.customers]
+          ?.filter((x) => x.selected)
+          .map((x) => x.id),
+      customerGroupId:
+        filters?.listInputItem &&
+        filters?.listInputItem[ListInputItemOptions.routes]
+          ?.filter((x) => x.selected)
+          .map((x) => x.id),
       pendingAmount:
-        filters.pendingAmount.value === '0' &&
-        filters.pendingAmount.key === 'lt'
+        filters?.arithmeticOperatorInputItem &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].operator === 'lt'
           ? ''
-          : filters.pendingAmount.value,
+          : filters?.arithmeticOperatorInputItem
+          ? filters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.pendingPayment
+            ].value.toString()
+          : '',
       pendingAmountOperation:
-        filters.pendingAmount.value === '0' &&
-        filters.pendingAmount.key === 'lt'
+        filters?.arithmeticOperatorInputItem &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].operator === 'lt'
           ? ''
-          : filters.pendingAmount.key,
+          : filters?.arithmeticOperatorInputItem
+          ? filters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.pendingPayment
+            ].operator
+          : '',
     };
     await smartFilter(payload);
     setLoading(false);
@@ -673,14 +702,7 @@ const ViewAllTableData = () => {
           </TouchableOpacity>
         </View>
       </View>
-      {selectedFilters && route.name === 'due' && (
-        <>
-          <AppliedFiltersView
-            setAppliedFilters={setAppliedFilters}
-            selectedFilters={selectedFilters}
-          />
-        </>
-      )}
+      {route.name === 'due' && <AppliedSmartFilterView />}
       <View
         style={[
           styles.detailsContainer,

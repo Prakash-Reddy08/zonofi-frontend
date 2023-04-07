@@ -348,41 +348,41 @@ const Customers = () => {
         : '';
       const customerIds: InputItem[] =
         appliedFilters?.listInputItem &&
-        appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
-          (x) => x.selected
-        );
+        appliedFilters?.listInputItem[ListInputItemOptions.customers]
+          ?.filter((x) => x.selected)
+          ?.map((x) => x.id);
       const customerGroupId: InputItem[] =
         appliedFilters?.listInputItem &&
-        appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
-          (x) => x.selected
-        );
+        appliedFilters?.listInputItem[ListInputItemOptions.routes]
+          ?.filter((x) => x.selected)
+          ?.map((x) => x.id);
       const outstandingAmount =
         appliedFilters?.arithmeticOperatorInputItem &&
         appliedFilters?.arithmeticOperatorInputItem[
           ArithmeticOperatorInputOptions.outstandingPayment
-        ].value === 0 &&
+        ]?.value === 0 &&
         appliedFilters?.arithmeticOperatorInputItem[
           ArithmeticOperatorInputOptions.outstandingPayment
-        ].operator === 'lt'
+        ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
           ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
-            ].value.toString()
+            ]?.value.toString()
           : '';
       const outstandingAmountOperator =
         appliedFilters?.arithmeticOperatorInputItem &&
         appliedFilters?.arithmeticOperatorInputItem[
           ArithmeticOperatorInputOptions.outstandingPayment
-        ].value === 0 &&
+        ]?.value === 0 &&
         appliedFilters?.arithmeticOperatorInputItem[
           ArithmeticOperatorInputOptions.outstandingPayment
-        ].operator === 'lt'
+        ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
           ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
-            ].operator
+            ]?.operator
           : '';
       setIsLoading(true);
       setPageNo(1);

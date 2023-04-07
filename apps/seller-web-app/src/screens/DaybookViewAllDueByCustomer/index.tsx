@@ -1,3 +1,4 @@
+import React from 'react';
 import { ViewAllCustomer } from '@zonofi/seller-components';
 import LinearGradient from 'react-native-linear-gradient';
 

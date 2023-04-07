@@ -125,6 +125,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   const [pendingAmount, setPendingAmount] = useState('');
   const [pendingAmountOperation, setPendingAmountOperation] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isFilter, setIsFilter] = useState(false);
 
   const updatePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -344,24 +345,42 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
 
     if (customerCode?.length > 0) {
       requestObject = { customerCode: customerCode, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (paymentId?.length > 0) {
       requestObject = { paymentIds: paymentId, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (paymentStatus?.length > 0) {
       requestObject = { status: paymentStatus, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (customerIds?.length > 0) {
       requestObject = { inviteIds: customerIds, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (pendingAmount?.length > 0) {
       requestObject = { paidAmount: pendingAmount, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (pendingAmountOperation?.length > 0) {
       requestObject = {
         paidAmountOperation: pendingAmountOperation,
         ...requestObject,
       };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     try {
       const response = await getPaymentsTransactionsDataRecords(
@@ -643,30 +662,30 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
       filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
       paymentStatus.push('C');
     const pendingAmount =
-      appliedFilters?.arithmeticOperatorInputItem &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
       ].value === 0 &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
       ].operator === 'lt'
         ? ''
-        : appliedFilters?.arithmeticOperatorInputItem
-        ? appliedFilters?.arithmeticOperatorInputItem[
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
           ].value.toString()
         : '';
     const pendingAmountOperation =
-      appliedFilters?.arithmeticOperatorInputItem &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
       ].value === 0 &&
-      appliedFilters?.arithmeticOperatorInputItem[
+      filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
       ].operator === 'lt'
         ? ''
-        : appliedFilters?.arithmeticOperatorInputItem
-        ? appliedFilters?.arithmeticOperatorInputItem[
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
           ].operator
         : '';
@@ -767,7 +786,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         <View
           style={[
             styles.tranasactionTableView,
-            { height: appliedFilters ? '76%' : '81%' },
+            { height: isFilter ? '76%' : '81%' },
           ]}
         >
           <PaymentsTransactionsTable

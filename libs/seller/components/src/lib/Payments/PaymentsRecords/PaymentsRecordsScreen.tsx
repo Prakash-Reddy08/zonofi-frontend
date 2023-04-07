@@ -41,8 +41,8 @@ import { downloadPdf } from '@zonofi/shared';
 
 const PaymentsRecordsScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamInvitesList = useAppSelector(getAllSentTeamInvites);
-  const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
+  const [getTeamInvite, teamInvitesList] =
+    useLazyGetChannelMembersSentInviteQuery();
   const [updatePayment, updateResponse] = useUpdatePaymentMutation();
   const [recordPayment] = useRecordPaymentMutation();
   const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
@@ -90,7 +90,7 @@ const PaymentsRecordsScreen: React.FC = () => {
   }, [route.params['inviteId']]);
 
   const getTeamList = () => {
-    const teamList = teamInvitesList.filter(
+    const teamList = teamInvitesList.data?.filter(
       (member) => member?.inviteStatus === 'A'
     );
     const list = teamList?.map((member) => member.name ?? 'Unknown');
@@ -98,9 +98,8 @@ const PaymentsRecordsScreen: React.FC = () => {
   };
 
   const getTeamMemberName = (id: string) => {
-    const list = teamInvitesList.filter((member) => member.id === id);
-
-    return list[0]?.name;
+    const list = teamInvitesList.data?.filter((member) => member.id === id);
+    return list ? list[0]?.name : '';
   };
 
   const onSubmit = async (settleAutomatically = false) => {
@@ -320,7 +319,9 @@ const PaymentsRecordsScreen: React.FC = () => {
     );
   };
 
-  return isLoading ? (
+  console.log(isLoading, 'recordpayment');
+
+  return paymentById.isFetching && customerResponse.isFetching ? (
     <ActivityIndicator
       color={Colors.zonoDarkGrey}
       size={'large'}
@@ -355,7 +356,7 @@ const PaymentsRecordsScreen: React.FC = () => {
           recordDetails={recordDetails}
           setRecordDetails={setRecordDetails}
           teamMembers={teamMembers}
-          teamInvitesList={teamInvitesList}
+          teamInvitesList={teamInvitesList.data ?? []}
           getTeamMemberName={getTeamMemberName}
         />
         {/* ) : (

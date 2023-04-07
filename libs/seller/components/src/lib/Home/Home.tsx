@@ -131,7 +131,7 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
-
+  console.log(selectedLinkedWorkSpace, 'selectedLinkedWorkSpace');
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}

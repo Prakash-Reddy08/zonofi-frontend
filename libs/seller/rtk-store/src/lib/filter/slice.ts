@@ -188,7 +188,7 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterCustomerList.matchFulfilled,
       (state, action) => {
-        const inputItems: InputItem[] = action.payload.map((x) => {
+        const inputItems: InputItem[] = action.payload?.map((x) => {
           return {
             id: x.id,
             value: x.companyName,
@@ -207,7 +207,7 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterHierarchyList.matchFulfilled,
       (state, action) => {
-        const inputItems: InputItem[] = action.payload.map((x) => {
+        const inputItems: InputItem[] = action.payload?.map((x) => {
           return {
             id: x.customerGroupId,
             value: x.customerGroupName,
@@ -262,7 +262,7 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterDivisionList.matchFulfilled,
       (state, action) => {
-        const inputItems: InputItem[] = action.payload.map((x) => {
+        const inputItems: InputItem[] = action.payload?.map((x) => {
           return {
             id: x.id,
             value: x.code,

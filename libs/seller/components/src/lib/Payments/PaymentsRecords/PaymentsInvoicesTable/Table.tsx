@@ -100,7 +100,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
           })
         : [];
     await getPaymentInvoiceRecords(requestObject);
-    let unPaidInvoices = (response.data.invoices as any[]).filter(
+    let unPaidInvoices = (response.data?.invoices as any[])?.filter(
       (i) => !paidInvoices.some((pi) => pi.docNumber === i.docNumber)
     );
     let dataCopy = [...paidInvoices, ...unPaidInvoices].map((d) => ({
@@ -112,9 +112,9 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
     }));
     setData(dataCopy);
     setRecordRanges({
-      startRecord: response.data.startRecord,
-      endRecord: response.data.endRecord,
-      totalRecords: response.data.totalInvoices,
+      startRecord: response.data?.startRecord,
+      endRecord: response.data?.endRecord,
+      totalRecords: response.data?.totalInvoices,
     });
   };
 

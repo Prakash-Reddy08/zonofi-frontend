@@ -217,7 +217,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             )}
             <div
               style={{
-                height: selectedPrincipal?.type === 'S' ? '78%' : '88%',
+                height: selectedPrincipal?.type === 'S' ? '78%' : '80%',
               }}
             >
               <ProductsDisplayList
