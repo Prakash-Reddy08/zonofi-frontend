@@ -15,7 +15,7 @@ export const ROUTES = {
   CREATE_SCHEMES_SCREEN: '/admin/sales/createScheme',
   CFA_SCREEN: '/admin/sales/settings/cfa',
   DIVISION_SCREEN: '/admin/sales/settings/division',
-  CONFIG_SETTINGS_DIVISIONS_SCREEN:'/admin/sales/settings/configSettings/divisons',
+  CONFIG_SETTINGS_DIVISIONS_SCREEN:'/admin/sales/settings/configSettings/divisions',
   CONFIG_SETTINGS_WORKSSPACE_SCREEN: '/admin/sales/settings/configSettings/workspace',
   CONFIG_SETTINGS_CUSTOMERS_SCREEN: '/admin/sales/settings/configSettings/customers',
   CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN: '/admin/sales/settings/configSettings/customersGroups'

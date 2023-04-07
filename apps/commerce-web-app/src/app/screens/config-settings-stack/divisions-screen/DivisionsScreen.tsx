@@ -28,7 +28,7 @@ export const DivisionsScreen: React.FC = () => {
         </View>
       ) : (
         <>
-           <ConfigSettingsHeader 
+          <ConfigSettingsHeader 
             title={'Divisions Details'}
             setSearchText={setSearchText}
             searchText={searchText}

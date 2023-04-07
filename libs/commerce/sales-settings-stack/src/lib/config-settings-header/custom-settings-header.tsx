@@ -63,7 +63,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
         backgroundColor: '#21222b',
         borderLeftWidth: 1,
         borderLeftColor: '#34353e',
-        paddingBottom: 12,
+        paddingBottom: 6,
       }}
     >
       <View
@@ -71,7 +71,6 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
           backgroundColor: '#21222b',
           flexDirection: 'row',
           alignItems: 'center',
-          marginTop: '1%',
           justifyContent: 'space-between',
         }}
       >

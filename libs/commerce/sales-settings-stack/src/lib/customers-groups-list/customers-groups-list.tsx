@@ -162,8 +162,8 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
       },
     },
     {
-      id: 'lastUploaded',
-      Header: () => tableHeader('Last Uploaded'),
+      id: 'lastUpdated',
+      Header: () => tableHeader('Last Updated'),
       accessor: (data: any) => {
         return (
           <div
@@ -181,7 +181,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {data?.lastUploaded}
+              {data?.lastUpdated}
             </p>
           </div>
         );
@@ -197,14 +197,15 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '6vw',
+              width: '7vw',
               alignItems: 'center',
             }}
             onClick={() => onOpenDrawer(data.id)}
           >
             <p
               style={{
-                fontSize: 12,
+                fontSize: 14,
+                marginRight: 2,
                 color: colors.mayaBlue.color,
                 ...fontConfig.default.semiBold,
               }}
@@ -212,9 +213,9 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
               Manage Settings
             </p>
             <Icon
-              type={'font-awesome5'}
-              name={'arrow-circle-right'}
-              size={10}
+              type={'feather'}
+              name={'arrow-right-circle'}
+              size={20}
               color={colors.mayaBlue.color}
               style={{ marginLeft: 4 }}
             />

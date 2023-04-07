@@ -18,7 +18,7 @@ export const ConfigSettingsHeader: React.FC = () => {
   };
  
   const tab = (title, selected, onPress, disabled = false) => {
-    const marginLeft = title === 'Workspace' ? '6%' : '30%';
+    const marginLeft = title === 'Workspace' ? '6%' : '14%';
     return (
       <TouchableOpacity
         style={{ marginLeft }}
@@ -28,7 +28,7 @@ export const ConfigSettingsHeader: React.FC = () => {
         <Text
           style={[
             fonts.regular,
-            fontSize.p2,
+            fontSize.p1,
             fonts.bold,
             selected ? styles.selectedTab : styles.tab,
           ]}
