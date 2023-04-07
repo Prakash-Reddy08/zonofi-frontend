@@ -6,6 +6,105 @@ import {
   ConfigSettingsHeader,
   WorkspaceList
 } from '@zonofi/commerce-sales-settings-stack'
+interface Data {
+  id: string;
+  workspace: string;
+  totalMembers: number;
+  moduleName: string;
+  activeSettings: string;
+  lastUpdated: string;
+}
+
+const DummyData: Data[] = [
+  {
+    id: '1',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '2',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '3',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '4',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '5',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '6',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '7',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '8',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '9',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '10',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '11',
+    workspace: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  }
+]
 
 export const WorkspaceScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false)

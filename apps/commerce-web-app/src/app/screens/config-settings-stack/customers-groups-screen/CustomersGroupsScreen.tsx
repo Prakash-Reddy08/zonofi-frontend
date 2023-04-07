@@ -105,7 +105,6 @@ const DummyData: Data[] = [
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   }
-
 ]
 
 export const CustomersGroupsScreen: React.FC = () => {

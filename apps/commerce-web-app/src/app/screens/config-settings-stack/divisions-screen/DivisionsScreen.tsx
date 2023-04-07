@@ -3,17 +3,125 @@ import React, {useState} from 'react'
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared'
 
 import {
-    ConfigSettingsHeader,
+  ConfigSettingsHeader,
   DivisionsList
 } from '@zonofi/commerce-sales-settings-stack'
 
+interface Data {
+  id: string;
+  divisions: string;
+  totalDivisions: number;
+  moduleName: string;
+  activeSettings: string;
+  lastUpdated: string;
+}
+
+const DummyData: Data[] = [
+  {
+    id: '1',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '2',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '3',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '4',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '5',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '6',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '7',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '8',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '9',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '10',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '11',
+    divisions: 'stationary',
+    totalDivisions: 157,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  }
+]
+
 export const DivisionsScreen: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState('')
   const filterData = ['filter1', 'filter2', 'filter3']
+  const [data, setData] = useState(DummyData)
+
+  const onOpenDrawer = (id: string) => {
+    setSelectedId(id);
+    setOpen(true);
+  };
 
   return (
     <LinearGradientCard
@@ -40,7 +148,7 @@ export const DivisionsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <DivisionsList divisionsList={[]} />
+          <DivisionsList data={data} onOpenDrawer={onOpenDrawer} />
         </>
       )}
     </LinearGradientCard>

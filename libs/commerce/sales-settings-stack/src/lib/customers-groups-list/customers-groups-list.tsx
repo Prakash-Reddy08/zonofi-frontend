@@ -3,10 +3,17 @@ import React from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-/* eslint-disable-next-line */
+interface Data {
+  id: string;
+  customersGroups: string;
+  totalMembers: number;
+  moduleName: string;
+  activeSettings: string;
+  lastUpdated: string;
+}
 export interface CustomersGroupsListProps {
   onOpenDrawer: (id: string) => void;
-  data: any[];
+  data: Data[];
 }
 
 export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
@@ -60,7 +67,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
     {
       id: 'customersGroups',
       Header: () => tableHeader('Customers Groups'),
-      accessor: (data: any) => {
+      accessor: (data: Data) => {
         return (
           <div
             style={{
@@ -86,7 +93,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
     {
       id: 'totalMembers',
       Header: () => tableHeader('Total Members'),
-      accessor: (data: any) => {
+      accessor: (data: Data) => {
         return (
           <div
             style={{
@@ -103,7 +110,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {data.totalMembers}
+              {`${data.totalMembers} Members`}
             </p>
           </div>
         );
@@ -112,7 +119,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
     {
       id: 'moduleName',
       Header: () => tableHeader('Module Name'),
-      accessor: (data: any) => {
+      accessor: (data: Data) => {
         return (
           <div
             style={{
@@ -138,7 +145,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
     {
       id: 'activeSettings',
       Header: () => tableHeader('Active Settings'),
-      accessor: (data: any) => {
+      accessor: (data: Data) => {
         return (
           <div
             style={{
@@ -164,7 +171,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
     {
       id: 'lastUpdated',
       Header: () => tableHeader('Last Updated'),
-      accessor: (data: any) => {
+      accessor: (data: Data) => {
         return (
           <div
             style={{
@@ -190,7 +197,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
     {
       id: 'actions',
       Header: () => tableHeader('Actions'),
-      accessor: (data: any) => {
+      accessor: (data: Data) => {
         return (
           <div
             style={{

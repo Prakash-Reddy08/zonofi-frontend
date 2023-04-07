@@ -7,13 +7,121 @@ import {
   ConfigSettingsHeader
 } from '@zonofi/commerce-sales-settings-stack'
 
+interface Data {
+  id: string;
+  customers: string;
+  totalMembers: number;
+  moduleName: string;
+  activeSettings: string;
+  lastUpdated: string;
+}
+
+const DummyData: Data[] = [
+  {
+    id: '1',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '2',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '3',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '4',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '5',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '6',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '7',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '8',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '9',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '10',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  },
+  {
+    id: '11',
+    customers: 'sridhar',
+    totalMembers: 234,
+    moduleName: '01 Module',
+    activeSettings: '05 settings',
+    lastUpdated: '20 sep, 2022',
+  }
+]
+
 export const CustomersScreen: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState('')
   const filterData = ['filter1', 'filter2', 'filter3']
+  const [data, setData] = useState(DummyData)
+
+  const onOpenDrawer = (id: string) => {
+    setSelectedId(id);
+    setOpen(true);
+  };
 
   return (
     <LinearGradientCard
@@ -40,7 +148,7 @@ export const CustomersScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <CustomersList customersList={[]} />
+          <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
         </>
       )}
     </LinearGradientCard>
