@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import { FilterInputs } from '../filter';
+import moment from 'moment';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -19,6 +20,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
+  retryPolicies: {},
 };
 
 export const miscellaneousSlice = createSlice({
@@ -79,6 +81,18 @@ export const miscellaneousSlice = createSlice({
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
     },
+    updateRetryPolicy(
+      state,
+      action: PayloadAction<{
+        id: string;
+        params: {
+          count: number;
+          time: number;
+        };
+      }>
+    ) {
+      state.retryPolicies[action.payload.id] = action.payload.params;
+    },
   },
 });
 
@@ -95,6 +109,7 @@ export const {
   openCartModal,
   closeCartModal,
   toggleCartModal,
+  updateRetryPolicy,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -126,10 +141,6 @@ export const getSelectedFilters = createSelector(
   (state) => state.selectedFilters
 );
 
-// export const getSearchKey = createSelector(
-//   getMiscellaneousSliceState,
-//   (state) => state.searchKey
-// );
 export const getSelectedChannelWorkspaceId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedChannelWorkspaceID
@@ -137,4 +148,16 @@ export const getSelectedChannelWorkspaceId = createSelector(
 export const getCartModalState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.cartModalState
+);
+
+export const selectRetryPolicy = createSelector(
+  [getMiscellaneousSliceState, (state, filter) => filter],
+  (miscellaneousState, filter: string) => {
+    return (
+      miscellaneousState.retryPolicies[filter] || {
+        count: 0,
+        time: moment().valueOf(),
+      }
+    );
+  }
 );

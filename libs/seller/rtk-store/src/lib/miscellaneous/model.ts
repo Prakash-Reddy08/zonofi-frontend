@@ -33,6 +33,12 @@ export interface Miscellaneous {
   searchKey?: string;
   selectedChannelWorkspaceID: string;
   cartModalState?: boolean;
+  retryPolicies: {
+    [id: string]: {
+      count: number;
+      time: number;
+    };
+  };
 }
 
 export interface AppParams {
