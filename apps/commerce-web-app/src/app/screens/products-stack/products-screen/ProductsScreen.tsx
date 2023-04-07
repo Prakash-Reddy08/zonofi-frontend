@@ -101,11 +101,15 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           .filter((x) => x.selected)
           .map((x) => x.id),
       };
-      getData(filterResult);
+      if (!editableView) {
+        getData(filterResult);
+      }
     } else {
-      getData({ facetFilter: [], divisionIdFilter: [] });
+      if (!editableView) {
+        getData({ facetFilter: [], divisionIdFilter: [] });
+      }
     }
-  }, [selectedPrincipal, pageNo, editableView, appliedFilters, searchKey]);
+  }, [selectedPrincipal, pageNo, appliedFilters, editableView, searchKey]);
 
   useEffect(() => {
     setPageNo(1);
@@ -213,7 +217,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             )}
             <div
               style={{
-                height: selectedPrincipal?.type === 'S' ? '85%' : '88%',
+                height: selectedPrincipal?.type === 'S' ? '78%' : '88%',
               }}
             >
               <ProductsDisplayList

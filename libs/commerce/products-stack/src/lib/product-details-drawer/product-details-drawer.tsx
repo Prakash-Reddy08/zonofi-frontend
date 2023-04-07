@@ -219,7 +219,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     } else {
       setFacetEdit(true);
     }
-  }, [addDivisionsToProductResponse]);
+  }, [addDivisionsToProductResponse, submitPostProduct]);
 
   useEffect(() => {
     editableView &&
@@ -782,6 +782,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         onClose={() => {
           closeDrawer();
           setFacetEdit(false);
+          setProductData(emptyState);
         }}
         direction="right"
         style={styles.drawer}
