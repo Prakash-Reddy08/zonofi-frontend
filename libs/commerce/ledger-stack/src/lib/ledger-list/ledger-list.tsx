@@ -9,11 +9,13 @@ import { View } from 'react-native';
 export interface LedgerListProps {
   ledgers: PartyAccountBook[];
   navigateToPaymentDetails: (id: string) => void;
+  isSales: boolean;
 }
 
 export const LedgerList: React.FC<LedgerListProps> = ({
   ledgers,
   navigateToPaymentDetails,
+  isSales,
 }) => {
   const getDocType = (type: string) => {
     switch (type) {
@@ -172,6 +174,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
       id: 'credit',
       Header: () => tableHeader('Credit'),
       accessor: (data: PartyAccountBook) => {
+        const amt = isSales ? data?.debitAmount : data?.creditAmount;
         return (
           <div style={{ width: '12vw' }}>
             <p
@@ -181,11 +184,8 @@ export const LedgerList: React.FC<LedgerListProps> = ({
                 color: colors.crayolaGreen.color,
               }}
             >
-              {data?.creditAmount !== 0
-                ? Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    data?.creditAmount.toLocaleString()
-                  )
+              {amt !== 0
+                ? Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString())
                 : '-'}
             </p>
           </div>
@@ -196,6 +196,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
       id: 'debit',
       Header: () => tableHeader('Debit'),
       accessor: (data: PartyAccountBook) => {
+        const amt = isSales ? data?.creditAmount : data?.debitAmount;
         return (
           <div style={{ width: '12vw' }}>
             <p
@@ -205,11 +206,8 @@ export const LedgerList: React.FC<LedgerListProps> = ({
                 color: colors.venetianRed.color,
               }}
             >
-              {data?.debitAmount !== 0
-                ? Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    data?.debitAmount.toLocaleString()
-                  )
+              {amt !== 0
+                ? Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString())
                 : '-'}
             </p>
           </div>

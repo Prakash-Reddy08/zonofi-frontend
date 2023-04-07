@@ -103,7 +103,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       <View style={styles.modalContainer}>
         <View style={styles.container}>
           <View style={styles.row}>
-            <View style={styles.headerContainer}>
+            <View />
+            <View>
               <Text style={styles.heading}>
                 {`Search ${
                   variant === 'customer' ? 'Customers' : 'Team Members'
@@ -121,7 +122,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </View>
           <View style={styles.dataContainer}>
             <View style={styles.listContainer}>
-              <View style={styles.row}>
+              <View style={[styles.row, { marginVertical: 10 }]}>
                 <TextInput
                   defaultValue={''}
                   placeholder={''}
@@ -152,7 +153,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
-                style={{ height: '62vh' }}
+                style={{ height: '57vh' }}
               />
             </View>
             <Button
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    width: '30%',
+    width: '50%',
     height: '90%',
     minHeight: 550,
     borderRadius: 22,
