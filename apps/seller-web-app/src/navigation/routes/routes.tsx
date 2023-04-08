@@ -441,6 +441,15 @@ const linking = {
                 screens: {
                   cfa: { path: 'cfa' },
                   division: { path: 'division' },
+                  configSettings:{ 
+                    path : 'configSettings',
+                    screens: {
+                      workspace: {path: 'workspace'},
+                      divisions: {path: 'divisions'},
+                      customersGroups: {path: 'customersGroups'},
+                      customers: {path: 'customers'},
+                    },
+                  },
                 },
               },
             },

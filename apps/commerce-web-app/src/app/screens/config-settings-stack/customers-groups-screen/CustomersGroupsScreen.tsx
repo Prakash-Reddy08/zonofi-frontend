@@ -19,7 +19,7 @@ interface Data {
 const DummyData: Data[] = [
   {
     id: '1',
-    customersGroups: 'ML Traders Group',
+    customersGroups: 'Sri Karilali Amman Agency',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -27,8 +27,8 @@ const DummyData: Data[] = [
   },
   {
     id: '2',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'Enterprises Banjarahills',
+    totalMembers: 134,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
@@ -36,38 +36,38 @@ const DummyData: Data[] = [
   {
     id: '3',
     customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    totalMembers: 344,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '4',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'Kanha Motors',
+    totalMembers: 544,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '5',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'Banjarahills Group',
+    totalMembers: 34,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '6',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: '20180-248B01',
+    totalMembers: 980,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '7',
-    customersGroups: 'ML Traders Group',
+    customersGroups: 'Group of ML Traders',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -75,32 +75,32 @@ const DummyData: Data[] = [
   },
   {
     id: '8',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'AK Enterprises',
+    totalMembers: 344,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '9',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'RR Enterprises',
+    totalMembers: 125,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '10',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'ML Traders',
+    totalMembers: 84,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
   },
   {
     id: '11',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 234,
+    customersGroups: 'RK Traders',
+    totalMembers: 114,
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
@@ -123,6 +123,13 @@ export const CustomersGroupsScreen: React.FC = () => {
     setOpen(true);
   };
 
+  React.useEffect(() => {
+    const filteredData = DummyData.filter((x) => 
+    x.customersGroups.toLowerCase().replace(' ','').includes(searchText))
+    const newData = filterData?.length === 0 ? data : filteredData
+    setData(newData)
+  },[searchText])
+
   return (
     <LinearGradientCard
       cardStyle={{
@@ -136,8 +143,8 @@ export const CustomersGroupsScreen: React.FC = () => {
         </View>
       ) : ( 
         <>
-          <ConfigSettingsHeader 
-            title={'Customers Groups Details'}
+          <ConfigSettingsHeader
+            title={'Customers Groups'}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}
@@ -148,7 +155,10 @@ export const CustomersGroupsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <CustomersGroupsList data={data} onOpenDrawer={onOpenDrawer}/>
+          <CustomersGroupsList 
+            data={data} 
+            onOpenDrawer={onOpenDrawer}
+          />
         </>
       )}
     </LinearGradientCard>

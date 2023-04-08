@@ -118,6 +118,13 @@ export const DivisionsScreen: React.FC = () => {
   const filterData = ['filter1', 'filter2', 'filter3']
   const [data, setData] = useState(DummyData)
 
+  React.useEffect(() => {
+    const filteredData = DummyData.filter((x) => 
+    x.divisions.toLowerCase().replace(' ','').includes(searchText))
+    const newData = filterData?.length === 0 ? data : filteredData
+    setData(newData)
+  },[searchText])
+
   const onOpenDrawer = (id: string) => {
     setSelectedId(id);
     setOpen(true);
@@ -137,7 +144,7 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader 
-            title={'Divisions Details'}
+            title={'Divisions'}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}

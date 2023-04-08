@@ -48,7 +48,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
   const handleKeyDown = (e: any) => {
     console.log('handleKeyDown', e.nativeEvent);
     if (e.nativeEvent.key === 'Enter') {
-      setSearchText(text);
+      setSearchText(text.toLowerCase().replace(' ',''));
     }
   };
 
@@ -82,7 +82,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
                 { color: colors.white, lineHeight: 26 },
               ]}
             >
-              {title}
+              {`${title} Details`}
             </Text>
         </View>
         {!isSearchOpen ? (
@@ -146,7 +146,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
               <TextInput
                 value={text}
                 onChangeText={setText}
-                placeholder="Search cheque…"
+                placeholder={`Search ${title}`}
                 placeholderTextColor="#9295a5"
                 autoFocus
                 // returnKeyType="search"
@@ -174,7 +174,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
             >
               <TouchableOpacity
                 onPress={() => {
-                  setSearchText(text);
+                  setSearchText(text.toLowerCase().replace(' ',''));
                 }}
               >
                 <Text

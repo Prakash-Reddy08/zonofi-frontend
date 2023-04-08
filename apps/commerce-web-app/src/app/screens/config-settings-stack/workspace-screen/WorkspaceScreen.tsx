@@ -107,12 +107,27 @@ const DummyData: Data[] = [
 ]
 
 export const WorkspaceScreen: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState('')
   const filterData = ['filter1', 'filter2', 'filter3']
+  const [data, setData] = useState(DummyData)
+
+  const onOpenDrawer = (id: string) => {
+    setSelectedId(id);
+    setOpen(true);
+  };
+
+  React.useEffect(() => {
+    const filteredData = DummyData.filter((x) => 
+    x.workspace.toLowerCase().replace(' ','').includes(searchText))
+    const newData = filterData?.length === 0 ? data : filteredData
+    setData(newData)
+  },[searchText])
 
   return (
     <LinearGradientCard
@@ -128,7 +143,7 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader 
-            title={'Workspace Details'}
+            title={'Workspace'}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}
@@ -139,7 +154,7 @@ export const WorkspaceScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <WorkspaceList workspaceList={[]} />
+          <WorkspaceList data={data} onOpenDrawer={onOpenDrawer} />
         </>
       )}
     </LinearGradientCard>

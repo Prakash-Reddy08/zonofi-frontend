@@ -118,6 +118,13 @@ export const CustomersScreen: React.FC = () => {
   const filterData = ['filter1', 'filter2', 'filter3']
   const [data, setData] = useState(DummyData)
 
+  React.useEffect(() => {
+    const filteredData = data.filter((x) => 
+    x.customers.toLowerCase().replace(' ','').includes(searchText))
+    const newData = filterData?.length === 0 ? data : filteredData
+    setData(newData)
+  },[searchText])
+
   const onOpenDrawer = (id: string) => {
     setSelectedId(id);
     setOpen(true);
@@ -137,7 +144,7 @@ export const CustomersScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader 
-            title={'Customers Details'}
+            title={'Customers'}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}
