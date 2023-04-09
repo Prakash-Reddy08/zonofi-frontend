@@ -14,3 +14,4 @@ export * from './lib/customers-list/customers-list'
 export * from './lib/divisions-list/divisions-list';
 export * from './lib/workspace-list/workspace-list';
 export * from './lib/config-settings-header/custom-settings-header';
+export * from './lib/config-settings-drawer/config-settings-drawer';

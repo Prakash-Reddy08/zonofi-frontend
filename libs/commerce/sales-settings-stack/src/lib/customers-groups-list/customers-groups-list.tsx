@@ -12,7 +12,7 @@ interface Data {
   lastUpdated: string;
 }
 export interface CustomersGroupsListProps {
-  onOpenDrawer: (id: string) => void;
+  onOpenDrawer: (data: Data) => void;
   data: Data[];
 }
 
@@ -31,7 +31,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
           return '9vw';
         case 'Active Settings':
           return '9vw';
-        case 'Last Uploaded':
+        case 'Last Updated':
           return '9vw';
         case 'Actions':
           return '9vw';
@@ -207,7 +207,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
               width: '7vw',
               alignItems: 'center',
             }}
-            onClick={() => onOpenDrawer(data.id)}
+            onClick={() => onOpenDrawer(data)}
           >
             <p
               style={{

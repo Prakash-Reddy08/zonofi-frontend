@@ -4,7 +4,8 @@ import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared'
 
 import {
     CustomersGroupsList,
-    ConfigSettingsHeader
+    ConfigSettingsHeader,
+    ConfigSettingsDrawer
 } from '@zonofi/commerce-sales-settings-stack'
 
 interface Data {
@@ -116,12 +117,18 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState('')
   const [data, setData] = useState(DummyData)
+  const [selectedData, setSelectedData] = useState<Data>()
   const filterData = ['filter1', 'filter2', 'filter3']
 
-  const onOpenDrawer = (id: string) => {
-    setSelectedId(id);
+  const onOpenDrawer = (data: Data) => {
+    setSelectedId(data?.id);
     setOpen(true);
+    setSelectedData(data)
   };
+
+  const onCloseDrawer = () => {
+    setOpen(false);
+  }
 
   React.useEffect(() => {
     const filteredData = DummyData.filter((x) => 
@@ -158,6 +165,13 @@ export const CustomersGroupsScreen: React.FC = () => {
           <CustomersGroupsList 
             data={data} 
             onOpenDrawer={onOpenDrawer}
+          />
+          <ConfigSettingsDrawer 
+            open={open}
+            onClose={onCloseDrawer}
+            selectedId={selectedId}
+            details={selectedData}
+            selectedTab={'customersGroups'}
           />
         </>
       )}
