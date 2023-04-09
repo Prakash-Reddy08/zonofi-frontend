@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
@@ -7,6 +7,7 @@ import { DateRangePicker } from 'react-date-range';
 import { SVGS } from '../../../Assets';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { BlurView } from '../../../BlurView';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DateRangePickerModalProps {
   getRangeDates: (fromDate: string, toDate: string) => void;
@@ -19,6 +20,9 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
   openDialog,
   closeDialog,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
@@ -65,7 +69,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
             >
               <Text
                 style={{
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   fontFamily: 'Fira Sans',
                   fontSize: RFPercentage(1.95),
                   flex: 1,
@@ -86,7 +90,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
             <Text
               style={{
                 alignSelf: 'center',
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 fontFamily: 'Fira Sans',
                 fontSize: RFPercentage(0.9),
                 paddingBottom: 10,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -22,6 +22,7 @@ import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { ThemeContext } from '@zonofi/shared';
 
 interface InvoicesGraphProps {
   workspaceID: string;
@@ -31,8 +32,11 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
   workspaceID,
   InvoiceData,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize, colors } = theme;
+  const theme1 = useTheme() as any;
+  const { fonts, fontSize, colors } = theme1;
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date = userPreferencesData?.selectedDateFilters
@@ -81,7 +85,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
         dy={-12}
         fontSize={RFPercentage(0.5)}
         fontFamily="Fira Sans"
-        fill="#ffffff"
+        fill={theme.text.primary}
         textAnchor="middle"
       >
         {value}
@@ -97,9 +101,9 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
           y={0}
           dy={10}
           textAnchor="middle"
-          fill="#FFFFFF"
+          fill={theme.text.primary}
           style={{
-            color: '#ffffff',
+            color: theme.text.primary,
             fontSize: RFPercentage(0.5),
             fontFamily: 'Fira Sans',
           }}
@@ -111,13 +115,15 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
   };
   return (
     //@ts-ignore
-    <View style={styles.container}>
-      <View style={styles.heading}>
+    <View
+      style={[styles.container, { backgroundColor: theme.background.primary }]}
+    >
+      <View style={[styles.heading, { backgroundColor: theme.header.primary }]}>
         <Text
           style={[
             fontSize.p1,
             fonts.medium,
-            { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
+            { color: theme.text.primary, marginLeft: '3%', fontWeight: 'bold' },
           ]}
         >
           Invoices
@@ -136,10 +142,14 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
                 left: 0,
               }}
             >
-              <CartesianGrid strokeDasharray="0.05" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="0.05"
+                vertical={false}
+                stroke={theme.text.primary}
+              />
               <XAxis
                 fontSize={RFPercentage(0.1)}
-                stroke="#ffffff"
+                stroke={theme.text.primary}
                 fontFamily="Fira Sans"
                 dataKey="duration"
                 interval={0}
@@ -150,7 +160,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
               />
               <YAxis
                 fontSize={RFPercentage(0.5)}
-                stroke="#ffffff"
+                stroke={theme.text.primary}
                 fontFamily="Fira Sans"
                 dataKey="Invoices"
                 interval={0}
@@ -159,7 +169,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
               />
               <Line
                 dataKey="Invoices"
-                stroke="#46917C"
+                stroke={theme.secondary}
                 isAnimationActive={false}
               >
                 <LabelList
@@ -196,7 +206,6 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    backgroundColor: '#1A1B23',
     borderRadius: 6,
     width: '49.2%',
     height: '100%',
@@ -205,7 +214,6 @@ const styles = EStyleSheet.create({
   heading: {
     width: '100%',
     height: '17%',
-    backgroundColor: '#2D2F39',
     justifyContent: 'center',
     alignContent: 'flex-start',
     borderTopLeftRadius: 6,

@@ -1,9 +1,12 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+import SummaryCardItem from '../SummaryCardItem';
 
 interface LedgerSummaryCardProps {
   linkedWorkspaceID?: string;
@@ -25,8 +28,12 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   ledgerBalance,
   workSpaceId,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts } = theme;
+  // const theme = useTheme() as any;
+  // const { fonts } = theme;
+
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const [data, setData] = useState<Response>(null);
   const [loading, setLoading] = useState(false);
 
@@ -76,6 +83,47 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
     };
   };
 
+  const SummaryList = [
+    {
+      heading: 'Opening Balance',
+      amount: currencyFormat.format(Math.abs(data?.openingBalance)),
+      icon: <Icon type="feather" name="file" color={'#808285'} size={20} />,
+      color: '#E2E9F0',
+      backgroundColor: '#F5F8FB',
+    },
+    {
+      heading: 'Credited',
+      amount: currencyFormat.format(data?.creditAmount),
+      icon: (
+        <Icon
+          type="feather"
+          name="arrow-up"
+          color={theme.icon.teritiary}
+          size={24}
+        />
+      ),
+      color: theme.icon.teritiary20,
+      backgroundColor: '#5AAD3C',
+    },
+    {
+      heading: 'Debited',
+      amount: currencyFormat.format(data?.debitAmount),
+      icon: (
+        <Icon type="feather" name="arrow-down" color={'#D05959'} size={24} />
+      ),
+      color: '#D0595933',
+      backgroundColor: theme.card.teritiary,
+    },
+    {
+      heading: data?.closingBalance >= 0 ? 'To Receive' : 'To Pay',
+      amount: currencyFormat.format(Math.abs(data?.closingBalance)),
+      icon: (
+        <Icon type="font-awesome" name="rupee" color={'#808285'} size={20} />
+      ),
+      color: '#E2E9F0',
+      backgroundColor: '#F5F8FB',
+    },
+  ];
   return (
     <View style={[styles.container, styles.flex]}>
       {loading ? (
@@ -91,7 +139,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         />
       ) : (
         <>
-          <View style={styles.alignment}>
+          {/* <View style={styles.alignment}>
             <Text style={[styles.heading, fonts.regular]}>Opening Balance</Text>
             <Text
               style={[
@@ -133,6 +181,25 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
             >
               {currencyFormat.format(Math.abs(data?.closingBalance))}
             </Text>
+          </View> */}
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              width: '24%',
+            }}
+          >
+            {SummaryList.map((item) => (
+              <View style={{ margin: '2%', width: '100%' }}>
+                <SummaryCardItem
+                  heading={item.heading}
+                  amount={item.amount}
+                  icon={item.icon}
+                  color={item.color}
+                  backgroundColor={item.backgroundColor}
+                />
+              </View>
+            ))}
           </View>
         </>
       )}
@@ -173,7 +240,7 @@ const styles = EStyleSheet.create({
     textAlignVertical: 'top',
   },
   container: {
-    backgroundColor: '#21222B',
+    // backgroundColor: '#21222B',
     borderRadius: 6,
     width: '100%',
     height: '100%',
@@ -182,7 +249,7 @@ const styles = EStyleSheet.create({
   flex: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-evenly',
+    // justifyContent: 'space-evenly',
   },
   rupeeSign: { fontSize: 12, lineHeight: 10, color: '#FFFFFF' },
   alignment: { alignItems: 'center' },

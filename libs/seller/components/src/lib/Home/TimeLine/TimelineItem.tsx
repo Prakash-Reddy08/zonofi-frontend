@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
@@ -20,6 +20,9 @@ import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
+import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
 
 interface PaymentTimelineItemProps {
   item: EventModel;
@@ -30,6 +33,9 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const linkTo = useLinkTo();
   switch (item.entity) {
     case EntityType.Payment:
@@ -60,156 +66,197 @@ const getPaymentFeed = (
   addInfo: PaymentAddInfo,
   linkTo: any
 ) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return addInfo?.clientInfo?.buyer?.name ? (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => {
-        linkTo(
-          `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
-        );
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
+    <>
+      <TouchableOpacity
+        style={[styles.container]}
+        onPress={() => {
+          linkTo(
+            `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
+          );
+        }}
       >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={{ width: '70%' }}>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {addInfo?.memberInfo?.name && `| ${addInfo?.memberInfo?.name}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>
-                {titleTruncate(
-                  toTitleCase(addInfo?.clientInfo?.buyer?.name.trim()),
-                  30
-                )}
-              </Text>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View style={{ width: '70%' }}>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {addInfo?.memberInfo?.name && `| ${addInfo?.memberInfo?.name}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {titleTruncate(
+                    toTitleCase(addInfo?.clientInfo?.buyer?.name.trim()),
+                    30
+                  )}
+                </Text>
+              </View>
+              {getTag('PAYMENT')}
             </View>
-            {getTag('PAYMENT')}
+          </View>
+          <View>
+            {addInfo?.amountPaid && (
+              <>
+                <Text
+                  style={[
+                    styles.paymentModeText,
+                    { color: theme.text.secondary },
+                  ]}
+                >
+                  {getPaymentMode(addInfo?.paymentMode?.toLocaleUpperCase()) ??
+                    ''}
+                </Text>
+                <Text
+                  style={[styles.amountText, { color: theme.text.primary }]}
+                >
+                  {currencyFormat.format(addInfo?.amountPaid)}
+                </Text>
+              </>
+            )}
           </View>
         </View>
-        <View>
-          {addInfo?.amountPaid && (
-            <>
-              <Text style={styles.paymentModeText}>
-                {getPaymentMode(addInfo?.paymentMode?.toLocaleUpperCase()) ??
-                  ''}
-              </Text>
-              <Text style={styles.amountText}>
-                {currencyFormat.format(addInfo?.amountPaid)}
-              </Text>
-            </>
-          )}
-        </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   ) : null;
 };
 const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
-  return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => {
-        const channelObj = channelsOperations.getChannelById(
-          addInfo?.channelId
-        );
+  const currentTheme = useContext(ThemeContext);
 
-        if (channelObj) {
-          linkTo(
-            `/admin/principal/order?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
+  const { theme } = currentTheme;
+  return (
+    <>
+      <TouchableOpacity
+        style={[styles.container]}
+        onPress={() => {
+          const channelObj = channelsOperations.getChannelById(
+            addInfo?.channelId
           );
-        } else {
-          AlertMessage('Error', 'You are not authorized to view the order');
-        }
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
+
+          if (channelObj) {
+            linkTo(
+              `/admin/principal/order?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
+            );
+          } else {
+            AlertMessage('Error', 'You are not authorized to view the order');
+          }
+        }}
       >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>
-                {titleTruncate(
-                  `Order #${
-                    addInfo?.erpOrderNumber ||
-                    addInfo?.refOrderNumber ||
-                    addInfo?.billingRefNumber
-                  } - ${toTitleCase(
-                    getOrderVariant(addInfo?.status || 'Billed')
-                  )}`.trim(),
-                  45
-                )}
-              </Text>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View style={{ width: '80%' }}>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {titleTruncate(
+                    `Order #${
+                      addInfo?.erpOrderNumber ||
+                      addInfo?.refOrderNumber ||
+                      addInfo?.billingRefNumber
+                    } - ${toTitleCase(
+                      getOrderVariant(addInfo?.status || 'Billed')
+                    )}`.trim(),
+                    45
+                  )}
+                </Text>
+              </View>
+              {getTag(item?.entity.toLocaleUpperCase())}
             </View>
-            {getTag(item?.entity.toLocaleUpperCase())}
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   );
 };
 const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
-      >
-        {item?.isRead ? (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>
-                {addInfo?.total
-                  ? `New ${addInfo?.total} Invoice Records Uploaded`.trim()
-                  : `New Invoice Records Uploaded`}
-              </Text>
+    <>
+      <View style={[styles.container]}>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View style={{ width: '80%' }}>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {addInfo?.total
+                    ? `New ${addInfo?.total} Invoice Records Uploaded`.trim()
+                    : `New Invoice Records Uploaded`}
+                </Text>
+              </View>
+              {getTag(item?.entity?.toLocaleUpperCase())}
             </View>
-            {getTag(item?.entity?.toLocaleUpperCase())}
           </View>
         </View>
       </View>
-    </View>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   );
 };
 const getLedgerFeed = (
@@ -218,49 +265,61 @@ const getLedgerFeed = (
   selectedPrincipal: string,
   linkTo: any
 ) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => {
-        linkTo(
-          `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
-        );
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
+    <>
+      <TouchableOpacity
+        style={[styles.container]}
+        onPress={() => {
+          linkTo(
+            `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+          );
+        }}
       >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>
-                {titleTruncate(
-                  `${
-                    selectedPrincipal ?? ''
-                  } New Ledger Transactions - Uploaded`.trim(),
-                  40
-                )}
-              </Text>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View style={{ width: '80%' }}>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {titleTruncate(
+                    `${
+                      selectedPrincipal ?? ''
+                    } New Ledger Transactions - Uploaded`.trim(),
+                    40
+                  )}
+                </Text>
+              </View>
+              {getTag(item?.entity?.toLocaleUpperCase())}
             </View>
-            {getTag(item?.entity?.toLocaleUpperCase())}
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   );
 };
 const getSettlementFeed = (
@@ -268,134 +327,172 @@ const getSettlementFeed = (
   addInfo: SettlementAddInfo,
   linkTo: any
 ) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => {
-        linkTo(`/admin/payments/settlements`);
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
+    <>
+      <TouchableOpacity
+        style={[styles.container]}
+        onPress={() => {
+          linkTo(`/admin/payments/settlements`);
+        }}
       >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>{`Settlement Initiated`}</Text>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text
+                  style={[styles.nameText, { color: theme.text.primary }]}
+                >{`Settlement Initiated`}</Text>
+              </View>
+              {getTag(addInfo?.settlementUtr?.toString())}
             </View>
-            {getTag(addInfo?.settlementUtr?.toString())}
+          </View>
+          <View>
+            {addInfo?.settlementAmount && (
+              <>
+                <Text
+                  style={[styles.amountText, { color: theme.text.primary }]}
+                >
+                  <Text style={styles.rupeeSymStyle}>₹</Text>
+                  {addInfo?.settlementAmount}
+                </Text>
+              </>
+            )}
           </View>
         </View>
-        <View>
-          {addInfo?.settlementAmount && (
-            <>
-              <Text style={styles.amountText}>
-                <Text style={styles.rupeeSymStyle}>₹</Text>
-                {addInfo?.settlementAmount}
-              </Text>
-            </>
-          )}
-        </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   );
 };
 const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
-      >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>
-                {addInfo?.total
-                  ? `New ${addInfo?.total} Customer Records Uploaded`.trim()
-                  : `New Customer Records Uploaded`}
-              </Text>
+    <>
+      <View style={[styles.container]}>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View style={{ width: '80%' }}>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {addInfo?.total
+                    ? `New ${addInfo?.total} Customer Records Uploaded`.trim()
+                    : `New Customer Records Uploaded`}
+                </Text>
+              </View>
+              {getTag(item?.entity?.toLocaleUpperCase())}
             </View>
-            {getTag(item?.entity?.toLocaleUpperCase())}
           </View>
         </View>
       </View>
-    </View>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   );
 };
 const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => {
-        linkTo(
-          `/admin/principal/claims?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
-        );
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
+    <>
+      <TouchableOpacity
+        style={[styles.container]}
+        onPress={() => {
+          linkTo(
+            `/admin/principal/claims?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
+          );
+        }}
       >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>
-                {titleTruncate(
-                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
-                    getClaimType(addInfo?.status, null)
-                  )}`,
-                  45
-                )}
-              </Text>
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.background.teritiary },
+            item?.isRead && styles.selectedHighlight,
+          ]}
+        >
+          <Icon
+            name="check-circle"
+            type={'feather'}
+            color={item?.isRead ? theme.icon.primary : theme.icon.secondary}
+            size={20}
+          />
+        </View>
+        <View style={styles.infoContainer}>
+          <View>
+            <Text
+              style={[styles.datetimeText, { color: theme.text.secondary }]}
+            >
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {titleTruncate(
+                    `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
+                      getClaimType(addInfo?.status, null)
+                    )}`,
+                    45
+                  )}
+                </Text>
+              </View>
+              {getTag(item?.entity.toLocaleUpperCase())}
             </View>
-            {getTag(item?.entity.toLocaleUpperCase())}
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+      <Divider
+        style={[styles.divider, { borderColor: theme.background.quaternary }]}
+      />
+    </>
   );
 };
 
@@ -422,6 +519,8 @@ const getOrderVariant = (type: string) => {
 };
 
 const getTag = (text: string) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   let color = '#3b86bf';
   switch (text?.toLocaleLowerCase()) {
     case EntityType.Payment:
@@ -446,7 +545,9 @@ const getTag = (text: string) => {
 
   return (
     <View style={[styles.tagContainer, { borderColor: color }]}>
-      <Text style={styles.tagText}>{` ${text} `}</Text>
+      <Text
+        style={[styles.tagText, { color: theme.text.primary }]}
+      >{` ${text} `}</Text>
     </View>
   );
 };
@@ -456,17 +557,14 @@ const styles = StyleSheet.create({
     marginHorizontal: '1%',
     marginVertical: '1.2%',
     flexDirection: 'row',
-    backgroundColor: Colors.gunMetal,
     borderRadius: 6,
   },
   checkContainer: {
     width: '12%',
-    backgroundColor: Colors.arsenic,
     justifyContent: 'center',
     alignItems: 'center',
     padding: '3%',
-    borderBottomLeftRadius: 6,
-    borderTopLeftRadius: 6,
+    borderRadius: 8,
   },
   infoContainer: {
     justifyContent: 'space-between',
@@ -480,20 +578,17 @@ const styles = StyleSheet.create({
   datetimeText: {
     fontSize: 10,
     fontFamily: 'Fira Sans',
-    color: Colors.zonoDarkGrey,
     lineHeight: 14,
   },
   nameText: {
     fontSize: 14,
     fontFamily: 'Fira Sans',
-    color: Colors.zonoWhite,
     fontWeight: 'bold',
     lineHeight: 19,
   },
   paymentModeText: {
     fontSize: 10,
     fontFamily: 'Fira Sans',
-    color: Colors.zonoDarkGrey,
     textAlign: 'right',
     lineHeight: 12,
   },
@@ -505,7 +600,6 @@ const styles = StyleSheet.create({
   amountText: {
     fontSize: 18,
     fontFamily: 'Fira Sans',
-    color: Colors.zonoWhite,
     textAlign: 'right',
     lineHeight: 21,
   },
@@ -525,7 +619,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Fira Sans',
     fontSize: 9,
     fontWeight: '600',
-    color: '#fff',
     letterSpacing: 1.2,
+  },
+  divider: {
+    borderWidth: 1,
+    marginVertical: '1%',
   },
 });

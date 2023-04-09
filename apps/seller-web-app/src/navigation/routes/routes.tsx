@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import {
   NavigationContainer,
@@ -66,10 +66,15 @@ import Icon from 'react-native-easy-icon';
 import queryString from 'query-string';
 
 import _ from 'lodash';
+import Icons from 'react-native-easy-icon';
+import { ThemeContext } from 'libs/shared/src/lib/contexts/ThemeContext';
 
 const env = envConfig.getConfigValue('ENV');
 const WorkspaceListVertical = (props) => {
   const { workspaces, workspaceId } = props;
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
     <>
       {workspaces.map((workspace, key) => {
@@ -79,6 +84,8 @@ const WorkspaceListVertical = (props) => {
             style={{
               justifyContent: 'center',
               marginTop: 15,
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
             onPress={() => {
               dispatch(workspacesOperations.switchWorkspace(workspace.id));
@@ -106,6 +113,17 @@ const WorkspaceListVertical = (props) => {
                 fontWeight: '900',
               }}
             />
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 14,
+                textAlignVertical: 'center',
+                fontWeight: 'bold',
+                paddingLeft: 10,
+              }}
+            >
+              {workspace.spaceName}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -135,7 +153,9 @@ const WithLayout = (WrappedComponent) => (props) => {
   // console.log(props);
 
   // console.log('render Layout', navigation);
+  const currentTheme = useContext(ThemeContext);
 
+  const { theme } = currentTheme;
   const renderAddWorkSpaceIcon = () => {
     return (
       <TouchableOpacity
@@ -175,16 +195,18 @@ const WithLayout = (WrappedComponent) => (props) => {
   };
   return (
     <View style={{ flex: 1, flexDirection: 'row' }}>
-      <View style={{ flex: 1, backgroundColor: 'yellow' }}>
+      <View style={{ flex: 1, backgroundColor: theme.linearGradient.primary }}>
         <View style={{ flexDirection: 'row', flex: 1 }}>
           <View
             style={{
               flex: 0.07,
-              minWidth: 70,
-              backgroundColor: '#2d2f39',
+              minWidth: 200,
+              backgroundColor: theme.sideBar.primary,
               justifyContent: 'space-between',
               paddingTop: 20,
               alignItems: 'center',
+              margin: 10,
+              borderRadius: 10,
             }}
           >
             <View>
@@ -198,12 +220,8 @@ const WithLayout = (WrappedComponent) => (props) => {
             </View>
             <View
               style={{
-                // width: 45,
-                // backgroundColor: '#fd6159',
                 justifyContent: 'center',
                 marginBottom: 15,
-                // height: 45,
-                // borderRadius: 50,
                 alignItems: 'center',
               }}
             >
@@ -695,6 +713,9 @@ type AppProps = {
 
 const AppStack = createStackNavigator<AppStackParamList>();
 const AppStackWithLayout = WithLayout((props) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   return (
     <View
       style={{
@@ -962,7 +983,7 @@ function Routes({
               />
             )}
             {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1063,6 +1084,9 @@ const renderAppSidebar = (
   channelCount,
   isInZonoMoney
 ) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const getPathAndParamsFromLocation = (location) => {
     // const queryString = require('query-string');
     const path = encodeURI(location.pathname.substr(1));
@@ -1072,7 +1096,6 @@ const renderAppSidebar = (
   const user = userOperations.getUser();
   let { path, params } = getPathAndParamsFromLocation(window.location);
 
-
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
@@ -1081,7 +1104,6 @@ const renderAppSidebar = (
   const communicationAppV1WIds = envConfig
     .getConfigValue('COMMUNICATION_APP_V1_WIDs')
     .split(',');
-
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1104,12 +1126,19 @@ const renderAppSidebar = (
             <View
               style={{
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
                 flexDirection: 'row',
+                backgroundColor: path.includes('admin/home')
+                  ? theme.sideBar.secondary
+                  : theme.sideBar.primary,
+                width: 180,
+                borderRadius: 10,
+                padding: 5,
+                paddingVertical: 10,
               }}
             >
-              <View>
-                {path.includes('admin/home') ? (
+              {/* <View> */}
+              {/* {path.includes('admin/home') ? (
                   <img
                     src={SVGS.Subtraction}
                     height={26}
@@ -1119,119 +1148,162 @@ const renderAppSidebar = (
                       paddingBottom: 2,
                     }}
                   />
-                ) : (
-                  <img
-                    src={SVGS.HomeIcon}
-                    height={26}
-                    width={26}
-                    style={{
-                      alignSelf: 'center',
-                      paddingBottom: 2,
-                    }}
-                  />
-                )}
-                <Text
-                  style={{
-                    marginBottom: 10,
-                    color: path.includes('admin/home') ? '#64e6ba' : '#a1a3b4',
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Home
-                </Text>
-              </View>
-            </View>
-          )}
-          {communicationAppV1WIds?.includes(user?.workspaceId) && prop.path === 'channels' && (
-            <View
-              style={{
-                height: 49,
-              }}
-            >
+                ) : ( */}
+              {/* <img
+                src={SVGS.HomeIcon}
+                height={26}
+                width={26}
+                style={{
+                  alignSelf: 'center',
+                  paddingBottom: 2,
+                  paddingLeft: 10,
+                }}
+              /> */}
               <Icon
-                type="font-awesome5"
-                name="broadcast-tower"
-                size={24}
-                color={
-                  path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
-                    ? '#64e6ba'
-                    : '#a1a3b4'
-                }
-                style={{ alignSelf: 'center' }}
+                type={'octicon'}
+                name={'home'}
+                style={{
+                  alignSelf: 'center',
+                  // paddingBottom: 2,
+                  paddingLeft: 10,
+                }}
+                color={path.includes('admin/home') ? '#FFFFFF' : '#808285'}
+                size={20}
               />
+              {/* )} */}
               <Text
                 style={{
-                  marginBottom: 10,
-                  color:
-                    path.includes('admin/threads/chat') ||
-                      path.includes('admin/channels')
-                      ? '#64e6ba'
-                      : '#a1a3b4',
+                  // marginBottom: 10,
+                  color: path.includes('admin/home') ? '#FFFFFF' : '#808285',
+                  // color: '#FFFFFF',
                   textAlign: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: '"Fira Sans", sans-serif',
+                  paddingLeft: 10,
                 }}
               >
-                Channels
+                Home
               </Text>
-              {threadCount > 0 && (
-                <View
-                  style={{
-                    alignItems: 'center',
-                    borderColor: 'red',
-                    justifyContent: 'center',
-                    margin: 'auto',
-                    position: 'relative',
-                    top: -57,
-                    left: 18,
-                  }}
-                >
-                  <Icon type="octicon" name="dot" size={20} color="red" />{' '}
-                </View>
-              )}
+              {/* </View> */}
             </View>
           )}
-
-          {!communicationAppV1WIds?.includes(user?.workspaceId) && prop.path === 'communication' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+          {communicationAppV1WIds?.includes(user?.workspaceId) &&
+            prop.path === 'channels' && (
               <View
                 style={{
-                  paddingBottom: 3,
+                  // height: 49,
+                  alignItems: 'center',
+                  justifyContent: 'flex-start',
+                  backgroundColor:
+                    path.includes('admin/threads/chat') ||
+                    path.includes('admin/channels')
+                      ? theme.sideBar.secondary
+                      : theme.sideBar.primary,
+                  width: 180,
+                  borderRadius: 10,
+                  padding: 5,
+                  paddingVertical: 10,
+                  flexDirection: 'row',
                 }}
               >
                 <Icon
                   type="font-awesome5"
                   name="broadcast-tower"
-                  size={24}
+                  size={20}
                   color={
-                    path.includes('admin/communication') ? '#64e6ba' : '#a1a3b4'
+                    path.includes('admin/threads/chat') ||
+                    path.includes('admin/channels')
+                      ? '#FFFFFF'
+                      : '#808285'
                   }
-                  style={{ alignSelf: 'center' }}
+                  style={{ alignSelf: 'center', paddingLeft: 10 }}
                 />
+                <Text
+                  style={{
+                    // marginBottom: 10,
+                    color:
+                      path.includes('admin/threads/chat') ||
+                      path.includes('admin/channels')
+                        ? '#FFFFFF'
+                        : '#808285',
+                    textAlign: 'center',
+                    fontSize: 14,
+                    fontFamily: '"Fira Sans", sans-serif',
+                    paddingLeft: 10,
+                  }}
+                >
+                  Channels
+                </Text>
+                {/* {threadCount > 0 && (
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      borderColor: 'red',
+                      justifyContent: 'center',
+                      margin: 'auto',
+                      position: 'relative',
+                      top: -57,
+                      left: 18,
+                    }}
+                  >
+                    <Icon type="octicon" name="dot" size={20} color="red" />{' '}
+                  </View>
+                )} */}
               </View>
-              <Text
+            )}
+
+          {!communicationAppV1WIds?.includes(user?.workspaceId) &&
+            prop.path === 'communication' && (
+              <View
                 style={{
-                  marginBottom: 10,
-                  color: path.includes('admin/communication')
-                    ? '#64e6ba'
-                    : '#a1a3b4',
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
+                  alignItems: 'center',
+                  justifyContent: 'flex-start',
+                  backgroundColor: path.includes('admin/communication')
+                    ? theme.sideBar.secondary
+                    : theme.sideBar.primary,
+                  width: 180,
+                  borderRadius: 10,
+                  flexDirection: 'row',
+                  padding: 5,
+                  paddingVertical: 10,
                 }}
               >
-                Communication
-              </Text>
-            </View>
-          )}
+                {/* <View
+                  style={{
+                    paddingBottom: 3,
+                  }}
+                > */}
+                <Icon
+                  type="font-awesome5"
+                  name="broadcast-tower"
+                  size={20}
+                  color={
+                    path.includes('admin/communication') ? '#FFFFFF' : '#808285'
+                  }
+                  style={{
+                    alignSelf: 'center',
+                    paddingLeft: 10,
+                  }}
+                />
+                {/* </View> */}
+                <Text
+                  style={{
+                    // marginBottom: 10,
+                    color: path.includes('admin/communication')
+                      ? '#FFFFFF'
+                      : '#808285',
+                    // color: '#FFFFFF',
+                    textAlign: 'center',
+                    fontSize: 14,
+                    fontFamily: '"Fira Sans", sans-serif',
+                    paddingLeft: 10,
+                    marginTop: 10,
+                  }}
+                >
+                  Communication
+                </Text>
+              </View>
+            )}
           {
             // !_isEmpty(salesWorkspaceIds) &&
             // salesWorkspaceIds.includes(workspaceId) &&
@@ -1239,27 +1311,38 @@ const renderAppSidebar = (
               <View
                 style={{
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  justifyContent: 'flex-start',
+                  backgroundColor: path.includes('admin/sales')
+                    ? theme.sideBar.secondary
+                    : theme.sideBar.primary,
+                  width: 180,
+                  borderRadius: 10,
+                  padding: 5,
+                  paddingVertical: 10,
+                  flexDirection: 'row',
                 }}
               >
                 <View
                   style={{
-                    paddingBottom: 3,
+                    // paddingBottom: 3,
+                    paddingLeft: 10,
                   }}
                 >
                   <SalesIcon
-                    color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
-                    width={24}
-                    height={24}
+                    color={path.includes('admin/sales') ? '#FFFFFF' : '#808285'}
+                    width={10}
+                    height={10}
                   />
                 </View>
                 <Text
                   style={{
-                    marginBottom: 10,
-                    color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
+                    // marginBottom: 10,
+                    color: path.includes('admin/sales') ? '#FFFFFF' : '#808285',
                     textAlign: 'center',
-                    fontSize: 12,
+                    fontSize: 14,
                     fontFamily: '"Fira Sans", sans-serif',
+                    paddingLeft: 10,
+                    marginTop: 10,
                   }}
                 >
                   Sales
@@ -1271,31 +1354,42 @@ const renderAppSidebar = (
             <View
               style={{
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
+                backgroundColor: path.includes('admin/principal')
+                  ? theme.sideBar.secondary
+                  : theme.sideBar.primary,
+                width: 180,
+                borderRadius: 10,
+                padding: 5,
+                paddingVertical: 10,
+                flexDirection: 'row',
               }}
             >
               <View
                 style={{
-                  paddingBottom: 3,
+                  // paddingBottom: 3,
+                  paddingLeft: 10,
                 }}
               >
                 <PrincipalIcon
                   color={
-                    path.includes('admin/principal') ? '#64e6ba' : '#a1a3b4'
+                    path.includes('admin/principal') ? '#FFFFFF' : '#808285'
                   }
-                  width={24}
-                  height={24}
+                  width={10}
+                  height={10}
                 />
               </View>
               <Text
                 style={{
-                  marginBottom: 10,
+                  // marginBottom: 10,
                   color: path.includes('admin/principal')
-                    ? '#64e6ba'
-                    : '#a1a3b4',
+                    ? '#FFFFFF'
+                    : '#808285',
                   textAlign: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: '"Fira Sans", sans-serif',
+                  paddingLeft: 10,
+                  marginTop: 10,
                 }}
               >
                 Principal
@@ -1303,21 +1397,35 @@ const renderAppSidebar = (
             </View>
           )}
           {prop.path === 'invites' && (
-            <View>
+            <View
+              style={{
+                backgroundColor: path.includes('admin/invites')
+                  ? theme.sideBar.secondary
+                  : theme.sideBar.primary,
+                width: 180,
+                borderRadius: 10,
+                flexDirection: 'row',
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+                padding: 5,
+                paddingVertical: 10,
+              }}
+            >
               <Icon
                 type="font-awesome"
                 name="group"
-                color={path.includes('admin/invites') ? '#64e6ba' : '#a1a3b4'}
-                size={24}
-                style={{ alignSelf: 'center' }}
+                color={path.includes('admin/invites') ? '#FFFFFF' : '#808285'}
+                size={20}
+                style={{ alignSelf: 'center', paddingLeft: 10 }}
               />
               <Text
                 style={{
-                  marginBottom: 10,
-                  color: path.includes('admin/invites') ? '#64e6ba' : '#a1a3b4',
+                  // marginBottom: 10,
+                  color: path.includes('admin/invites') ? '#FFFFFF' : '#808285',
                   textAlign: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: '"Fira Sans", sans-serif',
+                  paddingLeft: 10,
                 }}
               >
                 Customers
@@ -1328,29 +1436,45 @@ const renderAppSidebar = (
             <View
               style={{
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
+                backgroundColor: path.includes('admin/payments/')
+                  ? theme.sideBar.secondary
+                  : theme.sideBar.primary,
+                width: 180,
+                borderRadius: 10,
+                paddingVertical: 10,
+                padding: 5,
+                flexDirection: 'row',
               }}
             >
               <View
                 style={{
-                  paddingBottom: 3,
+                  // paddingBottom: 3,
+                  paddingLeft: 10,
                 }}
               >
-                {path.includes('admin/payments/') ? (
+                {/* {path.includes('admin/payments/') ? (
                   <ZonoMoneySelected />
-                ) : (
-                  <ZonoMoneyIcon />
-                )}
+                ) : ( */}
+                <ZonoMoneyIcon
+                  height={10}
+                  width={10}
+                  color={
+                    path.includes('admin/payments/') ? '#FFFFFF' : '#808285'
+                  }
+                />
+                {/* )} */}
               </View>
               <Text
                 style={{
-                  marginBottom: 10,
+                  // marginBottom: 10,
                   color: path.includes('admin/payments/')
-                    ? '#64e6ba'
-                    : '#a1a3b4',
+                    ? '#FFFFFF'
+                    : '#808285',
                   textAlign: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: '"Fira Sans", sans-serif',
+                  paddingLeft: 10,
                 }}
               >
                 ZONO Money
@@ -1358,22 +1482,36 @@ const renderAppSidebar = (
             </View>
           )}
           {prop.path === 'invoices' && (
-            <View>
+            <View
+              style={{
+                backgroundColor: path.includes('admin/invoices')
+                  ? theme.sideBar.secondary
+                  : theme.sideBar.primary,
+                width: 180,
+                borderRadius: 10,
+                padding: 5,
+                paddingVertical: 10,
+                flexDirection: 'row',
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+              }}
+            >
               <Icon
                 name="file-text"
                 type="feather"
-                size={24}
-                color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
-                style={{ alignSelf: 'center' }}
+                size={20}
+                color={path === 'admin/invoices' ? '#FFFFFF' : '#808285'}
+                style={{ alignSelf: 'center', paddingLeft: 10 }}
               />
 
               <Text
                 style={{
-                  marginBottom: 10,
-                  color: path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4',
+                  // marginBottom: 10,
+                  color: path === 'admin/invoices' ? '#FFFFFF' : '#808285',
                   textAlign: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: '"Fira Sans", sans-serif',
+                  paddingLeft: 10,
                 }}
               >
                 eInvoices
@@ -1381,21 +1519,35 @@ const renderAppSidebar = (
             </View>
           )}
           {prop.path === 'reports' && (
-            <View>
+            <View
+              style={{
+                backgroundColor: path.includes('admin/reports')
+                  ? theme.sideBar.secondary
+                  : theme.sideBar.primary,
+                width: 180,
+                borderRadius: 10,
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+                flexDirection: 'row',
+                padding: 5,
+                paddingVertical: 10,
+              }}
+            >
               <Icon
                 type="font-awesome"
                 name="file-text"
-                size={24}
-                color={path === 'admin/reports' ? '#64e6ba' : '#a1a3b4'}
-                style={{ alignSelf: 'center' }}
+                size={20}
+                color={path === 'admin/reports' ? '#FFFFFF' : '#808285'}
+                style={{ alignSelf: 'center', paddingLeft: 10 }}
               />
               <Text
                 style={{
-                  marginBottom: 10,
-                  color: path === 'admin/reports' ? '#64e6ba' : '#a1a3b4',
+                  // marginBottom: 10,
+                  color: path === 'admin/reports' ? '#FFFFFF' : '#808285',
                   textAlign: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: '"Fira Sans", sans-serif',
+                  paddingLeft: 10,
                 }}
               >
                 Reports
@@ -1406,8 +1558,8 @@ const renderAppSidebar = (
             <Icon
               name="settings-sharp"
               type="ionicon"
-              size={24}
-              color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
+              size={15}
+              color={path === 'admin/settings' ? '#FFFFFF' : '#808285'}
               style={{ alignSelf: 'center' }}
             />
           )}

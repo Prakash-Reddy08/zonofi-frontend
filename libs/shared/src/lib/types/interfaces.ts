@@ -113,4 +113,83 @@ export interface AppTheme {
 export interface Theme {
   primary: string;
   secondary: string;
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  background: {
+    primary: string;
+    secondary: string;
+    teritiary: string;
+    quaternary: string;
+  };
+  icon: {
+    primary: string;
+    secondary: string;
+    teritiary: string;
+    teritiary20: string;
+  };
+  highlight: {
+    primary: string;
+    secondary: string;
+  };
+  card: {
+    primary: string;
+    secondary: string;
+    teritiary: string;
+    quaternary: string;
+  };
+  sideBar: {
+    primary: string;
+    secondary: string;
+  };
+  linearGradient: {
+    primary: string;
+    secondary: string;
+  };
+  header: {
+    primary: string;
+  };
+  fontConfig: {
+    bold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    semiBold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    regular: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    medium: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    light: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    italic: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    boldItalic: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    semiBoldItalic: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    condensedRegular: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    condensedSemiBold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+  };
 }

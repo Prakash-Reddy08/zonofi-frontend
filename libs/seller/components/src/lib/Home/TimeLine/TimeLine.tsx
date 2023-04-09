@@ -1,5 +1,5 @@
 import { getToday } from '../../Events';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
@@ -10,6 +10,7 @@ import _ from 'lodash';
 import OnHoverScrollContainer, {
   ClassnameWrapper,
 } from '../../CustomScrollDiv';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface TimeLineProps {
   getEvents: any;
@@ -33,6 +34,9 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
   const [stopFetching, setStopFetching] = useState(false);
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
 
   useEffect(() => {
     if (workSpaceId) {
@@ -79,23 +83,29 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     }
   };
   return (
-    <View style={styles.container}>
-      <Text style={styles.headingText}>Live Feed</Text>
-      <Divider style={styles.divider} />
+    <View
+      style={[styles.container, { backgroundColor: theme.background.primary }]}
+    >
+      <Text style={[styles.headingText, { color: theme.text.primary }]}>
+        Live Feed
+      </Text>
+      <Divider
+        style={[styles.divider, { borderColor: theme.highlight.primary }]}
+      />
       {/* <OnHoverScrollContainer
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
-      <ClassnameWrapper>
-          <FlatList
-            data={data}
-            renderItem={({ item }) => (
-              <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
-            )}
-            onEndReached={onFetchNewData}
-            extraData={data}
-          />
-      </ClassnameWrapper>
+      {/* <ClassnameWrapper> */}
+      <FlatList
+        data={data}
+        renderItem={({ item }) => (
+          <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+        )}
+        onEndReached={onFetchNewData}
+        extraData={data}
+      />
+      {/* </ClassnameWrapper> */}
 
       {/* </OnHoverScrollContainer> */}
     </View>
@@ -105,24 +115,23 @@ export const TimeLine: React.FC<TimeLineProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
-    height: '100vh',
-    width: '100%',
-    backgroundColor: Colors.darkGunMetal,
+    height: '86.5vh',
+    // height: '100vh',
+    width: '97%',
     margin: '1%',
     padding: '1%',
     paddingBottom: '3%',
     paddingTop: '3%',
   },
   headingText: {
-    color: Colors.white,
     fontSize: 14,
     fontFamily: 'Fira Sans',
     fontWeight: '600',
   },
   divider: {
-    borderColor: Colors.onyx,
     borderWidth: 1,
     marginVertical: '1%',
     marginTop: '1%',
+    width: '11%',
   },
 });

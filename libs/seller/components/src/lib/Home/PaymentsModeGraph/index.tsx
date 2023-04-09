@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -14,6 +14,7 @@ import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsModeGraphProps {
   workspaceID: string;
@@ -30,8 +31,11 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
   workspaceID,
   paymentModeData,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize, colors } = theme;
+  const theme1 = useTheme() as any;
+  const { fonts, fontSize, colors } = theme1;
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date = userPreferencesData?.selectedDateFilters
@@ -94,7 +98,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
         dominantBaseline="central"
         fontSize={RFPercentage(0.8)}
         fontFamily="Fira Sans-semibold"
-        fill="#ffffff"
+        fill={theme.text.primary}
       >
         {value > 2 && `${value.toFixed(1)}%`}
       </text>
@@ -107,7 +111,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
       <>
         <span
           style={{
-            color: '#ffffff',
+            color: theme.text.primary,
             fontSize: RFPercentage(0.6),
             fontFamily: 'Fira Sans',
             lineHeight: RFPercentage(0.1),
@@ -118,7 +122,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
         </span>
         <span
           style={{
-            color: '#ffffff',
+            color: theme.text.primary,
             fontSize: RFPercentage(0.6),
             fontFamily: 'Fira Sans',
             float: 'right',
@@ -134,13 +138,15 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
   };
   const COLORS = ['#46917C', '#BC5B50', '#4557A3', '#755F98'];
   return (
-    <View style={styles.container}>
-      <View style={styles.heading}>
+    <View
+      style={[styles.container, { backgroundColor: theme.background.primary }]}
+    >
+      <View style={[styles.heading, { backgroundColor: theme.header.primary }]}>
         <Text
           style={[
             fontSize.p1,
             fonts.medium,
-            { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
+            { color: theme.text.primary, marginLeft: '3%', fontWeight: 'bold' },
           ]}
         >
           Mode Of Payment
@@ -179,9 +185,9 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
                   width={window.innerWidth * 0.14}
                   wrapperStyle={{
                     display: 'flex',
-                    backgroundColor: '#21222B',
-                    paddingLeft: 10,
-                    borderColor: '#292A31',
+                    // backgroundColor: theme.background.primary,
+                    // paddingLeft: 10,
+                    // borderColor: '#292A31',
                     borderWidth: 1,
                     borderRadius: 6,
                     left: window.innerWidth * 0.123,
@@ -222,7 +228,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
 const styles = EStyleSheet.create({
   container: {
     display: 'flex',
-    backgroundColor: '#1A1B23',
+    // backgroundColor: '#1A1B23',
     borderRadius: 6,
     width: '49.2%',
     height: '100%',
@@ -232,7 +238,7 @@ const styles = EStyleSheet.create({
   heading: {
     width: '100%',
     height: '17%',
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     justifyContent: 'center',
     alignContent: 'flex-start',
     borderTopLeftRadius: 6,

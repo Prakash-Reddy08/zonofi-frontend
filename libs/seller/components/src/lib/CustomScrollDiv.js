@@ -18,7 +18,7 @@ export default function CustomScrollDiv({
 
 export const ClassnameWrapper = ({ children }) => {
   return (
-    <div style={{ height: '95vh' }}>
+    <div style={{ height: '85vh' }}>
       <div className={'wrapper-scrollhost'}>{children}</div>
     </div>
   );

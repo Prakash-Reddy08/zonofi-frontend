@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
@@ -14,6 +14,7 @@ import {
 import { InvoiceAgingCode, InvoiceAging as aging } from '../types/enum';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
@@ -23,6 +24,9 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   workspaceID,
   invoiceAgingData,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
@@ -124,9 +128,18 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>InvoiceAging</Text>
+    <View
+      style={[styles.container, { backgroundColor: theme.background.primary }]}
+    >
+      <View
+        style={[
+          styles.titleContainer,
+          { backgroundColor: theme.header.primary },
+        ]}
+      >
+        <Text style={[styles.titleText, { color: theme.text.primary }]}>
+          InvoiceAging
+        </Text>
       </View>
       {!isLoading ? (
         !_.isEmpty(data) ? (
@@ -159,7 +172,6 @@ const styles = EStyleSheet.create({
   container: {
     height: '100%',
     width: '49.2%',
-    backgroundColor: '#21222B',
     borderRadius: 6,
     marginRight: '1.5%',
   },
@@ -172,7 +184,6 @@ const styles = EStyleSheet.create({
     padding: 10,
   },
   titleText: {
-    color: '#FFFFFF',
     fontSize: '16rem',
     lineHeight: '21rem',
     fontWeight: 'bold',
