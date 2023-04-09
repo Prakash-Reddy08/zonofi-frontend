@@ -170,7 +170,6 @@ const Home = (props) => {
               styles.flexColumn,
               {
                 backgroundColor: theme.background.secondary,
-                width: wp(60),
               },
             ]}
             contentContainerStyle={{ width: '100%' }}
@@ -347,6 +346,7 @@ const styles = EStyleSheet.create({
     height: '100%',
     paddingHorizontal: 10,
     borderRadius: 10,
+    width: wp(60),
   },
   textView: {
     display: 'flex',
