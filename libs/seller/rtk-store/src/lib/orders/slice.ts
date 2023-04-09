@@ -17,7 +17,7 @@ interface OrderData {
   request: CreateOrderRequest | null;
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
   fulfillmentLocations: FulfillmentLocation[] | null;
-  modifiedProductIds: string[];
+  modifiedProductIds: number[];
   activeOrder: ActiveOrderResponse | null;
 }
 
@@ -54,7 +54,7 @@ export const ordersSlice = createSlice({
     ) {
       state.principalWorkspaceDetails = action.payload;
     },
-    updateModifiedProductIds(state, action: PayloadAction<string[]>) {
+    updateModifiedProductIds(state, action: PayloadAction<number[]>) {
       state.modifiedProductIds = action.payload;
     },
     updateActiveOrder(state, action: PayloadAction<ActiveOrderResponse>) {

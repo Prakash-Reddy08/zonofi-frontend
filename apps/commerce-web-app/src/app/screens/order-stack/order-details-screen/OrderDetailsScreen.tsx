@@ -105,14 +105,14 @@ export const OrderDetailsScreen: React.FC = () => {
           setOrderData(
             orderData
               .slice()
-              .sort((a, b) => a.linePriceWithTax - b.linePriceWithTax)
+              .sort((a, b) => a.proratedUnitPriceWithTax - b.proratedUnitPriceWithTax)
           );
           break;
         case 'VDESC':
           setOrderData(
             orderData
               .slice()
-              .sort((a, b) => b.linePriceWithTax - a.linePriceWithTax)
+              .sort((a, b) => b.proratedUnitPriceWithTax - a.proratedUnitPriceWithTax)
           );
           break;
       }
