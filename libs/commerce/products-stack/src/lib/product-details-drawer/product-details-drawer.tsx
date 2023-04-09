@@ -15,7 +15,6 @@ import {
   useGetTaxCategoryQuery,
   usePostProductDetailsMutation,
   useLazyGetDivisionsQuery,
-  getDivisionsList,
   useAddDivisionsToProductMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -181,7 +180,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           body: {
             divisionIds: selectedDivisions,
             productVariantIds:
-              submitPostProduct?.data?.variants?.map((x) => x?.id) ?? [],
+              submitPostProduct?.data?.product?.variants?.map((x) => x?.id) ??
+              [],
           },
           workspaceId: selectedPrincipal.sellerId,
         });
@@ -219,7 +219,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     } else {
       setFacetEdit(true);
     }
-  }, [addDivisionsToProductResponse]);
+  }, [addDivisionsToProductResponse, submitPostProduct]);
 
   useEffect(() => {
     editableView &&
@@ -782,6 +782,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         onClose={() => {
           closeDrawer();
           setFacetEdit(false);
+          setProductData(emptyState);
         }}
         direction="right"
         style={styles.drawer}
