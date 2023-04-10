@@ -6,6 +6,9 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -23,10 +26,10 @@ interface selectDropDownProps {
   selectedValue?: string;
   changeSelected: (value: string) => void;
   onOpen?: () => void;
-  labelStyle?: any;
-  containerStyle?: any;
-  textStyle?: any;
-  iconStyle?: any;
+  labelStyle?: StyleProp<TextStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  iconStyle?: StyleProp<TextStyle>;
 }
 export const SelectDropDown: React.FC<selectDropDownProps> = ({
   data,

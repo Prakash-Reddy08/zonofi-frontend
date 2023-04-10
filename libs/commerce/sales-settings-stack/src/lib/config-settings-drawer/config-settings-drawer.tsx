@@ -1,4 +1,10 @@
-import { DrawerHeader, SelectDropDown } from '@zonofi/commerce-design-system';
+import {
+  DrawerHeader,
+  SelectDropDown,
+  DatePicker,
+  DayPickerModal,
+  DateFilterOption,
+} from '@zonofi/commerce-design-system';
 import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
@@ -14,6 +20,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SelectDropDown as DropDown } from '@zonofi/shared';
+import moment from 'moment';
 
 export interface ConfigSettingsDrawerProps {
   open: boolean;
@@ -23,13 +31,19 @@ export interface ConfigSettingsDrawerProps {
   selectedTab: string;
 }
 
+export interface dropDown {
+  id: string;
+  mainText: string;
+}
+
 export interface configSettings {
-  buttonVarient: string;   
+  id: string;
+  buttonVarient: string;
   settingName: string;
   settingValue: string;
   createDate: string;
   validTill: string;
-  dropDownValues: string[];
+  dropDownValues: dropDown[];
   isEdit: boolean;
 }
 
@@ -40,39 +54,97 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   details,
   selectedTab,
 }) => {
-  const options = ['Order', 'Promotions', 'Catalogue', 'Payment'];  
-  const [module, setModule] = useState(options[1]);
-  const [showModuleDropDown, setShowModuleDropDown] = useState(false)
+  const [showModuleDropDown, setShowModuleDropDown] = useState(false);
+  const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
+  const [settingsName, setSettingsName] = useState('');
+  const [settingsValue, setSettingsValue] = useState('');
+  const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
+  const [validTillDate, setValidTillDate] = useState({ selectedDate: '', id: '' })
+  const [dateType, setDateType] = useState('')
   const scrollViewRef = useRef() as any;
+  const options = ['Order', 'Promotions', 'Catalogue', 'Payment'];
+  const [module, setModule] = useState(options[1]);
+  const [dropDownValues, setDropDownValues] = useState('')
 
   useEffect(() => {
-    setConfigSettingsList(generateSettings())
-  },[module])
- 
+    setConfigSettingsList(generateSettings());
+  }, [module]);
+
+  const SETTINGS_NAMES = [
+    { id: '1', mainText: 'Settings 1' },
+    { id: '2', mainText: 'Settings 2' },
+    { id: '3', mainText: 'Settings 3' },
+    { id: '4', mainText: 'Settings 4' },
+  ];
+  const SETTINGS_VALUE = [
+    { id: '1', mainText: 'Drop-down' },
+    { id: '2', mainText: 'Search' },
+  ];
+
+  const getSelectedDay = (date: string) => {
+    if (!_.isUndefined(date)) {
+      return `${moment(date, 'DD/MM/YYYY').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
+  };
+
   const generateSettings = () => {
-    const j = 5
-    let settingsList:configSettings[] = [] 
-    for(let i=1; i < j; i++) {
-       const count = `0${i}`
-        settingsList = [...settingsList, {
+    const j = 5;
+    let settingsList: configSettings[] = [];
+    for (let i = 1; i < j; i++) {
+      const count = `0${i}`;
+      settingsList = [
+        ...settingsList,
+        {
+          id: `${i}`,
           buttonVarient: `${module} Setting ${count}`,
           settingName: `Settings ${i}`,
           settingValue: 'Drop-Down',
-          createDate: '20 sep 2022',
-          validTill: '20 sep 2023',
-          dropDownValues: ['option1', 'option2', 'option3'],
+          createDate: '20/9/2022',
+          validTill: '20/9/2023',
+          dropDownValues: [ 
+            {id: '1', mainText: 'value1'},
+            {id: '2', mainText: 'value2'},
+            {id: '3', mainText: 'value3'},
+          ],
           isEdit: false,
-        }]
+        },
+      ];
     }
-    return settingsList
-  }
-  const [configSettingsList, setConfigSettingsList] = useState<configSettings[]>(generateSettings())
+    return settingsList;
+  };
+  const [configSettingsList, setConfigSettingsList] = useState<
+    configSettings[]
+  >(generateSettings());
+ 
+  useEffect(() => {
+    const newConfigSettings = configSettingsList.map((y) => {
+      if (y.id === createDate.id) {
+        return { ...y, createDate: createDate.selectedDate };
+      } else {
+        return y;
+      }
+    });
+    setConfigSettingsList(newConfigSettings);
+  }, [createDate]);
 
+  useEffect(() => {
+    const newConfigSettings = configSettingsList.map((y) => {
+      if (y.id === validTillDate.id) {
+        return { ...y, validTill: validTillDate.selectedDate};
+      } else {
+        return y;
+      }
+    });
+    setConfigSettingsList(newConfigSettings);
+  }, [validTillDate]);
+
+  const isCreateSettingsVisable = configSettingsList.some(x => x.isEdit)
 
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
     return (
       <TouchableOpacity
-
         style={[styles.button2, posMid && { marginHorizontal: '2%' }]}
         onPress={onPress}
       >
@@ -106,59 +178,139 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <View style={styles.container}>
           <View>
             <SelectDropDown
-                data={options}
-                label={'Select Module'}
-                title={"Module"}
-                labelStyle={{color: "#fff", paddingTop: 10}}
-                iconStyle={styles.iconStyle}
-                containerStyle={[styles.dropDownContainerStyle,{marginRight: 30}]}
-                showDropdown={showModuleDropDown}
-                setShowDropdown={setShowModuleDropDown}
-                selectedValue={module}
-                changeSelected={(v) => { 
-                  setModule(v)
-                  setShowModuleDropDown(false)
-                }}
+              data={options}
+              label={'Select Module'}
+              title={'Module'}
+              labelStyle={{ color: '#fff', paddingTop: 10 }}
+              iconStyle={styles.iconStyle}
+              containerStyle={[
+                styles.dropDownContainerStyle,
+                { marginRight: 30 },
+              ]}
+              showDropdown={showModuleDropDown}
+              setShowDropdown={setShowModuleDropDown}
+              selectedValue={module}
+              changeSelected={(v) => {
+                setModule(v);
+                setShowModuleDropDown(false);
+              }}
             />
             <View>
-                <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
+              <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
             </View>
           </View>
-          <ScrollView 
+          <ScrollView
             ref={scrollViewRef}
             showsVerticalScrollIndicator={true}
             style={{
-                maxHeight: 160 * 4.2,
-                height: 'auto',
-                flexDirection: 'column'
+              maxHeight: 160 * 4.2,
+              height: 'auto',
+              flexDirection: 'column',
             }}
-            >
-             {configSettingsList?.map((x: configSettings) => (
-               <View>
-                {x.isEdit ? (
-                  <h1>dsjc</h1>
-                )
-                : (
-                  <View>
-                    {renderButton(x.buttonVarient)}
-                  </View>
-                )}
-               </View>
-             ))}
-            </ScrollView>   
+          >
+            {configSettingsList?.map((x: configSettings) => {
+              const onOpenSettings = () => {
+                const newConfigSettings = configSettingsList.map((y) => {
+                  if (y.id === x.id) {
+                    return { ...y, isEdit: true };
+                  } else {
+                    return {...y, isEdit: false};
+                  }
+                });
+                setConfigSettingsList(newConfigSettings);
+              };
+              return (
+                <View>
+                  {x.isEdit ? (
+                    <View style={styles.settingsContainer}>
+                      <Text style={styles.moduleText}>{x.buttonVarient}</Text>
+                      <View style={styles.container2}>
+                        <DropDown
+                          title={'Settings Name'}
+                          style={{ width: '48%' }}
+                          optionList={SETTINGS_NAMES}
+                          initialValue={[{ id: x.id, mainText: x.settingName }]}
+                          onSelect={setSettingsName}
+                        />
+                        <DropDown
+                          title={'Settings Value'}
+                          style={{ width: '48%' }}
+                          optionList={SETTINGS_VALUE}
+                          initialValue={[
+                            { id: x.id, mainText: x.settingValue },
+                          ]}
+                          onSelect={setSettingsValue}
+                        />
+                      </View>
+                      <View style={styles.container2}>
+                        <DatePicker
+                          getDateSelectedId={(dateSelectedId: string) => {
+                            setDateType('createDate')
+                            setOpenDatePickerModal(true);
+                          }}
+                          title={'Create Date'}
+                          selectedId={DateFilterOption.Select_Date}
+                          selectedDay={getSelectedDay(x.createDate)}
+                        />
+                        <DatePicker
+                          getDateSelectedId={(dateSelectedId: string) => {
+                            setDateType('validTill')
+                            setOpenDatePickerModal(true);
+                          }}
+                          title={'Valid Till'}
+                          selectedId={DateFilterOption.Select_Date}
+                          selectedDay={getSelectedDay(x.validTill)}
+                        />
+                        {openDatePickerModal && (
+                          <DayPickerModal
+                            openDialog={openDatePickerModal}
+                            closeDialog={() => setOpenDatePickerModal(false)}
+                            getDate={(selectedDate) => {
+                              if (dateType === 'createDate') {
+                                setCreateDate({ selectedDate, id: x.id });
+                              } else {
+                                setValidTillDate({ selectedDate, id: x.id })
+                              }
+                            }}
+                          />
+                        )}
+                      </View>
+                      <View style={{marginTop: 20}}>
+                        <Text style={styles.moduleText}>Do Settings</Text>
+                        <DropDown
+                          title={'Select the drop-down values'}
+                          style={{ width: '100%' }}
+                          optionList={x.dropDownValues}
+                          multiSelect={true}
+                          initialValue={[
+                            { id: x.id, mainText: '' },
+                          ]}
+                          onSelect={setDropDownValues}
+                        />
+                      </View>
+                    </View>
+                  ) : (
+                    <View>{renderButton(x.buttonVarient, onOpenSettings)}</View>
+                  )}
+                </View>
+              );
+            })}
+          </ScrollView>
         </View>
-        
-        
-        <View style={[styles.buttonCont,{marginTop: -50}]}>
-          <Button
-            variant={'plain'}
-            text={'Add New Settings'}
-            Icon={<Icon name="plus" type={'antdesign'} color="#50C9FF" size={20} />}
-            onPress={() => {}}
-            style={[styles.button, styles.button3]}
-            textStyle={[styles.buttonText,{color: '#50C9FF', marginLeft: 6}]}
-          />
-        </View>
+        {!isCreateSettingsVisable && 
+          <View style={[styles.buttonCont, { marginTop: -50 }]}>
+            <Button
+              variant={'plain'}
+              text={'Add New Settings'}
+              Icon={
+                <Icon name="plus" type={'antdesign'} color="#50C9FF" size={20} />
+              }
+              onPress={() => {}}
+              style={[styles.button, styles.button3]}
+              textStyle={[styles.buttonText, { color: '#50C9FF', marginLeft: 6 }]}
+            />
+          </View>
+        }
         <View style={styles.buttonCont}>
           <Button
             variant={'gradient'}
@@ -236,7 +388,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1.5%',
   },
   buttonText2: {
-    fontSize: 14, 
+    fontSize: 14,
     ...fontConfig.default.medium,
     color: '#FFFFFF',
     paddingLeft: 4,
@@ -244,7 +396,21 @@ const styles = StyleSheet.create({
   button3: {
     backgroundColor: 'transperent',
     border: '1.4px dashed #50C9FF',
-  }
+  },
+  settingsContainer: {
+    backgroundColor: colors.darkGunmetal.color,
+    height: 300,
+    marginTop: 10,
+    width: '100%',
+    borderRadius: 6,
+    padding: 10,
+    flexDirection: 'column',
+  },
+  container2: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+  },
 });
 
 export default ConfigSettingsDrawer;
