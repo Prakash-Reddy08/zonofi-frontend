@@ -1,20 +1,18 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-//todo
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import { Colors } from '../Invoices/colors';
 import { COMMUNICATION, PAYMENTS } from './constants';
 import {
-  useAppSelector,
   dispatch,
-  updateSelectedPreferences,
   getUserPreferencesState,
-  SelectedPreferences,
-} from '@zonofi/seller-store';
+  updateSelectedPreferences,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+
 export default (props: any) => {
   const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
@@ -51,7 +49,7 @@ export default (props: any) => {
         style={styles.headerIcon}
       />
       <Text style={[styles.headerTitle, fonts.regular]}>Preferences</Text>
-     
+
       {show && (
         <View style={styles.mainView}>
           <Animated.View>

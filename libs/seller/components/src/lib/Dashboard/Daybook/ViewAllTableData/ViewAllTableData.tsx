@@ -10,37 +10,53 @@ import Header from './Header';
 import { useRoute } from '@react-navigation/native';
 import TableData from './TableData';
 import {
-  userOperations,
-  paymentsOperations,
-  paymentInvoiceOperations,
-  dayBookOperations,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
+  useLazyDownloadOutstandingSummaryQuery,
+  useLazyDownloadTeamMemberCollectionQuery,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCollectionReportQuery,
+  useLazyGetOutstandingRouteSummaryQuery,
+  useGetAllIdsMutation,
+  useTriggerShareEventMutation,
+  useFilterInvoicesMutation,
+  useLazyGetCommunicationTemplateQuery,
+  FilterInputs,
+  StringInputItemOptions,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
+} from '@zonofi/seller-rtk-store';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
 import { AlertMessage } from '../../../AlertMessage';
 import _isUndefined from 'lodash/isUndefined';
-import { FilterInputs, AppliedFiltersView } from '../../../InvoiceFilter';
 import _ from 'lodash';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
+import { downloadText } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../../../SmartFilter';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-const ViewAllTableData = ({
-  workspaceId,
-  getPaymentsDaybookData,
-  getInvoicesDaybookData,
-  getAllIdsFromServer,
-  triggerSMS,
-  smartFilter,
-  downloadCollectionSummary,
-  downloadOutstandingSummary,
-  getCommunicationTemplateData,
-}) => {
+
+const ViewAllTableData = () => {
+  const [downloadCollection, collectionDownloadResponse] =
+    useLazyDownloadTeamMemberCollectionQuery();
+  const [downloadOutstanding, outstandingDownloadResponse] =
+    useLazyDownloadOutstandingSummaryQuery();
+  const [getPaymentsDaybookData, paymentsDaybookData] =
+    useLazyGetCollectionReportQuery();
+  const [getInvoicesDaybookData, invoiceDaybookData] =
+    useLazyGetOutstandingRouteSummaryQuery();
+  const [getAllIdsFromServer, allIds] = useGetAllIdsMutation();
+  const [triggerSMS, smsResponse] = useTriggerShareEventMutation();
+  const [smartFilter, filteredResponse] = useFilterInvoicesMutation();
+  const [getCommunicationTemplateData, communicationTemplate] =
+    useLazyGetCommunicationTemplateQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [collectionDownloadType, setCollectionDownloadType] = useState('');
+  const [outstandingDownloadType, setOutstandingDownloadType] = useState('');
   const route = useRoute();
   const [smsState, setSMSState] = useState({
     loading: false,
@@ -137,28 +153,57 @@ const ViewAllTableData = ({
       )} 00:00:00`,
       type: 'L',
     };
-    const response = await getPaymentsDaybookData(payloadObj);
-    if (response?.status === 200) {
-      setData(response?.data?.payments);
-      setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.total,
-      });
-      setIsLoading(false);
-    } else {
-      setIsLoading(false);
-      AlertMessage(
-        'Warning',
-        response?.data?.message,
-        false,
-        8000,
-        false,
-        '',
-        true
-      );
-    }
+    await getPaymentsDaybookData(payloadObj);
   };
+
+  useEffect(() => {
+    if (route.name === 'due') {
+      if (invoiceDaybookData.isSuccess) {
+        setRecordRanges({
+          startRecord: invoiceDaybookData?.data?.startRecord,
+          endRecord: invoiceDaybookData?.data?.endRecord,
+          totalRecords: invoiceDaybookData?.data?.totalInvoices,
+        });
+        updateSelectedState(invoiceDaybookData?.data?.invoices);
+        setSummary({
+          ...invoiceDaybookData?.data?.summary,
+          totalInvoices: invoiceDaybookData?.data?.totalInvoices,
+        });
+      } else if (invoiceDaybookData.isError) {
+        AlertMessage(
+          'Warning',
+          //@ts-ignore
+          invoiceDaybookData?.data?.message,
+          false,
+          8000,
+          false,
+          '',
+          true
+        );
+      }
+    } else {
+      if (paymentsDaybookData.isSuccess) {
+        setData(paymentsDaybookData?.data?.payments);
+        setRecordRanges({
+          startRecord: paymentsDaybookData?.data?.startRecord,
+          endRecord: paymentsDaybookData?.data?.endRecord,
+          totalRecords: paymentsDaybookData?.data?.total,
+        });
+      } else if (paymentsDaybookData.isError) {
+        AlertMessage(
+          'Warning',
+          //@ts-ignore
+          paymentsDaybookData?.data?.message,
+          false,
+          8000,
+          false,
+          '',
+          true
+        );
+      }
+    }
+    setIsLoading(false);
+  }, [route, paymentsDaybookData, invoiceDaybookData]);
 
   const getChequeDepositedData = async () => {
     setIsLoading(true);
@@ -176,20 +221,21 @@ const ViewAllTableData = ({
       onlyCheques: true,
       type: 'L',
     };
-    const response = await getPaymentsDaybookData(payloadObj);
-    if (response?.status === 200) {
-      setData(response?.data?.payments);
+    await getPaymentsDaybookData(payloadObj);
+    if (paymentsDaybookData.isSuccess) {
+      setData(paymentsDaybookData?.data?.payments);
       setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.total,
+        startRecord: paymentsDaybookData?.data?.startRecord,
+        endRecord: paymentsDaybookData?.data?.endRecord,
+        totalRecords: paymentsDaybookData?.data?.total,
       });
       setIsLoading(false);
-    } else {
+    } else if (paymentsDaybookData.isError) {
       setIsLoading(false);
       AlertMessage(
         'Warning',
-        response?.data?.message,
+        //@ts-ignore
+        paymentsDaybookData?.data?.message,
         false,
         8000,
         false,
@@ -214,32 +260,7 @@ const ViewAllTableData = ({
       sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
       sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
-    const response = await getInvoicesDaybookData(payloadObj);
-    if (response?.status === 200) {
-      setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.totalInvoices,
-      });
-      updateSelectedState(response?.data?.invoices);
-      setSummary({
-        ...response?.data?.summary,
-        totalInvoices: response?.data?.totalInvoices,
-      });
-
-      setIsLoading(false);
-    } else {
-      setIsLoading(false);
-      AlertMessage(
-        'Warning',
-        response?.data?.message,
-        false,
-        8000,
-        false,
-        '',
-        true
-      );
-    }
+    await getInvoicesDaybookData(payloadObj);
   };
 
   const getHeaderTitle = (name: string) => {
@@ -252,11 +273,11 @@ const ViewAllTableData = ({
         return 'Cheques to be deposited';
       default:
         return null;
-        break;
     }
   };
 
   const goBack = () => {
+    console.log(window.history, 'History');
     window.history.back();
   };
 
@@ -270,11 +291,12 @@ const ViewAllTableData = ({
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
+      workspaceId: workspaceId,
     };
-    let ids = await getAllIdsFromServer(payload);
-    if (ids.data.invoices) {
+    await getAllIdsFromServer(payload);
+    if (allIds.data.invoices) {
       setSelectState(
-        ids.data.invoices.map((item) => ({
+        allIds.data.invoices.map((item) => ({
           value: item,
           selected: selected,
         }))
@@ -298,13 +320,13 @@ const ViewAllTableData = ({
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await triggerSMS(payLoad);
+    await triggerSMS(payLoad);
     setSMSState({
       ...smsState,
       loading: false,
       disabled: false,
     });
-    if (response && response.status === 200 && response.data.success) {
+    if (smsResponse && smsResponse.isSuccess && smsResponse.data.success) {
       AlertMessage('SMS sent', 'SMS has been sent!!', true);
       setSelectState(
         selectState.map((x) => ({
@@ -312,7 +334,7 @@ const ViewAllTableData = ({
           selected: false,
         }))
       );
-    } else {
+    } else if (smsResponse.isError) {
       AlertMessage('SMS Failed', 'Something Went wrong...');
     }
     // setSmsLoading(false);
@@ -335,9 +357,9 @@ const ViewAllTableData = ({
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
-      setTemplatebody(response.data?.body ?? '');
+    await getCommunicationTemplateData(payloadObj);
+    if (communicationTemplate.isSuccess) {
+      setTemplatebody(communicationTemplate.data?.body ?? '');
       setIsTemplateLoading(false);
     }
   };
@@ -387,40 +409,63 @@ const ViewAllTableData = ({
   const filterInvoices = async (filters: FilterInputs) => {
     setLoading(true);
     let payload = {
+      workspaceId: workspaceId,
       endDueDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
-      customerCode: !_.isEmpty(filters.customerCode)
-        ? [filters.customerCode]
+      customerCode: filters?.stringInputItem
+        ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
         : [],
-      customerIds: filters.customers.map((x) => {
-        return x.id;
-      }),
-      customerGroupId: filters.routes.map((x) => {
-        return x.id;
-      }),
+      customerIds:
+        filters?.listInputItem &&
+        filters?.listInputItem[ListInputItemOptions.customers]
+          ?.filter((x) => x.selected)
+          .map((x) => x.id),
+      customerGroupId:
+        filters?.listInputItem &&
+        filters?.listInputItem[ListInputItemOptions.routes]
+          ?.filter((x) => x.selected)
+          .map((x) => x.id),
       pendingAmount:
-        filters.pendingAmount.value === '0' &&
-        filters.pendingAmount.key === 'lt'
+        filters?.arithmeticOperatorInputItem &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].operator === 'lt'
           ? ''
-          : filters.pendingAmount.value,
+          : filters?.arithmeticOperatorInputItem
+          ? filters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.pendingPayment
+            ].value.toString()
+          : '',
       pendingAmountOperation:
-        filters.pendingAmount.value === '0' &&
-        filters.pendingAmount.key === 'lt'
+        filters?.arithmeticOperatorInputItem &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].operator === 'lt'
           ? ''
-          : filters.pendingAmount.key,
+          : filters?.arithmeticOperatorInputItem
+          ? filters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.pendingPayment
+            ].operator
+          : '',
     };
-    const response = await smartFilter(payload);
+    await smartFilter(payload);
     setLoading(false);
-    updateSelectedState(response?.data?.formatedInvoices);
-    if (response?.status === 200) {
+    updateSelectedState(filteredResponse?.data?.formatedInvoices);
+    if (filteredResponse.isSuccess) {
       setRecordRanges({
-        startRecord: response?.data?.startRecord,
-        endRecord: response?.data?.endRecord,
-        totalRecords: response?.data?.total,
+        startRecord: filteredResponse?.data?.startRecord,
+        endRecord: filteredResponse?.data?.endRecord,
+        totalRecords: filteredResponse?.data?.total,
       });
     } else {
       setData([]);
@@ -457,6 +502,7 @@ const ViewAllTableData = ({
   const [isDownload, setIsDownload] = useState(true);
 
   const handleCollectionDownload = async (type) => {
+    setCollectionDownloadType(type);
     setIsDownload(false);
     let fromDate;
     let toDate;
@@ -484,43 +530,50 @@ const ViewAllTableData = ({
             onlyCheques: true,
             reportType: 'CHEQUE_REPORT',
           };
-    fileName =
-      route.name === 'collection' ? 'collection_summary' : 'cheques_deposited';
-    const response = await downloadCollectionSummary(payloadObj);
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `${fileName}.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
+    downloadCollection(payloadObj);
   };
 
+  useEffect(() => {
+    if (collectionDownloadResponse?.isSuccess) {
+      const fileName =
+        route.name === 'collection'
+          ? 'collection_summary'
+          : 'cheques_deposited';
+      downloadText(
+        collectionDownloadResponse?.data,
+        `${fileName}.${collectionDownloadType === 'CSV' ? 'csv' : 'pdf'}`
+      );
+      setIsDownload(true);
+    }
+  }, [collectionDownloadResponse]);
+
   const handleOutstandingDownload = async (type) => {
+    setOutstandingDownloadType(type);
     setIsDownload(false);
     let fromDate;
     let toDate;
     fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
-    const response = await downloadOutstandingSummary({
+    downloadOutstanding({
       sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `outstanding_summary.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (outstandingDownloadResponse?.isSuccess) {
+      downloadText(
+        outstandingDownloadResponse?.data,
+        `outstanding_summary.${
+          outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
+        }`
+      );
+      setIsDownload(true);
+    }
+  }, [outstandingDownloadResponse]);
 
   const handlePDF = async () => {
     ['collection', 'deposited'].includes(route?.name)
@@ -649,14 +702,7 @@ const ViewAllTableData = ({
           </TouchableOpacity>
         </View>
       </View>
-      {selectedFilters && route.name === 'due' && (
-        <>
-          <AppliedFiltersView
-            setAppliedFilters={setAppliedFilters}
-            selectedFilters={selectedFilters}
-          />
-        </>
-      )}
+      {route.name === 'due' && <AppliedSmartFilterView />}
       <View
         style={[
           styles.detailsContainer,
@@ -766,24 +812,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId: workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getPaymentsDaybookData: paymentsOperations.getPaymentsDaybookData,
-  getInvoicesDaybookData: paymentInvoiceOperations.getInvoicesDaybookData,
-  getAllIdsFromServer: paymentInvoiceOperations.getAllIdsFromServer,
-  triggerSMS: paymentInvoiceOperations.sendSMS,
-  smartFilter: paymentInvoiceOperations.smartFilter,
-  downloadCollectionSummary: dayBookOperations.downloadCollectionSummary,
-  downloadOutstandingSummary: dayBookOperations.downloadOutstandingSummary,
-  getCommunicationTemplateData:
-    paymentInvoiceOperations.getCommunicationTemplateData,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ViewAllTableData);
+export default ViewAllTableData;

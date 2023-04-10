@@ -1,20 +1,21 @@
 import { AppName, DevicePlatform } from '@zonofi/shared';
 
 export interface User {
+  teamInviteId?: string;
   mobile: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email?: string;
   id: string;
   role: string;
-  profilePic: string;
-  contentType: string;
-  systemFirstName: string;
-  systemLastName: string;
-  city: string;
-  subtitle: string;
-  registeredOn: string;
-  address: string;
+  profilePic?: string;
+  contentType?: string;
+  systemFirstName?: string;
+  systemLastName?: string;
+  city?: string;
+  subtitle?: string;
+  registeredOn?: string;
+  address?: string;
   userType: string;
   token: string;
   refreshToken: string;
@@ -22,6 +23,8 @@ export interface User {
   integrationToken: string;
   alertMessage?: string;
   attemptsLeft?: number;
+  resendAttemptsLeft?: number;
+  loginAttemptsLeftmessage?: string;
 }
 
 export interface SendOTPRequest {
@@ -67,4 +70,8 @@ export interface FCMTokenResponse {
   updatedDate: string;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface loginOnBehalfRequest {
+  mobile: string;
 }

@@ -4,32 +4,28 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
-import {
-  currencyFormat,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
-import { connect } from 'react-redux';
 import {
-  useAppSelector,
-  getDayBookState,
+  useLazyGetDueSellersByRoutesQuery,
+  useLazyDownloadDueByRoutesQuery,
   SelectedDateFilterType,
-  dayBookOperations,
-  getUserPreferencesState,
-} from '@zonofi/seller-store';
+  useAppSelector,
+  getDateFilters,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { downloadText } from '@zonofi/shared';
 
 const ViewAllRoute = (props) => {
-  const { workspaceId, dueByRoute, downloadDueByRoutes } = props;
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.DUE_BY_ROUTE
-    ];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_ROUTE];
   const navigation = useNavigation();
+  const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
+  const [downloadFile, downloadResponse] = useLazyDownloadDueByRoutesQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [downloadType, setDownloadType] = useState('');
 
   const [data, setData] = useState([]);
-  const dayBookData = useAppSelector(getDayBookState);
   const [isDownload, setIsDownload] = useState(true);
 
   const navigateDetailPage = (routeId) => {
@@ -61,7 +57,7 @@ const ViewAllRoute = (props) => {
   useEffect(() => {
     //if (_.isEmpty(dayBookData?.dueByRoutes)) {
     async function getData() {
-      await dueByRoute({
+      fetch({
         workspaceId: workspaceId,
         startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
           .thisFiscalStart,
@@ -75,33 +71,35 @@ const ViewAllRoute = (props) => {
   }, [workspaceId, date]);
 
   useEffect(() => {
-    const data = dayBookData?.dueByRoutes?.records?.map((object) => {
+    const data = response?.data?.records?.map((object) => {
       return { ...object, id: object.routeId };
     });
     setData(data);
-  }, [dayBookData?.dueByRoutes]);
+  }, [response?.data]);
 
   const handleDownload = async (type) => {
+    setDownloadType(type);
     setIsDownload(false);
     let toDate;
     toDate = moment(date?.endDate, 'DD/MM/YYYY');
 
-    const response = await downloadDueByRoutes({
+    downloadFile({
       workspaceId: workspaceId,
       startDate: getFiscalDates(toDate).thisFiscalStart,
       endDate: toDate.format('YYYY-MM-DD'),
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `due_by_routes.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      downloadText(
+        downloadResponse?.data,
+        `due_by_routes.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
+      );
+      setIsDownload(true);
+    }
+  }, [downloadResponse]);
 
   const columns = useMemo(
     () => [
@@ -412,13 +410,9 @@ const ViewAllRoute = (props) => {
       handleDownload={handleDownload}
       isDownload={isDownload}
       noDataMessage={'No Route Data Found'}
-      isLoading={dayBookData?.dueByRouteLoadingState}
+      isLoading={response?.isSuccess}
     />
   );
 };
 
-const mapDispatchToProps = {
-  downloadDueByRoutes: dayBookOperations.downloadDueByRoutes,
-};
-
-export default connect(null, mapDispatchToProps)(ViewAllRoute);
+export default ViewAllRoute;

@@ -1,12 +1,6 @@
 import { ViewAllCollection } from '@zonofi/seller-components';
-import {
-  dayBookOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { connect } from 'react-redux';
 
 const DaybookViewAllCollection = (props) => {
   return (
@@ -23,20 +17,4 @@ const DaybookViewAllCollection = (props) => {
   );
 };
 
-const mapDispatchToProps = {
-  collectionByTeamMemberData: dayBookOperations.getCollectionByTeamMembers,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  return {
-    workspace: workspace,
-  };
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(DaybookViewAllCollection);
+export default DaybookViewAllCollection;

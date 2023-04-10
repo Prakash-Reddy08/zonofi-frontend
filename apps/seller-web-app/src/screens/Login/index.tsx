@@ -1,19 +1,10 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme } from 'react-native-paper';
 import { LoginContainer } from '@zonofi/seller-components';
 
 export const LoginLayout = () => {
-  const theme = useTheme();
-  console.log(theme);
-  const { width, height } = Dimensions.get('window');
-  console.log('dim', width, height);
-  let isIpad = false;
-  if (width < 1024) {
-    isIpad = true;
-  }
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}

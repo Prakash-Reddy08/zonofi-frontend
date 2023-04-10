@@ -31,12 +31,19 @@ export interface Invoice {
   irn: string;
   customerName: string;
   docType: string;
+  gstin?: string;
   docNumber: string;
   status: string;
+  invoiceStatus: string;
+  narration?: string;
   workspaceId: string;
   inviteId: string;
+  docs?: string;
+  info?: string;
+  url?: string;
   linkedWorkspacesId: string;
-  invoiceStatus: string;
+  locationId?: string;
+  payments: InvPayment[];
   paymentDate?: string;
 }
 
@@ -190,6 +197,33 @@ export interface AccountDetails {
   qrCode: '';
 }
 
+export interface InvoicesEntity {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  invoiceAmount: number;
+  irn: string;
+  customerName: string;
+  customerPhoneNumber?: string;
+  docType: string;
+  docNumber: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+  eInvoice?: null[] | null;
+  payments?: any[];
+  isSelected?: boolean;
+  paidAmount?: number;
+  dueDate: string;
+  pendingAmount?: number;
+  amountCleared: number;
+  status: string;
+  outStandingAmount?: Number;
+}
 export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;
   includeDueInvoice?: boolean;
@@ -204,7 +238,10 @@ export interface CustomerInvoicesRequest {
   includeOverDue?: boolean;
   searchKey?: string;
   customerCode?: string;
-  inviteIds?: string;
+  inviteIds?: string[];
+  customerGroupIds?: any[];
+  mobileNumber?: string;
+  outstandingAmount?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -265,3 +302,236 @@ export interface SelectedInvoices {
   invoiceDate?: string;
   paidAmount?: number;
 }
+
+export interface InvoiceRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string;
+  searchKey?: string;
+}
+
+export interface InvoiceList {
+  invoices: Invoice[];
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface InvPayment {
+  invoiceId: string;
+  id: string;
+  amountPaid: number;
+  paymenDate: Date;
+  amountCleared: number;
+  paymentRefCode: string;
+  paymentMode: string;
+  paymentType: string;
+  status: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: string;
+  bankCode: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  upiId: string;
+  instrumentDate: string;
+  instrumentNumber: string;
+}
+
+export interface CommunicationRequest {
+  workspaceId: string;
+  invoiceId: string;
+  communicationType: string;
+  communicationEvent: string;
+}
+
+export interface CommunicationResponse {
+  body: string;
+  statusCode: number;
+  responseStatus: string;
+  subject?: string;
+}
+
+export interface InvoiceCommunicationRequest {
+  workspaceId: string;
+  invoiceIds: string[];
+  communicationType: string;
+  communicationEvent: string;
+}
+
+export interface InvoiceUpdateRequest {
+  workspaceId: string;
+  inviteId: string;
+  docNumber: string;
+  invoiceStatus: string;
+}
+export interface CommunicationTemplateDataRequest {
+  workspaceId: string;
+  invoiceId: string;
+  communicationType: string;
+  communicationEvent: string;
+}
+export interface CommunicationTemplateDataResponse {
+  subject: string;
+  body: string;
+}
+
+export interface TriggerShareEventRequest {
+  invoiceIds: string[];
+  communicationType: string;
+  communicationEvent: string;
+  workspaceId: string;
+}
+
+export interface InvoiceIds {
+  invoices: string[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface InvoiceIdsRequest {
+  endDueDate?: string;
+  startDueDate?: string;
+  workspaceId: string;
+}
+
+export interface InvoiceFilter {
+  workspaceId: string;
+  endDueDate: string;
+  startDueDate: string;
+  customerCode: string[];
+  customerIds: string[];
+  customerGroupId: string[];
+  pendingAmount: string;
+  pendingAmountOperation: string;
+}
+
+export interface FilteredInvoices {
+  totalInvoiceAmount: number;
+  totalPaidAmount: number;
+  pendingAmount: number;
+  formatedInvoices: FormatedInvoice[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface FormatedInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: null;
+  workspaceId: string;
+  inviteId: string;
+  docs: null;
+  info: null;
+  url: null;
+  linkedWorkspacesId: string;
+  locationId: null;
+}
+
+export interface BillDetail {
+  customer: {
+    name: string;
+    phoneNumber: string;
+  };
+  seller: {
+    name: string;
+    phoneNumber: string;
+  };
+}
+
+export interface PaymentInvoicesPayloadProps {
+  workspaceId: string;
+  inviteId?: string;
+  sortBy: string;
+  sortDirection: string;
+  startDate?: string;
+  endDate?: string;
+  customerName?: string;
+  status?: string[];
+  invoiceStatus?: string;
+  pageSize: number;
+  pageNo: number;
+  docNumber?: string;
+  invoiceDate?: string;
+  createdDate?: string;
+  searchKey?: string;
+  isNoNeedToDispatch?: boolean;
+  customerCode?: string[];
+  customerIds?: string[];
+  customerGroupId?: string[];
+  pendingAmount?: string;
+  pendingAmountOperation?: string;
+}
+
+export interface GraphDataRequest {
+  startDate: string;
+  endDate: string;
+  workspaceId: string;
+}
+
+interface InvoiceAgingGraphData {
+  countInvoices: number;
+  valueInvoices: number;
+  durationType: string;
+}
+
+export interface InvoiceReportsGraphData {
+  xAxis: string;
+  fromDate: string;
+  toDate: string;
+  countInvoices: number;
+  valueInvoices: number;
+}
+
+export interface GraphDataRequest {
+  startDate: string;
+  endDate: string;
+  workspaceId: string;
+}
+
+interface InvoiceAgingGraphData {
+  countInvoices: number;
+  valueInvoices: number;
+  durationType: string;
+}
+export type InvoiceAgingGraphDataResponse = Array<InvoiceAgingGraphData>;
+
+export interface InvoiceReportsGraphData {
+  xAxis: string;
+  fromDate: string;
+  toDate: string;
+  countInvoices: number;
+  valueInvoices: number;
+}
+
+export type InvoiceReportsGraphDataResponse = Array<InvoiceReportsGraphData>;

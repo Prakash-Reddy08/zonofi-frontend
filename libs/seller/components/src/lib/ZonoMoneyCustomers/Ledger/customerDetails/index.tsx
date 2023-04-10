@@ -1,4 +1,4 @@
-import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
+import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -17,21 +17,19 @@ const LedgerDetails = (props) => {
         selectedFilter={selectedFilter}
         searchKey={searchKey}
       />
-      <>
         {!tableLoader ? (
           !_.isEmpty(
-            customerState.data[customerState.inviteId]?.Ledger?.partyAccountBook
+            customerState.customers[customerState.inviteId]?.Ledger?.partyAccountBook
           ) ? (
             <View>
               <CustomerLedgerTable
                 data={
-                  customerState.data[customerState.inviteId]?.Ledger
+                  customerState.customers[customerState.inviteId]?.Ledger
                     ?.partyAccountBook
                 }
               />
             </View>
           ) : (
-            <>
               <View style={{ marginTop: '7%' }}>
                 <EmptyStateView
                   link={SVGS.WarningSymbol}
@@ -40,14 +38,12 @@ const LedgerDetails = (props) => {
                   }
                 />
               </View>
-            </>
           )
         ) : (
           <View style={{ marginTop: '21%' }}>
             <ActivityIndicator size="large" color="#fff" {...props} />
           </View>
         )}
-      </>
     </View>
   );
 };

@@ -9,7 +9,7 @@ import {
   useAppSelector,
   getCustomerState,
   updateReminderPayload,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import { BlurView } from '../../BlurView';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
@@ -79,6 +79,7 @@ const ReminderTimeModal = (props) => {
                 onClick={() => {
                   setShowReminderTime(false);
                 }}
+                alt=""
               />
             </View>
           </View>

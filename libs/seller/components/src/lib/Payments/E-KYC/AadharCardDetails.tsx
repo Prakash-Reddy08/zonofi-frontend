@@ -6,7 +6,6 @@ import {
   Modal,
   ActivityIndicator,
 } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import OtpInput from 'react-otp-input';
@@ -20,13 +19,18 @@ import { SVGS } from '../../Assets';
 import { RefreshIcon } from '../../Icons';
 import { Strings } from '../constants';
 import { AlertMessage } from '../../AlertMessage';
-import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
-import { userOperations, ekycOperations } from '@zonofi/seller-store';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
 import { BlurView } from '../../BlurView';
+import {
+  getKycData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetKycDetailsQuery,
+  useUpdateAadharDetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import { isWeb } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 const CELL_COUNT = 4;
@@ -42,13 +46,7 @@ const otpInput = {
   color: '#ffffff',
 };
 
-const AadharCardDetails = ({
-  setCurrentStep,
-  workspaceId,
-  getEkycDetails,
-  ekycData,
-  updateAadharDetails,
-}) => {
+const AadharCardDetails = ({ setCurrentStep }) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const styles = makeStyles(colors);
@@ -63,6 +61,10 @@ const AadharCardDetails = ({
     value,
     setValue,
   });
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const ekycData = useAppSelector(getKycData);
+  const [getEkycDetails] = useLazyGetKycDetailsQuery();
+  const [updateAadharDetails, response] = useUpdateAadharDetailsMutation();
 
   useEffect(() => {
     setAadharCardNo(getAadharData()?.aadharNumber);
@@ -121,14 +123,17 @@ const AadharCardDetails = ({
       workspaceId: workspaceId,
       aadharNumber: aadharCardNo,
     };
-    const response = await updateAadharDetails(aadharObj);
-    if (response.status === 200) {
+    await updateAadharDetails(aadharObj);
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
       getEkycData();
       setIsLoading(false);
     } else {
       console.log('Error in posting aadhar details');
     }
-  };
+  }, [response]);
 
   const handleSubmit = () => {
     if (aadharcardValidation(aadharCardNo)) {
@@ -503,18 +508,4 @@ const makeStyles = (colors: any) =>
     },
   });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const ekycData = ekycOperations.getEkycData();
-  return {
-    workspaceId: user.workspaceId,
-    ekycData: ekycData,
-  };
-};
-
-const mapDispatchToProps = {
-  updateAadharDetails: ekycOperations.updateAadharDetails,
-  getEkycDetails: ekycOperations.getEkycDetails,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(AadharCardDetails);
+export default AadharCardDetails;

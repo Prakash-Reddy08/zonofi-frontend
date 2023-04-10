@@ -9,8 +9,8 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../CustomAvatar';
 import { CheckCircleIcon, CircleIcon } from '../Icons';
-import { imageTitle } from '@zonofi/seller-helpers';
-import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-store';
+import { imageTitle } from '@zonofi/seller-utilities';
+import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../Assets';
 
 const PrincipalDropDown = (props) => {

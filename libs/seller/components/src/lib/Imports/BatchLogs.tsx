@@ -6,24 +6,21 @@ import _pickBy from 'lodash/pickBy';
 import Header from './header';
 import moment from 'moment';
 import RenderTableList from './RenderTableList';
-import { connect } from 'react-redux';
-import {
-  importOperations,
-  workspacesOperations,
-  userOperations,
-} from '@zonofi/seller-store';
-import { Api } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { envConfig } from '@zonofi/seller-helpers';
 import { SelectColumnFilter } from './Filter';
-const width = Dimensions.get('window').width;
-const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT_INTEGRATION');
-console.log('API_ENDPOINT', API_ENDPOINT);
+import { useNavigation, useRoute } from '@react-navigation/native';
+import {
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetBatchLogsQuery,
+} from '@zonofi/seller-rtk-store';
 
-const BatchLogs = (props) => {
-  const { user, uploadLedgers, batchId, getBatchLogsForCsvDownload } = props;
+const width = Dimensions.get('window').width;
+
+const BatchLogs = () => {
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
@@ -32,43 +29,35 @@ const BatchLogs = (props) => {
   const [hasNextPage, setHasNextPage] = useState(true);
   const [isNextPageLoading, setIsNextPageLoading] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const navigation = useNavigation();
+  const [fetch, response] = useLazyGetBatchLogsQuery();
+  const user = useAppSelector(getUserData);
+  const route = useRoute();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  //@ts-ignore
+  const batchId = route.params.batchId;
   useEffect(() => {
     buildData();
-  }, []);
+  }, [batchId, pageNo]);
 
   const buildData = async () => {
-    try {
-      console.log('batchId', batchId);
-      const payloadObj = {
-        batchId: batchId,
-        pageNo: pageNo,
-      };
-      await getData(payloadObj);
-    } catch (error) {
-      console.log('error');
-    }
+    const payloadObj = {
+      batchId: batchId,
+      pageNo: pageNo,
+      workspaceId: workspaceId,
+    };
+    await fetch(payloadObj);
   };
 
   const getData = async (payload) => {
-    const headers = { authorizationToken: user.integrationToken };
-    console.log('headers', headers, payload);
-    const params = _pickBy(payload, _identity);
-    const queryParams = Object.keys(params)
-      .map(
-        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
-      )
-      .join('&');
-    console.log('queryParams', queryParams);
-    let url = `api/batches/logs?${queryParams}`;
-    const response = await Api.get(url, {
-      headers: {
-        module: 'integration',
-        workspaceId: user.workspaceId,
-      },
-    });
-    groupByBasedOnRecordID(response.data);
+    await fetch(payload);
   };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      groupByBasedOnRecordID(response.data);
+    }
+  }, [response]);
 
   const groupByBasedOnRecordID = (errors) => {
     console.log('groupByBasedOnRecordID', errors);
@@ -588,8 +577,7 @@ const BatchLogs = (props) => {
       <Header
         onRefresh={onRefresh}
         text={'Upload Log'}
-        goBack={() => props.navigation.goBack()}
-        getBatchLogsForCsvDownload={getBatchLogsForCsvDownload}
+        goBack={() => navigation.goBack()}
         batchId={batchId}
         pageNo={pageNo}
       />
@@ -598,7 +586,7 @@ const BatchLogs = (props) => {
           user={user}
           screen={'Upload Log'}
           onRefresh={onRefresh}
-          uploadLedgers={uploadLedgers}
+          uploadLedgers={() => {}}
           columns={columns}
           data={data}
           loadNextPage={loadNextPage}
@@ -636,27 +624,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  let batchId = props.route?.params?.batchId ?? '';
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName
-  );
-  //@ts-ignore
-  const importsList = importOperations.getAllImports();
-  return {
-    user,
-    workspaceData,
-    isGSTCredentialProvided,
-    importsList: importsList,
-    batchId,
-  };
-};
-const mapDispatchToProps = {
-  uploadLedgers: importOperations.uploadLedgers,
-  getBatchLogsForCsvDownload: importOperations.getBatchLogsForCsvDownload,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(BatchLogs);
+export default BatchLogs;

@@ -9,15 +9,13 @@ import CustomersList from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
 import TransactionsScreen from './TransactionsScreen';
 import {
-  customerOperations,
+  getWorkspaceId,
   getCustomerState,
   useAppSelector,
-  userOperations,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
+  useGetCustomerPaymentsMutation,
+} from '@zonofi/seller-rtk-store';
 
-const Transaction = (props) => {
-  const { workspaceId, getPaymentsTableList } = props;
+const Transaction = () => {
   const [pageNo, setPageNo] = useState(1);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
@@ -29,6 +27,9 @@ const Transaction = (props) => {
   const customerData = useAppSelector(getCustomerState);
   const inviteId = customerData?.inviteId;
   const dates = customerData?.paymentFilterInputs;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchPaymentsTableList, paymentsTableListRes] =
+    useGetCustomerPaymentsMutation();
 
   useEffect(() => {
     setIsTableLoading(true);
@@ -37,7 +38,7 @@ const Transaction = (props) => {
 
   const getPaymentsData = async () => {
     setIsTableLoading(true);
-    let requestObject = {
+    const requestObject = {
       endDate: `${dates?.endDate} 23:59:59`,
       startDate: `${dates?.startDate} 00:00:00`,
       pageNo: pageNo,
@@ -46,18 +47,18 @@ const Transaction = (props) => {
       inviteId: inviteId,
       includeSettlement: true,
     };
-    let payloadObj = searchPaymentId.length > 2 && {
+    const payloadObj = searchPaymentId.length > 2 && {
       ...requestObject,
       searchKey: searchPaymentId,
     };
-    const response = await getPaymentsTableList(
+    await fetchPaymentsTableList(
       searchPaymentId.length > 2 ? payloadObj : requestObject
     );
-    if (response?.status === 200) {
+    if (paymentsTableListRes?.isSuccess) {
       setIsTableLoading(false);
-      setStartRecord(response?.data?.startRecord ?? 0);
-      setEndRecord(response?.data?.endRecord ?? 0);
-      setTotalCount(response?.data?.total ?? 0);
+      setStartRecord(paymentsTableListRes?.data?.startRecord ?? 0);
+      setEndRecord(paymentsTableListRes?.data?.endRecord ?? 0);
+      setTotalCount(paymentsTableListRes?.data?.total ?? 0);
     } else {
       setIsTableLoading(false);
     }
@@ -72,65 +73,64 @@ const Transaction = (props) => {
   };
 
   return (
-    <>
-      <View style={styles.transactionContainer}>
-        <View style={styles.header}>
-          <Header screenName={'transactions'} />
+    <View style={styles.transactionContainer}>
+      <View style={styles.header}>
+        <Header screenName={'transactions'} />
+      </View>
+      <View style={styles.customerDetails}>
+        <View style={styles.customerListStyle}>
+          <CustomersList />
         </View>
-        <View style={styles.customerDetails}>
-          <View style={styles.customerListStyle}>
-            <CustomersList />
-          </View>
-          <View style={styles.detailsStyle}>
-            <Details />
-            <View
-              style={{
-                width: '100%',
-                overflow: 'hidden',
-                height: '82%',
-              }}
-            >
-              <View style={styles.header}>
-                <CustomerTabs
-                  onNextPage={onNextPage}
-                  onPreviousPage={onPreviousPage}
-                  totalCount={totalCount}
-                  endRecord={endRecord}
-                  startRecord={startRecord}
-                  lastPage={lastPage}
-                  pageNo={pageNo}
-                  setPageNo={setPageNo}
-                  searchPaymentId={searchPaymentId}
-                  setSearchPaymentId={setSearchPaymentId}
-                  isSearchOpen={isSearchOpen}
-                  setIsSearchOpen={setIsSearchOpen}
-                />
-              </View>
-              <View style={styles.horizontalLine} />
-              {isTableLoading ? (
-                <ActivityIndicator
-                  color={Colors.zonoDarkGrey}
-                  size={'large'}
-                  style={{
-                    height: '9.25vh',
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                />
-              ) : (
-                <TransactionsScreen
-                  inviteId={inviteId}
-                  paymentDetails={
-                    customerData?.data[inviteId]?.Payments?.payments
-                  }
-                />
-              )}
+        <View style={styles.detailsStyle}>
+          <Details />
+          <View
+            style={{
+              width: '100%',
+              overflow: 'hidden',
+              height: '82%',
+            }}
+          >
+            <View style={styles.header}>
+              <CustomerTabs
+                onNextPage={onNextPage}
+                onPreviousPage={onPreviousPage}
+                totalCount={totalCount}
+                endRecord={endRecord}
+                startRecord={startRecord}
+                lastPage={lastPage}
+                pageNo={pageNo}
+                setPageNo={setPageNo}
+                setPagination={() => {}}
+                searchPaymentId={searchPaymentId}
+                setSearchPaymentId={setSearchPaymentId}
+                isSearchOpen={isSearchOpen}
+                setIsSearchOpen={setIsSearchOpen}
+              />
             </View>
+            <View style={styles.horizontalLine} />
+            {isTableLoading ? (
+              <ActivityIndicator
+                color={Colors.zonoDarkGrey}
+                size={'large'}
+                style={{
+                  height: '9.25vh',
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              />
+            ) : (
+              <TransactionsScreen
+                inviteId={inviteId}
+                paymentDetails={
+                  customerData?.customers[inviteId]?.Payments?.payments
+                }
+              />
+            )}
           </View>
         </View>
       </View>
-    </>
+    </View>
   );
 };
 
@@ -176,16 +176,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (props) => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId: workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getPaymentsTableList: customerOperations.getPaymentsTableList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Transaction);
+export default Transaction;

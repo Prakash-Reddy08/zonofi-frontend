@@ -1,51 +1,32 @@
 import React, { useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
-import { connect } from 'react-redux';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import {
-  userOperations,
-  useAppSelector,
-  customerOperations,
-  getAppliedFilters,
-  ListInputItemOptions,
-  InputItem,
-  StringInputItemOptions,
-  Customer,
-} from '@zonofi/seller-store';
 import { AppliedSmartFilterView } from 'libs/seller/components/src/lib/SmartFilter';
+import {
+  CustomerData,
+  getAppliedFilters,
+  getWorkspaceId,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  useAppSelector,
+  useLazyGetCustomerListQuery,
+} from '@zonofi/seller-rtk-store';
 
-interface CustomersScreenProps {
-  workspaceId: string;
-  getCustomerList: any;
-}
+interface CustomersScreenProps {}
 
-const Customers: React.FC<CustomersScreenProps> = ({
-  workspaceId,
-  getCustomerList,
-}) => {
+const Customers: React.FC<CustomersScreenProps> = () => {
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
-  const [customerList, setCustomerList] = useState<Customer[]>([]);
+  const [customerList, setCustomerList] = useState<CustomerData[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
-
-  console.log(appliedFilters, 'appliedFilters');
-
-  // const customerState = useAppSelector(getCustomerState);
-  // const searchList =
-  //   customerState.searchedCustomer &&
-  //   Object.values(customerState?.searchedCustomer);
-
-  // const customerList = Object.values(customerState?.data);
-
-  // const customerList = data.slice(
-  //   startRecord - 1,
-  //   Math.ceil(endRecord / 20) * 20
-  // );
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -115,10 +96,10 @@ const Customers: React.FC<CustomersScreenProps> = ({
 
     if (response) {
       setIsLoading(false);
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      setTotalCount(response?.totalCount);
-      setCustomerList(response?.records);
+      setStartRecord(response.data?.startRecord);
+      setEndRecord(response.data?.endRecord);
+      setTotalCount(response.data?.totalCount);
+      setCustomerList(response.data?.records ?? []);
     }
   };
 
@@ -168,19 +149,4 @@ const Customers: React.FC<CustomersScreenProps> = ({
   );
 };
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getCustomerList: customerOperations.getCustomerList,
-};
-
-export const CustomersScreen = connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(Customers);
+export const CustomersScreen = Customers;

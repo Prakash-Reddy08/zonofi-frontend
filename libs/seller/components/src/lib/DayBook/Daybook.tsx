@@ -13,37 +13,22 @@ import Header from './Header';
 import useDaybookPage from './DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from './DateFilter/DayPickerModal/DayPickerModal';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
-import { connect } from 'react-redux';
-import {
-  dayBookOperations,
-  userOperations,
-  workspacesOperations,
-  eventsOperations,
-  getUserPreferencesState,
-  getDayBookLastRefreshedDateTime,
-  updateDayBookLastRefreshedDateTime,
-  useAppSelector,
-  dispatch,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import { updateDateFilters } from './helpers/helpers';
+import {
+  getDateFilters,
+  useAppSelector,
+  updateDayBookLastRefreshedDateTime,
+  SelectedDateFilterType,
+  dispatch,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 
-const Daybook = (props) => {
-  const {
-    workspace,
-    DueByCustomerData,
-    CollectionByTeamMemberData,
-    getEvents,
-    DueByRouteData,
-    events,
-    getDaybookSummary,
-  } = props;
-
+const Daybook = () => {
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const { getDateFilter } = useDaybookPage(date);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     updateDateFilters(
@@ -80,7 +65,6 @@ const Daybook = (props) => {
     }
   };
 
-  const lastRefreshedDateTime = useAppSelector(getDayBookLastRefreshedDateTime);
   useEffect(() => {
     dispatch(updateDayBookLastRefreshedDateTime(moment().valueOf()));
   }, []);
@@ -112,32 +96,14 @@ const Daybook = (props) => {
         />
       </View>
       <View style={styles.detailsContainer}>
-        <TimeLine
-          getEvents={getEvents}
-          workSpaceId={workspace?.id}
-          headerText={'Payment Updates'}
-          lastRefreshedDateTime={lastRefreshedDateTime}
-          events={events}
-        />
+        <TimeLine workSpaceId={workspaceId} headerText={'Payment Updates'} />
         <View style={styles.details}>
-          <DaybookSummary
-            workspaceId={workspace?.id}
-            getDaybookSummary={getDaybookSummary}
-          />
+          <DaybookSummary workspaceId={workspaceId} />
           <View style={styles.middileContainer}>
-            <DueByCustomer
-              workspaceID={workspace?.id}
-              DueByCustomerData={DueByCustomerData}
-            />
-            <Collection
-              workSpaceId={workspace?.id}
-              CollectionByTeamMemberData={CollectionByTeamMemberData}
-            />
+            <DueByCustomer workspaceID={workspaceId} />
+            <Collection workSpaceId={workspaceId} />
           </View>
-          <DueByRoute
-            workspaceID={workspace?.id}
-            DueByRouteData={DueByRouteData}
-          />
+          <DueByRoute workspaceID={workspaceId} />
         </View>
       </View>
       {openDatePickerModal && (
@@ -183,26 +149,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  DueByCustomerData: dayBookOperations.getDueByCustomerSegemnts,
-  CollectionByTeamMemberData: dayBookOperations.getCollectionByTeamMembers,
-  DueByRouteData: dayBookOperations.getDueByRoute,
-  getDaybookSummary: dayBookOperations.getDaybookSummary,
-  getEvents: eventsOperations.getEventsFromServer,
-  DueByCustomerReport: dayBookOperations.getDueByCustomerReport,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  const workspaceId = user?.workspaceId ?? '';
-  //@ts-ignore
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
-
-  return {
-    workspace: workspace,
-    events: events,
-  };
-};
-export default connect(mapStateToProps, mapDispatchToProps)(Daybook);
+export default Daybook;

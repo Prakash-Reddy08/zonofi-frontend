@@ -11,51 +11,51 @@ import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
-  customerOperations,
-  userOperations,
   dispatch,
-  ledgerInformation,
-  invoiceInformation,
-  paymentInformation,
+  useAppSelector,
   getCustomerState,
   updateInviteId,
   getInviteId,
-  useAppSelector,
-} from '@zonofi/seller-store';
+  ledgerInformation,
+  invoiceInformation,
+  paymentInformation,
+  getWorkspaceId,
+  useLazyGetCustomerListQuery,
+  useLazyGetCustomerListSearchQuery,
+  useLazyGetCustomerPartyAccountQuery,
+} from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { connect } from 'react-redux';
 import CustomersItem from './CustomersItem';
 //todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
-const CustomersList = (props) => {
-  const {
-    getCustomerList,
-    workspaceId,
-    getCustomerPartyAccount,
-    getCustomerSearchList,
-  } = props;
+const CustomersList = () => {
   const [customerSearch, setCustomerSearch] = useState('');
   const [isloading, setIsloading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
   const customerState = useAppSelector(getCustomerState);
+  const workspaceId = useAppSelector(getWorkspaceId);
   //const [selectedId, setSelectedId] = useState('');
   const selectedId = useAppSelector(getInviteId);
-  const customerList = Object.values(customerState?.data);
+  const customerList = Object.values(customerState?.customers);
   const navigation = useNavigation();
   const searchList =
     customerState.searchedCustomer &&
     Object.values(customerState?.searchedCustomer);
   //const customerId = customerData?.inviteId;
   console.log(selectedId, 'selectedID');
+  const [fetchCustomerList] = useLazyGetCustomerListQuery();
+  const [fetchCustomerSearchList] = useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+
   useEffect(() => {
     customerSearch?.length >= 3 &&
       buildSearchData({ workspaceId: workspaceId, searchKey: customerSearch });
   }, [customerSearch]);
 
   const currentPage = () => {
-    const totalCustomers = Object.keys(customerState?.data)?.length;
+    const totalCustomers = Object.keys(customerState?.customers)?.length;
     return _.ceil(totalCustomers / 10);
   };
 
@@ -79,11 +79,11 @@ const CustomersList = (props) => {
   // }, [customerId]);
 
   const buildSearchData = async (payloadObj) => {
-    getCustomerSearchList(payloadObj);
+    fetchCustomerSearchList(payloadObj);
   };
 
   const buildData = async (payloadObj) => {
-    getCustomerList(payloadObj);
+    fetchCustomerList(payloadObj);
   };
 
   const handleKeyDown = (e) => {
@@ -104,17 +104,23 @@ const CustomersList = (props) => {
     //setSelectedId(id);
     dispatch(updateInviteId(id));
 
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
     const payloadObj = {
-      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       inviteId: id,
-      dates: ledgerDate,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
     };
 
-    getCustomerPartyAccount(payloadObj);
+    fetchCustomerPartyAccount(payloadObj);
 
     dispatch(
       ledgerInformation({
@@ -171,63 +177,59 @@ const CustomersList = (props) => {
   };
   const headerSearchForWeb = () => {
     return (
-      <>
-        <View style={styles.inputView}>
-          <TextInput
-            style={styles.textINputWithCustomer}
-            onChangeText={setCustomerSearch}
-            value={customerSearch}
-            placeholder={'Search Customer'}
-            placeholderTextColor="#9295a5"
-            onKeyPress={handleKeyDown}
-          />
-          {!customerSearch ? (
-            <TouchableOpacity
-              onPress={() => handleKeyDown}
-              style={styles.searchButton}
-            >
-              <img src={SVGS.SearchIcon} />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              onPress={() => {
-                setCustomerSearch('');
-              }}
-              style={styles.searchButton}
-            >
-              <img src={SVGS.CloseIconSVG} />
-            </TouchableOpacity>
-          )}
-        </View>
-      </>
+      <View style={styles.inputView}>
+        <TextInput
+          style={styles.textINputWithCustomer}
+          onChangeText={setCustomerSearch}
+          value={customerSearch}
+          placeholder={'Search Customer'}
+          placeholderTextColor="#9295a5"
+          onKeyPress={handleKeyDown}
+        />
+        {!customerSearch ? (
+          <TouchableOpacity
+            onPress={() => handleKeyDown}
+            style={styles.searchButton}
+          >
+            <img src={SVGS.SearchIcon} alt="" />
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => {
+              setCustomerSearch('');
+            }}
+            style={styles.searchButton}
+          >
+            <img src={SVGS.CloseIconSVG} alt="" />
+          </TouchableOpacity>
+        )}
+      </View>
     );
   };
   return (
-    <>
-      <View style={styles.customersList}>
-        {
-          <>
-            <View
-              style={{
-                height: 65,
-                alignItems: 'center',
-              }}
-            >
-              {headerSearchForWeb()}
-            </View>
-            <FlatList
-              data={customerSearch?.length >= 3 ? searchList : customerList}
-              keyExtractor={(item, index) => `key-${item?.id}`}
-              renderItem={renderCustomers}
-              ListFooterComponent={renderFooter}
-              onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.5}
-              showsHorizontalScrollIndicator={false}
-            />
-          </>
-        }
-      </View>
-    </>
+    <View style={styles.customersList}>
+      {
+        <>
+          <View
+            style={{
+              height: 65,
+              alignItems: 'center',
+            }}
+          >
+            {headerSearchForWeb()}
+          </View>
+          <FlatList
+            data={customerSearch?.length >= 3 ? searchList : customerList}
+            keyExtractor={(item, index) => `key-${item?.id}`}
+            renderItem={renderCustomers}
+            ListFooterComponent={renderFooter}
+            onEndReached={handleLoadMore}
+            onEndReachedThreshold={0.5}
+            showsHorizontalScrollIndicator={false}
+          />
+        </>
+      }
+    </View>
   );
 };
 
@@ -281,18 +283,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    getCustomers: customerOperations.getCustomerState(state),
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getCustomerList: customerOperations.getCustomerList,
-  getCustomerSearchList: customerOperations.getCustomerSearchList,
-  getCustomerPartyAccount: customerOperations.getCustomerPartyAccount,
-};
-export default connect(mapStateToProps, mapDispatchToProps)(CustomersList);
+export default CustomersList;

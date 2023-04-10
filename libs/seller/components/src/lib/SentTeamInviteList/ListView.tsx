@@ -4,8 +4,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Snackbar } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
 import MobileActionModal from '../MobileActionModal';
+import { imageTitle } from '@zonofi/seller-utilities';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';

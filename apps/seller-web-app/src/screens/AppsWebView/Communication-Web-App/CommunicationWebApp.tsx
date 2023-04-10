@@ -1,11 +1,12 @@
 import { TimeLine } from '@zonofi/seller-components';
 import {
-  eventsOperations,
   useAppSelector,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
-import { authenticationTokenOperations } from '@zonofi/seller-store';
+  getToken,
+  getUserData,
+  useLazyGetEventsQuery,
+  getWorkspace,
+  getEvents,
+} from '@zonofi/seller-rtk-store';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner } from '@zonofi/shared';
@@ -14,23 +15,13 @@ const CommunicationWebApp = React.lazy(
   () => import('communication-web-app/Module')
 );
 
-interface CommunicationWebAppScreen {
-  getEvents: any;
-  workspace: any;
-  events: any;
-}
+export const CommunicationWebAppScreen: React.FC = () => {
+  const tokens = useAppSelector(getToken);
+  const [getTimelineEvents] = useLazyGetEventsQuery();
+  const user = useAppSelector(getUserData);
+  const workspace = useAppSelector(getWorkspace);
+  const events = useAppSelector(getEvents);
 
-export const CommunicationWebAppScreen: React.FC<
-  CommunicationWebAppScreen
-> = () => {
-  const tokens = useAppSelector(authenticationTokenOperations.getTokens);
-  const getEvents = eventsOperations.getEventsFromServer;
-  const user = useAppSelector(userOperations.getUser);
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  const workspaceId = user?.workspaceId ?? '';
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
-
-  console.log(getEvents, events, workspace, 'timeline');
   return (
     <View style={{ flex: 1, backgroundColor: '#21222B' }}>
       <Suspense
@@ -42,7 +33,7 @@ export const CommunicationWebAppScreen: React.FC<
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: '60vw', zIndex: 999 }}>
-            <CommunicationWebApp workspaceId={user?.workspaceId} tokens={tokens} />
+            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
           </View>
           <View
             style={{
@@ -54,8 +45,8 @@ export const CommunicationWebAppScreen: React.FC<
             }}
           >
             <TimeLine
-              getEvents={getEvents}
-              workSpaceId={workspace?.id}
+              getEvents={getTimelineEvents}
+              workSpaceId={workspace.id}
               events={events}
               workspaceObject={workspace}
             />

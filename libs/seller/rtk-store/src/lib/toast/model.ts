@@ -8,4 +8,5 @@ export enum ErrorVariants {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',
   WARNING = 'WARNING',
+  NEUTRAL = 'NEUTRAL',
 }

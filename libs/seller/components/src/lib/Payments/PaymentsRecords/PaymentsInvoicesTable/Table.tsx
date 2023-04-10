@@ -1,31 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
-//todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text, TouchableOpacity } from 'react-native';
-import {
-  PaymentsInvoicesEntity,
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
-//todo
 import { Container, Table } from 'react-bootstrap';
 import { SVGS } from '../../../Assets';
-import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from './FilterInputTextField';
+import {
+  InvoiceRequest,
+  InvoicesEntity,
+  PaymentsInvoicesEntity,
+  useLazyGetInvoiceListQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface PaymentsInvoicesTableProps {
   id: string;
   workspaceId: string;
-  getPaymentInvoiceRecords: (
-    payload: PaymentInvoicesPayloadProps
-  ) => Promise<AxiosResponse<PaymentInvoices>>;
   selectedIds: string[];
   setSelectedIds: (value: React.SetStateAction<string[]>) => void;
   setSelectedInvoices: (
@@ -39,13 +32,13 @@ interface PaymentsInvoicesTableProps {
 const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   id,
   workspaceId,
-  getPaymentInvoiceRecords,
   selectedIds,
   setSelectedIds,
   amountPaid,
   isChequeMode,
   invoicesWithDetail,
 }) => {
+  const [getPaymentInvoiceRecords, response] = useLazyGetInvoiceListQuery();
   const MemomizedColumns = useMemo(() => Columns(id), []);
   const [data, setData] = useState([]);
   const [recordRanges, setRecordRanges] = useState({
@@ -89,7 +82,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   }, [invoicesWithDetail]);
 
   const getDataFromServer = async (syncWithExistingInvoices?: any) => {
-    let requestObject: PaymentInvoicesPayloadProps = {
+    let requestObject: InvoiceRequest = {
       pageNo: pageNo,
       pageSize: 20,
       workspaceId: workspaceId,
@@ -106,8 +99,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             return i;
           })
         : [];
-    const dataFromServer = await getPaymentInvoiceRecords(requestObject);
-    let unPaidInvoices = (dataFromServer.data.invoices as any[]).filter(
+    await getPaymentInvoiceRecords(requestObject);
+    let unPaidInvoices = (response.data?.invoices as any[])?.filter(
       (i) => !paidInvoices.some((pi) => pi.docNumber === i.docNumber)
     );
     let dataCopy = [...paidInvoices, ...unPaidInvoices].map((d) => ({
@@ -119,9 +112,9 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
     }));
     setData(dataCopy);
     setRecordRanges({
-      startRecord: dataFromServer.data.startRecord,
-      endRecord: dataFromServer.data.endRecord,
-      totalRecords: dataFromServer.data.totalInvoices,
+      startRecord: response.data?.startRecord,
+      endRecord: response.data?.endRecord,
+      totalRecords: response.data?.totalInvoices,
     });
   };
 

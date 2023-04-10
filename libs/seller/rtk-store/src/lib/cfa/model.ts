@@ -107,3 +107,12 @@ export interface AssignCustomerResponse {
   inviteId: string;
   fulfillmentLocationId: string;
 }
+
+export interface Country {
+  id: string;
+  countryCode: string;
+  name: string;
+  timeZone: any;
+  createdDate: string;
+  updatedDate: string;
+}

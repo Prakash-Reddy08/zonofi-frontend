@@ -15,57 +15,60 @@ import { colors } from './colors';
 import { FilterIcon } from '../Icons';
 import { SmartFilterGradiantButton } from './GradiantButton';
 import { SmartFilterSearchBar } from './SearchBar';
-import {
-  useAppSelector,
-  dispatch,
-  userOperations,
-  customersList,
-  getFilters,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  updateListInputItem,
-  updateListSearchInputItem,
-  updateAppliedFilters,
-  updateBooleanInputItem,
-  BooleanInputItemOptions,
-  addBooleanInputItem,
-  hierarchyRoutesList,
-  getSelectedPrincipal,
-  addStringInputItems,
-  updateStringInputItems,
-  productsList,
-  divisionsList,
-} from '@zonofi/seller-store';
-import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
-import { connect } from 'react-redux';
+import {
+  getWorkspaceId,
+  useLazyFilterDivisionListQuery,
+  useLazyFilterHierarchyListQuery,
+  useLazyFilterCustomerListQuery,
+  useLazyFilterProductsListQuery,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  BooleanInputItemOptions,
+  useAppSelector,
+  getSelectedPrincipalAccount,
+  dispatch,
+  addBooleanInputItem,
+  addStringInputItems,
+  getFilters,
+  updateBooleanInputItem,
+  updateListSearchInputItem,
+  updateListInputItem,
+  updateStringInputItems,
+  updateAppliedFilters,
+  addOperationInputItem,
+  Operator,
+  ArithmeticOperatorInputOptions,
+  updateOperationInputItem,
+  addListInputItems,
+  useLazyFilterTeamMembersListQuery,
+} from '@zonofi/seller-rtk-store';
+import { Picker } from '@react-native-picker/picker';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
-  workspaceId?: string;
-  customersList?: any;
-  hierarchyRoutesList?: any;
+  arithmaticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
-  productsList?: any;
-  divisionsList?: any;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
-  workspaceId,
   listInputItemOptions,
-  customersList,
-  productsList,
-  divisionsList,
   booleanInputItemOptions,
   stringInputItemOptions,
-  hierarchyRoutesList,
+  arithmaticInputItemOptions,
   salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [customersList] = useLazyFilterCustomerListQuery();
+  const [divisionsList] = useLazyFilterDivisionListQuery();
+  const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
+  const [productsList] = useLazyFilterProductsListQuery();
+  const [teamMemberList] = useLazyFilterTeamMembersListQuery();
 
   useEffect(() => {
     listInputItemOptions &&
@@ -80,7 +83,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.products:
             salesPage
               ? productsList({
-                  workspaceId: workspaceId,
+                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
                 })
               : productsList({
                   sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -89,6 +92,21 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             break;
           case ListInputItemOptions.divisions:
             divisionsList(workspaceId);
+            break;
+          case ListInputItemOptions.teamMembers:
+            teamMemberList(workspaceId);
+            break;
+          case ListInputItemOptions.status:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.status,
+                inputItems: [
+                  { id: 'P', value: 'Success', selected: false },
+                  { id: 'F', value: 'Failed', selected: false },
+                  { id: 'N', value: 'Cancelled', selected: false },
+                ],
+              })
+            );
             break;
           default:
             break;
@@ -112,10 +130,21 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
+    arithmaticInputItemOptions &&
+      arithmaticInputItemOptions?.forEach((x) => {
+        dispatch(
+          addOperationInputItem({
+            key: x,
+            operator: Operator.less_than,
+            value: 0,
+          })
+        );
+      });
   }, [salesPage]);
 
   const storeFilterInputs = useAppSelector(getFilters);
   console.log(storeFilterInputs, 'storeFilterInputs');
+
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {
       return (
@@ -251,11 +280,79 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       };
     });
   };
+
+  const getArithmaticInputItem = () => {
+    return Object.keys(storeFilterInputs?.arithmeticOperatorInputItem)?.map(
+      (key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <>
+              <Picker
+                selectedValue={
+                  storeFilterInputs?.arithmeticOperatorInputItem[key].operator
+                }
+                onValueChange={(itemValue: Operator) => {
+                  dispatch(
+                    updateOperationInputItem({
+                      key: key,
+                      value:
+                        storeFilterInputs?.arithmeticOperatorInputItem[key]
+                          .value,
+                      operator: itemValue,
+                    })
+                  );
+                }}
+                mode="dropdown"
+                style={styles.dropDownStyle}
+              >
+                <Picker.Item label="less than" value={'lt'} />
+                <Picker.Item label="equal to" value={'eq'} />
+                <Picker.Item label="greater than" value={'gt'} />
+              </Picker>
+              <View style={styles.inputBox}>
+                <Text style={styles.lightText}>{`₹ `}</Text>
+                <TextInput
+                  value={
+                    storeFilterInputs?.arithmeticOperatorInputItem[key].value
+                  }
+                  onChangeText={(text) => {
+                    const value = parseFloat(text.replace(/[^0-9\.]+/g, ''));
+                    dispatch(
+                      updateOperationInputItem({
+                        key: key,
+                        value: value,
+                        operator:
+                          storeFilterInputs?.arithmeticOperatorInputItem[key]
+                            .operator,
+                      })
+                    );
+                  }}
+                  style={styles.lightText}
+                />
+              </View>
+            </>
+          ),
+          icon: (
+            <Icon
+              type="material-community"
+              name={'progress-clock'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
+            />
+          ),
+        };
+      }
+    );
+  };
+
   const accordionList = () => {
     const listArray = getListInputItem();
     const stringArray = getStringInputItem();
-    return [...listArray, ...stringArray].length > 0
-      ? [...listArray, ...stringArray]
+    const operationArray = getArithmaticInputItem();
+    return [...listArray, ...stringArray, ...operationArray].length > 0
+      ? [...listArray, ...stringArray, ...operationArray]
       : [];
   };
 
@@ -366,18 +463,4 @@ const styles = StyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  return {
-    workspaceId: user.workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  customersList: customersList,
-  hierarchyRoutesList: hierarchyRoutesList,
-  productsList: productsList,
-  divisionsList: divisionsList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);
+export default SmartFilter;

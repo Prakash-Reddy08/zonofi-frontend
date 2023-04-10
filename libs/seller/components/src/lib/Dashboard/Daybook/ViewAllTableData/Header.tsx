@@ -7,9 +7,14 @@ import Popup from 'reactjs-popup';
 import DateRangePicker from '../../DateRangePicker';
 import DateFilterPickerModal from '../../DateFilterPickerModal';
 import { DateFilterOption } from '../../enum';
-import { InvoiceFilter } from '../../../InvoiceFilter';
 import { useRoute } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
+import {
+  ArithmeticOperatorInputOptions,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { SmartFilter } from '../../../SmartFilter';
 
 const Header = ({
   title,
@@ -88,11 +93,15 @@ const Header = ({
                 padding: 10,
               }}
             >
-              <InvoiceFilter
-                setSelectedFilters={setSelectedFilters}
-                workspaceID={workspaceId}
-                appliedFilters={appliedFilters}
-                screenForFilters={'invoices'}
+              <SmartFilter
+                listInputItemOptions={[
+                  ListInputItemOptions.customers,
+                  ListInputItemOptions.routes,
+                ]}
+                stringInputItemOptions={[StringInputItemOptions.customerCode]}
+                arithmaticInputItemOptions={[
+                  ArithmeticOperatorInputOptions.pendingPayment,
+                ]}
               />
             </View>
           </>

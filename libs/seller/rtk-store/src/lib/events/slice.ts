@@ -30,6 +30,9 @@ export const eventsSlice = createSlice({
         state.events.push(action.payload);
       }
     },
+    removeEvents(state) {
+      state.events = [];
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -41,7 +44,7 @@ export const eventsSlice = createSlice({
   },
 });
 
-export const { addEvents, addEvent } = eventsSlice.actions;
+export const { addEvents, addEvent, removeEvents } = eventsSlice.actions;
 
 const getEventsState = (rootState: RootState): eventsState =>
   rootState[EVENTS_FEATURE_KEY];

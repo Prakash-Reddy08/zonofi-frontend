@@ -4,7 +4,7 @@ import {
   PayloadAction,
 } from '@reduxjs/toolkit';
 import { sentTeamsInvitesApi } from './api';
-import { sentTeamInvite } from './modal';
+import { sentTeamInvite } from './model';
 
 export const sentTeamInvitesAdapter = createEntityAdapter({
   selectId: (invite: sentTeamInvite) => invite.id,

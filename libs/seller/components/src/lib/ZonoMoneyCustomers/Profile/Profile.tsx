@@ -4,23 +4,18 @@ import { Colors } from '../colors';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
-import { connect } from 'react-redux';
 import CompanyDetails from './CompanyDetails';
 import CheckInDetails from './CheckInDetails';
 import { MessagesHistory } from './MessagesHistory';
 import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Header from '../Header';
-import {
-  useAppSelector,
-  customerOperations,
-  getCustomerState,
-} from '@zonofi/seller-store';
 
-const Profile = (props) => {
+import { getCustomerState, useAppSelector } from '@zonofi/seller-rtk-store';
+
+const Profile = () => {
   const customerData = useAppSelector(getCustomerState);
-  const id = customerData?.inviteId;
-  const customer = customerData?.data[id];
+  const customer = customerData?.customers[customerData?.inviteId];
 
   return (
     <View style={styles.profileContainer}>
@@ -58,7 +53,7 @@ const Profile = (props) => {
               <View style={styles.horizontalLine} />
               <View style={styles.detailsContainer}>
                 <View style={styles.addressSection}>
-                  <CompanyDetails customer={customer} />
+                  <CompanyDetails />
                 </View>
 
                 <View style={styles.detailsSection}>
@@ -165,11 +160,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  return {
-    getCustomers: customerOperations.getCustomerState(state),
-  };
-};
-
-const mapDispatchToProps = {};
-export default connect(mapStateToProps, mapDispatchToProps)(Profile);
+export default Profile;

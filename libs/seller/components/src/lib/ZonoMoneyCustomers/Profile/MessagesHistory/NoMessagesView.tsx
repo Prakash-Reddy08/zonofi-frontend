@@ -7,7 +7,7 @@ export const NoMessagesView = () => {
   return (
     <View style={styles.container}>
       <View style={styles.imgContainer}>
-        <img src={SVGS.WarningSymbol} />
+        <img src={SVGS.WarningSymbol} alt="" />
       </View>
       <Text style={styles.textStyle}>
         The SMS history of the customer is not yet available

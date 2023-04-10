@@ -1,22 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import {
-  UserPayload,
-  invitesOperations,
-  userOperations,
-  IRecievedInvites,
-} from '@zonofi/seller-store';
 import UserDetailsForm from './UserDetailsForm';
-import { AnalyticsService } from '@zonofi/seller-helpers';
-interface Props {
-  onUpdateUserToServer: Function;
-  userData: UserPayload;
-  getTeamInvite: Function;
-  teamInvite: IRecievedInvites;
-}
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import {
+  getTeamInvites,
+  getUserData,
+  useAppSelector,
+  useCreateUserMutation,
+  useLazyGetTeamInviteQuery,
+} from '@zonofi/seller-rtk-store';
 
-const UserDetails = (props: Props) => {
-  const { onUpdateUserToServer, userData, getTeamInvite, teamInvite } = props;
+const UserDetails = () => {
+  const userData = useAppSelector(getUserData);
+  const teamInvite = useAppSelector(getTeamInvites)[0];
+  const [getTeamInvite] = useLazyGetTeamInviteQuery();
+  const [onUpdateUserToServer, userResponse] = useCreateUserMutation();
   let invitedUserName = teamInvite?.name ?? '';
   let invitedUserEmail = teamInvite?.email ?? '';
 
@@ -25,9 +22,9 @@ const UserDetails = (props: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    let workspaceId = userOperations.getUser();
-
-    getTeamInvite({ userId: userData.id, workspaceId });
+    // let workspaceId = userOperations.getUser();
+    getTeamInvite();
+    // getTeamInvite({ userId: userData.id, workspaceId });
   }, []);
 
   useEffect(() => {
@@ -49,19 +46,20 @@ const UserDetails = (props: Props) => {
       firstName: name,
       id: userData.id,
     };
-
     if (email) {
       userObj = {
         ...userObj,
         email,
       };
     }
-
-    onUpdateUserToServer({
-      userObj: userObj,
-      successCallBack: onSuccess,
-    });
+    onUpdateUserToServer(userObj);
   };
+
+  useEffect(() => {
+    if (userResponse?.isSuccess && userResponse?.data) {
+      onSuccess();
+    }
+  }, [userResponse]);
 
   const onSuccess = () => {
     setIsLoading(false);
@@ -90,17 +88,4 @@ const UserDetails = (props: Props) => {
   );
 };
 
-const mapStateToProps = () => {
-  let teamInvitesArray = invitesOperations.getAllRecievedTeamInvites();
-  return {
-    userData: userOperations.getUser(),
-    teamInvite: teamInvitesArray[0],
-  };
-};
-
-const mapDispatchToProps = {
-  onUpdateUserToServer: userOperations.updateUserToServer,
-  getTeamInvite: invitesOperations.getRecievedTeamInvites,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(UserDetails);
+export default UserDetails;

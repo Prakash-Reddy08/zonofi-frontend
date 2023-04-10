@@ -1,6 +1,7 @@
 export interface RouteRequest {
   workspaceId: string;
-  hierarchy: string;
+  hierarchy?: string;
+  inviteId?: string;
 }
 
 export type RouteResponse = RouteRecord[];

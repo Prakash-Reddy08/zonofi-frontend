@@ -1,7 +1,6 @@
 //@ts-nocheck
 import React, { useState } from 'react';
 import { View, ScrollView, Text, Dimensions } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
@@ -19,13 +18,15 @@ import {
   CURRENCY_TIME,
   HIERARCHY,
 } from '../constants';
-import WorkSpaceProfileImage  from '../renderWorkSpaceProfileImage';
+import WorkSpaceProfileImage from '../renderWorkSpaceProfileImage';
+import { useUpdateWorkspaceDetailsMutation } from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWebPlatform ? 20 : 16;
 const TEXT_INPUT_SIZE = isWebPlatform ? 20 : 16;
 
 export default (props) => {
+  const [updateWorkspaceDetails] = useUpdateWorkspaceDetailsMutation();
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const {
@@ -61,7 +62,6 @@ export default (props) => {
     routesHierarchyName,
     setRoutesHieararchyName,
     workspaceData,
-    updateWorkspaceDetails,
     setGst,
   } = props;
 
@@ -72,7 +72,7 @@ export default (props) => {
   const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
   const [showState, setShowState] = useState(false);
   const onChangeText = (v, callBack) => {
-    console.log(v, '#####')
+    console.log(v, '#####');
     setIsSaveActive(true);
     callBack(v);
     setShowCurrency(false);
@@ -113,8 +113,6 @@ export default (props) => {
     );
   };
 
-
-
   return (
     <ScrollView
       showsHorizontalScrollIndicator={false}
@@ -132,7 +130,7 @@ export default (props) => {
           <Text style={[styles.number, fonts.semiBold]}>1</Text>
           <Text style={[fonts.reglar, styles.label]}>{GST_NAME}</Text>
         </View>
-        
+
         <FloatingTextInput
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
@@ -478,4 +476,3 @@ const styles = EStyleSheet.create({
     marginTop: '25rem',
   },
 });
-

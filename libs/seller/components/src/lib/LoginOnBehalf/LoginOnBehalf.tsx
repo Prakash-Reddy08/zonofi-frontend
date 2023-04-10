@@ -1,29 +1,31 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Text, Button, useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import Header from './Header';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 import {
-  userOperations,
-  workspacesOperations,
   clearSession,
   dispatch,
-  eventsOperations,
+  getWorkspace,
+  removeEvents,
   updateSelectedPrincipal,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
-import { useLinkTo } from '@react-navigation/native';
-import { useNavigation } from '@react-navigation/native';
+  useAppSelector,
+  useLazyGetWorkspaceQuery,
+  useLoginOnBehalfMutation,
+} from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;
 
-const LoginOnBehalf = (props) => {
-  const { onLoginOnBehalf, channelId } = props;
+const LoginOnBehalf = () => {
+  const channelId = useAppSelector(getWorkspace).channels.find(
+    (x) => x.isDefault
+  )?.id;
+  const [onLoginOnBehalf, response] = useLoginOnBehalfMutation();
   const [phone, setPhone] = useState('');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
   const [warning, setWarning] = useState(false);
@@ -32,6 +34,7 @@ const LoginOnBehalf = (props) => {
   const { fonts } = theme;
   const [disabled, setDisabled] = useState(true);
   const navigation = useNavigation();
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
 
   const formatPhoneCountryCode = (phone, countryCode) => {
     return countryCode.length < 3
@@ -67,27 +70,38 @@ const LoginOnBehalf = (props) => {
   };
 
   const onLoginSubmit = async (mobile) => {
-    const response = await onLoginOnBehalf(mobile);
-    if (response.status === 200 && channelId && isWebPlatform) {
-      dispatch(clearSession);
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: '',
-          id: '',
-          workspaceId: '',
-        })
-      );
-      dispatch(eventsOperations?.removeEvents());
-      linkTo(`/admin/channels/chat?channelID=${channelId}`);
-    } else if (!isWebPlatform) {
-      linkTo('/admin');
-    } else {
+    await onLoginOnBehalf({ mobile: mobile });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && channelId) {
+      fetchWorkspace();
+    } else if (response.isError) {
       AlertMessage(
         'INCORRECT NUMBER',
         'The number you have entered is incorrect, Please try again...'
       );
     }
-  };
+  }, [response]);
+
+  useEffect(() => {
+    if (workspaceResponse.isSuccess && workspaceResponse.data) {
+      if (isWebPlatform) {
+        dispatch(clearSession);
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: '',
+            id: '',
+            workspaceId: '',
+          })
+        );
+        linkTo(`/admin/home`);
+        dispatch(removeEvents());
+      } else if (!isWebPlatform) {
+        linkTo('/admin');
+      }
+    }
+  }, [workspaceResponse]);
 
   const renderLoginForm = () => {
     const isLoginButtonDisabled = false; // phone.length !== 10;
@@ -363,18 +377,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const channelId = workspaceData?.defaultChannelId ?? '';
-  return {
-    channelId,
-  };
-};
-
-const mapDispatchToProps = {
-  onLoginOnBehalf: userOperations.onLoginOnBehalf,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(LoginOnBehalf);
+export default LoginOnBehalf;

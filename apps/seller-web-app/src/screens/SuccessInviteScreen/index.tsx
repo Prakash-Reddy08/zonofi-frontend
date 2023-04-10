@@ -1,11 +1,11 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { SuccessInviteScreen } from '@zonofi/seller-components';
 
-export const SuccessInviteLayout = (props) => {
+export const SuccessInviteLayout = () => {
   return (
     <View style={{ flex: 1 }}>
-      <SuccessInviteScreen {...props} />
+      <SuccessInviteScreen />
     </View>
   );
 };

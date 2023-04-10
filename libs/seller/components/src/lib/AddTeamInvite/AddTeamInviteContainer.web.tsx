@@ -1,33 +1,34 @@
 import React, { useState } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
-import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-
 import TeamDetailsWeb from './TeamDetails.web';
-import { userOperations, invitesOperations } from '@zonofi/seller-store';
-import { AlertMessage } from '../AlertMessage';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useSendTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface InviteTeamProps {
-  sendTeamInvite: (arg1) => void;
-  workspaceId: string;
-  onModalClose: any;
+  onModalClose: () => void;
 }
 
 interface Data {
-  name: string,
-  phone: string,
-  userType: string,
+  name: string;
+  phone: string;
+  userType: string;
 }
 
 const AddTeamInviteContainer = (props: InviteTeamProps) => {
   const theme = useTheme() as any;
-  const { sendTeamInvite, workspaceId, onModalClose } = props;
+  const { onModalClose } = props;
   const [data, setData] = useState<Data[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { fonts } = theme;
   const [errMsg, setErrMsg] = useState('');
+  const [sendTeamInvite] = useSendTeamMemberInviteMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const onSend = async () => {
     setIsLoading(true);
@@ -45,12 +46,12 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
       }
       if (i.phone === undefined) {
         numberCount++;
-      } else if (i.phone.length < 10 ) {
+      } else if (i.phone.length < 10) {
         numberCount++;
       }
       if (i.userType === undefined) {
         userTypeCount++;
-      } else if (i.userType.length === 0 ) {
+      } else if (i.userType.length === 0) {
         userTypeCount++;
       }
       newData.push({
@@ -66,21 +67,21 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
         senderWorkspaceId: workspaceId,
         invites: newData,
       };
-      await sendTeamInvite({ teamInviteObj });
+      await sendTeamInvite(teamInviteObj);
       setIsLoading(false);
       onModalClose();
     } else if (nameCount > 0) {
       setIsLoading(false);
       // AlertMessage('INVALID NAME', 'Please enter a valid name');
-      setErrMsg('Please enter a valid name')
+      setErrMsg('Please enter a valid name');
     } else if (numberCount > 0) {
       setIsLoading(false);
       // AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
-      setErrMsg('Please enter a valid mobile number')
+      setErrMsg('Please enter a valid mobile number');
     } else if (userTypeCount > 0) {
       setIsLoading(false);
       // AlertMessage('INVALID ROLE', 'Please select the role');
-      setErrMsg('Please select the role')
+      setErrMsg('Please select the role');
     }
   };
 
@@ -139,19 +140,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  sendTeamInvite: invitesOperations.sendTeamInvitesToServer,
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(AddTeamInviteContainer);
+export default AddTeamInviteContainer;

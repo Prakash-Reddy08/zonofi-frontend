@@ -9,17 +9,16 @@ import {
   CustomersScreen,
   CommerceProducts,
 } from '../../screens';
-import { connect } from 'react-redux';
-import { channelsOperations } from '@zonofi/seller-store';
-import ProductsLayout from '../../screens/Sales/ProductsLayout';
 import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
 import SalesSettingsNavigator from './SalesSettingsNavigator';
+import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
 const Sales = createStackNavigator();
 
-const SalesNavigator = (props) => {
-  const { orderId } = props;
+const SalesNavigator = () => {
+  const channels = useAppSelector(getAllChannels);
+  const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
   return (
     <Sales.Navigator
       screenOptions={{
@@ -109,12 +108,4 @@ const SalesNavigator = (props) => {
   );
 };
 
-const mapStateToProps = () => {
-  const channels = channelsOperations.getAllChannels();
-  const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
-  return {
-    orderId,
-  };
-};
-
-export default connect(mapStateToProps, null)(SalesNavigator);
+export default SalesNavigator;

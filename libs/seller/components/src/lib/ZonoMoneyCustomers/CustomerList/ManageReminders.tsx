@@ -1,37 +1,37 @@
-// @ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import { SVGS } from '../../Assets';
-import { connect } from 'react-redux';
+
 import {
-  userOperations,
   useAppSelector,
-  customerOperations,
+  dispatch,
   getCustomerState,
   updateSelectAllReminders,
-  updateReminderSelectionById,
-  selectSingleReminder,
+  getWorkspaceId,
+  useLazyGetRemindersQuery,
+  useLazyRemoveCustomerReminderQuery,
   updateReminderPayload,
-  dispatch,
-} from '@zonofi/seller-store';
+  selectSingleReminder,
+  updateReminderSelectionById,
+  ReminderRecord,
+} from '@zonofi/seller-rtk-store';
+
 import { currencyFormat } from '@zonofi/seller-helpers';
 //todo
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
-const ManageReminders = ({
-  getReminders,
-  workspaceId,
-  imageChar,
-  removeCustomerReminder,
-  setShowReminderMethod,
-}) => {
+const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const customerState = useAppSelector(getCustomerState);
   const remindersData = customerState?.remindersData;
   const isAllSelected = customerState?.isSelectAllReminders;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [idList, setIdList] = useState([]);
+  const [fetchReminders] = useLazyGetRemindersQuery();
+  const [removeCustomerReminder, removeCustomerReminderRes] =
+    useLazyRemoveCustomerReminderQuery();
 
   useEffect(() => {
     setIdList(
@@ -42,7 +42,7 @@ const ManageReminders = ({
         .map((x) => {
           return {
             inviteId: x.inviteId ?? '',
-            profilePic: x.profilePic ?? '',
+            profilePic: x?.profilePic ?? '',
             companyName: x.customerName ?? '',
           };
         })
@@ -71,13 +71,13 @@ const ManageReminders = ({
 
   const buildReminderData = async () => {
     const payloadObj = { workspaceId: workspaceId };
-    const response = await getReminders(payloadObj);
+    await fetchReminders(payloadObj);
   };
 
   const deleteReminder = async (inviteId) => {
     const payloadObj = { workspaceId: workspaceId, inviteId: [inviteId] };
-    const response = await removeCustomerReminder(payloadObj);
-    if (response?.statusCode === 200) {
+    await removeCustomerReminder(payloadObj);
+    if (removeCustomerReminderRes?.data?.statusCode === 200) {
       buildReminderData();
     }
   };
@@ -95,7 +95,7 @@ const ManageReminders = ({
           width: 140,
         }}
       >
-        <img src={icon} height={20} width={20} />
+        <img src={icon} height={20} width={20} alt="" />
         <Text
           style={{
             fontSize: 14,
@@ -111,6 +111,7 @@ const ManageReminders = ({
           src={isSent ? SVGS.CheckCircleIconSVG : SVGS.CircleIconSVG}
           height={20}
           width={20}
+          alt=""
         />
       </View>
     );
@@ -143,9 +144,9 @@ const ManageReminders = ({
               }}
             >
               {isAllSelected ? (
-                <img src={SVGS.CheckBoxGreenSVG} />
+                <img src={SVGS.CheckBoxGreenSVG} alt="" />
               ) : (
-                <img src={SVGS.CheckBox} />
+                <img src={SVGS.CheckBox} alt="" />
               )}
             </div>
             <span
@@ -163,8 +164,8 @@ const ManageReminders = ({
           </div>
         );
       },
-      accessor: (data: { customerName: string }) => {
-        let customerName = data.customerName ?? 'Unknown';
+      accessor: (data: ReminderRecord) => {
+        const customerName = data.customerName ?? 'Unknown';
         return (
           <div
             style={{
@@ -188,9 +189,9 @@ const ManageReminders = ({
               }}
             >
               {data?.isSelected ? (
-                <img src={SVGS.CheckBoxGreenSVG} />
+                <img src={SVGS.CheckBoxGreenSVG} alt="" />
               ) : (
-                <img src={SVGS.CheckBox} />
+                <img src={SVGS.CheckBox} alt="" />
               )}
             </div>
             <span style={{ textDecoration: 'none' }}>
@@ -264,8 +265,8 @@ const ManageReminders = ({
           </div>
         );
       },
-      accessor: (data: { scheduledTime: string }) => {
-        let scheduledTime = data.scheduledTime ?? '-';
+      accessor: (data: ReminderRecord) => {
+        const scheduledTime = data.scheduledTime ?? '-';
         return (
           <div
             style={{
@@ -316,8 +317,8 @@ const ManageReminders = ({
           </div>
         );
       },
-      accessor: (data: { triggerAmount: number }) => {
-        let triggerAmount = data?.triggerAmount ?? '-';
+      accessor: (data: ReminderRecord) => {
+        const triggerAmount = data?.triggerAmount ?? 0;
         return (
           <div
             style={{
@@ -358,11 +359,11 @@ const ManageReminders = ({
           ></div>
         );
       },
-      accessor: (data) => {
-        let scheduledTime = moment(data?.scheduledTime, 'HH:mm:ss').format(
+      accessor: (data: ReminderRecord) => {
+        const scheduledTime = moment(data?.scheduledTime, 'HH:mm:ss').format(
           'h:mm A'
         );
-        let lastSentWhatsappDate =
+        const lastSentWhatsappDate =
           data?.reminderFrequency[0]?.reminderJobHistory
             ?.lastSentWhatsappDate === null
             ? scheduledTime
@@ -370,14 +371,14 @@ const ManageReminders = ({
                 data?.reminderFrequency[0]?.reminderJobHistory
                   ?.lastSentWhatsappDate
               ).format('h:mm A');
-        let lastSentSMSDate =
+        const lastSentSMSDate =
           data?.reminderFrequency[0]?.reminderJobHistory?.lastSentSMSDate ===
           null
             ? scheduledTime
             : moment(
                 data?.reminderFrequency[0]?.reminderJobHistory?.lastSentSMSDate
               ).format('h:mm A');
-        let lastSentEmailDate =
+        const lastSentEmailDate =
           data?.reminderFrequency[0]?.reminderJobHistory?.lastSentEmailDate ===
           null
             ? scheduledTime
@@ -446,7 +447,7 @@ const ManageReminders = ({
           ></div>
         );
       },
-      accessor: (data) => {
+      accessor: (data: ReminderRecord) => {
         return (
           <div
             style={{
@@ -466,13 +467,13 @@ const ManageReminders = ({
               }}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.CreateIcon} />
+              <img src={SVGS.CreateIcon} alt="" />
             </a>
             <a
               onClick={() => deleteReminder(data?.inviteId)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.DeleteEnabled} />
+              <img src={SVGS.DeleteEnabled} alt="" />
             </a>
           </div>
         );
@@ -490,17 +491,4 @@ const ManageReminders = ({
   );
 };
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getReminders: customerOperations.getReminders,
-  removeCustomerReminder: customerOperations.removeCustomerReminder,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ManageReminders);
+export default ManageReminders;

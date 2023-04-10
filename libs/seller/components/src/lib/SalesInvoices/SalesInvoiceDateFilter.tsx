@@ -5,15 +5,16 @@ import DateRangePicker from '../Invoices/DateRangePicker/index';
 import DateRangePickerModal from '../Invoices/DateRangePickerModal';
 import DateFilterPickerModal from '../Invoices/DateFilterPickerModal/index';
 import { InvoicesDateFilterOption } from '../Invoices/types/enum';
-import {
-  getUserPreferencesState,
-  updateFilterInfo,
-  useAppSelector,
-  SelectedDateFilterType,
-  dispatch,
-} from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import _ from 'lodash';
+import {
+  dispatch,
+  FilterType,
+  getUserPreferencesState,
+  SelectedDateFilterType,
+  updateDateFilter,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const SalesInvoiceDateFilter = () => {
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -62,7 +63,7 @@ const SalesInvoiceDateFilter = () => {
 
   const updateSalesInvoiceFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.SALES_INVOICE,
         startDate: startDate,
         endDate: endDate,
@@ -139,8 +140,7 @@ const SalesInvoiceDateFilter = () => {
         alignItems: 'flex-end',
         justifyContent: 'center',
         zIndex: 9999,
-        width:
-          date?.type === InvoicesDateFilterOption.Date_Range ? '40%' : '25%',
+        width: date?.type === FilterType.SELECT_DATE_RANGE ? '40%' : '25%',
         marginLeft: 40,
       }}
     >
@@ -154,7 +154,7 @@ const SalesInvoiceDateFilter = () => {
               width: '100%',
             }}
           >
-            {date?.type === InvoicesDateFilterOption.Date_Range ? (
+            {date?.type === FilterType.SELECT_DATE_RANGE ? (
               <DateRangePicker
                 placeholder={getDateRangeString()}
                 selectedId={InvoicesDateFilterOption.Date_Range}

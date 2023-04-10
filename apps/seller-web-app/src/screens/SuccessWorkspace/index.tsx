@@ -9,7 +9,7 @@ export const SuccessWorkspaceLayout = (props) => {
   } = route;
   return (
     <View style={{ flex: 1 }}>
-      <SuccessWorkspace {...props} workspaceId={workspaceId} />
+      <SuccessWorkspace workspaceId={workspaceId} />
     </View>
   );
 };

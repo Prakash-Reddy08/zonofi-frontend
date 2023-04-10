@@ -1,25 +1,23 @@
 //@ts-nocheck
-
 import React from 'react';
 import { Text, View, Dimensions, ScrollView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo } from '@react-navigation/native';
-
-import {
-  isWeb,
-  isValidEmail,
-  isValidName,
-  isValidPostcode,
-  isValidState,
-  AnalyticsService,
-} from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { AlertMessage } from '../AlertMessage';
 import { stateOptions } from './constants';
 import Header from './header';
 import HeaderWeb from './header.web';
+import {
+  AnalyticsService,
+  isValidEmail,
+  isValidName,
+  isValidPostcode,
+  isValidState,
+  isWeb,
+} from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = isWebPlatform ? 26 : 20;

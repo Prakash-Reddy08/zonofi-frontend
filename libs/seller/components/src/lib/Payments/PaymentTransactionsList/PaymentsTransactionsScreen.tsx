@@ -1,5 +1,4 @@
 import { useRoute, useNavigation } from '@react-navigation/native';
-import { AxiosResponse } from 'axios';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Pressable,
@@ -9,17 +8,6 @@ import {
   View,
 } from 'react-native';
 import { Modal } from 'react-native-paper';
-import {
-  PaymentsTransactionsAggregatedResponse,
-  PaymentsTransactionsEntity,
-  PaymentsTransactionsPayloadProps,
-  PaymentsTransactionsResponse,
-  getUserPreferencesState,
-  updateFilterInfo,
-  useAppSelector,
-  dispatch,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';
 import { PaymentsTransactionsTable } from './PaymentsTransactionsTable';
@@ -36,47 +24,52 @@ import { paymentStatuses } from '../helpers';
 import { Strings } from '../constants';
 import UploadPaymentsFloatingNav from './UploadPaymentsFloatingNav';
 import { AlertMessage } from '../../AlertMessage';
-import {
-  DocumentPickerWeb as DocumentPicker,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
+import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
-import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import { BlurView } from '../../BlurView';
-import Blur from '../../BlurView/Blur';
+import {
+  ArithmeticOperatorInputOptions,
+  BooleanInputItemOptions,
+  dispatch,
+  FilterInputs,
+  getAppliedFilters,
+  getDateFilters,
+  getWorkspaceId,
+  ListInputItemOptions,
+  PaymentDetailsResponse,
+  PaymentsTransactionsEntity,
+  SelectedDateFilterType,
+  StringInputItemOptions,
+  updateDateFilter,
+  UploadTypes,
+  useAppSelector,
+  useGetCustomerPaymentsMutation,
+  useLazyDownloadPaymentsQuery,
+  useLazyGetBatchLogsQuery,
+  useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetPaymentDetailsQuery,
+  useUploadCSVFileMutation,
+} from '@zonofi/seller-rtk-store';
+import { downloadText } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../../SmartFilter';
 
-interface PaymentsScreenProps {
-  getPaymentsTransactionsDataRecords: (
-    payload: PaymentsTransactionsPayloadProps
-  ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>;
-  workspaceId: string;
-  paymentTransactionsRecords: PaymentsTransactionsEntity[];
-  getCustomersList: (payload: any) => Promise<AxiosResponse<any>>;
-  getPaymentsTransactionsAggregatedData: (
-    payload: PaymentsTransactionsPayloadProps
-  ) => Promise<AxiosResponse<PaymentsTransactionsAggregatedResponse>>;
-  uploadPayments: any;
-  getUploadPaymentHistory: any;
-  getBatchLogs: any;
-  downloadPaymentCSV: any;
-}
+interface PaymentsScreenProps {}
 
-const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
-  getPaymentsTransactionsDataRecords: getPaymentsTransactionsDataRecords,
-  workspaceId,
-  paymentTransactionsRecords: paymentTransactionsRecords,
-  getCustomersList: getCustomersList,
-  getPaymentsTransactionsAggregatedData,
-  uploadPayments,
-  getUploadPaymentHistory,
-  getBatchLogs,
-  downloadPaymentCSV,
-}) => {
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.PAYMENT];
+const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
+  const [getCustomersList] = useLazyGetCustomerSearchRecordsQuery();
+  const [getPaymentsTransactionsAggregatedData] =
+    useLazyGetPaymentDetailsQuery();
+  const [downloadPaymentCSV] = useLazyDownloadPaymentsQuery();
+  const [uploadPayments, uploadResponse] = useUploadCSVFileMutation();
+  const [getBatchLogs] = useLazyGetBatchLogsQuery();
+  const [paymentTransactionsRecords, setPaymentTransactionsRecords] =
+    useState<PaymentsTransactionsEntity[]>();
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.PAYMENT];
   const route = useRoute();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -97,13 +90,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const [showCustomerList, setShowCustomerList] = useState(false);
   const inputRef = useRef(null);
 
-  const [aggregatedData, setAggregatedData] =
-    useState<PaymentsTransactionsAggregatedResponse>({
-      currency: 'INR',
-      failedPaymentAmount: 0,
-      pendingPaymentAmount: 0,
-      successfulPaymentAmount: 0,
-    });
+  const [aggregatedData, setAggregatedData] = useState<PaymentDetailsResponse>({
+    failedPaymentAmount: 0,
+    pendingPaymentAmount: 0,
+    successfulPaymentAmount: 0,
+    responseStatus: '',
+    statusCode: 0,
+  });
 
   const tBodyRef = useRef(null);
   const [pageNo, setPageNo] = useState(1);
@@ -125,18 +118,18 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
 
   const [showUploadPaymentsModal, setShowUploadPaymentsModal] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [customerCode, setCustomerCode] = useState([]);
   const [paymentId, setPaymentId] = useState([]);
   const [customerIds, setCustomerIds] = useState([]);
   const [paymentStatus, setPaymentStatus] = useState(['P', 'F', 'N']);
   const [pendingAmount, setPendingAmount] = useState('');
   const [pendingAmountOperation, setPendingAmountOperation] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isFilter, setIsFilter] = useState(false);
 
   const updatePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
-      updateFilterInfo({
+      updateDateFilter({
         segment: SelectedDateFilterType.PAYMENT,
         startDate: startDate,
         endDate: endDate,
@@ -180,13 +173,14 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     const fileUploadResult = await pickPaymentDocuments();
     if (fileUploadResult.type !== 'fail') {
       let files = await getModfiedPaymentsData(fileUploadResult.output);
-      await uploadPayments(
-        {
-          files: files,
-          onSuccess: onSuccess,
-        },
-        'Payment'
-      );
+      files.forEach(async (file) => {
+        await uploadPayments({
+          workspaceId: workspaceId,
+          records: file.data,
+          fileName: file.name,
+          uploadType: UploadTypes.payments,
+        });
+      });
     } else {
       AlertMessage('Payment Upload Issue', 'Please upload csv file only');
     }
@@ -196,6 +190,12 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     setIsUploaded(!isUploaded);
     AlertMessage('Payment Upload', 'Upload Started', true);
   };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
 
   const getModfiedPaymentsData = async (files) => {
     files.forEach(async (file) => {
@@ -236,10 +236,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   };
 
   const downloadBatchLogCsv = async (batchId) => {
-    const response = await getBatchLogs({ batchId: batchId });
+    const response = await getBatchLogs({
+      batchId: batchId,
+      workspaceId: workspaceId,
+    });
     let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
-    DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
+    downloadText(csvData, `${batchId}.csv`);
   };
 
   const convertToCsv = async (json) => {
@@ -291,9 +294,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       getDaysDifference(requestObject.startDate, requestObject.endDate) <= 31
     ) {
       const response = await downloadPaymentCSV(requestObject);
-      if (response?.status === 200) {
+      if (response?.isSuccess) {
         if (response?.data) {
-          DocumentDownloaderWeb.downloadText(response.data, `payments.csv`);
+          downloadText(response.data, `payments.csv`);
         }
       }
     } else {
@@ -342,46 +345,64 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
 
     if (customerCode?.length > 0) {
       requestObject = { customerCode: customerCode, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (paymentId?.length > 0) {
       requestObject = { paymentIds: paymentId, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (paymentStatus?.length > 0) {
       requestObject = { status: paymentStatus, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (customerIds?.length > 0) {
       requestObject = { inviteIds: customerIds, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (pendingAmount?.length > 0) {
       requestObject = { paidAmount: pendingAmount, ...requestObject };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
     if (pendingAmountOperation?.length > 0) {
       requestObject = {
         paidAmountOperation: pendingAmountOperation,
         ...requestObject,
       };
+      setIsFilter(true);
+    } else {
+      setIsFilter(isFilter || false);
     }
-
-    const response = await getPaymentsTransactionsDataRecords(requestObject);
-    tBodyRef.current?.scrollTo(0, 0);
-    const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
-      requestObject
-    );
-    if (response) {
-      if (response.status === 200) {
-        if (response.data) {
-          setRecordRanges({
-            endRecord: response.data.endRecord,
-            startRecord: response.data.startRecord,
-            totalRecords: response.data.total,
-          });
-        }
+    try {
+      const response = await getPaymentsTransactionsDataRecords(
+        requestObject
+      ).unwrap();
+      tBodyRef.current?.scrollTo(0, 0);
+      const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
+        requestObject
+      ).unwrap();
+      if (response) {
+        setRecordRanges({
+          endRecord: response.endRecord,
+          startRecord: response.startRecord,
+          totalRecords: response.total,
+        });
+        setPaymentTransactionsRecords(response.payments);
       }
-    }
-    if (aggregatedResponse) {
-      if (aggregatedResponse.status === 200 && aggregatedResponse.data) {
-        setAggregatedData(aggregatedResponse.data);
+      if (aggregatedResponse) {
+        setAggregatedData(aggregatedResponse);
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -408,14 +429,16 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       includeSettlement: true,
     };
 
-    const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
-      requestObject
-    );
+    try {
+      const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
+        requestObject
+      ).unwrap();
 
-    if (aggregatedResponse) {
-      if (aggregatedResponse.status === 200 && aggregatedResponse.data) {
-        setAggregatedData(aggregatedResponse.data);
+      if (aggregatedResponse) {
+        setAggregatedData(aggregatedResponse);
       }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -454,11 +477,15 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   }, [showCustomersModal, searchCustomerText]);
 
   const buildCustomerList = async () => {
-    const response = await getCustomersList({
-      workspaceId: workspaceId,
-      searchKey: searchCustomerText,
-    });
-    setCustomers(response?.data?.records ?? []);
+    try {
+      const response = await getCustomersList({
+        workspaceId: workspaceId,
+        searchKey: searchCustomerText,
+      });
+      setCustomers(response?.data?.records ?? []);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const navigation = useNavigation();
@@ -480,7 +507,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             handleUpload={handlePaymentUpload}
             downloadBatchLogCsv={downloadBatchLogCsv}
             workspaceId={workspaceId}
-            getUploadHistory={getUploadPaymentHistory}
             buttonText={'Upload Payment'}
             isUploaded={isUploaded}
           />
@@ -616,25 +642,53 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   };
 
   const filterPayments = (filters: FilterInputs) => {
-    const customerCode = !_.isEmpty(filters.customerCode)
-      ? [filters.customerCode]
-      : [];
-    const paymentId = !_.isEmpty(filters.paymentId) ? [filters.paymentId] : [];
-    const customerIds = filters.customers.map((x) => {
-      return x.id;
-    });
-    const paymentStatus = filters.status.map((x) => {
-      return x.id;
-    });
-    filters.includePendingPayments && paymentStatus.push('C');
+    const customerCode = filters?.stringInputItem
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
+    const customerIds =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.customers]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    const paymentId = filters?.stringInputItem
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
+    const paymentStatus =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.status]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    filters?.booleanInputItem &&
+      filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+      paymentStatus.push('C');
     const pendingAmount =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].operator === 'lt'
         ? ''
-        : filters.pendingAmount.value;
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.paidAmount
+          ].value.toString()
+        : '';
     const pendingAmountOperation =
-      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ].operator === 'lt'
         ? ''
-        : filters.pendingAmount.key;
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.paidAmount
+          ].operator
+        : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setPaymentId(paymentId);
@@ -644,16 +698,16 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     setPendingAmountOperation(pendingAmountOperation);
   };
 
-  const appliedFilterState = (filters: FilterInputs) => {
-    const state =
-      !_.isNil(filters) &&
-      (!_.isEmpty(filters.customerCode) ||
-        !_.isEmpty(filters.paymentId) ||
-        filters.customers.length > 0 ||
-        filters.status.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
-    return state;
-  };
+  // const appliedFilterState = (filters: FilterInputs) => {
+  //   const state =
+  //     !_.isNil(filters) &&
+  //     (!_.isEmpty(filters.customerCode) ||
+  //       !_.isEmpty(filters.paymentId) ||
+  //       filters.customers.length > 0 ||
+  //       filters.status.length > 0 ||
+  //       parseFloat(filters.pendingAmount.value) > 0);
+  //   return state;
+  // };
 
   useEffect(() => {
     if (appliedFilters) {
@@ -683,15 +737,11 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             }}
             dateRange={getDateRangeString()}
             selectedId={date.type}
-            setShowCustomersModal={setShowCustomersModal}
             selectedFilter={selectedFilter}
             setSelectedFilter={setSelectedFilter}
             setSearchText={setSearchText}
             downloadPaymentCSVFile={downloadPaymentCSVFile}
             setPageNo={setPageNo}
-            setSelectedFilters={setSelectedFilters}
-            workspaceId={workspaceId}
-            appliedFilters={appliedFilters}
           />
         </View>
         <View style={styles.subHeaderView}>
@@ -730,19 +780,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-        {selectedFilters && (
-          <View style={styles.filterView}>
-            <AppliedFiltersView
-              setAppliedFilters={setAppliedFilters}
-              selectedFilters={selectedFilters}
-              includePayments={true}
-            />
-          </View>
-        )}
+        <View style={styles.filterView}>
+          <AppliedSmartFilterView />
+        </View>
         <View
           style={[
             styles.tranasactionTableView,
-            { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
+            { height: isFilter ? '76%' : '81%' },
           ]}
         >
           <PaymentsTransactionsTable

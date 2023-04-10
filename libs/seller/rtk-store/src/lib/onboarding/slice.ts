@@ -1,6 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FormValue } from '@zonofi/shared';
 import { RootState } from '../root';
+import { onboardingApi } from './api';
 
 const ONBOARDING_FEATURE_KEY = 'onboardingData';
 

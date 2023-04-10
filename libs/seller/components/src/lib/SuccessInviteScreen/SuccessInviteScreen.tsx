@@ -1,34 +1,32 @@
 import React, { useEffect, useState } from 'react';
 import { View, StatusBar } from 'react-native';
-import { connect } from 'react-redux';
-import { useTheme } from 'react-native-paper';
-import {
-  workspacesOperations,
-  sessionOperations,
-  dispatch,
-  WorkspacePayload,
-} from '@zonofi/seller-store';
 import SuccessScreen from './SuccessScreen';
+import {
+  dispatch,
+  getWorkspaces,
+  useAppSelector,
+  useLazyGetWorkspaceQuery,
+  writeSessionData,
+} from '@zonofi/seller-rtk-store';
 
-interface Props {
-  getWorkspaces: (arg1) => void;
-  workspaceData: WorkspacePayload[];
-}
-
-const SuccessInviteScreen = (props: Props) => {
-  const theme: any = useTheme();
-  const { colors } = theme;
-  const { getWorkspaces, workspaceData } = props;
+const SuccessInviteScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
-
+  const [fetchWorkspaces, response] = useLazyGetWorkspaceQuery();
+  const workspaceData = useAppSelector(getWorkspaces);
   useEffect(() => {
     buildData();
   }, []);
 
   const buildData = () => {
     setIsLoading(true);
-    getWorkspaces({ successCallBack: onSuccess });
+    fetchWorkspaces();
   };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      onSuccess();
+    }
+  }, [response]);
 
   const onSuccess = () => {
     setIsLoading(false);
@@ -36,7 +34,7 @@ const SuccessInviteScreen = (props: Props) => {
 
   const onClick = () => {
     dispatch(
-      sessionOperations.writeSessionData({
+      writeSessionData({
         param: 'isSuccess',
         value: false,
       })
@@ -62,19 +60,4 @@ const SuccessInviteScreen = (props: Props) => {
   );
 };
 
-const mapStateToProps = () => {
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getAllWorkspaces();
-  return {
-    workspaceData: workspaceData,
-  };
-};
-
-const mapDispatchToProps = {
-  getWorkspaces: workspacesOperations.getWorkspacesFromServer,
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(SuccessInviteScreen);
+export default SuccessInviteScreen;

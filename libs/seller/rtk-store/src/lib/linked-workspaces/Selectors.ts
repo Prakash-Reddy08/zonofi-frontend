@@ -1,54 +1,56 @@
-//@ts-nocheck
-
 import { linkedWorkspacesAdapter } from './LinkedWorkspacesSlice';
-import { store } from '../root';
+import { RootState, store } from '../root';
+import { EntityId } from '@reduxjs/toolkit';
+import { LinkedWorkspacePayload } from './model';
 
 export const linkedWorkspacesSelectors = linkedWorkspacesAdapter.getSelectors(
-  (state) => state.linkedWorkspaces
+  (state: RootState) => state.linkedWorkspaceData
 );
 
 export const linkedWorkspacesNativeSelectors =
   linkedWorkspacesAdapter.getSelectors();
 
-export const getAllLinkedWorkspaces = (linkedWorkspaces) => {
-  if (!linkedWorkspaces) {
-    linkedWorkspaces = store.getState().linkedWorkspacesData.linkedWorkspaces;
-  }
+const getLinkecWorkspaceState = () => store.getState().linkedWorkspaceData;
+
+export const getAllLinkedWorkspaces = (
+  linkedWorkspaces = getLinkecWorkspaceState()
+) => {
   return linkedWorkspacesNativeSelectors.selectAll(linkedWorkspaces);
 };
-export const getAllLinkedWorkspaceIds = (linkedWorkspaces) => {
+export const getAllLinkedWorkspaceIds = (
+  linkedWorkspaces = getLinkecWorkspaceState()
+) => {
   return linkedWorkspacesNativeSelectors.selectIds(linkedWorkspaces);
 };
-export const getLinkedWorkspaceById = (id, linkedWorkspaces) => {
-  if (!linkedWorkspaces) {
-    linkedWorkspaces = store.getState().linkedWorkspacesData.linkedWorkspaces;
-  }
+export const getLinkedWorkspaceById = (
+  id: EntityId,
+  linkedWorkspaces = getLinkecWorkspaceState()
+) => {
   return linkedWorkspacesNativeSelectors.selectById(linkedWorkspaces, id);
 };
-export const getLinkedWorkspacesCount = (linkedWorkspaces) => {
-  if (!linkedWorkspaces) {
-    linkedWorkspaces = store.getState().linkedWorkspacesData.linkedWorkspaces;
-  }
+export const getLinkedWorkspacesCount = (
+  linkedWorkspaces = getLinkecWorkspaceState()
+) => {
   return linkedWorkspacesNativeSelectors.selectTotal(linkedWorkspaces);
 };
 
-export const getLinkedWorkspacesById = (ids) => {
-  const linkedWorkspaces =
-    store.getState().linkedWorkspacesData.linkedWorkspaces;
-
-  const idLinkedWorkspaces = ids.map((id) => {
+export const getLinkedWorkspacesById = (
+  ids: any[],
+  linkedWorkspaces = getLinkecWorkspaceState()
+) => {
+  const idLinkedWorkspaces = ids.map((id: EntityId) => {
     return linkedWorkspacesNativeSelectors.selectById(linkedWorkspaces, id);
   });
   return idLinkedWorkspaces;
 };
 
-export const getLinkedWorkspaceByPrincipalId = (id) => {
-  const linkedWorkspaces =
-    store.getState().linkedWorkspacesData.linkedWorkspaces;
-
+export const getLinkedWorkspaceByPrincipalId = (
+  id: string | undefined,
+  linkedWorkspaces = getLinkecWorkspaceState()
+) => {
   let val;
   const objValues = Object.values(linkedWorkspaces?.entities);
-  objValues.map((el) => {
+  objValues.map((el?: LinkedWorkspacePayload) => {
     if (el?.principalWorkspaceId === id || el?.clientWorkspaceId === id) {
       val = el;
     }

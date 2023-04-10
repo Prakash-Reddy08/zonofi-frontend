@@ -1,19 +1,18 @@
-// @ts-nocheck
+//@ts-nocheck
 import React from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {
-  isWeb,
-  isValidEmail,
-  isValidName,
-  AnalyticsService,
-} from '@zonofi/seller-helpers';
 import { PNGS } from '../Assets';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { AlertMessage } from '../AlertMessage';
+import { isWeb } from '@zonofi/shared';
+import {
+  AnalyticsService,
+  isValidEmail,
+  isValidName,
+} from '@zonofi/seller-utilities';
 
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;
 const isWebPlatform = isWeb();

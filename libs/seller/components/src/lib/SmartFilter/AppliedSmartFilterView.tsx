@@ -1,15 +1,14 @@
 import {
+  ArithmeticOperatorInputItem,
+  BooleanInputItem,
+  dispatch,
+  getAppliedFilters,
   ListInputItem,
   StringInputItem,
-  ArithmeticOperatorInputItem,
-  useAppSelector,
-  dispatch,
-  updateListInputItem,
-  getAppliedFilters,
   updateAppliedFilters,
-  BooleanInputItem,
-} from '@zonofi/seller-store';
-
+  updateListInputItem,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

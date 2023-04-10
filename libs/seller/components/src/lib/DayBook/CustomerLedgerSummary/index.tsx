@@ -5,92 +5,87 @@ import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { connect } from 'react-redux';
 import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
+  getDateFilters,
+  useLazyGetCustomerLedgerSummaryQuery,
   SelectedDateFilterType,
-  dayBookOperations,
-  userOperations,
+  useAppSelector,
+  getWorkspaceId,
+  useLazyDownloadCustomerLedgerSummaryQuery,
   dispatch,
   updateInviteId,
-  getCustomerPartyAccount,
-  getCustomerSearchList,
-  getCustomerState,
-} from '@zonofi/seller-store';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+} from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { downloadText } from '@zonofi/shared';
 
 const CustomerLedgerSummary = (props) => {
-  const { workspaceId, customerLederSummary, downloadCustomerLedgerSummary } =
-    props;
-  const customerState = useAppSelector(getCustomerState);
-  const user = userOperations.getUser();
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  // const customerState = useAppSelector(getCustomerState);
+  const selectedDateFilters = useAppSelector(getDateFilters);
   const navigation = useNavigation();
   const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY
-    ];
+    selectedDateFilters[SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY];
   const [isDownload, setIsDownload] = useState(true);
   const [data, setData] = useState([]);
-  const dayBookData = useAppSelector(getDayBookState);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 10);
   const [pageNo, setPageNo] = useState(1);
+  const [downloadType, setDownloadType] = useState('');
+  const [fetch, response] = useLazyGetCustomerLedgerSummaryQuery();
+  const [downloadFile, downloadResponse] =
+    useLazyDownloadCustomerLedgerSummaryQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     async function getData() {
-      const response = await customerLederSummary({
+      fetch({
         workspaceId: workspaceId,
         startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
           .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
       });
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      setTotalCount(response?.totalRecords);
     }
-
     if (workspaceId) {
       getData();
     }
   }, [workspaceId, date, pageNo]);
 
   useEffect(() => {
-    const data = dayBookData?.customerLederSummary?.records?.map(
-      (object, index) => {
+    if (response?.isSuccess) {
+      const data = response?.data?.records?.map((object, index) => {
         return { ...object, id: index };
-      }
-    );
-    setData(data);
-  }, [dayBookData?.customerLederSummary]);
+      });
+      setData(data);
+      setStartRecord(response?.data?.startRecord);
+      setEndRecord(response?.data?.endRecord);
+      setTotalCount(response?.data?.totalRecords);
+    }
+  }, [response]);
 
   const handleDownload = async (type) => {
+    setDownloadType(type);
     setIsDownload(false);
     let toDate;
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
-
-    const response = await downloadCustomerLedgerSummary({
+    downloadFile({
       workspaceId: workspaceId,
       startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
         .thisFiscalStart,
       endDate: toDate,
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `customer_ledger_summary.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      downloadText(
+        downloadResponse?.data,
+        `customer_ledger_summary.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
+      );
+      setIsDownload(true);
+    }
+  }, [downloadResponse]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -99,6 +94,19 @@ const CustomerLedgerSummary = (props) => {
   const onPreviousPage = () => {
     setPageNo(pageNo - 1);
   };
+
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -131,35 +139,35 @@ const CustomerLedgerSummary = (props) => {
           );
         },
         accessor: (data) => {
-          const handleClickCustomer = (inviteId, customerName) => {
-            dispatch(updateInviteId(inviteId));
-            dispatch(
-              getCustomerSearchList({
-                workspaceId: user.workspaceId,
-                searchKey: customerName,
-              })
-            );
-            let ledgerDate = {
-              startDate: customerState?.ledgerSearchFilterInputs.startDate,
-              endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-            };
-            const payloadObj = {
-              workspaceId: user.workspaceId,
-              inviteId: inviteId,
-              dates: ledgerDate,
-            };
+          // const handleClickCustomer = (inviteId, customerName) => {
+          //   dispatch(updateInviteId(inviteId));
+          //   dispatch(
+          //     getCustomerSearchList({
+          //       workspaceId: workspaceId,
+          //       searchKey: customerName,
+          //     })
+          //   );
+          //   const ledgerDate = {
+          //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
+          //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          //   };
+          //   const payloadObj = {
+          //     workspaceId: workspaceId,
+          //     inviteId: inviteId,
+          //     dates: ledgerDate,
+          //   };
 
-            dispatch(getCustomerPartyAccount(payloadObj));
+          //   dispatch(getCustomerPartyAccount(payloadObj));
 
-            navigation.reset({
-              //@ts-ignore
-              routes: [{ name: 'payments' }],
-            });
-            //@ts-ignore
-            navigation.navigate('customers', {
-              screen: 'profile',
-            });
-          };
+          //   navigation.reset({
+          //     //@ts-ignore
+          //     routes: [{ name: 'payments' }],
+          //   });
+          //   //@ts-ignore
+          //   navigation.navigate('customers', {
+          //     screen: 'profile',
+          //   });
+          // };
           return (
             <div
               style={{
@@ -173,7 +181,7 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 onClick={() => {
-                  handleClickCustomer(data.inviteId, data.customerName);
+                  handleClickCustomer(data.inviteId);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -528,11 +536,11 @@ const CustomerLedgerSummary = (props) => {
       data={data ?? []}
       title={'Customer ledger summary'}
       navigation={() => {}}
-      segment={SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY}
+      segment={SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY}
       handleDownload={handleDownload}
       isDownload={isDownload}
       noDataMessage={'No Customer Ledger Summary Data Found'}
-      isLoading={dayBookData?.customerLederSummaryLoadingState}
+      isLoading={response?.isSuccess}
       startRecord={startRecord}
       endRecord={endRecord}
       totalCount={totalCount}
@@ -546,22 +554,4 @@ const CustomerLedgerSummary = (props) => {
   );
 };
 
-const mapDispatchToProps = {
-  customerLederSummary: dayBookOperations.getCustomerLederSummary,
-  downloadCustomerLedgerSummary:
-    //@ts-ignore
-    dayBookOperations.downloadCustomerLedgerSummary,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  //@ts-ignore
-  return {
-    workspaceId: workspaceId,
-  };
-};
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(CustomerLedgerSummary);
+export default CustomerLedgerSummary;
