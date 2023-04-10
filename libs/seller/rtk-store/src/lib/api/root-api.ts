@@ -6,8 +6,20 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { store } from '../../lib';
-import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
+import { dispatch, store } from '../../lib';
+import {
+  getRefreshToken,
+  getToken,
+  logOut,
+  onRefreshToken,
+  updateRetryPolicy,
+  selectRetryPolicy,
+} from '../../lib';
+import { getConfigValue } from '@zonofi/shared';
+import moment from 'moment';
+
+const MAX_FAILED_REQUESTS = 5;
+const RETRY_AFTER_TIME_WINDOW = 30;
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -38,10 +50,59 @@ export const baseQueryWithReauth: BaseQueryFn<
   let result = await baseQuery(args, api, extraOptions);
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
+  const retryPolicy = selectRetryPolicy(
+    store.getState(),
+    result.meta?.request?.url
+  );
+  console.log('RakshitMaheshwari is here', result);
   // const refreshToken = store.getState().userAuth.refreshToken;
   // const accessToken = store.getState().userAuth.token;
-
-  if (result.error && result.error.status === 401) {
+  if (result.data) {
+    if (retryPolicy) {
+      dispatch(
+        updateRetryPolicy({
+          id: result.meta?.request?.url || 'URL not received',
+          params: {
+            count: 0,
+            time: moment().valueOf(),
+          },
+        })
+      );
+    }
+  }
+  console.log(
+    'RakshitMaheshwari2',
+    retryPolicy.count,
+    retryPolicy.count < MAX_FAILED_REQUESTS
+  );
+  console.log(
+    'RakshitMaheshwari',
+    result.error,
+    result?.error?.status === 401,
+    retryPolicy.time >=
+      moment().subtract(RETRY_AFTER_TIME_WINDOW, 'minutes').valueOf()
+  );
+  if (
+    retryPolicy.time <
+    moment().subtract(RETRY_AFTER_TIME_WINDOW, 'minutes').valueOf()
+  ) {
+    dispatch(
+      updateRetryPolicy({
+        id: result.meta?.request?.url || 'URL not received',
+        params: {
+          count: 0,
+          time: moment().valueOf(),
+        },
+      })
+    );
+  }
+  if (
+    result.error &&
+    result?.error?.status === 401 &&
+    retryPolicy.count < MAX_FAILED_REQUESTS &&
+    retryPolicy.time >=
+      moment().subtract(RETRY_AFTER_TIME_WINDOW, 'minutes').valueOf()
+  ) {
     const refreshResult = await baseQuery(
       {
         url: 'regenerate/token',
@@ -59,6 +120,16 @@ export const baseQueryWithReauth: BaseQueryFn<
       const tokens: RefreshTokenResponse = refreshResult.data;
       api.dispatch(onRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
+      let failedRequestCount = retryPolicy?.count || 0;
+      dispatch(
+        updateRetryPolicy({
+          id: result.meta?.request?.url || 'URL not received',
+          params: {
+            count: ++failedRequestCount,
+            time: moment().valueOf(),
+          },
+        })
+      );
     } else {
       api.dispatch(logOut());
     }
