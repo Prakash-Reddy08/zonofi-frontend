@@ -7,6 +7,7 @@ import {
   updateCreateProduct,
   RootState,
   toggleCartModal,
+  logOut,
 } from '@zonofi/seller-rtk-store';
 
 export const useRTKStore = () => {
@@ -30,6 +31,9 @@ export const useRTKStore = () => {
     dispatch(toggleCartModal());
   };
 
+  const dispatchClearStore = () => {
+    dispatch(logOut());
+  };
   function observeStore(onChange: (currentStore: RootState) => void) {
     let currentState: any;
 
@@ -53,5 +57,6 @@ export const useRTKStore = () => {
     selectCommerceRoute,
     createProduct,
     observeStore,
+    dispatchClearStore,
   };
 };

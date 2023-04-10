@@ -812,6 +812,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     <View
       style={{
         height: '100%',
+        marginTop: '1%',
       }}
     >
       <ReactTable

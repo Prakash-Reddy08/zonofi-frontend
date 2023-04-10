@@ -12,7 +12,7 @@ import {
   getUserPreferencesState,
   SelectedDateFilterType,
 } from '@zonofi/seller-store';
-import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
+import { updateDateFilters } from '../helpers/helpers';
 import { useNavigation } from '@react-navigation/native';
 
 export interface CollectionProps {

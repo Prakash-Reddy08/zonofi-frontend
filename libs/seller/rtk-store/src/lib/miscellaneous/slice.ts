@@ -14,6 +14,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   appParams: {
     route: '',
     queryParams: '',
+    cartCount: 0,
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,

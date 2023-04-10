@@ -7,12 +7,12 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetFulfillmentLocationsQuery,
-  useUpdateOrderItemMutation,
+  useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions, SelectDropDown, Strings } from '@zonofi/shared';
 import moment from 'moment';
 
-interface FulfillmentSelectInputProps {}
+interface FulfillmentSelectInputProps { }
 
 export const FulfillmentSelectInput: React.FC<
   FulfillmentSelectInputProps
@@ -35,7 +35,7 @@ export const FulfillmentSelectInput: React.FC<
 
   const [updateEffect, setUpdateEffect] = useState('');
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
-  const [post] = useUpdateOrderItemMutation();
+  const [post] = useUpdateOrderMutation();
 
   const onItemPress = (id: string) => {
     setUpdateEffect(fulfillmentList.find((x) => x.id === id)?.mainText ?? '');
@@ -48,16 +48,16 @@ export const FulfillmentSelectInput: React.FC<
         const payload =
           orderRequest !== null
             ? {
-                ...orderRequest,
-                fullFillmentLocationId: id ?? '',
-              }
+              ...orderRequest,
+              fullFillmentLocationId: id ?? '',
+            }
             : {
-                documentDate:
-                  moment(order?.documentDate).format('YYYY-MM-DD') ?? '',
-                status: order?.status ?? '',
-                orderMetaData: order?.orderMetaData,
-                fullFillmentLocationId: id ?? '',
-              };
+              documentDate:
+                moment(order?.documentDate).format('YYYY-MM-DD') ?? '',
+              status: order?.status ?? '',
+              orderMetaData: order?.orderMetaData,
+              fullFillmentLocationId: id ?? '',
+            };
         post({
           body: payload,
           workspaceId: principalWorkspaceDetails.sellerId,
@@ -85,6 +85,7 @@ export const FulfillmentSelectInput: React.FC<
       title={Strings.CFA_SELECTED}
       initialValue={fulfillmentList.filter((x) => x.id === id)}
       onSelect={onItemPress}
+      disabled={order?.status !== 'PaymentAuthorized'}
     />
   ) : null;
 };

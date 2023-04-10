@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  OrderCartModal,
   OrderList,
   OrderSummary,
 } from '@zonofi/commerce-order-stack';
@@ -35,13 +34,11 @@ export const OrderScreen: React.FC = () => {
 
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
-  const [isFilterSelected, setIsFilterSelected] = useState(false);
   const [fetch, response] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [selectedFilters, setSelectedFilters] = React.useState<
     Map<string, string[]>
   >(new Map());
-  const [isSearchActive, setIsSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [sortParams, setSortParams] = useState({
     sortBy: 'orderPlacedAt',
@@ -54,7 +51,6 @@ export const OrderScreen: React.FC = () => {
   const handleSortBy = (value: string, type: string) => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
-  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const activeOrder = useAppSelector(getActiveOrder);
 
   const navigate = useNavigate();
@@ -69,12 +65,6 @@ export const OrderScreen: React.FC = () => {
     setFilters(temp);
   }, [selectedFilters]);
 
-  React.useEffect(() => {
-    fetchActiveOrder({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerInviteId: selectedPrincipal?.inviteId,
-    });
-  }, [selectedPrincipal]);
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -151,29 +141,31 @@ export const OrderScreen: React.FC = () => {
           />
         </>
       )}
-      <FloatingAction
-        actions={[
-          {
-            text: 'Search and Order',
-            name: 'searchAndOrder',
-            icon: <img src={SVGS.SearchIcon} />,
-            textBackground: colors.darkCharcoal.color,
-            textColor: colors.white.color,
-            color: colors.darkCharcoal.color,
-          },
-        ]}
-        onPressItem={() => {
-          setOpenOptions(!openOptions);
-          navigate(ROUTES.EMPTY_ORDERS_SCREEN);
-        }}
-        onPressMain={() => setOpenOptions(!openOptions)}
-        onPressBackdrop={() => setOpenOptions(false)}
-        visible={!checkSales}
-        color={
-          openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
-        }
-        overlayColor={colors.onyx.opacity20}
-      />
+      {activeOrder === null && (
+        <FloatingAction
+          actions={[
+            {
+              text: 'Search and Order',
+              name: 'searchAndOrder',
+              icon: <img src={SVGS.SearchIcon} />,
+              textBackground: colors.darkCharcoal.color,
+              textColor: colors.white.color,
+              color: colors.darkCharcoal.color,
+            },
+          ]}
+          onPressItem={() => {
+            setOpenOptions(!openOptions);
+            navigate(ROUTES.EMPTY_ORDERS_SCREEN);
+          }}
+          onPressMain={() => setOpenOptions(!openOptions)}
+          onPressBackdrop={() => setOpenOptions(false)}
+          visible={!checkSales}
+          color={
+            openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
+          }
+          overlayColor={colors.onyx.opacity20}
+        />
+      )}
     </LinearGradientCard>
   );
 };

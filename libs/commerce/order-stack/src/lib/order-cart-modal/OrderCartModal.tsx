@@ -11,22 +11,23 @@ import ReactNativeModal from 'react-native-modal';
 import { Divider } from 'react-native-paper';
 import EasyIcon from 'react-native-easy-icon';
 import { OrderCartItemList } from '../order-cart-item-list/OrderCartItemList';
-import { useRTKStore } from '@zonofi/seller-utilities';
-import { PNGS } from '@zonofi/commerce-design-system'
+import { PNGS } from '@zonofi/commerce-design-system';
 import {
   colors,
   fontConfig,
   Strings,
   Button,
-  heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
+  OrderStatus,
 } from '@zonofi/shared';
 import {
   closeCartModal,
   dispatch,
   getActiveOrder,
   getCartModalState,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
+  useLazyGetActiveOrderQuery,
+  useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 
 enum OperationType {
@@ -40,7 +41,20 @@ export interface OrderCartModalProps { }
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const activeOrder = useAppSelector(getActiveOrder);
-  const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] = useState(false)
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] =
+    useState(false);
+  const [updateOrder] = useUpdateOrderMutation();
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
+
+  React.useEffect(() => {
+    if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
+      fetchActiveOrder({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        customerInviteId: selectedPrincipal?.inviteId,
+      });
+  }, [selectedPrincipal?.sellerId]);
+
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
@@ -48,12 +62,18 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.totalWithTax?.toLocaleString()),
+      amount: Strings.AMOUNT_RUPPES.replace(
+        'X',
+        activeOrder?.totalWithTax?.toLocaleString()
+      ),
     },
 
     {
       title: Strings.NET_ORDER_VALUE,
-      amount: Strings.AMOUNT_RUPPES.replace('X', activeOrder?.total.toLocaleString()),
+      amount: Strings.AMOUNT_RUPPES.replace(
+        'X',
+        activeOrder?.total.toLocaleString()
+      ),
     },
   ];
 
@@ -77,9 +97,8 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       label: Strings.TAX,
       amount: activeOrder?.taxAmount,
       type: OperationType.ADD,
-    }
+    },
   ];
-
 
   const parseText = (paymentSummaryItem: {
     label: any;
@@ -148,17 +167,29 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
           <Divider style={styles.divider} />
           <View style={styles.flexRowCenter}>
             {cartSummaryItems.map((val) => (
-              <View style={val.title !== 'Net Order Value' ? styles.summaryItemContainer : styles.summaryItemContainer2} >
+              <View
+                style={
+                  val.title !== 'Net Order Value'
+                    ? styles.summaryItemContainer
+                    : styles.summaryItemContainer2
+                }
+              >
                 <Text style={styles.regularSilver12}>{val.title}</Text>
-                <Text style={val.title !== 'Net Order Value' ? styles.regularWhite18 : styles.regularGreen18}>{val.amount}</Text>
+                <Text
+                  style={
+                    val.title !== 'Net Order Value'
+                      ? styles.regularWhite18
+                      : styles.regularGreen18
+                  }
+                >
+                  {val.amount}
+                </Text>
               </View>
             ))}
           </View>
           <OrderCartItemList orderLine={activeOrder?.orderLine || []} />
-          {paymentSummaryModalVisible &&
-            <View
-              style={styles.paymentModal}
-            >
+          {paymentSummaryModalVisible && (
+            <View style={styles.paymentModal}>
               <TouchableOpacity
                 onPress={() => {
                   setPaymentSummaryModalVisible(false);
@@ -170,7 +201,9 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                 />
               </TouchableOpacity>
               <View style={styles.footerContainer}>
-                <Text style={styles.BoldWhite16}>{Strings.PAYMENT_SUMMARY}</Text>
+                <Text style={styles.BoldWhite16}>
+                  {Strings.PAYMENT_SUMMARY}
+                </Text>
                 <Divider style={styles.divider} />
 
                 {paymentSummary.map((val) => (
@@ -208,7 +241,9 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                 </View>
                 <View style={styles.paymentTotal}>
                   <View>
-                    <Text style={styles.BoldWhite16}>{Strings.Total_Amount}</Text>
+                    <Text style={styles.BoldWhite16}>
+                      {Strings.Total_Amount}
+                    </Text>
                     <Text style={styles.munsellGreenBold22}>
                       {Strings.AMOUNT_RUPPES.replace(
                         'X',
@@ -218,31 +253,41 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                   </View>
                   <View style={styles.orderButtonContainer}>
                     <Button
+                      onPress={() =>
+                        activeOrder?.orderMetaData &&
+                        updateOrder({
+                          body: {
+                            documentDate: activeOrder?.documentDate,
+                            status: OrderStatus.WAITING_FOR_CONFIRMATION,
+                            orderMetaData: { ...activeOrder?.orderMetaData },
+                            orderLine: [],
+                          },
+                          workspaceId: selectedPrincipal?.sellerId,
+                        })
+                      }
                       text={Strings.PLACE_ORDER}
                       variant="gradient"
-                      gradientColors={Object.values(colors.blueGreenLinearGradient)}
+                      gradientColors={Object.values(
+                        colors.blueGreenLinearGradient
+                      )}
                       textStyle={styles.BoldWhite16}
                       style={styles.orderButton}
                     />
                   </View>
-
                 </View>
               </View>
             </View>
-          }
-          {!paymentSummaryModalVisible &&
+          )}
+          {!paymentSummaryModalVisible && (
             <TouchableOpacity
               onPress={() => {
                 setPaymentSummaryModalVisible(true);
               }}
             >
               <View style={{ height: 68 }} />
-              <Image
-                source={{ uri: PNGS.ArrowUp }}
-                style={styles.arrowUp}
-              />
+              <Image source={{ uri: PNGS.ArrowUp }} style={styles.arrowUp} />
             </TouchableOpacity>
-          }
+          )}
         </View>
       </View>
     </ReactNativeModal>
@@ -319,7 +364,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     borderRightWidth: 0.8,
     borderRightColor: 'white',
-    flex: 1
+    flex: 1,
   },
   summaryItemContainer2: {
     flexDirection: 'column',
@@ -327,7 +372,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginVertical: 20,
     paddingHorizontal: 30,
-    flex: 1
+    flex: 1,
   },
   buttonContainer: {
     backgroundColor: colors.gunMetal.teritiary,
@@ -364,7 +409,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 22,
     marginTop: 5,
-   },
+  },
   regularWhite12: {
     color: colors.white.color,
     fontSize: 12,

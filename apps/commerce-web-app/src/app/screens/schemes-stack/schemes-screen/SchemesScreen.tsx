@@ -61,8 +61,13 @@ export const SchemesScreen: React.FC = () => {
   };
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
-    let temp = new Map();
-    temp.set(`${item.name}`, item.value);
+    let temp = new Map(selectedFilters);
+    if (temp.get(`${item.name}`)) {
+      temp.delete(`${item.name}`);
+    } else {
+      temp = new Map();
+      temp.set(`${item.name}`, item.value);
+    }
     setSelectedFilters(temp);
   };
 

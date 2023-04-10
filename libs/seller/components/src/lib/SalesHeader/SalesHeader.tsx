@@ -322,7 +322,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
               alignItems: 'center',
             }}
           >
-            <SmartFilter
+            {/* <SmartFilter
               listInputItemOptions={[
                 ListInputItemOptions.customers,
                 ListInputItemOptions.routes,
@@ -333,7 +333,7 @@ const SalesHeader = ({ linkedWorkSpaces, disable, workspaceData }) => {
                 StringInputItemOptions.mobileNumber,
               ]}
               salesPage={true}
-            />
+            /> */}
           </View>
         )}
         {products && (

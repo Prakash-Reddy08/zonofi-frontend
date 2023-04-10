@@ -26,6 +26,7 @@ export interface UserPreferencesState {
   commerceAppParams: {
     route: string;
     queryParams: string;
+    cartCount: number;
   };
   retryPolicies: {
     [id: string]: {
@@ -170,6 +171,7 @@ const initialState: UserPreferencesState = {
   commerceAppParams: {
     route: '',
     queryParams: '',
+    cartCount: 0,
   },
   retryPolicies: {},
 };
@@ -217,7 +219,11 @@ const userPreferencesSlice = createSlice({
     },
     updateCommerceAppParams(
       state,
-      action: PayloadAction<{ route: string; queryParams: string }>
+      action: PayloadAction<{
+        route: string;
+        queryParams: string;
+        cartCount: number;
+      }>
     ) {
       state.commerceAppParams = action.payload;
     },
@@ -302,7 +308,11 @@ export const getBankAccountDetails = createSelector(
 export const getCommerceAppParams = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.commerceAppParams,
-  (commerceAppParams: { route: string; queryParams: string }) => {
+  (commerceAppParams: {
+    route: string;
+    queryParams: string;
+    cartCount: number;
+  }) => {
     return commerceAppParams;
   }
 );

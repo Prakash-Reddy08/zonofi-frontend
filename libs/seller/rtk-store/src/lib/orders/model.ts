@@ -209,7 +209,7 @@ export interface OrderMetaData {
   id?: string;
   orderId?: string;
   suggestedOrderNumber: string;
-  refOrderNumber: string;
+  refOrderNumber?: string;
   erpOrderNumber: string;
   erpOrderDate: string;
   generationType: string;

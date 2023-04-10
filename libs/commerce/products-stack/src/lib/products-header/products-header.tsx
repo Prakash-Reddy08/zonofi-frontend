@@ -71,13 +71,12 @@ export const ProductsHeader: React.FC<ProductsHeaderProps> = ({
 const styles = StyleSheet.create({
   header: {
     height: '10%',
-    // backgroundColor: '#232630',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 30,
     flexDirection: 'row',
     position: 'relative',
-    marginBottom: 15,
+    marginVertical: '1.5%',
   },
   container: {
     flexDirection: 'row',

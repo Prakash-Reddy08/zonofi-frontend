@@ -123,9 +123,7 @@ Api.interceptors.response.use(
         error.response.status === 401 &&
         retryPolicy.count < MAX_FAILED_REQUESTS &&
         retryPolicy.time >=
-          moment()
-            .subtract(RETRY_AFTER_TIME_WINDOW, 'minutes')
-            .valueOf()
+          moment().subtract(RETRY_AFTER_TIME_WINDOW, 'minutes').valueOf()
       ) {
         const tokens = authenticationTokenOperations.getAllTokens();
         if (

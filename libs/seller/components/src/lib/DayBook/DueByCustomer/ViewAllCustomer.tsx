@@ -60,7 +60,8 @@ const ViewAllCustomer = (props) => {
     async function getData() {
       const response = await dueByCustomerReport({
         workspaceId: workspaceId,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
         sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'amount',
@@ -93,12 +94,12 @@ const ViewAllCustomer = (props) => {
   const handleDownload = async (type) => {
     setIsDownload(false);
     let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    toDate = moment(date?.endDate, 'DD/MM/YYYY');
 
     const response = await downloadDueByCustomers({
       workspaceId: workspaceId,
-      startDate: getFiscalDates().thisFiscalStart,
-      endDate: toDate,
+      startDate: getFiscalDates(toDate).thisFiscalStart,
+      endDate: toDate.format('YYYY-MM-DD'),
       format: type,
     });
     if (response?.status === 200) {

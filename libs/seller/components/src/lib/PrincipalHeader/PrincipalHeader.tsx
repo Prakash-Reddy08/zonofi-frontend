@@ -38,7 +38,11 @@ import CustomersDropDown from './CustomersDropDown';
 import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
 import { useRTKStore } from '@zonofi/seller-utilities';
-import { RootState,getActiveOrder, store as rtkStore } from '@zonofi/seller-rtk-store';
+import {
+  RootState,
+  getActiveOrder,
+  store as rtkStore,
+} from '@zonofi/seller-rtk-store';
 import EasyIcon from 'react-native-easy-icon';
 const PrincipalHeader = ({
   linkedWorkSpaces,
@@ -47,7 +51,7 @@ const PrincipalHeader = ({
   getLedgerPartyList,
 }) => {
   const activeOrder = useAppSelector(() => getActiveOrder(rtkStore.getState()));
-  console.log('activeOrder', activeOrder)
+  console.log('activeOrder', activeOrder);
   const theme = useTheme();
   const { fonts, fontSize } = theme;
   const route = useRoute();
@@ -89,11 +93,14 @@ const PrincipalHeader = ({
 
   useEffect(() => {
     const i = observeStore(rtkStore, (current: RootState) => {
-      if (commerceAppParams?.route !== current?.route)
+      if (
+        commerceAppParams?.route !== current?.route
+      )
         dispatch(
           updateCommerceAppParams({
             route: current?.route,
             queryParams: current?.queryParams,
+            cartCount: current?.cartCount,
           })
         );
     });
@@ -564,30 +571,35 @@ const PrincipalHeader = ({
           borderRadius: 10,
           marginRight: 60,
         }}
+        disabled={commerceAppParams?.cartCount === 0}
         onPress={dispatchToggleCartModal}
       >
-        {!activeOrder?.orderLine?.length > 0 && (
-          <View 
-          style={{
-            backgroundColor: "#EB7554",
-            height: 20, 
-            width: 20, 
-            borderRadius: 25,
-            alignSelf: 'flex-end',
-            marginLeft: 22,
-            position: 'absolute',
-            top: -7,
-            left: 11,
-            justifyContent: 'center',
-        }}>
-           <Text 
+        {commerceAppParams?.cartCount > 0 && (
+          <View
             style={{
-              color: "#ffffff", 
-              textAlign: 'center', 
-              fontWeight: 600, 
-              fontSize: 14
-            }}>{activeOrder?.orderLine?.length ?? 2}</Text>
-        </View>
+              backgroundColor: '#EB7554',
+              height: 30,
+              width: 30,
+              borderRadius: 25,
+              alignSelf: 'flex-end',
+              marginLeft: 22,
+              position: 'absolute',
+              top: -7,
+              left: 11,
+              justifyContent: 'center',
+            }}
+          >
+            <Text
+              style={{
+                color: '#ffffff',
+                textAlign: 'center',
+                fontWeight: 600,
+                fontSize: 14,
+              }}
+            >
+              {commerceAppParams?.cartCount}
+            </Text>
+          </View>
         )}
         <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
       </TouchableOpacity>

@@ -95,7 +95,7 @@ export const ordersApi = Api.injectEndpoints({
       }),
       providesTags: ['ActiveOrder'],
     }),
-    UpdateOrderItem: builder.mutation<
+    UpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest; workspaceId: string }
     >({
@@ -104,6 +104,18 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          if (request?.body.customerId)
+            dispatch(
+              ordersApi.endpoints.getActiveOrder.initiate({
+                sellerWorkspaceId: request?.workspaceId,
+                customerInviteId: request?.body.customerId,
+              })
+            );
+        });
+      },
     }),
     UpdateActiveOrderItem: builder.mutation<
       CreateOrderResponse,
@@ -138,7 +150,7 @@ export const {
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,
   useGetProductsDetailsMutation,
-  useUpdateOrderItemMutation,
+  useUpdateOrderMutation,
   useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,
 } = ordersApi;
