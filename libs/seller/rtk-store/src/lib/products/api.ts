@@ -44,7 +44,7 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     postProductDetails: builder.mutation<
-      CreateProductResponse,
+      { product: CreateProductResponse; status: string; statusCode: number },
       {
         body: CreateProductRequest;
         workspaceId: string;
