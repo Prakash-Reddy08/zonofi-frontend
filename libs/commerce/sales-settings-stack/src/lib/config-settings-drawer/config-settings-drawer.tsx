@@ -65,7 +65,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const scrollViewRef = useRef() as any;
   const options = ['Order', 'Promotions', 'Catalogue', 'Payment'];
   const [module, setModule] = useState(options[1]);
-  const [dropDownValueId, setDropDownValueId] = useState<string[]>();
 
   useEffect(() => {
     setConfigSettingsList(generateSettings());
