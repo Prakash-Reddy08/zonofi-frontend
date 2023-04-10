@@ -154,6 +154,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     );
   };
 
+  const onSaveChanges = () => {
+    const newConfigSettings = configSettingsList.map((y) => 
+        ({ ...y, isEdit: false})
+    );
+    setConfigSettingsList(newConfigSettings);
+  }
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -315,7 +322,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           <Button
             variant={'gradient'}
             text={'Save Changes'}
-            onPress={() => {}}
+            onPress={onSaveChanges}
             style={styles.button}
             gradientColors={Object.values(colors.blueGreenLinearGradient)}
             textStyle={styles.buttonText}
