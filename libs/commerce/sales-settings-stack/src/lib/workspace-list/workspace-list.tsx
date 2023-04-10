@@ -12,7 +12,7 @@ interface Data {
   lastUpdated: string;
 }
 export interface WorkspaceListProps {
-  onOpenDrawer: (id: string) => void;
+  onOpenDrawer: (data: Data) => void;
   data: Data[];
 }
 
@@ -207,7 +207,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               width: '7vw',
               alignItems: 'center',
             }}
-            onClick={() => onOpenDrawer(data.id)}
+            onClick={() => onOpenDrawer(data)}
           >
             <p
               style={{

@@ -12,7 +12,7 @@ interface Data {
   lastUpdated: string;
 }
 export interface CustomersListProps {
-  onOpenDrawer: (id: string) => void;
+  onOpenDrawer: (data: Data) => void;
   data: Data[];
 }
 
@@ -207,7 +207,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               width: '7vw',
               alignItems: 'center',
             }}
-            onClick={() => onOpenDrawer(data.id)}
+            onClick={() => onOpenDrawer(data)}
           >
             <p
               style={{

@@ -12,7 +12,7 @@ interface Data {
   lastUpdated: string;
 }
 export interface DivisionsListProps {
-  onOpenDrawer: (id: string) => void;
+  onOpenDrawer: (data: Data) => void;
   data: Data[];
 }
 
@@ -207,7 +207,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
               width: '7vw',
               alignItems: 'center',
             }}
-            onClick={() => onOpenDrawer(data.id)}
+            onClick={() => onOpenDrawer(data)}
           >
             <p
               style={{
