@@ -100,7 +100,6 @@ const Ledger = () => {
             pageNo: pagination.pageNo,
             pageSize: 10,
           };
-      console.log(ledgerObj, 'object printi');
       getLedgerTable(ledgerObj);
     }
   }, [
@@ -216,8 +215,9 @@ const Ledger = () => {
             {!summaryLoader ? (
               <LedgerDetails
                 selectedFilter={selectedFilter}
-                tableLoader={tableLoader}
+                tableLoader={ledgerTableListRes.isLoading}
                 searchKey={searchKey}
+                data={ledgerTableListRes.data?.partyAccountBook}
               />
             ) : (
               <View style={{ marginTop: '21%' }}>

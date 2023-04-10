@@ -26,7 +26,6 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const paymentReceivedId = route.params['receivedId'];
-  const [isLoading, setIsLoading] = useState(false);
   const data = useAppSelector(getReceivedPayments);
   const userData = useAppSelector(
     getReceivedPaymentsDetails
@@ -35,13 +34,10 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
   useEffect(() => {
     async function getData() {
       try {
-        setIsLoading(true);
         const payloadObj = {
           paymentReceivedId: route.params['receivedId'],
         };
         await getReceivedPaymentsDetail(payloadObj);
-        updateSelectedTeamMember(recievedPaymentResponse);
-        setIsLoading(false);
       } catch (error) {
         console.error(error);
       }
@@ -50,6 +46,12 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
       getData();
     }
   }, [paymentReceivedId]);
+
+  useEffect(() => {
+    if (recievedPaymentResponse.isSuccess && recievedPaymentResponse.data) {
+      updateSelectedTeamMember(recievedPaymentResponse.data);
+    }
+  }, [recievedPaymentResponse]);
 
   const navigateToRecordReceivePayments = () => {
     updateSelectedTeamMember(data?.summary);
@@ -83,14 +85,12 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
         />
       </View>
       <View style={styles.summaryDetails}>
-        <ReceivingPaymentsDetailsSummary
-          summaryData={data?.summary}
-          receivedDate={userData?.selectedReceiveDate}
-          cashierName={userData?.cashierName}
+        <ReceivingPaymentsDetailsSummary 
+          summaryData={recievedPaymentResponse.data}
         />
       </View>
       <View style={styles.tableHeaderStyle}>
-        {isLoading ? (
+        {recievedPaymentResponse.isFetching ? (
           <ActivityIndicator
             color={Colors.zonoDarkGrey}
             size={'large'}

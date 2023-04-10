@@ -14,7 +14,7 @@ const CommerceOrderAppWebView: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
   const route = useRoute();

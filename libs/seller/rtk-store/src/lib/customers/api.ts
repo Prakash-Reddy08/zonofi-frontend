@@ -254,6 +254,7 @@ export const customersApi = Api.injectEndpoints({
     }),
     getCustomerById: builder.query<CustomerByIdResponse, CustomerByIdRequest>({
       query(params: CustomerByIdRequest) {
+        console.log(params, 'customerDetails');
         const { workspaceId, ...paramObject } = params;
         return {
           url: `customers/${workspaceId}`,

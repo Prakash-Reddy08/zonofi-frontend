@@ -213,29 +213,29 @@ const ReceivingPaymentsScreen: React.FC = () => {
       appliedFilters?.arithmeticOperatorInputItem &&
       appliedFilters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.receivedAmount
-      ].value === 0 &&
+      ]?.value === 0 &&
       appliedFilters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.receivedAmount
-      ].operator === 'lt'
+      ]?.operator === 'lt'
         ? ''
         : appliedFilters?.arithmeticOperatorInputItem
         ? appliedFilters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.receivedAmount
-          ].value.toString()
+          ]?.value.toString()
         : '';
     const receivedAmountOperation =
       appliedFilters?.arithmeticOperatorInputItem &&
       appliedFilters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.receivedAmount
-      ].value === 0 &&
+      ]?.value === 0 &&
       appliedFilters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.receivedAmount
-      ].operator === 'lt'
+      ]?.operator === 'lt'
         ? ''
         : appliedFilters?.arithmeticOperatorInputItem
         ? appliedFilters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.receivedAmount
-          ].operator
+          ]?.operator
         : '';
     setPageNo(1);
     setTeamMemberIds(teamMemberIds);

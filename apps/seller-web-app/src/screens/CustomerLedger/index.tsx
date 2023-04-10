@@ -2,7 +2,7 @@ import { Ledger } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const CustomerLedgerLayout = (props) => {
+export const CustomerLedgerLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ export const CustomerLedgerLayout = (props) => {
         flex: 1,
       }}
     >
-      <Ledger {...props} />
+      <Ledger />
     </LinearGradient>
   );
 };
