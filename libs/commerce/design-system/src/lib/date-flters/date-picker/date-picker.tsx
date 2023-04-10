@@ -13,13 +13,12 @@ interface DatePickerProps {
   title?: string;
 }
 
-export const DatePicker: React.FC<DatePickerProps>  = (
-  { 
-    getDateSelectedId, 
-    selectedId, 
-    selectedDay,
-    title
-  }) => {
+export const DatePicker: React.FC<DatePickerProps> = ({
+  getDateSelectedId,
+  selectedId,
+  selectedDay,
+  title,
+}) => {
   return (
     <View
       style={{

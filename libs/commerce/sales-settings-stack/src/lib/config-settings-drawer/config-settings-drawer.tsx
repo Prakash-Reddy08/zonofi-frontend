@@ -56,15 +56,16 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 }) => {
   const [showModuleDropDown, setShowModuleDropDown] = useState(false);
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
-  const [settingsName, setSettingsName] = useState('');
-  const [settingsValue, setSettingsValue] = useState('');
   const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
-  const [validTillDate, setValidTillDate] = useState({ selectedDate: '', id: '' })
-  const [dateType, setDateType] = useState('')
+  const [validTillDate, setValidTillDate] = useState({
+    selectedDate: '',
+    id: '',
+  });
+  const [dateType, setDateType] = useState('');
   const scrollViewRef = useRef() as any;
   const options = ['Order', 'Promotions', 'Catalogue', 'Payment'];
   const [module, setModule] = useState(options[1]);
-  const [dropDownValues, setDropDownValues] = useState('')
+  const [dropDownValueId, setDropDownValueId] = useState('');
 
   useEffect(() => {
     setConfigSettingsList(generateSettings());
@@ -80,6 +81,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     { id: '1', mainText: 'Drop-down' },
     { id: '2', mainText: 'Search' },
   ];
+  const [settingsNameId, setSettingsNameId] = useState(SETTINGS_NAMES[0].id);
+  const [settingsValueId, setSettingsValueId] = useState(SETTINGS_VALUE[0].id);
 
   const getSelectedDay = (date: string) => {
     if (!_.isUndefined(date)) {
@@ -103,10 +106,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           settingValue: 'Drop-Down',
           createDate: '20/9/2022',
           validTill: '20/9/2023',
-          dropDownValues: [ 
-            {id: '1', mainText: 'value1'},
-            {id: '2', mainText: 'value2'},
-            {id: '3', mainText: 'value3'},
+          dropDownValues: [
+            { id: '1', mainText: 'value1' },
+            { id: '2', mainText: 'value2' },
+            { id: '3', mainText: 'value3' },
           ],
           isEdit: false,
         },
@@ -117,30 +120,24 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [configSettingsList, setConfigSettingsList] = useState<
     configSettings[]
   >(generateSettings());
- 
+
   useEffect(() => {
-    const newConfigSettings = configSettingsList.map((y) => {
-      if (y.id === createDate.id) {
-        return { ...y, createDate: createDate.selectedDate };
-      } else {
-        return y;
-      }
-    });
+    const newConfigSettings = configSettingsList.map((y) =>
+      y.id === createDate.id ? { ...y, createDate: createDate.selectedDate } : y
+    );
     setConfigSettingsList(newConfigSettings);
   }, [createDate]);
 
   useEffect(() => {
-    const newConfigSettings = configSettingsList.map((y) => {
-      if (y.id === validTillDate.id) {
-        return { ...y, validTill: validTillDate.selectedDate};
-      } else {
-        return y;
-      }
-    });
+    const newConfigSettings = configSettingsList.map((y) =>
+      y.id === validTillDate.id
+        ? { ...y, validTill: validTillDate.selectedDate }
+        : y
+    );
     setConfigSettingsList(newConfigSettings);
   }, [validTillDate]);
 
-  const isCreateSettingsVisable = configSettingsList.some(x => x.isEdit)
+  const isCreateSettingsVisable = configSettingsList.some((x) => x.isEdit);
 
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
     return (
@@ -155,11 +152,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   };
 
   const onSaveChanges = () => {
-    const newConfigSettings = configSettingsList.map((y) => 
-        ({ ...y, isEdit: false})
-    );
+    const newConfigSettings = configSettingsList.map((y) => ({
+      ...y,
+      isEdit: false,
+    }));
     setConfigSettingsList(newConfigSettings);
-  }
+  };
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -217,15 +215,30 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           >
             {configSettingsList?.map((x: configSettings) => {
               const onOpenSettings = () => {
-                const newConfigSettings = configSettingsList.map((y) => {
-                  if (y.id === x.id) {
-                    return { ...y, isEdit: true };
-                  } else {
-                    return {...y, isEdit: false};
-                  }
-                });
+                const newConfigSettings = configSettingsList.map((y) =>
+                  y.id === x.id
+                    ? { ...y, isEdit: true }
+                    : { ...y, isEdit: false }
+                );
                 setConfigSettingsList(newConfigSettings);
               };
+              const onSetSettingsName = (id: string) => {
+                const val = SETTINGS_NAMES.filter((s) => s.id === id)[0]
+                  .mainText;
+                const newConfigSettings = configSettingsList.map((y) =>
+                  y.id === x.id ? { ...y, settingName: val } : y
+                );
+                setConfigSettingsList(newConfigSettings);
+              };
+              const onSetSettingsValue = (id: string) => {
+                const val = SETTINGS_VALUE.filter((s) => s.id === id)[0]
+                  .mainText;
+                const newConfigSettings = configSettingsList.map((y) =>
+                  y.id === x.id ? { ...y, settingValue: val } : y
+                );
+                setConfigSettingsList(newConfigSettings);
+              };
+
               return (
                 <View>
                   {x.isEdit ? (
@@ -236,23 +249,31 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           title={'Settings Name'}
                           style={{ width: '48%' }}
                           optionList={SETTINGS_NAMES}
-                          initialValue={[{ id: x.id, mainText: x.settingName }]}
-                          onSelect={setSettingsName}
+                          initialValue={[
+                            { id: settingsNameId, mainText: x.settingName },
+                          ]}
+                          onSelect={(v) => {
+                            onSetSettingsName(v);
+                            setSettingsNameId(v);
+                          }}
                         />
                         <DropDown
                           title={'Settings Value'}
                           style={{ width: '48%' }}
                           optionList={SETTINGS_VALUE}
                           initialValue={[
-                            { id: x.id, mainText: x.settingValue },
+                            { id: settingsValueId, mainText: x.settingValue },
                           ]}
-                          onSelect={setSettingsValue}
+                          onSelect={(v) => {
+                            setSettingsValueId(v);
+                            onSetSettingsValue(v);
+                          }}
                         />
                       </View>
                       <View style={styles.container2}>
                         <DatePicker
                           getDateSelectedId={(dateSelectedId: string) => {
-                            setDateType('createDate')
+                            setDateType('createDate');
                             setOpenDatePickerModal(true);
                           }}
                           title={'Create Date'}
@@ -261,7 +282,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                         />
                         <DatePicker
                           getDateSelectedId={(dateSelectedId: string) => {
-                            setDateType('validTill')
+                            setDateType('validTill');
                             setOpenDatePickerModal(true);
                           }}
                           title={'Valid Till'}
@@ -276,23 +297,20 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                               if (dateType === 'createDate') {
                                 setCreateDate({ selectedDate, id: x.id });
                               } else {
-                                setValidTillDate({ selectedDate, id: x.id })
+                                setValidTillDate({ selectedDate, id: x.id });
                               }
                             }}
                           />
                         )}
                       </View>
-                      <View style={{marginTop: 20}}>
+                      <View style={{ marginTop: 20 }}>
                         <Text style={styles.moduleText}>Do Settings</Text>
                         <DropDown
                           title={'Select the drop-down values'}
                           style={{ width: '100%' }}
                           optionList={x.dropDownValues}
                           multiSelect={true}
-                          initialValue={[
-                            { id: x.id, mainText: '' },
-                          ]}
-                          onSelect={setDropDownValues}
+                          onSelect={setDropDownValueId}
                         />
                       </View>
                     </View>
@@ -304,20 +322,28 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             })}
           </ScrollView>
         </View>
-        {!isCreateSettingsVisable && 
+        {!isCreateSettingsVisable && (
           <View style={[styles.buttonCont, { marginTop: -50 }]}>
             <Button
               variant={'plain'}
               text={'Add New Settings'}
               Icon={
-                <Icon name="plus" type={'antdesign'} color="#50C9FF" size={20} />
+                <Icon
+                  name="plus"
+                  type={'antdesign'}
+                  color="#50C9FF"
+                  size={20}
+                />
               }
               onPress={() => {}}
               style={[styles.button, styles.button3]}
-              textStyle={[styles.buttonText, { color: '#50C9FF', marginLeft: 6 }]}
+              textStyle={[
+                styles.buttonText,
+                { color: '#50C9FF', marginLeft: 6 },
+              ]}
             />
           </View>
-        }
+        )}
         <View style={styles.buttonCont}>
           <Button
             variant={'gradient'}

@@ -1,12 +1,12 @@
-import { Text, View} from 'react-native'
-import React, {useState} from 'react'
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared'
+import { Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 
 import {
-    CustomersGroupsList,
-    ConfigSettingsHeader,
-    ConfigSettingsDrawer
-} from '@zonofi/commerce-sales-settings-stack'
+  CustomersGroupsList,
+  ConfigSettingsHeader,
+  ConfigSettingsDrawer,
+} from '@zonofi/commerce-sales-settings-stack';
 
 interface Data {
   id: string;
@@ -105,37 +105,38 @@ const DummyData: Data[] = [
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
-  }
-]
+  },
+];
 
 export const CustomersGroupsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
-  const [isLoading, setIsLoading] = useState(false)
-  const [searchText, setSearchText] = useState('')
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [selectedFilter, setSelectedFilter] = useState('')
-  const [data, setData] = useState(DummyData)
-  const [selectedData, setSelectedData] = useState<Data>()
-  const filterData = ['filter1', 'filter2', 'filter3']
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState('');
+  const [data, setData] = useState(DummyData);
+  const [selectedData, setSelectedData] = useState<Data>();
+  const filterData = ['filter1', 'filter2', 'filter3'];
 
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data?.id);
     setOpen(true);
-    setSelectedData(data)
+    setSelectedData(data);
   };
 
   const onCloseDrawer = () => {
     setOpen(false);
-  }
+  };
 
   React.useEffect(() => {
-    const filteredData = DummyData.filter((x) => 
-    x.customersGroups.toLowerCase().replace(' ','').includes(searchText))
-    const newData = filterData?.length === 0 ? data : filteredData
-    setData(newData)
-  },[searchText])
+    const filteredData = DummyData.filter((x) =>
+      x.customersGroups.toLowerCase().replace(' ', '').includes(searchText)
+    );
+    const newData = filterData?.length === 0 ? data : filteredData;
+    setData(newData);
+  }, [searchText]);
 
   return (
     <LinearGradientCard
@@ -148,7 +149,7 @@ export const CustomersGroupsScreen: React.FC = () => {
         <View style={{ height: '100vh' }}>
           <LoadingSpinner size={'large'} />
         </View>
-      ) : ( 
+      ) : (
         <>
           <ConfigSettingsHeader
             title={'Customers Groups'}
@@ -162,11 +163,8 @@ export const CustomersGroupsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <CustomersGroupsList 
-            data={data} 
-            onOpenDrawer={onOpenDrawer}
-          />
-          <ConfigSettingsDrawer 
+          <CustomersGroupsList data={data} onOpenDrawer={onOpenDrawer} />
+          <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
             selectedId={selectedId}
@@ -176,7 +174,7 @@ export const CustomersGroupsScreen: React.FC = () => {
         </>
       )}
     </LinearGradientCard>
-  )
-}
+  );
+};
 
-export default CustomersGroupsScreen
+export default CustomersGroupsScreen;

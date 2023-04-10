@@ -1,12 +1,12 @@
-import { Text, View} from 'react-native'
-import React, {useState} from 'react'
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared'
+import { Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 
 import {
   CustomersList,
   ConfigSettingsHeader,
-  ConfigSettingsDrawer
-} from '@zonofi/commerce-sales-settings-stack'
+  ConfigSettingsDrawer,
+} from '@zonofi/commerce-sales-settings-stack';
 
 interface Data {
   id: string;
@@ -105,37 +105,38 @@ const DummyData: Data[] = [
     moduleName: '01 Module',
     activeSettings: '05 settings',
     lastUpdated: '20 sep, 2022',
-  }
-]
+  },
+];
 
 export const CustomersScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
-  const [isLoading, setIsLoading] = useState(false)
-  const [searchText, setSearchText] = useState('')
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [selectedFilter, setSelectedFilter] = useState('')
-  const filterData = ['filter1', 'filter2', 'filter3']
-  const [data, setData] = useState(DummyData)
-  const [selectedData, setSelectedData] = useState<Data>()
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState('');
+  const filterData = ['filter1', 'filter2', 'filter3'];
+  const [data, setData] = useState(DummyData);
+  const [selectedData, setSelectedData] = useState<Data>();
 
   React.useEffect(() => {
-    const filteredData = data.filter((x) => 
-    x.customers.toLowerCase().replace(' ','').includes(searchText))
-    const newData = filterData?.length === 0 ? data : filteredData
-    setData(newData)
-  },[searchText])
+    const filteredData = data.filter((x) =>
+      x.customers.toLowerCase().replace(' ', '').includes(searchText)
+    );
+    const newData = filterData?.length === 0 ? data : filteredData;
+    setData(newData);
+  }, [searchText]);
 
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData(data)
+    setSelectedData(data);
   };
 
   const onCloseDrawer = () => {
     setOpen(false);
-  }
+  };
 
   return (
     <LinearGradientCard
@@ -150,7 +151,7 @@ export const CustomersScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader 
+          <ConfigSettingsHeader
             title={'Customers'}
             setSearchText={setSearchText}
             searchText={searchText}
@@ -163,7 +164,7 @@ export const CustomersScreen: React.FC = () => {
             filterData={filterData}
           />
           <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
-          <ConfigSettingsDrawer 
+          <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
             selectedId={selectedId}
@@ -173,7 +174,7 @@ export const CustomersScreen: React.FC = () => {
         </>
       )}
     </LinearGradientCard>
-  )
-}
+  );
+};
 
-export default CustomersScreen
+export default CustomersScreen;
