@@ -6,27 +6,20 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { store } from '../../lib';
-import {
-  getRefreshToken,
-  getToken,
-  logOut,
-  onRefreshToken,
-  getWorkspaceId,
-} from '../../lib';
+import { getWorkspaceId, store } from '../../lib';
+import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
 
 interface RefreshTokenResponse {
   refreshToken: string;
   token: string;
 }
-
+// console.log('RakshitM', store.getState());
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
-const workspaceId = getWorkspaceId(store.getState());
 
 const baseQuery = fetchBaseQuery({
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    const accessToken = getToken(store.getState());
+    const accessToken = getToken(store?.getState());
     console.log(accessToken, 'accessToken');
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
@@ -45,6 +38,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   let result = await baseQuery(args, api, extraOptions);
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
+  const workspaceId = getWorkspaceId(store?.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
   // const accessToken = store.getState().userAuth.token;
 
