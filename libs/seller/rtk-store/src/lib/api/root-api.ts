@@ -14,6 +14,7 @@ import {
   onRefreshToken,
   updateRetryPolicy,
   selectRetryPolicy,
+  getWorkspaceId,
 } from '../../lib';
 import { getConfigValue } from '@zonofi/shared';
 import moment from 'moment';
@@ -54,7 +55,7 @@ export const baseQueryWithReauth: BaseQueryFn<
     store.getState(),
     result.meta?.request?.url
   );
-  console.log('RakshitMaheshwari is here', result);
+  const workspaceId = getWorkspaceId(store.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
   // const accessToken = store.getState().userAuth.token;
   if (result.data) {
@@ -110,6 +111,7 @@ export const baseQueryWithReauth: BaseQueryFn<
         body: {
           refreshToken: refreshToken,
           token: accessToken,
+          workspaceId: workspaceId,
         },
       },
       api,
