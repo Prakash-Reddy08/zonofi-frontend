@@ -7,7 +7,13 @@ import {
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 import { store } from '../../lib';
-import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
+import {
+  getRefreshToken,
+  getToken,
+  logOut,
+  onRefreshToken,
+  getWorkspaceId,
+} from '../../lib';
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -15,6 +21,7 @@ interface RefreshTokenResponse {
 }
 
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
+const workspaceId = getWorkspaceId(store.getState());
 
 const baseQuery = fetchBaseQuery({
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
@@ -49,6 +56,7 @@ export const baseQueryWithReauth: BaseQueryFn<
         body: {
           refreshToken: refreshToken,
           token: accessToken,
+          workspaceId: workspaceId,
         },
       },
       api,
