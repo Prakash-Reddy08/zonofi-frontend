@@ -13,7 +13,6 @@ interface RefreshTokenResponse {
   refreshToken: string;
   token: string;
 }
-// console.log('RakshitM', store.getState());
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
