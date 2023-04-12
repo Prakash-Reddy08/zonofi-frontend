@@ -1,4 +1,5 @@
-// @ts-nocheck
+/* eslint-disable prefer-const */
+//@ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,15 +13,19 @@ import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
-  authenticationTokenOperations,
-  channelsOperations,
   dispatch,
-  linkedWorkspacesOperations,
-  userOperations,
+  store,
+  getAllTokens,
+  getAllChannels,
+  updateUserTokens,
+  logOut,
+  getWorkspaceId,
+  getSelectedPrincipalAccount,
   useAppSelector,
-  getSelectedPrincipal,
-} from '@zonofi/seller-store';
-import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
+  getUser,
+  getLinkedWorkspaces,
+} from '@zonofi/seller-rtk-store';
+import { AlertMessage } from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
 
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
@@ -32,31 +37,25 @@ const ClaimsAppWebView = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const linkedWorkspaceList = useAppSelector(getLinkedWorkspaces);
+  const linkedWorkspace = linkedWorkspaceList.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const token = getAllTokens(store.getState()).token;
 
-  let linkedWorkspaceId = selectedPrincipal?.id;
-  let claimId = props?.route?.params?.claimId;
-  let workspaceId = props?.route
-    ? props?.route?.params?.workspaceId
-    : props?.workspaceId;
-  let inviteId = props?.route
-    ? props?.route?.params?.inviteId
-    : props?.inviteId;
-  const token = authenticationTokenOperations.getAllTokens().token;
-  const userWorkspaceId = props?.user.workspaceId;
+  let linkedWorkspaceId = linkedWorkspace?.id;
+  let claimId = props?.route?.params?.id;
+  let workspaceId = useAppSelector(getWorkspaceId);
 
-  let channel = channelsOperations
-    .getAllChannels()
-    ?.find(
-      (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
-    );
+  let inviteId = selectedPrincipal?.inviteId;
+
+  let channel = getAllChannels()?.find(
+    (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
+  );
 
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    channel?.linkedWorkspaceId || selectedPrincipal?.id
-  );
   const [show, setShow] = useState(true);
-  let user = userOperations.getUser();
   const navigation = useNavigation();
   const [index, setIndex] = useState(1);
 
@@ -107,11 +106,9 @@ const ClaimsAppWebView = (props) => {
   let payload = {};
   payload.token = token;
   payload.workspaceId =
-    channelType === 'P'
-      ? linkedWorkspace?.principalWorkspaceId
-      : user.workspaceId;
+    channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
   payload.inviteId = linkedWorkspace?.inviteId;
-  payload.userWorkspaceId = userWorkspaceId;
+  payload.userWorkspaceId = workspaceId;
 
   const params = _pickBy(payload, _identity);
 
@@ -132,25 +129,19 @@ const ClaimsAppWebView = (props) => {
       setShow(true);
     }
     if (data?.isUnauthorized) {
-      const tokens = authenticationTokenOperations.getAllTokens();
+      const tokens = getAllTokens(store.getState());
       setIsLoading(true);
       Api.post('regenerate/token', tokens).then((res) => {
         if (res?.status === 200) {
           dispatch(
-            authenticationTokenOperations.writeAuthenticationTokenData({
-              param: 'token',
-              value: res.data.token,
-            })
-          );
-          dispatch(
-            authenticationTokenOperations.writeAuthenticationTokenData({
-              param: 'refreshToken',
-              value: res.data.refreshToken,
+            updateUserTokens({
+              token: res.data.token,
+              refreshToken: res.data.refreshToken,
             })
           );
           setTimeout(() => setIsLoading(false), 2300);
         } else if (res?.status === 401) {
-          dispatch(userOperations.logout());
+          dispatch(logOut());
           AlertMessage(
             'ERROR',
             'Too many active sessions found. Please relogin'
@@ -176,7 +167,7 @@ const ClaimsAppWebView = (props) => {
   let URL;
   URL = `${webviewUrl}`;
   if (claimId && claimId !== 'null') {
-    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${userWorkspaceId}&isWeb=true`;
+    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   }
@@ -218,13 +209,5 @@ const ClaimsAppWebView = (props) => {
   );
   return isFocused && renderWebView();
 };
-const mapDispatchToProps = {
-  logout: userOperations.logout,
-};
-const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  return {
-    user,
-  };
-};
-export default connect(mapStateToProps, mapDispatchToProps)(ClaimsAppWebView);
+
+export default ClaimsAppWebView;

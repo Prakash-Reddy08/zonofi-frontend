@@ -46,6 +46,10 @@ export const userSlice = createSlice({
     updateToken(state, action: PayloadAction<string>) {
       state.token = action.payload;
     },
+    updateUserTokens(state, action: PayloadAction<UserTokens>) {
+      state.token = action.payload.token;
+      state.refreshToken = action.payload.refreshToken;
+    },
     onAuthSuccess(state, action: PayloadAction<User>) {
       state.userData = action.payload;
       state.token = action.payload.token;
@@ -124,6 +128,7 @@ export const {
   updateToken,
   addToken,
   updateUser,
+  updateUserTokens,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
