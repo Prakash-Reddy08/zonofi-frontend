@@ -11,25 +11,27 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import IframeComm from 'react-iframe-comm';
-import { connect } from 'react-redux';
 
 import {
-  authenticationTokenOperations,
-  channelsOperations,
   dispatch,
-  downloadsOperations,
+  store,
+  getAllTokens,
+  getAllChannels,
+  updateUserTokens,
+  logOut,
+  getWorkspaceId,
   getSelectedPrincipal,
-  linkedWorkspacesOperations,
-  workspacesOperations,
   useAppSelector,
-  userOperations,
-} from '@zonofi/seller-store';
+  getUser,
+  getLinkedWorkspaces,
+  Api,
+} from '@zonofi/seller-rtk-store';
 import {
   AlertMessage,
   PrincipalHeader,
   SalesHeader,
 } from '@zonofi/seller-components';
-import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
+import { createUUID, envConfig } from '@zonofi/seller-helpers';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
@@ -44,28 +46,27 @@ const OrdersAppWebView = (props) => {
   const [downloadFileId, setDownloadFileId] = useState('');
   const [isDownload, setIsDownload] = useState(false);
   const webviewRef = useRef(null);
-  const token = authenticationTokenOperations.getAllTokens().token;
+  const tokens = getAllTokens(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const user = userOperations.getUser();
+  const user = getUser();
   const linkedWorkspaceId = selectedPrincipal?.id;
-  const orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
-  const mode = props?.route?.params?.mode ?? 'new';
+  const orderId = props?.route ? props?.route?.params?.id : props?.id;
+  const mode = 'new';
   const salesPage =
     props?.route?.name === 'orders' || props?.route?.name === 'products'
       ? true
       : false;
 
   console.log(salesPage, 'mooo');
-  const channel = channelsOperations
-    .getAllChannels()
-    ?.find(
-      (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01'
-    );
+  const channel = getAllChannels()?.find(
+    (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01'
+  );
 
   const channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  const linkedWorkspace =
-    linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
-
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [show, setShow] = useState(true);
   const [index, setIndex] = useState(1);
   const navigation = useNavigation();
@@ -97,17 +98,17 @@ const OrdersAppWebView = (props) => {
     };
   }, [webviewRoute]);
 
-  useEffect(() => {
-    let downloaded = props?.downloadedFiles.filter((d) => {
-      return d.id === downloadFileId;
-    });
+  // useEffect(() => {
+  //   let downloaded = props?.downloadedFiles.filter((d) => {
+  //     return d.id === downloadFileId;
+  //   });
 
-    if (downloaded[0]?.status === 'S') {
-      setTimeout(() => setIsLoading(false), 2300);
-    } else if (downloaded[0]?.status === 'F') {
-      setIsLoading(false);
-    }
-  }, [props?.downloadedFiles]);
+  //   if (downloaded[0]?.status === 'S') {
+  //     setTimeout(() => setIsLoading(false), 2300);
+  //   } else if (downloaded[0]?.status === 'F') {
+  //     setIsLoading(false);
+  //   }
+  // }, [props?.downloadedFiles]);
 
   const hardwareBackPress = () => {
     if (webviewRoute === '/') {
@@ -123,9 +124,7 @@ const OrdersAppWebView = (props) => {
 
   let payload = {};
   payload.sellerWorkspaceId =
-    channelType === 'P'
-      ? linkedWorkspace?.principalWorkspaceId
-      : user.workspaceId;
+    channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
   if (channelType === 'P') {
     payload.customerWorksapceId = linkedWorkspace?.clientWorkspaceId;
   } else {
@@ -135,12 +134,12 @@ const OrdersAppWebView = (props) => {
   if (salesPage) {
     payload.transactionType = 'S';
   }
-  payload.token = token;
+  payload.token = tokens.token;
 
   if (salesPage) {
     payload = {
       transactionType: 'S',
-      sellerWorkspaceId: user.workspaceId,
+      sellerWorkspaceId: workspaceId,
       token: token,
     };
   }
@@ -186,28 +185,21 @@ const OrdersAppWebView = (props) => {
       setIsDownload(true);
       setDownloadFileId('');
       // downloadOrder(data?.orderId);
-      downloadOrder(data?.orderId, data?.type, data?.id);
+      // downloadOrder(data?.orderId, data?.type, data?.id);
     }
     if (data?.isUnauthorized) {
-      const tokens = authenticationTokenOperations.getAllTokens();
       setIsLoading(true);
       Api.post('regenerate/token', tokens).then((res) => {
         if (res?.status === 200) {
           dispatch(
-            authenticationTokenOperations.writeAuthenticationTokenData({
-              param: 'token',
-              value: res.data.token,
-            })
-          );
-          dispatch(
-            authenticationTokenOperations.writeAuthenticationTokenData({
-              param: 'refreshToken',
-              value: res.data.refreshToken,
+            updateUserTokens({
+              token: res.data.token,
+              refreshToken: res.data.refreshToken,
             })
           );
           setTimeout(() => setIsLoading(false), 2300);
         } else if (res?.status === 401) {
-          dispatch(userOperations.logout());
+          dispatch(logOut());
           AlertMessage(
             'ERROR',
             'Too many active sessions found. Please relogin'
@@ -235,27 +227,25 @@ const OrdersAppWebView = (props) => {
 
   let URL;
   if (orderId) {
-    URL = `${webviewUrl}?view=details&sellerWorkspaceId=${payload.sellerWorkspaceId}&orderId=${orderId}&token=${token}&isWeb=true&mode=${mode}`;
+    URL = `${webviewUrl}?view=details&sellerWorkspaceId=${payload.sellerWorkspaceId}&orderId=${orderId}&token=${tokens.token}&isWeb=true&mode=${mode}`;
   } else {
     URL = `${webviewUrl}?${queryParams}&timeStamp=${timeStamp}&isWeb=true&mode=${mode}`;
   }
   const downloadOrder = async (orderNum, type, refId) => {
     setIsLoading(true);
-    let workspaceId =
-      channelType === 'P'
-        ? linkedWorkspace?.principalWorkspaceId
-        : user.workspaceId;
+    const workspaceId =
+      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
     let object = {
       orderId: parseInt(orderNum),
       downloadContentType: type,
     };
     // responseType: format === 'application/json' ? 'json' : 'arraybuffer',
-    const response = await Api.get(
-      `orders/download/${workspaceId}?orderId=${parseInt(
-        orderNum
-      )}&downloadContentType=${type}`,
-      { responseType: 'blob' }
-    );
+    // const response = await Api.get(
+    //   `orders/download/${workspaceId}?orderId=${parseInt(
+    //     orderNum
+    //   )}&downloadContentType=${type}`,
+    //   { responseType: 'blob' }
+    // );
     const { downloadContentType, status, taskType, createdDate } =
       response.data;
 
@@ -337,26 +327,25 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  let id = props.route?.params?.id ?? '';
-  let getPendingOrderDownloadTasks =
-    downloadsOperations.getPendingOrderDownloadTasks(id);
-  let downloadedFiles = downloadsOperations.getAllDownloads();
-  let user = userOperations.getUser();
-  // @ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  // console.log('pendingLedgerDownloadTasks', getPendingOrderDownloadTasks);
-  return {
-    getPendingOrderDownloadTasks,
-    downloadedFiles,
-    id,
-    workspaceData,
-  };
-};
+// const mapStateToProps = ({}, props) => {
+//   let id = props.route?.params?.id ?? '';
+//   let getPendingOrderDownloadTasks =
+//     downloadsOperations.getPendingOrderDownloadTasks(id);
+//   let downloadedFiles = downloadsOperations.getAllDownloads();
+//   let user = userOperations.getUser();
+//   // @ts-ignore
+//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+//   // console.log('pendingLedgerDownloadTasks', getPendingOrderDownloadTasks);
+//   return {
+//     getPendingOrderDownloadTasks,
+//     downloadedFiles,
+//     id,
+//     workspaceData,
+//   };
+// };
+// const mapDispatchToProps = {
+//   downloadOrder: downloadsOperations.createDownloadTask,
+//   logout: userOperations.logout,
+// };
 
-const mapDispatchToProps = {
-  downloadOrder: downloadsOperations.createDownloadTask,
-  logout: userOperations.logout,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(OrdersAppWebView);
+export default OrdersAppWebView;

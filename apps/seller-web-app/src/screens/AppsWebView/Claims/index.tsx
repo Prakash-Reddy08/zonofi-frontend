@@ -24,9 +24,10 @@ import {
   useAppSelector,
   getUser,
   getLinkedWorkspaces,
+  Api,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
+import { createUUID, envConfig } from '@zonofi/seller-helpers';
 
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
 
@@ -38,11 +39,10 @@ const ClaimsAppWebView = (props) => {
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const linkedWorkspaceList = useAppSelector(getLinkedWorkspaces);
-  const linkedWorkspace = linkedWorkspaceList.find(
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const token = getAllTokens(store.getState()).token;
+  const tokens = getAllTokens(store.getState());
 
   let linkedWorkspaceId = linkedWorkspace?.id;
   let claimId = props?.route?.params?.id;
@@ -104,7 +104,7 @@ const ClaimsAppWebView = (props) => {
   // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
 
   let payload = {};
-  payload.token = token;
+  payload.token = tokens.token;
   payload.workspaceId =
     channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
   payload.inviteId = linkedWorkspace?.inviteId;
@@ -129,7 +129,6 @@ const ClaimsAppWebView = (props) => {
       setShow(true);
     }
     if (data?.isUnauthorized) {
-      const tokens = getAllTokens(store.getState());
       setIsLoading(true);
       Api.post('regenerate/token', tokens).then((res) => {
         if (res?.status === 200) {
@@ -167,7 +166,7 @@ const ClaimsAppWebView = (props) => {
   let URL;
   URL = `${webviewUrl}`;
   if (claimId && claimId !== 'null') {
-    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
+    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${tokens.token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   }
