@@ -30,7 +30,12 @@ const useSalesInvoicePage = (
   },
   searchDate: string,
   pageNo: number,
-  workspaceId: string
+  workspaceId: string,
+  customerCode?: string,
+  customerIds?: string[],
+  customerGroupId?: string[],
+  pendingAmount?: string,
+  pendingAmountOperation?: string
 ) => {
   const getInvoiceRecords = async (
     setRecordRanges: (
@@ -102,11 +107,29 @@ const useSalesInvoicePage = (
     } else if (searchDate) {
       requestObject = { invoiceDate: searchDate, ...requestObject };
     }
+    if (customerCode?.length > 0) {
+      requestObject = { customerCode: [customerCode], ...requestObject };
+    }
+    if (customerGroupId?.length > 0) {
+      requestObject = { customerGroupId: customerGroupId, ...requestObject };
+    }
+    if (customerIds?.length > 0) {
+      requestObject = { customerIds: customerIds, ...requestObject };
+    }
+    if (pendingAmount?.length > 0) {
+      requestObject = { pendingAmount: pendingAmount, ...requestObject };
+    }
+    if (pendingAmountOperation?.length > 0) {
+      requestObject = {
+        pendingAmountOperation: pendingAmountOperation,
+        ...requestObject,
+      };
+    }
 
     const response = await getPaymentInvoiceRecords(requestObject);
 
     if (response) {
-      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
+      if (response.isSuccess) {
         if (response.data) {
           if (response.data.totalInvoices < 20) {
             setRecordRanges({

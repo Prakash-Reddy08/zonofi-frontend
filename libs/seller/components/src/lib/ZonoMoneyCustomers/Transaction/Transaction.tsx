@@ -118,9 +118,7 @@ const Transaction = () => {
             ) : (
               <TransactionsScreen
                 inviteId={inviteId}
-                paymentDetails={
-                  customerData?.customers[inviteId]?.Payments?.payments
-                }
+                paymentDetails={paymentsTableListRes?.data?.payments}
               />
             )}
           </View>

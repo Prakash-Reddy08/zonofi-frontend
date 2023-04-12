@@ -43,6 +43,7 @@ import {
   updateOperationInputItem,
   addListInputItems,
   useLazyFilterTeamMembersListQuery,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 
@@ -62,7 +63,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [customersList] = useLazyFilterCustomerListQuery();
   const [divisionsList] = useLazyFilterDivisionListQuery();
@@ -75,26 +76,27 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       listInputItemOptions?.forEach((x) => {
         switch (x) {
           case ListInputItemOptions.customers:
-            customersList(workspaceId);
+            workspaceId && customersList(workspaceId);
             break;
           case ListInputItemOptions.routes:
-            hierarchyRoutesList(workspaceId);
+            workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.products:
-            salesPage
-              ? productsList({
-                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-                })
-              : productsList({
-                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-                  customerWorksapceId: selectedPrincipal?.workspaceId,
-                });
+            selectedPrincipal &&
+              (salesPage
+                ? productsList({
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                  })
+                : productsList({
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                    customerWorksapceId: selectedPrincipal?.customerId,
+                  }));
             break;
           case ListInputItemOptions.divisions:
-            divisionsList(workspaceId);
+            workspaceId && divisionsList(workspaceId);
             break;
           case ListInputItemOptions.teamMembers:
-            teamMemberList(workspaceId);
+            workspaceId && teamMemberList(workspaceId);
             break;
           case ListInputItemOptions.status:
             dispatch(
@@ -140,10 +142,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, [salesPage]);
+  }, [salesPage, selectedPrincipal, workspaceId]);
 
   const storeFilterInputs = useAppSelector(getFilters);
-  console.log(storeFilterInputs, 'storeFilterInputs');
 
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {

@@ -149,6 +149,8 @@ const Customers = () => {
       workspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: 20,
+      includeWorkspaceMembers: 1,
+      includeCustomerGroupAssignments: 1,
     };
     await fetchCustomerList(payloadObj);
     setIsLoading(false);

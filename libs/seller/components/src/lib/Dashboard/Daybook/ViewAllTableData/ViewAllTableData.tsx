@@ -277,7 +277,6 @@ const ViewAllTableData = () => {
   };
 
   const goBack = () => {
-    console.log(window.history, 'History');
     window.history.back();
   };
 
@@ -378,9 +377,9 @@ const ViewAllTableData = () => {
       });
     }
     selectState.map((x) => {
-      const updatedRow = newTableData.find((y) => y.id === x.value);
+      let updatedRow = newTableData.find((y) => y.id === x.value);
       if (!_isUndefined(updatedRow)) {
-        updatedRow.isSelected = x?.selected;
+        updatedRow = { ...updatedRow, isSelected: x?.selected };
         newTableData[newTableData.findIndex((y) => y.id === x.value)] =
           updatedRow;
       }
@@ -459,15 +458,19 @@ const ViewAllTableData = () => {
           : '',
     };
     await smartFilter(payload);
-    setLoading(false);
-    updateSelectedState(filteredResponse?.data?.formatedInvoices);
-    if (filteredResponse.isSuccess) {
+  };
+
+  useEffect(() => {
+    if (filteredResponse.isSuccess && filteredResponse.data) {
+      setLoading(false);
       setRecordRanges({
         startRecord: filteredResponse?.data?.startRecord,
         endRecord: filteredResponse?.data?.endRecord,
         totalRecords: filteredResponse?.data?.total,
       });
-    } else {
+      updateSelectedState(filteredResponse?.data?.formatedInvoices);
+    } else if (filteredResponse.isError) {
+      setLoading(false);
       setData([]);
       setRecordRanges({
         startRecord: 0,
@@ -475,7 +478,7 @@ const ViewAllTableData = () => {
         totalRecords: 0,
       });
     }
-  };
+  }, [filteredResponse]);
 
   const updateSelectedState = (invoiceData) => {
     if (!_isUndefined(invoiceData)) {

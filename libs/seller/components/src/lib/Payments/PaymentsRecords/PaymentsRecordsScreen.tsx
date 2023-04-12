@@ -246,6 +246,9 @@ const PaymentsRecordsScreen: React.FC = () => {
       inviteId: route.params['inviteId'],
     };
     await getCustomerList(requestObject);
+  };
+
+  useEffect(() => {
     if (
       customerResponse &&
       customerResponse.isSuccess &&
@@ -259,7 +262,8 @@ const PaymentsRecordsScreen: React.FC = () => {
       // setRecordDetails(recordDetailsCopy);
       setIsLoading(false);
     }
-  };
+  }, [customerResponse]);
+
   const renderRecordConfirmationModal = () => {
     return (
       <Modal
@@ -319,7 +323,7 @@ const PaymentsRecordsScreen: React.FC = () => {
     );
   };
 
-  console.log(isLoading, 'recordpayment');
+  console.log(recordDetails, 'recordDetails');
 
   return paymentById.isFetching && customerResponse.isFetching ? (
     <ActivityIndicator

@@ -46,6 +46,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       workspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: 20,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
     };
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
@@ -132,18 +134,15 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           />
         </View>
       ) : (
-        <>
-          {/* <AppliedSmartFilterView/> */}
-          <View
-            style={{
-              display: 'flex',
-              width: '100%',
-              height: '95%',
-            }}
-          >
-            <CustomersData customersList={customerList} />
-          </View>
-        </>
+        <View
+          style={{
+            display: 'flex',
+            width: '100%',
+            height: '95%',
+          }}
+        >
+          <CustomersData customersList={customerList} />
+        </View>
       )}
     </LinearGradient>
   );

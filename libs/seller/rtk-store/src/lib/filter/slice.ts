@@ -262,7 +262,7 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterDivisionList.matchFulfilled,
       (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
+        const inputItems: InputItem[] = action.payload?.divisions?.map((x) => {
           return {
             id: x.id,
             value: x.code,

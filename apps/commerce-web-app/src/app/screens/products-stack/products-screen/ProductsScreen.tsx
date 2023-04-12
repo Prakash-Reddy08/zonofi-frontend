@@ -12,7 +12,7 @@ import {
   Facets,
   getPrincipalWorkspaceDetails,
   getSearchKey,
-  getSelectedFilters,
+  getAppliedFilters,
   ProductFacet,
   ProductFacetFilter,
   ProductVariants,
@@ -38,7 +38,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const editIcon = selectedPrincipal?.type === 'S';
   const [molecule, setMolecule] = useState([]);
   const createProduct = useAppSelector(getCreateProduct);
-  const appliedFilters = useAppSelector(getSelectedFilters);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
 
   const getData = (filter: {

@@ -44,6 +44,8 @@ export const filtersApi = Api.injectEndpoints({
           method: 'POST',
           params: {
             customerWorksapceId: arg.customerWorksapceId,
+          },
+          body: {
             includeFacets: true,
             includeDivisions: true,
           },
@@ -56,7 +58,10 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
     }),
-    filterDivisionList: builder.query<ProductsDivisions[], string>({
+    filterDivisionList: builder.query<
+      { divisions: ProductsDivisions[]; status: string; statusCode: number },
+      string
+    >({
       query(arg) {
         return {
           url: 'division',

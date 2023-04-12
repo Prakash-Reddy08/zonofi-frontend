@@ -8,7 +8,6 @@ import { EmptyStateView } from '../../EmptyStateView';
 
 const TransactionsScreen = (props) => {
   const { inviteId, paymentDetails } = props;
-  console.log(paymentDetails, 'paymentDetails');
   const navigation = useNavigation();
 
   const navigateDetailPage = (id) => {
