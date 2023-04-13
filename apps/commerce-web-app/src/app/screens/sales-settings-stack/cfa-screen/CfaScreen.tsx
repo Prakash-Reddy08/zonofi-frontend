@@ -19,16 +19,16 @@ export const CfaScreen: React.FC = () => {
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
-
+  
   useEffect(() => {
     fetch({ workspaceId: workspaceId });
   }, [workspaceId]);
 
   useEffect(() => {
     if (response?.isSuccess) {
-      setData(response.data.locations);
+      setData(response.data.cfas);
     }
-  }, [response]);
+  }, [response?.data]);
 
   const onOpenDrawer = (id: string) => {
     setOpen(true);

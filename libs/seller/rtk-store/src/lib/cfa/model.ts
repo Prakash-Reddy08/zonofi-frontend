@@ -36,7 +36,7 @@ export interface CfaResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  locations: Location[];
+  cfas: Location[];
 }
 
 export interface Location {
@@ -91,8 +91,15 @@ export interface AssignRequest {
   workspaceId: string;
   inviteId?: string;
   fulfillmentLocationId: string;
-  isDefault: boolean;
-  teamMemberId?: string;
+  divisionId: string;
+  // isDefault: boolean;
+  // teamMemberId?: string;
+}
+export interface RemoveRequest {
+  workspaceId: string;
+  inviteId?: string;
+  fulfillmentLocationId: string;
+  divisionId: string;
 }
 
 export interface AssignCustomerResponse {

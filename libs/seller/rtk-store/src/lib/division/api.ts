@@ -5,12 +5,13 @@ import {
   Division,
   DivisionCustomer,
   DivisionTeamMember,
+  DivisionResponse
 } from './model';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getDivisions: builder.query<
-      Division[],
+    DivisionResponse,
       { workspaceId: string; id?: string }
     >({
       query(arg) {

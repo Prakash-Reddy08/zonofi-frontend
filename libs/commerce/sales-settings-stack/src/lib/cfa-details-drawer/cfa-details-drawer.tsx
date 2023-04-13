@@ -11,13 +11,14 @@ import {
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
-  useAssignCustomerToCfaMutation,
+  useAssignCustomerToCfaAndDivisionMutation,
   useAssignTeamMemberToCfaMutation,
   useCreateCfaMutation,
   useLazyGetCfaCustomersQuery,
   useLazyGetCfaTeamMembersQuery,
   useLazyGetLocationDetailsByIdQuery,
   useUpdateCfaMutation,
+  useRemoveCustomerFromCfaAndDivisionMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -34,7 +35,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
-import SearchModal from '../search-modal/search-modal';
+import SearchModal,{ListItem} from '../search-modal/search-modal';
 import TeamMemberList, {
   TeamMemberData,
 } from '../team-member-list/team-member-list';
@@ -66,6 +67,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [editable, setEditable] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [openModal, setOpenModal] = useState(false);
+  const [selectDivisionModal, setSelectDivisionModal] = useState(false)
   const [fetch, response] = useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [details, setDetails] = useState<CfaUpdateRequest>(emptyState);
@@ -75,8 +77,11 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [fetchCfaTeamMembers, cfaTeamMembers] = useLazyGetCfaTeamMembersQuery();
   const [customerData, setCustomersData] = useState<CustomerData[]>([]);
   const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
-  const [assignCustomer, assignCustomerResponse] =
-    useAssignCustomerToCfaMutation();
+  const [inviteId, setInviteId] = useState('')
+  const [selectedCustomers, setSelectedCustomers] = useState<ListItem[]>([])
+  
+  const [assignCustomerToCfaAndDivision, assignCustomerToCfaAndDivisionResponse] =
+  useAssignCustomerToCfaAndDivisionMutation();
   const [assignTeamMember, assignTeamMemberResponse] =
     useAssignTeamMemberToCfaMutation();
 
@@ -275,31 +280,37 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     }
   }, [createResponse]);
 
+  const onContinue = (id: string) => {
+    setInviteId(id)
+    setSelectDivisionModal(true)
+  };
+
   const onSubmit = (id: string) => {
     const payload: AssignRequest = {
       workspaceId: workspaceId,
       fulfillmentLocationId: locationId,
-      isDefault: true,
+      divisionId: id
     };
     if (selectedTab === 1) {
-      assignCustomer({ ...payload, inviteId: id });
+      assignCustomerToCfaAndDivision({ ...payload, inviteId });
     } else if (selectedTab === 2) {
-      assignTeamMember({ ...payload, teamMemberId: id });
+      assignTeamMember({ ...payload });
     }
-  };
-
+  }
+ 
   useEffect(() => {
     if (
       (selectedTab === 1 &&
-        assignCustomerResponse.isSuccess &&
-        assignCustomerResponse.data) ||
+        assignCustomerToCfaAndDivisionResponse.isSuccess &&
+        assignCustomerToCfaAndDivisionResponse.data) ||
       (selectedTab === 2 &&
         assignTeamMemberResponse.isSuccess &&
         assignTeamMemberResponse.data)
     ) {
       setOpenModal(false);
+      setSelectDivisionModal(false)
     }
-  }, [assignCustomerResponse, assignTeamMemberResponse]);
+  }, [assignCustomerToCfaAndDivisionResponse, assignTeamMemberResponse]);
 
   const getButtonDetails = () => {
     switch (selectedTab) {
@@ -400,8 +411,19 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         openModal={openModal}
         onClose={() => setOpenModal(false)}
         variant={selectedTab === 1 ? 'customer' : 'team-member'}
-        onSubmit={onSubmit}
+        onSubmit={onContinue}
+        updateItems={setSelectedCustomers}
       />
+      <SearchModal
+        openModal={selectDivisionModal}
+        onClose={() => setSelectDivisionModal(false)}
+        variant={'division'}
+        onSubmit={onSubmit}
+        openAnotherModal={() => setOpenModal(true)}
+        updateItems={setSelectedCustomers}
+        updatedItems={selectedCustomers}
+      />
+
     </Modal>
   );
 };

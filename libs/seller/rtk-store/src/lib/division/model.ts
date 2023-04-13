@@ -15,6 +15,12 @@ export interface CreateDivision {
   id?: string;
 }
 
+export interface DivisionResponse {
+  divisions: Division[],
+  statusCode: string;
+  status: string;
+}
+
 export interface DivisionCustomer {
   id: string;
   inviteId: string;

@@ -1,6 +1,6 @@
 import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
 import React from 'react';
-import { View } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface CustomerListProps {
@@ -106,7 +106,10 @@ export const CustomerList: React.FC<CustomerListProps> = ({
       Header: () => tableHeader(''),
       accessor: () => {
         return (
-          <div style={{ width: '5vw' }}>
+          <TouchableOpacity 
+            style={{ width: '5vw' }}
+            onPress={() => () => {}}
+            >
             <div
               style={{
                 backgroundColor: colors.onyx.color,
@@ -131,7 +134,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                 Edit
               </div>
             </div>
-          </div>
+          </TouchableOpacity>
         );
       },
     },

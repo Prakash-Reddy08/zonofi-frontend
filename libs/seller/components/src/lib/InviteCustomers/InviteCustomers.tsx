@@ -138,9 +138,9 @@ const Container = (props) => {
 
   const onAddCustomer = async () => {
     setIsLoading(true);
-    let inviteDetailsObj;
+    let customerDetailsObj;
     if (customerEmail !== '') {
-      inviteDetailsObj = {
+      customerDetailsObj = {
         email: customerEmail,
         name: customerName,
         gstin: gstNumber,
@@ -157,7 +157,7 @@ const Container = (props) => {
         cityName: city,
       };
     } else {
-      inviteDetailsObj = {
+      customerDetailsObj = {
         name: customerName,
         gstin: gstNumber,
         businessPAN: 'string',
@@ -179,7 +179,7 @@ const Container = (props) => {
         phone: `091${customerMobile}`,
         // invitedUserId: "string",
         senderWorkspaceId: workspaceId,
-        inviteDetails: inviteDetailsObj,
+        customerDetails: customerDetailsObj,
         inviteStatus: 'sent',
       });
       setIsLoading(false);

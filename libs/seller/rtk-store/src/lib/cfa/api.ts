@@ -11,6 +11,7 @@ import {
   AssignCustomerResponse,
   AssignRequest,
   Country,
+  RemoveRequest
 } from './model';
 
 export const cfaApi = Api.injectEndpoints({
@@ -85,14 +86,14 @@ export const cfaApi = Api.injectEndpoints({
         }
       },
     }),
-    assignCustomerToCfa: builder.mutation<
+    assignCustomerToCfaAndDivision: builder.mutation<
       AssignCustomerResponse,
       AssignRequest
     >({
       query(arg) {
         {
           return {
-            url: `fulfillment-locations/customer`,
+            url: `fulfillment-locations/division-customer/`,
             method: 'POST',
             body: arg,
           };
@@ -110,6 +111,15 @@ export const cfaApi = Api.injectEndpoints({
         }
       },
     }),
+    removeCustomerFromCfaAndDivision: builder.mutation<string, RemoveRequest>({
+      query(arg) {
+        return {
+          url: `fulfillment-locations/division-customer/remove`,
+          method: 'DELETE',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -121,7 +131,8 @@ export const {
   useGetAllStatesQuery,
   useCreateCfaMutation,
   useLazyGetCfaTeamMembersQuery,
-  useAssignCustomerToCfaMutation,
+  useAssignCustomerToCfaAndDivisionMutation,
   useAssignTeamMemberToCfaMutation,
   useGetAllCountriesQuery,
+  useRemoveCustomerFromCfaAndDivisionMutation,
 } = cfaApi;
