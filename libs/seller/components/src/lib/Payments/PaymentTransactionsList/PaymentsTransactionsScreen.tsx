@@ -665,29 +665,29 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
-      ].value === 0 &&
+      ]?.value === 0 &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
-      ].operator === 'lt'
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
         ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
-          ].value.toString()
+          ]?.value.toString()
         : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
-      ].value === 0 &&
+      ]?.value === 0 &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.paidAmount
-      ].operator === 'lt'
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
         ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
-          ].operator
+          ]?.operator
         : '';
     setPageNo(1);
     setCustomerCode(customerCode);

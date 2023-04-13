@@ -227,7 +227,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
-        data={data}
+        data={data ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={4}

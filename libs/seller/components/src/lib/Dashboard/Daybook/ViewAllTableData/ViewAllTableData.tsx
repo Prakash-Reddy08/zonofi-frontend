@@ -24,6 +24,7 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
@@ -222,27 +223,6 @@ const ViewAllTableData = () => {
       type: 'L',
     };
     await getPaymentsDaybookData(payloadObj);
-    if (paymentsDaybookData.isSuccess) {
-      setData(paymentsDaybookData?.data?.payments);
-      setRecordRanges({
-        startRecord: paymentsDaybookData?.data?.startRecord,
-        endRecord: paymentsDaybookData?.data?.endRecord,
-        totalRecords: paymentsDaybookData?.data?.total,
-      });
-      setIsLoading(false);
-    } else if (paymentsDaybookData.isError) {
-      setIsLoading(false);
-      AlertMessage(
-        'Warning',
-        //@ts-ignore
-        paymentsDaybookData?.data?.message,
-        false,
-        8000,
-        false,
-        '',
-        true
-      );
-    }
   };
 
   const getInvoicesData = async () => {
@@ -277,7 +257,6 @@ const ViewAllTableData = () => {
   };
 
   const goBack = () => {
-    console.log(window.history, 'History');
     window.history.back();
   };
 
@@ -378,9 +357,9 @@ const ViewAllTableData = () => {
       });
     }
     selectState.map((x) => {
-      const updatedRow = newTableData.find((y) => y.id === x.value);
+      let updatedRow = newTableData.find((y) => y.id === x.value);
       if (!_isUndefined(updatedRow)) {
-        updatedRow.isSelected = x?.selected;
+        updatedRow = { ...updatedRow, isSelected: x?.selected };
         newTableData[newTableData.findIndex((y) => y.id === x.value)] =
           updatedRow;
       }
@@ -404,8 +383,7 @@ const ViewAllTableData = () => {
   }, [selectState]);
 
   const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
-
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const filterInvoices = async (filters: FilterInputs) => {
     setLoading(true);
     let payload = {
@@ -416,9 +394,13 @@ const ViewAllTableData = () => {
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
-      customerCode: filters?.stringInputItem
-        ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
-        : [],
+      customerCode:
+        filters?.stringInputItem &&
+        !_.isEmpty(
+          filters?.stringInputItem[StringInputItemOptions.customerCode]
+        )
+          ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
+          : [],
       customerIds:
         filters?.listInputItem &&
         filters?.listInputItem[ListInputItemOptions.customers]
@@ -459,15 +441,19 @@ const ViewAllTableData = () => {
           : '',
     };
     await smartFilter(payload);
-    setLoading(false);
-    updateSelectedState(filteredResponse?.data?.formatedInvoices);
-    if (filteredResponse.isSuccess) {
+  };
+
+  useEffect(() => {
+    if (filteredResponse.isSuccess && filteredResponse.data) {
+      setLoading(false);
       setRecordRanges({
         startRecord: filteredResponse?.data?.startRecord,
         endRecord: filteredResponse?.data?.endRecord,
         totalRecords: filteredResponse?.data?.total,
       });
-    } else {
+      updateSelectedState(filteredResponse?.data?.formatedInvoices);
+    } else if (filteredResponse.isError) {
+      setLoading(false);
       setData([]);
       setRecordRanges({
         startRecord: 0,
@@ -475,7 +461,7 @@ const ViewAllTableData = () => {
         totalRecords: 0,
       });
     }
-  };
+  }, [filteredResponse]);
 
   const updateSelectedState = (invoiceData) => {
     if (!_isUndefined(invoiceData)) {
@@ -534,7 +520,10 @@ const ViewAllTableData = () => {
   };
 
   useEffect(() => {
-    if (collectionDownloadResponse?.isSuccess) {
+    if (
+      collectionDownloadResponse?.isSuccess &&
+      collectionDownloadResponse?.data
+    ) {
       const fileName =
         route.name === 'collection'
           ? 'collection_summary'
@@ -564,7 +553,10 @@ const ViewAllTableData = () => {
   };
 
   useEffect(() => {
-    if (outstandingDownloadResponse?.isSuccess) {
+    if (
+      outstandingDownloadResponse?.isSuccess &&
+      outstandingDownloadResponse?.data
+    ) {
       downloadText(
         outstandingDownloadResponse?.data,
         `outstanding_summary.${

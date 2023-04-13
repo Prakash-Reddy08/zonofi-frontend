@@ -107,7 +107,7 @@ const CustomerTabs = (props) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{ marginLeft: '20%' }}
+              style={{ marginLeft: '15%' }}
               onPress={() => {
                 navigateTo('ledger');
               }}
@@ -133,7 +133,7 @@ const CustomerTabs = (props) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{ marginLeft: '20%' }}
+              style={{ marginLeft: '15%' }}
               onPress={() => {
                 navigateTo('invoice');
               }}
@@ -159,7 +159,7 @@ const CustomerTabs = (props) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{ marginLeft: '20%' }}
+              style={{ marginLeft: '15%' }}
               onPress={() => {
                 dispatch(
                   paymentInformation({
@@ -200,7 +200,7 @@ const CustomerTabs = (props) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{ marginLeft: '20%' }}
+              style={{ marginLeft: '15%' }}
               onPress={() => {
                 navigateTo('accountDetails');
               }}

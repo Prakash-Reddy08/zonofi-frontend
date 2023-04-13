@@ -125,9 +125,6 @@ const useInvoicePage = (
         ...requestObject,
       };
     }
-
-    console.log(requestObject, searchDate);
-
     const response = await getPaymentInvoiceRecords(requestObject);
 
     if (response) {

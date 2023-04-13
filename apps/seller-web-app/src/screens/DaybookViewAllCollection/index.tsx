@@ -2,7 +2,7 @@ import { ViewAllCollection } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-const DaybookViewAllCollection = (props) => {
+const DaybookViewAllCollection = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ const DaybookViewAllCollection = (props) => {
         flex: 1,
       }}
     >
-      <ViewAllCollection {...props} />
+      <ViewAllCollection />
     </LinearGradient>
   );
 };

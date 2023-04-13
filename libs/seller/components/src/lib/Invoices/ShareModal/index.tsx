@@ -49,21 +49,25 @@ const ShareModal = ({
         workspaceId: customerDetails.workspaceId,
         inviteId: customerDetails.inviteId,
       });
-      if (inviteLinkRes?.data) {
-        setLink(inviteLinkRes?.data?.linkURL);
-      }
     };
     const getCustomer = async () => {
-      await fetchCustomerDetails(
-        customerDetails.inviteId,
-        customerDetails.workspaceId
-      );
-      customerDetailsRes?.data &&
-        setMobileNumber(customerDetailsRes?.data?.records[0]?.phone);
+      await fetchCustomerDetails({
+        workspaceId: customerDetails.workspaceId,
+        inviteId: customerDetails.inviteId,
+      });
     };
     getLink();
     getCustomer();
   }, []);
+
+  useEffect(() => {
+    if (inviteLinkRes.isSuccess && inviteLinkRes?.data) {
+      setLink(inviteLinkRes?.data?.linkURL);
+    }
+    if (customerDetailsRes.isSuccess && customerDetailsRes?.data) {
+      setMobileNumber(customerDetailsRes?.data?.records[0]?.phone);
+    }
+  }, [inviteLinkRes, customerDetailsRes]);
 
   useEffect(() => {
     activeTab === STRINGS.WHATSAPP &&

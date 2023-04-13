@@ -121,7 +121,8 @@ const WorkspaceList = (props) => {
 };
 
 const WithLayout = (WrappedComponent) => (props) => {
-  const { navigation, threadCount, channelCount, isInZonoMoney, user } = props;
+  const { navigation, threadCount, channelCount, isInZonoMoney, user, linkTo } =
+    props;
   const renderAddWorkSpaceIcon = () => {
     return (
       <TouchableOpacity
@@ -179,7 +180,8 @@ const WithLayout = (WrappedComponent) => (props) => {
                 threadCount,
                 channelCount,
                 isInZonoMoney,
-                user
+                user,
+                linkTo
               )}
             </View>
             <View
@@ -229,7 +231,7 @@ type AppProps<T extends keyof AppStackParamList> = {
 };
 
 const AppStack = createStackNavigator<AppStackParamList>();
-const AppStackWithLayout = WithLayout((props) => {
+const AppStackWithLayout = WithLayout(() => {
   return (
     <View
       style={{
@@ -239,27 +241,15 @@ const AppStackWithLayout = WithLayout((props) => {
     >
       <AppStack.Navigator
         initialRouteName="home"
-        screenOptions={({ route, navigation }) => {
+        screenOptions={() => {
           return {
-            // headerMode: 'screen',
-            // headerShown: false,
-            headerMode: 'float',
             headerShown: false,
           };
         }}
       >
         {getAppStackScreens(screens)}
-        {/* <Stack.Screen
-          name="channelDetails"
-          component={Chats}
-          options={{
-            animationEnabled: true,
-            headerShown: false,
-          }}
-        /> */}
-        {/* <AppStack.Screen name="chatsChannel" component={Chats} /> */}
       </AppStack.Navigator>
-      <RootModal {...props} />
+      <RootModal />
     </View>
   );
 });
@@ -275,8 +265,6 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const workspaceId = getCurrentWorkspaceId();
 
   useEffect(() => {
-    // chatUtils.initialize();
-    //PushNotificationsHandler.setUpFirebase(linkTo);
     NavigationService.setUpLinkTo(linkTo);
   }, []);
 
@@ -461,16 +449,7 @@ const linking = {
           ledger: 'ledger',
           threads: {
             path: 'threads/chat',
-            // exact: true,
           },
-          // ledgerDetails: {
-          //   path: 'principal/ledgerDetails',
-          //   screens: {
-          //     order: {
-          //       path: 'principal/order',
-          //     },
-          //   },
-          // },
           threadDetails: {
             path: 'threads/chat/details',
           },
@@ -828,20 +807,9 @@ function Routes() {
         }
       },
     });
-    // bugsnagService.notify({
-    //   error: 'Web test check',
-    //   // metadata: {fromGlobalHandler: true, isFatal: true},
-    // });
   };
 
-  // useEffect(() => {
-  //   upsertBugsnagUser();
-  //   upsertAnalytics();
-  // }, [upsertAnalytics, upsertBugsnagUser, user]);
-
   const sendLoginInfo = () => {
-    // console.log('called in index LoginInfo', user);
-
     if (user && !_isEmpty(user)) {
       sendLoginInfoToServer({
         mobile: user.mobile,
@@ -850,34 +818,19 @@ function Routes() {
   };
 
   const setUpAnalytics = () => {
-    // console.log('analyticsService setup', user);
     AnalyticsService.start(user);
     AnalyticsService.setUser(user);
   };
 
-  const upsertBugsnagUser = () => {
-    if (user?.id) {
-      // console.log('setting user in bugsnag', user);
-      bugsnagService.getInstance();
-      //.setUser(user.id, user.email || '', user.firstName);
-      // console.log('setting user in bugsnag 1', user);
-    }
-  };
-
-  const upsertAnalytics = () => {
-    if (user?.id) {
-      // console.log('setting user in Analytics', user);
-      AnalyticsService.setUser(user);
-    }
-  };
   useEffect(() => {
     sendLoginInfo();
     setupBugsnag();
     setUpAnalytics();
   }, [user]);
+
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-  console.log(isLoginScreenVisible, 'isLoginScreenVisible');
+
   return (
     <View
       style={{
@@ -901,7 +854,6 @@ function Routes() {
               location: window.location,
             });
           }
-
           // Save the current route name for later comparision
           routeNameRef.current = currentRouteName;
         }}
@@ -998,7 +950,6 @@ function Routes() {
 
 const getAppStackScreens = (screens) => {
   return screens.map((prop, key) => {
-    // console.log('dashboard prop', prop, key);
     return (
       <AppStack.Screen
         key={key}
@@ -1019,7 +970,8 @@ const renderAppSidebar = (
   threadCount,
   channelCount,
   isInZonoMoney,
-  user
+  user,
+  linkTo
 ) => {
   const getPathAndParamsFromLocation = (location) => {
     // const queryString = require('query-string');
@@ -1050,6 +1002,8 @@ const renderAppSidebar = (
             });
             if (`${prop.path}` === 'invites') {
               navigation.navigate('invites', { screen: 'customers' });
+            } else if (`${prop.path}` === 'payments') {
+              linkTo('/admin/payments/daybook/details');
             } else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }

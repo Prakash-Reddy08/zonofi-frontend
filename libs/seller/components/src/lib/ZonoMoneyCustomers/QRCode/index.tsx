@@ -33,7 +33,7 @@ const QRCode = (props) => {
           </View>
         ))}
       </View>
-      <View>
+      {/* <View>
         <Button
           uppercase={false}
           style={[
@@ -55,7 +55,7 @@ const QRCode = (props) => {
             Share QR Code
           </Text>
         </Button>
-      </View>
+      </View> */}
     </View>
   );
 };

@@ -149,6 +149,8 @@ const Customers = () => {
       workspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: 20,
+      includeWorkspaceMembers: 1,
+      includeCustomerGroupAssignments: 1,
     };
     await fetchCustomerList(payloadObj);
     setIsLoading(false);
@@ -470,6 +472,18 @@ const Customers = () => {
     }
   }, [customerSMSTemplateRes?.data]);
 
+  console.log(
+    showSearchedCustomers
+      ? isAllCustomersTab
+        ? searchList
+        : outstandingData
+      : isAllCustomersTab
+      ? customerList
+      : outstandingData,
+    `${showSearchedCustomers}, ${isAllCustomersTab}`,
+    'customerList'
+  );
+
   return (
     <>
       <LinearGradient
@@ -516,7 +530,8 @@ const Customers = () => {
             deleteReminder={deleteReminder}
           />
         )}
-        {isLoading && (
+        {(customerListRes.isFetching ||
+          outstandingCustomerListRes.isLoading) && (
           <ActivityIndicator
             color={Colors.zonoDarkGrey}
             size={'large'}
@@ -530,7 +545,10 @@ const Customers = () => {
         )}
         <View
           style={{
-            display: isLoading ? 'none' : 'flex',
+            display:
+              customerListRes.isFetching || outstandingCustomerListRes.isLoading
+                ? 'none'
+                : 'flex',
             height: '91%',
             width: '100%',
           }}

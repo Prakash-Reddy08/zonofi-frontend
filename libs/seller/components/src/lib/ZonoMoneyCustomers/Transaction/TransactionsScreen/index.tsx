@@ -8,7 +8,6 @@ import { EmptyStateView } from '../../EmptyStateView';
 
 const TransactionsScreen = (props) => {
   const { inviteId, paymentDetails } = props;
-  const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
 
   const navigateDetailPage = (id) => {
@@ -37,14 +36,12 @@ const TransactionsScreen = (props) => {
           padding={15}
         />
       ) : (
-          <View style={{ marginTop: '10%' }}>
-            <EmptyStateView
-              link={SVGS.WarningSymbol}
-              title={
-                'At the moment, there are no transactions for the customer.'
-              }
-            />
-          </View>
+        <View style={{ marginTop: '10%' }}>
+          <EmptyStateView
+            link={SVGS.WarningSymbol}
+            title={'At the moment, there are no transactions for the customer.'}
+          />
+        </View>
       )}
     </div>
   );

@@ -65,7 +65,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const [getPaymentInvoiceRecords] = useLazyGetInvoiceListQuery();
   const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
   const [getUploadInvoiceHistory] = useLazyGetBatchesListQuery();
-  const [getCommunicationTemplate] = useLazyGetCommunicationTemplateQuery();
+  const [getCommunicationTemplate, communicationTemplate] =
+    useLazyGetCommunicationTemplateQuery();
   const [triggerSMS] = useTriggerShareEventMutation();
   const [uploadInvoices, uploadResponse] = useUploadCSVFileMutation();
   const [getBatchLogs] = useLazyGetBatchLogsQuery();
@@ -506,29 +507,29 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
-      ].value === 0 &&
+      ]?.value === 0 &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
-      ].operator === 'lt'
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
         ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
-          ].value.toString()
+          ]?.value.toString()
         : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
-      ].value === 0 &&
+      ]?.value === 0 &&
       filters?.arithmeticOperatorInputItem[
         ArithmeticOperatorInputOptions.pendingPayment
-      ].operator === 'lt'
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
         ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
-          ].operator
+          ]?.operator
         : '';
     setPageNo(1);
     setCustomerCode(customerCode);
@@ -696,7 +697,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   };
 
   const getCommunicationMessageData = async () => {
-    setIsTemplateLoading(true);
     const invoiceIds = selectState
       .filter((item) => {
         if (item.selected === true) {
@@ -712,12 +712,14 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       communicationType: 'SMS',
       communicationEvent: 'REMINDER',
     };
-    const response = await getCommunicationTemplate(payloadObj);
-    if (response.isSuccess) {
-      setTemplatebody(response.data?.body ?? '');
-      setIsTemplateLoading(false);
-    }
+    await getCommunicationTemplate(payloadObj);
   };
+
+  useEffect(() => {
+    if (communicationTemplate.isSuccess && communicationTemplate.data) {
+      setTemplatebody(communicationTemplate.data.body ?? '');
+    }
+  }, [communicationTemplate]);
 
   const updateSelectedState = (invoiceData) => {
     if (!_isUndefined(invoiceData)) {
@@ -859,16 +861,11 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             }
           }}
           uploadInvoice={handlePaymentInvoiceUpload}
-          getCommunicationTemplateData={getCommunicationTemplate}
-          // triggerShareEvent={triggerShareEvent}
           selectAllCheckBoxState={selectAllCheckBoxState}
           setSelectState={setSelectState}
           getAllIds={getAllIds}
           selected={allSelected}
           setSelected={setAllSelected}
-          // getInviteLink={getInviteLink}
-          // updatePhone={updatePhone}
-          // getCustomerDetails={getCustomerDetails}
         />
       </View>
       <UploadInvoicesFloatingNav
@@ -902,7 +899,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
           setShowTemplateModal={setShowTemplateModal}
           sendSMS={sendSMS}
           getSMSTemplate={getCommunicationMessageData}
-          isTemplateLoading={isTemplateLoading}
+          isTemplateLoading={communicationTemplate.isFetching}
           body={templateBody}
         />
       )}

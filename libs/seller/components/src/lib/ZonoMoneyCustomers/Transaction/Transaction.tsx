@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
@@ -23,7 +22,6 @@ const Transaction = () => {
   const [searchPaymentId, setSearchPaymentId] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const lastPage = Math.ceil(totalCount / 10);
-  const [isTableLoading, setIsTableLoading] = useState(false);
   const customerData = useAppSelector(getCustomerState);
   const inviteId = customerData?.inviteId;
   const dates = customerData?.paymentFilterInputs;
@@ -32,12 +30,10 @@ const Transaction = () => {
     useGetCustomerPaymentsMutation();
 
   useEffect(() => {
-    setIsTableLoading(true);
     getPaymentsData();
   }, [inviteId, dates?.type, pageNo, searchPaymentId]);
 
   const getPaymentsData = async () => {
-    setIsTableLoading(true);
     const requestObject = {
       endDate: `${dates?.endDate} 23:59:59`,
       startDate: `${dates?.startDate} 00:00:00`,
@@ -54,15 +50,15 @@ const Transaction = () => {
     await fetchPaymentsTableList(
       searchPaymentId.length > 2 ? payloadObj : requestObject
     );
+  };
+
+  useEffect(() => {
     if (paymentsTableListRes?.isSuccess) {
-      setIsTableLoading(false);
       setStartRecord(paymentsTableListRes?.data?.startRecord ?? 0);
       setEndRecord(paymentsTableListRes?.data?.endRecord ?? 0);
       setTotalCount(paymentsTableListRes?.data?.total ?? 0);
-    } else {
-      setIsTableLoading(false);
     }
-  };
+  }, [paymentsTableListRes]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -108,7 +104,7 @@ const Transaction = () => {
               />
             </View>
             <View style={styles.horizontalLine} />
-            {isTableLoading ? (
+            {paymentsTableListRes.isLoading ? (
               <ActivityIndicator
                 color={Colors.zonoDarkGrey}
                 size={'large'}
@@ -122,9 +118,7 @@ const Transaction = () => {
             ) : (
               <TransactionsScreen
                 inviteId={inviteId}
-                paymentDetails={
-                  customerData?.customers[inviteId]?.Payments?.payments
-                }
+                paymentDetails={paymentsTableListRes?.data?.payments}
               />
             )}
           </View>

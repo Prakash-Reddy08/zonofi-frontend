@@ -80,7 +80,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       getDataFromServer(true);
     }
   }, [invoicesWithDetail]);
-
+  let paidInvoices = [];
+  let sync;
   const getDataFromServer = async (syncWithExistingInvoices?: any) => {
     let requestObject: InvoiceRequest = {
       pageNo: pageNo,
@@ -92,22 +93,24 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       sortDirection: 'ASC',
       sortBy: 'dueDate',
     };
-    let paidInvoices =
+    paidInvoices =
       invoicesWithDetail && syncWithExistingInvoices
         ? invoicesWithDetail.map((i) => {
             i.isSelected = true;
             return i;
           })
         : [];
+    sync = syncWithExistingInvoices;
     await getPaymentInvoiceRecords(requestObject);
+  };
+
+  useEffect(() => {
     let unPaidInvoices = (response.data?.invoices as any[])?.filter(
-      (i) => !paidInvoices.some((pi) => pi.docNumber === i.docNumber)
+      (i) => !paidInvoices?.some((pi) => pi.docNumber === i.docNumber)
     );
     let dataCopy = [...paidInvoices, ...unPaidInvoices].map((d) => ({
       ...d,
-      isSelected: !syncWithExistingInvoices
-        ? selectedIds.includes(d?.id)
-        : d.isSelected,
+      isSelected: !sync ? selectedIds.includes(d?.id) : d.isSelected,
       pendingAmount: (+d?.invoiceAmount - +d?.paidAmount).toString(),
     }));
     setData(dataCopy);
@@ -116,7 +119,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       endRecord: response.data?.endRecord,
       totalRecords: response.data?.totalInvoices,
     });
-  };
+  }, [response]);
 
   const onDeselectAll = () => {
     setSelectedIds([]);

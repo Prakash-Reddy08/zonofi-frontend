@@ -26,12 +26,15 @@ import {
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
 import {
-  dispatch,
+  ArithmeticOperatorInputOptions,
+  FilterInputs,
+  getAppliedFilters,
   getDateFilters,
   getWorkspaceId,
   Invoice,
+  ListInputItemOptions,
   SelectedDateFilterType,
-  updateDateFilter,
+  StringInputItemOptions,
   UploadTypes,
   useAppSelector,
   useLazyGetBatchesListQuery,
@@ -60,7 +63,7 @@ const SalesInvoiceScreen: React.FC = () => {
   const [uploadInvoices, uploadResponse] = useUploadCSVFileMutation();
   const [getBatchLogs] = useLazyGetBatchLogsQuery();
   const selectedDateFilters = useAppSelector(getDateFilters);
-  const date = selectedDateFilters[SelectedDateFilterType.INVOICE];
+  const date = selectedDateFilters[SelectedDateFilterType.SALES_INVOICE];
   const linkTo = useLinkTo();
   const route = useRoute();
   const navigation = useNavigation();
@@ -85,6 +88,12 @@ const SalesInvoiceScreen: React.FC = () => {
   const [uploadInvoiceHistory, setUploadInvoiceHistory] = useState<any[]>([]);
   const [latestInvoice, setLatestInvoice] = useState<any>(null);
   const [templateBody, setTemplatebody] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [customerCode, setCustomerCode] = useState();
+  const [customerIds, setCustomerIds] = useState([]);
+  const [customerGroupId, setCustomerGroupId] = useState([]);
+  const [pendingAmount, setPendingAmount] = useState('');
+  const [pendingAmountOperation, setPendingAmountOperation] = useState('');
 
   const [sortValue, setSortValue] = useState({
     sortDirection: 'DESC',
@@ -127,6 +136,62 @@ const SalesInvoiceScreen: React.FC = () => {
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
 
+  useEffect(() => {
+    if (appliedFilters) {
+      filterInvoices(appliedFilters);
+    }
+  }, [appliedFilters]);
+
+  const filterInvoices = (filters: FilterInputs) => {
+    const customerCode = filters?.stringInputItem
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
+    const customerIds =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.customers]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    const customerGroupId =
+      filters?.listInputItem &&
+      filters?.listInputItem[ListInputItemOptions.routes]
+        ?.filter((x) => x.selected)
+        .map((x) => x.id);
+    const pendingAmount =
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.operator === 'lt'
+        ? ''
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ]?.value.toString()
+        : '';
+    const pendingAmountOperation =
+      filters?.arithmeticOperatorInputItem &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.operator === 'lt'
+        ? ''
+        : filters?.arithmeticOperatorInputItem
+        ? filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ]?.operator
+        : '';
+    setPageNo(1);
+    setCustomerCode(customerCode);
+    setCustomerIds(customerIds);
+    setCustomerGroupId(customerGroupId);
+    setPendingAmount(pendingAmount);
+    setPendingAmountOperation(pendingAmountOperation);
+  };
+
   const navigateToInvoiceImports = () => {
     //@ts-ignore
     navigation.navigate('imports', {
@@ -139,17 +204,6 @@ const SalesInvoiceScreen: React.FC = () => {
     linkTo(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
   };
 
-  const updateSalesInvoiceFilterInfo = (startDate, endDate, selectedId) => {
-    dispatch(
-      updateDateFilter({
-        segment: SelectedDateFilterType.SALES_INVOICE,
-        startDate: startDate,
-        endDate: endDate,
-        type: selectedId,
-      })
-    );
-  };
-
   const { getInvoiceRecords } = useSalesInvoicePage(
     date,
     sortValue,
@@ -157,7 +211,12 @@ const SalesInvoiceScreen: React.FC = () => {
     searchCustomerText,
     searchDate,
     pageNo,
-    workspaceId
+    workspaceId,
+    customerCode,
+    customerIds,
+    customerGroupId,
+    pendingAmount,
+    pendingAmountOperation
   );
 
   useEffect(() => {
@@ -177,6 +236,11 @@ const SalesInvoiceScreen: React.FC = () => {
     searchDate,
     pageNo,
     selectedStatusId,
+    customerCode,
+    customerIds,
+    customerGroupId,
+    pendingAmount,
+    pendingAmountOperation,
   ]);
 
   const getPaymentAggregationResultsFromServer = async () => {
