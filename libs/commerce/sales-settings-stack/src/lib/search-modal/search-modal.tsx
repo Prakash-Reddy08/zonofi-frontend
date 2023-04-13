@@ -1,7 +1,8 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, PopSelector } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetDivisionsQuery,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
@@ -24,11 +25,14 @@ import Icon from 'react-native-easy-icon';
 export interface SearchModalProps {
   openModal: boolean;
   onClose: () => void;
-  variant: 'customer' | 'team-member';
+  variant: 'customer' | 'team-member' | 'division';
   onSubmit: (id: string) => void;
+  openAnotherModal?: () => void;
+  updateItems?: (listItems: ListItem[]) => void;
+  updatedItems?: ListItem[];
 }
 
-interface ListItem {
+export interface ListItem {
   id: string;
   name: string;
 }
@@ -38,16 +42,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   variant,
   onSubmit,
+  openAnotherModal,
+  updateItems,
+  updatedItems,
 }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [searchKey, setSearchKey] = useState('');
   const [customerList, setCustomerList] = useState<ListItem[]>([]);
   const [teamMemberList, setTeamMemberList] = useState<ListItem[]>([]);
+  const [divisionsList, setDivisionList] = useState<ListItem[]>([]);
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchTeamMember, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery(); 
 
   useEffect(() => {
     fetchCustomers({
@@ -56,6 +65,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
   }, [searchKey, workspaceId]);
 
+  
+  useEffect(() => {
+    if(variant === 'customer' && selectedIds.length > 0) {
+      const customers = customerList.filter(x => selectedIds.includes(x.id))
+      !_.isUndefined(updateItems) && updateItems(customers)
+    }
+  },[selectedIds])
+
+  useEffect(() => {
+    fetchDivisions({ workspaceId: workspaceId })
+
+  },[searchKey, workspaceId])
+
   useEffect(() => {
     if (
       customersResponse.isSuccess &&
@@ -63,7 +85,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       customersResponse.data.records
     ) {
       setCustomerList(
-        customersResponse.data.records.map((x) => {
+        customersResponse.data.records.map((x: any) => {
           return { id: x.id, name: x.companyName };
         })
       );
@@ -84,6 +106,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
   }, [teamMemberResponse]);
 
+  useEffect(() => {
+    if(divisionsResponse.isSuccess && divisionsResponse.data) {
+      setDivisionList(
+        divisionsResponse.data.divisions.map((x) => {
+          return {id: x.id, name: x.name};
+        })
+      ) 
+    }
+  },[divisionsResponse])
+
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
       setSelectedIds(selectedIds.filter((x) => x !== id));
@@ -91,6 +123,37 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       setSelectedIds([...selectedIds, id]);
     }
   };
+
+  const removePopItem = (id: string) => {  
+    if(!_.isUndefined(updatedItems)) {
+     const newSelectedCustomers =  updatedItems.filter(x => x.id !== id);
+     !_.isUndefined(updateItems) && updateItems(newSelectedCustomers)
+     newSelectedCustomers?.length === 0 && onClose()
+    }
+  }
+  
+  const removePopSelector = () => {
+    !_.isUndefined(updateItems) && updateItems([])
+    setSelectedIds([])
+    !_.isUndefined(openAnotherModal) && openAnotherModal()
+    onClose()
+  }
+
+  const renderVariantList = () => {
+    switch (variant) {
+      case 'customer':
+        return customerList
+      case 'division':
+        return divisionsList
+      case 'team-member':
+        return teamMemberList
+      default:
+        return []
+        break
+    }
+  }
+
+  console.log('selectedCustomers', updatedItems)
 
   return (
     <Modal
@@ -104,13 +167,27 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <View style={styles.container}>
           <View style={styles.row}>
             <View />
-            <View>
-              <Text style={styles.heading}>
-                {`Search ${
-                  variant === 'customer' ? 'Customers' : 'Team Members'
-                }`}
-              </Text>
-            </View>
+            {variant === 'division' ? (
+             <View>
+               <View style={styles.divisionHeader}>
+                  <Text style={styles.regularText}>Selected Customers</Text>
+                      <PopSelector
+                        listInputItem={!_.isUndefined(updatedItems) ? updatedItems : []}
+                        title={'customers'}
+                        removePopSelector={removePopSelector}
+                        removePopItem={removePopItem}
+                     />
+                </View>
+             </View>
+            ): (
+              <View>
+                <Text style={styles.heading}>
+                  {`Search ${
+                    variant === 'customer' ? 'Customers' : 'Team Members'
+                  }`}
+                </Text>
+              </View>
+            )}
             <TouchableOpacity style={styles.iconView} onPress={onClose}>
               <Image
                 style={styles.image}
@@ -142,7 +219,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 />
               </View>
               <FlatList
-                data={variant === 'customer' ? customerList : teamMemberList}
+                data={renderVariantList()}
                 renderItem={({ item }) => (
                   <CheckListItem
                     listItem={{
@@ -250,6 +327,19 @@ const styles = StyleSheet.create({
     ...fontConfig.default.semiBold,
     fontSize: 16,
     color: colors.white.color,
+  },
+  divisionHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  regularText: {
+    fontSize: 13,
+    ...fontConfig.default.medium,
+    marginRight: 8,
+    fontFamily: 'Fira Sans',
+    color: colors.white.color,
+    lineHeight: 20,
   },
 });
 
