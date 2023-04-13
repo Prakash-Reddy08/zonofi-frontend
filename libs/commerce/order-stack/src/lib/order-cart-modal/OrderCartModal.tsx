@@ -37,7 +37,7 @@ enum OperationType {
 }
 
 /* eslint-disable-next-line */
-export interface OrderCartModalProps { }
+export interface OrderCartModalProps {}
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const activeOrder = useAppSelector(getActiveOrder);
@@ -72,7 +72,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       title: Strings.NET_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.total.toLocaleString()
+        activeOrder?.total?.toLocaleString()
       ),
     },
   ];
