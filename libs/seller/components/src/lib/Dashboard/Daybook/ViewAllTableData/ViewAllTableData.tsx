@@ -223,27 +223,6 @@ const ViewAllTableData = () => {
       type: 'L',
     };
     await getPaymentsDaybookData(payloadObj);
-    if (paymentsDaybookData.isSuccess) {
-      setData(paymentsDaybookData?.data?.payments);
-      setRecordRanges({
-        startRecord: paymentsDaybookData?.data?.startRecord,
-        endRecord: paymentsDaybookData?.data?.endRecord,
-        totalRecords: paymentsDaybookData?.data?.total,
-      });
-      setIsLoading(false);
-    } else if (paymentsDaybookData.isError) {
-      setIsLoading(false);
-      AlertMessage(
-        'Warning',
-        //@ts-ignore
-        paymentsDaybookData?.data?.message,
-        false,
-        8000,
-        false,
-        '',
-        true
-      );
-    }
   };
 
   const getInvoicesData = async () => {
@@ -542,7 +521,10 @@ const ViewAllTableData = () => {
   };
 
   useEffect(() => {
-    if (collectionDownloadResponse?.isSuccess) {
+    if (
+      collectionDownloadResponse?.isSuccess &&
+      collectionDownloadResponse?.data
+    ) {
       const fileName =
         route.name === 'collection'
           ? 'collection_summary'
@@ -572,7 +554,10 @@ const ViewAllTableData = () => {
   };
 
   useEffect(() => {
-    if (outstandingDownloadResponse?.isSuccess) {
+    if (
+      outstandingDownloadResponse?.isSuccess &&
+      outstandingDownloadResponse?.data
+    ) {
       downloadText(
         outstandingDownloadResponse?.data,
         `outstanding_summary.${

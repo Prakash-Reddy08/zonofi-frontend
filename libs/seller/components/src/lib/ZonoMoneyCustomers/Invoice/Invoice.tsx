@@ -23,7 +23,6 @@ const Invoice = () => {
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 10);
-  const [isTableLoading, setIsTableLoading] = useState(false);
   const [sortValue, setSortValue] = useState({
     sortDirection: 'DESC',
     sortBy: 'createdDate',
@@ -47,12 +46,10 @@ const Invoice = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
-    setIsTableLoading(true);
     getInvoiceData();
   }, [inviteId, dates.type, sortValue, pageNo, searchDocNumber]);
 
   const getInvoiceData = async () => {
-    setIsTableLoading(true);
     const requestObject = {
       endDate: `${dates?.endDate} 23:59:59`,
       startDate: `${dates?.startDate} 00:00:00`,
@@ -65,15 +62,15 @@ const Invoice = () => {
       docNumber: searchDocNumber,
     };
     await fetchInvoicesTableList(requestObject);
+  };
+
+  useEffect(() => {
     if (invoicesTableListRes?.data) {
-      setIsTableLoading(false);
       setStartRecord(invoicesTableListRes?.data?.startRecord ?? 0);
       setEndRecord(invoicesTableListRes?.data?.endRecord ?? 0);
       setTotalCount(invoicesTableListRes?.data?.totalInvoices ?? 0);
-    } else {
-      setIsTableLoading(false);
     }
-  };
+  }, [invoicesTableListRes]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -126,7 +123,7 @@ const Invoice = () => {
               />
             </View>
             <View style={styles.horizontalLine} />
-            {isTableLoading ? (
+            {invoicesTableListRes.isFetching ? (
               <ActivityIndicator
                 color={Colors.zonoDarkGrey}
                 size={'large'}
@@ -141,17 +138,14 @@ const Invoice = () => {
               <InvoicesScreen
                 inviteId={inviteId}
                 //date={dates}
-                invoiceDetails={
-                  customerData?.customers[inviteId]?.Invoices?.invoices
-                }
+                invoiceDetails={invoicesTableListRes.data?.invoices ?? []}
                 workspaceId={workspaceId}
                 getPaymentInvoiceRecords={fetchInvoicesTableList}
                 setStartRecord={setStartRecord}
                 setEndRecord={setEndRecord}
                 setTotalCount={setTotalCount}
                 pageNo={pageNo}
-                setIsTableLoading={setIsTableLoading}
-                isTableLoading={isTableLoading}
+                isTableLoading={invoicesTableListRes?.isFetching}
                 sortValue={sortValue}
                 setSortValue={setSortValue}
                 sortInvoiceDateTableHeader={sortInvoiceDateTableHeader}

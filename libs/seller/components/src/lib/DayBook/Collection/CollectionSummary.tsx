@@ -149,12 +149,12 @@ const CollectionSummary = () => {
     }
   }, [downloadResponse]);
 
-  const handlePDF = async () => {
-    await handleDownload('PDF');
+  const handlePDF = () => {
+    handleDownload('PDF');
   };
 
-  const handleCSV = async () => {
-    await handleDownload('CSV');
+  const handleCSV = () => {
+    handleDownload('CSV');
   };
 
   const columns = [
