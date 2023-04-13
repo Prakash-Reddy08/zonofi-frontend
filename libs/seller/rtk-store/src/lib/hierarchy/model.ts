@@ -60,3 +60,23 @@ interface hierarchyDimensions {
   workspaceId: string;
   createdDate: string;
 }
+
+export interface HierarchyGroups {
+  customerGroups: CustomerGroup[];
+  childGroups: any;
+}
+
+interface CustomerGroup {
+  id: string;
+  name: string;
+  groupRefCode: null;
+  createdDate: Date;
+  updatedDate: Date;
+  workspaceId: string;
+  updatedBy: null;
+  parentGroupId: string;
+  lineage: null;
+  heritage: null;
+  groupsHierarchyDimensionsId: string;
+  isParent: boolean;
+}

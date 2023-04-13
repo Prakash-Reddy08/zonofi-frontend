@@ -325,7 +325,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `customers/search/${arg.workspaceId}`,
+          url: `customer/search/${arg.workspaceId}`,
           params: { inviteId: arg.inviteId },
           method: 'GET',
         };

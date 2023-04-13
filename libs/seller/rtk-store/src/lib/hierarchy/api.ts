@@ -1,5 +1,10 @@
 import { Api } from '../../lib';
-import { Group, HierarchyList, HierarchyResponse } from './model';
+import {
+  Group,
+  HierarchyGroups,
+  HierarchyList,
+  HierarchyResponse,
+} from './model';
 
 export const hierarchyApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -54,6 +59,24 @@ export const hierarchyApi = Api.injectEndpoints({
         };
       },
     }),
+    getHierarchyGroups: builder.query<
+      HierarchyGroups,
+      {
+        workspaceId: string;
+        groupHierarchyId: string;
+        customerGroupId?: string;
+      }
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const payload = { ...params, lazy: true };
+        return {
+          url: `customergroups/hierarchy/${workspaceId}`,
+          method: 'GET',
+          params: payload,
+        };
+      },
+    }),
   }),
 });
 
@@ -62,4 +85,5 @@ export const {
   useUpdateHierarchyCustomerGroupNameMutation,
   useUpdateHierarchyNameMutation,
   useCreateHierarchyMutation,
+  useLazyGetHierarchyGroupsQuery,
 } = hierarchyApi;

@@ -5,13 +5,14 @@ export const customerGroupSelectors = customerGroupAdapter.getSelectors(
   (state: RootState) => state.CustomerGroup
 );
 
-// export const eventsNativeSelectors = customerGroupAdapter.getSelectors();
+export const customerGroupsNativeSelectors =
+  customerGroupAdapter.getSelectors();
 
 export const getCustomerGroupStore = () => store.getState().CustomerGroup;
 
 export const getCustomerGroupItems = (
   customerGroup = getCustomerGroupStore()
-) => customerGroupSelectors.selectAll(store?.getState());
+) => customerGroupsNativeSelectors.selectAll(customerGroup);
 
 export const getCustomerGroupItemIds = (
   customerGroup = getCustomerGroupStore()

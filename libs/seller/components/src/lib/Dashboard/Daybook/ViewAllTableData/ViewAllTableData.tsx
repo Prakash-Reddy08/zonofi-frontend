@@ -24,6 +24,7 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
@@ -403,7 +404,7 @@ const ViewAllTableData = () => {
   }, [selectState]);
 
   const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const filterInvoices = async (filters: FilterInputs) => {
     setLoading(true);
@@ -415,9 +416,13 @@ const ViewAllTableData = () => {
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
-      customerCode: filters?.stringInputItem
-        ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
-        : [],
+      customerCode:
+        filters?.stringInputItem &&
+        !_.isEmpty(
+          filters?.stringInputItem[StringInputItemOptions.customerCode]
+        )
+          ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
+          : [],
       customerIds:
         filters?.listInputItem &&
         filters?.listInputItem[ListInputItemOptions.customers]
