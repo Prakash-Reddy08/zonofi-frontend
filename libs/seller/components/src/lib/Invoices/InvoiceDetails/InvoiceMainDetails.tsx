@@ -24,7 +24,6 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
-
   const getStatusStyle = (paymentStatus) => {
     switch (paymentStatus) {
       case 'P':

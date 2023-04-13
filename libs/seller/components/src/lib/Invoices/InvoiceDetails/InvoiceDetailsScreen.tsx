@@ -78,10 +78,8 @@ const InvoiceDetailsScreen = () => {
   };
 
   const getInviteData = async () => {
-    const requestObject: any = {
-      inviteId: route.params['inviteId'],
-    };
-    let response = await getInviteDetails(requestObject);
+    const inviteId = route.params['inviteId'];
+    let response = await getInviteDetails(inviteId);
     if (response && response.isSuccess && response.data) {
       let responseData = response.data;
       let billData: BillDetail = {

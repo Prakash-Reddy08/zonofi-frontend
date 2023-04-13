@@ -384,7 +384,6 @@ const ViewAllTableData = () => {
 
   const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
   const appliedFilters = useAppSelector(getAppliedFilters);
-
   const filterInvoices = async (filters: FilterInputs) => {
     setLoading(true);
     let payload = {
