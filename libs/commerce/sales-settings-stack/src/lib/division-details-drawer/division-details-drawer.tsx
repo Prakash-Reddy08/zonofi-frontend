@@ -372,6 +372,7 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         onClose={() => setOpenModal(false)}
         variant={selectedTab === 1 ? 'customer' : 'team-member'}
         onSubmit={onSubmit}
+        multiSelect={false}
       />
     </Modal>
   );

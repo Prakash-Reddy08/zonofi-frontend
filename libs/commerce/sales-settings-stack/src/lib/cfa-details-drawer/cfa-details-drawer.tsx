@@ -289,12 +289,11 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     const payload: AssignRequest = {
       workspaceId: workspaceId,
       fulfillmentLocationId: locationId,
-      divisionId: id
     };
     if (selectedTab === 1) {
-      assignCustomerToCfaAndDivision({ ...payload, inviteId });
+      assignCustomerToCfaAndDivision({ ...payload, inviteId, divisionId: id });
     } else if (selectedTab === 2) {
-      assignTeamMember({ ...payload });
+      assignTeamMember({ ...payload, teamMemberId: id, isDefault: true });
     }
   }
  
@@ -411,8 +410,9 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         openModal={openModal}
         onClose={() => setOpenModal(false)}
         variant={selectedTab === 1 ? 'customer' : 'team-member'}
-        onSubmit={onContinue}
-        updateItems={setSelectedCustomers}
+        onSubmit={selectedTab === 1 ? onContinue : onSubmit}
+        updateItems={setSelectedCustomers }
+        multiSelect={selectedTab === 1 ? false : true}
       />
       <SearchModal
         openModal={selectDivisionModal}
@@ -422,6 +422,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         openAnotherModal={() => setOpenModal(true)}
         updateItems={setSelectedCustomers}
         updatedItems={selectedCustomers}
+        multiSelect={true}
       />
 
     </Modal>

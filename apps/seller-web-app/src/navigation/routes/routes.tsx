@@ -890,7 +890,7 @@ function Routes() {
         linking={linking}
         ref={navigatorRef}
         onReady={() => {
-          routeNameRef.current = NavigationService.getCurrentRoute().name;
+          routeNameRef.current = NavigationService.getCurrentRoute()?.name;
         }}
         onStateChange={() => {
           const previousRouteName = routeNameRef.current;

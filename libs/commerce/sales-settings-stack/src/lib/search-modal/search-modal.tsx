@@ -30,6 +30,7 @@ export interface SearchModalProps {
   openAnotherModal?: () => void;
   updateItems?: (listItems: ListItem[]) => void;
   updatedItems?: ListItem[];
+  multiSelect: boolean;
 }
 
 export interface ListItem {
@@ -45,6 +46,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   openAnotherModal,
   updateItems,
   updatedItems,
+  multiSelect,
 }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
@@ -56,7 +58,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchTeamMember, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
-  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery(); 
+  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
 
   useEffect(() => {
     fetchCustomers({
@@ -65,18 +67,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
   }, [searchKey, workspaceId]);
 
-  
   useEffect(() => {
-    if(variant === 'customer' && selectedIds.length > 0) {
-      const customers = customerList.filter(x => selectedIds.includes(x.id))
-      !_.isUndefined(updateItems) && updateItems(customers)
+    if (variant === 'customer' && selectedIds.length > 0) {
+      const customers = customerList?.filter((x) => selectedIds?.includes(x.id));
+      !_.isUndefined(updateItems) && updateItems(customers);
     }
-  },[selectedIds])
+  }, [selectedIds]);
 
   useEffect(() => {
-    fetchDivisions({ workspaceId: workspaceId })
-
-  },[searchKey, workspaceId])
+    fetchDivisions({ workspaceId: workspaceId });
+  }, [searchKey, workspaceId]);
 
   useEffect(() => {
     if (
@@ -107,53 +107,47 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   }, [teamMemberResponse]);
 
   useEffect(() => {
-    if(divisionsResponse.isSuccess && divisionsResponse.data) {
+    if (divisionsResponse.isSuccess && divisionsResponse.data) {
       setDivisionList(
         divisionsResponse.data.divisions.map((x) => {
-          return {id: x.id, name: x.name};
+          return { id: x.id, name: x.name };
         })
-      ) 
+      );
     }
-  },[divisionsResponse])
+  }, [divisionsResponse]);
 
   const onItemPress = (id: string) => {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((x) => x !== id));
+    if (multiSelect) {
+      if (selectedIds.includes(id)) {
+        setSelectedIds(selectedIds.filter((x) => x !== id));
+      } else {
+        setSelectedIds([...selectedIds, id]);
+      }
     } else {
-      setSelectedIds([...selectedIds, id]);
+      setSelectedIds([id]);
     }
   };
 
-  const removePopItem = (id: string) => {  
-    if(!_.isUndefined(updatedItems)) {
-     const newSelectedCustomers =  updatedItems.filter(x => x.id !== id);
-     !_.isUndefined(updateItems) && updateItems(newSelectedCustomers)
-     newSelectedCustomers?.length === 0 && onClose()
-    }
-  }
-  
   const removePopSelector = () => {
-    !_.isUndefined(updateItems) && updateItems([])
-    setSelectedIds([])
-    !_.isUndefined(openAnotherModal) && openAnotherModal()
-    onClose()
-  }
+    !_.isUndefined(updateItems) && updateItems([]);
+    setSelectedIds([]);
+    !_.isUndefined(openAnotherModal) && openAnotherModal();
+    onClose();
+  };
 
   const renderVariantList = () => {
     switch (variant) {
       case 'customer':
-        return customerList
+        return customerList;
       case 'division':
-        return divisionsList
+        return divisionsList;
       case 'team-member':
-        return teamMemberList
+        return teamMemberList;
       default:
-        return []
-        break
+        return [];
+        break;
     }
-  }
-
-  console.log('selectedCustomers', updatedItems)
+  };
 
   return (
     <Modal
@@ -168,18 +162,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <View style={styles.row}>
             <View />
             {variant === 'division' ? (
-             <View>
-               <View style={styles.divisionHeader}>
-                  <Text style={styles.regularText}>Selected Customers</Text>
-                      <PopSelector
-                        listInputItem={!_.isUndefined(updatedItems) ? updatedItems : []}
-                        title={'customers'}
-                        removePopSelector={removePopSelector}
-                        removePopItem={removePopItem}
-                     />
+              <View>
+                <View style={styles.divisionHeader}>
+                  <Text style={styles.regularText}>Selected Customer:</Text>
+                  <Text style={styles.selectedText}>
+                    {!_.isUndefined(updatedItems) && updatedItems[0]?.name}
+                  </Text>
+                  <TouchableOpacity
+                    style={[
+                      styles.circle,
+                      {
+                        backgroundColor: colors.manatee.color,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type="entypo"
+                      name="cross"
+                      onPress={() => {
+                        removePopSelector();
+                      }}
+                      size={15}
+                      color={colors.onyx.color}
+                    />
+                  </TouchableOpacity>
                 </View>
-             </View>
-            ): (
+              </View>
+            ) : (
               <View>
                 <Text style={styles.heading}>
                   {`Search ${
@@ -230,7 +239,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
-                style={{ height: '57vh' }}
+                style={{ height: '32vh' }}
               />
             </View>
             <Button
@@ -269,8 +278,9 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '50%',
-    height: '90%',
-    minHeight: 550,
+    maxWidth: 600,
+    height: '57%',
+    minHeight: 400,
     borderRadius: 22,
     paddingVertical: 30,
     paddingHorizontal: 40,
@@ -340,6 +350,20 @@ const styles = StyleSheet.create({
     fontFamily: 'Fira Sans',
     color: colors.white.color,
     lineHeight: 20,
+  },
+  selectedText: {
+    fontSize: 13,
+    ...fontConfig.default.semiBold,
+    fontFamily: 'Fira Sans',
+    color: colors.white.color,
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

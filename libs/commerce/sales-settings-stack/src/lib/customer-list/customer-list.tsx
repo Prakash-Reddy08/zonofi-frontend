@@ -95,7 +95,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                 color: colors.white.color,
               }}
             >
-              {`${data?.mobile.slice(3)}`}
+              {`${data?.mobile?.slice(3)}`}
             </div>
           </div>
         );

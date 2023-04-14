@@ -72,7 +72,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       title: Strings.NET_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.total.toLocaleString()
+        activeOrder?.total?.toString()
       ),
     },
   ];

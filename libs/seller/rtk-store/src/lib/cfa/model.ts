@@ -91,9 +91,9 @@ export interface AssignRequest {
   workspaceId: string;
   inviteId?: string;
   fulfillmentLocationId: string;
-  divisionId: string;
-  // isDefault: boolean;
-  // teamMemberId?: string;
+  divisionId?: string;
+  isDefault?: boolean;
+  teamMemberId?: string;
 }
 export interface RemoveRequest {
   workspaceId: string;
