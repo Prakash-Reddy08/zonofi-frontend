@@ -36,7 +36,9 @@ export interface CfaResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  locations: Location[];
+  cfas: Location[];
+  status: string;
+  statusCode: number;
 }
 
 export interface Location {

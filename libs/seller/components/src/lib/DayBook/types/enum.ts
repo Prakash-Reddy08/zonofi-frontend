@@ -2,6 +2,7 @@ export enum DayFilterOption {
   Today = 'Today',
   Yesterday = 'Yesterday',
   Select_Date = 'Select Date',
+  Date_Range = 'Date Range',
 }
 
 export enum DaybookDateFilterOption {
