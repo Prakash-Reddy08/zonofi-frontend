@@ -1,5 +1,4 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { KYCStatus } from '@zonofi/shared';
 import { RootState } from '../root';
 import { kycApi } from './api';
 import { KycStatusResponse, KycSummary, PanImage } from './model';

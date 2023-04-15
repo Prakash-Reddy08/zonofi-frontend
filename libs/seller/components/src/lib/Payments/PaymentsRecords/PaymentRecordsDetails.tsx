@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { RecordDetails } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { isWeb } from '@zonofi/seller-helpers';
@@ -16,6 +15,7 @@ import './style.css';
 import SelectDropDown from './selectDropDown';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { RecordDetails } from '@zonofi/seller-rtk-store';
 
 interface PaymentRecordsDetailsProps {
   recordDetails: RecordDetails;

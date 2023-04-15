@@ -2,7 +2,7 @@ import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { AddCustomerGroups } from '@zonofi/seller-components';
 
-export const AddTeamGroupsLayout = (props) => {
+export const AddTeamGroupsLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ export const AddTeamGroupsLayout = (props) => {
         flex: 1,
       }}
     >
-      <AddCustomerGroups {...props} />
+      <AddCustomerGroups />
     </LinearGradient>
   );
 };

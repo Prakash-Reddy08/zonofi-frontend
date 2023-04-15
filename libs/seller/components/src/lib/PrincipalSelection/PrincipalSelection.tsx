@@ -1,47 +1,49 @@
-// @ts-nocheck
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { connect } from 'react-redux';
-import {
-  getSelectedPrincipal,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-  dispatch,
-  updateSelectedPrincipal,
-  customerOperations,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import PrincipalCard from './PrincipalCard';
+import {
+  CustomerSummaryResponse,
+  dispatch,
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getWorkspaceId,
+  updateSelectedPrincipal,
+  useAppSelector,
+  useLazyGetCustomerSummaryQuery,
+} from '@zonofi/seller-rtk-store';
 
-const PrincipalSelectionScreen = ({
-  linkedWorkSpaces,
-  workspaceData,
-  getCustomerSummary,
-}) => {
+const PrincipalSelectionScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [principalData, setPrincipalData] = useState([]);
+  const [principalData, setPrincipalData] =
+    useState<CustomerSummaryResponse[]>();
   const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
 
   React.useEffect(() => {
     const getPrincipal = async () => {
-      const response = await getCustomerSummary(workspaceData?.id);
-      setPrincipalData(response);
+      await getCustomerSummary(workspaceId);
+      if (response.isSuccess && response.data) {
+        setPrincipalData(response.data);
+      }
     };
     setIsLoading(true);
     getPrincipal();
     setIsLoading(false);
-  }, [workspaceData?.id]);
+  }, [workspaceId]);
 
   const navigateTo = (screen, params) => {
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'Principal' }],
     });
+    //@ts-ignore
     navigation.navigate('ledger', params);
   };
 
@@ -54,22 +56,25 @@ const PrincipalSelectionScreen = ({
           inviteId: linkedWorkSpaces[0].inviteId,
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
+          workspaceId: workspaceId,
         })
       );
     }
     if (
       route?.name === 'order' &&
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
+      workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
     ) {
       dispatch(
         updateSelectedPrincipal({
           id: '',
           customerName: 'All',
+          workspaceId: '',
         })
       );
     }
 
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'Principal' }],
     });
   }, []);
@@ -158,27 +163,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaces = linkedWorkspacesOperations
-    ?.getAllLinkedWorkspaces()
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspaceData?.id) {
-        return item;
-      }
-    });
-  return {
-    workspaceData,
-    user,
-    linkedWorkSpaces,
-  };
-};
-const mapDispatchToProps = {
-  getCustomerSummary: customerOperations.getCustomerSummary,
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(PrincipalSelectionScreen);
+export default PrincipalSelectionScreen;

@@ -3,7 +3,6 @@ import { View, TouchableOpacity, Text } from 'react-native';
 import {
   NavigationContainer,
   getStateFromPath,
-  useNavigationState,
   RouteProp,
   useLinkTo,
 } from '@react-navigation/native';
@@ -11,25 +10,11 @@ import {
   createStackNavigator,
   StackNavigationProp,
 } from '@react-navigation/stack';
-import { connect } from 'react-redux';
 import {
   SuccessScreen,
   UserDetailsLayout,
   SuccessInviteLayout,
 } from '../../screens';
-import {
-  ekycOperations,
-  channelsOperations,
-  threadOperations,
-  userOperations,
-  workspacesOperations,
-  sessionOperations,
-  authenticationTokenOperations,
-  paymentInvoiceOperations,
-  dispatch,
-  clearSession,
-  eventsOperations,
-} from '@zonofi/seller-store';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
   CustomAvatar,
@@ -41,18 +26,14 @@ import {
   SVGS,
   SalesIcon,
 } from '@zonofi/seller-components';
-import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import RootModal from '../RootModal';
 import {
-  bugsnagService,
-  envConfig,
   NavigationService,
-  chatUtils,
+  bugsnagService,
+  imageTitle,
   AnalyticsService,
-} from '@zonofi/seller-helpers';
-import { NavigationService as Navigations } from '@zonofi/seller-utilities';
-
+} from '@zonofi/seller-utilities';
 import BugsnagPluginReact from '@bugsnag/plugin-react';
 import {
   CreateLoginStackNavigator,
@@ -62,17 +43,43 @@ import {
 } from '../stacks';
 import moment from 'moment-timezone';
 import Icon from 'react-native-easy-icon';
-
 import queryString from 'query-string';
-
 import _ from 'lodash';
+import {
+  clearSession,
+  dispatch,
+  getAllSessionData,
+  getAllThreads,
+  getAllWorkspaces,
+  getChannelsCount,
+  getCurrentWorkspaceId,
+  getIsAuthenticated,
+  getIsInZonoMoney,
+  getToken,
+  getUser,
+  getUserData,
+  getWorkspace,
+  getWorkspaceCount,
+  getWorkspaces,
+  removeEvents,
+  selectWorkspace,
+  unreadMessageCountThread,
+  unreadMessegeCountChannel,
+  useAppSelector,
+  useLazyGetInvoiceListQuery,
+  useLazyGetKycDetailsQuery,
+  useSendLoginInfoToServerMutation,
+  writeSessionData,
+} from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/shared';
 
-const env = envConfig.getConfigValue('ENV');
-const WorkspaceListVertical = (props) => {
+const env = getConfigValue('ENV');
+
+const WorkspaceList = (props) => {
   const { workspaces, workspaceId } = props;
   return (
     <>
-      {workspaces.map((workspace, key) => {
+      {workspaces?.map((workspace, key) => {
         return (
           <TouchableOpacity
             key={key}
@@ -81,9 +88,9 @@ const WorkspaceListVertical = (props) => {
               marginTop: 15,
             }}
             onPress={() => {
-              dispatch(workspacesOperations.switchWorkspace(workspace.id));
+              dispatch(selectWorkspace(workspace));
               dispatch(clearSession());
-              dispatch(eventsOperations.removeEvents());
+              dispatch(removeEvents());
             }}
           >
             <CustomAvatar
@@ -113,29 +120,9 @@ const WorkspaceListVertical = (props) => {
   );
 };
 
-const mapStateToPropsWorkspaceList = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaces = workspacesOperations.getAllWorkspaces();
-
-  return {
-    workspaceId: user.workspaceId,
-    workspaces,
-  };
-};
-
-const WorkspaceList = connect(mapStateToPropsWorkspaceList)(
-  WorkspaceListVertical
-);
-
 const WithLayout = (WrappedComponent) => (props) => {
-  // const {onPress, event, eventParams = {}, ...otherProps} = props;
-  const { navigation, threadCount, channelCount, isInZonoMoney } = props;
-
-  // console.log(props);
-
-  // console.log('render Layout', navigation);
-
+  const { navigation, threadCount, channelCount, isInZonoMoney, user, linkTo } =
+    props;
   const renderAddWorkSpaceIcon = () => {
     return (
       <TouchableOpacity
@@ -150,13 +137,12 @@ const WithLayout = (WrappedComponent) => (props) => {
         }}
         onPress={() => {
           dispatch(
-            sessionOperations.writeSessionData({
+            writeSessionData({
               param: 'isWorkspaceCreationFlowInApp',
               value: true,
             })
           );
           setTimeout(() => {
-            // linkTo('/workspace/create/form');
             navigation.navigate('CreateWorkspace');
           }, 0);
         }}
@@ -193,7 +179,9 @@ const WithLayout = (WrappedComponent) => (props) => {
                 navigation,
                 threadCount,
                 channelCount,
-                isInZonoMoney
+                isInZonoMoney,
+                user,
+                linkTo
               )}
             </View>
             <View
@@ -208,7 +196,7 @@ const WithLayout = (WrappedComponent) => (props) => {
               }}
             >
               <Tooltip />
-              <WorkspaceList />
+              <WorkspaceList {...props} />
               {env !== 'production' && renderAddWorkSpaceIcon()}
             </View>
           </View>
@@ -224,20 +212,88 @@ const WithLayout = (WrappedComponent) => (props) => {
 
 const Stack = createStackNavigator();
 
+type AppStackParamList = {
+  home: undefined;
+  channels: undefined;
+  appsWebView: undefined;
+  invoices: undefined;
+  reports: undefined;
+  addchannel: undefined;
+  teaminvites: undefined;
+  invites: undefined;
+  imports: undefined;
+  ledger: undefined;
+};
+
+type AppProps<T extends keyof AppStackParamList> = {
+  navigation: StackNavigationProp<AppStackParamList, T>;
+  route: RouteProp<AppStackParamList, T>;
+};
+
+const AppStack = createStackNavigator<AppStackParamList>();
+const AppStackWithLayout = WithLayout(() => {
+  return (
+    <View
+      style={{
+        flex: 1,
+        minWidth: 200,
+      }}
+    >
+      <AppStack.Navigator
+        initialRouteName="home"
+        screenOptions={() => {
+          return {
+            headerShown: false,
+          };
+        }}
+      >
+        {getAppStackScreens(screens)}
+      </AppStack.Navigator>
+      <RootModal />
+    </View>
+  );
+});
+
+export const AppStackNavigator = (props: AppProps<'home'>) => {
+  const { navigation, route } = props;
+  const linkTo = useLinkTo();
+  const channelCount = unreadMessegeCountChannel();
+  const threadCount = unreadMessageCountThread();
+  const user = getUser();
+  const isInZonoMoney = getIsInZonoMoney();
+  const workspaces = getAllWorkspaces();
+  const workspaceId = getCurrentWorkspaceId();
+
+  useEffect(() => {
+    NavigationService.setUpLinkTo(linkTo);
+  }, []);
+
+  return (
+    <AppStackWithLayout
+      threadCount={threadCount}
+      navigation={navigation}
+      route={route}
+      linkTo={linkTo}
+      channelCount={channelCount}
+      isInZonoMoney={isInZonoMoney}
+      user={user}
+      workspaces={workspaces}
+      workspaceId={workspaceId}
+    />
+  );
+};
+
 const getValidPath = (path: string) => {
-  // const storeData = store.getState();
-  //@ts-ignore
-  const workSpacesPresentInStore = workspacesOperations.getWorkspacesCount();
-  const user = userOperations.getUser();
+  const workSpacesPresentInStore = getWorkspaceCount();
+  const user = getUser();
+  const sessionData = getAllSessionData();
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-  const sessionData = sessionOperations.getAllSessionData();
-  const authenticationToken = authenticationTokenOperations.getAllTokens();
-  const isLoginScreenVisible = !user?.mobile;
+  const isLoginScreenVisible = !user?.id;
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;
-  // console.log('1rty', path);
+
   if (isLoginScreenVisible && path.startsWith('/onboarding')) {
     return path;
   } else if (isLoginScreenVisible) {
@@ -370,7 +426,10 @@ const linking = {
               },
               settings: {
                 path: 'settings',
-                screens: { cfa: { path: 'cfa' } },
+                screens: {
+                  cfa: { path: 'cfa' },
+                  division: { path: 'division' },
+                },
               },
             },
           },
@@ -390,16 +449,7 @@ const linking = {
           ledger: 'ledger',
           threads: {
             path: 'threads/chat',
-            // exact: true,
           },
-          // ledgerDetails: {
-          //   path: 'principal/ledgerDetails',
-          //   screens: {
-          //     order: {
-          //       path: 'principal/order',
-          //     },
-          //   },
-          // },
           threadDetails: {
             path: 'threads/chat/details',
           },
@@ -658,7 +708,7 @@ const linking = {
   },
   getStateFromPath(path, config) {
     // You can perform own checks on the path
-    // console.log('in get state from path', path, config);
+    console.log('in get state from path', path, config);
     let redirectPaths = {
       // '/out': '/login',
       '/channels': '/admin/channels',
@@ -672,131 +722,42 @@ const linking = {
   },
 };
 
-type AppStackParamList = {
-  home: undefined;
-  channels: undefined;
-  appsWebView: undefined;
-  invoices: undefined;
-  reports: undefined;
-  addchannel: undefined;
-  teaminvites: undefined;
-  invites: undefined;
-  imports: undefined;
-  ledger: undefined;
-};
-
-type AppStackNavigationProp = StackNavigationProp<AppStackParamList>;
-type AppStackRouteProp = RouteProp<AppStackParamList, 'channels'>;
-
-type AppProps = {
-  route: AppStackRouteProp;
-  navigation: AppStackNavigationProp;
-};
-
-const AppStack = createStackNavigator<AppStackParamList>();
-const AppStackWithLayout = WithLayout((props) => {
-  return (
-    <View
-      style={{
-        flex: 1,
-        minWidth: 200,
-      }}
-    >
-      <AppStack.Navigator
-        initialRouteName="home"
-        screenOptions={({ route, navigation }) => {
-          return {
-            // headerMode: 'screen',
-            // headerShown: false,
-            headerMode: 'float',
-            headerShown: false,
-          };
-        }}
-      >
-        {getAppStackScreens(screens)}
-        {/* <Stack.Screen
-          name="channelDetails"
-          component={Chats}
-          options={{
-            animationEnabled: true,
-            headerShown: false,
-          }}
-        /> */}
-        {/* <AppStack.Screen name="chatsChannel" component={Chats} /> */}
-      </AppStack.Navigator>
-      <RootModal {...props} />
-    </View>
-  );
-});
-
-export const AppStackNavigator = ({
-  navigation,
-  route,
-  channelCount,
-  threadCount,
-  isInZonoMoney,
-}) => {
-  const state = useNavigationState((state) => state);
-
-  const linkTo = useLinkTo();
-  // // console.log(
-  //   '374',
-  //   navigation,
-  //   route,
-  //   state,
-  //   window.location,
-  //   getPathFromState(state),
-  // );
-  // console.log('Appstack', window.location, route);
-
-  useEffect(() => {
-    chatUtils.initialize();
-    //PushNotificationsHandler.setUpFirebase(linkTo);
-    NavigationService.setUpLinkTo(linkTo);
-  }, [linkTo]);
-
-  return (
-    <AppStackWithLayout
-      threadCount={threadCount}
-      navigation={navigation}
-      route={route}
-      linkTo={linkTo}
-      channelCount={channelCount}
-      isInZonoMoney={isInZonoMoney}
-    />
-  );
-};
-
-function Routes({
-  isLoginScreenVisible,
-  user,
-  workspaceData,
-  workSpacesPresentInStore,
-  isSuccess,
-  isWorkspaceCreationFlowInApp,
-  isOnBoarding,
-  isOnBoardingSuccess,
-  threadCount,
-  channelCount,
-  getEkycDetails,
-  getInvoicesDataFromServer,
-  isInZonoMoney,
-}) {
+function Routes() {
+  const workspaces = useAppSelector(getWorkspaces);
+  const workSpacesPresentInStore = workspaces?.length;
+  const isLoginScreenVisible = !useAppSelector(getIsAuthenticated);
+  const user = useAppSelector(getUserData);
+  const workspaceData = useAppSelector(getWorkspace);
+  const isInZonoMoney = workspaceData.isInZonoMoney;
+  const sessionData = getAllSessionData();
+  const isSuccess = sessionData?.isSuccess ?? false;
+  const isWorkspaceCreationFlowInApp =
+    sessionData?.isWorkspaceCreationFlowInApp ?? false;
+  const isOnBoarding = sessionData?.session?.isOnBoarding ?? true;
+  const isOnBoardingSuccess =
+    sessionData?.session?.isOnBoardingSuccess ?? false;
+  const channelCount = useAppSelector(getChannelsCount);
+  const threadCount = useAppSelector(getAllThreads).length;
+  const [sendLoginInfoToServer] = useSendLoginInfoToServerMutation();
+  const [getEkycDetails] = useLazyGetKycDetailsQuery();
+  const [getInvoicesDataFromServer] = useLazyGetInvoiceListQuery();
+  const token = useAppSelector(getToken);
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
   useReduxDevToolsExtension(navigatorRef);
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);
-    Navigations.setTopLevelNavigator(navigatorRef);
   }, []);
 
   useEffect(() => {
     if (workspaceData?.timeZone) {
       moment.tz.setDefault(workspaceData.timeZone);
     }
-    getEkycData();
-    getInvoicesData();
+    if (token) {
+      getEkycData();
+      getInvoicesData();
+    }
   }, [workspaceData?.id]);
 
   const getEkycData = async () => {
@@ -805,7 +766,7 @@ function Routes({
         workspaceId: workspaceData.id,
         includeStep: true,
       };
-      const response: any = await getEkycDetails(payload);
+      await getEkycDetails(payload);
     } catch (error) {
       // console.log('error');
     }
@@ -821,7 +782,7 @@ function Routes({
         pageSize: 1,
         workspaceId: workspaceData.id,
       };
-      const response: any = await getInvoicesDataFromServer(payload);
+      await getInvoicesDataFromServer(payload);
       // console.log('Response invoice :-', response);
     } catch (error) {
       // console.log('error');
@@ -830,11 +791,11 @@ function Routes({
 
   const setupBugsnag = () => {
     bugsnagService.start({
-      apiKey: envConfig.getConfigValue('BUGSNAG_WEB'),
+      apiKey: getConfigValue('BUGSNAG_WEB'),
       plugins: [new BugsnagPluginReact()],
-      appVersion: envConfig.getConfigValue('VERSION_CODE'),
+      appVersion: getConfigValue('VERSION_CODE'),
       appType: 'web',
-      releaseStage: envConfig.getConfigValue('ENV'),
+      releaseStage: getConfigValue('ENV'),
       user: {
         id: user?.id ?? null,
         name: user?.firstName ?? null,
@@ -846,69 +807,29 @@ function Routes({
         }
       },
     });
-    // bugsnagService.notify({
-    //   error: 'Web test check',
-    //   // metadata: {fromGlobalHandler: true, isFatal: true},
-    // });
   };
 
-  // useEffect(() => {
-  //   upsertBugsnagUser();
-  //   upsertAnalytics();
-  // }, [upsertAnalytics, upsertBugsnagUser, user]);
-
   const sendLoginInfo = () => {
-    // console.log('called in index LoginInfo', user);
-
     if (user && !_isEmpty(user)) {
-      dispatch(
-        sessionOperations.sendLoginInfoToServer({
-          mobile: user.mobile,
-        })
-      );
+      sendLoginInfoToServer({
+        mobile: user.mobile,
+      });
     }
   };
 
   const setUpAnalytics = () => {
-    // console.log('analyticsService setup', user);
     AnalyticsService.start(user);
     AnalyticsService.setUser(user);
   };
 
-  const upsertBugsnagUser = () => {
-    if (user?.id) {
-      // console.log('setting user in bugsnag', user);
-      bugsnagService.getInstance();
-      //.setUser(user.id, user.email || '', user.firstName);
-      // console.log('setting user in bugsnag 1', user);
-    }
-  };
-
-  const upsertAnalytics = () => {
-    if (user?.id) {
-      // console.log('setting user in Analytics', user);
-      AnalyticsService.setUser(user);
-    }
-  };
   useEffect(() => {
     sendLoginInfo();
     setupBugsnag();
     setUpAnalytics();
-  }, [sendLoginInfo, setUpAnalytics, setupBugsnag]);
+  }, [user]);
+
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-
-  // console.log(
-  //   'workSpacesPresentInStore',
-  //   workSpacesPresentInStore,
-  //   isWorkspaceCreationFlowInApp,
-  //   isLoginScreenVisible,
-  //   isSuccess,
-  //   workSpacesPresentInStore && !isSuccess,
-  //   isOnBoardingSuccess,
-  //   threadCount,
-  //   channelCount,
-  // );
 
   return (
     <View
@@ -922,21 +843,17 @@ function Routes({
         linking={linking}
         ref={navigatorRef}
         onReady={() => {
-          // console.log('in ready', NavigationService.getCurrentRoute());
           routeNameRef.current = NavigationService.getCurrentRoute().name;
         }}
         onStateChange={() => {
           const previousRouteName = routeNameRef.current;
           const currentRouteName = NavigationService.getCurrentRoute().name;
-          // console.log('chk nav', previousRouteName, currentRouteName);
-
           if (previousRouteName !== currentRouteName) {
             AnalyticsService.pageView({
               pathname: currentRouteName,
               location: window.location,
             });
           }
-
           // Save the current route name for later comparision
           routeNameRef.current = currentRouteName;
         }}
@@ -949,20 +866,20 @@ function Routes({
               animationEnabled: false,
             }}
           >
-            {isLoginScreenVisible && (
-              <Stack.Screen
-                name="AuthStack"
-                component={CreateLoginStackNavigator}
-              />
-            )}
-            {isLoginScreenVisible && isOnBoarding && (
-              <Stack.Screen
-                name="OnBoarding"
-                component={CreateOnBoardingStackNavigator}
-              />
-            )}
-            {!isLoginScreenVisible &&
-              !(workSpacesPresentInStore && !isSuccess) ? (
+            {isLoginScreenVisible ? (
+              <>
+                <Stack.Screen
+                  name="AuthStack"
+                  component={CreateLoginStackNavigator}
+                />
+                {isOnBoarding && (
+                  <Stack.Screen
+                    name="OnBoarding"
+                    component={CreateOnBoardingStackNavigator}
+                  />
+                )}
+              </>
+            ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
                   <Stack.Screen
@@ -1008,16 +925,8 @@ function Routes({
                       animationEnabled: false,
                       headerShown: false,
                     }}
-                  >
-                    {(props) => (
-                      <AppStackNavigator
-                        {...props}
-                        channelCount={channelCount}
-                        threadCount={threadCount}
-                        isInZonoMoney={isInZonoMoney}
-                      />
-                    )}
-                  </Stack.Screen>
+                    component={AppStackNavigator}
+                  />
                 ) : (
                   <Stack.Screen
                     name="SuccessScreen"
@@ -1041,7 +950,6 @@ function Routes({
 
 const getAppStackScreens = (screens) => {
   return screens.map((prop, key) => {
-    // console.log('dashboard prop', prop, key);
     return (
       <AppStack.Screen
         key={key}
@@ -1061,7 +969,9 @@ const renderAppSidebar = (
   navigation,
   threadCount,
   channelCount,
-  isInZonoMoney
+  isInZonoMoney,
+  user,
+  linkTo
 ) => {
   const getPathAndParamsFromLocation = (location) => {
     // const queryString = require('query-string');
@@ -1069,19 +979,16 @@ const renderAppSidebar = (
     const params = queryString.parse(location.search);
     return { path, params };
   };
-  const user = userOperations.getUser();
   let { path, params } = getPathAndParamsFromLocation(window.location);
-
 
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
 
-  const communicationAppV1WIds = envConfig
-    .getConfigValue('COMMUNICATION_APP_V1_WIDs')
-    .split(',');
-
+  const communicationAppV1WIds = getConfigValue(
+    'COMMUNICATION_APP_V1_WIDs'
+  ).split(',');
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1095,6 +1002,8 @@ const renderAppSidebar = (
             });
             if (`${prop.path}` === 'invites') {
               navigation.navigate('invites', { screen: 'customers' });
+            } else if (`${prop.path}` === 'payments') {
+              linkTo('/admin/payments/daybook/details');
             } else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
@@ -1144,67 +1053,11 @@ const renderAppSidebar = (
               </View>
             </View>
           )}
-          {communicationAppV1WIds?.includes(user?.workspaceId) && prop.path === 'channels' && (
-            <View
-              style={{
-                height: 49,
-              }}
-            >
-              <Icon
-                type="font-awesome5"
-                name="broadcast-tower"
-                size={24}
-                color={
-                  path.includes('admin/threads/chat') ||
-                    path.includes('admin/channels')
-                    ? '#64e6ba'
-                    : '#a1a3b4'
-                }
-                style={{ alignSelf: 'center' }}
-              />
-              <Text
-                style={{
-                  marginBottom: 10,
-                  color:
-                    path.includes('admin/threads/chat') ||
-                      path.includes('admin/channels')
-                      ? '#64e6ba'
-                      : '#a1a3b4',
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
-                }}
-              >
-                Channels
-              </Text>
-              {threadCount > 0 && (
-                <View
-                  style={{
-                    alignItems: 'center',
-                    borderColor: 'red',
-                    justifyContent: 'center',
-                    margin: 'auto',
-                    position: 'relative',
-                    top: -57,
-                    left: 18,
-                  }}
-                >
-                  <Icon type="octicon" name="dot" size={20} color="red" />{' '}
-                </View>
-              )}
-            </View>
-          )}
-
-          {!communicationAppV1WIds?.includes(user?.workspaceId) && prop.path === 'communication' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+          {communicationAppV1WIds?.includes(user?.workspaceId) &&
+            prop.path === 'channels' && (
               <View
                 style={{
-                  paddingBottom: 3,
+                  height: 49,
                 }}
               >
                 <Icon
@@ -1212,26 +1065,86 @@ const renderAppSidebar = (
                   name="broadcast-tower"
                   size={24}
                   color={
-                    path.includes('admin/communication') ? '#64e6ba' : '#a1a3b4'
+                    path.includes('admin/threads/chat') ||
+                    path.includes('admin/channels')
+                      ? '#64e6ba'
+                      : '#a1a3b4'
                   }
                   style={{ alignSelf: 'center' }}
                 />
+                <Text
+                  style={{
+                    marginBottom: 10,
+                    color:
+                      path.includes('admin/threads/chat') ||
+                      path.includes('admin/channels')
+                        ? '#64e6ba'
+                        : '#a1a3b4',
+                    textAlign: 'center',
+                    fontSize: 12,
+                    fontFamily: '"Fira Sans", sans-serif',
+                  }}
+                >
+                  Channels
+                </Text>
+                {threadCount > 0 && (
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      borderColor: 'red',
+                      justifyContent: 'center',
+                      margin: 'auto',
+                      position: 'relative',
+                      top: -57,
+                      left: 18,
+                    }}
+                  >
+                    <Icon type="octicon" name="dot" size={20} color="red" />{' '}
+                  </View>
+                )}
               </View>
-              <Text
+            )}
+
+          {!communicationAppV1WIds?.includes(user?.workspaceId) &&
+            prop.path === 'communication' && (
+              <View
                 style={{
-                  marginBottom: 10,
-                  color: path.includes('admin/communication')
-                    ? '#64e6ba'
-                    : '#a1a3b4',
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                Communication
-              </Text>
-            </View>
-          )}
+                <View
+                  style={{
+                    paddingBottom: 3,
+                  }}
+                >
+                  <Icon
+                    type="font-awesome5"
+                    name="broadcast-tower"
+                    size={24}
+                    color={
+                      path.includes('admin/communication')
+                        ? '#64e6ba'
+                        : '#a1a3b4'
+                    }
+                    style={{ alignSelf: 'center' }}
+                  />
+                </View>
+                <Text
+                  style={{
+                    marginBottom: 10,
+                    color: path.includes('admin/communication')
+                      ? '#64e6ba'
+                      : '#a1a3b4',
+                    textAlign: 'center',
+                    fontSize: 12,
+                    fontFamily: '"Fira Sans", sans-serif',
+                  }}
+                >
+                  Communication
+                </Text>
+              </View>
+            )}
           {
             // !_isEmpty(salesWorkspaceIds) &&
             // salesWorkspaceIds.includes(workspaceId) &&
@@ -1419,47 +1332,4 @@ const renderAppSidebar = (
   });
 };
 
-const mapStateToProps = ({ sessionData }) => {
-  //@ts-ignore
-  const workSpacesPresentInStore = workspacesOperations.getWorkspacesCount();
-  const authenticationToken = authenticationTokenOperations.getAllTokens();
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const isLoginScreenVisible = !authenticationToken?.token || !user?.mobile;
-  const isSuccess = sessionData?.session?.isSuccess ?? false;
-  const isWorkspaceCreationFlowInApp =
-    sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;
-  const isOnBoarding = sessionData?.session?.isOnBoarding ?? true;
-
-  const threadCount = threadOperations.getTotalCountThreads();
-  const channelCount = channelsOperations.getTotalCountChannels();
-  const isOnBoardingSuccess =
-    sessionData?.session?.isOnBoardingSuccess ?? false;
-
-  if (workspaceData?.timeZone) {
-    moment.tz.setDefault(workspaceData.timeZone);
-  }
-  const isInZonoMoney = workspaceData?.isInZonoMoney;
-
-  return {
-    isLoginScreenVisible,
-    user,
-    workspaceData,
-    workSpacesPresentInStore,
-    isSuccess,
-    isWorkspaceCreationFlowInApp,
-    isOnBoarding,
-    isOnBoardingSuccess,
-    threadCount,
-    channelCount,
-    isInZonoMoney,
-  };
-};
-
-const mapDispatchToProps = {
-  getEkycDetails: ekycOperations.getEkycDetails,
-  getInvoicesDataFromServer: paymentInvoiceOperations.getPaymentInvoiceRecords,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Routes);
+export default Routes;

@@ -1,7 +1,9 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { AppParams, FilterInputs, Miscellaneous, ChannelType } from './model';
+import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
+import { FilterInputs } from '../filter';
+import moment from 'moment';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -18,6 +20,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
+  retryPolicies: {},
 };
 
 export const miscellaneousSlice = createSlice({
@@ -63,9 +66,9 @@ export const miscellaneousSlice = createSlice({
     updateSelectedFilters(state, action: PayloadAction<FilterInputs>) {
       state.selectedFilters = action.payload;
     },
-    updateSearchKey(state, action: PayloadAction<string>) {
-      state.searchKey = action.payload;
-    },
+    // updateSearchKey(state, action: PayloadAction<string>) {
+    //   state.searchKey = action.payload;
+    // },
     updateSelectedChannelWorkspaceID(state, action: PayloadAction<string>) {
       state.selectedChannelWorkspaceID = action.payload;
     },
@@ -78,6 +81,18 @@ export const miscellaneousSlice = createSlice({
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
     },
+    updateRetryPolicy(
+      state,
+      action: PayloadAction<{
+        id: string;
+        params: {
+          count: number;
+          time: number;
+        };
+      }>
+    ) {
+      state.retryPolicies[action.payload.id] = action.payload.params;
+    },
   },
 });
 
@@ -89,11 +104,12 @@ export const {
   updateSellerWebAppTokens,
   updateAppParams,
   updateSelectedFilters,
-  updateSearchKey,
+  // updateSearchKey,
   updateSelectedChannelWorkspaceID,
   openCartModal,
   closeCartModal,
   toggleCartModal,
+  updateRetryPolicy,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -125,11 +141,6 @@ export const getSelectedFilters = createSelector(
   (state) => state.selectedFilters
 );
 
-export const getSearchKey = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.searchKey
-);
-
 export const getSelectedChannelWorkspaceId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedChannelWorkspaceID
@@ -137,4 +148,16 @@ export const getSelectedChannelWorkspaceId = createSelector(
 export const getCartModalState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.cartModalState
+);
+
+export const selectRetryPolicy = createSelector(
+  [getMiscellaneousSliceState, (state, filter) => filter],
+  (miscellaneousState, filter: string) => {
+    return (
+      miscellaneousState.retryPolicies[filter] || {
+        count: 0,
+        time: moment().valueOf(),
+      }
+    );
+  }
 );

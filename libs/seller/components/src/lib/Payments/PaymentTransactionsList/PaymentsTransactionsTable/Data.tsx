@@ -7,13 +7,13 @@ import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
 } from '../../helpers';
-import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
 import { Text } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentModeObj } from '../../constants';
 import _ from 'lodash';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { PaymentsTransactionsEntity } from '@zonofi/seller-rtk-store';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.

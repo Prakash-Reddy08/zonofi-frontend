@@ -1,32 +1,23 @@
 import React, { Suspense } from 'react';
-import {
-  authenticationTokenOperations,
-  getSelectedPrincipal,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { View } from 'react-native';
-import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  getToken,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useRoute } from '@react-navigation/native';
 
-interface CreateSchemeScreenProps {
-  workspaceData: any;
-  token: string;
-  route: any;
-}
-
-const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
-  workspaceData,
-  token,
-  route,
-}) => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-  const linkedWorkspace =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+const CommerceCreateScheme: React.FC = () => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceData = useAppSelector(getWorkspace);
+  const token = useAppSelector(getToken);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const route = useRoute();
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -50,18 +41,18 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
                   </View>
                 }
               >
-                <View style={{ flex: 1, backgroundColor: 'red', height: 600 }}>
+                <View
+                  style={{ flex: 1, backgroundColor: '#000000', height: 600 }}
+                >
                   <CommerceWebApp
                     token={token}
-                    clientWorkspaceId={
-                      route?.params?.salesPage
-                        ? ''
-                        : linkedWorkspace?.clientWorkspaceId
-                    }
+                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    //@ts-ignore
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                    inviteId={selectedPrincipal.inviteId}
-                    principalId={selectedPrincipal.id}
+                    inviteId={selectedPrincipal?.inviteId}
+                    principalId={selectedPrincipal?.id}
                     principalWorkspaceId={
+                      //@ts-ignore
                       route?.params?.salesPage
                         ? workspaceData?.id
                         : linkedWorkspace?.principalWorkspaceId
@@ -77,16 +68,4 @@ const CommerceCreateScheme: React.FC<CreateSchemeScreenProps> = ({
   );
 };
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user?.workspaceId
-  );
-  const token = authenticationTokenOperations.getAllTokens().token;
-
-  return {
-    workspaceData,
-    token,
-  };
-};
-export default connect(mapStateToProps, null)(CommerceCreateScheme);
+export default CommerceCreateScheme;

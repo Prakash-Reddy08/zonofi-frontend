@@ -3,20 +3,18 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ActivityIndicator,
   Modal,
 } from 'react-native';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
   dispatch,
   useAppSelector,
   getCustomerState,
   updateReminderPayload,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
 import { weekDays, monthDays } from './constants';
@@ -269,7 +267,7 @@ const ReminderFrequencyModal = (props) => {
             updateSelectedFrequency(value);
           }}
         >
-          <img src={isSelected ? SVGS.RadioActive : SVGS.RadioInactive} />
+          <img src={isSelected ? SVGS.RadioActive : SVGS.RadioInactive} alt="" />
         </TouchableOpacity>
         <Text
           style={[
@@ -306,6 +304,7 @@ const ReminderFrequencyModal = (props) => {
                 onClick={() => {
                   setShowReminderFrequency(false);
                 }}
+                alt=""
               />
             </View>
           </View>

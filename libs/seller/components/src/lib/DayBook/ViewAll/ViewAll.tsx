@@ -10,10 +10,12 @@ import { useRoute } from '@react-navigation/native';
 import moment from 'moment-timezone';
 import Card from './Card';
 import {
-  getDayBookState,
-  getUserPreferencesState,
+  getDateFilters,
   useAppSelector,
-} from '@zonofi/seller-store';
+  getDueByRoutes,
+  getOutstandingRouteSummary,
+  getOutstandingSummaryOfTeamMember,
+} from '@zonofi/seller-rtk-store';
 import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
@@ -33,10 +35,14 @@ const ViewAll = ({
   isLoading = false,
   ...props
 }) => {
-  const dayBookData = useAppSelector(getDayBookState);
+  const dueByRoutes = useAppSelector(getDueByRoutes);
+  const outstandingSummaryOfTeamMember = useAppSelector(
+    getOutstandingSummaryOfTeamMember
+  );
+  const outstandingRouteSummary = useAppSelector(getOutstandingRouteSummary);
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.selectedDateFilters[props.segment];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[props.segment];
   const { getDateFilter } = useDaybookPage(date);
   const route = useRoute();
   const isTeamRoute = route?.name === 'teamCollection';
@@ -125,32 +131,22 @@ const ViewAll = ({
           <View style={styles.summaryCard2}>
             <Card
               title={'Team Members'}
-              amount={
-                dayBookData?.outstandingSummaryOfTeamMember?.totalTeamMembers ??
-                0
-              }
+              amount={outstandingSummaryOfTeamMember?.totalTeamMembers ?? 0}
               color={DashboardColors.zonoWhite}
             />
             <Card
               title={'Customers'}
-              amount={
-                dayBookData?.outstandingSummaryOfTeamMember?.totalCustomers ?? 0
-              }
+              amount={outstandingSummaryOfTeamMember?.totalCustomers ?? 0}
               color={DashboardColors.ZonoNeoBlue}
             />
             <Card
               title={'Invoices Due'}
-              amount={
-                dayBookData?.outstandingSummaryOfTeamMember?.totalDueInvoices ??
-                0
-              }
+              amount={outstandingSummaryOfTeamMember?.totalDueInvoices ?? 0}
               color={DashboardColors.zonoMellowYellow}
             />
             <Card
               title={'Amount Due'}
-              amount={
-                dayBookData?.outstandingSummaryOfTeamMember?.totalDueAmount ?? 0
-              }
+              amount={outstandingSummaryOfTeamMember?.totalDueAmount ?? 0}
               color={DashboardColors.zonoBrightRed}
             />
           </View>
@@ -167,9 +163,7 @@ const ViewAll = ({
           <View style={styles.summaryCard2}>
             <CardName
               title={'Route Name'}
-              subTitle={
-                dayBookData?.outstandingRouteSummary?.summary?.routeName ?? '-'
-              }
+              subTitle={outstandingRouteSummary?.summary?.routeName ?? '-'}
               address={''}
               color={DashboardColors.zonoWhite}
             />
@@ -180,14 +174,13 @@ const ViewAll = ({
             /> */}
             <Card
               title={'No of Invoices'}
-              amount={dayBookData?.outstandingRouteSummary?.totalInvoices ?? 0}
+              amount={outstandingRouteSummary?.totalInvoices ?? 0}
               color={DashboardColors.ZonoPrimeGreen}
             />
             <Card
               title={'Due Amount'}
               amount={
-                dayBookData?.outstandingRouteSummary?.summary
-                  ?.totalUnpaidInvoiceAmount ?? 0
+                outstandingRouteSummary?.summary?.totalUnpaidInvoiceAmount ?? 0
               }
               color={DashboardColors.zonoBrightRed}
             />
@@ -218,22 +211,22 @@ const ViewAll = ({
         <View style={styles.summaryCard}>
           <Card
             title={'No of Routes'}
-            amount={dayBookData?.dueByRoutes?.totalRoutes ?? 0}
+            amount={dueByRoutes?.totalRoutes ?? 0}
             color={Colors.zonoWhite}
           />
           <Card
             title={'Customers'}
-            amount={dayBookData?.dueByRoutes?.totalCustomers ?? 0}
+            amount={dueByRoutes?.totalCustomers ?? 0}
             color={Colors.zonoBrightRed}
           />
           <Card
             title={'Invoices'}
-            amount={dayBookData?.dueByRoutes?.totalDueInvoices ?? 0}
+            amount={dueByRoutes?.totalDueInvoices ?? 0}
             color={Colors.zonoMellowYellow}
           />
           <Card
             title={'Due Amount'}
-            amount={dayBookData?.dueByRoutes?.totalDueAmount ?? 0}
+            amount={dueByRoutes?.totalDueAmount ?? 0}
             color={Colors.zonoBrightRed}
           />
         </View>

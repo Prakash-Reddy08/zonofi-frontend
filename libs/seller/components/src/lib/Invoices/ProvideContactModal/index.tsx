@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -11,6 +12,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../Assets';
 import { BlurView } from '../../BlurView';
+import { useUpdateMobileNumberMutation } from '@zonofi/seller-rtk-store';
 
 export interface CustomerData {
   name: string;
@@ -22,7 +24,6 @@ export interface ProvideContactModalProps {
   setShowModal: (state: boolean) => void;
   handleShareClick: (canSend: boolean) => void;
   customerData: CustomerData;
-  updatePhone: any;
 }
 
 const MOBILE_DIGITS = 10;
@@ -32,9 +33,9 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   setShowModal,
   handleShareClick,
   customerData,
-  updatePhone,
 }) => {
   const [phone, setPhone] = useState('');
+  const [updatePhone, updatePhoneRes] = useUpdateMobileNumberMutation();
 
   const formatPhone = (rawPhone) => {
     let phone = rawPhone.match(/\d+/g) || [];
@@ -46,13 +47,13 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   };
 
   const handleUpdateAndShareClick = async (phoneNumber: string) => {
-    const response = await updatePhone({
+    await updatePhone({
       inviteId: customerData.inviteId,
       senderWorkspaceId: customerData.workspaceId,
       phone: phoneNumber,
     });
 
-    handleShareClick(response?.status === 200);
+    handleShareClick(updatePhoneRes?.isSuccess);
 
     setShowModal(false);
   };

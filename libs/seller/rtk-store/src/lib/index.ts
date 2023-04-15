@@ -14,7 +14,7 @@ export * from './events';
 export * from './user-preference';
 export * from './customer-channel-groups';
 export * from './customer-group-groups';
-
+export * from './customers';
 export * from './messages';
 export * from './invite';
 export * from './onboarding';
@@ -31,3 +31,7 @@ export * from './schemes';
 export * from './threads';
 export * from './cfa';
 export * from './division';
+export * from './session';
+export * from './filter';
+export * from './hierarchy';
+export * from './imports';

@@ -2,7 +2,7 @@ import { SelectHiearachy } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const SelectHiearachyLayout = (props) => {
+export const SelectHiearachyLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ export const SelectHiearachyLayout = (props) => {
         flex: 1,
       }}
     >
-      <SelectHiearachy {...props} />
+      <SelectHiearachy />
     </LinearGradient>
   );
 };

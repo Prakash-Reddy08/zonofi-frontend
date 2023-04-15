@@ -20,6 +20,8 @@ export interface Workspace {
   client: Client[];
   principal: Principal[];
   role: string;
+  isInZonoMoney?: boolean;
+  isPaymentInvoicesAvailable?: boolean;
 }
 
 export interface Address {
@@ -146,5 +148,5 @@ export interface WorkspacePostRequest {
   gstin?: string;
   spaceName: string;
   companyEmail?: string;
-  principal: string[];
+  principal?: string[];
 }

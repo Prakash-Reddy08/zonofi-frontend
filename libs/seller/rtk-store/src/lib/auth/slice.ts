@@ -1,14 +1,14 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { RootState } from '../../lib';
+import { CreateUserResponse, RootState } from '../../lib';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, User } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
 export interface UserAuthState {
-  userData?: User;
+  userData: User;
   isAuthenticated: boolean;
   error?: string;
   token?: string;
@@ -20,6 +20,18 @@ export interface UserAuthState {
 }
 
 export const initialUserAuthState: UserAuthState = {
+  userData: {
+    mobile: '',
+    firstName: '',
+    lastName: '',
+    id: '',
+    role: '',
+    userType: '',
+    token: '',
+    refreshToken: '',
+    isVerified: false,
+    integrationToken: '',
+  },
   isAuthenticated: false,
   otp: '',
   feedsScreenLastVisitedTime: 0,
@@ -36,7 +48,7 @@ export const userSlice = createSlice({
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
       state.userData = action.payload;
-      // state.token = action.payload.token;
+      state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
@@ -46,6 +58,7 @@ export const userSlice = createSlice({
     logOut(state) {
       state.isAuthenticated = initialUserAuthState.isAuthenticated;
       state.otp = initialUserAuthState.otp;
+      state.token = initialUserAuthState.token;
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
     },
@@ -65,9 +78,11 @@ export const userSlice = createSlice({
     updateLastMessageTimeToken(state, action: PayloadAction<number>) {
       state.lastMessageTimeToken = action?.payload;
     },
-
     addToken(state, action: PayloadAction<string>) {
       state.token = action?.payload;
+    },
+    updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
+      state.userData = { ...state.userData, ...action.payload };
     },
   },
   extraReducers: (builder) => {
@@ -89,6 +104,10 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.loginOnBehalf.matchFulfilled,
+      (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
+    );
   },
 });
 
@@ -104,6 +123,7 @@ export const {
   storeFCMToken,
   updateToken,
   addToken,
+  updateUser,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -132,4 +152,11 @@ export const getLastMessageTimeToken = createSelector(
 export const getFCMToken = createSelector(
   getUserAuthState,
   (state) => state.fcmToken
+);
+
+export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getIsAuthenticated = createSelector(
+  getUserAuthState,
+  (state) => state.isAuthenticated
 );

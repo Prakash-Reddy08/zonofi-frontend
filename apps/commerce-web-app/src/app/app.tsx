@@ -15,7 +15,6 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
-import { ToastComponent } from '@zonofi/seller-design-system';
 import { OrderCartModal } from '@zonofi/commerce-order-stack';
 
 const App = ({
@@ -66,7 +65,6 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
-          <ToastComponent />
           <OrderCartModal />
         </PersistGate>
       </Provider>

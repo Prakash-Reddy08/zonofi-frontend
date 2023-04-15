@@ -101,3 +101,54 @@ export interface BusinessAddress {
 export interface AcceptInviteResponse {
   success: boolean;
 }
+
+export interface CustomerInviteResponse {
+  inviteId: string;
+  seller: InviteSeller;
+  buyer: InviteBuyer;
+}
+
+export interface InviteSeller {
+  workspaceId: string;
+  name: string;
+  shortName?: string;
+  address?: any;
+  phone: string;
+  userId?: string;
+}
+
+export interface InviteBuyer {
+  workspaceId: string;
+  name: string;
+  address?: any;
+  phone: string;
+  customerCode?: string;
+  userId?: string;
+}
+
+export interface PrincipalInviteObject {
+  address: null;
+  businessPAN: string | null;
+  companyName: string | null;
+  createdDate: string | null;
+  customerGroups: any;
+  distributorCode: string | null;
+  gstin: string | null;
+  physicalAddress: string | null;
+  postalCode: string | null;
+  profilePic: null;
+  senderUserId: string | null;
+  senderWorkspaceId: string | null;
+  spaceName: null;
+  status: string | null;
+  success: string | null;
+  updatedDate: string | null;
+  workspaceMembersCount: number;
+  name: string | null;
+  phone: string | null;
+  id: string | null;
+  stateId: string | null;
+  countryId: string | null;
+  email: string | null;
+  cityName: string | null;
+}

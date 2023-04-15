@@ -1,9 +1,8 @@
 import { ReduxContainerInvoiceScreen } from '@zonofi/seller-components';
 import React from 'react';
-import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const InvoiceLayout = (props) => {
+export const InvoiceLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -13,7 +12,7 @@ export const InvoiceLayout = (props) => {
         flex: 1,
       }}
     >
-      <ReduxContainerInvoiceScreen {...props} />
+      <ReduxContainerInvoiceScreen />
     </LinearGradient>
   );
 };

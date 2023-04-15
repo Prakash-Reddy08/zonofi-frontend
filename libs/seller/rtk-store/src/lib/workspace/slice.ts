@@ -3,13 +3,16 @@ import { RootState } from '../root';
 import { Workspace, Principal } from './model';
 import { workspaceApi } from './api';
 import _ from 'lodash';
+import { kycApi } from '../kyc';
+import { KYCStatus } from '@zonofi/shared';
+import { invoiceApi } from '../invoice';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
-interface workspaceState {
+export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  selectedPrincipal?: Principal;
+  selectedPrincipal: Principal | undefined;
 }
 export const initialWorkspaceState: workspaceState = {
   workspace: {
@@ -70,14 +73,12 @@ export const workspaceSlice = createSlice({
     selectPrincipal(state, action: PayloadAction<Principal>) {
       state.selectedPrincipal = action?.payload;
     },
-  },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      workspaceApi.endpoints.getWorkspace.matchFulfilled,
-      (state, action) => {
-        workspaceSlice.caseReducers.addWorkspace(state, action);
-      }
-    );
+    updateIsInZonoMoney(state, action: PayloadAction<boolean>) {
+      state.workspace.isInZonoMoney = action.payload;
+    },
+    updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
+      state.workspace.isPaymentInvoicesAvailable = action.payload;
+    },
   },
 });
 

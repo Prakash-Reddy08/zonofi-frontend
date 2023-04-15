@@ -1,9 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Ekyc } from '@zonofi/seller-components';
 
-export const EkycDetailsLayout = (props) => {
+export const EkycDetailsLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -13,7 +12,7 @@ export const EkycDetailsLayout = (props) => {
         flex: 1,
       }}
     >
-      <Ekyc {...props} />
+      <Ekyc />
     </LinearGradient>
   );
 };

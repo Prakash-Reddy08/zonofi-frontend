@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { FastImage, mediaService, hash } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import Icon from 'react-native-easy-icon';
+import { hash } from '@zonofi/seller-utilities';
+import { FastImage } from '@zonofi/shared';
 
 const CustomAvatar = (props) => {
   const theme = useTheme();
-  const { userName, style, source, title, titleStyle, channelThreadCheck, skipDownload = false} =
-    props;
+  const {
+    userName,
+    style,
+    source,
+    title,
+    titleStyle,
+    channelThreadCheck,
+    skipDownload = false,
+  } = props;
   useEffect(() => {
     if (!_isEmpty(source) && !skipDownload) {
       downloadMedia();
     }
-    if(skipDownload){
+    if (skipDownload) {
       setUri(source);
     }
   }, [source]);
@@ -47,7 +55,7 @@ const CustomAvatar = (props) => {
     if (source.userID) {
       mediaItem.destination = 'users';
     }
-    mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
+    // mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
   };
 
   const onSuccessWeb = (url) => {
@@ -60,7 +68,7 @@ const CustomAvatar = (props) => {
     console.log('error');
   };
 
-  let bgColor = colors[hash(userName)];
+  let bgColor = colors[hash(userName, colors.length)];
   const renderImage = () => {
     if (!_isEmpty(source)) {
       return (

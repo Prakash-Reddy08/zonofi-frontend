@@ -1,5 +1,4 @@
-import { Invoice } from '../invoice';
-
+import { Invoice, InvoicesEntity } from '../invoice';
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;
@@ -218,37 +217,39 @@ export interface OfflinePaymentDetails {
   createdDate: string;
   updatedDate: string;
   sellerWorkspaceId: string;
-  buyerWorkspaceId: any;
+  buyerWorkspaceId: string;
   inviteId: string;
   paymentDate: string;
   amountPaid: number;
   allocatedAmount: number;
   currencyCode: string;
   status: string;
-  subStatus: any;
+  subStatus: string;
   paymentType: string;
   paymentMode: string;
-  paymentProvider: any;
-  proofOfPayment: any;
-  approvedBy: any;
+  paymentProvider: string;
+  proofOfPayment: string;
+  approvedBy: string;
   createdBy: string;
   paymentRefCode: string;
   instrumentNumber: string;
-  instrumentDate: any;
+  instrumentDate: string;
   bankName: string;
-  bankAccountNumber: any;
-  bankReference: any;
-  channel: any;
-  cardNumber: any;
-  cardNetwork: any;
-  cardType: any;
-  bankCode: any;
-  upiId: any;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  bankCode: string;
+  upiId: string;
   narration: string;
   source: string;
+  isAllocated: boolean;
   teamMemberId: string;
   paymentInvoiceMap: PaymentInvoiceMap[];
   paymentSettleMent: any;
+  teamMemberName: string;
   statusCode: number;
   responseStatus: string;
 }
@@ -315,11 +316,11 @@ export interface RecordPaymentRequest {
   inviteId: string;
   amountPaid: number;
   currencyCode: string;
-  automatedInvoiceClearance: boolean;
+  automatedInvoiceClearance?: boolean;
   // invoice: Invoices[];
   paymentMode: string;
   paymentRefCode?: string;
-  paymentDate: string;
+  paymentDate?: string;
   instrumentNumber?: string;
   instrumentDate?: string;
   bankName?: string;
@@ -484,4 +485,905 @@ export interface CustomerPaymentFilter {
     key: string;
   };
   InvoiceNumber?: string;
+}
+
+export interface Settlements {
+  settlements: Settlement[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Settlement {
+  id: string;
+  settlementDate: string | null;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null | string;
+  inviteId: string;
+  settlementStatus: string;
+  settlementUtr: string;
+  settlementAmount: number;
+  transferUtr: string;
+  transferId: string;
+  paymentsSettledCount: number;
+  payments: SettlementPayment[];
+}
+
+export interface SettlementPayment {
+  id: string;
+  paymentRequestId: string;
+  customerName: string;
+  customerCode: string;
+  paymentDate: string;
+  paymentRefCode: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  upiId: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null | string;
+  status: string;
+  subStatus: string;
+  createdDate: string;
+  updatedDate: string;
+  currencyCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  narration?: string;
+  teamMemberId?: string;
+  teamMemberName?: string;
+  source: string;
+}
+
+export interface SettlementRequest {
+  startDate: string;
+  endDate: string;
+  pageSize: number;
+  pageNo: number;
+  sellerWorkspaceId: string;
+  includePayments: boolean;
+}
+
+export interface ReceivedPaymentsRequest {
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  startDate: string;
+  endDate: string;
+  sortBy: string;
+  sortDirection: string;
+}
+
+export interface ReceivedPaymentsReponse {
+  records: ReceivedPaymentsRecord[];
+  summary: ReceivedPaymentsSummary;
+  startRecord: number;
+  endRecord: number;
+  total: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface ReceivedPaymentsRecord {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  receivedDate: string;
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  collectionAgentTeamMemberId: string;
+  totalAmountReceived: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+  narration: string;
+  cashierTeamMemberName: string;
+  collectionAgentTeamMemberName: string;
+  noOfPayments: number;
+  isSelected?: boolean;
+}
+
+export interface ReceivedPaymentsSummary {
+  narration?: string;
+  totalAmountReceived: number;
+  totalNoOfPayments: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+}
+
+export interface RecivedPayment {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  receivedDate: Date;
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  collectionAgentTeamMemberId: string;
+  totalAmountReceived: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+  narration: string;
+  cashierTeamMemberName: string;
+  collectionAgentTeamMemberName: string;
+  payments: RecivedPaymentList[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface RecivedPaymentList {
+  id: string;
+  paymentRefCode: string;
+  amount: number;
+  paymentMode: string;
+  paymentDate: Date;
+  inviteId: string;
+  invoiceNumber: string[];
+  noOfInvoices: number;
+  customerName: string;
+  narration: string;
+}
+interface PaymentErrorDetails {
+  orderAmount?: string;
+  orderId?: string;
+  paymentMode?: string;
+  referenceId?: string;
+  signature?: string;
+  txMsg?: string;
+  txStatus?: string;
+  txTime?: string;
+}
+
+export interface PaymentsTransactionsEntity {
+  id: string;
+  transactionId?: number;
+  customerName: string;
+  transactionDate?: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  paymentRefCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  narration?: string;
+  inviteId: string;
+  workspaceId?: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  invoices?: string[] | PaymentInvoices[];
+  paymentInvoiceMap?: { invoice: InvoicesEntity; amountCleared: number }[];
+  teamMemberId?: string;
+  channel?: string;
+  cardNumber?: string;
+  cardNetwork?: string;
+  cardType?: string;
+  upiId?: string;
+  bankAccountNumber?: string;
+  bankCode?: string;
+  paymentId?: string;
+  cardCountry?: string;
+  collectedBy?: string;
+  paymentDate?: string;
+  errorDetails?: {
+    responseCode: string;
+    paymentResponseMsg: string;
+    paymentResponse: PaymentErrorDetails;
+  };
+  bankReference?: string;
+  paymentSettleMent?: {
+    id: string;
+    settlementAmount: number;
+    settlementStatus: string;
+    settlementUtr: string;
+  };
+}
+
+export interface RecordDetails {
+  id?: string;
+  customerName?: string;
+  sellerWorkspaceId: string;
+  inviteId: string;
+  date: string;
+  paymentMode: string;
+  paymentType?: string;
+  amountPaid: number;
+  currencyCode: string;
+  invoice: { invoiceId: string }[];
+  invoicesWithDetail?: InvoicesEntity[];
+  instrumentNumber?: string;
+  paymentRefCode?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  narration?: string;
+  status?: string;
+  paymentId?: string;
+  teamMemberId?: string;
+  automatedInvoiceClearance?: boolean;
+  channel?: string;
+  cardNumber?: string;
+  cardNetwork?: string;
+  cardType?: string;
+  upiId?: string;
+  bankCode?: string;
+  collectedBy?: string;
+  errorDetails?: {
+    responseCode: string;
+    paymentResponseMsg: string;
+    paymentResponse: PaymentErrorDetails;
+  };
+  bankReference?: string;
+  paymentDate?: string;
+  paymentTransactionId?: string;
+  paymentSettleMent?: {
+    id: string;
+    settlementAmount: number;
+    settlementStatus: string;
+    settlementUtr: string;
+    transferUtr?: string;
+  };
+}
+export interface UpdatePaymentRequest {
+  id?: string;
+  customerName?: string;
+  sellerWorkspaceId: string;
+  inviteId: string;
+  date: string;
+  paymentDate?: string;
+  paymentMode: string;
+  paymentType?: string;
+  amountPaid: number;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  paymentRefCode?: string;
+  bankName?: string;
+  currencyCode?: string;
+  narration?: string;
+  invoice?: UpdatedInvoice[];
+  invoicesWithDetail?: InvoicesWithDetail[] | InvoicesEntity[];
+  status?: string;
+  paymentId?: string;
+  teamMemberId?: string;
+  automatedInvoiceClearance?: boolean;
+  paymentTransactionId?: string;
+}
+
+export interface UpdatedInvoice {
+  invoiceId: string;
+}
+
+export interface InvoicesWithDetail {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount?: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration?: null;
+  workspaceId: string;
+  inviteId: string;
+  docs?: null;
+  info?: null;
+  url?: null;
+  linkedWorkspacesId: string;
+  locationId?: null;
+  amountCleared: number;
+  pendingAmount: string;
+  isSelected: boolean;
+}
+
+export interface UpdatePaymentResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null;
+  inviteId: string;
+  paymentDate: Date;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: null;
+  proofOfPayment: null;
+  approvedBy: null;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: Date;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: null;
+  channel: null;
+  cardNumber: null;
+  cardNetwork: null;
+  cardType: null;
+  bankCode: null;
+  upiId: null;
+  narration: string;
+  source: string;
+  isAllocated: boolean;
+  teamMemberId: string;
+  paymentRequest: any[];
+  invoices: PaidInvoice[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaidInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: null;
+  workspaceId: string;
+  inviteId: string;
+  docs: null;
+  info: null;
+  url: null;
+  linkedWorkspacesId: string;
+  locationId: null;
+}
+
+export interface PaymentsInvoicesEntity {
+  id: string;
+  dueDate: string;
+  invoiceNumber: string;
+  amount: number;
+  amountPaid: number;
+  amountSettled: number;
+  amountPending: number;
+  isSelected: boolean;
+}
+
+export interface SelectedTeamMemberForReceivePayments {
+  teamMemberId: string;
+  teamMemberName: string;
+  selectedReceiveDate: string;
+  cashierId: string;
+  cashierName: string;
+}
+
+export interface EditedDetails {
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  paymentTransactionsNarration: PaymentTransactionsNarration[];
+  totalReceivingAmount: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByUPI: number;
+  narration: string;
+  paymentReceivedId?: string;
+  collectionAgentTeamMemberId?: string;
+}
+
+export interface PaymentTransactionsNarration {
+  paymentTransactionId: string;
+  narration: string;
+}
+
+export interface TeamMemberPaymentsTransactionsEntity {
+  id: string;
+  amountPaid?: number;
+  narration: string;
+  invoices?: InvoicesRecords[];
+  paymentDate: string;
+  amount?: number;
+  paymentMode: string;
+  paymentRefCode: string;
+  customerName: string;
+  invoiceNumber?: string[];
+  noOfInvoices?: number;
+  isSelected?: boolean;
+}
+
+export interface InvoicesRecords {
+  id: string;
+  docNumber?: string;
+}
+
+export interface Settlements {
+  settlements: Settlement[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Settlement {
+  id: string;
+  settlementDate: string | null;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null | string;
+  inviteId: string;
+  settlementStatus: string;
+  settlementUtr: string;
+  settlementAmount: number;
+  transferUtr: string;
+  transferId: string;
+  paymentsSettledCount: number;
+  payments: SettlementPayment[];
+}
+
+export interface SettlementPayment {
+  id: string;
+  paymentRequestId: string;
+  customerName: string;
+  customerCode: string;
+  paymentDate: string;
+  paymentRefCode: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  upiId: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null | string;
+  status: string;
+  subStatus: string;
+  createdDate: string;
+  updatedDate: string;
+  currencyCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  narration?: string;
+  teamMemberId?: string;
+  teamMemberName?: string;
+  source: string;
+}
+
+export interface SettlementRequest {
+  startDate: string;
+  endDate: string;
+  pageSize: number;
+  pageNo: number;
+  sellerWorkspaceId: string;
+  includePayments: boolean;
+}
+
+export interface ReceivedPaymentsRequest {
+  sellerWorkspaceId: string;
+  pageNo: number;
+  pageSize: number;
+  startDate: string;
+  endDate: string;
+  sortBy: string;
+  sortDirection: string;
+}
+
+export interface ReceivedPaymentsReponse {
+  records: ReceivedPaymentsRecord[];
+  summary: ReceivedPaymentsSummary;
+  startRecord: number;
+  endRecord: number;
+  total: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface ReceivedPaymentsRecord {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  receivedDate: string;
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  collectionAgentTeamMemberId: string;
+  totalAmountReceived: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+  narration: string;
+  cashierTeamMemberName: string;
+  collectionAgentTeamMemberName: string;
+  noOfPayments: number;
+  isSelected?: boolean;
+}
+
+export interface ReceivedPaymentsSummary {
+  narration?: string;
+  totalAmountReceived: number;
+  totalNoOfPayments: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+}
+
+export interface RecivedPayment {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  receivedDate: Date;
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  collectionAgentTeamMemberId: string;
+  totalAmountReceived: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByOthers: number;
+  narration: string;
+  cashierTeamMemberName: string;
+  collectionAgentTeamMemberName: string;
+  payments: RecivedPaymentList[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface RecivedPaymentList {
+  id: string;
+  paymentRefCode: string;
+  amount: number;
+  paymentMode: string;
+  paymentDate: Date;
+  inviteId: string;
+  invoiceNumber: string[];
+  noOfInvoices: number;
+  customerName: string;
+  narration: string;
+}
+interface PaymentErrorDetails {
+  orderAmount?: string;
+  orderId?: string;
+  paymentMode?: string;
+  referenceId?: string;
+  signature?: string;
+  txMsg?: string;
+  txStatus?: string;
+  txTime?: string;
+}
+
+export interface PaymentsTransactionsEntity {
+  id: string;
+  transactionId?: number;
+  customerName: string;
+  transactionDate?: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  paymentRefCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  narration?: string;
+  inviteId: string;
+  workspaceId?: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  invoices?: string[] | PaymentInvoices[];
+  paymentInvoiceMap?: { invoice: InvoicesEntity; amountCleared: number }[];
+  teamMemberId?: string;
+  channel?: string;
+  cardNumber?: string;
+  cardNetwork?: string;
+  cardType?: string;
+  upiId?: string;
+  bankAccountNumber?: string;
+  bankCode?: string;
+  paymentId?: string;
+  cardCountry?: string;
+  collectedBy?: string;
+  paymentDate?: string;
+  errorDetails?: {
+    responseCode: string;
+    paymentResponseMsg: string;
+    paymentResponse: PaymentErrorDetails;
+  };
+  bankReference?: string;
+  paymentSettleMent?: {
+    id: string;
+    settlementAmount: number;
+    settlementStatus: string;
+    settlementUtr: string;
+  };
+}
+
+export interface RecordDetails {
+  id?: string;
+  customerName?: string;
+  sellerWorkspaceId: string;
+  inviteId: string;
+  date: string;
+  paymentMode: string;
+  paymentType?: string;
+  amountPaid: number;
+  currencyCode: string;
+  invoice: { invoiceId: string }[];
+  invoicesWithDetail?: InvoicesEntity[];
+  instrumentNumber?: string;
+  paymentRefCode?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  narration?: string;
+  status?: string;
+  paymentId?: string;
+  teamMemberId?: string;
+  automatedInvoiceClearance?: boolean;
+  channel?: string;
+  cardNumber?: string;
+  cardNetwork?: string;
+  cardType?: string;
+  upiId?: string;
+  bankCode?: string;
+  collectedBy?: string;
+  errorDetails?: {
+    responseCode: string;
+    paymentResponseMsg: string;
+    paymentResponse: PaymentErrorDetails;
+  };
+  bankReference?: string;
+  paymentDate?: string;
+  paymentTransactionId?: string;
+  paymentSettleMent?: {
+    id: string;
+    settlementAmount: number;
+    settlementStatus: string;
+    settlementUtr: string;
+    transferUtr?: string;
+  };
+}
+export interface UpdatePaymentRequest {
+  id?: string;
+  customerName?: string;
+  sellerWorkspaceId: string;
+  inviteId: string;
+  date: string;
+  paymentDate?: string;
+  paymentMode: string;
+  paymentType?: string;
+  amountPaid: number;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  paymentRefCode?: string;
+  bankName?: string;
+  currencyCode?: string;
+  narration?: string;
+  invoice?: UpdatedInvoice[];
+  invoicesWithDetail?: InvoicesWithDetail[] | InvoicesEntity[];
+  status?: string;
+  paymentId?: string;
+  teamMemberId?: string;
+  automatedInvoiceClearance?: boolean;
+  paymentTransactionId?: string;
+}
+
+export interface UpdatedInvoice {
+  invoiceId: string;
+}
+
+export interface InvoicesWithDetail {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount?: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration?: null;
+  workspaceId: string;
+  inviteId: string;
+  docs?: null;
+  info?: null;
+  url?: null;
+  linkedWorkspacesId: string;
+  locationId?: null;
+  amountCleared: number;
+  pendingAmount: string;
+  isSelected: boolean;
+}
+
+export interface UpdatePaymentResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: null;
+  inviteId: string;
+  paymentDate: Date;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: null;
+  proofOfPayment: null;
+  approvedBy: null;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: Date;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: null;
+  channel: null;
+  cardNumber: null;
+  cardNetwork: null;
+  cardType: null;
+  bankCode: null;
+  upiId: null;
+  narration: string;
+  source: string;
+  isAllocated: boolean;
+  teamMemberId: string;
+  paymentRequest: any[];
+  invoices: PaidInvoice[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaidInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: null;
+  workspaceId: string;
+  inviteId: string;
+  docs: null;
+  info: null;
+  url: null;
+  linkedWorkspacesId: string;
+  locationId: null;
+}
+
+export interface PaymentsInvoicesEntity {
+  id: string;
+  dueDate: string;
+  invoiceNumber: string;
+  amount: number;
+  amountPaid: number;
+  amountSettled: number;
+  amountPending: number;
+  isSelected: boolean;
+}
+
+export interface SelectedTeamMemberForReceivePayments {
+  teamMemberId: string;
+  teamMemberName: string;
+  selectedReceiveDate: string;
+  cashierId: string;
+  cashierName: string;
+}
+
+export interface EditedDetails {
+  sellerWorkspaceId: string;
+  cashierTeamMemberId: string;
+  paymentTransactionsNarration: PaymentTransactionsNarration[];
+  totalReceivingAmount: number;
+  totalAmountByCash: number;
+  totalAmountByCheque: number;
+  totalAmountByUPI: number;
+  narration: string;
+  paymentReceivedId?: string;
+  collectionAgentTeamMemberId?: string;
+}
+
+export interface PaymentTransactionsNarration {
+  paymentTransactionId: string;
+  narration: string;
+}
+
+export interface TeamMemberPaymentsTransactionsEntity {
+  id: string;
+  amountPaid?: number;
+  narration: string;
+  invoices?: InvoicesRecords[];
+  paymentDate: string;
+  amount?: number;
+  paymentMode: string;
+  paymentRefCode: string;
+  customerName: string;
+  invoiceNumber?: string[];
+  noOfInvoices?: number;
+  isSelected?: boolean;
+}
+
+export interface InvoicesRecords {
+  id: string;
+  docNumber?: string;
+}
+
+export interface GraphRequest {
+  startDate: string;
+  endDate: string;
+  workspaceId: string;
+}
+
+interface PaymentModeGraphData {
+  countTransactions: number;
+  valueTransactions: number;
+  paymentMode: string;
+}
+export type PaymentModeGraphResponse = Array<PaymentModeGraphData>;
+
+export interface CustomerTransactionsGraphData {
+  xAxis: string;
+  fromDate: string;
+  toDate: string;
+  countTransactions: number;
+  valueTransactions: number;
+}
+
+export type CustomerTransactionsGraphResponse =
+  Array<CustomerTransactionsGraphData>;
+
+export interface PaymentPreferencesResponse {
+  linkSetting: PaymentPreferences;
+  statusCode: number;
+  responseStatus: string;
+  message?: string;
+}
+
+interface PaymentPreferences {
+  sellerWorkspaceId?: string;
+  expiry?: number;
+  upi: boolean;
+  netBanking: boolean;
+  wallet: boolean;
+  creditCard: boolean;
+  debitCard: boolean;
 }

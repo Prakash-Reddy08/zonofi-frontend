@@ -2,35 +2,39 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme, Button } from 'react-native-paper';
-import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { isWeb } from '@zonofi/seller-helpers';
-import { useLinkTo } from '@react-navigation/native';
-import { hierarchyOperations, userOperations } from '@zonofi/seller-store';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+import {
+  getHierarchyItems,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetHierarchyListQuery,
+} from '@zonofi/seller-rtk-store';
 
-const SelectHiearachy = (props) => {
+const SelectHiearachy = () => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
-  const { workspaceId } = props;
   const [hiearachyId, setHiearachyId] = useState();
   const [isLoading, setLoading] = useState(false);
-
-  const inviteId = props?.route?.params?.id;
-  const senderWorkspaceId = props?.route?.params?.senderWorkspaceId;
-  const teamMemberPage = props?.route?.params?.teammember
-    ? 'team member'
-    : 'customer';
-  const from = props?.route?.params?.from;
-
+  const route = useRoute() as any;
+  const inviteId = route?.params?.id;
+  const senderWorkspaceId = route?.params?.senderWorkspaceId;
+  const teamMemberPage = route?.params?.teammember ? 'team member' : 'customer';
+  const from = route?.params?.from;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const hierarchyList = getHierarchyItems();
+  const navigation = useNavigation();
   useEffect(() => {
     buildData();
   }, []);
 
   const buildData = () => {
-    props.getHierarchyList({ workspaceId: workspaceId });
+    getHierarchyList({ workspaceId: workspaceId });
   };
 
   const secondaryHeader = (HeadText, subText) => {
@@ -263,9 +267,9 @@ const SelectHiearachy = (props) => {
     >
       <CustomersListHeaderWeb
         title={'Select a hiearachy'}
-        goBack={() => props.navigation.goBack()}
+        goBack={() => navigation.goBack()}
       />
-      {renderHiearachyGroupSelect(props.hierarchyList)}
+      {renderHiearachyGroupSelect(hierarchyList)}
     </LinearGradient>
   );
 };
@@ -335,17 +339,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  let user = userOperations.getUser();
-
-  return {
-    workspaceId: user?.workspaceId,
-    hierarchyList: hierarchyOperations.getHierarchyItems(),
-  };
-};
-
-const mapDispatchToProps = {
-  getHierarchyList: hierarchyOperations.getHierarchyList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SelectHiearachy);
+export default SelectHiearachy;

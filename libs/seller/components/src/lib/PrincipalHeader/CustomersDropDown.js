@@ -9,36 +9,28 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../CustomAvatar';
 import { CheckCircleIcon, CircleIcon } from '../Icons';
-import { imageTitle } from '@zonofi/seller-helpers';
+import { useRoute } from '@react-navigation/native';
+import { SVGS } from '../Assets';
 import {
   dispatch,
   updateSelectedPrincipal,
-  getSelectedPrincipal,
-  useAppSelector,
-} from '@zonofi/seller-store';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-
-import { SVGS } from '../Assets';
+  useLazyGetPartyLedgerQuery,
+} from '@zonofi/seller-rtk-store';
+import { imageTitle } from '@zonofi/shared';
 
 const CustomersDropDown = (props) => {
-  const {
-    getLedgerPartyList,
-    selectedLinkedWorkSpace,
-    show,
-    setShow,
-    disable,
-    workspaceId,
-  } = props;
+  const { selectedLinkedWorkSpace, show, setShow, disable, workspaceId } =
+    props;
 
   const [data, setData] = useState();
   const route = useRoute();
-
+  const [getLedgerPartyList, response] = useLazyGetPartyLedgerQuery();
   React.useEffect(() => {
     const getData = async () => {
-      const response = await getLedgerPartyList({
+      await getLedgerPartyList({
         workspaceId: workspaceId,
       });
-      if (response?.status === 200) {
+      if (response?.isSuccess) {
         setData(response.data.clients);
       }
     };
@@ -51,7 +43,7 @@ const CustomersDropDown = (props) => {
         updateSelectedPrincipal({
           customerName: data[0].customerName,
           id: data[0].id,
-          workspaceId: data[0]?.clientWorkspaceId,
+          workspaceId: data[0]?.invitedWorkspaceId,
         })
       );
     }
@@ -164,7 +156,7 @@ const CustomersDropDown = (props) => {
                         updateSelectedPrincipal({
                           customerName: el.customerName,
                           id: el.id,
-                          workspaceId: el?.clientWorkspaceId,
+                          workspaceId: el?.invitedWorkspaceId,
                         })
                       );
                       setShow(!show);

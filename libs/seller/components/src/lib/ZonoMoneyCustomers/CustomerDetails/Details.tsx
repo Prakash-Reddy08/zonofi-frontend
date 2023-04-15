@@ -5,20 +5,20 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import moment from 'moment-timezone';
+
 import {
-  customerOperations,
   getCustomerState,
   useAppSelector,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
+} from '@zonofi/seller-rtk-store'
 import { useLinkTo } from '@react-navigation/native';
 import { currencyFormat } from '@zonofi/seller-helpers';
+
 const Details = (props) => {
   const linkTo = useLinkTo();
   const customerState = useAppSelector(getCustomerState);
 
   const selectedId = customerState?.inviteId;
-  const customer = customerState?.data[selectedId];
+  const customer = customerState?.customers[selectedId];
 
   const editProfile = () => {
     linkTo(`/admin/invites/addcustomers?id=${selectedId}`);
@@ -220,10 +220,5 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  return {
-    getCustomers: customerOperations.getCustomerState(state),
-  };
-};
 
-export default connect(mapStateToProps, null)(Details);
+export default Details;

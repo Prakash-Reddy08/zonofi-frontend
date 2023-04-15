@@ -2,27 +2,27 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import {
-  channelsOperations,
-  ClaimAddInfo,
-  CustomerAddInfo,
-  EntityType,
-  EventModel,
-  InvoiceAddInfo,
-  LedgerAddInfo,
-  OrderAddInfo,
-  PaymentAddInfo,
-  SettlementAddInfo,
-} from '@zonofi/seller-store';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
+import {
+  ClaimAddInfo,
+  CustomerAddInfo,
+  EntityType,
+  InvoiceAddInfo,
+  LedgerAddInfo,
+  OrderAddInfo,
+  PaymentAddInfo,
+  SettlementAddInfo,
+  Event,
+  getChannelById,
+} from '@zonofi/seller-rtk-store';
 
 interface PaymentTimelineItemProps {
-  item: EventModel;
+  item: Event;
   selectedPrincipal?: string;
 }
 
@@ -55,11 +55,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
       return null;
   }
 };
-const getPaymentFeed = (
-  item: EventModel,
-  addInfo: PaymentAddInfo,
-  linkTo: any
-) => {
+const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
   return addInfo?.clientInfo?.buyer?.name ? (
     <TouchableOpacity
       style={styles.container}
@@ -117,14 +113,12 @@ const getPaymentFeed = (
     </TouchableOpacity>
   ) : null;
 };
-const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
+const getOrderFeed = (item: Event, addInfo: OrderAddInfo, linkTo: any) => {
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={() => {
-        const channelObj = channelsOperations.getChannelById(
-          addInfo?.channelId
-        );
+        const channelObj = getChannelById(addInfo?.channelId);
 
         if (channelObj) {
           linkTo(
@@ -175,7 +169,7 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
     </TouchableOpacity>
   );
 };
-const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
+const getInvoiceFeed = (item: Event, addInfo: InvoiceAddInfo) => {
   return (
     <View style={styles.container}>
       <View
@@ -213,7 +207,7 @@ const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
   );
 };
 const getLedgerFeed = (
-  item: EventModel,
+  item: Event,
   addInfo: LedgerAddInfo,
   selectedPrincipal: string,
   linkTo: any
@@ -264,7 +258,7 @@ const getLedgerFeed = (
   );
 };
 const getSettlementFeed = (
-  item: EventModel,
+  item: Event,
   addInfo: SettlementAddInfo,
   linkTo: any
 ) => {
@@ -315,7 +309,7 @@ const getSettlementFeed = (
     </TouchableOpacity>
   );
 };
-const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
+const getCustomerFeed = (item: Event, addInfo: CustomerAddInfo) => {
   return (
     <View style={styles.container}>
       <View
@@ -352,7 +346,7 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
     </View>
   );
 };
-const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
+const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, linkTo: any) => {
   return (
     <TouchableOpacity
       style={styles.container}

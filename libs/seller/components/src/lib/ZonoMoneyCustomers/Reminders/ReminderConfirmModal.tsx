@@ -3,20 +3,16 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ActivityIndicator,
   Modal,
 } from 'react-native';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
-  dispatch,
   useAppSelector,
   getCustomerState,
-} from '@zonofi/seller-store';
-import CustomAvatar from '../../CustomAvatar';
+} from '@zonofi/seller-rtk-store';
 import { BlurView } from '../../BlurView';
 import { weekDays } from './constants';
 import moment from 'moment-timezone';
@@ -83,8 +79,8 @@ const ReminderConfirmModal = (props) => {
   };
 
   const getOrdinalSuffix = (i) => {
-    let j = i % 10;
-    let k = i % 100;
+    const j = i % 10;
+    const k = i % 100;
     if (j == 1 && k != 11) {
       return i + 'st';
     }
@@ -122,7 +118,7 @@ const ReminderConfirmModal = (props) => {
         <Text style={styles.sectionTitle}>{title}</Text>
         <View style={styles.cardContainer}>
           <View style={styles.cardIcon}>
-            <img src={icon} height={22} width={22} />
+            <img src={icon} height={22} width={22} alt="" />
           </View>
           <View style={styles.cardInfoContainer}>
             <View style={styles.textContainer}>
@@ -135,7 +131,7 @@ const ReminderConfirmModal = (props) => {
               }}
               style={styles.editIcon}
             >
-              <img src={SVGS.CreateIcon} />
+              <img src={SVGS.CreateIcon} alt="" />
             </TouchableOpacity>
           </View>
         </View>
@@ -165,6 +161,7 @@ const ReminderConfirmModal = (props) => {
                 onClick={() => {
                   setShowReminderConfirm(false);
                 }}
+                alt=""
               />
             </View>
           </View>

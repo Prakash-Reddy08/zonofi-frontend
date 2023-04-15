@@ -10,9 +10,9 @@ export const Header: React.FC<HeaderProps> = () => {
         <Text style={styles.heading}>All Reports</Text>
       </View>
       <View>
-        <TouchableOpacity style={styles.searchButton}>
+        {/* <TouchableOpacity style={styles.searchButton}>
           <SearchIcon />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
     </View>
   );

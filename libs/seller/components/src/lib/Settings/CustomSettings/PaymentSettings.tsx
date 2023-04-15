@@ -6,17 +6,13 @@ import { AddBankButton } from './AddBankButton';
 import { AccountDetailsCard, PreferenceSelectionCard } from '../../Settings';
 import _ from 'lodash';
 import {
-  getPaymentPreferences,
   getUserPreferencesState,
   useAppSelector,
-} from '@zonofi/seller-store';
-
-interface PaymentSettingsProps {
-  workspaceId: string;
-  get: any;
-  update: any;
-  getBankDetails: any;
-}
+  getWorkspaceId,
+  useLazyGetBankAccountsQuery,
+  useLazyGetPaymentPreferencesQuery,
+  useUpdatePaymentPreferencesMutation,
+} from '@zonofi/seller-rtk-store';
 
 enum PaymentMode {
   UPI = 'UPI',
@@ -26,24 +22,23 @@ enum PaymentMode {
   Debit_Card = 'Debit Card',
 }
 
-export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
-  workspaceId,
-  get,
-  update,
-  getBankDetails,
-}) => {
-  const paymentPreferences = useAppSelector(getPaymentPreferences);
+export const PaymentSettings: React.FC = () => {
+  const userData = useAppSelector(getUserPreferencesState);
+  const paymentPreferences = userData.paymentPreferences;
   const [settings, setSettings] = useState(paymentPreferences);
-
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [get, getResponse] = useLazyGetPaymentPreferencesQuery();
+  const [update, updateResponse] = useUpdatePaymentPreferencesMutation();
+  const [getBankDetails, bankDetails] = useLazyGetBankAccountsQuery();
   useEffect(() => {
     if (workspaceId) {
       getData();
     }
   }, [workspaceId]);
+
   const getData = async () => {
-    const response = await getBankDetails({ workspaceId: workspaceId });
+    await getBankDetails({ id: workspaceId, isUsedForCashBack: true });
   };
-  const userData = useAppSelector(getUserPreferencesState);
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
@@ -102,7 +97,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
         <PreferenceSelectionCard
-          iconName={SVGS.Bank}
+          iconName={SVGS.BankIcon}
           paymentType={PaymentMode.Net_Banking}
           isSelected={settings?.netBanking}
           onChange={setPaymentPreferences}

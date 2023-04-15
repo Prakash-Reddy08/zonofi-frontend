@@ -1,5 +1,11 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CustomerPaymentFilter, PaymentMode } from './model';
+import {
+  CustomerPaymentFilter,
+  PaymentMode,
+  SelectedTeamMemberForReceivePayments,
+  EditedDetails,
+  ReceivedPaymentsReponse,
+} from './model';
 import { RootState } from '../root';
 import { FormValue } from '@zonofi/shared';
 
@@ -18,6 +24,11 @@ export interface PaymentState {
   customerPaymentFilter: CustomerPaymentFilter;
   customerBottomSheetModalState?: boolean;
   customerFilter: CustomerPaymentFilter;
+  receivePaymentData: ReceivedPaymentsReponse;
+  receivePaymentsDetails: {
+    selectedTeamMemberForReceivePayments: SelectedTeamMemberForReceivePayments;
+    editedDetails?: EditedDetails;
+  };
 }
 
 export const initialPaymentState: PaymentState = {
@@ -51,6 +62,31 @@ export const initialPaymentState: PaymentState = {
       key: 'lt',
     },
     InvoiceNumber: '',
+  },
+  receivePaymentData: {
+    startRecord: 0,
+    endRecord: 0,
+    total: 0,
+    records: [],
+    summary: {
+      totalAmountReceived: 0,
+      totalNoOfPayments: 0,
+      totalAmountByCash: 0,
+      totalAmountByCheque: 0,
+      totalAmountByOthers: 0,
+    },
+    statusCode: 0,
+    responseStatus: '',
+  },
+  receivePaymentsDetails: {
+    selectedTeamMemberForReceivePayments: {
+      teamMemberId: '',
+      teamMemberName: '',
+      selectedReceiveDate: '',
+      cashierId: '',
+      cashierName: '',
+    },
+    editedDetails: undefined,
   },
 };
 
@@ -99,6 +135,41 @@ export const paymentSlice = createSlice({
     customerFilterList(state, action: PayloadAction<CustomerPaymentFilter>) {
       state.customerFilter = action.payload;
     },
+    updateReceivedPaymentsData(
+      state,
+      action: PayloadAction<ReceivedPaymentsReponse>
+    ) {
+      state.receivePaymentData = action.payload;
+    },
+    updateSelectedTeamMemberForReceivePayments(
+      state,
+      action: PayloadAction<SelectedTeamMemberForReceivePayments>
+    ) {
+      state.receivePaymentsDetails.selectedTeamMemberForReceivePayments =
+        action.payload;
+    },
+    updatePaymentSelectionById(state, action) {
+      const index = state.receivePaymentData.records.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.receivePaymentData.records[index].isSelected =
+        action.payload.selected;
+    },
+    updatePaymentNarrationById(state, action) {
+      const index = state.receivePaymentData.records.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.receivePaymentData.records[index].narration = action.payload.value;
+    },
+    updatePaymentSelectionForAll(state, action) {
+      const data = state.receivePaymentData.records.map((payment) => {
+        return {
+          ...payment,
+          isSelected: action.payload?.isAllSelected,
+        };
+      });
+      state.receivePaymentData.records = data;
+    },
   },
 });
 
@@ -116,6 +187,11 @@ export const {
   customerPaymentFilterList,
   toggleCustomerBottomSheetModal,
   customerFilterList,
+  updateReceivedPaymentsData,
+  updateSelectedTeamMemberForReceivePayments,
+  updatePaymentNarrationById,
+  updatePaymentSelectionById,
+  updatePaymentSelectionForAll,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -173,4 +249,14 @@ export const getCustomerFilterList = createSelector(
 export const getCustomerBottomSheetModalState = createSelector(
   getPaymentSliceState,
   (state) => state.customerBottomSheetModalState
+);
+
+export const getReceivedPayments = createSelector(
+  getPaymentSliceState,
+  (state) => state.receivePaymentData
+);
+
+export const getReceivedPaymentsDetails = createSelector(
+  getPaymentSliceState,
+  (state) => state.receivePaymentsDetails
 );

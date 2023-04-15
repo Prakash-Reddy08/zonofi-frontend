@@ -1,6 +1,5 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-
 // Note: As per project convention, we should import from Layout here
 // As of now directly referencing the Features folder intentionally
 import {
@@ -32,16 +31,14 @@ import {
   ReceivingPaymentsLayout,
   RecordReceivingPaymentsLayout,
   ReceivingPaymentsDetailsLayout,
+  SettlementHomeLayout,
 } from '../../screens';
-
-import { connect } from 'react-redux';
-import {
-  ekycOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { useRoute } from '@react-navigation/native';
-import SettlementHomeLayout from '../../screens/Settlement/SettlementLayout';
+import {
+  getKycData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const Payments = createStackNavigator();
 const InovicesStack = createStackNavigator();
@@ -160,11 +157,16 @@ function EkycStackScreen() {
   );
 }
 
-const PaymentsNavigator = (props) => {
-  const { ekycData, isInZonoMoney, isPaymentInvoicesAvailable } = props;
-  const isKycCompleted = isInZonoMoney;
+const PaymentsNavigator = () => {
+  const ekycData = useAppSelector(getKycData);
+  const workspaceData = useAppSelector(getWorkspace);
+  const isPaymentInvoicesAvailable =
+    workspaceData.isPaymentInvoicesAvailable ?? false;
+  const isKycCompleted = workspaceData.isInZonoMoney ?? false;
   const isInitStep = ['INIT', undefined].includes(ekycData?.kycStatus);
   const route = useRoute();
+  console.log(workspaceData, isKycCompleted, 'workspaceData');
+
   return (
     <>
       <Payments.Navigator
@@ -237,13 +239,5 @@ const PaymentsNavigator = (props) => {
     </>
   );
 };
-const mapStateToProps = () => {
-  const ekycData = ekycOperations.getEkycData();
-  const workspaceId = userOperations.getUser()?.workspaceId;
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
-  const isPaymentInvoicesAvailable = workspaceData?.isPaymentInvoicesAvailable;
-  const isInZonoMoney = workspaceData?.isInZonoMoney;
-  return { ekycData, isInZonoMoney, isPaymentInvoicesAvailable };
-};
-export default connect(mapStateToProps)(PaymentsNavigator);
+
+export default PaymentsNavigator;

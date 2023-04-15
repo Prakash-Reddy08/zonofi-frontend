@@ -8,31 +8,29 @@ import {
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
+import { isWeb } from '@zonofi/seller-utilities';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
-interface selectDropDownProps  {
-  data: string[],
-  title: string,
-  showDropdown: boolean,
-  setShowDropdown: (value: boolean) => void,
-  selectedValue?: string,
-  changeSelected: (value: string) => void,
-  onOpen?: () => void,
+interface selectDropDownProps {
+  data: string[];
+  title: string;
+  showDropdown: boolean;
+  setShowDropdown: (value: boolean) => void;
+  selectedValue?: string;
+  changeSelected: (value: string) => void;
+  onOpen?: () => void;
 }
 
-
 const SelectDropDown: React.FC<selectDropDownProps> = ({
-    data,
-    title,
-    showDropdown,
-    setShowDropdown,
-    selectedValue,
-    changeSelected,
-    onOpen,
+  data,
+  title,
+  showDropdown,
+  setShowDropdown,
+  selectedValue,
+  changeSelected,
+  onOpen,
 }) => {
   const theme = useTheme() as any;
   const { colors, fonts } = theme;

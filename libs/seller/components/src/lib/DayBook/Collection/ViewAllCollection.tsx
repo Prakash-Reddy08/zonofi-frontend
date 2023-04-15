@@ -7,34 +7,28 @@ import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { updateDateFilters } from '../helpers/helpers';
 import {
-  DocumentDownloader as DocumentDownloaderWeb,
-  currencyFormat,
-} from '@zonofi/seller-helpers';
-import { connect } from 'react-redux';
-import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
+  getDateFilters,
+  useLazyGetCollectionByTeamMembersQuery,
   SelectedDateFilterType,
-  dayBookOperations,
-} from '@zonofi/seller-store';
+  useAppSelector,
+  getWorkspaceId,
+  useLazyDownloadCollectionByTeamMembersQuery,
+} from '@zonofi/seller-rtk-store';
+import { downloadText } from '@zonofi/shared';
 
-const ViewAllCollection = (props) => {
-  const {
-    workspace,
-    collectionByTeamMemberData,
-    downloadCollectionByTeamMembers,
-  } = props;
-  const dayBookData = useAppSelector(getDayBookState);
+const ViewAllCollection = () => {
   const navigation = useNavigation();
   const [data, setData] = useState([]);
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.TEAM_MEMBER_COLLECTION
-    ];
+    selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION];
+  const [fetch, response] = useLazyGetCollectionByTeamMembersQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [dateKey, setDateKey] = useState(true);
   const [isDownload, setIsDownload] = useState(true);
+  const [downloadFile, downloadResponse] =
+    useLazyDownloadCollectionByTeamMembersQuery();
+  const [downloadType, setDownloadType] = useState('');
   const navigateDetailPage = (teamMemeberId) => {
     updateDaybookFilterInfo();
     navigation.reset({
@@ -60,54 +54,52 @@ const ViewAllCollection = (props) => {
   };
 
   useEffect(() => {
-    //if (_.isEmpty(dayBookData?.todaysCollectionByTeamMember?.records)) {
     async function getData() {
-      await collectionByTeamMemberData({
-        workspaceId: workspace?.id,
+      fetch({
+        workspaceId: workspaceId,
         startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         )}`,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
-    if (workspace?.id) {
+    if (workspaceId) {
       getData();
     }
-    //}
-  }, [workspace?.id, date]);
+  }, [workspaceId, date]);
 
   useEffect(() => {
-    const data = dayBookData?.todaysCollectionByTeamMember?.records?.map(
-      (object) => {
-        return { ...object, id: object.teamMemberId };
-      }
-    );
+    const data = response?.data?.records?.map((object) => {
+      return { ...object, id: object.teamMemberId };
+    });
     setData(data);
-  }, [dayBookData?.todaysCollectionByTeamMember]);
+  }, [response?.data]);
 
   const handleDownload = async (type) => {
+    setDownloadType(type);
     setIsDownload(false);
     let fromDate;
     let toDate;
     fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
-    const response = await downloadCollectionByTeamMembers({
-      workspaceId: workspace?.id,
+    downloadFile({
+      workspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `collection_by_team_members.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
-    }
   };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      downloadText(
+        downloadResponse?.data,
+        `collection_by_team_members.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
+      );
+      setIsDownload(true);
+    }
+  }, [downloadResponse]);
 
   const columns = useMemo(
     () => [
@@ -367,25 +359,18 @@ const ViewAllCollection = (props) => {
       title={'Collection by team members'}
       navigation={navigateDetailPage}
       cardTitle={'Total Amount'}
-      cardAmount={dayBookData?.todaysCollectionByTeamMember?.totalAmount ?? 0}
+      cardAmount={response?.data?.totalAmount ?? 0}
       cardTeamMember={'Team Members'}
-      cardCount={
-        dayBookData?.todaysCollectionByTeamMember?.totalTeamMembers ?? '-'
-      }
+      cardCount={response?.data?.totalTeamMembers ?? '-'}
       segment={SelectedDateFilterType.TEAM_MEMBER_COLLECTION}
       setDateKey={setDateKey}
       dateKey={dateKey}
       handleDownload={handleDownload}
       isDownload={isDownload}
       noDataMessage={'No Todays Collection By Team Members Data Found'}
-      isLoading={dayBookData?.todaysCollectionByTeamMemberLoadingState}
+      isLoading={response?.isSuccess}
     />
   );
 };
 
-const mapDispatchToProps = {
-  downloadCollectionByTeamMembers:
-    dayBookOperations.downloadCollectionByTeamMembers,
-};
-
-export default connect(null, mapDispatchToProps)(ViewAllCollection);
+export default ViewAllCollection;

@@ -116,24 +116,34 @@ const AddChannel = (props) => {
           title={title ?? ' '}
         />
       ) : (
-        <View style={{ marginTop: 25, flexDirection: 'row' }}>
+        <View
+          style={{
+            marginTop: 25,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '90%',
+            alignItems: 'center',
+            alignSelf: 'center',
+          }}
+        >
           <Pressable
-            style={{ position: 'relative', top: -2 }}
+            // style={{ position: 'relative', top: -2 }}
             onPress={() => goBackOnModal()}
           >
             <Icon
               type="ionicon"
               name="chevron-back-outline"
               style={styles.cameraIconStyle}
-              onPress={() => goBackOnModal()}
             />
           </Pressable>
           <View
-            style={{
-              alignItems: 'center',
-              paddingHorizontal: 30,
-              flexDirection: 'row',
-            }}
+            style={
+              {
+                // alignItems: 'center',
+                // paddingHorizontal: 30,
+                // flexDirection: 'row',
+              }
+            }
           >
             <Text
               style={[
@@ -141,40 +151,40 @@ const AddChannel = (props) => {
                 fontSize.h1,
                 {
                   color: 'white',
-                  flexWrap: 'wrap',
-                  position: 'relative',
-                  left: '41%',
+                  // flexWrap: 'wrap',
+                  // position: 'relative',
+                  // left: '41%',
                 },
               ]}
             >
               {title}
             </Text>
-            {isWeb() && (
-              <TouchableOpacity
-                onPress={() => props.setOpenChannelModal(false)}
+          </View>
+          {isWeb() && (
+            <TouchableOpacity
+              onPress={() => props.setOpenChannelModal(false)}
+              style={{
+                position: 'relative',
+                backgroundColor: 'rgb(52, 53, 62)',
+                width: 32,
+                height: 32,
+                // left: '81%',
+                borderRadius: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Text
                 style={{
-                  position: 'relative',
-                  backgroundColor: 'rgb(52, 53, 62)',
-                  width: 32,
-                  height: 32,
-                  left: '81%',
-                  borderRadius: 20,
-                  justifyContent: 'center',
-                  alignItems: 'center',
+                  color: 'rgb(74, 76, 87)',
+                  fontWeight: '500',
+                  fontSize: 18,
                 }}
               >
-                <Text
-                  style={{
-                    color: 'rgb(74, 76, 87)',
-                    fontWeight: '500',
-                    fontSize: 18,
-                  }}
-                >
-                  X
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
+                X
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       )}
 

@@ -3,20 +3,18 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ActivityIndicator,
   Modal,
 } from 'react-native';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
   dispatch,
   useAppSelector,
   getCustomerState,
   updateReminderPayload,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
 
@@ -101,9 +99,9 @@ const ReminderMethodModal = (props) => {
             height: 17,
           }}
         >
-          {isSelected && <img src={SVGS.CheckBoxGreenSVG} width={17} />}
+          {isSelected && <img src={SVGS.CheckBoxGreenSVG} width={17} alt="" />}
         </View>
-        <img src={icon} height={44} width={44} />
+        <img src={icon} height={44} width={44} alt="" />
         <Text
           style={[
             styles.sectionTitle,
@@ -138,6 +136,7 @@ const ReminderMethodModal = (props) => {
                 onClick={() => {
                   setShowReminderMethod(false);
                 }}
+                alt=""
               />
             </View>
           </View>

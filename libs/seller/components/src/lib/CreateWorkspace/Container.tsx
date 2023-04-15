@@ -1,21 +1,19 @@
 //@ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
-import { connect } from 'react-redux';
-import { invitesOperations } from '@zonofi/seller-store';
 import { FloatingTextInput } from '../FloatingTextInput';
 import Header from './header';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { PNGS } from '../Assets';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;
 const isWebPlatform = isWeb();
 
-const Container = (props) => {
+const Container = () => {
   const theme = useTheme();
   const navigation = useNavigation();
   const linkTo = useLinkTo();
@@ -209,11 +207,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  return {
-    firmNameFromInvite:
-      invitesOperations.getFirmNameFromReceivedPrincipalInvite() || '',
-  };
-};
-
-export default connect(mapStateToProps)(Container);
+export default Container;

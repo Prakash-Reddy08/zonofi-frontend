@@ -8,15 +8,27 @@ import {
   CreateWorkspaceInsideAppLayout,
   AddChannelLayout,
 } from '../screens';
-import { sessionOperations } from '@zonofi/seller-store';
 import Icon from 'react-native-easy-icon';
 import { BlurView } from '@zonofi/seller-components';
+import {
+  dispatch,
+  getAllSessionData,
+  writeSessionData,
+} from '@zonofi/seller-rtk-store';
 
-const RootModal = (props) => {
-  const { isModalVisible, oncloseModal, url } = props;
+const RootModal = () => {
+  const sessionData = getAllSessionData();
+  const isModalVisible = sessionData?.session?.rootModal?.visible ?? false;
+  const url = sessionData?.session?.rootModal?.url ?? '';
+  // const { isModalVisible, oncloseModal, url } = props;
   // console.log('props in Root modal', props);
   const onClose = () => {
-    oncloseModal({ param: 'rootModal', value: { visible: false, url: '' } });
+    dispatch(
+      writeSessionData({
+        param: 'rootModal',
+        value: { visible: false, url: '' },
+      })
+    );
   };
 
   const getPathAndParamsFromUrl = (url) => {
@@ -35,19 +47,13 @@ const RootModal = (props) => {
     let { path, params } = getPathAndParamsFromUrl(url);
     // console.log('path in root modal', path, params);
     if (path === '/createchannel') {
-      return <AddChannelLayout {...props} />;
+      return <AddChannelLayout />;
     } else if (path === '/forward') {
-      return <ForwardLayout {...props} urlParams={params} />;
+      return <ForwardLayout urlParams={params} />;
     } else if (path === '/newchat') {
-      return <NewChatLayout {...props} urlParams={params} />;
+      return <NewChatLayout urlParams={params} />;
     } else if (path.startsWith('/workspace/create')) {
-      return (
-        <CreateWorkspaceInsideAppLayout
-          {...props}
-          urlParams={params}
-          url={url}
-        />
-      );
+      return <CreateWorkspaceInsideAppLayout urlParams={params} url={url} />;
     } else {
       return null;
     }
@@ -109,17 +115,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({ sessionData }) => {
-  const isModalVisible = sessionData?.session?.rootModal?.visible ?? false;
-  const url = sessionData?.session?.rootModal?.url ?? '';
-  return {
-    isModalVisible,
-    url,
-  };
-};
-
-const mapDispatchToProps = {
-  oncloseModal: sessionOperations.writeSessionData,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(RootModal);
+export default RootModal;

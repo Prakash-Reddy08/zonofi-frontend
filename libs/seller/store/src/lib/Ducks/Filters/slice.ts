@@ -118,6 +118,20 @@ const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
+    clearFilters(state) {
+      state.filters = {
+        arithmeticOperatorInputItem: {},
+        listInputItem: {},
+        stringInputItem: {},
+        searchInputItem: {
+          searchTerm: '',
+          listInputItem: {},
+        },
+        booleanInputItem: {},
+      };
+      state.appliedFilters = {};
+      state.error = null;
+    },
     addBooleanInputItem(
       state,
       action: PayloadAction<{ key: string; value: boolean }>
@@ -171,8 +185,6 @@ const filtersSlice = createSlice({
       });
     });
     builder.addCase(productsList.fulfilled, (state, action) => {
-      state.filters.listInputItem = {};
-      state.appliedFilters = {};
       const inputItems: InputItem[] = action.payload.divisions?.map((x) => {
         return {
           id: x.id,
@@ -233,6 +245,7 @@ export const {
   updateStringInputItems,
   addBooleanInputItem,
   updateBooleanInputItem,
+  clearFilters,
 } = filtersSlice.actions;
 
 export const getFilters = createSelector(

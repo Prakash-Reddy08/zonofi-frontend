@@ -23,14 +23,14 @@ export interface InvoicesEntity {
   inviteId: string;
   linkedWorkspacesId: string;
   eInvoice?: null[] | null;
-  payments: any[];
+  payments?: any[];
   isSelected?: boolean;
-  paidAmount?: string;
+  paidAmount?: number;
   dueDate: string;
   pendingAmount?: string;
-  amountCleared: number;
+  amountCleared?: number;
   status: string;
-  outStandingAmount: 0;
+  outStandingAmount?: 0;
 }
 
 export interface PaymentInvoicesPayloadProps {

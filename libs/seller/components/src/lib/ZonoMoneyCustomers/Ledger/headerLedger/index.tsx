@@ -15,7 +15,7 @@ import {
   ledgerInformation,
   dispatch,
   useAppSelector,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 //todo
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
@@ -46,24 +46,26 @@ const LedgerHeader = (props) => {
   const data = useAppSelector(getCustomerState);
 
   useEffect(() => {
-    let obj = {
+    const obj = {
       startDate: `${data?.ledgerSearchFilterInputs?.startDate}`,
       endDate: `${data?.ledgerSearchFilterInputs?.endDate}`,
       type: `${data?.ledgerSearchFilterInputs?.type}`,
       searchKey: customerSearch,
       filter: undefined,
     };
-    setPagination({
-      ...pagination,
-      pageNo: 1,
-    });
+    if (!_.isUndefined(setPagination)) {
+      setPagination({
+        ...pagination,
+        pageNo: 1,
+      });
+    }
     customerSearch?.length > 2 && dispatch(ledgerInformation(obj));
   }, [customerSearch]);
 
   const cancelSearch = () => {
     setIsSearchOpen(false);
 
-    let obj = {
+    const obj = {
       startDate: `${data?.ledgerSearchFilterInputs?.startDate}`,
       endDate: `${data?.ledgerSearchFilterInputs?.endDate}`,
       type: `${data?.ledgerSearchFilterInputs?.type}`,
@@ -118,7 +120,7 @@ const LedgerHeader = (props) => {
             }}
             style={styles.searchButton}
           >
-            <img src={SVGS.CloseIconSVG} />
+            <img src={SVGS.CloseIconSVG} alt="" />
           </TouchableOpacity>
         </View>
 
@@ -191,7 +193,7 @@ const LedgerHeader = (props) => {
             setIsSearchOpen(true);
           }}
         >
-          <img src={SVGS.SearchIcon} />
+          <img src={SVGS.SearchIcon} alt="" />
         </TouchableOpacity>
       )}
       {!isSearchOpen && (
@@ -264,7 +266,7 @@ const LedgerHeader = (props) => {
           closeDialog={() => setOpenDateRangePickerModal(false)}
           getRangeDates={(fromDate, toDate) => {
             if (fromDate && toDate) {
-              let obj = {
+              const obj = {
                 startDate: fromDate,
                 endDate: toDate,
                 type: 'Date Range',
@@ -293,12 +295,12 @@ const LedgerHeader = (props) => {
       >
         <View style={{ flexDirection: 'row' }}>
           <Text style={[styles.totalRecordText]}>
-            {`${pagination.startRecord ?? 0}-${pagination.endRecord ?? 0} of ${
-              pagination.totalCount ?? 0
+            {`${pagination?.startRecord ?? 0}-${pagination?.endRecord ?? 0} of ${
+              pagination?.totalCount ?? 0
             }`}
           </Text>
           <TouchableOpacity
-            disabled={pagination.pageNo === 1 ? true : false}
+            disabled={pagination?.pageNo === 1 ? true : false}
             onPress={() => {
               onPreviousPage();
             }}
@@ -307,15 +309,16 @@ const LedgerHeader = (props) => {
             <img
               style={{ height: '20px', width: '20px' }}
               src={
-                pagination.pageNo === 1
+                pagination?.pageNo === 1
                   ? SVGS.LeftArrowCircleIcon
                   : SVGS.LeftArrowCircleIconActive
               }
+              alt=""
             />
           </TouchableOpacity>
           <TouchableOpacity
             disabled={
-              pagination.endRecord === pagination.totalCount ? true : false
+              pagination?.endRecord === pagination?.totalCount ? true : false
             }
             onPress={() => {
               onNextPage();
@@ -325,10 +328,11 @@ const LedgerHeader = (props) => {
             <img
               style={{ height: '20px', width: '20px' }}
               src={
-                pagination.endRecord === pagination.totalCount
+                pagination?.endRecord === pagination?.totalCount
                   ? SVGS.RightArrowCircleIcon
                   : SVGS.RightArrowCircleIconActive
               }
+              alt=""
             />
           </TouchableOpacity>
         </View>

@@ -7,31 +7,28 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Header from '../ViewAll/Header';
 import {
-  PaymentsTransactionsEntity,
-  workspacesOperations,
-  userOperations,
-  dayBookOperations,
-  getUserPreferencesState,
-  useAppSelector,
+  getDateFilters,
   SelectedDateFilterType,
-  getDayBookState,
+  useAppSelector,
+  getWorkspaceId,
+  useLazyGetCollectionReportQuery,
+  useLazyGetCollectionReportSummaryQuery,
+  useLazyDownloadTeamMemberCollectionQuery,
+  PaymentsTransactionsEntity,
   dispatch,
   updateInviteId,
-  getCustomerSearchList,
   getCustomerState,
-  getCustomerPartyAccount,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { connect } from 'react-redux';
 import Card from '../ViewAll/Card';
 import { updateDateFilters } from '../helpers/helpers';
 import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import ReactTable from '../../ReactTable';
 import { getMapOfPaymentsModeCode, PaymentModeObj } from '../../Payments';
+import { downloadText } from '@zonofi/shared';
 
 const borderColors = [
   Colors.zonoMellowYellow,
@@ -45,32 +42,28 @@ const borderColors = [
   Colors.zonoChristmasGreen,
 ];
 
-const CollectionSummary = ({
-  getCollectionReport,
-  workspace,
-  getCollectionSummaryReport,
-  downloadTeamMemberCollection,
-  user,
-}) => {
+const CollectionSummary = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  const customerState = useAppSelector(getCustomerState);
-
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY
-    ];
-  const dayBookData = useAppSelector(getDayBookState);
+    selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY];
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchCollectionReport, response] = useLazyGetCollectionReportQuery();
+  const [fetchSummary, summaryResponse] =
+    useLazyGetCollectionReportSummaryQuery();
+  const [downloadFile, downloadResponse] =
+    useLazyDownloadTeamMemberCollectionQuery();
+  const [downloadType, setDownloadType] = useState('');
 
   useEffect(() => {
     getData();
     getSummary();
-  }, [date, workspace?.id]);
+  }, [date, workspaceId]);
 
   const getData = async () => {
     const payload = {
-      sellerWorkspaceId: workspace?.id,
+      sellerWorkspaceId: workspaceId,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
@@ -79,12 +72,12 @@ const CollectionSummary = ({
       )} 23:59:59`,
       teamMemberId: route.params['teamMemeberId'],
     };
-    const res = await getCollectionReport(payload);
+    fetchCollectionReport(payload);
   };
 
   const getSummary = async () => {
     const payload = {
-      sellerWorkspaceId: workspace?.id,
+      sellerWorkspaceId: workspaceId,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
@@ -93,7 +86,7 @@ const CollectionSummary = ({
       )} 23:59:59`,
       teamMemberId: route.params['teamMemeberId'],
     };
-    const res = await getCollectionSummaryReport(payload);
+    fetchSummary(payload);
   };
 
   const navigateDetailPage = (id, inviteId) => {
@@ -111,39 +104,55 @@ const CollectionSummary = ({
     });
   };
 
+  const handleClickCustomer = (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
+
   const [isDownload, setIsDownload] = useState(true);
 
   const handleDownload = async (type) => {
+    setDownloadType(type);
     setIsDownload(false);
     let fromDate;
     let toDate;
     fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
-    const response = await downloadTeamMemberCollection({
-      sellerWorkspaceId: workspace?.id,
+    await downloadFile({
+      sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
       teamMemberId: route.params['teamMemeberId'],
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `${route.params['teamMemeberId']}.${type === 'CSV' ? 'csv' : 'pdf'}`
-        );
-        setIsDownload(true);
-      }
+  };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      downloadText(
+        downloadResponse?.data,
+        `${route.params['teamMemeberId']}.${
+          downloadType === 'CSV' ? 'csv' : 'pdf'
+        }`
+      );
+      setIsDownload(true);
     }
+  }, [downloadResponse]);
+
+  const handlePDF = () => {
+    handleDownload('PDF');
   };
 
-  const handlePDF = async () => {
-    await handleDownload('PDF');
-  };
-
-  const handleCSV = async () => {
-    await handleDownload('CSV');
+  const handleCSV = () => {
+    handleDownload('CSV');
   };
 
   const columns = [
@@ -205,20 +214,7 @@ const CollectionSummary = ({
       accessor: (data: PaymentsTransactionsEntity) => {
         return (
           <div
-            onClick={() => {
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('payments', {
-                screen: 'details',
-                params: {
-                  id: data.id,
-                  inviteId: data.inviteId,
-                },
-              });
-            }}
+            onClick={() => navigateDetailPage(data.id, data.inviteId)}
             style={{
               alignItems: 'center',
               width: '100%',
@@ -254,36 +250,6 @@ const CollectionSummary = ({
         );
       },
       accessor: (data: PaymentsTransactionsEntity) => {
-        const handleClickCustomer = (inviteId, customerName) => {
-          dispatch(updateInviteId(inviteId));
-          dispatch(
-            getCustomerSearchList({
-              workspaceId: user.workspaceId,
-              searchKey: customerName,
-            })
-          );
-          let ledgerDate = {
-            startDate: customerState?.ledgerSearchFilterInputs.startDate,
-            endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-          };
-          const payloadObj = {
-            workspaceId: user.workspaceId,
-            inviteId: inviteId,
-            dates: ledgerDate,
-          };
-
-          dispatch(getCustomerPartyAccount(payloadObj));
-
-          navigation.reset({
-            //@ts-ignore
-            routes: [{ name: 'payments' }],
-          });
-          //@ts-ignore
-          navigation.navigate('customers', {
-            screen: 'profile',
-          });
-        };
-
         return (
           <div
             style={{
@@ -296,7 +262,7 @@ const CollectionSummary = ({
           >
             <div
               onClick={() => {
-                handleClickCustomer(data.inviteId, data.customerName);
+                handleClickCustomer(data.inviteId);
               }}
               style={{
                 fontFamily: 'Fira Sans',
@@ -456,29 +422,27 @@ const CollectionSummary = ({
           handlePDF={handlePDF}
           handleCSV={handleCSV}
           isDownload={isDownload}
-          disableDownload={dayBookData?.collectionReport?.length > 0}
+          disableDownload={response?.data?.totalPaymentsCount > 0}
         />
       </View>
       <View style={styles.summaryCard}>
-        {dayBookData?.collectionSummaryLoadingState ? (
+        {summaryResponse?.isSuccess ? (
           <>
             <Card
               title={'Total Amount'}
-              amount={dayBookData?.collectionSummaryReport?.totalAmount ?? 0}
+              amount={summaryResponse?.data?.totalAmount ?? 0}
               color={Colors.zonoNeonGreen}
             />
-            {dayBookData?.collectionSummaryReport?.payments?.map(
-              (payment, index) => {
-                return (
-                  <Card
-                    title={getMapOfPaymentsModeCode(payment.paymentMode)}
-                    amount={payment.amount}
-                    color={borderColors[index]}
-                    // key={index}
-                  />
-                );
-              }
-            )}{' '}
+            {summaryResponse?.data?.payments?.map((payment, index) => {
+              return (
+                <Card
+                  title={getMapOfPaymentsModeCode(payment.paymentMode)}
+                  amount={payment.amount}
+                  color={borderColors[index]}
+                  // key={index}
+                />
+              );
+            })}{' '}
           </>
         ) : (
           <ActivityIndicator
@@ -494,10 +458,10 @@ const CollectionSummary = ({
         )}
       </View>
       <View style={styles.detailsContainer}>
-        {dayBookData?.teamMemberCollectionLoadingState ? (
+        {response?.isSuccess ? (
           <ReactTable
             columns={columns}
-            data={dayBookData?.collectionReport ?? []}
+            data={response?.data?.payments ?? []}
             isSummary={true}
             navigation={() => {}}
             padding={20}
@@ -557,20 +521,4 @@ const styles = EStyleSheet.create({
   // },
 });
 
-const mapDispatchToProps = {
-  getCollectionReport: dayBookOperations.getCollectionReport,
-  getCollectionSummaryReport: dayBookOperations.getCollectionReportSummary,
-  downloadTeamMemberCollection: dayBookOperations.downloadTeamMemberCollection,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  return {
-    workspace: workspace,
-    user,
-  };
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(CollectionSummary);
+export default CollectionSummary;
