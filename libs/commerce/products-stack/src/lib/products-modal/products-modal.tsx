@@ -79,7 +79,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const modifiedProducts = useAppSelector(getModifiedProductsList);
   const modifiedIds =
     modifiedProducts?.map((x: ModifiedProducts) =>
-      parseInt(x.productVariantId)
+      x.productVariantId
     ) ?? [];
 
   const addItem = (productIds: number[]) => {
@@ -137,7 +137,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const addProductsToOrder = async () => {
     await addToOrder({
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      body: { customerId: principalWorkspaceDetails?.inviteId, lines: modifiedProducts },
+      body: { customerId: principalWorkspaceDetails?.inviteId, sellerWorkspaceId: principalWorkspaceDetails.sellerId, lines: modifiedProducts },
 
     });
     // fetchOrder({
