@@ -5,8 +5,14 @@ import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
+
+export interface UpdateProps {
+  id: string;
+  cfaCode: string;
+}
+
 export interface CfaListProps {
-  onOpenDrawer: (id: string) => void;
+  onOpenDrawer: (obj: UpdateProps) => void;
   data: Location[];
 }
 
@@ -255,7 +261,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
               width: '6vw',
               alignItems: 'center',
             }}
-            onClick={() => onOpenDrawer(data.id)}
+            onClick={() => onOpenDrawer({id: data.id, cfaCode: data.fulfillmentLocationCode})}
           >
             <p
               style={{

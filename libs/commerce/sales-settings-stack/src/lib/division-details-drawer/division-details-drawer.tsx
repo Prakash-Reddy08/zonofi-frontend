@@ -188,6 +188,7 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         <CustomerList
           data={customerData}
           isLoading={divisionCustomers.isFetching}
+          variant={'division'}
         />
       ),
     },

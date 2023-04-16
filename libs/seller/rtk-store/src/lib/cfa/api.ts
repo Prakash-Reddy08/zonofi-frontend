@@ -26,10 +26,10 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    getCfaCustomers: builder.query<CfaCustomer[], CfaCustomerRequest>({
+    getCfaAndDivisionCustomers: builder.query<{customers: CfaCustomer[]}, CfaCustomerRequest>({
       query(arg) {
         return {
-          url: `fulfillment-locations/customers`,
+          url: `cfa/customers`,
           method: 'GET',
           params: arg,
         };
@@ -93,7 +93,7 @@ export const cfaApi = Api.injectEndpoints({
       query(arg) {
         {
           return {
-            url: `fulfillment-locations/division-customer/`,
+            url: `cfa/customer`,
             method: 'POST',
             body: arg,
           };
@@ -114,7 +114,7 @@ export const cfaApi = Api.injectEndpoints({
     removeCustomerFromCfaAndDivision: builder.mutation<string, RemoveRequest>({
       query(arg) {
         return {
-          url: `fulfillment-locations/division-customer/remove`,
+          url: `cfa/customer`,
           method: 'DELETE',
           params: arg,
         };
@@ -125,7 +125,7 @@ export const cfaApi = Api.injectEndpoints({
 
 export const {
   useLazyGetAllLocationsQuery,
-  useLazyGetCfaCustomersQuery,
+  useLazyGetCfaAndDivisionCustomersQuery,
   useUpdateCfaMutation,
   useLazyGetLocationDetailsByIdQuery,
   useGetAllStatesQuery,

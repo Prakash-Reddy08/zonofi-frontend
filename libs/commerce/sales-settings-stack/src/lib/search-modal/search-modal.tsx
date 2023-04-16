@@ -25,8 +25,8 @@ import Icon from 'react-native-easy-icon';
 export interface SearchModalProps {
   openModal: boolean;
   onClose: () => void;
-  variant: 'customer' | 'team-member' | 'division';
-  onSubmit: (id: string) => void;
+  variant: 'customer' | 'team-member' | 'division' | 'remove-division';
+  onSubmit: (id: any) => void;
   openAnotherModal?: () => void;
   updateItems?: (listItems: ListItem[]) => void;
   updatedItems?: ListItem[];
@@ -110,7 +110,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     if (divisionsResponse.isSuccess && divisionsResponse.data) {
       setDivisionList(
         divisionsResponse.data.divisions.map((x) => {
-          return { id: x.id, name: x.name };
+          return { id: x.code, name: x.name };
         })
       );
     }
@@ -143,9 +143,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         return divisionsList;
       case 'team-member':
         return teamMemberList;
+      case 'remove-division':
+        return updatedItems && updatedItems;
       default:
         return [];
-        break;
+    }
+  };
+
+  const renderText = () => {
+    switch (variant) {
+      case 'customer':
+        return 'Search Customers';
+      case 'team-member':
+        return 'Search Team Members';
+      case 'remove-division':
+        return 'Remove Division';
+      default:
+        return '';
     }
   };
 
@@ -191,9 +205,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             ) : (
               <View>
                 <Text style={styles.heading}>
-                  {`Search ${
-                    variant === 'customer' ? 'Customers' : 'Team Members'
-                  }`}
+                  {renderText()}
                 </Text>
               </View>
             )}
@@ -249,7 +261,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               style={styles.button}
               textStyle={styles.buttonText}
               onPress={() => {
-                onSubmit(selectedIds.join(''));
+                onSubmit(multiSelect ? selectedIds : selectedIds.join(''));
                 setSelectedIds([]);
               }}
             />
