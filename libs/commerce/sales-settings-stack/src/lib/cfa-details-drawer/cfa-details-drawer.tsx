@@ -296,6 +296,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const onContinue = (id: string) => {
     setCustomerId(id);
     setSelectDivisionModal(true);
+    setOpenModal(false)
   };
 
   const onSubmit = (ids: any) => {
@@ -330,6 +331,12 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     ) {
       setOpenModal(false);
       setSelectDivisionModal(false);
+    }
+    if (assignCustomerToCfaAndDivisionResponse.isSuccess) {
+      fetchCfaAndDivisionCustomers({
+        workspaceId: workspaceId,
+        fullFillmentLocationId: locationId,
+      })
     }
   }, [assignCustomerToCfaAndDivisionResponse, assignTeamMemberResponse]);
 
@@ -460,7 +467,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '3%',
     paddingVertical: '1%',
     justifyContent: 'space-between',
-    height: '75%',
+    height: '80%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,
