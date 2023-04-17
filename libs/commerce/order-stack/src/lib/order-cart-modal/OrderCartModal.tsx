@@ -12,17 +12,11 @@ import { Divider } from 'react-native-paper';
 import EasyIcon from 'react-native-easy-icon';
 import { OrderCartItemList } from '../order-cart-item-list/OrderCartItemList';
 import { PNGS } from '@zonofi/commerce-design-system';
-import {
-  colors,
-  fontConfig,
-  Strings,
-  Button,
-  OrderStatus,
-} from '@zonofi/shared';
+import { colors, fontConfig, Strings, Button } from '@zonofi/shared';
 import {
   closeCartModal,
   dispatch,
-  getActiveOrder,
+  getOrder,
   getCartModalState,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -40,7 +34,7 @@ enum OperationType {
 export interface OrderCartModalProps {}
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
-  const activeOrder = useAppSelector(getActiveOrder);
+  const activeOrder = getOrder(1);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] =
     useState(false);
@@ -58,13 +52,13 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
-      amount: activeOrder?.totalQuantity,
+      amount: activeOrder?.summary?.totalOrder,
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.totalWithTax?.toLocaleString()
+        activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
       ),
     },
 
@@ -72,7 +66,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       title: Strings.NET_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.total?.toLocaleString()
+        activeOrder?.summary?.totalSubTotal?.toLocaleString()
       ),
     },
   ];
@@ -80,22 +74,22 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
-      amount: activeOrder?.subTotal,
+      amount: activeOrder?.summary?.totalSubTotal,
       type: OperationType.NONE,
     },
     {
       label: Strings.DISCOUNT,
-      amount: 5400,
+      amount: activeOrder?.summary?.totalTaxAmount,
       type: OperationType.SUBTRACT,
     },
     {
       label: Strings.TOTAL_ORDER_VALUE,
-      amount: activeOrder?.subTotalWithTax,
+      amount: activeOrder?.summary?.totalSubTotalWithTaxAmount,
       type: OperationType.NONE,
     },
     {
       label: Strings.TAX,
-      amount: activeOrder?.taxAmount,
+      amount: activeOrder?.summary?.totalTaxAmount,
       type: OperationType.ADD,
     },
   ];
@@ -187,7 +181,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               </View>
             ))}
           </View>
-          <OrderCartItemList orderLine={activeOrder?.orderLine || []} />
+          <OrderCartItemList orderLine={activeOrder?.order?.orderLine || []} />
           {paymentSummaryModalVisible && (
             <View style={styles.paymentModal}>
               <TouchableOpacity
@@ -235,7 +229,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                   <Text style={styles.munsellGreenBold22}>
                     {Strings.AMOUNT_RUPPES.replace(
                       'X',
-                      activeOrder?.subTotalWithTaxAmount?.toLocaleString()
+                      activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
                     )}
                   </Text>
                 </View>
@@ -247,24 +241,24 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                     <Text style={styles.munsellGreenBold22}>
                       {Strings.AMOUNT_RUPPES.replace(
                         'X',
-                        activeOrder?.subTotalWithTaxAmount?.toLocaleString()
+                        activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
                       )}
                     </Text>
                   </View>
                   <View style={styles.orderButtonContainer}>
                     <Button
-                      onPress={() =>
-                        activeOrder?.orderMetaData &&
-                        updateOrder({
-                          body: {
-                            documentDate: activeOrder?.documentDate,
-                            status: OrderStatus.WAITING_FOR_CONFIRMATION,
-                            orderMetaData: { ...activeOrder?.orderMetaData },
-                            orderLine: [],
-                          },
-                          workspaceId: selectedPrincipal?.sellerId,
-                        })
-                      }
+                      onPress={() => {
+                        // activeOrder?.orderMetaData &&
+                        //   updateOrder({
+                        //     body: {
+                        //       documentDate: activeOrder?.documentDate,
+                        //       status: OrderStatus.WAITING_FOR_CONFIRMATION,
+                        //       orderMetaData: { ...activeOrder?.orderMetaData },
+                        //       orderLine: [],
+                        //     },
+                        //     workspaceId: selectedPrincipal?.sellerId,
+                        //   });
+                      }}
                       text={Strings.PLACE_ORDER}
                       variant="gradient"
                       gradientColors={Object.values(

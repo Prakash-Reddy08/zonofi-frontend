@@ -40,16 +40,9 @@ export interface CreateOrderRequest {
   fullFillmentLocationId?: string;
   customerWorkspaceId?: string;
 }
-
-// export interface ActiveOrder {
-//   id: number;
-//   orderRequest?: CreateOrderRequest;
-//   sellerWorkspaceId?: string;
-//   customerWorkspaceId?: string;
-// }
-
 export interface ActiveOrder {
   orders: Order[];
+  summary: ActiveOrderSummary;
   status: string;
   statusCode: number;
 }
@@ -83,6 +76,15 @@ export interface OrderLine {
   suggestedValue: string;
   suggestedQuantity: number;
   changedValue: string;
+}
+
+export interface ActiveOrderSummary {
+  totalOrder: number;
+  totalOrderLineCount: number;
+  totalSubTotal: number;
+  totalSubTotalWithTaxAmount: number;
+  totalDiscount: number;
+  totalTaxAmount: number;
 }
 
 export interface ShippingAddress {}

@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
-import {
-  OrderList,
-  OrderSummary,
-} from '@zonofi/commerce-order-stack';
+import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-
 import {
   useAppSelector,
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
-  useLazyGetActiveOrderQuery,
-  getActiveOrder,
+  getOrder,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -53,7 +48,7 @@ export const OrderScreen: React.FC = () => {
   const handleSortBy = (value: string, type: string) => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
-  const activeOrder = useAppSelector(getActiveOrder);
+  const activeOrder = getOrder(1);
 
   const navigate = useNavigate();
 
@@ -66,7 +61,6 @@ export const OrderScreen: React.FC = () => {
     }
     setFilters(temp);
   }, [selectedFilters]);
-
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -90,8 +84,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-              status: filters,
-            })
+                status: filters,
+              })
             : '',
       });
     }
