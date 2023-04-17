@@ -1,4 +1,4 @@
-import { SVGS, PopSelector } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useLazyGetCustomerSearchRecordsQuery,
