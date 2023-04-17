@@ -1,11 +1,24 @@
 import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import {
+  useRemoveCustomerFromCfaAndDivisionMutation,
+  RemoveRequest,
+} from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import SearchModal from '../search-modal/search-modal';
 
 /* eslint-disable-next-line */
 export interface CustomerListProps {
   data: CustomerData[];
   isLoading: boolean;
+  locationId?: string;
+  variant: string;
+  fetchCustomers?: () => void;
+}
+interface Division {
+  id: string;
+  name: string;
 }
 
 export interface CustomerData {
@@ -13,12 +26,29 @@ export interface CustomerData {
   customerName: string;
   customerCode: string;
   mobile: string;
+  divisions?: Division[];
 }
 
 export const CustomerList: React.FC<CustomerListProps> = ({
   data,
   isLoading,
+  locationId,
+  variant,
+  fetchCustomers,
 }) => {
+  const ref = useRef() as any;
+  const [openModal, setOpenModal] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
+  const [removeCustomer, removeCustomerRes] =
+    useRemoveCustomerFromCfaAndDivisionMutation();
+
+  React.useEffect(() => {
+    if (removeCustomerRes?.isSuccess) {
+      fetchCustomers && fetchCustomers();
+      setOpenModal(false);
+    }
+  }, [removeCustomerRes]);
+
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -51,6 +81,10 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         </div>
       </div>
     );
+  };
+
+  const onSubmit = (props: RemoveRequest) => {
+    removeCustomer(props);
   };
 
   const columns = [
@@ -95,7 +129,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                 color: colors.white.color,
               }}
             >
-              {`${data?.mobile.slice(3)}`}
+              {`${data?.mobile?.slice(3)}`}
             </div>
           </div>
         );
@@ -104,34 +138,92 @@ export const CustomerList: React.FC<CustomerListProps> = ({
     {
       id: 'edit',
       Header: () => tableHeader(''),
-      accessor: () => {
+      accessor: (data: CustomerData) => {
         return (
-          <div style={{ width: '5vw' }}>
-            <div
-              style={{
-                backgroundColor: colors.onyx.color,
-                borderRadius: 6,
-                paddingLeft: 20,
-                paddingRight: 20,
-                paddingTop: 10,
-                paddingBottom: 10,
-                marginTop: 10,
-                marginBottom: 10,
-                alignItems: 'center',
-              }}
+          <>
+            <Popup
+              ref={ref}
+              trigger={
+                <div style={{ width: '5vw' }}>
+                  <div
+                    style={{
+                      backgroundColor: colors.onyx.color,
+                      borderRadius: 6,
+                      paddingLeft: 20,
+                      paddingRight: 20,
+                      paddingTop: 10,
+                      paddingBottom: 10,
+                      marginTop: 10,
+                      marginBottom: 10,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <div
+                      style={{
+                        ...fontConfig.default.medium,
+                        fontSize: 12,
+                        color: colors.white.color,
+                        textAlign: 'center',
+                      }}
+                    >
+                      Edit
+                    </div>
+                  </div>
+                </div>
+              }
+              on={['click']}
+              position={['bottom right', 'bottom left', 'bottom center']}
+              arrowStyle={{ color: '#34353e' }}
+              contentStyle={{ zIndex: 99999 }}
+              closeOnEscape
+              closeOnDocumentClick
             >
-              <div
-                style={{
-                  ...fontConfig.default.medium,
-                  fontSize: 12,
-                  color: colors.white.color,
-                  textAlign: 'center',
+              <TouchableOpacity
+                onPress={() => {
+                  setSelectedId(data?.id);
+                  variant === 'cfa' && setOpenModal(true);
+                  ref?.current?.close();
                 }}
               >
-                Edit
-              </div>
-            </div>
-          </div>
+                <View
+                  style={{
+                    backgroundColor: '#34353e',
+                    paddingHorizontal: 20,
+                    paddingVertical: 10,
+                    width: 'auto',
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: 'white',
+                      fontSize: 14,
+                      fontFamily: 'Fira Sans',
+                    }}
+                  >
+                    Remove Customer
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </Popup>
+            {selectedId ===
+              data?.id && (
+                <SearchModal
+                  openModal={openModal}
+                  onClose={() => setOpenModal(false)}
+                  variant={'remove-division'}
+                  onSubmit={(id: string) => {
+                    const props = {
+                      divisionId: id,
+                      customerId: data?.id,
+                      fulfillmentLocationId: locationId ? locationId : '',
+                    };
+                    onSubmit(props);
+                  }}
+                  updatedItems={data.divisions}
+                  multiSelect={false}
+                />
+              )}
+          </>
         );
       },
     },

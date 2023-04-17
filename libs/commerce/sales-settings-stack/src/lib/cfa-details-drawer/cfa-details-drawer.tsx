@@ -11,10 +11,10 @@ import {
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
-  useAssignCustomerToCfaMutation,
+  useAssignCustomerToCfaAndDivisionMutation,
   useAssignTeamMemberToCfaMutation,
   useCreateCfaMutation,
-  useLazyGetCfaCustomersQuery,
+  useLazyGetCfaAndDivisionCustomersQuery,
   useLazyGetCfaTeamMembersQuery,
   useLazyGetLocationDetailsByIdQuery,
   useUpdateCfaMutation,
@@ -34,7 +34,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
-import SearchModal from '../search-modal/search-modal';
+import SearchModal, { ListItem } from '../search-modal/search-modal';
 import TeamMemberList, {
   TeamMemberData,
 } from '../team-member-list/team-member-list';
@@ -44,6 +44,7 @@ export interface CfaDetailsDrawerProps {
   open: boolean;
   onClose: () => void;
   locationId: string;
+  cfaCode: string;
 }
 
 const emptyState: CfaUpdateRequest = {
@@ -62,21 +63,29 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   open,
   onClose,
   locationId,
+  cfaCode,
 }) => {
   const [editable, setEditable] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [openModal, setOpenModal] = useState(false);
+  const [selectDivisionModal, setSelectDivisionModal] = useState(false);
   const [fetch, response] = useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [details, setDetails] = useState<CfaUpdateRequest>(emptyState);
   const [update, updateResponse] = useUpdateCfaMutation();
   const [create, createResponse] = useCreateCfaMutation();
-  const [fetchCfaCustomers, cfaCustomers] = useLazyGetCfaCustomersQuery();
+  const [fetchCfaAndDivisionCustomers, cfaAndDivisionCustomers] =
+    useLazyGetCfaAndDivisionCustomersQuery();
   const [fetchCfaTeamMembers, cfaTeamMembers] = useLazyGetCfaTeamMembersQuery();
   const [customerData, setCustomersData] = useState<CustomerData[]>([]);
   const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
-  const [assignCustomer, assignCustomerResponse] =
-    useAssignCustomerToCfaMutation();
+  const [customerId, setCustomerId] = useState('');
+  const [selectedCustomers, setSelectedCustomers] = useState<ListItem[]>([]);
+
+  const [
+    assignCustomerToCfaAndDivision,
+    assignCustomerToCfaAndDivisionResponse,
+  ] = useAssignCustomerToCfaAndDivisionMutation();
   const [assignTeamMember, assignTeamMemberResponse] =
     useAssignTeamMemberToCfaMutation();
 
@@ -98,7 +107,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       if (selectedTab === 0) {
         fetch(locationId);
       } else if (selectedTab === 1) {
-        fetchCfaCustomers({
+        fetchCfaAndDivisionCustomers({
           workspaceId: workspaceId,
           fullFillmentLocationId: locationId,
         });
@@ -113,36 +122,36 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      const cfa = response.data?.cfa;
       setDetails({
-        fulfillmentLocationId: cfa?.id,
-        fulfillmentLocationCode: cfa?.fulfillmentLocationCode,
-        fulfillmentAddress: cfa?.fulfillmentAddress,
-        GSTNumber: cfa?.GSTNumber,
-        postalCode: cfa?.postalCode,
-        businessPan: cfa?.businessPan,
-        stateId: cfa?.stateId,
-        supplierName: cfa?.supplierName,
-        country: cfa?.country,
-        workspaceId: cfa?.workspaceId,
+        fulfillmentLocationId: response.data.id,
+        fulfillmentLocationCode: response.data.fulfillmentLocationCode,
+        fulfillmentAddress: response.data.fulfillmentAddress,
+        GSTNumber: response.data.GSTNumber,
+        postalCode: response.data.postalCode,
+        businessPan: response.data.businessPan,
+        stateId: response.data.stateId,
+        supplierName: response.data.supplierName,
+        country: response.data.country,
+        workspaceId: response.data.workspaceId,
       });
     }
   }, [response]);
 
   useEffect(() => {
-    if (cfaCustomers.isSuccess && cfaCustomers.data) {
+    if (cfaAndDivisionCustomers.isSuccess && cfaAndDivisionCustomers.data) {
       setCustomersData(
-        cfaCustomers.data?.map((x, i) => {
+        cfaAndDivisionCustomers.data.customers?.map((x, i) => {
           return {
-            id: x.userId ?? `${i}`,
-            customerCode: x.customerCode ?? '-',
-            customerName: x.name ?? '-',
+            id: x.id ?? `${i}`,
+            customerCode: x.customerDetails.distributorCode ?? '-',
+            customerName: x.customerDetails.companyName ?? '-',
             mobile: x.phone ?? '',
+            divisions: x.divisions.map((y) => ({ id: y.id, name: y.name })),
           };
         })
       );
     }
-  }, [cfaCustomers]);
+  }, [cfaAndDivisionCustomers]);
 
   useEffect(() => {
     if (cfaTeamMembers.isSuccess && cfaTeamMembers.data) {
@@ -194,7 +203,15 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       tabView: (
         <CustomerList
           data={customerData}
-          isLoading={cfaCustomers?.isFetching}
+          locationId={locationId}
+          variant={'cfa'}
+          fetchCustomers={() =>
+            fetchCfaAndDivisionCustomers({
+              workspaceId: workspaceId,
+              fullFillmentLocationId: locationId,
+            })
+          }
+          isLoading={cfaAndDivisionCustomers?.isFetching}
         />
       ),
     },
@@ -276,31 +293,52 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     }
   }, [createResponse]);
 
-  const onSubmit = (id: string) => {
+  const onContinue = (id: string) => {
+    setCustomerId(id);
+    setSelectDivisionModal(true);
+    setOpenModal(false)
+  };
+
+  const onSubmit = (ids: any) => {
     const payload: AssignRequest = {
       workspaceId: workspaceId,
-      fulfillmentLocationId: locationId,
-      isDefault: true,
     };
     if (selectedTab === 1) {
-      assignCustomer({ ...payload, inviteId: id });
+      assignCustomerToCfaAndDivision({
+        ...payload,
+        customerIds: [customerId],
+        divisionCodes: ids,
+        cfaCode,
+      });
     } else if (selectedTab === 2) {
-      assignTeamMember({ ...payload, teamMemberId: id });
+      assignTeamMember({
+        ...payload,
+        fulfillmentLocationId: locationId,
+        teamMemberId: ids,
+        isDefault: true,
+      });
     }
   };
 
   useEffect(() => {
     if (
       (selectedTab === 1 &&
-        assignCustomerResponse.isSuccess &&
-        assignCustomerResponse.data) ||
+        assignCustomerToCfaAndDivisionResponse.isSuccess &&
+        assignCustomerToCfaAndDivisionResponse.data) ||
       (selectedTab === 2 &&
         assignTeamMemberResponse.isSuccess &&
         assignTeamMemberResponse.data)
     ) {
       setOpenModal(false);
+      setSelectDivisionModal(false);
     }
-  }, [assignCustomerResponse, assignTeamMemberResponse]);
+    if (assignCustomerToCfaAndDivisionResponse.isSuccess) {
+      fetchCfaAndDivisionCustomers({
+        workspaceId: workspaceId,
+        fullFillmentLocationId: locationId,
+      })
+    }
+  }, [assignCustomerToCfaAndDivisionResponse, assignTeamMemberResponse]);
 
   const getButtonDetails = () => {
     switch (selectedTab) {
@@ -401,7 +439,19 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         openModal={openModal}
         onClose={() => setOpenModal(false)}
         variant={selectedTab === 1 ? 'customer' : 'team-member'}
+        onSubmit={selectedTab === 1 ? onContinue : onSubmit}
+        updateItems={setSelectedCustomers}
+        multiSelect={selectedTab === 1 ? false : true}
+      />
+      <SearchModal
+        openModal={selectDivisionModal}
+        onClose={() => setSelectDivisionModal(false)}
+        variant={'division'}
         onSubmit={onSubmit}
+        openAnotherModal={() => setOpenModal(true)}
+        updateItems={setSelectedCustomers}
+        updatedItems={selectedCustomers}
+        multiSelect={true}
       />
     </Modal>
   );
@@ -417,7 +467,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '3%',
     paddingVertical: '1%',
     justifyContent: 'space-between',
-    height: '75%',
+    height: '80%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,

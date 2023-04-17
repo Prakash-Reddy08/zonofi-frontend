@@ -19,14 +19,14 @@ export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Division[]>([]);
-
+  
   useEffect(() => {
     fetch({ workspaceId: workspaceId });
   }, [workspaceId]);
 
   useEffect(() => {
     if (response?.isSuccess) {
-      setData(response.data?.divisions);
+      setData(response.data.divisions);
     }
   }, [response]);
 
