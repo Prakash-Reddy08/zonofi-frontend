@@ -105,7 +105,7 @@ export const OrderDetailsScreen: React.FC = () => {
               .slice()
               .sort(
                 (a, b) =>
-                  a.proratedUnitPriceWithTax - b.proratedUnitPriceWithTax
+                  a.proratedLinePriceWithTax - b.proratedLinePriceWithTax
               )
           );
           break;
@@ -115,7 +115,7 @@ export const OrderDetailsScreen: React.FC = () => {
               .slice()
               .sort(
                 (a, b) =>
-                  b.proratedUnitPriceWithTax - a.proratedUnitPriceWithTax
+                  b.proratedLinePriceWithTax - a.proratedLinePriceWithTax
               )
           );
           break;

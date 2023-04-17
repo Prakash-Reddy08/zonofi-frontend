@@ -42,7 +42,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           sellerWorkspaceId: selectedPrincipal?.sellerId,
           lines: [
             {
-              productVariantId: item?.productVariant?.id,
+              productVariantId: item?.productVariantId,
               quantity: getQuantity(action),
             },
           ],
@@ -77,12 +77,12 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         <Text style={styles.regular12Manatee}>
         </Text>
         <Text style={styles.regular12Manatee}>
-          {Strings.SKU_NUMBER_X.replace('X', item.productVariant.sku)}
+          {Strings.SKU_NUMBER_X.replace('X', item.sku)}
         </Text>
         <View>
           <View style={{ flexDirection: 'row' }}>
             <Text style={[styles.regular16White, styles.pTop3]}>
-              {item.productVariant.name}
+              {item.skuName}
             </Text>
             <View style={styles.pTop3}>
               {item.discountedLinePrice && <EasyIcon
@@ -95,7 +95,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           </View>
         </View>
         <Text style={[styles.regular14White, styles.pTop5, styles.pBottom10]}>
-          {item.productVariant.name}
+          {item.skuName}
         </Text>
         <View style={styles.flexRow}>
           {item.discountedLinePriceWithTax ? (

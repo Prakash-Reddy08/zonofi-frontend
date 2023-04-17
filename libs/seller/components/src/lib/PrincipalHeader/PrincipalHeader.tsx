@@ -29,6 +29,7 @@ import {
   getLinkedWorkspaces,
   toggleCartModal,
   getOrder,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { colors, getConfigValue } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -50,9 +51,9 @@ const PrincipalHeader = ({ disable = false }) => {
   const [text, setText] = useState('');
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const activeOrder = getOrder(1);
+  const activeOrder = useAppSelector(getActiveOrder);
   console.log(activeOrder, 'activeOrder');
-  const cartCount = activeOrder?.order?.orderLine?.length ?? 0;
+  const cartCount = activeOrder?.orders?.reduce((sum, order) => sum + order.orderLine.length, 0);
 
   const NewAppPrincipalIds: string[] = getConfigValue(
     'NEW_COMMERCE_APP_PIDs'

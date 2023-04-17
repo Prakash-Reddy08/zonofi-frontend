@@ -22,7 +22,9 @@ import {
   useAppSelector,
   useLazyGetActiveOrderQuery,
   useUpdateOrderMutation,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 enum OperationType {
   SUBTRACT = 'SUB',
@@ -31,10 +33,10 @@ enum OperationType {
 }
 
 /* eslint-disable-next-line */
-export interface OrderCartModalProps {}
+export interface OrderCartModalProps { }
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
-  const activeOrder = getOrder(1);
+  const activeOrder = useAppSelector(getActiveOrder);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] =
     useState(false);
@@ -181,7 +183,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               </View>
             ))}
           </View>
-          <OrderCartItemList orderLine={activeOrder?.order?.orderLine || []} />
+          <OrderCartItemList orderLine={_.flatMap(activeOrder?.orders, "orderLine") || []} />
           {paymentSummaryModalVisible && (
             <View style={styles.paymentModal}>
               <TouchableOpacity

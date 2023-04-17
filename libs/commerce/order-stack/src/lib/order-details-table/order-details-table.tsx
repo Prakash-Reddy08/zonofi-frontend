@@ -76,10 +76,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
       productQnty.map((x) => {
         return x.id === productId
           ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? '0' : value),
-              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-            }
+            ...x,
+            quantity: parseInt(value.length === 0 ? '0' : value),
+            update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+          }
           : x;
       })
     );
@@ -91,9 +91,9 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         productQnty.map((x) => {
           return x.id === id
             ? {
-                ...x,
-                addLoading: true,
-              }
+              ...x,
+              addLoading: true,
+            }
             : x;
         })
       );
@@ -274,7 +274,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                     color: colors.white.color,
                   }}
                 >
-                  ₹{data?.proratedUnitPriceWithTax}
+                  ₹{data?.proratedLinePriceWithTax}
                 </div>
               </div>
             ) : (
@@ -308,19 +308,19 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
 
         const minOrderQty =
           _.isUndefined(productVariantAttribute?.minOrderQty) ||
-          productVariantAttribute?.minOrderQty === 0
+            productVariantAttribute?.minOrderQty === 0
             ? 1
             : productVariantAttribute?.minOrderQty ?? 1;
 
         const maxOrderQty =
           _.isUndefined(productVariantAttribute?.maxOrderQty) ||
-          productVariantAttribute?.maxOrderQty === 0
+            productVariantAttribute?.maxOrderQty === 0
             ? 1000
             : productVariantAttribute?.maxOrderQty ?? 1000;
 
         const qtyMultiplier =
           _.isUndefined(productVariantAttribute?.qtyMultiplier) ||
-          productVariantAttribute?.qtyMultiplier === 0
+            productVariantAttribute?.qtyMultiplier === 0
             ? 1
             : productVariantAttribute?.qtyMultiplier ?? 1;
 
@@ -415,14 +415,14 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 isAllowedQnty &&
                 (!_.isUndefined(updateQuantityLoading)
                   ? updateQuantityLoading && (
-                      <ActivityIndicator
-                        color={colors.white.color}
-                        size={20}
-                        style={{ marginLeft: -20 }}
-                      />
-                    )
+                    <ActivityIndicator
+                      color={colors.white.color}
+                      size={20}
+                      style={{ marginLeft: -20 }}
+                    />
+                  )
                   : null)}
-              {modifiedProductIds.includes(data?.productVariant?.id) &&
+              {modifiedProductIds.includes(data?.productVariantId) &&
                 isAllowedQnty && (
                   <Icon
                     type="material"
@@ -435,15 +435,15 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
               <input
                 className={
                   (changeQuantity && isAllowedQnty) ||
-                  (modifiedProductIds.includes(data?.productVariant?.id) &&
-                    isAllowedQnty)
+                    (modifiedProductIds.includes(data?.productVariantId) &&
+                      isAllowedQnty)
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
-                    ? 'editInputBoxFailed'
-                    : 'editInputBox'
+                      ? 'editInputBoxFailed'
+                      : 'editInputBox'
                 }
                 onChange={(e) => {
-                  updateQuantity(data?.productVariant?.id, e.target.value);
+                  updateQuantity(data?.productVariantId, e.target.value);
                 }}
                 value={qnty}
                 style={{
@@ -461,10 +461,10 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                   marginLeft: isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                 }}
                 onBlur={() =>
-                  isAllowedQnty && addOrder(data?.productVariant?.id)
+                  isAllowedQnty && addOrder(data?.productVariantId)
                 }
                 onFocus={() => {
-                  setFocusedInputId(data?.productVariant?.id);
+                  setFocusedInputId(data?.productVariantId);
                 }}
               />
               <div
@@ -478,7 +478,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
                 {baseUOM}
               </div>
             </div>
-            {focusedInputId === data?.productVariant?.id && (
+            {focusedInputId === data?.productVariantId && (
               <div
                 style={{
                   fontSize: '12px',
@@ -704,7 +704,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
         columns={columns}
         data={orderLineData ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={10}
       />
     </View>

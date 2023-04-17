@@ -64,18 +64,18 @@ export interface OrderLine {
   sku: string;
   skuName: string;
   description: string;
-  unitPrice: string;
+  unitPrice: number;
   productVariantId: number;
   quantity: number;
-  linePrice: string;
-  linePriceWithTax: string;
-  discountedLinePrice: string;
-  discountedLinePriceWithTax: string;
-  proratedLinePrice: string;
-  proratedLinePriceWithTax: string;
-  suggestedValue: string;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  suggestedValue: number;
   suggestedQuantity: number;
-  changedValue: string;
+  changedValue: number;
 }
 
 export interface ActiveOrderSummary {
@@ -91,40 +91,40 @@ export interface ShippingAddress {}
 
 export interface BillingAddress {}
 
-export interface OrderLine {
-  createdAt: string;
-  updatedAt: string;
-  initialListPrice: any;
-  listPrice: number;
-  listPriceIncludesTax: boolean;
-  quantity: number;
-  cancelledQuantity: number;
-  orderId: number;
-  unitPrice: string;
-  unitPriceWithTax: string;
-  discountedUnitPrice: string;
-  discountedUnitPriceWithTax: string;
-  proratedUnitPrice: string;
-  proratedUnitPriceWithTax: number;
-  linePrice: string;
-  linePriceWithTax: string;
-  discountedLinePrice: string;
-  discountedLinePriceWithTax: string;
-  lineTax: string;
-  proratedLinePrice: string;
-  proratedLinePriceWithTax: string;
-  proratedLineTax: string;
-  isDeleted: boolean;
-  id: number;
-  refundId: any;
-  customFields: CustomFieldDetails;
-  productVariant: ProductVariant;
-  items: any[];
-  orderLineToTaxRates: any[];
-  unitPriceWithTaxChangeSinceAdded: number;
-  totalLi: number;
-  discounts: any[];
-}
+// export interface OrderLine {
+//   createdAt: string;
+//   updatedAt: string;
+//   initialListPrice: any;
+//   listPrice: number;
+//   listPriceIncludesTax: boolean;
+//   quantity: number;
+//   cancelledQuantity: number;
+//   orderId: number;
+//   unitPrice: string;
+//   unitPriceWithTax: string;
+//   discountedUnitPrice: string;
+//   discountedUnitPriceWithTax: string;
+//   proratedUnitPrice: string;
+//   proratedUnitPriceWithTax: number;
+//   linePrice: string;
+//   linePriceWithTax: string;
+//   discountedLinePrice: string;
+//   discountedLinePriceWithTax: string;
+//   lineTax: string;
+//   proratedLinePrice: string;
+//   proratedLinePriceWithTax: string;
+//   proratedLineTax: string;
+//   isDeleted: boolean;
+//   id: number;
+//   refundId: any;
+//   customFields: CustomFieldDetails;
+//   productVariant: ProductVariant;
+//   items: any[];
+//   orderLineToTaxRates: any[];
+//   unitPriceWithTaxChangeSinceAdded: number;
+//   totalLi: number;
+//   discounts: any[];
+// }
 
 export interface CustomFieldDetails {
   perItemPrice: any;
