@@ -147,6 +147,9 @@ export const getActiveOrder = createSelector(
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],
   (state, id: number) => {
-    return state.activeOrder?.orders?.find((x) => x.id === id);
+    return {
+      order: state?.activeOrder?.orders?.find((x) => x.id === id),
+      summary: state?.activeOrder?.summary,
+    };
   }
 );

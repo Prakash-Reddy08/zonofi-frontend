@@ -27,8 +27,8 @@ import {
   useAppSelector,
   getWorkspace,
   getLinkedWorkspaces,
-  getActiveOrder,
   toggleCartModal,
+  getOrder,
 } from '@zonofi/seller-rtk-store';
 import { colors, getConfigValue } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -50,61 +50,9 @@ const PrincipalHeader = ({ disable = false }) => {
   const [text, setText] = useState('');
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const activeOrder = useAppSelector(getActiveOrder);
-  const cartCount = activeOrder?.orderLine?.length ?? 0;
-  // const { dispatchAppliedFilters, selectCommerceRoute, dispatchSearchKey } =
-  //   useRTKStore();
-  // const commerceAppParams = useAppSelector(getCommerceAppParams);
-
-  // function observeStore(
-  //   store: RootState,
-  //   onChange: (currentState: RootState) => void
-  // ) {
-  //   let currentState;
-  //   const handleChange = () => {
-  //     const nextState = rtkStore.getState().miscellaneous.appParams;
-  //     if (nextState !== currentState) {
-  //       currentState = nextState;
-  //       onChange(currentState);
-  //     }
-  //   };
-  //   const unsubscribe = store.subscribe(handleChange);
-  //   handleChange();
-  //   return unsubscribe;
-  // }
-
-  // useEffect(() => {
-  //   const i = observeStore(rtkStore, (current: RootState) => {
-  //     if (route !== current?.route)
-  //       dispatch(
-  //         updateCommerceAppParams({
-  //           route: current?.route,
-  //           queryParams: current?.queryParams,
-  //         })
-  //       );
-  //   });
-  //   return () => {
-  //     i();
-  //   };
-  // }, []);
-
-  // const handleSubmitOrder = async () => {
-  //   setSubmitLoading(true);
-  //   const payload = {
-  //     workspaceId: selectedPrincipal.principalWorkspaceId,
-  //     orderId: commerceAppParams?.queryParams,
-  //     status: 'Confirmed',
-  //   };
-  //   await dispatch(changeOrderDetailsStatus(payload));
-  //   linkTo('/admin/principal/orders');
-
-  //   AlertMessage(
-  //     'Success',
-  //     `Order ${commerceAppParams?.queryParams} updated successfully`,
-  //     true
-  //   );
-  //   setSubmitLoading(false);
-  // };
+  const activeOrder = getOrder(1);
+  console.log(activeOrder, 'activeOrder');
+  const cartCount = activeOrder?.order?.orderLine?.length ?? 0;
 
   const NewAppPrincipalIds: string[] = getConfigValue(
     'NEW_COMMERCE_APP_PIDs'
@@ -121,10 +69,6 @@ const PrincipalHeader = ({ disable = false }) => {
     setText('');
     dispatch(updateSearchKey(''));
   };
-
-  // useEffect(() => {
-  //   dispatchAppliedFilters(appliedFilters);
-  // }, [appliedFilters]);
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {

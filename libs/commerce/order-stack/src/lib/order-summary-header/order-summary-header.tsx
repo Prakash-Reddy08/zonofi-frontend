@@ -1,6 +1,6 @@
 import {
+  CreateOrderResponse,
   dispatch,
-  getActiveOrder,
   getOrder,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -22,16 +22,17 @@ interface OrderSummaryHeaderProps {
     value: number | string;
     color?: string;
   }[];
+  orderDetails?: CreateOrderResponse;
 }
 
 export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   navigate,
   summaryData,
   emptyOrder,
+  orderDetails,
 }) => {
   const [showState, setShowState] = useState(false);
   const [status, setStatus] = useState('Draft');
-  const orderDetails = getOrder(1);
   const [post, response] = useCreateOrUpdateOrderMutation();
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -82,10 +83,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
               status === 'Active'
                 ? colors.crayolaGreen.secondary
                 : status === 'Cancelled'
-                  ? colors.blackCoffee.color
-                  : status === 'Draft'
-                    ? colors.jade.color
-                    : colors.gunMetal.primary,
+                ? colors.blackCoffee.color
+                : status === 'Draft'
+                ? colors.jade.color
+                : colors.gunMetal.primary,
           },
         ]}
       >
@@ -97,10 +98,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
                 status === 'Active'
                   ? colors.munsellGreen.color
                   : status === 'Cancelled'
-                    ? colors.venetianRed.color
-                    : status === 'Draft'
-                      ? colors.white.color
-                      : colors.manatee.color,
+                  ? colors.venetianRed.color
+                  : status === 'Draft'
+                  ? colors.white.color
+                  : colors.manatee.color,
             },
           ]}
         >
@@ -202,7 +203,7 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
         </View>
       </View>
       <View style={{ width: '12%' }}>
-        <FulfillmentSelectInput />
+        <FulfillmentSelectInput orderDetails={orderDetails} />
       </View>
       <View style={styles.summarView}>
         {summaryData?.map((el: any, index) => {
@@ -217,10 +218,7 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
         })}
       </View>
       {!emptyOrder && displayButton() && (
-        <TouchableOpacity
-          style={styles.button}
-          onPress={submitOrder}
-        >
+        <TouchableOpacity style={styles.button} onPress={submitOrder}>
           <Text
             style={{ ...fontConfig.default.regular, color: colors.white.color }}
           >

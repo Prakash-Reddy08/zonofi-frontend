@@ -50,10 +50,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [orderData, setOrderData] = useState<OrderLine[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const activeOrder = useAppSelector(getActiveOrder);
-  const orderId = parseInt(
-    searchParams.get('oid') || activeOrder?.id?.toString()
-  );
-
+  const orderId = parseInt(searchParams.get('oid'));
   const handleShowModal = () => {
     setModalVisible(true);
   };
@@ -106,14 +103,20 @@ export const OrderDetailsScreen: React.FC = () => {
           setOrderData(
             orderData
               .slice()
-              .sort((a, b) => a.proratedUnitPriceWithTax - b.proratedUnitPriceWithTax)
+              .sort(
+                (a, b) =>
+                  a.proratedUnitPriceWithTax - b.proratedUnitPriceWithTax
+              )
           );
           break;
         case 'VDESC':
           setOrderData(
             orderData
               .slice()
-              .sort((a, b) => b.proratedUnitPriceWithTax - a.proratedUnitPriceWithTax)
+              .sort(
+                (a, b) =>
+                  b.proratedUnitPriceWithTax - a.proratedUnitPriceWithTax
+              )
           );
           break;
       }
@@ -124,34 +127,34 @@ export const OrderDetailsScreen: React.FC = () => {
   const summaryData = [
     {
       label: Strings.TOTAL_ITEMS_COUNT,
-      value: orderDetails?.totalQuantity,
+      value: response.data?.orderLine?.length,
       color: colors.white.color,
     },
     {
       label: Strings.ORDER_VALUE,
-      value: currencyFormat.format(orderDetails?.subTotal),
+      value: currencyFormat.format(parseFloat(response.data?.subTotal) ?? 0),
       color: null,
     },
     {
       label: Strings.DISCOUNT,
-      value: orderDetails?.discount
-        ? currencyFormat.format(orderDetails?.discount)
-        : 0,
+      value: currencyFormat.format(response.data?.discount ?? 0),
       color: colors.manatee.color,
     },
     {
       label: Strings.TOTAL_ORDER_VALUE,
-      value: currencyFormat.format(orderDetails?.subTotalWithTaxAmount),
+      value: currencyFormat.format(response.data?.subTotalWithTaxAmount ?? 0),
       color: colors.white.color,
     },
     {
       label: Strings.TAX,
-      value: currencyFormat.format(orderDetails?.taxAmount),
+      value: currencyFormat.format(response.data?.taxAmount ?? 0),
       color: colors.white.color,
     },
     {
       label: Strings.NET_ORDER_VALUE,
-      value: currencyFormat.format(orderDetails?.subTotalWithTax),
+      value: currencyFormat.format(
+        parseFloat(response.data?.subTotalWithTax) ?? 0
+      ),
       color: colors.mediumAquamarine.color,
     },
   ];
@@ -171,7 +174,10 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (activeOrder) setOrderData(activeOrder?.orderLine);
+    if (activeOrder)
+      setOrderData(
+        activeOrder?.orders?.find((x) => x.id === orderId)?.orderLine
+      );
   }, [activeOrder]);
 
   const checkSales =
@@ -193,9 +199,10 @@ export const OrderDetailsScreen: React.FC = () => {
                 );
               }}
               summaryData={summaryData}
+              orderDetails={response?.data}
             />
             <OrderDetailsSummary
-              orderDetails={activeOrder}
+              orderDetails={response?.data}
               outstandingAmount={Math.abs(
                 principalLedgerResponse.data?.closingBalance ?? 0
               )}
@@ -204,7 +211,7 @@ export const OrderDetailsScreen: React.FC = () => {
             />
             <OrderDetailsTable
               orderStatus={response.data?.status}
-              orderLineData={activeOrder?.orderLine}
+              orderLineData={response.data?.orderLine}
               workspaceId={workspaceId}
               orderId={orderId}
             />

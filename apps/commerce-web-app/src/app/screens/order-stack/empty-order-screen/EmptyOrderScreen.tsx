@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
 import { OrderSummaryHeader } from '@zonofi/commerce-order-stack';
-import {
-  LinearGradientCard,
-  LoadingSpinner,
-  Strings,
-} from '@zonofi/shared';
+import { LinearGradientCard, LoadingSpinner, Strings } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
   useAppSelector,
@@ -36,7 +32,6 @@ export const EmptyOrderScreen: React.FC = () => {
     navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}`);
   };
 
-
   const fetchFulfillmentAndCreateOrder = async () => {
     await fetchLocation({
       principalWorkspaceId: principalWorkspaceDetails?.sellerId,
@@ -49,9 +44,9 @@ export const EmptyOrderScreen: React.FC = () => {
           body: {
             customerId: principalWorkspaceDetails?.inviteId,
             sellerWorkspaceId: principalWorkspaceDetails.sellerId,
-            lines: []
-          }
-        })
+            lines: [],
+          },
+        });
       })
       .catch((err) => console.log(err, 'error'));
   };
