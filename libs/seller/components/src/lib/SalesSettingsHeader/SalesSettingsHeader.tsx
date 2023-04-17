@@ -10,13 +10,6 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { connect } from 'react-redux';
-import {
-  ledgerOperations,
-  linkedWorkspacesOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 

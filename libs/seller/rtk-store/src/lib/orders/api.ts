@@ -12,8 +12,10 @@ import {
   CustomerMetadataRequest,
   getProductsDetailsResponse,
   getProductsDetailsRequest,
-  ActiveOrderResponse,
+  LatestOrderDetailsResponse,
+  LatestOrderDetailsRequest,
   AddItemToActiveOrder,
+  ActiveOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -86,7 +88,7 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
     getActiveOrder: builder.query<
-      ActiveOrderResponse,
+      ActiveOrder,
       { sellerWorkspaceId: string; customerInviteId: string }
     >({
       query: (args) => ({
@@ -138,6 +140,18 @@ export const ordersApi = Api.injectEndpoints({
         });
       },
     }),
+    getLatestOrdersDetails: builder.query<
+      LatestOrderDetailsResponse,
+      { body: LatestOrderDetailsRequest; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `commerce/orders/view/latest`,
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -150,6 +164,8 @@ export const {
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,
   useGetProductsDetailsMutation,
+  useLazyGetLatestOrdersDetailsQuery,
+  useGetLatestOrdersDetailsQuery,
   useUpdateOrderMutation,
   useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,

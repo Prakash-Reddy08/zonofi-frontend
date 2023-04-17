@@ -8,7 +8,6 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import { store } from '../../lib';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
-import { getConfigValue } from '@zonofi/shared';
 
 interface RefreshTokenResponse {
   refreshToken: string;

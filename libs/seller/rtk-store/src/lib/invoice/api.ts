@@ -1,4 +1,5 @@
-import { Api } from '../../lib';
+import { getConfigValue } from '@zonofi/shared';
+import { addWorkspace, Api, store } from '../../lib';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -7,7 +8,27 @@ import {
   CustomerInvoicesResponse,
   InvoiceBysellerRequest,
   ListInvoices,
+  InvoiceList,
+  InvoiceRequest,
+  CommunicationResponse,
+  CommunicationRequest,
+  InvoiceCommunicationRequest,
+  Invoice,
+  InvoiceUpdateRequest,
+  InvoiceIds,
+  InvoiceIdsRequest,
+  InvoiceFilter,
+  FilteredInvoices,
+  InvoiceAgingGraphDataResponse,
+  GraphDataRequest,
+  InvoiceReportsGraphDataResponse,
 } from './model';
+import {
+  addAccountDetails,
+  getOutstandingCustomerList,
+} from '../customers/slice';
+
+let INVITE_ID: string;
 
 export const invoiceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -31,11 +52,21 @@ export const invoiceApi = Api.injectEndpoints({
       AccountDetailsRequest
     >({
       query(AccountDetailsRequest: AccountDetailsRequest) {
+        const { inviteId } = AccountDetailsRequest;
+        INVITE_ID = inviteId;
         return {
           url: `invoiceservice/party/vaccount`,
           method: 'GET',
           params: AccountDetailsRequest,
         };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(addAccountDetails({ accountDetails: data, id: INVITE_ID }));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     getCustomerInvoices: builder.mutation<
@@ -49,6 +80,143 @@ export const invoiceApi = Api.injectEndpoints({
           params: CustomerInvoicesRequest,
         };
       },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(getOutstandingCustomerList(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `invoiceservice/invoices/${workspaceId}`,
+          params: params,
+          method: 'GET',
+        };
+      },
+      // async onQueryStarted(id, { dispatch, queryFulfilled }) {
+      //   try {
+      //     const { data } = await queryFulfilled;
+      //     let workspaces = store.getState().workspace.workspaces;
+      //     workspaces = workspaces.map((x) =>
+      //       x.id === id.workspaceId
+      //         ? { ...x, isPaymentInvoicesAvailable: data.totalInvoices > 0 }
+      //         : x
+      //     );
+      //     dispatch(addWorkspace(workspaces));
+      //   } catch (err) {
+      //     console.log(err, 'dispatchErr');
+      //   }
+      // },
+    }),
+    getCommunicationTemplate: builder.query<
+      CommunicationResponse,
+      CommunicationRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/communication/invoices/template`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    triggerShareEvent: builder.mutation<
+      {
+        success: boolean;
+        statusCode: number;
+        responseStatus: string;
+      },
+      InvoiceCommunicationRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/communication/invoices`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    getInvoiceDetails: builder.query<Invoice, string>({
+      query(arg) {
+        return {
+          url: `invoiceservice/invoice/${arg}?includePayment=true`,
+          method: 'GET',
+        };
+      },
+    }),
+    updateInvoice: builder.mutation<Invoice, InvoiceUpdateRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/invoice/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    getAllIds: builder.mutation<InvoiceIds, InvoiceIdsRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/reports/invoices/allIds/${workspaceId}`,
+          body: body,
+          method: 'POST',
+        };
+      },
+    }),
+    filterInvoices: builder.mutation<FilteredInvoices, InvoiceFilter>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/reports/invoices/${workspaceId}`,
+          body: body,
+          method: 'POST',
+        };
+      },
+    }),
+    downloadInvoiceDetails: builder.query<any, string>({
+      query(arg) {
+        return {
+          url: `invoiceservice/invoice/download-invoice-details?invoiceId=${arg}`,
+          method: 'GET',
+          responseHandler(response) {
+            return response.arrayBuffer();
+          },
+        };
+      },
+    }),
+    getInvoiceAgingGraphData: builder.query<
+      InvoiceAgingGraphDataResponse,
+      GraphDataRequest
+    >({
+      query(params) {
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-invoice-aging-report`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getInvoiceDailyReportsGraphData: builder.query<
+      InvoiceReportsGraphDataResponse,
+      GraphDataRequest
+    >({
+      query(params) {
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-daily-invoice-reports`,
+          method: 'GET',
+          params: params,
+        };
+      },
     }),
   }),
 });
@@ -58,4 +226,16 @@ export const {
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
+  useLazyGetInvoiceListQuery,
+  useLazyGetCommunicationTemplateQuery,
+  useLazyGetInvoiceDetailsQuery,
+  useUpdateInvoiceMutation,
+  useTriggerShareEventMutation,
+  useGetAllIdsMutation,
+  useFilterInvoicesMutation,
+  useLazyDownloadInvoiceDetailsQuery,
+  useGetInvoiceAgingGraphDataQuery,
+  useLazyGetInvoiceAgingGraphDataQuery,
+  useLazyGetInvoiceDailyReportsGraphDataQuery,
+  useGetInvoiceDailyReportsGraphDataQuery,
 } = invoiceApi;

@@ -16,7 +16,7 @@ import { persistReducer } from 'redux-persist';
 import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
 import { onboardingSlice } from '../onboarding';
-import { linkedWorkspacesReducer } from '../linked-workspaces';
+import { linkedWorkspacesSlice } from '../linked-workspaces';
 import { sentTeamInvitesSlice } from '../sent-team-invites';
 import { miscellaneousSlice } from '../miscellaneous';
 import { kycSlice } from '../kyc';
@@ -25,6 +25,12 @@ import { mediaSlice } from '../media';
 import { threadsSlice } from '../threads';
 import { schemesSlice } from '../schemes';
 import { productsSlice } from '../products';
+import { dayBookSlice } from '../daybook';
+import { customersSlice } from '../customers';
+import { sessionSlice } from '../session';
+import { filtersSlice } from '../filter';
+import { hierarchySlice } from '../hierarchy';
+import { importsSlice } from '../imports';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -46,11 +52,12 @@ const appReducer = combineReducers({
   [channelsSlice.name]: channelsSlice.reducer,
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   [customerGroupSlice.name]: customerGroupSlice.reducer,
+  [customersSlice.name]: customersSlice.reducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   [inviteSlice.name]: inviteSlice.reducer,
   [onboardingSlice.name]: onboardingSlice.reducer,
   [mediaSlice.name]: mediaSlice.reducer,
-  linkedWorkspacesData: linkedWorkspacesReducer,
+  [linkedWorkspacesSlice.name]: linkedWorkspacesSlice.reducer,
   [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [kycSlice.name]: kycSlice.reducer,
@@ -59,6 +66,11 @@ const appReducer = combineReducers({
   [schemesSlice.name]: schemesSlice.reducer,
   [productsSlice.name]: productsSlice.reducer,
   [threadsSlice.name]: threadsSlice.reducer,
+  [dayBookSlice.name]: dayBookSlice.reducer,
+  [sessionSlice.name]: sessionSlice.reducer,
+  [filtersSlice.name]: filtersSlice.reducer,
+  [hierarchySlice.name]: hierarchySlice.reducer,
+  [importsSlice.name]: importsSlice.reducer,
 });
 
 export default appReducer;

@@ -1,17 +1,14 @@
 import React from 'react';
-
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 import { Pressable, View, Text } from 'react-native';
-
-import { Customer } from '@zonofi/seller-store';
-
 import ReactTable from '../../ReactTable';
+import { CustomerData } from '@zonofi/seller-rtk-store';
 
 interface CustomerListProps {
-  customersList?: Customer[];
+  customersList?: CustomerData[];
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({

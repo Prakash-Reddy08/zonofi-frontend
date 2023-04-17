@@ -115,9 +115,9 @@ export const Columns = (handleCheckBoxSelection) => {
       accessor: (data: InvoicesEntity) => {
         return (
           <Text style={styles.textAccessor}>
-            {parseInt(data?.paidAmount) === 0
+            {data?.paidAmount === 0
               ? '-'
-              : `${currencyFormat.format(parseInt(data?.paidAmount))}`}
+              : `${currencyFormat.format(data?.paidAmount)}`}
           </Text>
         );
       },

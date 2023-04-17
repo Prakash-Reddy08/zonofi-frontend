@@ -39,6 +39,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         body: {
           customerId: selectedPrincipal?.inviteId,
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
           lines: [
             {
               productVariantId: item?.productVariantId,
@@ -84,7 +85,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
               {item.skuName}
             </Text>
             <View style={styles.pTop3}>
-              {item.discount && <EasyIcon
+              {item.discountedLinePrice && <EasyIcon
                 type="material-community"
                 name="sale"
                 size={20}
@@ -97,7 +98,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           {item.skuName}
         </Text>
         <View style={styles.flexRow}>
-          {item.discount ? (
+          {item.discountedLinePriceWithTax ? (
             <View style={styles.flexRow}>
               <Text style={styles.regular24White}>
                 {Strings.AMOUNT_RUPPES.replace(

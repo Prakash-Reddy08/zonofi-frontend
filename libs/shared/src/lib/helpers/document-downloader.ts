@@ -1,7 +1,7 @@
 //@ts-nocheck
 //TO-DO
 import axios from 'axios';
-// import * as FileSaver from 'file-saver';
+import * as FileSaver from 'file-saver';
 
 export const documentDownloaderWeb = () => {
   return {
@@ -13,7 +13,7 @@ export const documentDownloaderWeb = () => {
   };
 };
 
-const downloadJSON = (data: any, fileName: string) => {
+export const downloadJSON = (data: any, fileName: string) => {
   // eslint-disable-next-line no-undef
   const fileToSave = new Blob([JSON.stringify(data)], {
     type: 'application/json',
@@ -24,7 +24,7 @@ const downloadJSON = (data: any, fileName: string) => {
   FileSaver.saveAs(fileToSave, fileName);
 };
 
-const downloadExcel = (data: BlobPart, fileName: any) => {
+export const downloadExcel = (data: BlobPart, fileName: any) => {
   // Create a blob of the data
   // eslint-disable-next-line no-undef
   const fileToSave = new Blob([data], {
@@ -43,7 +43,7 @@ export const downloadPdf = (data: BlobPart, fileName: any) => {
     name: fileName,
   });
   // Save the file
-  // FileSaver.saveAs(fileToSave, fileName);
+  FileSaver.saveAs(fileToSave, fileName);
 };
 
 export const downloadText = (data: BlobPart, fileName: any) => {
@@ -55,10 +55,10 @@ export const downloadText = (data: BlobPart, fileName: any) => {
   });
 
   // Save the file
-  // FileSaver.saveAs(fileToSave, fileName);
+  FileSaver.saveAs(fileToSave, fileName);
 };
 
-const downloadFile = async (linkSource: string, fileName: string) => {
+export const downloadFile = async (linkSource: string, fileName: string) => {
   const response = await axios.get(linkSource, { responseType: 'blob' });
   const url = window.URL.createObjectURL(
     new Blob([response.data], { type: 'application/octet-stream' })

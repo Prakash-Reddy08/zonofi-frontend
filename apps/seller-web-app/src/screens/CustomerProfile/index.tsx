@@ -12,7 +12,7 @@ export const CustomerProfileLayout = (props) => {
         flex: 1,
       }}
     >
-      <Profile {...props} />
+      <Profile />
     </LinearGradient>
   );
 };

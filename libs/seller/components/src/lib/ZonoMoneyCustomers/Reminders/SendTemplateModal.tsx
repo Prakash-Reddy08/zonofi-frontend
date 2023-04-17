@@ -9,16 +9,12 @@ import {
   TouchableOpacity,
   View,
   ScrollView,
-  TextInput,
   ActivityIndicator,
 } from 'react-native';
 import { SVGS } from '../../Assets';
-import { ShareOptions } from '../../Invoices/helpers';
 import { STRINGS } from '../../Invoices/strings';
 import { BlurView } from '../../BlurView';
-import ProvideContactModal from '../../Invoices/ProvideContactModal';
 import _ from 'lodash';
-import { sendSMS } from 'libs/seller/store/src/lib/Ducks/Invoices/InvoiceThunk';
 
 const SendTemplateModal = ({
   showTemplateModal,
@@ -38,7 +34,7 @@ const SendTemplateModal = ({
         <Text style={styles.activeTabTextStyle}>{lable}</Text>
         {!(tab === STRINGS.OTHER) && (
           <View style={styles.iconStyle}>
-            <img src={icon} />
+            <img src={icon} alt=""/>
           </View>
         )}
       </TouchableOpacity>
@@ -86,7 +82,7 @@ const SendTemplateModal = ({
                 setShowTemplateModal(false);
               }}
             >
-              <img src={SVGS.CloseIconSVG} />
+              <img src={SVGS.CloseIconSVG} alt="" />
             </Pressable>
           </View>
           <View style={styles.textAreaContainer}>

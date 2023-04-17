@@ -6,30 +6,33 @@ import Header from '../Header';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
 import LedgerDetails from './customerDetails';
+
 import {
-  userOperations,
-  getCustomerState,
-  customerOperations,
   useAppSelector,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
+  getWorkspaceId,
+  getCustomerState,
+  useGetCustomerLedgerMutation,
+  useLazyGetCustomerPartyAccountQuery,
+  useLazyDownloadLedgerQuery,
+} from '@zonofi/seller-rtk-store';
+
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
-const Ledger = (props) => {
-  const {
-    workspaceId,
-    getCustomerPartyAccount,
-    getLedgerTableList,
-    downloadLedger,
-  } = props;
-
+const Ledger = () => {
   const customerState = useAppSelector(getCustomerState);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [summaryLoader, setSummaryLoader] = useState(false);
   const [tableLoader, setTableLoader] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('null');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchLedgerTableList, ledgerTableListRes] =
+    useGetCustomerLedgerMutation();
+  const [fetchCustomerPartyAccount, customerPartyAccountRes] =
+    useLazyGetCustomerPartyAccountQuery();
+  const [downloadLedger, downloadLedgerRes] = useLazyDownloadLedgerQuery();
+
   const [pagination, setPagination] = useState({
     pageNo: 1,
     startRecord: 0,
@@ -38,13 +41,13 @@ const Ledger = (props) => {
   });
 
   const lastPage = Math.ceil(pagination.totalCount / 10);
-  let filterKey =
+  const filterKey =
     selectedFilter && selectedFilter !== 'All' && selectedFilter !== 'null'
       ? JSON.stringify({
           transactionType: [selectedFilter],
         })
       : '';
-  let searchKey = customerState?.ledgerSearchFilterInputs?.searchKey
+  const searchKey = customerState?.ledgerSearchFilterInputs?.searchKey
     ? customerState?.ledgerSearchFilterInputs?.searchKey
     : '';
 
@@ -69,14 +72,14 @@ const Ledger = (props) => {
   useEffect(() => {
     if (selectedFilter) {
       setTableLoader(true);
-      let text =
+      const text =
         selectedFilter && selectedFilter !== 'All' && selectedFilter !== 'null'
           ? JSON.stringify({
               transactionType: [selectedFilter],
             })
           : '';
 
-      let ledgerObj = searchKey
+      const ledgerObj = searchKey
         ? {
             sellerWorkspaceId: workspaceId,
             inviteId: customerState.inviteId,
@@ -97,7 +100,6 @@ const Ledger = (props) => {
             pageNo: pagination.pageNo,
             pageSize: 10,
           };
-      console.log(ledgerObj, 'object printi');
       getLedgerTable(ledgerObj);
     }
   }, [
@@ -110,17 +112,23 @@ const Ledger = (props) => {
   const getLedgerSummary = async () => {
     setSummaryLoader(true);
 
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
-    const response = await getCustomerPartyAccount({
-      workspaceId: workspaceId,
+    await fetchCustomerPartyAccount({
+      sellerWorkspaceId: workspaceId,
       inviteId: customerState.inviteId,
-      dates: ledgerDate,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
     });
 
-    if (response) {
+    if (customerPartyAccountRes?.data) {
       setSummaryLoader(false);
     } else {
       setSummaryLoader(false);
@@ -130,20 +138,22 @@ const Ledger = (props) => {
   const getLedgerTable = async (ledgerObj) => {
     setTableLoader(true);
 
-    const response = await getLedgerTableList(ledgerObj);
+    await fetchLedgerTableList(ledgerObj);
+    setTableLoader(false);
+  };
 
-    if (response) {
-      setTableLoader(false);
+  React.useEffect(() => {
+    if (ledgerTableListRes?.data) {
       setPagination({
         ...pagination,
-        startRecord: response.startRecord,
-        endRecord: response.endRecord,
-        totalCount: response.totalPartyAccountBook,
+        startRecord: ledgerTableListRes?.data?.startRecord,
+        endRecord: ledgerTableListRes?.data?.endRecord,
+        totalCount: ledgerTableListRes?.data?.totalPartyAccountBook,
       });
     } else {
       setTableLoader(false);
     }
-  };
+  }, [ledgerTableListRes?.data]);
 
   useEffect(() => {
     setSummaryLoader(true);
@@ -154,7 +164,7 @@ const Ledger = (props) => {
   ]);
 
   const downloadLedgerPdf = async () => {
-    let obj = {
+    const obj = {
       sellerWorkspaceId: workspaceId,
       inviteId: customerState.inviteId,
       startDate: `${customerState?.ledgerSearchFilterInputs?.startDate} 00:00:00`,
@@ -165,8 +175,9 @@ const Ledger = (props) => {
       pageSize: 10,
     };
     setPdfDownloading(true);
-    const response = await downloadLedger(obj);
-    DocumentDownloaderWeb.downloadPdf(response.data, `${workspaceId}.pdf`);
+    await downloadLedger(obj);
+    const data = downloadLedgerRes?.data && downloadLedgerRes?.data;
+    DocumentDownloaderWeb.downloadPdf(data, `${workspaceId}.pdf`);
     setPdfDownloading(false);
   };
 
@@ -204,12 +215,13 @@ const Ledger = (props) => {
             {!summaryLoader ? (
               <LedgerDetails
                 selectedFilter={selectedFilter}
-                tableLoader={tableLoader}
+                tableLoader={ledgerTableListRes.isLoading}
                 searchKey={searchKey}
+                data={ledgerTableListRes.data?.partyAccountBook}
               />
             ) : (
               <View style={{ marginTop: '21%' }}>
-                <ActivityIndicator size="large" color="#fff" {...props} />
+                <ActivityIndicator size="large" color="#fff" />
               </View>
             )}
           </View>
@@ -262,19 +274,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (state) => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-
-  return {
-    workspaceId,
-    getCustomers: customerOperations.getCustomerState(state),
-  };
-};
-
-const mapDispatchToProps = {
-  getLedgerTableList: customerOperations.getLedgerTableList,
-  getCustomerPartyAccount: customerOperations.getCustomerPartyAccount,
-  downloadLedger: customerOperations.downloadLedger,
-};
-export default connect(mapStateToProps, mapDispatchToProps)(Ledger);
+export default Ledger;

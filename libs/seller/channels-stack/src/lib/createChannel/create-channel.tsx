@@ -4,8 +4,8 @@ import {
   getWorkspaceId,
   useLazyGetChildCustomerGroupsQuery,
   useLazyGetCustomerGroupsQuery,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   ScrollView,
@@ -34,7 +34,7 @@ export const CreateChannelMain = (props) => {
   const [fetchGroups, fetchGroupsResponse] = useLazyGetCustomerGroupsQuery();
   const [fetchChildGroups] = useLazyGetChildCustomerGroupsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const customerGroupsData = useAppSelector(getCustomerGroupItems);
+  const customerGroupsData = getCustomerGroupItems();
 
   useEffect(() => {
     fetchGroups({ workspaceId: workspaceId });
@@ -61,21 +61,27 @@ export const CreateChannelMain = (props) => {
             Create new channel
           </Text>
           <TouchableOpacity
-           onPress={()=> props.setOpenChannelModal(false)}
+            onPress={() => props.setOpenChannelModal(false)}
             style={{
               position: 'relative',
               backgroundColor: 'rgb(52, 53, 62)',
               width: 32,
               height: 32,
               left: '42%',
-              borderRadius:20,
-              justifyContent:"center",
-              alignItems:"center"
-
+              borderRadius: 20,
+              justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
-            <Text style={{color: "rgb(74, 76, 87)",
-            fontWeight:"500",fontSize:18}}>X</Text>
+            <Text
+              style={{
+                color: 'rgb(74, 76, 87)',
+                fontWeight: '500',
+                fontSize: 18,
+              }}
+            >
+              X
+            </Text>
           </TouchableOpacity>
         </View>
       )}
@@ -181,30 +187,28 @@ export const CreateChannelMain = (props) => {
           </TouchableOpacity>
           {showList && (
             <View style={{ paddingVertical: 15 }}>
-              {
+              {customerGroupsData.length > 0 &&
                 //@ts-ignore
-                customerGroupsData.length > 0 &&
-                  customerGroupsData?.map((group, index) => {
-                    if (group?.isParent) {
-                      return (
-                        <CustomerGroupItem
-                          item={group}
-                          index={index}
-                          key={index}
-                          id={id}
-                          setId={setId}
-                          onSelectSubGroup={onSelectSubGroup}
-                          onselectGroupId={onselectGroupId}
-                          setOnSelectGroupId={setOnSelectGroupId}
-                          header={header}
-                          oldHeader={oldHeader}
-                          setHeader={setHeader}
-                          setOldHeader={setOldHeader}
-                        />
-                      );
-                    }
-                  })
-              }
+                customerGroupsData?.map((group, index) => {
+                  if (group?.isParent) {
+                    return (
+                      <CustomerGroupItem
+                        item={group}
+                        index={index}
+                        key={index}
+                        id={id}
+                        setId={setId}
+                        onSelectSubGroup={onSelectSubGroup}
+                        onselectGroupId={onselectGroupId}
+                        setOnSelectGroupId={setOnSelectGroupId}
+                        header={header}
+                        oldHeader={oldHeader}
+                        setHeader={setHeader}
+                        setOldHeader={setOldHeader}
+                      />
+                    );
+                  }
+                })}
             </View>
           )}
         </View>

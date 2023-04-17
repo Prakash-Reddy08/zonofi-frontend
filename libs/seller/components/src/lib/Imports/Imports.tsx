@@ -7,17 +7,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
 import Icon from 'react-native-easy-icon';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import DateInput from '../EInvoices/DatePicker';
 import Header from '../EInvoices/header';
-import {
-  importOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import moment from 'moment';
 import RenderTableList from './RenderTableList';
 import Popover from './Popover';
@@ -26,6 +20,13 @@ import RenderActions from './RenderActions';
 import _groupBy from 'lodash/groupBy';
 import { useRoute } from '@react-navigation/native';
 import { SVGS } from '../Assets';
+import {
+  getAllImports,
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetBatchesListQuery,
+} from '@zonofi/seller-rtk-store';
 
 const width = Dimensions.get('window').width;
 const taskStatus = {
@@ -35,20 +36,11 @@ const taskStatus = {
   R: 'Retry',
   CR: 'Created',
 };
-const Imports = (props) => {
-  const {
-    workspaceData,
-    uploadFile,
-    importsList,
-    isGSTCredentialProvided,
-    user,
-    getBatchesList,
-    getAuthorizationToken,
-  } = props;
+const Imports = (props: { uploadFile: any }) => {
+  const { uploadFile } = props;
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const [data, setData] = useState(importsList);
   const [startDate, setStartDate] = useState();
   const [endDate, setEndDate] = useState();
   const [sortBy, setSortBy] = useState('');
@@ -64,12 +56,44 @@ const Imports = (props) => {
     endRecord: 0,
     totalRecords: 0,
   });
-
   const route = useRoute();
   const taskType = route.params ? route.params['taskType'] : '';
   const [pageLimit, setPageLimit] = useState(20);
-
+  const [getBatchesList, getBatchesListResponse] = useLazyGetBatchesListQuery();
+  const user = useAppSelector(getUserData);
+  const workspaceData = useAppSelector(getWorkspace);
+  const isGSTCredentialProvided = !_isEmpty(
+    workspaceData?.businessDetails?.gstPortalUserName
+  );
   const tableBodyRef = useRef(null);
+  const buildData = async (payloadObj) => {
+    await getBatchesList({
+      ...payloadObj,
+      workspaceId: workspaceData.id,
+      pageNo: pageNo,
+      pageSize: pageLimit,
+      taskType: taskType,
+    });
+  };
+
+  useEffect(() => {
+    console.log('rensponse index', getBatchesListResponse);
+    if (getBatchesListResponse?.isSuccess) {
+      if (tableBodyRef.current) tableBodyRef.current.scrollTo(0, 0);
+      setRecordRanges({
+        endRecord: getBatchesListResponse.data.endRecord,
+        startRecord: getBatchesListResponse.data.startRecord,
+        totalRecords: getBatchesListResponse.data.totalRecord,
+      });
+    }
+    setLoading(false);
+  }, [getBatchesListResponse]);
+
+  const importsList = getAllImports();
+
+  const [data, setData] = useState(importsList);
+
+  console.log(data, importsList, 'rensponse');
 
   useEffect(() => {
     setData(importsList);
@@ -98,7 +122,7 @@ const Imports = (props) => {
   const dateFilter = async () => {
     setPageNo(1);
     await buildData({
-      workspaceId: user.workspaceId,
+      workspaceId: workspaceData.id,
       sortBy: 'creationTime',
       sortDirection: 'DESC',
       startDate: moment(startDate).format('DD/MM/YYYY'),
@@ -107,26 +131,6 @@ const Imports = (props) => {
       pageSize: pageLimit,
       taskType: taskType,
     });
-  };
-
-  const buildData = async (payloadObj) => {
-    const response = await getBatchesList({
-      ...payloadObj,
-      workspaceId: user.workspaceId,
-      pageNo: pageNo,
-      pageSize: pageLimit,
-      taskType: taskType,
-    });
-    console.log('rensponse index', response);
-    if (response?.status === 200) {
-      if (tableBodyRef.current) tableBodyRef.current.scrollTo(0, 0);
-      setRecordRanges({
-        endRecord: response.data.endRecord,
-        startRecord: response.data.startRecord,
-        totalRecords: response.data.totalRecord,
-      });
-    }
-    setLoading(false);
   };
 
   const onStartDateChange = (e) => {
@@ -146,7 +150,7 @@ const Imports = (props) => {
       console.log('loadNextPage', ...args, isNextPage, pageNo);
       setIsNextPageLoading(false);
       let payloadObj = {
-        workspaceId: user.workspaceId,
+        workspaceId: workspaceData.id,
         pageNo: pageNo === 1 ? pageNo + 1 : pageNo,
         pageSize: pageLimit,
         taskType: taskType,
@@ -172,7 +176,7 @@ const Imports = (props) => {
     setSortBy(sortName);
     setSortType(type);
     let payloadObj = {
-      workspaceId: props.user.workspaceId,
+      workspaceId: workspaceData.id,
       pageNo: 1,
       pageSize: pageLimit,
       taskType: taskType,
@@ -354,7 +358,7 @@ const Imports = (props) => {
   const uploadImportsFiles = (files, type) => {
     uploadFile(
       {
-        workspaceId: user.workspaceId,
+        workspaceId: workspaceData.id,
         files,
         onSuccess: onUploadSuccess,
       },
@@ -1069,27 +1073,29 @@ const styles = EStyleSheet.create({
     marginBottom: 2,
   },
 });
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName
-  );
-  //@ts-ignore
-  const importsList = importOperations.getAllImports();
-  console.log('importsList', importsList);
-  return {
-    user,
-    workspaceData,
-    isGSTCredentialProvided,
-    importsList: importsList,
-  };
-};
-const mapDispatchToProps = {
-  getAuthorizationToken: importOperations.getAuthorizationToken,
-  getBatchesList: importOperations.getBatchesList,
-  uploadFile: importOperations.uploadFile,
-};
+// const mapStateToProps = () => {
+//   const user = userOperations.getUser();
+//   //@ts-ignore
+//   const workspaceData = workspacesOperations.getWorkspaceById(workspaceData.id);
+//   const isGSTCredentialProvided = !_isEmpty(
+//     workspaceData?.businessDetails?.gstPortalUserName
+//   );
+//   //@ts-ignore
+//   const importsList = importOperations.getAllImports();
+//   console.log('importsList', importsList);
+//   return {
+//     user,
+//     workspaceData,
+//     isGSTCredentialProvided,
+//     importsList: importsList,
+//   };
+// };
+// const mapDispatchToProps = {
+//   getAuthorizationToken: importOperations.getAuthorizationToken,
+//   getBatchesList: importOperations.getBatchesList,
+//   uploadFile: importOperations.uploadFile,
+// };
 
-export default connect(mapStateToProps, mapDispatchToProps)(Imports);
+// export default connect(mapStateToProps, mapDispatchToProps)(Imports);
+
+export default Imports;

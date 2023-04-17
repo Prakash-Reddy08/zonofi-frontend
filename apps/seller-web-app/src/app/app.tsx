@@ -3,15 +3,15 @@ import { Provider as PaperProvider } from 'react-native-paper';
 import { Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Routes } from '../navigation';
-import { isWeb, bugsnagService } from '@zonofi/seller-helpers';
 import { ZonoDarkTheme } from '@zonofi/seller-styles';
 import { Provider as ReduxProvider } from 'react-redux';
-import { persistor, store } from '@zonofi/seller-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
-import { SharedDataProvider } from '@zonofi/shared';
+import { SharedDataProvider, isWeb } from '@zonofi/shared';
+import { persistor, store } from '@zonofi/seller-rtk-store';
+import { bugsnagService } from '@zonofi/seller-utilities';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;

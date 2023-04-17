@@ -25,3 +25,4 @@ export { default as DateRangePickerModal } from './DateRangePickerModal';
 export { default as DateRangePicker } from './DateRangePicker';
 export { default as DateFilterPickerModal } from './DateFilterPickerModal';
 export * from './ProvideContactModal';
+export { default as InvoiceScreen } from './InvoiceScreen';

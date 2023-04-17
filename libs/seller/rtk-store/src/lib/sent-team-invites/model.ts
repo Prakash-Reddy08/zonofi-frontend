@@ -79,10 +79,12 @@ export interface ReinviteRequest {
 export interface RevokeRequest {
   workspaceId: string;
   userId: string;
+  id?: string;
 }
 
 export interface UpdateRoleRequest {
   workspaceId: string;
   userId: string;
   userRole: string;
+  id?: string;
 }

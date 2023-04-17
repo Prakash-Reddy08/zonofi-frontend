@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
@@ -8,7 +7,6 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTheme, Snackbar } from 'react-native-paper';
-import { connect } from 'react-redux';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { FloatingAction } from 'react-native-floating-action';
@@ -19,7 +17,6 @@ import ForwardChannelItem from '../Forward/ForwardChannelItem';
 import WorkspaceHeader from './WorkspaceHeader';
 import PendingTeamInviteNotification from './PendingTeamInviteModal';
 import PrincipalInviteAcceptModal from './PrincipalInviteAcceptModal';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import _orderBy from 'lodash/orderBy';
 import _some from 'lodash/some';
@@ -29,16 +26,25 @@ import CustomerChannels from './CustomerChannels';
 import {
   unreadMessegeCountCustomerChannelsHeader,
   unreadMessegeCountMyChannels,
-  Api,
-  threadOperations,
-  sessionOperations,
-  groupOperations,
-  userOperations,
-  invitesOperations,
-  workspacesOperations,
-  channelsOperations,
-  linkedWorkspacesOperations,
-} from '@zonofi/seller-store';
+  dispatch,
+  getUserData,
+  getWorkspaces,
+  useAcceptPrincipalInviteMutation,
+  useAppSelector,
+  useLazyGetCustomerGroupChannelsQuery,
+  useLazyGetPrincipalInviteQuery,
+  useLazyGetTeamInviteQuery,
+  useLazyGetThreadsQuery,
+  useLazyGetWorkspaceQuery,
+  useLeaveChannelMutation,
+  writeSessionData,
+  useAcceptTeamInviteMutation,
+  getPendingTeamInvites,
+  getPrincipalInvite,
+  getChannelById,
+  getCustomerChannelItems,
+} from '@zonofi/seller-rtk-store';
+import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 
 const WorkspaceContainer = (props) => {
   const linkTo = useLinkTo();
@@ -55,6 +61,22 @@ const WorkspaceContainer = (props) => {
   const [acceptPricipleInvite, setAcceptPrincipalInvite] = useState(false);
   const [acceptPendingTeamInvite, setAcceptPendingTeamInvite] = useState(false);
   // const [onselectSubGroupId, setOnSelectSubGroupId] = useState('');
+  const [getThreadsFromServer] = useLazyGetThreadsQuery();
+  const [handleLeaveChannelToServer] = useLeaveChannelMutation();
+  const [getCustomerChannels] = useLazyGetCustomerGroupChannelsQuery();
+  const [onAcceptReceivedPrincipalInvite, acceptPrincipalInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const [onAcceptReceivedTeamInvite, acceptTeamInviteResponse] =
+    useAcceptTeamInviteMutation();
+  const [getReceivedPrincipalInvites] = useLazyGetPrincipalInviteQuery();
+  const [getReceivedTeamInvites] = useLazyGetTeamInviteQuery();
+  const [getWorkspace] = useLazyGetWorkspaceQuery();
+  const user = useAppSelector(getUserData);
+  const workspaceData = useAppSelector(getWorkspaces);
+  const pendingTeamInvites = useAppSelector(getPendingTeamInvites);
+  const receivedPendingPrincipalInvites = useAppSelector(getPrincipalInvite);
+  const principals = workspaceData.map((x) => [...principals, ...x.principal]);
+  const customerGroupData = getCustomerChannelItems();
 
   const [pricipalChannelArray, setPricipalChannelArray] = useState();
   const actions = [
@@ -97,28 +119,28 @@ const WorkspaceContainer = (props) => {
   ];
 
   const {
-    workspaceData,
+    // workspaceData,
     onChannelPress,
     selectedChannelId,
-    principals,
-    pendingTeamInvites,
-    receivedPendingPrincipalInvites,
-    onAcceptReceivedPrincipalInvite,
-    openChannelModal,
-    getCustomerChannels,
-    customerGroupData,
-    user,
+    // principals,
+    // pendingTeamInvites,
+    // receivedPendingPrincipalInvites,
+    // onAcceptReceivedPrincipalInvite,
+    // openChannelModal,
+    // getCustomerChannels,
+    // customerGroupData,
+    // user,
     forward,
-    handleLeaveChannelToServer,
+    // handleLeaveChannelToServer,
     forwardSelectedChannels,
-    getThreadsFromServer,
+    // getThreadsFromServer,
   } = props;
   useEffect(() => {
     // dispatch(workspacesOperations.getWorkspaceFromServer());
     // props.getWorkspace();
     console.log('component loading');
-    props.getReceivedTeamInvites();
-    props.getReceivedPrincipalInvites();
+    getReceivedTeamInvites();
+    getReceivedPrincipalInvites();
   }, []);
 
   const [worksSpaceId, setWorksSpaceId] = useState('');
@@ -127,9 +149,9 @@ const WorkspaceContainer = (props) => {
   // const [unreadCountCustomer, setUnreadCountCustomer] = useState(0);
 
   const getCustomerChannelsFromStore = () => {
-    if (!(worksSpaceId === workspaceData?.id)) {
-      setWorksSpaceId(workspaceData?.id);
-      getCustomerChannels({ workspaceId: workspaceData?.id });
+    if (!(worksSpaceId === workspaceData[0]?.id)) {
+      setWorksSpaceId(workspaceData[0]?.id);
+      getCustomerChannels({ workspaceId: workspaceData[0]?.id });
       if (worksSpaceId && user?.id) {
         getThreadsFromServer();
       }
@@ -149,13 +171,12 @@ const WorkspaceContainer = (props) => {
   useEffect(() => {
     let id = selectedChannelId
       ? selectedChannelId
-      : workspaceData?.recentlyViewedChannelId
-      ? workspaceData?.recentlyViewedChannelId
-      : '';
-    //@ts-ignore
-    let channelData = channelsOperations.getChannelById(id);
+      : // : workspaceData?.recentlyViewedChannelId
+        // ? workspaceData?.recentlyViewedChannelId
+        '';
+    let channelData = getChannelById(id);
     if (id !== '') {
-      if (workspaceData?.channels.includes(id)) {
+      if (workspaceData[0]?.channels.includes(id)) {
         setShowChannels('My Channels');
       } else if (_some(principals, ['id', channelData?.linkedWorkspaceId])) {
         setShowChannels('Principal Channels');
@@ -176,18 +197,18 @@ const WorkspaceContainer = (props) => {
   }, [props?.selectedChannelId]);
 
   const onAcceptInvite = async (selectInviteId) => {
-    const response = await Api.put(`teaminvite/accept/${selectInviteId}`);
-    if (response?.status === 200) {
-      props.getReceivedTeamInvites();
+    await onAcceptReceivedTeamInvite(selectInviteId);
+    if (acceptTeamInviteResponse.isSuccess) {
+      getReceivedTeamInvites();
     }
-    if (response) {
+    if (acceptTeamInviteResponse) {
       setAcceptPendingTeamInvite(false);
     }
   };
 
   useEffect(() => {
     if (user?.id) {
-      props.getWorkspace();
+      getWorkspace();
     }
   }, [receivedPendingPrincipalInvites]);
 
@@ -198,7 +219,7 @@ const WorkspaceContainer = (props) => {
       workspaceId: channel.workspaceId,
       linkedWorkspaceId: channel?.linkedWorkspaceId ?? '',
     };
-    handleLeaveChannelToServer({ channelObj });
+    handleLeaveChannelToServer(channelObj);
   };
 
   const renderWorkspaceChannels = () => {
@@ -286,6 +307,7 @@ const WorkspaceContainer = (props) => {
         </TouchableOpacity>
       );
     }
+    return null;
   };
 
   const renderPrincipals = (pricipalChannelArray) => {
@@ -410,6 +432,7 @@ const WorkspaceContainer = (props) => {
                     />
                   );
                 }
+                return null;
               })}
             </View>
           )}
@@ -449,14 +472,14 @@ const WorkspaceContainer = (props) => {
   );
 
   const onAcceptPrincipalInvite = async (data) => {
-    const response = await onAcceptReceivedPrincipalInvite({
-      workspaceId: workspaceData.id,
+    await onAcceptReceivedPrincipalInvite({
+      workspaceId: workspaceData[0].id,
       ...data,
     });
-    if (response) {
+    if (acceptPrincipalInviteResponse) {
       setAcceptPrincipalInvite(false);
     }
-    if (!(response?.payload?.status === 200)) {
+    if (!acceptPrincipalInviteResponse?.isSuccess) {
       setError(true);
       setAcceptPrincipalInvite(false);
     }
@@ -470,10 +493,12 @@ const WorkspaceContainer = (props) => {
           onPress={() => {
             //@ts-ignore
             if (data?.role === 'admin') {
-              openChannelModal({
-                param: 'rootModal',
-                value: { visible: true, url: '/createchannel' },
-              });
+              dispatch(
+                writeSessionData({
+                  param: 'rootModal',
+                  value: { visible: true, url: '/createchannel' },
+                })
+              );
               // linkTo('/admin/createchannel');
             } else {
               AlertMessage('Alert', 'Only admin can add new channel');
@@ -509,6 +534,7 @@ const WorkspaceContainer = (props) => {
         </TouchableOpacity>
       );
     }
+    return null;
   };
 
   const renderAddChannelForMobile = () => {
@@ -544,13 +570,14 @@ const WorkspaceContainer = (props) => {
         />
       );
     }
+    return null;
   };
 
   useEffect(() => {
     let array = [];
     principals &&
       principals.map((el) => {
-        if (el.channels.length > 0) {
+        if (el.channels?.length > 0) {
           el.channels.map((ch) => {
             array.push(ch);
           });
@@ -699,53 +726,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (props) => {
-  let { sessionData } = props;
-  let user = userOperations.getUser();
-
-  if (Object.keys(user).length) {
-    console.log('user maps', user, sessionData);
-    //@ts-ignore
-    let workspaceData = workspacesOperations.getWorkspaceById(
-      user?.workspaceId
-    );
-    let pendingTeamInvites = invitesOperations.getPendingTeamInvites();
-    const receivedPendingPrincipalInvites =
-      invitesOperations.getReceivedPendingPrincipalInvites() || [];
-    const isLoggedOut = sessionData?.session?.isLoggedOut ?? false;
-    return {
-      workspaceData: workspaceData,
-      user,
-      receivedPendingPrincipalInvites,
-      clients:
-        workspaceData?.clients && workspaceData?.clients.length
-          ? //@ts-ignore
-            linkedWorkspacesOperations.getLinkedWorkspacesById(
-              workspaceData.clients
-            )
-          : [],
-      principals:
-        workspaceData?.principals && workspaceData?.principals.length
-          ? //@ts-ignore
-            linkedWorkspacesOperations.getLinkedWorkspacesById(
-              workspaceData.principals
-            )
-          : [],
-      pendingTeamInvites,
-      isLoggedOut,
-      customerGroupData: groupOperations.getCustomerChannelItems(),
-    };
-  }
-};
-
-export default connect(mapStateToProps, {
-  openChannelModal: sessionOperations.writeSessionData,
-  getWorkspace: workspacesOperations.getWorkspacesFromServer,
-  getReceivedTeamInvites: invitesOperations.getRecievedTeamInvites,
-  getReceivedPrincipalInvites: invitesOperations.getReceivedPrincipalInvite,
-  onAcceptReceivedPrincipalInvite:
-    invitesOperations.onAcceptReceivedPrincipalInvite,
-  getCustomerChannels: groupOperations.getCustomerChannels,
-  handleLeaveChannelToServer: channelsOperations.leaveChannel,
-  getThreadsFromServer: threadOperations.getThreadsFromServer,
-})(WorkspaceContainer);
+export default WorkspaceContainer;

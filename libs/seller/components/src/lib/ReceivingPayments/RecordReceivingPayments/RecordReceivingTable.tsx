@@ -1,21 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
-import {
-  TeamMemberPaymentsTransactionsEntity,
-  updatePaymentSelectionById,
-  updatePaymentNarrationById,
-  updatePaymentSelectionForAll,
-  dispatch,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import { SVGS } from '../../Assets';
-import { useRoute } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import FilterInputTextField from '../FilterInputTextField';
 import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
+import {
+  dispatch,
+  TeamMemberPaymentsTransactionsEntity,
+  updatePaymentNarrationById,
+  updatePaymentSelectionById,
+  updatePaymentSelectionForAll,
+} from '@zonofi/seller-rtk-store';
 
 const RecordReceivingTable = ({ data, selectAllCheckBoxState }) => {
   const handleCheckBoxSelection = (selectedId, isSelected) => {

@@ -9,6 +9,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
 import { isWeb } from '@zonofi/seller-helpers';
+import { useLazyGetBatchesListQuery } from '@zonofi/seller-rtk-store';
 
 interface UploadHistoryTableProps {
   label: string;
@@ -17,7 +18,6 @@ interface UploadHistoryTableProps {
   handleUpload: () => {};
   downloadBatchLogCsv: (batchId: any) => void;
   workspaceId: string;
-  getUploadHistory: any;
   buttonText: string;
   isUploaded: any;
 }
@@ -29,10 +29,10 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
   handleUpload,
   downloadBatchLogCsv,
   workspaceId,
-  getUploadHistory,
   buttonText,
   isUploaded,
 }) => {
+  const [getUploadHistory, response] = useLazyGetBatchesListQuery();
   const [data, setData] = useState([]);
   const [latestRecord, setLatestRecord] = useState(null);
   const MemomizedColumns = useMemo(() => Columns(downloadBatchLogCsv), []);
@@ -61,19 +61,22 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
       workspaceId: workspaceId,
       taskType: taskType,
     };
-    let data = await getUploadHistory(payloadObj);
-    let groupByData = data.reduce((rv, x) => {
-      (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
-        rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
-      return rv;
-    }, {});
-    let finalData = [];
+    await getUploadHistory(payloadObj).unwrap();
+    let groupByData =
+      response?.data &&
+      response?.data?.data.reduce((rv: any, x) => {
+        (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
+          rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
+        return rv;
+      }, {});
+    let finalData: any[] = [];
     let i = 0;
     Object.keys(groupByData).map((d) => {
       let j = groupByData[d]?.length ?? 0;
       groupByData[d].map((gd) => {
-        gd.batch = 'Batch ' + j--;
-        gd.no = ++i;
+        gd = { ...gd, batch: `Batch ${j--}`, no: ++i };
+        // gd.batch = 'Batch ' + j--;
+        // gd.no = ++i;
         finalData.push(gd);
       });
     });
@@ -87,7 +90,7 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
       var dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
       return dLastUpdatedTime;
     });
-    setLatestRecord(latestItem && latestItem.length > 0 ? data[0] : null);
+    setLatestRecord(latestItem && latestItem.length > 0 ? response[0] : null);
   };
 
   return (

@@ -11,7 +11,8 @@ import {
   updateReminderPayload,
   useAppSelector,
   dispatch,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store'
+
 //todo
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
@@ -78,9 +79,9 @@ const OutstandingCustomersList = (props: any) => {
                 }}
               >
                 {isAllSelected ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
+                  <img src={SVGS.CheckBoxGreenSVG} alt="" />
                 ) : (
-                  <img src={SVGS.CheckBox} />
+                  <img src={SVGS.CheckBox} alt="" />
                 )}
               </div>
             )}
@@ -108,8 +109,8 @@ const OutstandingCustomersList = (props: any) => {
         senderWorkspaceId: any;
         isSelected: boolean;
       }) => {
-        let profilePic = data.profilePic ?? '';
-        let companyName = data.companyName ?? 'Unknown';
+        const profilePic = data.profilePic ?? '';
+        const companyName = data.companyName ?? 'Unknown';
         return (
           <div
             style={{
@@ -134,9 +135,9 @@ const OutstandingCustomersList = (props: any) => {
                 }}
               >
                 {data?.isSelected ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
+                  <img src={SVGS.CheckBoxGreenSVG} alt="" />
                 ) : (
-                  <img src={SVGS.CheckBox} />
+                  <img src={SVGS.CheckBox} alt="" />
                 )}
               </div>
             )}
@@ -212,7 +213,7 @@ const OutstandingCustomersList = (props: any) => {
         );
       },
       accessor: (data: { distributorCode: any }) => {
-        let customerCode = data.distributorCode ?? '-';
+        const customerCode = data.distributorCode ?? '-';
         return (
           <div
             style={{
@@ -451,7 +452,7 @@ const OutstandingCustomersList = (props: any) => {
         );
       },
       accessor: (data: { id: any }) => {
-        let id = data?.id ?? '';
+        const id = data?.id ?? '';
         return (
           <div
             style={{
@@ -467,19 +468,19 @@ const OutstandingCustomersList = (props: any) => {
               onClick={(event) => viewLedger(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.UploadInvoice} />
+              <img src={SVGS.UploadInvoice} alt="" />
             </a>
             <a
               onClick={(event) => editCustomer(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.CreateIcon} />
+              <img src={SVGS.CreateIcon} alt="" />
             </a>
             <a
               onClick={(event) => viewProfile(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.User} />
+              <img src={SVGS.User}  alt="" />
             </a>
             {renderPopOver(data)}
           </div>

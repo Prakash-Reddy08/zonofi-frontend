@@ -1,30 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
 import DetailsForm from './form';
 import {
-  UserPayload,
-  userOperations,
-  invitesOperations,
-  IRecievedInvites,
-} from '@zonofi/seller-store';
+  getUserData,
+  useAppSelector,
+  useCreateUserMutation,
+  useLazyGetGSTDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import { useNavigation } from '@react-navigation/native';
 
 interface Props {
-  onUpdateUserToServer: Function;
-  userData: UserPayload;
-  getTeamInvite: Function;
-  teamInvite: IRecievedInvites;
-  navigation: any;
   route: any;
-  getDetailsFromGST: Function;
 }
 
 const Details = (props: Props) => {
-  const { onUpdateUserToServer, userData, getTeamInvite, teamInvite, route } =
-    props;
+  const { route } = props;
   const {
     params: { gst },
   } = route;
-
+  const navigation = useNavigation();
+  const userData = useAppSelector(getUserData);
+  const [onUpdateUserToServer, userResponse] = useCreateUserMutation();
+  const [getDetailsFromGST, response] = useLazyGetGSTDetailsQuery();
   const [isLoading, setIsLoading] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -40,8 +36,8 @@ const Details = (props: Props) => {
   useEffect(() => {
     async function getDetails() {
       setIsLoading(true);
-      const response = await props.getDetailsFromGST({ gst });
-      const data = response?.payload?.data || {};
+      await getDetailsFromGST(gst);
+      const data = response?.data || {};
       if (data) {
         setName(data.lgnm || '');
         setEmail('');
@@ -59,10 +55,10 @@ const Details = (props: Props) => {
     getDetails();
   }, [gst]);
 
-  useEffect(() => {
-    // setName(invitedUserName);
-    // setEmail(invitedUserEmail);
-  }, [teamInvite]);
+  // useEffect(() => {
+  //   // setName(invitedUserName);
+  //   // setEmail(invitedUserEmail);
+  // }, [teamInvite]);
 
   const handleNameChange = (userInput: string) => {
     setName(userInput);
@@ -74,12 +70,14 @@ const Details = (props: Props) => {
       firstName: name,
       id: userData.id,
     };
-
-    onUpdateUserToServer({
-      userObj: userObj,
-      successCallBack: onSuccess,
-    });
+    onUpdateUserToServer(userObj);
   };
+
+  useEffect(() => {
+    if (userResponse?.isSuccess && userResponse?.data) {
+      onSuccess();
+    }
+  }, [userResponse]);
 
   const onSuccess = () => {
     setIsLoading(false);
@@ -116,24 +114,10 @@ const Details = (props: Props) => {
       setCountry={setCountry}
       isLoading={isLoading}
       updateUserDetails={updateUserDetails}
-      navigation={props.navigation}
+      navigation={navigation}
       buttonText="Save & Continue"
     />
   );
 };
 
-const mapStateToProps = () => {
-  let teamInvitesArray = invitesOperations.getAllRecievedTeamInvites();
-  return {
-    userData: userOperations.getUser(),
-    teamInvite: teamInvitesArray[0],
-  };
-};
-
-const mapDispatchToProps = {
-  onUpdateUserToServer: userOperations.updateUserToServer,
-  getTeamInvite: invitesOperations.getRecievedTeamInvites,
-  getDetailsFromGST: userOperations.getDetailsFromGST,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Details);
+export default Details;

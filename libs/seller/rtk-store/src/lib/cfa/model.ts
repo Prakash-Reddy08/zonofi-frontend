@@ -36,7 +36,9 @@ export interface CfaResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  locations: Location[];
+  cfas: Location[];
+  status: string;
+  statusCode: number;
 }
 
 export interface Location {
@@ -106,4 +108,13 @@ export interface AssignCustomerResponse {
   workspaceId: string;
   inviteId: string;
   fulfillmentLocationId: string;
+}
+
+export interface Country {
+  id: string;
+  countryCode: string;
+  name: string;
+  timeZone: any;
+  createdDate: string;
+  updatedDate: string;
 }

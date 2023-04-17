@@ -41,43 +41,18 @@ export default (props) => {
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
   );
 
-  const [customTab, setCustomTab] = useState(COMMUNICATION);
   return (
     <>
-      {activeTab !== CUSTOMSETTINGS ? (
-        <SettingHeaderWeb
-          isSaveActive={isSaveActive}
-          onSaveClick={onSaveClick}
-          onCancelClick={onCancelClick}
-        />
-      ) : (
-        <SettingHeaderWeb
-          isSaveActive={isSaveActive}
-          onSaveClick={onSaveClick}
-          onCancelClick={onCancelClick}
-          show={true}
-        />
-      )}
+      <SettingHeaderWeb
+        isSaveActive={isSaveActive}
+        onSaveClick={onSaveClick}
+        onCancelClick={onCancelClick}
+        show={activeTab === CUSTOMSETTINGS}
+      />
       <View style={{ flexDirection: 'row', height: '100%' }}>
-        <SidebarWeb
-          activeTab={activeTab}
-          setActiveTab={onSetActiveTab}
-          phone={userData?.mobile ?? ''}
-          firstName={userData?.firstName ?? ''}
-          userData={userData}
-          updateUserToServer={updateUserToServer}
-        />
+        <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
         {activeTab === FIRMDETAILS && (
-          <FirmDetails
-            setIsLoading={setIsLoading}
-            workspaceData={workspaceData}
-            workspaceId={workspaceId}
-            getWorkspace={getWorkspace}
-            updateWorkspaceDetails={updateWorkspaceDetails}
-            throwError={throwError}
-            hierarchyList={hierarchyList}
-            updateUserToServer={updateUserToServer}
-          />
+          <FirmDetails setIsLoading={setIsLoading} />
         )}
         {activeTab === USERPROFILE && (
           <UserProfile
@@ -98,17 +73,7 @@ export default (props) => {
           />
         )}
         {activeTab === CUSTOMSETTINGS && (
-          <CustomSettings
-            setIsLoading={setIsLoading}
-            workspaceData={workspaceData}
-            workspaceId={workspaceId}
-            getWorkspace={getWorkspace}
-            updateWorkspaceDetails={updateWorkspaceDetails}
-            throwError={throwError}
-            hierarchyList={hierarchyList}
-            activeTab={customTab}
-            setActiveTab={setCustomTab}
-          />
+          <CustomSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
         {renderLogo()}

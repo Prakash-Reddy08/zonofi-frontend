@@ -1,20 +1,14 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, Platform } from 'react-native';
+import { Snackbar } from './Snackbar';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import {
+  ErrorVariants,
   getToastState,
   useAppSelector,
-  hideToast,
   dispatch,
-} from '@zonofi/seller-store';
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
-import { Snackbar } from './Snackbar';
-// import { isWeb } from '@zonofi/seller-helpers';
-import EStyleSheet from 'react-native-extended-stylesheet';
+  hideToast,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 const isWebPlatform = true;
@@ -23,10 +17,23 @@ export interface ToastComponentProps {}
 export const ToastComponent: React.FC<ToastComponentProps> = () => {
   const toast = useAppSelector((state) => getToastState(state));
 
+  const getToastColor = () => {
+    switch (toast.type) {
+      case ErrorVariants.SUCCESS:
+        return '#00b778';
+      case ErrorVariants.WARNING:
+        return '#DBA800';
+      case ErrorVariants.DANGER:
+        return '#ce4837';
+      default:
+        return '#34353e';
+    }
+  };
+
   return (
     <Snackbar
       borderRadius={5}
-      color={toast.colorCode}
+      color={getToastColor()}
       delay={10000}
       trigger={toast?.canDisplay}
       dismiss={() => {
@@ -36,7 +43,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
       <View style={styles.container}>
         <View style={styles['wrapper']}>
           <View style={styles['textView']}>
-            <Text style={styles['title']}>{toast?.title}</Text>
+            <Text style={styles['title']}>{toast?.responseStatus}</Text>
             <Text style={styles['message']}>{toast?.message}</Text>
           </View>
           <View style={styles['dismissView']}>

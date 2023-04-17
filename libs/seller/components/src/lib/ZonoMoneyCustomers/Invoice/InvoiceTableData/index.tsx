@@ -7,7 +7,7 @@ import {
   MoreOptionArray2,
 } from '../../../Invoices/helpers';
 import Popup from 'reactjs-popup';
-import { InvoicesEntity } from '@zonofi/seller-store';
+import { InvoicesEntity } from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import {
   PaymentInvoicesStatusParamCode,
@@ -30,16 +30,17 @@ export const Columns = (
   sortCreatedDateTableHeader,
   setSortCreatedDateTableHeader
 ) => {
-  let navigation = useNavigation();
+  const navigation = useNavigation();
 
   const getSvgComponent = (flip: boolean) => {
     return flip ? (
       <img
         src={SVGS.SortByIcon}
         style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
+        alt=""
       />
     ) : (
-      <img src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
+      <img src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} alt="" />
     );
   };
 
@@ -351,7 +352,7 @@ export const Columns = (
         );
       },
       accessor: (data: InvoicesEntity) => {
-        let isOverDue =
+        const isOverDue =
           (data.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
             data.invoiceStatus ===
               PaymentInvoicesStatusParamCode.PartiallyPaid) &&

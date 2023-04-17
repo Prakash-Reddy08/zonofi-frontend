@@ -3,16 +3,14 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import { LinkedWorkspacePayload } from './Types';
 
-export const linkedWorkspacesAdapter =
-  createEntityAdapter<LinkedWorkspacePayload>({
-    // Keep the "all IDs" array sorted based on book titles
-    selectId: (linkedWorkspace) => linkedWorkspace.id,
-  });
+export const linkedWorkspacesAdapter = createEntityAdapter<any>({
+  // Keep the "all IDs" array sorted based on book titles
+  selectId: (linkedWorkspace) => linkedWorkspace?.id,
+});
 
-const linkedWorkspacesSlice = createSlice({
-  name: 'workspaces',
+export const linkedWorkspacesSlice = createSlice({
+  name: 'linkedWorkspaceData',
   initialState: linkedWorkspacesAdapter.getInitialState(),
   reducers: {
     addLinkedWorkspace: linkedWorkspacesAdapter.addOne,

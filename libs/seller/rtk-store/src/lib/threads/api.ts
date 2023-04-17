@@ -8,7 +8,7 @@ import {
 
 export const threadsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getThreads: builder.query<Thread[], number>({
+    getThreads: builder.query<Thread[], number | void>({
       query(pageNumber) {
         return {
           url: `channels/threads?pageNo=${pageNumber}&pageSize=11`,

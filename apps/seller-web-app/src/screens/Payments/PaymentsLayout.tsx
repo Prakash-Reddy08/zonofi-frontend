@@ -2,7 +2,7 @@ import { PaymentScreen } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const PaymentsLayout = (props) => {
+export const PaymentsLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ export const PaymentsLayout = (props) => {
         flex: 1,
       }}
     >
-      <PaymentScreen {...props} />
+      <PaymentScreen />
     </LinearGradient>
   );
 };

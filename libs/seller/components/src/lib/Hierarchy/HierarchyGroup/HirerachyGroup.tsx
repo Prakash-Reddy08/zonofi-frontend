@@ -1,33 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import Header from '../header';
-import { connect } from 'react-redux';
 import {
   useIsFocused,
   useLinkTo,
   useNavigation,
+  useRoute,
 } from '@react-navigation/native';
 import GroupSegmentation from './GroupSegmentation';
-import { isWeb } from '@zonofi/seller-helpers';
 import _ from 'lodash';
 import {
-  hierarchyOperations,
-  userOperations,
-  workspacesOperations,
   dispatch,
-} from '@zonofi/seller-store';
+  getHierarchyItemById,
+  getWorkspace,
+  updateHierarchyItem,
+  useAppSelector,
+  useLazyGetHierarchyListQuery,
+  useUpdateHierarchyCustomerGroupNameMutation,
+  useUpdateHierarchyNameMutation,
+} from '@zonofi/seller-rtk-store';
+import { isWeb } from '@zonofi/seller-utilities';
 
-const HirerachyGroup = (props) => {
+const HirerachyGroup = () => {
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
-  const {
-    getHierarchy,
-    workspaceData,
-    route,
-    hierarchyItem,
-    updateHierarchyName,
-    updateHierarchyCustomerGroupName,
-  } = props;
   const [treeNodeData, setTreeNodeData] = useState({});
   const [groupsData, setGroupsData] = useState(new Map());
   const [parentArray, setParentArray] = useState([]);
@@ -36,11 +32,23 @@ const HirerachyGroup = (props) => {
     let parentGroup = arr.filter((g) => g.parentDimensionId === prevParentId);
     return parentGroup[0];
   };
+  const route = useRoute();
+  const [getHierarchy] = useLazyGetHierarchyListQuery();
+  const workspaceData = useAppSelector(getWorkspace);
+  //@ts-ignore
+  const groupsHierarchyId = route?.params?.id;
+  const hierarchyItem = getHierarchyItemById(groupsHierarchyId);
+  const [updateHierarchyName, updateHierarchyNameResponse] =
+    useUpdateHierarchyNameMutation();
+  const [
+    updateHierarchyCustomerGroupName,
+    updateHierarchyCustomerGroupNameResponse,
+  ] = useUpdateHierarchyCustomerGroupNameMutation();
 
   const buildData = async () => {
     const response = await getHierarchy({
-      workspaceId: workspaceData.id,
-      groupsHierarchyId: route?.params?.id,
+      workspaceId: workspaceData?.id,
+      groupsHierarchyId: groupsHierarchyId,
     });
     let dimensionArray = response.data[0].groupsHierarchyDimensions;
     // let dimensionArray = data12[0].groupsHierarchyDimensions;
@@ -48,7 +56,7 @@ const HirerachyGroup = (props) => {
     let arr = [];
     let parentGroup = getParentGroupID(dimensionArray, null);
     let level = 1;
-    parentGroup.level = level;
+    parentGroup = { ...parentGroup, level: level };
     let prevParentId = parentGroup.id;
     let lineage = parentGroup.lineage;
     arr.push(parentGroup);
@@ -56,7 +64,7 @@ const HirerachyGroup = (props) => {
       let childGroup = getParentGroupID(dimensionArray, prevParentId);
       prevParentId = childGroup.id;
       level = level + 1;
-      childGroup.level = level;
+      childGroup = { ...childGroup, level: level };
       lineage = childGroup.lineage;
       arr.push(childGroup);
     }
@@ -137,16 +145,16 @@ const HirerachyGroup = (props) => {
         });
       }
     });
-    if (route?.params?.id) {
+    if (groupsHierarchyId) {
       let parentGroupObj;
       Array.from(groupsMap.values()).filter((obj) => {
-        if (obj.id === route?.params?.id) {
+        if (obj.id === groupsHierarchyId) {
           parentGroupObj = groupsMap.get(`${obj.parentGroupId}`);
           let modifiedObj = {
             ...obj,
             isOpen: true,
           };
-          groupsMap.set(`${route?.params?.id}`, modifiedObj);
+          groupsMap.set(`${groupsHierarchyId}`, modifiedObj);
         }
       });
       let modifiedParentObj = {
@@ -242,25 +250,44 @@ const HirerachyGroup = (props) => {
 
   const editHierarchyName = async (newName: string) => {
     if (!_.isEmpty(newName) && newName !== 'Unknown') {
-      const response = await updateHierarchyName({
-        workspaceId: userOperations.getUser()?.workspaceId,
+      await updateHierarchyName({
+        workSpaceId: workspaceData.id,
         name: newName,
-        groupsHierarchyId: route?.params?.id,
+        groupsHierarchyId: groupsHierarchyId,
       });
-      dispatch(hierarchyOperations.updateHierarchyItem(response));
     }
   };
 
+  useEffect(() => {
+    if (
+      updateHierarchyNameResponse.isSuccess &&
+      updateHierarchyNameResponse.data
+    ) {
+      dispatch(updateHierarchyItem(updateHierarchyNameResponse.data));
+    }
+  }, [updateHierarchyNameResponse]);
+
   const editGroupName = async (newName: string, id: string) => {
-    let groupsMap = new Map(groupsData);
-    const response = await updateHierarchyCustomerGroupName({
-      workSpaceId: userOperations.getUser()?.workspaceId,
+    await updateHierarchyCustomerGroupName({
+      workSpaceId: workspaceData.id,
       name: newName,
       groupId: id,
     });
-    groupsMap.set(id, response);
-    setGroupsData(groupsMap);
   };
+
+  useEffect(() => {
+    if (
+      updateHierarchyCustomerGroupNameResponse.isSuccess &&
+      updateHierarchyCustomerGroupNameResponse.data
+    ) {
+      let groupsMap = new Map(groupsData);
+      groupsMap.set(
+        updateHierarchyCustomerGroupNameResponse.originalArgs.groupId,
+        updateHierarchyCustomerGroupNameResponse.data
+      );
+      setGroupsData(groupsMap);
+    }
+  }, [updateHierarchyCustomerGroupNameResponse]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -295,23 +322,4 @@ const HirerachyGroup = (props) => {
   );
 };
 
-const mapStateToProps = ({}, props) => {
-  let id = props.route?.params?.id ?? '';
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  let hierarchyItem = hierarchyOperations.getHierarchyItemById(id);
-  return {
-    workspaceData,
-    hierarchyItem,
-  };
-};
-
-const mapDispatchToProps = {
-  getHierarchy: hierarchyOperations.getHierarchy,
-  updateHierarchyName: hierarchyOperations.updateHierarchyName,
-  updateHierarchyCustomerGroupName:
-    hierarchyOperations.updateHierarchyCustomerGroupName,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(HirerachyGroup);
+export default HirerachyGroup;

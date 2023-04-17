@@ -1,5 +1,5 @@
-// @ts-nocheck
-import React, { useEffect, useState } from 'react';
+//@ts-nocheck
+import React, { useState } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -10,53 +10,35 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { ActivityIndicator, useTheme } from 'react-native-paper';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { connect } from 'react-redux';
+import { useTheme } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { SVGS } from '../Assets';
-import {
-  getSelectedPrincipal,
-  ledgerOperations,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-  dispatch,
-  updateSelectedPrincipal,
-  ListInputItemOptions,
-  changeOrderDetailsStatus,
-  getAppliedFilters,
-  updateCommerceAppParams,
-  getCommerceAppParams,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
-import { AlertMessage } from '../AlertMessage';
 import CustomersDropDown from './CustomersDropDown';
-import { envConfig } from '@zonofi/seller-helpers';
 import SmartFilter from '../SmartFilter/SmartFilter';
-import { useRTKStore } from '@zonofi/seller-utilities';
 import {
-  RootState,
+  dispatch,
+  getSelectedPrincipalAccount,
+  ListInputItemOptions,
+  updateSearchKey,
+  updateSelectedPrincipal,
+  useAppSelector,
+  getWorkspace,
+  getLinkedWorkspaces,
+  toggleCartModal,
+  getOrder,
   getActiveOrder,
-  store as rtkStore,
 } from '@zonofi/seller-rtk-store';
-import EasyIcon from 'react-native-easy-icon';
-const PrincipalHeader = ({
-  linkedWorkSpaces,
-  disable = false,
-  workspaceData,
-  getLedgerPartyList,
-}) => {
-  const activeOrder = useAppSelector(() => getActiveOrder(rtkStore.getState()));
-  console.log('activeOrder', activeOrder);
-  const theme = useTheme();
+import { colors, getConfigValue } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
+
+const PrincipalHeader = ({ disable = false }) => {
+  const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
-  const route = useRoute();
+  const route = useRoute() as any;
   const navigation = useNavigation();
-  const linkTo = useLinkTo();
   const backbutton = route?.params?.channels ?? false;
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
@@ -64,85 +46,30 @@ const PrincipalHeader = ({
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const products = route.name === 'products';
   const [show, setShow] = useState(false);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [submitloading, setSubmitLoading] = useState(false);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [isSearchActive, setIsSearchActive] = useState(false);
-  const [searchKey] = useState('');
-  const [text, setText] = useState(searchKey);
-  const { dispatchAppliedFilters, dispatchToggleCartModal, dispatchSearchKey } =
-    useRTKStore();
-  const commerceAppParams = useAppSelector(getCommerceAppParams);
+  const [text, setText] = useState('');
+  const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const activeOrder = useAppSelector(getActiveOrder);
+  console.log(activeOrder, 'activeOrder');
+  const cartCount = activeOrder?.orders?.reduce((sum, order) => sum + order.orderLine.length, 0);
 
-  function observeStore(
-    store: RootState,
-    onChange: (currentState: RootState) => void
-  ) {
-    let currentState;
-    const handleChange = () => {
-      const nextState = rtkStore.getState().miscellaneous.appParams;
-      if (nextState !== currentState) {
-        currentState = nextState;
-        onChange(currentState);
-      }
-    };
-    const unsubscribe = store.subscribe(handleChange);
-    handleChange();
-    return unsubscribe;
-  }
-
-  useEffect(() => {
-    const i = observeStore(rtkStore, (current: RootState) => {
-      if (
-        commerceAppParams?.route !== current?.route
-      )
-        dispatch(
-          updateCommerceAppParams({
-            route: current?.route,
-            queryParams: current?.queryParams,
-            cartCount: current?.cartCount,
-          })
-        );
-    });
-    return () => {
-      i();
-    };
-  }, []);
-
-  const handleSubmitOrder = async () => {
-    setSubmitLoading(true);
-    const payload = {
-      workspaceId: selectedPrincipal.principalWorkspaceId,
-      orderId: commerceAppParams?.queryParams,
-      status: 'Confirmed',
-    };
-    await dispatch(changeOrderDetailsStatus(payload));
-    linkTo('/admin/principal/orders');
-
-    AlertMessage(
-      'Success',
-      `Order ${commerceAppParams?.queryParams} updated successfully`,
-      true
-    );
-    setSubmitLoading(false);
-  };
-  const NewAppPrincipalIds: string[] = envConfig
-    .getConfigValue('NEW_COMMERCE_APP_PIDs')
-    ?.split(',');
+  const NewAppPrincipalIds: string[] = getConfigValue(
+    'NEW_COMMERCE_APP_PIDs'
+  )?.split(',');
 
   const navigateTo = (screen, params) => {
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'Principal' }],
     });
+    //@ts-ignore
     navigation.navigate(screen, params);
     setIsSearchActive(false);
     setText('');
-    dispatchSearchKey('');
+    dispatch(updateSearchKey(''));
   };
-
-  useEffect(() => {
-    dispatchAppliedFilters(appliedFilters);
-  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -171,6 +98,7 @@ const PrincipalHeader = ({
     }
 
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'Principal' }],
     });
   }, []);
@@ -199,12 +127,12 @@ const PrincipalHeader = ({
             color={'#9295A5'}
             onPress={() => {
               setText('');
-              dispatchSearchKey('');
+              dispatch(updateSearchKey(''));
             }}
           />
         </View>
         <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => dispatchSearchKey(text)}>
+          <TouchableOpacity onPress={() => dispatch(updateSearchKey(text))}>
             <Text style={[styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
         </View>
@@ -212,7 +140,7 @@ const PrincipalHeader = ({
           onPress={() => {
             setIsSearchActive(false);
             setText('');
-            dispatchSearchKey('');
+            dispatch(updateSearchKey(''));
           }}
         >
           <img src={SVGS.CloseIconSVG} alt="" height="20px" />
@@ -233,8 +161,9 @@ const PrincipalHeader = ({
               }}
             >
               <Icon
+                type="ionicon"
                 name="chevron-back"
-                color={colors.zonoWhite}
+                color={colors.zonoWhite.color}
                 size={32}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
               />
@@ -280,7 +209,7 @@ const PrincipalHeader = ({
                   />
                 )}
               </View>
-              <View style={{ marginLeft: '20%' }}>
+              <View style={{ marginLeft: '15%' }}>
                 <Text
                   style={[
                     fonts.regular,
@@ -396,7 +325,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('checkBook', {
                     id: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
@@ -426,11 +355,9 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
-                  !NewAppPrincipalIds?.includes(
-                    selectedPrincipal?.principalWorkspaceId
-                  )
+                  !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
                     ? navigateTo('orders')
                     : navigateTo('order');
                 }}
@@ -455,7 +382,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('claims');
                 }}
@@ -480,7 +407,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('products');
                 }}
@@ -506,7 +433,7 @@ const PrincipalHeader = ({
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ marginLeft: '20%' }}
+                style={{ marginLeft: '15%' }}
                 onPress={() => {
                   navigateTo('schemes');
                 }}
@@ -534,75 +461,82 @@ const PrincipalHeader = ({
           )}
         </View>
       </Animated.View>
-      {products && (
-        <View
-          style={{
-            marginHorizontal: '3%',
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          {!isSearchActive ? (
-            <>
-              <TouchableOpacity
-                onPress={() => {
-                  setIsSearchActive(true);
-                }}
-                style={styles.searchButton}
-              >
-                <img src={SVGS.SearchIcon} />
-              </TouchableOpacity>
-              <SmartFilter
-                listInputItemOptions={[ListInputItemOptions.products]}
-              />
-            </>
-          ) : (
-            renderSearch()
-          )}
-        </View>
-      )}
-      <TouchableOpacity
+      <View
         style={{
-          backgroundColor: '#34353E',
-          padding: 10,
-          flexDirection: 'column',
-          justifyContent: 'center',
+          flexDirection: 'row',
           alignItems: 'center',
-          borderRadius: 10,
-          marginRight: 60,
         }}
-        disabled={commerceAppParams?.cartCount === 0}
-        onPress={dispatchToggleCartModal}
       >
-        {commerceAppParams?.cartCount > 0 && (
+        {products && (
           <View
             style={{
-              backgroundColor: '#EB7554',
-              height: 30,
-              width: 30,
-              borderRadius: 25,
-              alignSelf: 'flex-end',
-              marginLeft: 22,
-              position: 'absolute',
-              top: -7,
-              left: 11,
-              justifyContent: 'center',
+              marginHorizontal: '3%',
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
-            <Text
-              style={{
-                color: '#ffffff',
-                textAlign: 'center',
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              {commerceAppParams?.cartCount}
-            </Text>
+            {!isSearchActive ? (
+              <>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsSearchActive(true);
+                  }}
+                  style={styles.searchButton}
+                >
+                  <img src={SVGS.SearchIcon} />
+                </TouchableOpacity>
+                <SmartFilter
+                  listInputItemOptions={[ListInputItemOptions.products]}
+                />
+              </>
+            ) : (
+              renderSearch()
+            )}
           </View>
         )}
-        <EasyIcon name="shopping-cart" type="feather" color="white" size={22} />
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            backgroundColor: '#34353E',
+            padding: 10,
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderRadius: 10,
+            marginRight: 60,
+          }}
+          disabled={cartCount === 0}
+          onPress={() => dispatch(toggleCartModal())}
+        >
+          {cartCount > 0 && (
+            <View
+              style={{
+                backgroundColor: '#EB7554',
+                height: 30,
+                width: 30,
+                borderRadius: 25,
+                alignSelf: 'flex-end',
+                marginLeft: 22,
+                position: 'absolute',
+                top: -7,
+                left: 11,
+                justifyContent: 'center',
+              }}
+            >
+              <Text
+                style={{
+                  color: '#ffffff',
+                  textAlign: 'center',
+                  fontWeight: 600,
+                  fontSize: 14,
+                }}
+              >
+                {cartCount}
+              </Text>
+            </View>
+          )}
+          <Icon name="shopping-cart" type="feather" color="white" size={22} />
+        </TouchableOpacity>
+      </View>
     </View>
   ) : (
     <View style={[styles.mainView]}>
@@ -616,8 +550,9 @@ const PrincipalHeader = ({
               }}
             >
               <Icon
+                type="ionicon"
                 name="chevron-back"
-                color={colors.zonoWhite}
+                color={colors.zonoWhite.color}
                 size={32}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
               />
@@ -630,7 +565,6 @@ const PrincipalHeader = ({
                   selectedPrincipal?.customerName === 'All' &&
                   selectedPrincipal.id === ''
                 }
-                getLedgerPartyList={getLedgerPartyList}
                 selectedLinkedWorkSpace={selectedPrincipal}
                 linkedWorkSpaces={linkedWorkSpaces ?? []}
                 show={show}
@@ -880,24 +814,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaces = linkedWorkspacesOperations
-    ?.getAllLinkedWorkspaces()
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspaceData?.id) {
-        return item;
-      }
-    });
-  return {
-    workspaceData,
-    user,
-    linkedWorkSpaces,
-  };
-};
-const mapDispatchToProps = {
-  getLedgerPartyList: ledgerOperations.getLedgerPartyList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(PrincipalHeader);
+export default PrincipalHeader;

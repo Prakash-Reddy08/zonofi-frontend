@@ -9,44 +9,41 @@ import {
   CommerceOrderAppWebView,
   CommerceSchemes,
   OrdersAppWebView,
-  PartyLedgerDetails,
   PrincipalSelectionLayout,
   CommerceEmptyOrderAppWebView,
-  CommerceCreateScheme,
   CommerceProducts,
   CommerceLedger,
 } from '../../screens';
-import { connect } from 'react-redux';
 import {
   ChequeBookDetailsWeb,
   PrincipalHeader,
   SVGS,
 } from '@zonofi/seller-components';
+import { getConfigValue } from '@zonofi/shared';
 import {
-  channelsOperations,
+  getAllChannels,
+  getLinkedWorkspaces,
   getSelectedPrincipal,
-  ledgerOperations,
-  linkedWorkspacesOperations,
+  getWorkspace,
   useAppSelector,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
-import { envConfig } from '@zonofi/seller-helpers';
-import ProductsLayout from '../../screens/Sales/ProductsLayout';
+} from '@zonofi/seller-rtk-store';
 
 const Principal = createStackNavigator();
 
-const PrincipalsNavigator = (props) => {
+const PrincipalsNavigator = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-  const newAppPrincipalIds: string[] = envConfig
-    .getConfigValue('NEW_COMMERCE_APP_PIDs')
-    ?.split(',');
-
-  const { claimId, orderId, linkedWorkSpaces, workspaceData } = props;
+  const newAppPrincipalIds: string[] = getConfigValue(
+    'NEW_COMMERCE_APP_PIDs'
+  )?.split(',');
   const newOrderAppNeeded = !newAppPrincipalIds?.includes(
     selectedPrincipal?.principalWorkspaceId
   );
+  const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const channels = useAppSelector(getAllChannels);
+  const claimId = channels?.filter((el) => el?.appId === 'CLMAPP01');
+  const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
+
   return (
     <Principal.Navigator
       initialRouteName={newOrderAppNeeded ? 'selectPrincipal' : 'ledger'}
@@ -220,36 +217,5 @@ const styles = EStyleSheet.create({
     fontSize: 14,
   },
 });
-// @ts-ignore
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const channels = channelsOperations.getAllChannels();
-  const linkedWorkSpaces = linkedWorkspacesOperations
-    //@ts-ignore
-    ?.getAllLinkedWorkspaces()
-    //@ts-ignore
-    ?.filter((item) => {
-      if (item?.clientWorkspaceId === workspaceData?.id) {
-        return item;
-      }
-    });
-  if (channels) {
-    const claimId = channels?.filter((el) => el?.appId === 'CLMAPP01');
-    const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
-    return {
-      claimId,
-      orderId,
-      workspaceData,
-      linkedWorkSpaces,
-    };
-  }
-};
 
-const mapDispatchToProps = {
-  getLedgerPartyList: ledgerOperations.getLedgerPartyList,
-};
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(PrincipalsNavigator);
+export default PrincipalsNavigator;

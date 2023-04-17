@@ -12,7 +12,7 @@ import {
   Facets,
   getPrincipalWorkspaceDetails,
   getSearchKey,
-  getSelectedFilters,
+  getAppliedFilters,
   ProductFacet,
   ProductFacetFilter,
   ProductVariants,
@@ -35,10 +35,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const editIcon = selectedPrincipal?.type === 'S';
   const [molecule, setMolecule] = useState([]);
   const createProduct = useAppSelector(getCreateProduct);
-  const appliedFilters = useAppSelector(getSelectedFilters);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
 
   const getData = (filter: {
@@ -82,8 +82,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     if (selectedFilters) {
       let temp: ProductFacet[] = [];
       let selectedDivisions: any[] = [];
-      selectedDivisions =
-        selectedFilters.find((x) => x[0] === 'Product Divisions')[1] ?? [];
+      const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
+      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedFilters
         .filter((x) => x[0] !== 'Product Divisions')
         ?.map((x) => (temp = [...temp, ...x[1]]));
@@ -217,7 +217,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             )}
             <div
               style={{
-                height: selectedPrincipal?.type === 'S' ? '78%' : '88%',
+                height: selectedPrincipal?.type === 'S' ? '78%' : '80%',
               }}
             >
               <ProductsDisplayList

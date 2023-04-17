@@ -5,36 +5,36 @@ import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
-import { connect } from 'react-redux';
 import {
+  getDateFilters,
   useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
+  getOutstandingSummaryOfTeamMember,
   SelectedDateFilterType,
-  dayBookOperations,
-  userOperations,
-} from '@zonofi/seller-store';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+  getWorkspaceId,
+  useLazyGetOutstandingSummaryOfTeamMembersQuery,
+  useLazyDownloadTeamMemberOutstandingSummaryQuery,
+} from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { downloadText } from '@zonofi/shared';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
-  const {
-    workspaceId,
-    outstandingTeamMemberSummary,
-    downloadTemaMemberOutstandingSummary,
-  } = props;
   const navigation = useNavigation();
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY
-    ];
+    selectedDateFilters[SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY];
   const [data, setData] = useState([]);
   const [isDownload, setIsDownload] = useState(true);
-  const dayBookData = useAppSelector(getDayBookState);
+  const outstandingSummaryOfTeamMember = useAppSelector(
+    getOutstandingSummaryOfTeamMember
+  );
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetch, response] = useLazyGetOutstandingSummaryOfTeamMembersQuery();
+  const [download, downloadResponse] =
+    useLazyDownloadTeamMemberOutstandingSummaryQuery();
+
   useEffect(() => {
     async function getData() {
-      await outstandingTeamMemberSummary({
+      fetch({
         workspaceId: workspaceId,
         startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
           .thisFiscalStart,
@@ -48,14 +48,13 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   }, [workspaceId, date]);
 
   useEffect(() => {
-    const data = dayBookData?.outstandingSummaryOfTeamMember?.records?.map(
+    const data = outstandingSummaryOfTeamMember?.records?.map(
       (object, index) => {
         return { ...object, id: object.teamMemberId };
       }
     );
     setData(data);
-    console.log(dayBookData, 'dayBookData');
-  }, [dayBookData?.outstandingSummaryOfTeamMember]);
+  }, [outstandingSummaryOfTeamMember]);
 
   const navigateDetailPage = (teamMemberId) => {
     updateDaybookFilterInfo();
@@ -88,24 +87,23 @@ const OutStandingSummaryOfTeamMembers = (props) => {
     setIsDownload(false);
     let toDate;
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
-
-    const response = await downloadTemaMemberOutstandingSummary({
+    download({
       workspaceId: workspaceId,
       startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
         .thisFiscalStart,
       endDate: toDate,
       format: type,
     });
-    if (response?.status === 200) {
-      if (response?.data) {
-        DocumentDownloaderWeb.downloadText(
-          response.data,
-          `outstanding_by_team_members.csv`
-        );
+  };
+
+  useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      if (downloadResponse?.data) {
+        downloadText(downloadResponse?.data, `outstanding_by_team_members.csv`);
         setIsDownload(true);
       }
     }
-  };
+  }, [downloadResponse]);
 
   const columns = useMemo(
     () => [
@@ -404,26 +402,9 @@ const OutStandingSummaryOfTeamMembers = (props) => {
       handleDownload={handleDownload}
       isDownload={isDownload}
       noDataMessage={'No Outstanding Summary Of Team Members Data Found'}
-      isLoading={dayBookData?.outstandingSummaryOfTeamMemberLoadingState}
+      isLoading={response?.isSuccess}
     />
   );
 };
-const mapDispatchToProps = {
-  outstandingTeamMemberSummary:
-    dayBookOperations.getoutstandingSummaryOfTeamMembers,
-  downloadTemaMemberOutstandingSummary:
-    dayBookOperations.downloadTemaMemberOutstandingSummary,
-};
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  //@ts-ignore
-  return {
-    workspaceId: workspaceId,
-  };
-};
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(OutStandingSummaryOfTeamMembers);
+export default OutStandingSummaryOfTeamMembers;

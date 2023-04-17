@@ -6,32 +6,26 @@ import CollectionBarChart from './ CollectionBarChart';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import _ from 'lodash';
-import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-} from '@zonofi/seller-store';
 import { updateDateFilters } from '../helpers/helpers';
 import { useNavigation } from '@react-navigation/native';
+import {
+  getDateFilters,
+  useLazyGetCollectionByTeamMembersQuery,
+  SelectedDateFilterType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface CollectionProps {
-  CollectionByTeamMemberData: any;
   workSpaceId: string;
 }
-export const Collection: React.FC<CollectionProps> = ({
-  CollectionByTeamMemberData,
-  workSpaceId,
-}) => {
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
+export const Collection: React.FC<CollectionProps> = ({ workSpaceId }) => {
+  const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
-    userPreferencesData?.selectedDateFilters[
-      SelectedDateFilterType.TEAM_MEMBER_COLLECTION
-    ];
-
+    selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION];
+  const [fetch, response] = useLazyGetCollectionByTeamMembersQuery();
   useEffect(() => {
     async function getData() {
-      await CollectionByTeamMemberData({
+      fetch({
         workspaceId: workSpaceId,
         startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
@@ -43,8 +37,6 @@ export const Collection: React.FC<CollectionProps> = ({
       getData();
     }
   }, [workSpaceId, date]);
-
-  const dayBookData = useAppSelector(getDayBookState);
 
   const navigation = useNavigation();
 
@@ -72,20 +64,16 @@ export const Collection: React.FC<CollectionProps> = ({
     <View style={styles.container}>
       <View style={styles.titleContainer}>
         <Text style={styles.titleText}>Collection by team members</Text>
-        {!_.isNull(dayBookData?.todaysCollectionByTeamMember) &&
-          !_.isEmpty(dayBookData?.todaysCollectionByTeamMember?.records) && (
-            <TouchableOpacity onPress={() => navigateViewAllCollection()}>
-              <Text style={styles.viewAllText}>View All</Text>
-            </TouchableOpacity>
-          )}
+        {!_.isNull(response?.data) && !_.isEmpty(response?.data?.records) && (
+          <TouchableOpacity onPress={() => navigateViewAllCollection()}>
+            <Text style={styles.viewAllText}>View All</Text>
+          </TouchableOpacity>
+        )}
       </View>
-      {dayBookData?.todaysCollectionByTeamMemberLoadingState ? (
-        !_.isNull(dayBookData?.todaysCollectionByTeamMember) &&
-        !_.isEmpty(dayBookData?.todaysCollectionByTeamMember?.records) ? (
+      {response?.isSuccess ? (
+        !_.isNull(response?.data) && !_.isEmpty(response?.data?.records) ? (
           <CollectionBarChart
-            data={dayBookData?.todaysCollectionByTeamMember.records
-              ?.slice(0, 8)
-              .reverse()}
+            data={response?.data?.records?.slice(0, 8).reverse()}
           />
         ) : (
           <View style={styles.emptyState}>

@@ -6,8 +6,6 @@ import { imageTitle } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
-import { SVGS } from '../../Assets';
-import ReactTable from '../../ReactTable';
 import { Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -17,7 +15,8 @@ import {
   paymentInformation,
   updateInviteId,
   dispatch,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store'
+
 //todo
 import moment from 'moment-timezone';
 import { GroupOperations } from '../../GroupOperations';
@@ -25,12 +24,14 @@ import { BlurView } from '../../BlurView';
 import AllCustomersList from './AllCustomersData';
 import OutstandingCustomersList from './OutstandingCustomersData';
 import ManageReminders from './ManageReminders';
+import {useInviteViaEmailMutation} from '@zonofi/seller-rtk-store'
 
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
   const navigation = useNavigation();
+  const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation()
   const getStatus = (status) => {
     switch (status) {
       case 'P':
@@ -86,7 +87,7 @@ const CustomerList = (props: any) => {
     });
     //@ts-ignore
     navigation.navigate('profile');
-    let obj = {
+    const obj = {
       startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
       endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
       type: 'This Month',
@@ -111,11 +112,14 @@ const CustomerList = (props: any) => {
   };
 
   const onInviteViaEmail = async (payload) => {
-    const response = await props.inviteViaEmail(payload);
-    if (response?.status === 200) {
+    await inviteViaEmail(payload);
+  };
+
+  React.useEffect(() => {
+    if (inviteResponse?.data?.success) {
       setInviteSuccessModal(true);
     }
-  };
+  },[inviteResponse?.data])
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
@@ -577,7 +581,6 @@ const CustomerList = (props: any) => {
               customerPage={true}
               setShowModal={setShowModal}
               pageNo={props.pageNo}
-              getCustomerList={props.getCustomerList}
             />
           </View>
         </View>

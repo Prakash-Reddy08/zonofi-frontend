@@ -13,6 +13,10 @@ import {
   LedgerDownloadRequest,
   signedUrlResponse,
   signedUrlRequest,
+  PartyAccountLedgerDetailsRequest,
+  PartyAccountLedgerDetailsResponse,
+  LatestClaimDetailsDataResponse,
+  LatestClaimDetailsRequest,
 } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
@@ -80,6 +84,18 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
+    getPartyAccountLedgerDetails: builder.query<
+      PartyAccountLedgerDetailsResponse,
+      { workspaceId: string; params: PartyAccountLedgerDetailsRequest }
+    >({
+      query(arg) {
+        return {
+          url: `ledgers/summary/${arg.workspaceId}`,
+          method: 'GET',
+          params: arg.params,
+        };
+      },
+    }),
     getLedgerDownload: builder.query<
       LedgerDownloadResponse,
       { workspaceId: string; params: LedgerDownloadRequest }
@@ -89,6 +105,18 @@ export const ledgerApi = Api.injectEndpoints({
           url: `ledgers/download/${arg.workspaceId}`,
           method: 'GET',
           params: arg.params,
+        };
+      },
+    }),
+    getLatestClaim: builder.query<
+      LatestClaimDetailsDataResponse,
+      LatestClaimDetailsRequest
+    >({
+      query(arg) {
+        return {
+          url: `ledger/claims/view/latest`,
+          method: 'GET',
+          params: arg,
         };
       },
     }),
@@ -116,4 +144,8 @@ export const {
   useLazyGetLedgerDownloadQuery,
   useGetLedgerSignUrlMutation,
   useGetLedgerDownloadQuery,
+  useGetPartyAccountLedgerDetailsQuery,
+  useLazyGetPartyAccountLedgerDetailsQuery,
+  useGetLatestClaimQuery,
+  // useLazyGetLatestClaimQuery,
 } = ledgerApi;
