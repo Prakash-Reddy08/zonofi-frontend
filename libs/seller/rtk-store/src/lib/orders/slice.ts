@@ -2,13 +2,13 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ordersApi } from './api';
 import {
-  ActiveOrderResponse,
   CreateOrderRequest,
   CreateOrderResponse,
   FulfillmentLocation,
   FulfillmentLocationResponse,
   PrincipalWorkspaceDetails,
   LatestOrderDetailsResponse,
+  ActiveOrder,
 } from './model';
 
 const SLICE_FEATURE_KEY = 'Orders';
@@ -20,7 +20,7 @@ interface OrderData {
   fulfillmentLocations: FulfillmentLocation[] | null;
   modifiedProductIds: number[];
   latestOrders: LatestOrderDetailsResponse | null;
-  activeOrder: ActiveOrderResponse | null;
+  activeOrder: ActiveOrder | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -63,7 +63,7 @@ export const ordersSlice = createSlice({
     addLatestOrders(state, action: PayloadAction<LatestOrderDetailsResponse>) {
       state.latestOrders = action.payload;
     },
-    updateActiveOrder(state, action: PayloadAction<ActiveOrderResponse>) {
+    updateActiveOrder(state, action: PayloadAction<ActiveOrder>) {
       state.activeOrder = action.payload;
     },
   },
@@ -142,4 +142,11 @@ export const getLatestOrders = createSelector(
 export const getActiveOrder = createSelector(
   getOrdersSliceState,
   (state) => state?.activeOrder
+);
+
+export const getOrder = createSelector(
+  [getOrdersSliceState, (filter) => filter],
+  (state, id: number) => {
+    return state.activeOrder?.orders?.find((x) => x.id === id);
+  }
 );

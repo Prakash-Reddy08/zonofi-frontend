@@ -14,8 +14,8 @@ import {
   getProductsDetailsRequest,
   LatestOrderDetailsResponse,
   LatestOrderDetailsRequest,
-  ActiveOrderResponse,
   AddItemToActiveOrder,
+  ActiveOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -25,7 +25,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: CreateOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}`,
+        url: `http://localhost:3005/commerce-v2/orders/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -35,7 +35,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: addItemsToOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoorder/${args.workspaceId}`,
+        url: `http://localhost:3005/commerce-v2/orders/additemtoorder/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -51,7 +51,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
-        url: 'commerce-v2/orders',
+        url: 'http://localhost:3005/commerce-v2/orders',
         method: 'GET',
         params: args,
       }),
@@ -61,7 +61,7 @@ export const ordersApi = Api.injectEndpoints({
       { workspaceId: string; orderId: number }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
+        url: `http://localhost:3005/commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
         method: 'GET',
       }),
     }),
@@ -82,17 +82,17 @@ export const ordersApi = Api.injectEndpoints({
       { body: getProductsDetailsRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/productVariant/${args.workspaceId}`,
+        url: `http://localhost:3005/commerce-v2/productVariant/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
     }),
     getActiveOrder: builder.query<
-      ActiveOrderResponse,
+      ActiveOrder,
       { sellerWorkspaceId: string; customerInviteId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}`,
+        url: `http://localhost:3005/commerce-v2/orders/active/order/${args.sellerWorkspaceId}?customerId=${args.customerInviteId}`,
         method: 'GET',
       }),
       providesTags: ['ActiveOrder'],
@@ -102,7 +102,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: CreateOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}`,
+        url: `http://localhost:3005/commerce-v2/orders/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -124,7 +124,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: AddItemToActiveOrder; sellerWorkspaceId: string }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        url: `http://localhost:3005/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
       }),

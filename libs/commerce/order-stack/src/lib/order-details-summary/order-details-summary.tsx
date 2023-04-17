@@ -3,13 +3,13 @@ import _ from 'lodash';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
-import { ActiveOrderResponse, CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { Order } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 interface OrderDetailsSummaryProps {
-  orderDetails: ActiveOrderResponse;
+  orderDetails: Order;
   outstandingAmount: number;
   handleShowModal: () => void;
   filterType?: string;
@@ -56,7 +56,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
           <Text style={styles.fontWhite14}>
-            {currencyFormat.format(orderDetails?.subTotalWithTax)}
+            {currencyFormat.format(orderDetails?.suggestedValueWithTax)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', width: '15%' }}>

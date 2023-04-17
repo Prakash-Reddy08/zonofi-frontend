@@ -23,6 +23,7 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
+  getOrder,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
@@ -34,7 +35,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
-  const orderDetails = useAppSelector(getActiveOrder);
+  const orderDetails = getOrder(1);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );

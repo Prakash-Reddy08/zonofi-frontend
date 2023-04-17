@@ -49,35 +49,40 @@ export interface CreateOrderRequest {
 // }
 
 export interface ActiveOrder {
-  createdAt: string;
-  updatedAt: string;
-  code: string;
-  state: string;
-  active: boolean;
-  orderPlacedAt: any;
-  couponCodes: any[];
-  shippingAddress: ShippingAddress;
-  billingAddress: BillingAddress;
-  currencyCode: string;
-  fullFillmentLocationId: string;
-  subTotal: string;
-  subTotalWithTax: string;
+  orders: Order[];
+  status: string;
+  statusCode: number;
+}
+
+export interface Order {
+  id: number;
+  status: string;
+  suggestedValue: number;
+  suggestedValueWithTax: number;
   taxAmount: string;
   discount: string;
-  shipping: number;
-  shippingWithTax: number;
-  userType: string;
-  total: string;
-  totalWithTax: string;
-  totalQuantity: string;
+  fullFillmentLocationId: string;
+  orderLine: OrderLine[];
+  createdAt?: string;
+}
+
+export interface OrderLine {
   id: number;
-  taxZoneId: any;
-  lines: OrderLine[];
-  customer: CustomerDetails;
-  orderToTaxRates: OrderToTaxRates;
-  discounts: any[];
-  taxSummary: any[];
-  subTotalWithTaxAmount: string;
+  sku: string;
+  skuName: string;
+  description: string;
+  unitPrice: string;
+  productVariantId: number;
+  quantity: number;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  suggestedValue: string;
+  suggestedQuantity: number;
+  changedValue: string;
 }
 
 export interface ShippingAddress {}
@@ -542,27 +547,6 @@ export interface LineCountBySkuTypeEntity {
 }
 
 export type LatestOrderDetailsResponse = Array<LatestOrderDetailsData>;
-export interface ActiveOrderResponse {
-  id: number;
-  documentDate: any;
-  status: string;
-  orderConfirmationETA: string;
-  subTotal: number;
-  subTotalWithTax: number;
-  subTotalWithTaxAmount: number;
-  taxAmount: number;
-  total: string;
-  totalWithTax: number;
-  fullFillmentLocationId: string;
-  createdAt: string;
-  updatedAt: string;
-  orderHistory: any[];
-  orderLine: OrderLine[];
-  totalQuantity: number;
-  discount: number;
-  facets: Facet2[];
-  orderMetaData?: OrderMetaData;
-}
 
 export interface OrderLineItem {
   id: number;

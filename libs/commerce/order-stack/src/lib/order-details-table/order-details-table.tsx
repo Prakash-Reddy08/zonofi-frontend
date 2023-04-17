@@ -1,5 +1,4 @@
 import {
-  getActiveOrder,
   getPrincipalWorkspaceDetails,
   OrderLine,
   useAddItemsToOrderMutation,
@@ -9,6 +8,7 @@ import {
   getModifiedProductIds,
   updateModifiedProductIds,
   dispatch,
+  getOrder,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
@@ -43,7 +43,7 @@ export const OrderDetailsTable: React.FC<OrderDetailsTableProps> = ({
     useGetProductsDetailsMutation();
   const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const getOrderDetails = useAppSelector(getActiveOrder);
+  const getOrderDetails = getOrder(1);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );

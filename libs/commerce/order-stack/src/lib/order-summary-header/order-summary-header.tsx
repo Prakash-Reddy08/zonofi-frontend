@@ -1,6 +1,7 @@
 import {
   dispatch,
   getActiveOrder,
+  getOrder,
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
@@ -30,7 +31,7 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
 }) => {
   const [showState, setShowState] = useState(false);
   const [status, setStatus] = useState('Draft');
-  const orderDetails = useAppSelector(getActiveOrder);
+  const orderDetails = getOrder(1);
   const [post, response] = useCreateOrUpdateOrderMutation();
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -114,42 +115,43 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
     }
   }, [orderDetails]);
 
+  //TODO:ORDER
   const submitOrder = async () => {
-    const body = {
-      documentDate: orderDetails?.documentDate,
-      status:
-        principalWorkspaceDetails?.type === 'P'
-          ? OrderStatus.WAITING_FOR_CONFIRMATION
-          : OrderStatus.CONFIRMED,
-      orderMetaData: { ...orderDetails?.orderMetaData },
-      orderLine: [],
-    };
-    try {
-      await post({
-        //@ts-ignore
-        body: body,
-        workspaceId: principalWorkspaceDetails?.sellerId,
-      }).unwrap();
-      dispatch(
-        showToast({
-          message: `Order ${orderDetails?.id} updated successfully...`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-      navigate();
-    } catch (err: any) {
-      console.log(err);
-      dispatch(
-        showToast({
-          message: err?.data?.message,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    // const body = {
+    //   documentDate: orderDetails?.documentDate,
+    //   status:
+    //     principalWorkspaceDetails?.type === 'P'
+    //       ? OrderStatus.WAITING_FOR_CONFIRMATION
+    //       : OrderStatus.CONFIRMED,
+    //   orderMetaData: { ...orderDetails?.orderMetaData },
+    //   orderLine: [],
+    // };
+    // try {
+    //   await post({
+    //     //@ts-ignore
+    //     body: body,
+    //     workspaceId: principalWorkspaceDetails?.sellerId,
+    //   }).unwrap();
+    //   dispatch(
+    //     showToast({
+    //       message: `Order ${orderDetails?.id} updated successfully...`,
+    //       type: ErrorVariants.SUCCESS,
+    //       canDisplay: true,
+    //       responseStatus: 'Success',
+    //     })
+    //   );
+    //   navigate();
+    // } catch (err: any) {
+    //   console.log(err);
+    //   dispatch(
+    //     showToast({
+    //       message: err?.data?.message,
+    //       type: ErrorVariants.DANGER,
+    //       canDisplay: true,
+    //       responseStatus: 'Error',
+    //     })
+    //   );
+    // }
   };
 
   const displayButton = () => {

@@ -58,7 +58,7 @@ export interface OrderRequest {
   orderIds?: number;
 }
 
-export interface Order {
+export interface OrderResponse {
   id: number;
   documentDate: string;
   customerId: string;

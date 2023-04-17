@@ -3,7 +3,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import {
   useAppSelector,
-  getActiveOrder,
+  getOrder,
   Product,
   updateModifiedProductsList,
   dispatch,
@@ -12,7 +12,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
-import { xml } from 'd3';
 
 interface ProductQnty {
   id: number;
@@ -33,7 +32,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   deleteItem,
 }) => {
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const order = useAppSelector(getActiveOrder);
+  const order = getOrder(1);
   const orderLine = order?.orderLine ?? [];
   const [focusedInputId, setFocusedInputId] = useState<number>();
   const modifiedProducts = useAppSelector(getModifiedProductsList);
