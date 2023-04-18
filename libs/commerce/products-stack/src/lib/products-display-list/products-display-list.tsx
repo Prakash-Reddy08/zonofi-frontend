@@ -10,7 +10,7 @@ import {
   showToast,
   dispatch,
   ErrorVariants,
-  getCartOrderLine,
+  getActiveOrderLines,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -50,8 +50,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
 }) => {
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const activeOrder = useAppSelector(getActiveOrder);
-  const cartOrderLine = useAppSelector(getCartOrderLine);
+  const orderLines = useAppSelector(getActiveOrderLines);
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [focusedInputId, setFocusedInputId] = useState<string>();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
@@ -62,10 +61,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       productQnty?.map((x) => {
         return x.id === parseInt(productId)
           ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? '0' : value),
-              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-            }
+            ...x,
+            quantity: parseInt(value.length === 0 ? '0' : value),
+            update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+          }
           : x;
       })
     );
@@ -98,25 +97,24 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       const newObject = {
         id: parseInt(product?.id),
         quantity:
-          cartOrderLine?.find(
-            (x: OrderLine) => x.productVariantId === parseInt(product.id)
-          )?.quantity || 0,
+          orderLines?.find((x: OrderLine) => x?.productVariantId === product.id)
+            ?.quantity || 0,
         update: false,
       };
       return newObject;
     });
     setProductQnty(productQuantity);
-    if (response?.isSuccess && response?.data?.error) {
+    if (response?.isSuccess && response?.data?.errors) {
       dispatch(
         showToast({
           canDisplay: true,
-          message: `For product id - ${response?.data?.error?.productVariantId}, error- ${response?.data?.error?.msg}`,
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
+          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
         })
       );
     }
-  }, [activeOrder, data]);
+  }, [orderLines, data, response]);
 
   const columns = [
     {
@@ -544,9 +542,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       },
       accessor: (data: any) => {
         const prductInACart =
-          cartOrderLine?.find(
-            (x: OrderLine) => x.productVariantId === parseInt(data.id)
-          )?.quantity || 0;
+          orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
+            ?.quantity || 0;
 
         const selectedOrder = productQnty?.find(
           (x) => x.id === parseInt(data.id)
@@ -701,7 +698,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                             }}
                           >
                             {prductInACart % qtyMultiplier !== 0
-                              ? `Please enter a quantity in multipliers of 
+                              ? `Please enter a quantity in multipliers of
                         ${qtyMultiplier}`
                               : `Please enter a quantity between the range ${minOrderQty}
                         - ${maxOrderQty}`}
@@ -714,12 +711,12 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                     isAllowedQnty &&
                     (!_.isUndefined(updateQuantityLoading)
                       ? updateQuantityLoading && (
-                          <ActivityIndicator
-                            color={colors.white.color}
-                            size={20}
-                            style={{ marginLeft: -20 }}
-                          />
-                        )
+                        <ActivityIndicator
+                          color={colors.white.color}
+                          size={20}
+                          style={{ marginLeft: -20 }}
+                        />
+                      )
                       : null)}
                   {!changeQuantity && (
                     <Icon
@@ -797,32 +794,32 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
 
   const requiredColumns = editIcon
     ? columns.filter((x) =>
-        [
-          'sku-code',
-          'product-title',
-          'upc',
-          'base-uom',
-          'mrp',
-          'hsn-code',
-          'drug',
-          'molecule',
-          'edit',
-          'addToCart',
-        ].includes(x.id)
-      )
+      [
+        'sku-code',
+        'product-title',
+        'upc',
+        'base-uom',
+        'mrp',
+        'hsn-code',
+        'drug',
+        'molecule',
+        'edit',
+        'addToCart',
+      ].includes(x.id)
+    )
     : columns.filter((x) =>
-        [
-          'sku-code',
-          'product-title',
-          'upc',
-          'base-uom',
-          'mrp',
-          'hsn-code',
-          'drug',
-          'molecule',
-          'addToCart',
-        ].includes(x.id)
-      );
+      [
+        'sku-code',
+        'product-title',
+        'upc',
+        'base-uom',
+        'mrp',
+        'hsn-code',
+        'drug',
+        'molecule',
+        'addToCart',
+      ].includes(x.id)
+    );
 
   return (
     <View
