@@ -131,14 +131,18 @@ export const ordersApi = Api.injectEndpoints({
       }),
       invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(
-            ordersApi.endpoints.getActiveOrder.initiate({
-              sellerWorkspaceId: request?.sellerWorkspaceId,
-              customerInviteId: request?.body.customerId,
-            })
-          );
-        });
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.getActiveOrder.initiate({
+                sellerWorkspaceId: request?.sellerWorkspaceId,
+                customerInviteId: request?.body.customerId,
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
       },
     }),
     getLatestOrdersDetails: builder.query<

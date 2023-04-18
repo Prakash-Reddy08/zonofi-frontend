@@ -104,7 +104,12 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       return newObject;
     });
     setProductQnty(productQuantity);
-    if (response?.isSuccess && response?.data?.errors) {
+
+  }, [orderLines, data]);
+
+  useEffect(() => {
+    //TODO: Error handing and dispatch better do it in API
+    if (response?.isSuccess && !_.isEmpty(response?.data?.errors)) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -113,8 +118,18 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+    } else if (response?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(response?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
     }
-  }, [orderLines, data, response]);
+  }, [response])
+
 
   const columns = [
     {

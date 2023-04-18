@@ -604,6 +604,7 @@ export interface AddItemToActiveOrderResponse {
   status: string;
   statusCode: number;
   errors: Error[];
+  message?: string;
 }
 
 export interface Error {
