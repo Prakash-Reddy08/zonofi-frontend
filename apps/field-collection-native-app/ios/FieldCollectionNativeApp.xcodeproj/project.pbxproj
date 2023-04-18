@@ -8,12 +8,36 @@
 
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* FieldCollectionNativeAppTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* FieldCollectionNativeAppTests.m */; };
-		0C80B921A6F3F58F76C31292 /* libPods-FieldCollectionNativeApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-FieldCollectionNativeApp.a */; };
+		0271E486EEE54EBCAEBAE31C /* CircularStd-Light.otf in Resources */ = {isa = PBXBuildFile; fileRef = 45C60C3F786843468CE39205 /* CircularStd-Light.otf */; };
+		0DDCFFA79FE63830C0083A66 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2E3191270D84AC22FD501305 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a */; };
+		0E8C95E5E03E430D9D8A283D /* CircularStd-Light Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 5469340898694072BF6D4E99 /* CircularStd-Light Italic.otf */; };
+		137F4C3C449E4F899F5DD601 /* Mulish-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BA886E92BE814D9E87D5C0F0 /* Mulish-Italic.ttf */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		7699B88040F8A987B510C191 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 19F6CBCC0A4E27FBF8BF4A61 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a */; };
+		20C5EAFA6E4641989E3ED661 /* Mulish-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6BA7BED6FF5542DFBE84051C /* Mulish-SemiBold.ttf */; };
+		2DC89862491441AC95B99052 /* Mulish-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8F34EC6E0F0943DB90E09D39 /* Mulish-SemiBoldItalic.ttf */; };
+		2E5F1BBD6F7E42738B19A40A /* Mulish-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 909377E7396E416CA8C91B6E /* Mulish-Black.ttf */; };
+		2EFCE74461E9434BBD31C439 /* CircularStd-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = BEE819C502FA4F6BB029A376 /* CircularStd-Bold.otf */; };
+		3FA74C36AD234B6EBA33B4BA /* Mulish-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 001172A7527249BAA8EBDB50 /* Mulish-BoldItalic.ttf */; };
+		42CD15DE9BA444BC995C219A /* Mulish-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 86A21564C24F44FBA33B8448 /* Mulish-ExtraLightItalic.ttf */; };
+		4E3BB9495977409A8A161712 /* CircularStd-Book.otf in Resources */ = {isa = PBXBuildFile; fileRef = 12F5062C8F8F47B9A19330A9 /* CircularStd-Book.otf */; };
+		53BE77A0150C40A3B8573280 /* Mulish-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2DA086D36D434030BC9483E8 /* Mulish-LightItalic.ttf */; };
+		5B63453D86C4494FA951834E /* Mulish-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 48F444407A4D4755A282373B /* Mulish-Light.ttf */; };
+		5BA24DC942044868957B783F /* Mulish-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA2C6AB3BB3E4BCE8B9BB2AA /* Mulish-ExtraBoldItalic.ttf */; };
+		6B83957CB73B4752809EA280 /* CircularStd-BlackItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 2115F53905F64DE98A53CC22 /* CircularStd-BlackItalic.otf */; };
+		71008E1F68314221914D81E1 /* Mulish-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F3315BF2F2DF418196A0FDE0 /* Mulish-ExtraLight.ttf */; };
+		7A64CDCAFEA34922BD4201AF /* CircularStd-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 77288284C584447F84224FEC /* CircularStd-Medium.otf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		B72C0E7BFDF64F879450C2DA /* CircularStd-BookItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = A9766A034CD048A987DAA04A /* CircularStd-BookItalic.otf */; };
+		BC2280386E974127A820240E /* Mulish-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2E80ACE40B0548078C1F52BA /* Mulish-Regular.ttf */; };
+		BD94F6D92F3A4CB79BADFEBD /* Mulish-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B9D40D619BCC4F0FA1F1D7A1 /* Mulish-ExtraBold.ttf */; };
+		BDC88A3D66A34351BBD0F70A /* CircularStd-MediumItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 92E5DEEE16D94659B72C804F /* CircularStd-MediumItalic.otf */; };
+		CB8B511DA95B41488993B2A1 /* CircularStd-Black.otf in Resources */ = {isa = PBXBuildFile; fileRef = B8C6FD45F35E48A19E876CC9 /* CircularStd-Black.otf */; };
+		D29D85E3DE45419292DBA3B2 /* Mulish-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F1EEB65271BC4A0796EC9999 /* Mulish-Bold.ttf */; };
+		EBA62882C87099EBD347C90A /* libPods-FieldCollectionNativeApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B392F0FA5AF2D8D07CEFB804 /* libPods-FieldCollectionNativeApp.a */; };
+		ED1E0F496DD74FAFBF742F1C /* CircularStd-BoldItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 41581E0FAC3F4D7DBBAF601F /* CircularStd-BoldItalic.otf */; };
+		F8E86A28FC3A4725B7FC98BA /* Mulish-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 61424D4EAE9541FA918666B2 /* Mulish-BlackItalic.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,23 +51,47 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		001172A7527249BAA8EBDB50 /* Mulish-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-BoldItalic.ttf"; path = "../src/assets/fonts/Mulish-BoldItalic.ttf"; sourceTree = "<group>"; };
 		00E356EE1AD99517003FC87E /* FieldCollectionNativeAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FieldCollectionNativeAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* FieldCollectionNativeAppTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FieldCollectionNativeAppTests.m; sourceTree = "<group>"; };
+		12F5062C8F8F47B9A19330A9 /* CircularStd-Book.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Book.otf"; path = "../src/assets/fonts/CircularStd-Book.otf"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* FieldCollectionNativeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FieldCollectionNativeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = FieldCollectionNativeApp/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = FieldCollectionNativeApp/AppDelegate.mm; sourceTree = "<group>"; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = FieldCollectionNativeApp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = FieldCollectionNativeApp/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = FieldCollectionNativeApp/main.m; sourceTree = "<group>"; };
-		19F6CBCC0A4E27FBF8BF4A61 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		3B4392A12AC88292D35C810B /* Pods-FieldCollectionNativeApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp.debug.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp.debug.xcconfig"; sourceTree = "<group>"; };
-		5709B34CF0A7D63546082F79 /* Pods-FieldCollectionNativeApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp.release.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp.release.xcconfig"; sourceTree = "<group>"; };
-		5B7EB9410499542E8C5724F5 /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig"; sourceTree = "<group>"; };
-		5DCACB8F33CDC322A6C60F78 /* libPods-FieldCollectionNativeApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-FieldCollectionNativeApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2115F53905F64DE98A53CC22 /* CircularStd-BlackItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-BlackItalic.otf"; path = "../src/assets/fonts/CircularStd-BlackItalic.otf"; sourceTree = "<group>"; };
+		2DA086D36D434030BC9483E8 /* Mulish-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-LightItalic.ttf"; path = "../src/assets/fonts/Mulish-LightItalic.ttf"; sourceTree = "<group>"; };
+		2E3191270D84AC22FD501305 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2E80ACE40B0548078C1F52BA /* Mulish-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-Regular.ttf"; path = "../src/assets/fonts/Mulish-Regular.ttf"; sourceTree = "<group>"; };
+		41581E0FAC3F4D7DBBAF601F /* CircularStd-BoldItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-BoldItalic.otf"; path = "../src/assets/fonts/CircularStd-BoldItalic.otf"; sourceTree = "<group>"; };
+		45C60C3F786843468CE39205 /* CircularStd-Light.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Light.otf"; path = "../src/assets/fonts/CircularStd-Light.otf"; sourceTree = "<group>"; };
+		48F444407A4D4755A282373B /* Mulish-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-Light.ttf"; path = "../src/assets/fonts/Mulish-Light.ttf"; sourceTree = "<group>"; };
+		5469340898694072BF6D4E99 /* CircularStd-Light Italic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Light Italic.otf"; path = "../src/assets/fonts/CircularStd-Light Italic.otf"; sourceTree = "<group>"; };
+		60F67648A4D6C11F1A9320E1 /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig"; sourceTree = "<group>"; };
+		61424D4EAE9541FA918666B2 /* Mulish-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-BlackItalic.ttf"; path = "../src/assets/fonts/Mulish-BlackItalic.ttf"; sourceTree = "<group>"; };
+		6BA7BED6FF5542DFBE84051C /* Mulish-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-SemiBold.ttf"; path = "../src/assets/fonts/Mulish-SemiBold.ttf"; sourceTree = "<group>"; };
+		77288284C584447F84224FEC /* CircularStd-Medium.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Medium.otf"; path = "../src/assets/fonts/CircularStd-Medium.otf"; sourceTree = "<group>"; };
+		77833BF14B382E5AD77E48D5 /* Pods-FieldCollectionNativeApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp.release.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp.release.xcconfig"; sourceTree = "<group>"; };
+		8124CE17320E62F6CA874C21 /* Pods-FieldCollectionNativeApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp.debug.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp.debug.xcconfig"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = FieldCollectionNativeApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		89C6BE57DB24E9ADA2F236DE /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig"; sourceTree = "<group>"; };
+		86A21564C24F44FBA33B8448 /* Mulish-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-ExtraLightItalic.ttf"; path = "../src/assets/fonts/Mulish-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
+		8F34EC6E0F0943DB90E09D39 /* Mulish-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-SemiBoldItalic.ttf"; path = "../src/assets/fonts/Mulish-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
+		909377E7396E416CA8C91B6E /* Mulish-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-Black.ttf"; path = "../src/assets/fonts/Mulish-Black.ttf"; sourceTree = "<group>"; };
+		92E5DEEE16D94659B72C804F /* CircularStd-MediumItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-MediumItalic.otf"; path = "../src/assets/fonts/CircularStd-MediumItalic.otf"; sourceTree = "<group>"; };
+		9318DC99D7AACBD5712D9F8F /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig"; path = "Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig"; sourceTree = "<group>"; };
+		A9766A034CD048A987DAA04A /* CircularStd-BookItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-BookItalic.otf"; path = "../src/assets/fonts/CircularStd-BookItalic.otf"; sourceTree = "<group>"; };
+		B392F0FA5AF2D8D07CEFB804 /* libPods-FieldCollectionNativeApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-FieldCollectionNativeApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B8C6FD45F35E48A19E876CC9 /* CircularStd-Black.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Black.otf"; path = "../src/assets/fonts/CircularStd-Black.otf"; sourceTree = "<group>"; };
+		B9D40D619BCC4F0FA1F1D7A1 /* Mulish-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-ExtraBold.ttf"; path = "../src/assets/fonts/Mulish-ExtraBold.ttf"; sourceTree = "<group>"; };
+		BA886E92BE814D9E87D5C0F0 /* Mulish-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-Italic.ttf"; path = "../src/assets/fonts/Mulish-Italic.ttf"; sourceTree = "<group>"; };
+		BEE819C502FA4F6BB029A376 /* CircularStd-Bold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Bold.otf"; path = "../src/assets/fonts/CircularStd-Bold.otf"; sourceTree = "<group>"; };
+		CA2C6AB3BB3E4BCE8B9BB2AA /* Mulish-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Mulish-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F1EEB65271BC4A0796EC9999 /* Mulish-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-Bold.ttf"; path = "../src/assets/fonts/Mulish-Bold.ttf"; sourceTree = "<group>"; };
+		F3315BF2F2DF418196A0FDE0 /* Mulish-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Mulish-ExtraLight.ttf"; path = "../src/assets/fonts/Mulish-ExtraLight.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,7 +99,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7699B88040F8A987B510C191 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a in Frameworks */,
+				0DDCFFA79FE63830C0083A66 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,7 +107,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0C80B921A6F3F58F76C31292 /* libPods-FieldCollectionNativeApp.a in Frameworks */,
+				EBA62882C87099EBD347C90A /* libPods-FieldCollectionNativeApp.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,8 +148,8 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				5DCACB8F33CDC322A6C60F78 /* libPods-FieldCollectionNativeApp.a */,
-				19F6CBCC0A4E27FBF8BF4A61 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a */,
+				B392F0FA5AF2D8D07CEFB804 /* libPods-FieldCollectionNativeApp.a */,
+				2E3191270D84AC22FD501305 /* libPods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -122,6 +170,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				EEB17E32AB144E92AF4F9FA4 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -140,27 +189,68 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				3B4392A12AC88292D35C810B /* Pods-FieldCollectionNativeApp.debug.xcconfig */,
-				5709B34CF0A7D63546082F79 /* Pods-FieldCollectionNativeApp.release.xcconfig */,
-				5B7EB9410499542E8C5724F5 /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig */,
-				89C6BE57DB24E9ADA2F236DE /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig */,
+				8124CE17320E62F6CA874C21 /* Pods-FieldCollectionNativeApp.debug.xcconfig */,
+				77833BF14B382E5AD77E48D5 /* Pods-FieldCollectionNativeApp.release.xcconfig */,
+				9318DC99D7AACBD5712D9F8F /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig */,
+				60F67648A4D6C11F1A9320E1 /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		EEB17E32AB144E92AF4F9FA4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B8C6FD45F35E48A19E876CC9 /* CircularStd-Black.otf */,
+				2115F53905F64DE98A53CC22 /* CircularStd-BlackItalic.otf */,
+				BEE819C502FA4F6BB029A376 /* CircularStd-Bold.otf */,
+				41581E0FAC3F4D7DBBAF601F /* CircularStd-BoldItalic.otf */,
+				12F5062C8F8F47B9A19330A9 /* CircularStd-Book.otf */,
+				A9766A034CD048A987DAA04A /* CircularStd-BookItalic.otf */,
+				5469340898694072BF6D4E99 /* CircularStd-Light Italic.otf */,
+				45C60C3F786843468CE39205 /* CircularStd-Light.otf */,
+				77288284C584447F84224FEC /* CircularStd-Medium.otf */,
+				92E5DEEE16D94659B72C804F /* CircularStd-MediumItalic.otf */,
+				909377E7396E416CA8C91B6E /* Mulish-Black.ttf */,
+				61424D4EAE9541FA918666B2 /* Mulish-BlackItalic.ttf */,
+				F1EEB65271BC4A0796EC9999 /* Mulish-Bold.ttf */,
+				001172A7527249BAA8EBDB50 /* Mulish-BoldItalic.ttf */,
+				B9D40D619BCC4F0FA1F1D7A1 /* Mulish-ExtraBold.ttf */,
+				CA2C6AB3BB3E4BCE8B9BB2AA /* Mulish-ExtraBoldItalic.ttf */,
+				F3315BF2F2DF418196A0FDE0 /* Mulish-ExtraLight.ttf */,
+				86A21564C24F44FBA33B8448 /* Mulish-ExtraLightItalic.ttf */,
+				BA886E92BE814D9E87D5C0F0 /* Mulish-Italic.ttf */,
+				48F444407A4D4755A282373B /* Mulish-Light.ttf */,
+				2DA086D36D434030BC9483E8 /* Mulish-LightItalic.ttf */,
+				2E80ACE40B0548078C1F52BA /* Mulish-Regular.ttf */,
+				6BA7BED6FF5542DFBE84051C /* Mulish-SemiBold.ttf */,
+				8F34EC6E0F0943DB90E09D39 /* Mulish-SemiBoldItalic.ttf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		70A4659129E68DE600D4005B /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
 		00E356ED1AD99517003FC87E /* FieldCollectionNativeAppTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "FieldCollectionNativeAppTests" */;
 			buildPhases = (
-				A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */,
+				3B8381E9F217616F5831706B /* [CP] Check Pods Manifest.lock */,
 				00E356EA1AD99517003FC87E /* Sources */,
 				00E356EB1AD99517003FC87E /* Frameworks */,
 				00E356EC1AD99517003FC87E /* Resources */,
-				C59DA0FBD6956966B86A3779 /* [CP] Embed Pods Frameworks */,
-				F6A41C54EA430FDDC6A6ED99 /* [CP] Copy Pods Resources */,
+				9D8ABE807DBC5727C42EB592 /* [CP] Embed Pods Frameworks */,
+				2EDE7D6CB433E19BC02C7491 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -176,14 +266,15 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "FieldCollectionNativeApp" */;
 			buildPhases = (
-				C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */,
+				833C733B6B6F49346EE1E120 /* [CP] Check Pods Manifest.lock */,
 				FD10A7F022414F080027D42C /* Start Packager */,
+				70A4659129E68DE600D4005B /* Headers */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
-				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
+				F1BF71B341D70D200EFFD0F6 /* [CP] Embed Pods Frameworks */,
+				FF7B9D9A55148BB2E58B675A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -244,6 +335,30 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				CB8B511DA95B41488993B2A1 /* CircularStd-Black.otf in Resources */,
+				6B83957CB73B4752809EA280 /* CircularStd-BlackItalic.otf in Resources */,
+				2EFCE74461E9434BBD31C439 /* CircularStd-Bold.otf in Resources */,
+				ED1E0F496DD74FAFBF742F1C /* CircularStd-BoldItalic.otf in Resources */,
+				4E3BB9495977409A8A161712 /* CircularStd-Book.otf in Resources */,
+				B72C0E7BFDF64F879450C2DA /* CircularStd-BookItalic.otf in Resources */,
+				0E8C95E5E03E430D9D8A283D /* CircularStd-Light Italic.otf in Resources */,
+				0271E486EEE54EBCAEBAE31C /* CircularStd-Light.otf in Resources */,
+				7A64CDCAFEA34922BD4201AF /* CircularStd-Medium.otf in Resources */,
+				BDC88A3D66A34351BBD0F70A /* CircularStd-MediumItalic.otf in Resources */,
+				2E5F1BBD6F7E42738B19A40A /* Mulish-Black.ttf in Resources */,
+				F8E86A28FC3A4725B7FC98BA /* Mulish-BlackItalic.ttf in Resources */,
+				D29D85E3DE45419292DBA3B2 /* Mulish-Bold.ttf in Resources */,
+				3FA74C36AD234B6EBA33B4BA /* Mulish-BoldItalic.ttf in Resources */,
+				BD94F6D92F3A4CB79BADFEBD /* Mulish-ExtraBold.ttf in Resources */,
+				5BA24DC942044868957B783F /* Mulish-ExtraBoldItalic.ttf in Resources */,
+				71008E1F68314221914D81E1 /* Mulish-ExtraLight.ttf in Resources */,
+				42CD15DE9BA444BC995C219A /* Mulish-ExtraLightItalic.ttf in Resources */,
+				137F4C3C449E4F899F5DD601 /* Mulish-Italic.ttf in Resources */,
+				5B63453D86C4494FA951834E /* Mulish-Light.ttf in Resources */,
+				53BE77A0150C40A3B8573280 /* Mulish-LightItalic.ttf in Resources */,
+				BC2280386E974127A820240E /* Mulish-Regular.ttf in Resources */,
+				20C5EAFA6E4641989E3ED661 /* Mulish-SemiBold.ttf in Resources */,
+				2DC89862491441AC95B99052 /* Mulish-SemiBoldItalic.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -266,24 +381,24 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */ = {
+		2EDE7D6CB433E19BC02C7491 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */ = {
+		3B8381E9F217616F5831706B /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -305,7 +420,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {
+		833C733B6B6F49346EE1E120 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -327,7 +442,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		C59DA0FBD6956966B86A3779 /* [CP] Embed Pods Frameworks */ = {
+		9D8ABE807DBC5727C42EB592 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -344,38 +459,21 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		E235C05ADACE081382539298 /* [CP] Copy Pods Resources */ = {
+		F1BF71B341D70D200EFFD0F6 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Copy Pods Resources";
+			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		F6A41C54EA430FDDC6A6ED99 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests/Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		FD10A7F022414F080027D42C /* Start Packager */ = {
@@ -395,6 +493,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		FF7B9D9A55148BB2E58B675A /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-FieldCollectionNativeApp/Pods-FieldCollectionNativeApp-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -430,7 +545,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5B7EB9410499542E8C5724F5 /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig */;
+			baseConfigurationReference = 9318DC99D7AACBD5712D9F8F /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -457,7 +572,7 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 89C6BE57DB24E9ADA2F236DE /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig */;
+			baseConfigurationReference = 60F67648A4D6C11F1A9320E1 /* Pods-FieldCollectionNativeApp-FieldCollectionNativeAppTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
@@ -481,7 +596,7 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-FieldCollectionNativeApp.debug.xcconfig */;
+			baseConfigurationReference = 8124CE17320E62F6CA874C21 /* Pods-FieldCollectionNativeApp.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -507,7 +622,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-FieldCollectionNativeApp.release.xcconfig */;
+			baseConfigurationReference = 77833BF14B382E5AD77E48D5 /* Pods-FieldCollectionNativeApp.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -562,7 +677,7 @@
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -596,6 +711,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 			};
 			name = Debug;
@@ -633,7 +749,7 @@
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -659,6 +775,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				VALIDATE_PRODUCT = YES;
 			};

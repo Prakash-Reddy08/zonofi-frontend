@@ -1,5 +1,5 @@
 import axios from 'axios';
-import * as FileSaver from 'file-saver';
+// import * as FileSaver from 'file-saver';
 
 export default {
   get name() {

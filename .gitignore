@@ -148,3 +148,13 @@ node_modules/
 ## Nested node_modules
 
 node_modules/
+## Nested node_modules
+
+node_modules/
+
+apps/fc-native-app-e2e/artifacts
+## Nested node_modules
+
+node_modules/
+
+apps/seller-native-e2e/artifacts

@@ -23,7 +23,7 @@ const App = () => {
   LogBox.ignoreLogs([Strings.LOG_BOX_LINEAR_GRADIENT_WARN]);
 
   React.useEffect(() => {
-    NativeModules.InAppUpdate.checkUpdate();
+    // NativeModules.InAppUpdate.checkUpdate();
     StatusBar.setBarStyle('light-content', true);
     StatusBar.setBackgroundColor('black', true);
   }, []);
