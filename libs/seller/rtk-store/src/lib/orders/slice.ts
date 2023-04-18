@@ -9,7 +9,9 @@ import {
   PrincipalWorkspaceDetails,
   LatestOrderDetailsResponse,
   ActiveOrder,
+  OrderLine,
 } from './model';
+import _ from 'lodash';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
@@ -21,6 +23,7 @@ interface OrderData {
   modifiedProductIds: number[];
   latestOrders: LatestOrderDetailsResponse | null;
   activeOrder: ActiveOrder | null;
+  cartOrderLine: OrderLine[] | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -36,6 +39,7 @@ export const initialOrderState: OrderData = {
   modifiedProductIds: [],
   latestOrders: null,
   activeOrder: null,
+  cartOrderLine: [],
 };
 
 export const ordersSlice = createSlice({
@@ -65,6 +69,8 @@ export const ordersSlice = createSlice({
     },
     updateActiveOrder(state, action: PayloadAction<ActiveOrder>) {
       state.activeOrder = action.payload;
+      state.cartOrderLine =
+        _.flatMap(state.activeOrder?.orders, 'orderLine') || [];
     },
   },
   extraReducers: (builder) => {
@@ -152,4 +158,9 @@ export const getOrder = createSelector(
       summary: state?.activeOrder?.summary,
     };
   }
+);
+
+export const getCartOrderLine = createSelector(
+  getOrdersSliceState,
+  (state) => state?.cartOrderLine
 );

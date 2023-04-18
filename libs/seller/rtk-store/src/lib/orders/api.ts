@@ -14,8 +14,9 @@ import {
   getProductsDetailsRequest,
   LatestOrderDetailsResponse,
   LatestOrderDetailsRequest,
-  AddItemToActiveOrder,
+  AddItemToActiveOrderRequest,
   ActiveOrder,
+  AddItemToActiveOrderResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -120,8 +121,8 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
     UpdateActiveOrderItem: builder.mutation<
-      CreateOrderResponse,
-      { body: AddItemToActiveOrder; sellerWorkspaceId: string }
+      AddItemToActiveOrderResponse,
+      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,

@@ -587,7 +587,7 @@ export interface FacetValue {
   facetValueCode: string;
   product: number;
 }
-export interface AddItemToActiveOrder {
+export interface AddItemToActiveOrderRequest {
   customerId: string;
   sellerWorkspaceId: string;
   fullFillmentLocationId?: string;
@@ -597,4 +597,16 @@ export interface AddItemToActiveOrder {
 export interface Line {
   productVariantId: number;
   quantity: number;
+}
+
+export interface AddItemToActiveOrderResponse {
+  orders: Order[];
+  status: string;
+  statusCode: number;
+  error: Error;
+}
+
+export interface Error {
+  msg: string;
+  productVariantId: string;
 }
