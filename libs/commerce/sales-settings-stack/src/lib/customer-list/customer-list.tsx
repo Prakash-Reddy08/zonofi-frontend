@@ -1,6 +1,13 @@
-import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  LoadingSpinner,
+  ReactTable,
+  hash,
+  titleTruncate,
+} from '@zonofi/shared';
 import React, { useState, useRef } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
   useRemoveCustomerFromCfaAndDivisionMutation,
   RemoveRequest,
@@ -48,6 +55,32 @@ export const CustomerList: React.FC<CustomerListProps> = ({
       setOpenModal(false);
     }
   }, [removeCustomerRes]);
+  const backGrounds = [
+    colors.pastelRed.color,
+    colors.chineseGold.color,
+    colors.middleBlue.color,
+    colors.acidGreen.color,
+    colors.titaniumYellow.color,
+    colors.munsellGreen.color,
+    colors.vividOrchid.color,
+    colors.blue.color,
+    colors.byzontine.color,
+    colors.uclaBlue.color,
+  ];
+
+  const getTag = (mainText: string) => {
+    const bgColor = backGrounds[hash(mainText, backGrounds.length)];
+    return (
+      <View
+        style={[
+          { backgroundColor: bgColor, borderColor: bgColor },
+          styles.tagContainer,
+        ]}
+      >
+        <Text style={styles.tagText}>{titleTruncate(mainText, 12)}</Text>
+      </View>
+    );
+  };
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
@@ -56,10 +89,13 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           return '13vw';
         case 'Mobile Number':
           return '13vw';
+        case 'Divisions':
+          return '7vw';
         default:
           return '5vw';
       }
     };
+    const marginLeft = headerText === 'Divisions' ? -106 : 0;
 
     return (
       <div
@@ -68,6 +104,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          marginLeft,
         }}
       >
         <div
@@ -136,97 +173,147 @@ export const CustomerList: React.FC<CustomerListProps> = ({
       },
     },
     {
-      id: 'edit',
-      Header: () => tableHeader(''),
+      id: 'Divisions',
+      Header: () => tableHeader('Divisions'),
       accessor: (data: CustomerData) => {
+        const maxLimit = 2;
         return (
-          <>
-            <Popup
-              ref={ref}
-              trigger={
-                <div style={{ width: '5vw' }}>
-                  <div
-                    style={{
-                      backgroundColor: colors.onyx.color,
-                      borderRadius: 6,
-                      paddingLeft: 20,
-                      paddingRight: 20,
-                      paddingTop: 10,
-                      paddingBottom: 10,
-                      marginTop: 10,
-                      marginBottom: 10,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <div
-                      style={{
-                        ...fontConfig.default.medium,
-                        fontSize: 12,
-                        color: colors.white.color,
-                        textAlign: 'center',
-                      }}
+          <View style={{ width: '5vw' }}>
+            <View style={{ flexDirection: 'row', marginLeft: -108 }}>
+              {data?.divisions && (
+                <>
+                  {data?.divisions
+                    .slice(0, maxLimit)
+                    .map((item) => getTag(item.name))}
+                  {data?.divisions.length > maxLimit && (
+                    <View
+                      style={[
+                        styles.tagContainer,
+                        {
+                          backgroundColor: colors.transparent.color,
+                          borderColor: colors.transparent.color,
+                        },
+                      ]}
                     >
-                      Edit
-                    </div>
-                  </div>
-                </div>
-              }
-              on={['click']}
-              position={['bottom right', 'bottom left', 'bottom center']}
-              arrowStyle={{ color: '#34353e' }}
-              contentStyle={{ zIndex: 99999 }}
-              closeOnEscape
-              closeOnDocumentClick
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  setSelectedId(data?.id);
-                  variant === 'cfa' && setOpenModal(true);
-                  ref?.current?.close();
-                }}
-              >
-                <View
-                  style={{
-                    backgroundColor: '#34353e',
-                    paddingHorizontal: 20,
-                    paddingVertical: 10,
-                    width: 'auto',
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: 'white',
-                      fontSize: 14,
-                      fontFamily: 'Fira Sans',
-                    }}
-                  >
-                    Remove Customer
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </Popup>
-            {selectedId ===
-              data?.id && (
-                <SearchModal
-                  openModal={openModal}
-                  onClose={() => setOpenModal(false)}
-                  variant={'remove-division'}
-                  onSubmit={(id: string) => {
-                    const props = {
-                      divisionId: id,
-                      customerId: data?.id,
-                      fulfillmentLocationId: locationId ? locationId : '',
-                    };
-                    onSubmit(props);
-                  }}
-                  updatedItems={data.divisions}
-                  multiSelect={false}
-                />
+                      <TouchableOpacity>
+                        <Text
+                          style={[
+                            styles.extraValue,
+                            {
+                              borderColor:
+                                backGrounds[
+                                  hash(
+                                    `+ ${data?.divisions.length - maxLimit}`,
+                                    backGrounds.length
+                                  )
+                                ],
+                            },
+                          ]}
+                        >
+                          {`+ ${data?.divisions.length - maxLimit}`}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </>
               )}
-          </>
+            </View>
+          </View>
         );
       },
     },
+    // {
+    //   id: 'edit',
+    //   Header: () => tableHeader(''),
+    //   accessor: (data: CustomerData) => {
+    //     return (
+    //       <>
+    //         <Popup
+    //           ref={ref}
+    //           trigger={
+    //             <div style={{ width: '5vw' }}>
+    //               <div
+    //                 style={{
+    //                   backgroundColor: colors.onyx.color,
+    //                   borderRadius: 6,
+    //                   paddingLeft: 20,
+    //                   paddingRight: 20,
+    //                   paddingTop: 10,
+    //                   paddingBottom: 10,
+    //                   marginTop: 10,
+    //                   marginBottom: 10,
+    //                   alignItems: 'center',
+    //                 }}
+    //               >
+    //                 <div
+    //                   style={{
+    //                     ...fontConfig.default.medium,
+    //                     fontSize: 12,
+    //                     color: colors.white.color,
+    //                     textAlign: 'center',
+    //                   }}
+    //                 >
+    //                   Edit
+    //                 </div>
+    //               </div>
+    //             </div>
+    //           }
+    //           on={['click']}
+    //           position={['bottom right', 'bottom left', 'bottom center']}
+    //           arrowStyle={{ color: '#34353e' }}
+    //           contentStyle={{ zIndex: 99999 }}
+    //           closeOnEscape
+    //           closeOnDocumentClick
+    //         >
+    //           <TouchableOpacity
+    //             onPress={() => {
+    //               setSelectedId(data?.id);
+    //               variant === 'cfa' && setOpenModal(true);
+    //               ref?.current?.close();
+    //             }}
+    //           >
+    //             <View
+    //               style={{
+    //                 backgroundColor: '#34353e',
+    //                 paddingHorizontal: 20,
+    //                 paddingVertical: 10,
+    //                 width: 'auto',
+    //               }}
+    //             >
+    //               <Text
+    //                 style={{
+    //                   color: 'white',
+    //                   fontSize: 14,
+    //                   fontFamily: 'Fira Sans',
+    //                 }}
+    //               >
+    //                 Remove Customer
+    //               </Text>
+    //             </View>
+    //           </TouchableOpacity>
+    //         </Popup>
+    //         {selectedId ===
+    //           data?.id && (
+    //             <SearchModal
+    //               openModal={openModal}
+    //               onClose={() => setOpenModal(false)}
+    //               variant={'remove-division'}
+    //               onSubmit={(id: string) => {
+    //                 const props = {
+    //                   divisionId: id,
+    //                   customerId: data?.id,
+    //                   fulfillmentLocationId: locationId ? locationId : '',
+    //                 };
+    //                 onSubmit(props);
+    //               }}
+    //               updatedItems={data.divisions}
+    //               multiSelect={false}
+    //             />
+    //           )}
+    //       </>
+    //     );
+    //   },
+    // },
   ];
 
   return (
@@ -246,5 +333,35 @@ export const CustomerList: React.FC<CustomerListProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  tagContainer: {
+    borderWidth: 0.5,
+    borderRadius: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 2,
+    marginVertical: 3,
+    alignItems: 'center',
+  },
+  tagText: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.white.color,
+    lineHeight: 25,
+  },
+  extraValue: {
+    color: colors.white.color,
+    fontSize: 13,
+    marginLeft: -4,
+    borderType: 'solid',
+    borderWidth: 1,
+    padding: 3,
+    borderRadius: 4,
+    ...fontConfig.default.regular,
+  },
+});
 
 export default CustomerList;
