@@ -17,13 +17,12 @@ export interface CfaCustomerRequest {
 }
 
 export interface CfaCustomer {
-  workspaceId: null | string;
-  name?: string;
-  address?: null | string;
-  phone: string;
-  email: null | string;
-  customerCode: null | string;
-  userId?: string;
+  status: string;
+  statusCode: number;
+  cfas: any[];
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
 }
 
 export interface CfaRequest {

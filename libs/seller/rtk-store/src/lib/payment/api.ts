@@ -30,7 +30,7 @@ import {
 } from './model';
 import { Api, updateReceivedPaymentsData } from '../../lib';
 import _ from 'lodash';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue, getQueryParams } from '@zonofi/shared';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -169,9 +169,9 @@ export const paymentApi = Api.injectEndpoints({
       ReceivedPaymentsRequest
     >({
       query(arg) {
+        const queryParams = getQueryParams(arg);
         return {
-          url: 'invoiceservice/payments/received',
-          params: arg,
+          url: `invoiceservice/payments/received/?${queryParams}`,
           method: 'GET',
         };
       },
@@ -335,28 +335,3 @@ export const {
   useLazyGetPaymentPreferencesQuery,
   useUpdatePaymentPreferencesMutation,
 } = paymentApi;
-
-const getQueryParams = (params: any) => {
-  const queryParams = Object.keys(params)
-    .map((key) => {
-      const qString: string[] = [];
-      //@ts-ignore
-      if (Array.isArray(params[key])) {
-        //@ts-ignore
-        for (let index = 0; index < params[key].length; index++) {
-          //@ts-ignore
-          const value = params[key][index];
-          qString.push(
-            `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-          );
-        }
-        return qString.join('&');
-      }
-      return `${encodeURIComponent(key)}=${encodeURIComponent(
-        //@ts-ignore
-        params[key]
-      )}`;
-    })
-    .join('&');
-  return queryParams;
-};

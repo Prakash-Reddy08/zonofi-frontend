@@ -127,7 +127,6 @@ const InvoicesScreen = (props) => {
             setSortCreatedDateTableHeader
           )}
           data={invoiceDetails ?? []}
-          isCustomer={true}
           navigation={navigateDetailPage}
           padding={15}
         />

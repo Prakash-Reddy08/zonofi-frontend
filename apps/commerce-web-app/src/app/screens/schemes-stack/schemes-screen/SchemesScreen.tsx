@@ -34,7 +34,7 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const [fetchUser] = useLazyGetUserQuery();
+  // const [fetchUser] = useLazyGetUserQuery();
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
@@ -82,7 +82,7 @@ export const SchemesScreen: React.FC = () => {
 
   React.useEffect(() => {
     if (tokenValue) {
-      fetchUser();
+      // fetchUser();
       fetch({
         principalWorkspaceId: sellerWorkspaceId,
         params: {

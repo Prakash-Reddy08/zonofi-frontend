@@ -31,7 +31,6 @@ const TransactionsScreen = (props) => {
         <ReactTable
           columns={Columns}
           data={paymentDetails ?? []}
-          isCustomer={true}
           navigation={navigateDetailPage}
           padding={15}
         />

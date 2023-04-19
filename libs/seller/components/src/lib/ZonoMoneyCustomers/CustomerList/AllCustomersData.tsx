@@ -430,7 +430,6 @@ const AllCustomersList = (props: any) => {
       <ReactTable
         columns={columns}
         data={customersList}
-        isCustomer={true}
         navigation={navigateDetailPage}
       />
       {inviteSuccessModal && renderModal()}

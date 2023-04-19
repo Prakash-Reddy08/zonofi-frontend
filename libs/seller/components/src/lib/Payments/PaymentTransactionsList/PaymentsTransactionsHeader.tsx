@@ -76,8 +76,6 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
     }
   };
 
-  const navigation = useNavigation();
-
   const renderSearchBar = () => {
     return (
       <View style={styles.searchBarView}>
@@ -147,19 +145,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
             selectedId === PaymentsDateFilterOption.Date_Range ? '3%' : '-1%',
         }}
       >
-        {/* {isSearchOpen && renderSearchBar()} */}
         {!isSearchOpen && (
           <>
-            {/* <TouchableOpacity
-              style={styles.searchIconTouchable}
-              onPress={() => {
-                setIsSearchOpen(true);
-              }}
-            >
-              <View style={styles.searchIconView}>
-                <img src={SVGS.SearchIcon} />
-              </View>
-            </TouchableOpacity> */}
             <View
               style={{
                 padding: 10,

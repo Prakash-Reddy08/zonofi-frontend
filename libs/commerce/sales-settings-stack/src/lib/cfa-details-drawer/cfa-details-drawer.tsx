@@ -131,7 +131,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   useEffect(() => {
     if (cfaCustomers.isSuccess && cfaCustomers.data) {
       setCustomersData(
-        cfaCustomers.data?.map((x, i) => {
+        cfaCustomers.data?.cfas?.map((x, i) => {
           return {
             id: x.userId ?? `${i}`,
             customerCode: x.customerCode ?? '-',

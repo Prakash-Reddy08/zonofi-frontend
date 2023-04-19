@@ -175,8 +175,10 @@ const SettlementTable = (props) => {
             </div>
           );
         },
-        accessor: (data: { paymentRefCode: any; id: any; inviteId: any }) => {
-          let paymentRefCode = data.paymentRefCode ? data.paymentRefCode : '-';
+        accessor: (data) => {
+          let paymentRefCode = data.payments
+            ? data?.payments[0]?.paymentRefCode ?? '-'
+            : '-';
 
           return (
             <span
@@ -213,8 +215,6 @@ const SettlementTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                // justifyContent: 'flex-end',
-
                 width: 100,
                 color: 'white',
                 textAlign: 'start',
@@ -226,8 +226,10 @@ const SettlementTable = (props) => {
             </div>
           );
         },
-        accessor: (data: { customerName: any }) => {
-          let customerName = data?.customerName ? data?.customerName : '-';
+        accessor: (data) => {
+          let customerName = data?.payments
+            ? data?.payments[0]?.customerName ?? '-'
+            : '-';
           return (
             <div
               style={{
@@ -268,8 +270,10 @@ const SettlementTable = (props) => {
             </div>
           );
         },
-        accessor: (data: { amountPaid: any }) => {
-          let amountPaid = data?.amountPaid ? `₹ ${data?.amountPaid}` : '-';
+        accessor: (data) => {
+          let amountPaid = data?.payments
+            ? `₹ ${data?.payments[0]?.amountPaid ?? 0}`
+            : '-';
           return (
             <div
               style={{

@@ -651,7 +651,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         ?.filter((x) => x.selected)
         .map((x) => x.id);
     const paymentId = filters?.stringInputItem
-      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
+      ? filters?.stringInputItem[StringInputItemOptions.paymentId]
       : '';
     const paymentStatus =
       filters?.listInputItem &&
@@ -697,17 +697,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     setPendingAmount(pendingAmount);
     setPendingAmountOperation(pendingAmountOperation);
   };
-
-  // const appliedFilterState = (filters: FilterInputs) => {
-  //   const state =
-  //     !_.isNil(filters) &&
-  //     (!_.isEmpty(filters.customerCode) ||
-  //       !_.isEmpty(filters.paymentId) ||
-  //       filters.customers.length > 0 ||
-  //       filters.status.length > 0 ||
-  //       parseFloat(filters.pendingAmount.value) > 0);
-  //   return state;
-  // };
 
   useEffect(() => {
     if (appliedFilters) {

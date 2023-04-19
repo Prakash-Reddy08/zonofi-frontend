@@ -23,6 +23,7 @@ const ReminderHeader = (props) => {
         alignItems: 'center',
         width: '100%',
         justifyContent: 'space-between',
+        height: '8vh',
       }}
     >
       <View style={styles.titleContainer}>
