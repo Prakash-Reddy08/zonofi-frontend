@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import { SVGS } from '../../Assets';
-
 import {
   useAppSelector,
   dispatch,
@@ -17,9 +16,7 @@ import {
   updateReminderSelectionById,
   ReminderRecord,
 } from '@zonofi/seller-rtk-store';
-
 import { currencyFormat } from '@zonofi/seller-helpers';
-//todo
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
@@ -129,13 +126,12 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
               borderBottomColor: '#292933',
               width: '25rem',
               display: 'flex',
-              justifyContent: 'flex-start',
               alignItems: 'center',
             }}
           >
             <div
               style={{
-                textAlign: 'center',
+                // textAlign: 'center',
                 paddingLeft: 15,
                 cursor: 'pointer',
               }}
@@ -155,7 +151,6 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 fontWeight: 500,
                 fontSize: 12,
                 color: '#9295a5',
-                textAlign: 'left',
                 paddingLeft: '25px',
               }}
             >
@@ -179,7 +174,7 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
           >
             <div
               style={{
-                textAlign: 'center',
+                // textAlign: 'center',
                 paddingLeft: 15,
                 cursor: 'pointer',
                 paddingRight: 5,
@@ -214,8 +209,6 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                width: '15rem',
-                maxWidth: '85%',
               }}
             >
               <span
@@ -225,8 +218,6 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                   fontWeight: 600,
                   fontSize: 16,
                   color: Colors.zonoWhite,
-                  width: '15rem',
-                  maxWidth: '85%',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
@@ -272,8 +263,8 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
             style={{
               width: '12rem',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              // alignItems: 'center',
+              // justifyContent: 'center',
             }}
           >
             <span
@@ -282,7 +273,7 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 fontSize: 14,
                 fontWeight: 500,
                 color: Colors.zonoWhite,
-                textAlign: 'center',
+                // textAlign: 'center',
               }}
             >
               {moment(scheduledTime, 'HH:mm:ss').format('h:mm A')}
@@ -301,7 +292,7 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '13rem',
-              justifyContent: 'center',
+              // justifyContent: 'center',
             }}
           >
             <span
@@ -323,10 +314,8 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
           <div
             style={{
               width: '13rem',
-              maxWidth: '70%',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
+              // alignItems: 'center',
             }}
           >
             <span
@@ -335,7 +324,7 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 fontSize: 14,
                 fontWeight: 500,
                 color: Colors.zonoWhite,
-                textAlign: 'center',
+                // textAlign: 'center',
               }}
             >
               {currencyFormat.format(triggerAmount) ?? 0}
@@ -391,11 +380,10 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
             style={{
               alignItems: 'center',
               padding: '5px 16px',
-              textAlign: 'center',
-              width: '100%',
+              // textAlign: 'center',
               display: 'flex',
               flexDirection: 'row',
-              minWidth: '27rem',
+              width: '27rem',
               justifyContent: 'flex-start',
             }}
           >
@@ -453,8 +441,8 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
             style={{
               alignItems: 'center',
               padding: '5px 16px',
-              textAlign: 'center',
-              width: '100%',
+              // textAlign: 'center',
+              width: '15rem',
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'center',
@@ -485,7 +473,6 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
     <ReactTable
       columns={columns}
       data={remindersData ?? []}
-      isCustomer={true}
       navigation={() => {}}
     />
   );

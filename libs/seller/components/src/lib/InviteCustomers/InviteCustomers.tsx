@@ -179,7 +179,7 @@ const Container = (props) => {
         phone: `091${customerMobile}`,
         // invitedUserId: "string",
         senderWorkspaceId: workspaceId,
-        inviteDetails: inviteDetailsObj,
+        customerDetails: inviteDetailsObj,
         inviteStatus: 'sent',
       });
       setIsLoading(false);
@@ -202,6 +202,8 @@ const Container = (props) => {
     if (addCustomerResponse.isSuccess && addCustomerResponse.data?.success) {
       // TODO: Replace this with linkTo
       navigation.goBack();
+      console.log('addCustomerResponse customer created', addCustomerResponse);
+
       AlertMessage(
         '',
         `${addCustomerResponse.data?.companyName} customer is added to the customer master`,

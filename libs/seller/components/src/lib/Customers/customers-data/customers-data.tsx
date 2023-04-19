@@ -538,7 +538,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     <ReactTable
       columns={columns}
       data={customersList ?? []}
-      isCustomer={true}
       navigation={() => {}}
       padding={6}
     />

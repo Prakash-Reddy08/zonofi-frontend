@@ -16,9 +16,10 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { downloadText } from '@zonofi/shared';
 
-const ViewAllRoute = (props) => {
+const ViewAllRoute = () => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_ROUTE];
+
   const navigation = useNavigation();
   const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
   const [downloadFile, downloadResponse] = useLazyDownloadDueByRoutesQuery();
@@ -80,13 +81,12 @@ const ViewAllRoute = (props) => {
   const handleDownload = async (type) => {
     setDownloadType(type);
     setIsDownload(false);
-    let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY');
 
     downloadFile({
       workspaceId: workspaceId,
-      startDate: getFiscalDates(toDate).thisFiscalStart,
-      endDate: toDate.format('YYYY-MM-DD'),
+      startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+        .thisFiscalStart,
+      endDate: moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD'),
       format: type,
     });
   };

@@ -11,7 +11,7 @@ import {
   updateReminderPayload,
   useAppSelector,
   dispatch,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 
 //todo
 import moment from 'moment-timezone';
@@ -480,7 +480,7 @@ const OutstandingCustomersList = (props: any) => {
               onClick={(event) => viewProfile(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.User}  alt="" />
+              <img src={SVGS.User} alt="" />
             </a>
             {renderPopOver(data)}
           </div>
@@ -493,7 +493,6 @@ const OutstandingCustomersList = (props: any) => {
       <ReactTable
         columns={columns}
         data={customersList}
-        isCustomer={true}
         navigation={navigateDetailPage}
       />
       {inviteSuccessModal && renderModal()}

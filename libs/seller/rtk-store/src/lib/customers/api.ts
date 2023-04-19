@@ -41,6 +41,7 @@ import {
   updateVisits,
   updateMessageHistory,
 } from './slice';
+import { getQueryParams } from '@zonofi/shared';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -174,10 +175,10 @@ export const customersApi = Api.injectEndpoints({
       RemoveCustomerReminderRequest
     >({
       query(params: RemoveCustomerReminderRequest) {
+        const queryParams = getQueryParams(params);
         return {
-          url: `communication/reminder/delete`,
+          url: `communication/reminder/delete?${queryParams}`,
           method: 'GET',
-          params: params,
         };
       },
     }),

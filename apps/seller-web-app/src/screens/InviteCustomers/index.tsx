@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { InviteCustomersContainer } from '@zonofi/seller-components';
 
-export const InviteCustomerListLayout = (props) => {
+export const InviteCustomerListLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -14,7 +14,6 @@ export const InviteCustomerListLayout = (props) => {
       }}
     >
       <InviteCustomersContainer
-        {...props}
         containerStyle={{ width: 560, alignSelf: 'center' }}
       />
     </LinearGradient>

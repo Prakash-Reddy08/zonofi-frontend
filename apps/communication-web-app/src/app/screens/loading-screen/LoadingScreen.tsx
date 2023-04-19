@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  getUserData,
+  useAppSelector,
   useLazyGetUserQuery,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -9,16 +11,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 
-
 export const LoadingScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [fetchUser] = useLazyGetUserQuery();
-  const [fetchWorkspace,] = useLazyGetWorkspaceQuery();
+  // const [fetchUser] = useLazyGetUserQuery();
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const { addListenersAndSubscribers } = usePubNubService();
   const [loading, setLoading] = React.useState(true);
+  const user = useAppSelector(getUserData);
 
   const fetchUserAndWorkspace = async () => {
-    const user = await fetchUser().unwrap();
+    // const user = await fetchUser().unwrap();
     if (user && user.token) {
       const workspaces = await fetchWorkspace().unwrap();
       if (!_.isEmpty(workspaces)) {

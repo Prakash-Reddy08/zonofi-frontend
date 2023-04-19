@@ -98,13 +98,6 @@ const ReactTable = (props) => {
             </tr>
           );
         })}
-        {props.isCustomer && (
-          <div
-            style={{
-              height: '16%',
-            }}
-          />
-        )}
       </tbody>
     </Table>
   );

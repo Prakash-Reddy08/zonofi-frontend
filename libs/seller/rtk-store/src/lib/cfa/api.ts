@@ -25,7 +25,7 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    getCfaCustomers: builder.query<CfaCustomer[], CfaCustomerRequest>({
+    getCfaCustomers: builder.query<CfaCustomer, CfaCustomerRequest>({
       query(arg) {
         return {
           url: `fulfillment-locations/customers`,

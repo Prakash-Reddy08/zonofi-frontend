@@ -14,6 +14,7 @@ import {
   PaymentAsyncStateStatus,
   PaymentsDateFilterOption,
 } from '../types/enums';
+import { getFiscalDates } from '../../Home/helpers';
 
 const usePaymentPage = (
   date: {
@@ -177,8 +178,12 @@ const usePaymentPage = (
         break;
       case PaymentsDateFilterOption.This_Year:
         updatePaymentsFilterInfo(
-          moment().startOf('year').format('DD/MM/YYYY').toString(),
-          moment().endOf('year').format('DD/MM/YYYY').toString(),
+          moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
+            'DD/MM/YYYY'
+          ),
+          moment(getFiscalDates().thisFiscalEnd, 'YYYY-MM-DD').format(
+            'DD/MM/YYYY'
+          ),
           selectedDateId
         );
         break;

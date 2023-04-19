@@ -335,7 +335,9 @@ const AllCustomersList = (props: any) => {
       accessor: (data: { customerGroups: any }) => {
         const routeGroups = data?.customerGroups ?? [];
         return (
-          <div style={{ width: '13rem', marginLeft: 25 }}>{renderGroups(routeGroups)}</div>
+          <div style={{ width: '13rem', marginLeft: 25 }}>
+            {renderGroups(routeGroups)}
+          </div>
         );
       },
     },
@@ -391,8 +393,7 @@ const AllCustomersList = (props: any) => {
       <ReactTable
         columns={columns}
         data={customersList}
-        isCustomer={true}
-        navigation={() => {}}
+        navigation={navigateDetailPage}
       />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}

@@ -85,7 +85,7 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
         />
       </View>
       <View style={styles.summaryDetails}>
-        <ReceivingPaymentsDetailsSummary 
+        <ReceivingPaymentsDetailsSummary
           summaryData={recievedPaymentResponse.data}
         />
       </View>
@@ -101,8 +101,10 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
               alignItems: 'center',
             }}
           />
-        ) : !_.isNull(data) && !_.isEmpty(data?.records) ? (
-          <ReceivingPaymentsDetailsTable data={data?.records ?? []} />
+        ) : !_.isEmpty(recievedPaymentResponse.data?.payments) ? (
+          <ReceivingPaymentsDetailsTable
+            data={recievedPaymentResponse.data?.payments ?? []}
+          />
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
