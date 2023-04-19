@@ -113,17 +113,18 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
+      const cfa = response.data?.cfa;
       setDetails({
-        fulfillmentLocationId: response.data.id,
-        fulfillmentLocationCode: response.data.fulfillmentLocationCode,
-        fulfillmentAddress: response.data.fulfillmentAddress,
-        GSTNumber: response.data.GSTNumber,
-        postalCode: response.data.postalCode,
-        businessPan: response.data.businessPan,
-        stateId: response.data.stateId,
-        supplierName: response.data.supplierName,
-        country: response.data.country,
-        workspaceId: response.data.workspaceId,
+        fulfillmentLocationId: cfa?.id,
+        fulfillmentLocationCode: cfa?.fulfillmentLocationCode,
+        fulfillmentAddress: cfa?.fulfillmentAddress,
+        GSTNumber: cfa?.GSTNumber,
+        postalCode: cfa?.postalCode,
+        businessPan: cfa?.businessPan,
+        stateId: cfa?.stateId,
+        supplierName: cfa?.supplierName,
+        country: cfa?.country,
+        workspaceId: cfa?.workspaceId,
       });
     }
   }, [response]);

@@ -21,10 +21,7 @@ import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
 import {
   useGetProductsListMutation,
-  useAddItemsToOrderMutation,
-  addProductsToOrderData,
   useAppSelector,
-  getActiveOrder,
   getSelectedScheme,
   getSelectedTab,
   Product,
@@ -71,16 +68,15 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const [endRecord, setEndRecord] = useState(pageSize);
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
-  const order = useAppSelector(getActiveOrder);
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
-  const principalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails)
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
 
   const modifiedProducts = useAppSelector(getModifiedProductsList);
   const modifiedIds =
-    modifiedProducts?.map((x: ModifiedProducts) =>
-      parseInt(x.productVariantId)
-    ) ?? [];
+    modifiedProducts?.map((x: ModifiedProducts) => x.productVariantId) ?? [];
 
   const addItem = (productIds: number[]) => {
     if (inputFormParams && setInputFormParams) {
@@ -137,8 +133,11 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const addProductsToOrder = async () => {
     await addToOrder({
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      body: { customerId: principalWorkspaceDetails?.inviteId, lines: modifiedProducts },
-
+      body: {
+        customerId: principalWorkspaceDetails?.inviteId,
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+        lines: modifiedProducts,
+      },
     });
     // fetchOrder({
     //   workspaceId: workspaceId,
@@ -255,9 +254,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
               colors={
                 modifiedProducts?.length > 0
                   ? [
-                    colors.blueGreenLinearGradient.firstColor,
-                    colors.blueGreenLinearGradient.secondColor,
-                  ]
+                      colors.blueGreenLinearGradient.firstColor,
+                      colors.blueGreenLinearGradient.secondColor,
+                    ]
                   : [colors.onyx.color, colors.onyx.color]
               }
               start={{ x: 0, y: 1 }}
@@ -268,12 +267,12 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
                 onPress={
                   fromSchemes
                     ? () => {
-                      addItem(modifiedIds);
-                      onClose();
-                    }
+                        addItem(modifiedIds);
+                        onClose();
+                      }
                     : () => {
-                      addProductsToOrder();
-                    }
+                        addProductsToOrder();
+                      }
                 }
                 style={styles.modalButton}
                 disabled={

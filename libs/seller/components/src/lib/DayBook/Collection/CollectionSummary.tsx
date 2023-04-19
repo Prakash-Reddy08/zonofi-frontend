@@ -45,8 +45,6 @@ const borderColors = [
 const CollectionSummary = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  const customerState = useAppSelector(getCustomerState);
-
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
     selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY];
@@ -128,7 +126,7 @@ const CollectionSummary = () => {
     fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
-    downloadFile({
+    await downloadFile({
       sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,

@@ -53,7 +53,10 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    getLocationDetailsById: builder.query<LocationDetails, string>({
+    getLocationDetailsById: builder.query<
+      { cfa: LocationDetails; status: string; statusCode: number },
+      string
+    >({
       query(arg) {
         return {
           url: `fulfillment-location/${arg}`,

@@ -30,8 +30,6 @@ enum Action {
 export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
-
 
   const changeQuantity = (action: Action) => {
     !response.isLoading &&
@@ -39,6 +37,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         body: {
           customerId: selectedPrincipal?.inviteId,
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
           lines: [
             {
               productVariantId: item?.productVariantId,
@@ -73,8 +72,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
       ]}
     >
       <View>
-        <Text style={styles.regular12Manatee}>
-        </Text>
+        <Text style={styles.regular12Manatee}></Text>
         <Text style={styles.regular12Manatee}>
           {Strings.SKU_NUMBER_X.replace('X', item.sku)}
         </Text>
@@ -84,12 +82,14 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
               {item.skuName}
             </Text>
             <View style={styles.pTop3}>
-              {item.discount && <EasyIcon
-                type="material-community"
-                name="sale"
-                size={20}
-                color={colors.darkGunmetal.tertiary} />
-              }
+              {item.discountedLinePrice && (
+                <EasyIcon
+                  type="material-community"
+                  name="sale"
+                  size={20}
+                  color={colors.darkGunmetal.tertiary}
+                />
+              )}
             </View>
           </View>
         </View>
@@ -97,7 +97,7 @@ export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
           {item.skuName}
         </Text>
         <View style={styles.flexRow}>
-          {item.discount ? (
+          {item.discountedLinePrice < item.proratedLinePrice ? (
             <View style={styles.flexRow}>
               <Text style={styles.regular24White}>
                 {Strings.AMOUNT_RUPPES.replace(

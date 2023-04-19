@@ -44,5 +44,5 @@ export interface Miscellaneous {
 export interface AppParams {
   route: string;
   queryParams: string;
-  cartCount: number;
+  cartCount?: number;
 }

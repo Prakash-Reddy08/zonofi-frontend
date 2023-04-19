@@ -101,10 +101,10 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
   useEffect(() => {
     if (response.isSuccess && response.data) {
       setDetails({
-        workspaceId: response.data[0].workspaceId,
-        name: response.data[0].name,
-        code: response.data[0].code,
-        id: response.data[0].id,
+        workspaceId: response.data?.divisions[0].workspaceId,
+        name: response.data?.divisions[0].name,
+        code: response.data?.divisions[0].code,
+        id: response.data?.divisions[0].id,
       });
     }
   }, [response]);

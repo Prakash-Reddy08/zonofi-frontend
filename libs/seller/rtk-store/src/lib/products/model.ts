@@ -317,7 +317,7 @@ export interface ProductFacetFilter {
 }
 
 export interface ModifiedProducts {
-  productVariantId: string;
+  productVariantId: number;
   quantity: number;
 }
 

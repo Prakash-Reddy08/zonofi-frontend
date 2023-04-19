@@ -3,7 +3,7 @@ import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
-import { Pressable, View, Text } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import ReactTable from '../../ReactTable';
 import { CustomerData } from '@zonofi/seller-rtk-store';
 
@@ -131,7 +131,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               MORE OPTIONS
             </p>
             <div>
-              <Pressable
+              <TouchableOpacity
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -148,7 +148,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 >
                   Assign to a Group
                 </p>
-              </Pressable>
+              </TouchableOpacity>
             </div>
 
             {item?.customerGroups?.length > 0 && (
@@ -159,7 +159,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   paddingVertical: 8,
                 }}
               >
-                <Pressable>
+                <TouchableOpacity>
                   <Text
                     style={{
                       color: '#fff',
@@ -168,7 +168,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   >
                     Edit Assigned Groups
                   </Text>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             )}
           </div>
@@ -451,6 +451,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontWeight: 500,
                 color: Colors.zonoWhite,
                 textAlign: 'center',
+                marginLeft: 23
               }}
             >
               {mobileNumber}
@@ -481,51 +482,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 paddingLeft: '10px',
               }}
             >
-              Route Group
+              routeGroups
             </span>
           </div>
         );
       },
-      accessor: (data: { routeGroups }) => {
-        const routeGroups = data?.routeGroups ?? [];
+      accessor: (data: { customerGroups: any }) => {
+        const routeGroups = data?.customerGroups ?? [];
         return (
-          <div style={{ width: '13rem' }}>
-            {renderGroups(routeGroups) ?? '-'}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'groups',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 30,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              display: 'flex',
-              width: '13rem',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 12,
-                fontWeight: 500,
-                color: '#9295a5',
-                paddingLeft: '10px',
-              }}
-            >
-              Other Groups
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { customerGroups }) => {
-        const customerGroups = data?.customerGroups ?? [];
-        return (
-          <div style={{ width: '13rem' }}>{renderGroups(customerGroups)}</div>
+          <div style={{ width: '13rem', marginLeft: 25 }}>{renderGroups(routeGroups)}</div>
         );
       },
     },
@@ -556,15 +521,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               flexDirection: 'row',
             }}
           >
-            <Pressable style={{ marginRight: '15%' }}>
-              <img src={SVGS.UploadInvoice} alt="upload!" />
-            </Pressable>
-            <Pressable style={{ marginRight: '15%' }}>
+            <TouchableOpacity style={{ marginRight: '15%' }}>
               <img src={SVGS.CreateIcon} alt="create!" />
-            </Pressable>
-            <Pressable style={{ marginRight: '15%' }}>
+            </TouchableOpacity>
+            <TouchableOpacity style={{ marginRight: '15%' }}>
               <img src={SVGS.User} alt="user" />
-            </Pressable>
+            </TouchableOpacity>
             {renderPopOver(data)}
           </div>
         );

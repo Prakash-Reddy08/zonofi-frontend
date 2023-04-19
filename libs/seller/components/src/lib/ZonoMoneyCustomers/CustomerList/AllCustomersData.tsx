@@ -82,6 +82,8 @@ const AllCustomersList = (props: any) => {
               alignItems: 'center',
               paddingBottom: 5,
               paddingTop: 5,
+              marginLeft: 17,
+              height: 65,
             }}
           >
             <span style={{ textDecoration: 'none' }}>
@@ -285,6 +287,7 @@ const AllCustomersList = (props: any) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              marginLeft: 20,
             }}
           >
             <span
@@ -324,51 +327,17 @@ const AllCustomersList = (props: any) => {
                 paddingLeft: '10px',
               }}
             >
-              Route Group
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { routeGroups: any }) => {
-        const routeGroups = data?.routeGroups ?? [];
-        return (
-          <div style={{ width: '13rem' }}>
-            {renderGroups(routeGroups) ?? '-'}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'groups',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 30,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              display: 'flex',
-              width: '13rem',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 12,
-                fontWeight: 500,
-                color: '#9295a5',
-                paddingLeft: '10px',
-              }}
-            >
-              Other Groups
+              routeGroups
             </span>
           </div>
         );
       },
       accessor: (data: { customerGroups: any }) => {
-        const customerGroups = data?.customerGroups ?? [];
+        const routeGroups = data?.customerGroups ?? [];
         return (
-          <div style={{ width: '13rem' }}>{renderGroups(customerGroups)}</div>
+          <div style={{ width: '13rem', marginLeft: 25 }}>
+            {renderGroups(routeGroups)}
+          </div>
         );
       },
     },
@@ -400,12 +369,6 @@ const AllCustomersList = (props: any) => {
               flexDirection: 'row',
             }}
           >
-            <a
-              onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: '15%' }}
-            >
-              <img src={SVGS.UploadInvoice} alt="" />
-            </a>
             <a
               onClick={(event) => editCustomer(event, id)}
               style={{ marginRight: '15%' }}

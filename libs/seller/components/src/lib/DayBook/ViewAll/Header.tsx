@@ -128,7 +128,6 @@ const Header = ({ title, ...props }) => {
         </TouchableOpacity>
         <Text style={styles.headerText}>{title}</Text>
       </View>
-      {/* {!isCollectionSummary && ( */}
       <View
         style={{
           display: 'flex',
@@ -139,22 +138,13 @@ const Header = ({ title, ...props }) => {
           height: '100%',
         }}
       >
-        {/* {route.name === 'outstandingByTeamMember' && (
-          <TouchableOpacity
-            onPress={() => {}}
-            disabled={true}
-            style={styles.buttonDisabledStyle}
-          >
-            {<Text style={styles.buttonText}>Send SMS</Text>}
-          </TouchableOpacity>
-        )} */}
         <Popup
           trigger={
             <View
               style={{
                 height: '56%',
                 width:
-                  props.selectedId === DayFilterOption.Select_Date
+                  props.selectedId === DayFilterOption.Date_Range
                     ? props.isTeamRoute ||
                       props.isOutstandingByRoute ||
                       props.isOutstandingByTeamMember
@@ -163,10 +153,10 @@ const Header = ({ title, ...props }) => {
                     : '19%',
               }}
             >
-              {props.selectedId === DayFilterOption.Select_Date ? (
+              {props.selectedId === DayFilterOption.Date_Range ? (
                 <DayPicker
                   placeholder={props.selectedDay}
-                  selectedId={DayFilterOption.Select_Date}
+                  selectedId={DayFilterOption.Date_Range}
                   getDateSelectedId={(dateSelectedId) => {
                     props.getDateSelectedId(dateSelectedId);
                   }}

@@ -1,24 +1,27 @@
 import React, { useState } from 'react';
 import _ from 'lodash';
 import {
-  getActiveOrder,
+  getOrder,
   getFulfillmentLocations,
   getOrderRequest,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetFulfillmentLocationsQuery,
   useUpdateOrderMutation,
+  CreateOrderResponse,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions, SelectDropDown, Strings } from '@zonofi/shared';
 import moment from 'moment';
 
-interface FulfillmentSelectInputProps { }
+interface FulfillmentSelectInputProps {
+  orderDetails?: CreateOrderResponse;
+}
 
-export const FulfillmentSelectInput: React.FC<
-  FulfillmentSelectInputProps
-> = () => {
+export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = ({
+  orderDetails,
+}) => {
   const data = useAppSelector(getFulfillmentLocations) ?? [];
-  const order = useAppSelector(getActiveOrder);
+  const order = getOrder(1);
   const orderRequest = useAppSelector(getOrderRequest);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -30,7 +33,7 @@ export const FulfillmentSelectInput: React.FC<
     }) ?? [];
 
   const [id, setId] = useState(
-    order?.fullFillmentLocationId ?? fulfillmentList[0]?.id ?? ''
+    orderDetails?.fullFillmentLocationId ?? fulfillmentList[0]?.id ?? ''
   );
 
   const [updateEffect, setUpdateEffect] = useState('');
@@ -48,16 +51,16 @@ export const FulfillmentSelectInput: React.FC<
         const payload =
           orderRequest !== null
             ? {
-              ...orderRequest,
-              fullFillmentLocationId: id ?? '',
-            }
+                ...orderRequest,
+                fullFillmentLocationId: id ?? '',
+              }
             : {
-              documentDate:
-                moment(order?.documentDate).format('YYYY-MM-DD') ?? '',
-              status: order?.status ?? '',
-              orderMetaData: order?.orderMetaData,
-              fullFillmentLocationId: id ?? '',
-            };
+                documentDate:
+                  moment(orderDetails?.documentDate).format('YYYY-MM-DD') ?? '',
+                status: orderDetails?.status ?? '',
+                orderMetaData: orderDetails?.orderMetaData,
+                fullFillmentLocationId: id ?? '',
+              };
         post({
           body: payload,
           workspaceId: principalWorkspaceDetails.sellerId,
@@ -85,7 +88,7 @@ export const FulfillmentSelectInput: React.FC<
       title={Strings.CFA_SELECTED}
       initialValue={fulfillmentList.filter((x) => x.id === id)}
       onSelect={onItemPress}
-      disabled={order?.status !== 'PaymentAuthorized'}
+      disabled={orderDetails?.status !== 'PaymentAuthorized'}
     />
   ) : null;
 };

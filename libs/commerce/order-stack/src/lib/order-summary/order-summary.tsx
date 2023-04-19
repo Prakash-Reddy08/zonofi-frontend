@@ -6,7 +6,7 @@ import {
   Pagination,
   Strings,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import OrderSummaryItem from '../order-summary-item/order-summary-item';
 
