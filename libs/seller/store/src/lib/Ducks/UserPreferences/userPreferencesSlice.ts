@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import moment from 'moment-timezone';
+import moment from 'moment';
 import { RootState } from '../../root/ReduxStore';
 import {
   SelectedDateFilter,
@@ -27,6 +27,12 @@ export interface UserPreferencesState {
     route: string;
     queryParams: string;
     cartCount: number;
+  };
+  retryPolicies: {
+    [id: string]: {
+      count: number;
+      time: number;
+    };
   };
 }
 
@@ -167,6 +173,7 @@ const initialState: UserPreferencesState = {
     queryParams: '',
     cartCount: 0,
   },
+  retryPolicies: {},
 };
 
 const userPreferencesSlice = createSlice({
@@ -219,6 +226,18 @@ const userPreferencesSlice = createSlice({
       }>
     ) {
       state.commerceAppParams = action.payload;
+    },
+    updateRetryPolicy(
+      state,
+      action: PayloadAction<{
+        id: string;
+        params: {
+          count: number;
+          time: number;
+        };
+      }>
+    ) {
+      state.retryPolicies[action.payload.id] = action.payload.params;
     },
   },
 });
@@ -298,6 +317,21 @@ export const getCommerceAppParams = createSelector(
   }
 );
 
+export const selectRetryPolicy = createSelector(
+  [
+    (state) => state?.userPreferencesData?.userPreferences?.retryPolicies,
+    (state, filter) => filter,
+  ],
+  (items, filter: string) => {
+    return (
+      items[filter] || {
+        count: 0,
+        time: moment().valueOf(),
+      }
+    );
+  }
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
@@ -311,6 +345,7 @@ export const {
   hideToast,
   updateBankDetails,
   updateCommerceAppParams,
+  updateRetryPolicy,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

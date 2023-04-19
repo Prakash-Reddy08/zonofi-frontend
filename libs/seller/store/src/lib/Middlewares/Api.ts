@@ -1,8 +1,13 @@
 import axios from 'axios';
-import { userOperations } from '../Ducks';
-import { dispatch } from '../root/root';
+import {
+  updateRetryPolicy,
+  userOperations,
+  userPreferenceOperations,
+} from '../Ducks';
+import { dispatch, store } from '../root/root';
 import { authenticationTokenOperations } from '../Ducks';
 import { envConfig, createUUID } from '@zonofi/seller-utilities';
+import moment from 'moment';
 // import { AlertMessage } from '@zonofi/shared';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
@@ -11,7 +16,7 @@ const API_ENDPOINT_INTEGRATION = envConfig.getConfigValue(
 );
 let isTokenRefreshing = false;
 const MAX_FAILED_REQUESTS = 5;
-const cache = new Map();
+const RETRY_AFTER_TIME_WINDOW = 30;
 const requestQueue = [];
 
 function buildHeadersInstance() {
@@ -89,15 +94,37 @@ Api.interceptors.request.use(
 // response parse
 Api.interceptors.response.use(
   (response) => {
-    cache.get(response.config.baseURL + response.config.url) &&
-      cache.set(response.request, 0);
+    const retryPolicy = userPreferenceOperations.selectRetryPolicy(
+      store.getState(),
+      response.config.baseURL + response.config.url
+    );
+    if (retryPolicy) {
+      dispatch(
+        updateRetryPolicy({
+          id: response.config.baseURL + response.config.url,
+          params: {
+            count: 0,
+            time: moment().valueOf(),
+          },
+        })
+      );
+    }
     return response;
   },
   (error) => {
     if (error.response) {
+      const retryPolicy = userPreferenceOperations.selectRetryPolicy(
+        store.getState(),
+        error.request.responseURL
+      );
       const originalRequest = error.config;
-      const retryCount = cache.get(error.request.responseURL) || 0;
-      if (error.response.status === 401 && retryCount < MAX_FAILED_REQUESTS) {
+
+      if (
+        error.response.status === 401 &&
+        retryPolicy.count < MAX_FAILED_REQUESTS &&
+        retryPolicy.time >=
+          moment().subtract(RETRY_AFTER_TIME_WINDOW, 'minutes').valueOf()
+      ) {
         const tokens = authenticationTokenOperations.getAllTokens();
         if (
           !isTokenRefreshing &&
@@ -110,9 +137,16 @@ Api.interceptors.response.use(
             //@ts-ignore
             return Api.post('regenerate/token', tokens).then((res) => {
               if (res.status === 200) {
-                let failedRequestCount =
-                  cache.get(error.request.responseURL) || 1;
-                cache.set(error.request.responseURL, ++failedRequestCount);
+                let failedRequestCount = retryPolicy?.count || 1;
+                dispatch(
+                  updateRetryPolicy({
+                    id: error.request.responseURL,
+                    params: {
+                      count: ++failedRequestCount,
+                      time: retryPolicy.time,
+                    },
+                  })
+                );
 
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
