@@ -23,6 +23,7 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import EasyIcon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ActivityIndicator } from 'react-native-paper';
 import Popup from 'reactjs-popup';
@@ -61,10 +62,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       productQnty?.map((x) => {
         return x.id === parseInt(productId)
           ? {
-            ...x,
-            quantity: parseInt(value.length === 0 ? '0' : value),
-            update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-          }
+              ...x,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+            }
           : x;
       })
     );
@@ -104,7 +105,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       return newObject;
     });
     setProductQnty(productQuantity);
-
   }, [orderLines, data]);
 
   useEffect(() => {
@@ -128,8 +128,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
         })
       );
     }
-  }, [response])
-
+  }, [response]);
 
   const columns = [
     {
@@ -551,7 +550,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               color: '#9295A5',
             }}
           >
-            Cart status
+            Action
           </div>
         );
       },
@@ -609,7 +608,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             }}
           >
             {prductInACart === 0 ? (
-              <div style={{ width: '5vw' }}>
+              <div style={{ width: '8vw' }}>
                 <TouchableOpacity
                   onPress={async () => {
                     await updateQuantity(data?.id, minOrderQty);
@@ -637,7 +636,14 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      Add to cart
+                      <EasyIcon
+                        type="material-community"
+                        name="cart"
+                        size={12}
+                        color={colors.white.color}
+                        style={{ paddingRight: 5 }}
+                      />
+                      ADD TO CART
                     </div>
                   </div>
                 </TouchableOpacity>
@@ -651,10 +657,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   alignItems: 'center',
                   paddingLeft: '20%',
                   paddingRight: '20%',
-                  paddingTop: 10,
-                  paddingBottom: 10,
-                  marginTop: 10,
-                  marginBottom: 10,
+                  // paddingTop: 10,
+                  // paddingBottom: 10,
+                  marginTop: 5,
+                  marginBottom: 5,
                   width: '5vw',
                 }}
               >
@@ -726,12 +732,12 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                     isAllowedQnty &&
                     (!_.isUndefined(updateQuantityLoading)
                       ? updateQuantityLoading && (
-                        <ActivityIndicator
-                          color={colors.white.color}
-                          size={20}
-                          style={{ marginLeft: -20 }}
-                        />
-                      )
+                          <ActivityIndicator
+                            color={colors.white.color}
+                            size={20}
+                            style={{ marginLeft: -20 }}
+                          />
+                        )
                       : null)}
                   {!changeQuantity && (
                     <Icon
@@ -809,32 +815,32 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
 
   const requiredColumns = editIcon
     ? columns.filter((x) =>
-      [
-        'sku-code',
-        'product-title',
-        'upc',
-        'base-uom',
-        'mrp',
-        'hsn-code',
-        'drug',
-        'molecule',
-        'edit',
-        'addToCart',
-      ].includes(x.id)
-    )
+        [
+          'sku-code',
+          'product-title',
+          'upc',
+          'base-uom',
+          'mrp',
+          'hsn-code',
+          'drug',
+          'molecule',
+          'edit',
+          'addToCart',
+        ].includes(x.id)
+      )
     : columns.filter((x) =>
-      [
-        'sku-code',
-        'product-title',
-        'upc',
-        'base-uom',
-        'mrp',
-        'hsn-code',
-        'drug',
-        'molecule',
-        'addToCart',
-      ].includes(x.id)
-    );
+        [
+          'sku-code',
+          'product-title',
+          'upc',
+          'base-uom',
+          'mrp',
+          'hsn-code',
+          'drug',
+          'molecule',
+          'addToCart',
+        ].includes(x.id)
+      );
 
   return (
     <View
