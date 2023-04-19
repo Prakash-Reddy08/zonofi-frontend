@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import moment from 'moment';
-import { Text } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -16,7 +16,7 @@ const Calendar = (props) => {
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [openModal, setOpenModal] = useState(false);
-  let { startDate, endDate } = props;
+  const { startDate, endDate } = props;
   const [selectionRange, setSelectionRange] = useState({
     startDate: startDate,
     endDate: endDate,
@@ -35,7 +35,7 @@ const Calendar = (props) => {
   };
 
   const handleSelect = (date) => {
-    let obj = {
+    const obj = {
       startDate: date?.selection?.startDate,
       endDate: date?.selection?.endDate,
       key: 'selection',
@@ -56,7 +56,6 @@ const Calendar = (props) => {
         marginBottom: '5px',
         position: 'relative',
       }}
-      onMouseLeave={() => setOpenModal(false)}
     >
       <div
         className="dateRangeInput"
@@ -72,7 +71,7 @@ const Calendar = (props) => {
           flexWrap: 'wrap',
         }}
         onClick={() => {
-          setOpenModal(true);
+          setOpenModal(!openModal);
           AnalyticsService.logEvent({
             category: 'ChequeBook',
             action: 'cheque_calender_opened',
@@ -111,58 +110,66 @@ const Calendar = (props) => {
         <Icon type="material" name="edit" size={24} color="#9295a5" />
       </div>
       {openModal && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            top: '40px',
-            zIndex: 200,
-            borderRadius: '4px',
-            flexDirection: 'column',
-          }}
-        >
-          <DateRangePicker
-            ranges={[selectionRange]}
-            onChange={handleSelect}
-            showMonthAndYearPickers={false}
-            rangeColors={['#e85b49']}
+        <>
+          <TouchableOpacity
+            onPress={() => {
+              setOpenModal(false);
+            }}
+            style={[{ position: 'absolute', height: '180vh', width: '100vw' }]}
           />
-          <span
+          <div
             style={{
-              backgroundColor: '#21222b',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              top: '40px',
+              zIndex: 200,
+              borderRadius: '4px',
+              flexDirection: 'column',
             }}
           >
-            <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}
+            <DateRangePicker
+              ranges={[selectionRange]}
+              onChange={handleSelect}
+              showMonthAndYearPickers={false}
+              rangeColors={['#e85b49']}
+            />
+            <span
+              style={{
+                backgroundColor: '#21222b',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
             >
-              <Button
-                uppercase={false}
-                style={[styles.loginButton]}
-                onPress={onConfirm}
+              <LinearGradient
+                colors={['#50c9ff', '#007ab2']}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
+                style={styles.linearGradient}
               >
-                <Text
-                  style={[
-                    //@ts-ignore
-                    fonts.semiBold,
-                    fontSize.p2,
-                    //@ts-ignore
-                    { color: colors.white, letterSpacing: 0 },
-                  ]}
+                <Button
+                  uppercase={false}
+                  style={[styles.loginButton]}
+                  onPress={onConfirm}
                 >
-                  Confirm
-                </Text>
-              </Button>
-            </LinearGradient>
-          </span>
-        </div>
+                  <Text
+                    style={[
+                      //@ts-ignore
+                      fonts.semiBold,
+                      fontSize.p2,
+                      //@ts-ignore
+                      { color: colors.white, letterSpacing: 0 },
+                    ]}
+                  >
+                    Confirm
+                  </Text>
+                </Button>
+              </LinearGradient>
+            </span>
+          </div>
+        </>
       )}
     </div>
   );
