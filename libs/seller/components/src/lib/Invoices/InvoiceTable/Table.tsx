@@ -260,7 +260,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                 setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
                 getSortingDirection(
                   getSortDirectionValue(sortCreatedDateTableHeader),
-                  column.id
+                  'invoiceDate'
                 );
               }}
             >

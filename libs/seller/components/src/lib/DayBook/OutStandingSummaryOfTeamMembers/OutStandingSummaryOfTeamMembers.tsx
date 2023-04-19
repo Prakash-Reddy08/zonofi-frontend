@@ -97,7 +97,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       if (downloadResponse?.data) {
         downloadText(downloadResponse?.data, `outstanding_by_team_members.csv`);
         setIsDownload(true);
