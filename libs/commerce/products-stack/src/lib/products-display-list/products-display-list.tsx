@@ -655,7 +655,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   justifyContent: 'center',
                   display: 'flex',
                   alignItems: 'center',
-                  paddingLeft: '20%',
+                  paddingLeft: '15%',
                   paddingRight: '20%',
                   // paddingTop: 10,
                   // paddingBottom: 10,
@@ -797,8 +797,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                       color: colors.lightGrey.color,
                       fontFamily: 'Fira Sans',
                       marginTop: 6,
-                      paddingLeft: 5,
-                      marginLeft: 5,
+                      marginLeft: -20,
                       fontStyle: 'italic',
                     }}
                   >
