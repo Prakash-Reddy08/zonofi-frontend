@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import moment from 'moment';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -62,7 +62,6 @@ export const Calendar: React.FC<CalendarProps> = ({
         marginBottom: '5px',
         position: 'relative',
       }}
-      onMouseLeave={() => setOpenModal(false)}
     >
       <div
         className="dateRangeInput"
@@ -78,8 +77,9 @@ export const Calendar: React.FC<CalendarProps> = ({
           padding: '5px 10px 15px',
           flexWrap: 'wrap',
         }}
-        onClick={() => setOpenModal(true)}
+        onClick={() => setOpenModal(!openModal)}
       >
+        
         <div
           style={{
             flexDirection: 'row',
@@ -117,7 +117,14 @@ export const Calendar: React.FC<CalendarProps> = ({
         />
       </div>
       {openModal && (
-        <div
+        <>
+        <TouchableOpacity
+        onPress={() => {
+          setOpenModal(false);
+        }}
+        style={[{ position: 'absolute', height: '180vh', width: '100vw' }]} 
+      />
+      <div
           style={{
             position: 'absolute',
             left: 0,
@@ -162,6 +169,8 @@ export const Calendar: React.FC<CalendarProps> = ({
             </LinearGradient>
           </span>
         </div>
+        </>
+        
       )}
     </div>
   );

@@ -559,7 +559,7 @@ const Customers = () => {
           <View
             style={[
               styles.detailsContainer,
-              { height: appliedFilters ? '95%' : '100%' },
+              { height: appliedFilters ? '114%' : '98%' },
             ]}
           >
             <CustomerList

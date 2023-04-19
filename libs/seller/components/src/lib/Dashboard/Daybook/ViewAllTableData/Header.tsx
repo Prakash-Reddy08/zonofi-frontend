@@ -7,7 +7,7 @@ import Popup from 'reactjs-popup';
 import DateRangePicker from '../../DateRangePicker';
 import DateFilterPickerModal from '../../DateFilterPickerModal';
 import { DateFilterOption } from '../../enum';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
   ArithmeticOperatorInputOptions,
@@ -18,7 +18,6 @@ import { SmartFilter } from '../../../SmartFilter';
 
 const Header = ({
   title,
-  goBack,
   getDateSelectedId,
   selectedId,
   dateRange,
@@ -33,6 +32,12 @@ const Header = ({
   disableDownload,
 }) => {
   const route = useRoute();
+  const navigation = useNavigation()
+  
+  const goBack = () => {
+    //@ts-ignore
+    navigation?.navigate('reports')
+  }
   const downloadButton = (text, download) => {
     return (
       <TouchableOpacity

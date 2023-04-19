@@ -593,7 +593,6 @@ const ViewAllTableData = () => {
       <View style={styles.header}>
         <Header
           title={title}
-          goBack={goBack}
           getDateSelectedId={(dateSelectedId) => {
             getSelectedDate(
               dateSelectedId,
