@@ -518,7 +518,7 @@ export interface UpdateMobileNumberRequest {
   inviteId: string;
   senderWorkspaceId: string;
   phone: string;
-  inviteDetails?: any;
+  customerDetails?: any;
 }
 
 export interface UpdateMobileNumberResponse {

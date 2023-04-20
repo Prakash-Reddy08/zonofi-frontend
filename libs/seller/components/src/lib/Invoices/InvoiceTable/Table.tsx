@@ -426,7 +426,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       <td
                         {...cell.getCellProps()}
                         onClick={() => {
-                          console.log(row);
+                          console.log(row, 'search');
                         }}
                         style={{
                           borderBottom: 'none',
