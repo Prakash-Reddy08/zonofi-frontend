@@ -83,7 +83,6 @@ const AllCustomersList = (props: any) => {
               paddingBottom: 5,
               paddingTop: 5,
               marginLeft: 17,
-              height: 65,
             }}
           >
             <span style={{ textDecoration: 'none' }}>
@@ -393,7 +392,7 @@ const AllCustomersList = (props: any) => {
       <ReactTable
         columns={columns}
         data={customersList}
-        navigation={navigateDetailPage}
+        navigation={() => {}}
       />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}

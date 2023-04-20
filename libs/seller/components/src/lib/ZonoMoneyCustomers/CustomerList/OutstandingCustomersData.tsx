@@ -45,6 +45,7 @@ const OutstandingCustomersList = (props: any) => {
     dispatch(updateSelectAllCustomers({ isAllSelected: isSelected }));
   };
   const handleCustomerSelection = (event, selectedId, isSelected) => {
+    console.log('handleCustomer27', event, selectedId, isSelected)
     dispatch(
       updateCustomerSelectionById({ id: selectedId, selected: isSelected })
     );
@@ -111,6 +112,7 @@ const OutstandingCustomersList = (props: any) => {
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
+        console.log('handleCustomer27', data)
         return (
           <div
             style={{
@@ -465,12 +467,6 @@ const OutstandingCustomersList = (props: any) => {
             }}
           >
             <a
-              onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: '15%' }}
-            >
-              <img src={SVGS.UploadInvoice} alt="" />
-            </a>
-            <a
               onClick={(event) => editCustomer(event, id)}
               style={{ marginRight: '15%' }}
             >
@@ -493,7 +489,7 @@ const OutstandingCustomersList = (props: any) => {
       <ReactTable
         columns={columns}
         data={customersList}
-        navigation={navigateDetailPage}
+        navigation={()=> {}}
       />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}

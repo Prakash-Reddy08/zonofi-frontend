@@ -8,13 +8,66 @@ import {
   CommerceSchemes,
   CustomersScreen,
   CommerceProducts,
+  CustomerProfileLayout,
+  CustomerLedgerLayout,
+  CustomerInvoiceLayout,
+  CustomerTransactionLayout,
+  CustomerAccountLayout,
 } from '../../screens';
 import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
 import SalesSettingsNavigator from './SalesSettingsNavigator';
 import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
+
+const InovicesStack = createStackNavigator();
 const Sales = createStackNavigator();
+
+const CustomerStackScreen = () => {
+  return (
+    <InovicesStack.Navigator
+      initialRouteName="list"
+      screenOptions={{
+        headerShown: true,
+        title: 'Customers',
+      }}
+    >
+      <InovicesStack.Screen name="list"  options={{
+          header: () => <SalesHeader />,
+        }}  component={CustomersScreen} />
+      <InovicesStack.Screen name="profile" 
+        options={{
+          headerShown: false,
+        }} 
+        component={CustomerProfileLayout} />
+      <InovicesStack.Screen name="ledger" 
+        options={{
+          headerShown: false,
+        }}  
+        component={CustomerLedgerLayout} />
+      <InovicesStack.Screen 
+        name="invoice" 
+        options={{
+          headerShown: false,
+        }} 
+       component={CustomerInvoiceLayout} />
+      <InovicesStack.Screen
+        name="transaction"
+        options={{
+          headerShown: false,
+        }} 
+        component={CustomerTransactionLayout}
+      />
+      <InovicesStack.Screen
+        name="accountDetails"
+        options={{
+          headerShown: false,
+        }} 
+        component={CustomerAccountLayout}
+      />
+    </InovicesStack.Navigator>
+  );
+}
 
 const SalesNavigator = () => {
   const channels = useAppSelector(getAllChannels);
@@ -27,16 +80,16 @@ const SalesNavigator = () => {
     >
       <Sales.Screen
         name="customers"
-        component={CustomersScreen}
+        component={CustomerStackScreen}
         initialParams={{
           salesPage: true,
         }}
         options={{
-          header: () => <SalesHeader />,
+          headerShown: false,
         }}
       />
       <Sales.Screen
-        name="ledger"
+        name="ledgers"
         component={CommerceLedger}
         initialParams={{
           salesPage: true,

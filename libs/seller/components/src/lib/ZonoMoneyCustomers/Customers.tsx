@@ -9,6 +9,7 @@ import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
+import { CustomerFilters } from '../Customers';
 import {
   dispatch,
   useAppSelector,
@@ -31,6 +32,7 @@ import {
   InputItem,
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
+  getOutStandingCustomers,
 } from '@zonofi/seller-rtk-store';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
@@ -96,6 +98,7 @@ const Customers = () => {
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
   const [uploadCustomers, uploadResponse] = useUploadCSVFileMutation();
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
+  const outStandingCustomers = useAppSelector(getOutStandingCustomers)
   const [fetchOutstandingCustomerList, outstandingCustomerListRes] =
     useGetCustomerInvoicesMutation();
   const [fetchCustomerSearchList, customerSearchListRes] =
@@ -498,7 +501,8 @@ const Customers = () => {
       }}
     >
       {!isManageReminders ? (
-        <View style={styles.header}>
+        <>
+          <View style={styles.header}>
           <ZonoMoneyHeader />
           <Header
             onNextPage={onNextPage}
@@ -524,6 +528,21 @@ const Customers = () => {
             }
           />
         </View>
+        <View
+          style={{
+            marginLeft: 'auto',
+            marginRight: -90,
+            height: 40,
+          }}>
+          <CustomerFilters
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
+          />
+        </View>
+        </>
       ) : (
         <ReminderHeader
           setIsManageReminders={setIsManageReminders}
@@ -559,7 +578,7 @@ const Customers = () => {
         <View
           style={[
             styles.detailsContainer,
-            { height: isFilterApplied ? '87%' : '97%' },
+            { height: isFilterApplied ? '87%' : '92%' },
           ]}
         >
           <CustomerList
@@ -567,7 +586,7 @@ const Customers = () => {
               showSearchedCustomers
                 ? isAllCustomersTab
                   ? customerSearchListRes.data?.records ?? []
-                  : outstandingCustomerListRes.data?.customers ?? []
+                  : outStandingCustomers ?? []
                 : isAllCustomersTab
                 ? customerListRes.data?.records ?? []
                 : outstandingCustomerListRes.data?.customers ?? []
@@ -581,6 +600,7 @@ const Customers = () => {
             setShowReminderMethod={setShowReminderMethod}
           />
         </View>
+        <View>
         {customerList?.length > 0 && !isManageReminders && (
           <CustomersFloatingNav
             navigateToImports={navigateToCustomerImports}
@@ -591,6 +611,7 @@ const Customers = () => {
             setIsManageReminders={setIsManageReminders}
           />
         )}
+        </View>
       </View>
       )
       {showReminderMethod && (

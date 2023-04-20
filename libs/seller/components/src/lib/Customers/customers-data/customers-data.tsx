@@ -5,8 +5,14 @@ import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 import { TouchableOpacity, View, Text } from 'react-native';
 import ReactTable from '../../ReactTable';
-import { CustomerData } from '@zonofi/seller-rtk-store';
-
+import { 
+  CustomerData,
+  getCustomerState,
+  useAppSelector,
+  getWorkspaceId,
+  useLazyGetCustomerPartyAccountQuery,
+} from '@zonofi/seller-rtk-store';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
 interface CustomerListProps {
   customersList?: CustomerData[];
 }
@@ -14,8 +20,42 @@ interface CustomerListProps {
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
 }) => {
+  const linkTo = useLinkTo();
+  const navigation = useNavigation()
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const customerState = useAppSelector(getCustomerState)
+  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const getCustomer = async (id: string) => {
+    const ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: id,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
+    };
+    fetchCustomerPartyAccount(payloadObj);
+  };
   const imageChar = (name) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+  };
+
+  const editCustomer = (event, id) => {
+    event.stopPropagation();
+    linkTo(`/admin/invites/addcustomers?id=${id}&from=zonomoney`);
+  };
+
+  const viewProfile = (event, id) => {
+    event.stopPropagation();
+    getCustomer(id);
+    linkTo('/admin/sales/customers/profile')
   };
 
   const renderGroups = (customerGroups) => {
@@ -451,7 +491,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontWeight: 500,
                 color: Colors.zonoWhite,
                 textAlign: 'center',
-                marginLeft: 23
+                marginLeft: 23,
               }}
             >
               {mobileNumber}
@@ -490,7 +530,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       accessor: (data: { customerGroups: any }) => {
         const routeGroups = data?.customerGroups ?? [];
         return (
-          <div style={{ width: '13rem', marginLeft: 25 }}>{renderGroups(routeGroups)}</div>
+          <div style={{ width: '13rem', marginLeft: 25 }}>
+            {renderGroups(routeGroups)}
+          </div>
         );
       },
     },
@@ -521,10 +563,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               flexDirection: 'row',
             }}
           >
-            <TouchableOpacity style={{ marginRight: '15%' }}>
+            <TouchableOpacity
+              style={{ marginRight: '15%' }}
+              onPress={(event) => editCustomer(event, data?.id)}
+            >
               <img src={SVGS.CreateIcon} alt="create!" />
             </TouchableOpacity>
-            <TouchableOpacity style={{ marginRight: '15%' }}>
+            <TouchableOpacity 
+              style={{ marginRight: '15%' }}
+              onPress={(event) => viewProfile(event, data?.id)}
+            >
               <img src={SVGS.User} alt="user" />
             </TouchableOpacity>
             {renderPopOver(data)}

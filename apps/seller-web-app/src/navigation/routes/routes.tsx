@@ -411,12 +411,32 @@ const linking = {
               invoices: {
                 path: 'invoices',
               },
-              ledger: {
-                path: 'ledger',
+              ledgers: {
+                path: 'ledgers',
                 screens: { details: { path: 'details' } },
               },
               customers: {
                 path: 'customers',
+                screens: {
+                  list: {
+                    path: 'list',
+                  },
+                  profile: {
+                    path: 'profile',
+                  },
+                  ledger: {
+                    path: 'ledger',
+                  },
+                  invoice: {
+                    path: 'invoice',
+                  },
+                  transaction: {
+                    path: 'transaction',
+                  },
+                  accountDetails: {
+                    path: 'accountDetails',
+                  },
+                },
               },
               schemes: {
                 path: 'schemes',
@@ -933,12 +953,10 @@ function Routes() {
                     component={SuccessScreen}
                   />
                 )}
-                {isWorkspaceCreationFlowInApp && (
                   <Stack.Screen
                     name="CreateWorkspace"
                     component={CreateWorkspaceStackNavigator}
                   />
-                )}
               </>
             )}
           </Stack.Navigator>
