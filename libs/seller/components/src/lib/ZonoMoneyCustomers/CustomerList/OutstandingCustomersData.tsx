@@ -136,7 +136,6 @@ const OutstandingCustomersList = (props: any) => {
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
-        console.log('handleCustomer27', data)
         return (
           <div
             style={{
