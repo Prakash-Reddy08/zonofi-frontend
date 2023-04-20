@@ -15,6 +15,7 @@ import {
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { xor } from 'lodash';
 
 const OutstandingCustomersList = (props: any) => {
   const {
@@ -34,6 +35,15 @@ const OutstandingCustomersList = (props: any) => {
   const customerState = useAppSelector(getCustomerState);
   const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
+  const [data, setData] = useState<any[]>([]);
+
+  useEffect(() => {
+    setData(
+      customersList.map((x) => {
+        return { ...x, id: x.inviteId };
+      })
+    );
+  }, [customersList]);
   const [data, setData] = useState<any[]>([]);
   useEffect(() => {
     setData(
