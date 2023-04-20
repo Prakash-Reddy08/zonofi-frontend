@@ -39,8 +39,6 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
 }) => {
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
-  const isUnpaid = invoiceStatus === 'P';
-
   const goBack = () => {
     navigation.reset({
       //@ts-ignore
@@ -85,7 +83,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
       </View>
 
       <View style={styles.buttonGroup}>
-        {!(!isUnpaid || isCancelled) && (
+        {!(invoiceStatus === 'PD' || isCancelled) && (
           <LinearGradient
             colors={['#34353E', '#34353E']}
             start={{ y: 0.0, x: 0.0 }}
@@ -93,7 +91,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             style={{ borderRadius: 6 }}
           >
             <TouchableOpacity
-              disabled={!isUnpaid || isCancelled}
+              disabled={invoiceStatus === 'PD' || isCancelled}
               onPress={() => {
                 cancelInvoice();
               }}
@@ -101,7 +99,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             >
               <Text
                 style={
-                  !isUnpaid || isCancelled
+                  invoiceStatus === 'PD' || isCancelled
                     ? styles.disabledButtonText
                     : styles.cancelButtonText
                 }
@@ -111,7 +109,6 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             </TouchableOpacity>
           </LinearGradient>
         )}
-
         <TouchableOpacity
           onPress={() => downloadPdf(id)}
           disabled={false}
@@ -133,42 +130,40 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             )}
           </View>
         </TouchableOpacity>
-        {!isCancelled && (
-          <>
-            <Pressable
-              onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}
+        {!(invoiceStatus === 'PD' || isCancelled) && (
+          <Pressable onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}>
+            <LinearGradient
+              colors={['#49CCA0', '#00AA70']}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.button}
             >
-              <LinearGradient
-                colors={['#49CCA0', '#00AA70']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.button}
+              <Button
+                onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}
+                style={[styles.buttonStyle]}
               >
-                <Button
-                  onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}
-                  style={[styles.buttonStyle]}
-                >
-                  <Text style={styles.cancelButtonText}>Send Reminder</Text>
-                </Button>
-              </LinearGradient>
-            </Pressable>
-            <Pressable onPress={() => shareRemindEventHandler(STRINGS.SHARE)}>
-              <LinearGradient
-                colors={['#50C9FF', '#007AB2']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={[styles.button, styles.marginLeftTen]}
-              >
-                <Button
-                  onPress={() => shareRemindEventHandler(STRINGS.SHARE)}
-                  style={[styles.buttonStyle]}
-                >
-                  <Text style={styles.whiteText}>Share</Text>
-                </Button>
-              </LinearGradient>
-            </Pressable>
-          </>
+                <Text style={styles.cancelButtonText}>Send Reminder</Text>
+              </Button>
+            </LinearGradient>
+          </Pressable>
         )}
+        {!isCancelled && (
+          <Pressable onPress={() => shareRemindEventHandler(STRINGS.SHARE)}>
+            <LinearGradient
+              colors={['#50C9FF', '#007AB2']}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0 }}
+              style={[styles.button, styles.marginLeftTen]}
+            >
+              <Button
+                onPress={() => shareRemindEventHandler(STRINGS.SHARE)}
+                style={[styles.buttonStyle]}
+              >
+                <Text style={styles.whiteText}>Share</Text>
+              </Button>
+            </LinearGradient>
+          </Pressable>
+        )}{' '}
       </View>
     </View>
   );

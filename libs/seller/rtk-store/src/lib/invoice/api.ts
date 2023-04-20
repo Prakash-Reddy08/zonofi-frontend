@@ -1,4 +1,4 @@
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue, getQueryParams } from '@zonofi/shared';
 import { addWorkspace, Api, store } from '../../lib';
 import {
   workspaceDetails,
@@ -93,9 +93,9 @@ export const invoiceApi = Api.injectEndpoints({
     getInvoiceList: builder.query<InvoiceList, InvoiceRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
         return {
-          url: `invoiceservice/invoices/${workspaceId}`,
-          params: params,
+          url: `invoiceservice/invoices/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
       },

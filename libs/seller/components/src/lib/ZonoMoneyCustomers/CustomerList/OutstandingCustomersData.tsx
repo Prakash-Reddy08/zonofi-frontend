@@ -12,12 +12,9 @@ import {
   useAppSelector,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-
-//todo
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { currencyFormat } from '@zonofi/seller-helpers';
-import { xor } from 'lodash';
 
 const OutstandingCustomersList = (props: any) => {
   const {
@@ -38,7 +35,7 @@ const OutstandingCustomersList = (props: any) => {
   const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
   const [data, setData] = useState<any[]>([]);
-
+  console.log(data, 'OutstandingCustomersList');
   useEffect(() => {
     setData(
       customersList.map((x) => {
@@ -53,11 +50,21 @@ const OutstandingCustomersList = (props: any) => {
 
   const handleAllSelection = (isSelected) => {
     dispatch(updateSelectAllCustomers({ isAllSelected: isSelected }));
+    setData(
+      data.map((x) => {
+        return { ...x, isSelected: isSelected };
+      })
+    );
   };
   const handleCustomerSelection = (event, selectedId, isSelected) => {
     console.log('handleCustomer27', event, selectedId, isSelected)
     dispatch(
       updateCustomerSelectionById({ id: selectedId, selected: isSelected })
+    );
+    setData(
+      data.map((x) => {
+        return x.id === selectedId ? { ...x, isSelected: isSelected } : x;
+      })
     );
     event.stopPropagation();
   };

@@ -46,6 +46,7 @@ import Icon from 'react-native-easy-icon';
 import queryString from 'query-string';
 import _ from 'lodash';
 import {
+  clearAppliedFilter,
   clearSession,
   dispatch,
   getAllSessionData,
@@ -1025,6 +1026,7 @@ const renderAppSidebar = (
             } else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
+            dispatch(clearAppliedFilter());
           }}
         >
           {prop.path === 'home' && (
