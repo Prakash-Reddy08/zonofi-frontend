@@ -22,13 +22,23 @@ import { ReactTable } from '@zonofi/shared';
 
 const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const customerState = useAppSelector(getCustomerState);
-  const remindersData = customerState?.remindersData;
-  const isAllSelected = customerState?.isSelectAllReminders;
+  const [remindersData, setRemindersData] = useState<any[]>([]);
+  const [isAllSelected, setIsAllSelected] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [idList, setIdList] = useState([]);
-  const [fetchReminders] = useLazyGetRemindersQuery();
+  const [fetchReminders, remindersResponse] = useLazyGetRemindersQuery();
   const [removeCustomerReminder, removeCustomerReminderRes] =
     useLazyRemoveCustomerReminderQuery();
+
+  useEffect(() => {
+    if (remindersResponse.isSuccess && remindersResponse.data) {
+      setRemindersData(
+        remindersResponse.data?.reminderRecords?.map((x) => {
+          return !x?.isSelected ? { ...x, isSelected: false } : x;
+        })
+      );
+    }
+  }, [remindersResponse]);
 
   useEffect(() => {
     setIdList(
@@ -56,10 +66,20 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
 
   const handleAllSelection = (isSelected) => {
     dispatch(updateSelectAllReminders({ isAllSelected: isSelected }));
+    setRemindersData(
+      remindersData.map((x) => {
+        return { ...x, isSelected: isSelected };
+      })
+    );
   };
   const handleReminderSelection = (selectedId, isSelected) => {
     dispatch(
       updateReminderSelectionById({ id: selectedId, selected: isSelected })
+    );
+    setRemindersData(
+      remindersData.map((x) => {
+        return x.id === selectedId ? { ...x, isSelected: isSelected } : x;
+      })
     );
   };
   const singleReminder = (selectedId, isSelected) => {
@@ -74,10 +94,13 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const deleteReminder = async (inviteId) => {
     const payloadObj = { workspaceId: workspaceId, inviteId: [inviteId] };
     await removeCustomerReminder(payloadObj);
+  };
+
+  useEffect(() => {
     if (removeCustomerReminderRes?.data?.statusCode === 200) {
       buildReminderData();
     }
-  };
+  }, [removeCustomerReminderRes]);
 
   const createdReminder = (icon, sentTime, isSent) => {
     return (
