@@ -65,6 +65,7 @@ const OutstandingCustomersList = (props: any) => {
     );
   };
   const handleCustomerSelection = (event, selectedId, isSelected) => {
+    console.log('handleCustomer27', event, selectedId, isSelected)
     dispatch(
       updateCustomerSelectionById({ id: selectedId, selected: isSelected })
     );
@@ -136,6 +137,7 @@ const OutstandingCustomersList = (props: any) => {
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
+        console.log('handleCustomer27', data)
         return (
           <div
             style={{
