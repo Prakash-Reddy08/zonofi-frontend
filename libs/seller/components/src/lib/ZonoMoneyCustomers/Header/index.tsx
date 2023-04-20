@@ -109,10 +109,10 @@ const Header = (props) => {
         flex: 1,
         flexDirection: 'row',
         backgroundColor: Colors.zonoPrimaryDark,
-        zIndex: 0,
+        zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
-        width: isCustomerListPage ? '55%' : '100%',
+        width: isCustomerListPage ? '35%' : '100%',
       }}
     >
       {isCustomerListPage ? (

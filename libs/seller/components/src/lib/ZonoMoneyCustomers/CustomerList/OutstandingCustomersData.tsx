@@ -43,14 +43,6 @@ const OutstandingCustomersList = (props: any) => {
       })
     );
   }, [customersList]);
-  const [data, setData] = useState<any[]>([]);
-  useEffect(() => {
-    setData(
-      customersList.map((x) => {
-        return { ...x, id: x.inviteId };
-      })
-    );
-  }, [customersList]);
 
   useEffect(() => {
     dispatch(updateReminderPayload({ inviteIds: selectedCustomerIds }));
