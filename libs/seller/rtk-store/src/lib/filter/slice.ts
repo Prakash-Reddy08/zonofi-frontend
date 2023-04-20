@@ -122,19 +122,8 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-    clearFilters(state) {
-      state.filters = {
-        arithmeticOperatorInputItem: {},
-        listInputItem: {},
-        stringInputItem: {},
-        searchInputItem: {
-          searchTerm: '',
-          listInputItem: {},
-        },
-        booleanInputItem: {},
-      };
+    clearAppliedFilter(state) {
       state.appliedFilters = {};
-      state.error = null;
     },
     addBooleanInputItem(
       state,
@@ -310,7 +299,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
-  clearFilters,
+  clearAppliedFilter,
   addOperationInputItem,
   updateOperationInputItem,
 } = filtersSlice.actions;

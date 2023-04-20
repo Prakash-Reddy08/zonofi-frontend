@@ -27,7 +27,6 @@ import {
   StringInputItemOptions,
   BooleanInputItemOptions,
   useAppSelector,
-  getSelectedPrincipalAccount,
   dispatch,
   addBooleanInputItem,
   addStringInputItems,
@@ -70,8 +69,15 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
+  const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
 
   useEffect(() => {
+    setRequiredKeys([
+      ...(listInputItemOptions ?? []),
+      ...(stringInputItemOptions ?? []),
+      ...(booleanInputItemOptions ?? []),
+      ...(arithmaticInputItemOptions ?? []),
+    ]);
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
         switch (x) {
@@ -147,144 +153,160 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const storeFilterInputs = useAppSelector(getFilters);
 
   const getBooleanInputItem = () => {
-    return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {
-      return (
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
-          <Switch
-            trackColor={{ false: '#767577', true: '#007AB2' }}
-            thumbColor={'#fff'}
-            onValueChange={(value) => {
-              dispatch(
-                updateBooleanInputItem({
-                  key: key,
-                  value: value,
-                })
-              );
+    return Object.keys(storeFilterInputs.booleanInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return (
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
             }}
-            value={storeFilterInputs.booleanInputItem[key]}
-          />
-        </View>
-      );
-    });
+          >
+            <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
+            <Switch
+              trackColor={{ false: '#767577', true: '#007AB2' }}
+              thumbColor={'#fff'}
+              onValueChange={(value) => {
+                dispatch(
+                  updateBooleanInputItem({
+                    key: key,
+                    value: value,
+                  })
+                );
+              }}
+              value={storeFilterInputs.booleanInputItem[key]}
+            />
+          </View>
+        );
+      });
   };
 
   const getListInputItem = () => {
-    return Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
-      return {
-        title: key,
-        type: key,
-        contents: (
-          <>
-            <SmartFilterSearchBar
-              placeholder={`Search ${key} Name`}
-              defaultValue={
-                storeFilterInputs.searchInputItem.listInputItem[key]
-                  ? storeFilterInputs?.searchInputItem.searchTerm
-                  : ''
-              }
-              setSearchTerm={(value) => {
-                dispatch(
-                  updateListSearchInputItem({
-                    searchTerm: value,
-                    value: storeFilterInputs?.listInputItem[key]?.filter((x) =>
-                      x?.value?.toLowerCase()?.includes(value?.toLowerCase())
-                    ),
-                    key: key,
-                  })
-                );
-              }}
+    return Object.keys(storeFilterInputs?.listInputItem)
+      ?.filter(
+        (x) =>
+          (requiredKeys.includes('products') &&
+            !(Object.values(ListInputItemOptions) as string[]).includes(x)) ||
+          requiredKeys.includes(x)
+      )
+      ?.map((key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <>
+              <SmartFilterSearchBar
+                placeholder={`Search ${key} Name`}
+                defaultValue={
+                  storeFilterInputs.searchInputItem.listInputItem[key]
+                    ? storeFilterInputs?.searchInputItem.searchTerm
+                    : ''
+                }
+                setSearchTerm={(value) => {
+                  dispatch(
+                    updateListSearchInputItem({
+                      searchTerm: value,
+                      value: storeFilterInputs?.listInputItem[key]?.filter(
+                        (x) =>
+                          x?.value
+                            ?.toLowerCase()
+                            ?.includes(value?.toLowerCase())
+                      ),
+                      key: key,
+                    })
+                  );
+                }}
+              />
+              <FlatList
+                data={
+                  storeFilterInputs.searchInputItem.searchTerm !== ''
+                    ? storeFilterInputs?.searchInputItem.listInputItem[key]
+                    : storeFilterInputs?.listInputItem[key]
+                }
+                extraData={storeFilterInputs?.listInputItem[key]}
+                renderItem={({ item }) => (
+                  <SmartFilterCheckListItem
+                    setSelectedValue={(id, value, isSelected) => {
+                      const newValue = storeFilterInputs.listInputItem[key].map(
+                        (item) => {
+                          return {
+                            ...item,
+                            selected:
+                              item.id === id ? isSelected : item.selected,
+                          };
+                        }
+                      );
+                      dispatch(
+                        updateListInputItem({
+                          value: newValue,
+                          key: key,
+                        })
+                      );
+                    }}
+                    listItem={item}
+                  />
+                )}
+                style={styles.listStyle}
+              />
+            </>
+          ),
+          icon: (
+            <Icon
+              type="material-community"
+              name={'account-outline'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
             />
-            <FlatList
-              data={
-                storeFilterInputs.searchInputItem.searchTerm !== ''
-                  ? storeFilterInputs?.searchInputItem.listInputItem[key]
-                  : storeFilterInputs?.listInputItem[key]
-              }
-              extraData={storeFilterInputs?.listInputItem[key]}
-              renderItem={({ item }) => (
-                <SmartFilterCheckListItem
-                  setSelectedValue={(id, value, isSelected) => {
-                    const newValue = storeFilterInputs.listInputItem[key].map(
-                      (item) => {
-                        return {
-                          ...item,
-                          selected: item.id === id ? isSelected : item.selected,
-                        };
-                      }
-                    );
-                    dispatch(
-                      updateListInputItem({
-                        value: newValue,
-                        key: key,
-                      })
-                    );
-                  }}
-                  listItem={item}
-                />
-              )}
-              style={styles.listStyle}
-            />
-          </>
-        ),
-        icon: (
-          <Icon
-            type="material-community"
-            name={'account-outline'}
-            size={20}
-            style={{ paddingHorizontal: 5 }}
-          />
-        ),
-      };
-    });
+          ),
+        };
+      });
   };
 
   const getStringInputItem = () => {
-    return Object.keys(storeFilterInputs?.stringInputItem)?.map((key) => {
-      return {
-        title: key,
-        type: key,
-        contents: (
-          <View style={styles.inputBox}>
-            <TextInput
-              value={
-                storeFilterInputs.stringInputItem[key]
-                  ? storeFilterInputs?.stringInputItem[key].value
-                  : ''
-              }
-              onChangeText={(text) => {
-                dispatch(
-                  updateStringInputItems({
-                    key: key,
-                    value: text,
-                  })
-                );
-              }}
-              style={styles.lightText}
+    return Object.keys(storeFilterInputs?.stringInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <View style={styles.inputBox}>
+              <TextInput
+                value={
+                  storeFilterInputs.stringInputItem[key]
+                    ? storeFilterInputs?.stringInputItem[key].value
+                    : ''
+                }
+                onChangeText={(text) => {
+                  dispatch(
+                    updateStringInputItems({
+                      key: key,
+                      value: text,
+                    })
+                  );
+                }}
+                style={styles.lightText}
+              />
+            </View>
+          ),
+          icon: (
+            <Icon
+              type="font-awesome5"
+              name={'at'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
             />
-          </View>
-        ),
-        icon: (
-          <Icon
-            type="font-awesome5"
-            name={'at'}
-            size={20}
-            style={{ paddingHorizontal: 5 }}
-          />
-        ),
-      };
-    });
+          ),
+        };
+      });
   };
 
   const getArithmaticInputItem = () => {
-    return Object.keys(storeFilterInputs?.arithmeticOperatorInputItem)?.map(
-      (key) => {
+    return Object.keys(storeFilterInputs?.arithmeticOperatorInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
         return {
           title: key,
           type: key,
@@ -344,8 +366,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             />
           ),
         };
-      }
-    );
+      });
   };
 
   const accordionList = () => {
@@ -357,7 +378,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       : [];
   };
 
-  console.log(accordionList(), 'accordionList');
   return (
     <TouchableOpacity
       onPress={() => {
