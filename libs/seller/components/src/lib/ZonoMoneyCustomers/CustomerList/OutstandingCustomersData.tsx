@@ -15,6 +15,7 @@ import {
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { xor } from 'lodash';
 
 const OutstandingCustomersList = (props: any) => {
   const {
