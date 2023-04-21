@@ -71,9 +71,6 @@ import {
   useLazyGetKycDetailsQuery,
   useSendLoginInfoToServerMutation,
   writeSessionData,
-  getCurrentPath,
-  updateCurrentPath,
-  store
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
@@ -125,8 +122,15 @@ const WorkspaceList = (props) => {
 };
 
 const WithLayout = (WrappedComponent) => (props) => {
-  const { navigation, threadCount, channelCount, isInZonoMoney, user, linkTo } =
-    props;
+  const {
+    navigation,
+    threadCount,
+    channelCount,
+    isInZonoMoney,
+    user,
+    linkTo,
+    route,
+  } = props;
   const renderAddWorkSpaceIcon = () => {
     return (
       <TouchableOpacity
@@ -185,7 +189,8 @@ const WithLayout = (WrappedComponent) => (props) => {
                 channelCount,
                 isInZonoMoney,
                 user,
-                linkTo
+                linkTo,
+                route
               )}
             </View>
             <View
@@ -957,10 +962,10 @@ function Routes() {
                     component={SuccessScreen}
                   />
                 )}
-                  <Stack.Screen
-                    name="CreateWorkspace"
-                    component={CreateWorkspaceStackNavigator}
-                  />
+                <Stack.Screen
+                  name="CreateWorkspace"
+                  component={CreateWorkspaceStackNavigator}
+                />
               </>
             )}
           </Stack.Navigator>
@@ -993,7 +998,8 @@ const renderAppSidebar = (
   channelCount,
   isInZonoMoney,
   user,
-  linkTo
+  linkTo,
+  route
 ) => {
   const getPathAndParamsFromLocation = (location) => {
     // const queryString = require('query-string');
@@ -1002,8 +1008,12 @@ const renderAppSidebar = (
     return { path, params };
   };
   let { path, params } = getPathAndParamsFromLocation(window.location);
-  const currentPath = getCurrentPath(store.getState())
-
+  let currentPath = !_.isUndefined(route?.params?.screen)
+    ? route?.params?.screen
+    : window.location.pathname;
+  if (!currentPath) {
+    currentPath = 'home';
+  }
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
@@ -1012,7 +1022,6 @@ const renderAppSidebar = (
   const communicationAppV1WIds = getConfigValue(
     'COMMUNICATION_APP_V1_WIDs'
   ).split(',');
-
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1025,13 +1034,10 @@ const renderAppSidebar = (
               routes: [{ name: 'channels' }],
             });
             if (`${prop.path}` === 'invites') {
-              dispatch(updateCurrentPath(prop.path))
               navigation.navigate('invites', { screen: 'customers' });
             } else if (`${prop.path}` === 'payments') {
-              dispatch(updateCurrentPath(prop.path))
               linkTo('/admin/payments/daybook/details');
             } else {
-              dispatch(updateCurrentPath(prop.path))
               navigation.navigate('App', { screen: `${prop.path}` });
             }
             dispatch(clearAppliedFilter());
@@ -1189,7 +1195,9 @@ const renderAppSidebar = (
                   }}
                 >
                   <SalesIcon
-                    color={currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'}
+                    color={
+                      currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'
+                    }
                     width={24}
                     height={24}
                   />
@@ -1197,7 +1205,9 @@ const renderAppSidebar = (
                 <Text
                   style={{
                     marginBottom: 10,
-                    color: currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4',
+                    color: currentPath.includes('sales')
+                      ? '#64e6ba'
+                      : '#a1a3b4',
                     textAlign: 'center',
                     fontSize: 12,
                     fontFamily: '"Fira Sans", sans-serif',
@@ -1311,7 +1321,9 @@ const renderAppSidebar = (
               <Text
                 style={{
                   marginBottom: 10,
-                  color: currentPath.includes('invoices') ? '#64e6ba' : '#a1a3b4',
+                  color: currentPath.includes('invoices')
+                    ? '#64e6ba'
+                    : '#a1a3b4',
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
@@ -1333,7 +1345,9 @@ const renderAppSidebar = (
               <Text
                 style={{
                   marginBottom: 10,
-                  color: currentPath.includes('reports') ? '#64e6ba' : '#a1a3b4',
+                  color: currentPath.includes('reports')
+                    ? '#64e6ba'
+                    : '#a1a3b4',
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',

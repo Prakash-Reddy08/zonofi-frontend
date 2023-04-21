@@ -20,8 +20,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
-  retryPolicies: {},
-  currentPath: window.location.pathname,
+  retryPolicies: {}
 };
 
 export const miscellaneousSlice = createSlice({
@@ -94,9 +93,6 @@ export const miscellaneousSlice = createSlice({
     ) {
       state.retryPolicies[action.payload.id] = action.payload.params;
     },
-    updateCurrentPath(state, action: PayloadAction<string>) {
-      state.currentPath = action.payload;
-    },  
   },
 });
 
@@ -114,7 +110,6 @@ export const {
   closeCartModal,
   toggleCartModal,
   updateRetryPolicy,
-  updateCurrentPath,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -166,9 +161,3 @@ export const selectRetryPolicy = createSelector(
     );
   }
 );
-
-export const getCurrentPath = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state?.currentPath  
-);
-

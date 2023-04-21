@@ -39,7 +39,6 @@ export interface Miscellaneous {
       time: number;
     };
   };
-  currentPath: string;
 }
 
 export interface AppParams {
