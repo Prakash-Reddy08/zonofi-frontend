@@ -155,8 +155,10 @@ export const customersSlice = createSlice({
         id: string;
       }>
     ) {
-      state.customers[action.payload.id].partyAccountBook =
-        action.payload.partyAccountBook;
+      state.customers[action.payload.id] = {
+        ...state.customers[action.payload.id],
+        partyAccountBook: action.payload.partyAccountBook,
+      };
     },
     updateInviteId(state, action: PayloadAction<string>) {
       state.inviteId = action.payload;
@@ -218,7 +220,10 @@ export const customersSlice = createSlice({
       const index = state.outStandingCustomers.findIndex(
         (x) => x.id === action.payload?.id
       );
-      state.outStandingCustomers[index].isSelected = action.payload.selected;
+      state.outStandingCustomers[index] = {
+        ...state.outStandingCustomers[index],
+        isSelected: action.payload.selected,
+      };
       state.isSelectAllCustomers = state.outStandingCustomers.every(
         (x) => x.isSelected === true
       );

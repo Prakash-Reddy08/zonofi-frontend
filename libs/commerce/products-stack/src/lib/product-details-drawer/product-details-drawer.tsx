@@ -12,7 +12,7 @@ import {
   showToast,
   useAppSelector,
   useGetProductsBySKUIdsMutation,
-  useGetTaxCategoryQuery,
+  useLazyGetTaxCategoryQuery,
   usePostProductDetailsMutation,
   useLazyGetDivisionsQuery,
   useAddDivisionsToProductMutation,
@@ -97,7 +97,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [facetEdit, setFacetEdit] = useState(false);
   const [facetId, setFacetId] = useState(0);
   const [facetValueId, setFacetValueId] = useState(0);
-  const tax = useGetTaxCategoryQuery();
+  const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -109,6 +109,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
     []
   );
+
+  useEffect(() => {
+    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
+  }, []);
+
   const getData = (id: number) => {
     if (id !== 0) {
       post({
@@ -356,7 +361,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const taxCategory = () => {
     if (tax && tax?.data) {
       setTaxResponse(
-        tax?.data?.map((item) => {
+        tax?.data?.taxCategory?.map((item) => {
           return { mainText: item?.name ?? '', id: item?.id.toString() ?? '' };
         })
       );

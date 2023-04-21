@@ -257,7 +257,7 @@ const Container = (props) => {
         senderWorkspaceId: workspaceId,
         inviteId: customerDetails?.id,
         phone: `091${customerMobile}`,
-        inviteDetails: inviteDetailsObj,
+        customerDetails: inviteDetailsObj,
       });
     } else {
       if (!validName) {

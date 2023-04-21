@@ -474,18 +474,6 @@ const Customers = () => {
     }
   }, [customerSMSTemplateRes?.data]);
 
-  console.log(
-    showSearchedCustomers
-      ? isAllCustomersTab
-        ? searchList
-        : outstandingData
-      : isAllCustomersTab
-      ? customerList
-      : outstandingData,
-    `${showSearchedCustomers}, ${isAllCustomersTab}`,
-    'customerList'
-  );
-
   return (
     <LinearGradient
       colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}

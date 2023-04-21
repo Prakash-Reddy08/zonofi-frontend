@@ -63,6 +63,7 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
     isTeamCollection?: boolean
   ) => {
     switch (selectedDateId) {
+      case DayFilterOption.Date_Range:
       case DayFilterOption.Select_Date:
         setOpenDateRangePickerModal(!openDateRangePickerModal);
         break;

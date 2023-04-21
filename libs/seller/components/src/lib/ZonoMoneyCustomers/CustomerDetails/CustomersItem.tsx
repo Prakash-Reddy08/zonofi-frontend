@@ -20,7 +20,7 @@ const CustomersItem = (props) => {
   };
 
   const imageChar = (name) => {
-    return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+    return name?.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
   return (

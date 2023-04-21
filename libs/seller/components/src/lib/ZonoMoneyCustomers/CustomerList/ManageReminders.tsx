@@ -18,17 +18,27 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment-timezone';
-import ReactTable from '../../ReactTable';
+import { ReactTable } from '@zonofi/shared';
 
 const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const customerState = useAppSelector(getCustomerState);
-  const remindersData = customerState?.remindersData;
-  const isAllSelected = customerState?.isSelectAllReminders;
+  const [remindersData, setRemindersData] = useState<any[]>([]);
+  const [isAllSelected, setIsAllSelected] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [idList, setIdList] = useState([]);
-  const [fetchReminders] = useLazyGetRemindersQuery();
+  const [fetchReminders, remindersResponse] = useLazyGetRemindersQuery();
   const [removeCustomerReminder, removeCustomerReminderRes] =
     useLazyRemoveCustomerReminderQuery();
+
+  useEffect(() => {
+    if (remindersResponse.isSuccess && remindersResponse.data) {
+      setRemindersData(
+        remindersResponse.data?.reminderRecords?.map((x) => {
+          return !x?.isSelected ? { ...x, isSelected: false } : x;
+        })
+      );
+    }
+  }, [remindersResponse]);
 
   useEffect(() => {
     setIdList(
@@ -56,10 +66,20 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
 
   const handleAllSelection = (isSelected) => {
     dispatch(updateSelectAllReminders({ isAllSelected: isSelected }));
+    setRemindersData(
+      remindersData.map((x) => {
+        return { ...x, isSelected: isSelected };
+      })
+    );
   };
   const handleReminderSelection = (selectedId, isSelected) => {
     dispatch(
       updateReminderSelectionById({ id: selectedId, selected: isSelected })
+    );
+    setRemindersData(
+      remindersData.map((x) => {
+        return x.id === selectedId ? { ...x, isSelected: isSelected } : x;
+      })
     );
   };
   const singleReminder = (selectedId, isSelected) => {
@@ -74,10 +94,13 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const deleteReminder = async (inviteId) => {
     const payloadObj = { workspaceId: workspaceId, inviteId: [inviteId] };
     await removeCustomerReminder(payloadObj);
+  };
+
+  useEffect(() => {
     if (removeCustomerReminderRes?.data?.statusCode === 200) {
       buildReminderData();
     }
-  };
+  }, [removeCustomerReminderRes]);
 
   const createdReminder = (icon, sentTime, isSent) => {
     return (
@@ -121,18 +144,16 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
         return (
           <div
             style={{
-              height: 30,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '25rem',
               display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '18vw',
+              paddingLeft: 10,
               alignItems: 'center',
             }}
           >
             <div
               style={{
-                // textAlign: 'center',
-                paddingLeft: 15,
                 cursor: 'pointer',
               }}
               onClick={() => {
@@ -151,7 +172,8 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 fontWeight: 500,
                 fontSize: 12,
                 color: '#9295a5',
-                paddingLeft: '25px',
+                paddingLeft: 20,
+                textAlign: 'left',
               }}
             >
               Company Name
@@ -166,18 +188,14 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              width: '25rem',
+              width: '18vw',
+              paddingLeft: 10,
               alignItems: 'center',
-              paddingBottom: 5,
-              paddingTop: 5,
             }}
           >
             <div
               style={{
-                // textAlign: 'center',
-                paddingLeft: 15,
                 cursor: 'pointer',
-                paddingRight: 5,
               }}
               onClick={(event) => {
                 handleReminderSelection(data?.id, !data?.isSelected);
@@ -205,27 +223,17 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 title={imageChar(customerName)}
               />
             </span>
-            <div
+            <span
               style={{
-                display: 'flex',
-                flexDirection: 'column',
+                fontFamily: 'Fira Sans',
+                fontWeight: 600,
+                fontSize: 16,
+                color: Colors.zonoWhite,
+                textAlign: 'left',
               }}
             >
-              <span
-                style={{
-                  textDecoration: 'none',
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 600,
-                  fontSize: 16,
-                  color: Colors.zonoWhite,
-                  overflow: 'hidden',
-                  whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {customerName}
-              </span>
-            </div>
+              {customerName}
+            </span>
           </div>
         );
       },
@@ -236,11 +244,9 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
         return (
           <div
             style={{
-              height: 30,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '12rem',
-              justifyContent: 'center',
+              width: '18vw',
+              display: 'flex',
+              justifyContent: 'flex-start',
             }}
           >
             <span
@@ -261,10 +267,9 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
         return (
           <div
             style={{
-              width: '12rem',
+              width: '18vw',
               display: 'flex',
-              // alignItems: 'center',
-              // justifyContent: 'center',
+              justifyContent: 'flex-start',
             }}
           >
             <span
@@ -273,7 +278,6 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 fontSize: 14,
                 fontWeight: 500,
                 color: Colors.zonoWhite,
-                // textAlign: 'center',
               }}
             >
               {moment(scheduledTime, 'HH:mm:ss').format('h:mm A')}
@@ -288,11 +292,9 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
         return (
           <div
             style={{
-              height: 30,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '13rem',
-              // justifyContent: 'center',
+              width: '18vw',
+              display: 'flex',
+              justifyContent: 'flex-start',
             }}
           >
             <span
@@ -313,9 +315,9 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
         return (
           <div
             style={{
-              width: '13rem',
+              width: '18vw',
               display: 'flex',
-              // alignItems: 'center',
+              justifyContent: 'flex-start',
             }}
           >
             <span
@@ -324,7 +326,6 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 fontSize: 14,
                 fontWeight: 500,
                 color: Colors.zonoWhite,
-                // textAlign: 'center',
               }}
             >
               {currencyFormat.format(triggerAmount) ?? 0}
@@ -336,17 +337,7 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
     {
       id: 'reminders',
       Header: () => {
-        return (
-          <div
-            style={{
-              height: 30,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'center',
-              width: '27rem',
-            }}
-          ></div>
-        );
+        return <div style={{ width: '18vw' }} />;
       },
       accessor: (data: ReminderRecord) => {
         const scheduledTime = moment(data?.scheduledTime, 'HH:mm:ss').format(
@@ -378,12 +369,10 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
         return data?.reminderFrequency?.length > 0 ? (
           <div
             style={{
-              alignItems: 'center',
-              padding: '5px 16px',
-              // textAlign: 'center',
+              width: '18vw',
               display: 'flex',
               flexDirection: 'row',
-              width: '27rem',
+              alignItems: 'center',
               justifyContent: 'flex-start',
             }}
           >
@@ -416,36 +405,23 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
             )}
           </div>
         ) : (
-          <></>
+          <div style={{ width: '18vw' }} />
         );
       },
     },
     {
       id: 'options',
       Header: () => {
-        return (
-          <div
-            style={{
-              height: 30,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'center',
-              width: '15rem',
-            }}
-          ></div>
-        );
+        return <div style={{ width: '18vw' }}></div>;
       },
       accessor: (data: ReminderRecord) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              padding: '5px 16px',
-              // textAlign: 'center',
-              width: '15rem',
+              width: '18vw',
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
             <a
@@ -453,13 +429,13 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
                 singleReminder(data?.id, true);
                 setShowReminderMethod(true);
               }}
-              style={{ marginRight: '15%' }}
+              style={{ marginRight: 15 }}
             >
               <img src={SVGS.CreateIcon} alt="" />
             </a>
             <a
               onClick={() => deleteReminder(data?.inviteId)}
-              style={{ marginRight: '15%' }}
+              style={{ marginRight: 15 }}
             >
               <img src={SVGS.DeleteEnabled} alt="" />
             </a>
@@ -469,11 +445,18 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
     },
   ];
 
+  const requiredColumns = remindersData.some(
+    (x) => x.reminderFrequency?.length > 0
+  )
+    ? columns
+    : columns.filter((x) => x.id !== 'reminders');
+
   return (
     <ReactTable
-      columns={columns}
+      columns={requiredColumns}
       data={remindersData ?? []}
       navigation={() => {}}
+      padding={5}
     />
   );
 };

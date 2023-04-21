@@ -18,7 +18,7 @@ export const DaySelectionOptionsArray = [
     },
   },
   {
-    label: DayFilterOption.Select_Date,
+    label: DayFilterOption.Date_Range,
     dateTime: {
       startDate: null,
       endDate: null,
