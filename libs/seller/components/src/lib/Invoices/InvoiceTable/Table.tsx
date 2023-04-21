@@ -12,7 +12,7 @@ import {
 import TableCellModified from './TableCell';
 import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
 import Popup from 'reactjs-popup';
-import { MoreOptionArray2 } from '../helpers';
+import { MoreOptionArray1, MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
 import { Table } from 'react-bootstrap';
 import ShareModal from '../ShareModal';
@@ -445,56 +445,109 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                             alignItems: 'center',
                           }}
                         >
-                          {MoreOptionArray2.map((value) => {
-                            return (
-                              <Popup
-                                position={'bottom right'}
-                                trigger={
-                                  <TouchableOpacity
-                                    style={{
-                                      marginRight: '22px',
-                                      padding: '3px',
-                                    }}
-                                    onPress={() =>
-                                      moreOptionsEventHandler(
-                                        value.text,
-                                        row.original
-                                      )
+                          {['Paid', 'Cancelled'].includes(
+                            row.cells['status']?.value
+                          )
+                            ? MoreOptionArray1.map((value) => {
+                                return (
+                                  <Popup
+                                    position={'bottom right'}
+                                    trigger={
+                                      <TouchableOpacity
+                                        style={{
+                                          marginRight: '22px',
+                                          padding: '3px',
+                                        }}
+                                        onPress={() =>
+                                          moreOptionsEventHandler(
+                                            value.text,
+                                            row.original
+                                          )
+                                        }
+                                      >
+                                        {value.icon}
+                                      </TouchableOpacity>
                                     }
+                                    on={'hover'}
                                   >
-                                    {value.icon}
-                                  </TouchableOpacity>
-                                }
-                                on={'hover'}
-                              >
-                                <View
-                                  style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    flex: 1,
-                                    height: 35,
-                                    width: 150,
-                                    backgroundColor:
-                                      Colors.zonoMidnightSkyBackground,
-                                    padding: 15,
-                                    borderRadius: 5,
-                                    justifyContent: 'flex-start',
-                                  }}
-                                >
-                                  {value.icon}
-                                  <Text
-                                    style={{
-                                      fontFamily: 'Fira Sans',
-                                      fontSize: 14,
-                                      color: Colors.zonoWhite,
-                                    }}
+                                    <View
+                                      style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        flex: 1,
+                                        height: 35,
+                                        width: 150,
+                                        backgroundColor:
+                                          Colors.zonoMidnightSkyBackground,
+                                        padding: 15,
+                                        borderRadius: 5,
+                                        justifyContent: 'flex-start',
+                                      }}
+                                    >
+                                      {value.icon}
+                                      <Text
+                                        style={{
+                                          fontFamily: 'Fira Sans',
+                                          fontSize: 14,
+                                          color: Colors.zonoWhite,
+                                        }}
+                                      >
+                                        {value.text}
+                                      </Text>
+                                    </View>
+                                  </Popup>
+                                );
+                              })
+                            : MoreOptionArray2.map((value) => {
+                                return (
+                                  <Popup
+                                    position={'bottom right'}
+                                    trigger={
+                                      <TouchableOpacity
+                                        style={{
+                                          marginRight: '22px',
+                                          padding: '3px',
+                                        }}
+                                        onPress={() =>
+                                          moreOptionsEventHandler(
+                                            value.text,
+                                            row.original
+                                          )
+                                        }
+                                      >
+                                        {value.icon}
+                                      </TouchableOpacity>
+                                    }
+                                    on={'hover'}
                                   >
-                                    {value.text}
-                                  </Text>
-                                </View>
-                              </Popup>
-                            );
-                          })}
+                                    <View
+                                      style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        flex: 1,
+                                        height: 35,
+                                        width: 150,
+                                        backgroundColor:
+                                          Colors.zonoMidnightSkyBackground,
+                                        padding: 15,
+                                        borderRadius: 5,
+                                        justifyContent: 'flex-start',
+                                      }}
+                                    >
+                                      {value.icon}
+                                      <Text
+                                        style={{
+                                          fontFamily: 'Fira Sans',
+                                          fontSize: 14,
+                                          color: Colors.zonoWhite,
+                                        }}
+                                      >
+                                        {value.text}
+                                      </Text>
+                                    </View>
+                                  </Popup>
+                                );
+                              })}
                         </View>
                       </td>
                     ) : (

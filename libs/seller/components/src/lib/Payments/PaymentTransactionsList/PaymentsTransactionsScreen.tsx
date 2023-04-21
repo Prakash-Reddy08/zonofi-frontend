@@ -136,6 +136,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         type: selectedId,
       })
     );
+    // appliedFilters?.booleanInputItem &&
+    //   !appliedFilters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+    setPaymentStatus(['P', 'F', 'N']);
   };
 
   const { getSelectedDate } = usePaymentPage(
@@ -651,16 +654,19 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         ?.filter((x) => x.selected)
         .map((x) => x.id);
     const paymentId = filters?.stringInputItem
-      ? filters?.stringInputItem[StringInputItemOptions.paymentId]
+      ? filters?.stringInputItem[StringInputItemOptions.customerCode]
       : '';
     const paymentStatus =
       filters?.listInputItem &&
       filters?.listInputItem[ListInputItemOptions.status]
         ?.filter((x) => x.selected)
         .map((x) => x.id);
+    // filters?.booleanInputItem &&
+    //   filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+    //   paymentStatus.push('C');
     filters?.booleanInputItem &&
-      filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
-      paymentStatus.push('C');
+      !filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+      setPaymentStatus(['P', 'F', 'N']);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[

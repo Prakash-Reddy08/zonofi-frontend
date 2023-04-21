@@ -42,6 +42,16 @@ export const MoreOptionArray2 = [
   },
 ];
 
+export const MoreOptionArray1 = [
+  {
+    icon: <SendReminder style={{ color: Colors.zonoWhite, marginRight: 9 }} />,
+    text: InvoicesMoreOptions.SEND_REMAINDER,
+    action: () => {
+      console.log('Help');
+    },
+  },
+];
+
 export const ShareOptions = [
   {
     tab: 'Mail',
