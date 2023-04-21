@@ -36,7 +36,6 @@ const OutstandingCustomersList = (props: any) => {
   const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
   const [data, setData] = useState<any[]>([]);
-
   useEffect(() => {
     setData(
       customersList.map((x) => {

@@ -228,7 +228,6 @@ const Header = (props) => {
                 />
               )}
             </View>
-            {/* {getPagination()} */}
           </>
         ) : (
           <>

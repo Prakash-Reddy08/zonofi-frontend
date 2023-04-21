@@ -161,10 +161,6 @@ export const customersSlice = createSlice({
         ...state.customers[action.payload.id],
         partyAccountBook: action.payload.partyAccountBook,
       };
-      state.customers[action.payload.id] = {
-        ...state.customers[action.payload.id],
-        partyAccountBook: action.payload.partyAccountBook,
-      };
     },
     updateInviteId(state, action: PayloadAction<string>) {
       state.inviteId = action.payload;
