@@ -71,6 +71,9 @@ import {
   useLazyGetKycDetailsQuery,
   useSendLoginInfoToServerMutation,
   writeSessionData,
+  getCurrentPath,
+  updateCurrentPath,
+  store
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
@@ -999,6 +1002,7 @@ const renderAppSidebar = (
     return { path, params };
   };
   let { path, params } = getPathAndParamsFromLocation(window.location);
+  const currentPath = getCurrentPath(store.getState())
 
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
@@ -1008,6 +1012,7 @@ const renderAppSidebar = (
   const communicationAppV1WIds = getConfigValue(
     'COMMUNICATION_APP_V1_WIDs'
   ).split(',');
+
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1020,10 +1025,13 @@ const renderAppSidebar = (
               routes: [{ name: 'channels' }],
             });
             if (`${prop.path}` === 'invites') {
+              dispatch(updateCurrentPath(prop.path))
               navigation.navigate('invites', { screen: 'customers' });
             } else if (`${prop.path}` === 'payments') {
+              dispatch(updateCurrentPath(prop.path))
               linkTo('/admin/payments/daybook/details');
             } else {
+              dispatch(updateCurrentPath(prop.path))
               navigation.navigate('App', { screen: `${prop.path}` });
             }
             dispatch(clearAppliedFilter());
@@ -1038,7 +1046,7 @@ const renderAppSidebar = (
               }}
             >
               <View>
-                {path.includes('admin/home') ? (
+                {currentPath.includes('home') ? (
                   <img
                     src={SVGS.Subtraction}
                     height={26}
@@ -1143,7 +1151,7 @@ const renderAppSidebar = (
                     name="broadcast-tower"
                     size={24}
                     color={
-                      path.includes('admin/communication')
+                      currentPath.includes('communication')
                         ? '#64e6ba'
                         : '#a1a3b4'
                     }
@@ -1153,7 +1161,7 @@ const renderAppSidebar = (
                 <Text
                   style={{
                     marginBottom: 10,
-                    color: path.includes('admin/communication')
+                    color: currentPath.includes('communication')
                       ? '#64e6ba'
                       : '#a1a3b4',
                     textAlign: 'center',
@@ -1181,7 +1189,7 @@ const renderAppSidebar = (
                   }}
                 >
                   <SalesIcon
-                    color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
+                    color={currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'}
                     width={24}
                     height={24}
                   />
@@ -1189,7 +1197,7 @@ const renderAppSidebar = (
                 <Text
                   style={{
                     marginBottom: 10,
-                    color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
+                    color: currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4',
                     textAlign: 'center',
                     fontSize: 12,
                     fontFamily: '"Fira Sans", sans-serif',
@@ -1214,7 +1222,7 @@ const renderAppSidebar = (
               >
                 <PrincipalIcon
                   color={
-                    path.includes('admin/principal') ? '#64e6ba' : '#a1a3b4'
+                    currentPath.includes('principal') ? '#64e6ba' : '#a1a3b4'
                   }
                   width={24}
                   height={24}
@@ -1223,7 +1231,7 @@ const renderAppSidebar = (
               <Text
                 style={{
                   marginBottom: 10,
-                  color: path.includes('admin/principal')
+                  color: currentPath.includes('principal')
                     ? '#64e6ba'
                     : '#a1a3b4',
                   textAlign: 'center',
@@ -1269,7 +1277,7 @@ const renderAppSidebar = (
                   paddingBottom: 3,
                 }}
               >
-                {path.includes('admin/payments/') ? (
+                {currentPath.includes('payments') ? (
                   <ZonoMoneySelected />
                 ) : (
                   <ZonoMoneyIcon />
@@ -1278,7 +1286,7 @@ const renderAppSidebar = (
               <Text
                 style={{
                   marginBottom: 10,
-                  color: path.includes('admin/payments/')
+                  color: currentPath.includes('payments')
                     ? '#64e6ba'
                     : '#a1a3b4',
                   textAlign: 'center',
@@ -1296,14 +1304,14 @@ const renderAppSidebar = (
                 name="file-text"
                 type="feather"
                 size={24}
-                color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
+                color={currentPath.includes('invoices') ? '#64e6ba' : '#a1a3b4'}
                 style={{ alignSelf: 'center' }}
               />
 
               <Text
                 style={{
                   marginBottom: 10,
-                  color: path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4',
+                  color: currentPath.includes('invoices') ? '#64e6ba' : '#a1a3b4',
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
@@ -1319,13 +1327,13 @@ const renderAppSidebar = (
                 type="font-awesome"
                 name="file-text"
                 size={24}
-                color={path === 'admin/reports' ? '#64e6ba' : '#a1a3b4'}
+                color={currentPath.includes('reports') ? '#64e6ba' : '#a1a3b4'}
                 style={{ alignSelf: 'center' }}
               />
               <Text
                 style={{
                   marginBottom: 10,
-                  color: path === 'admin/reports' ? '#64e6ba' : '#a1a3b4',
+                  color: currentPath.includes('reports') ? '#64e6ba' : '#a1a3b4',
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
