@@ -11,15 +11,15 @@ import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import {
-  authenticationTokenOperations,
-  channelsOperations,
-  dispatch,
-  linkedWorkspacesOperations,
-  userOperations,
-  useAppSelector,
-  getSelectedPrincipal,
-} from '@zonofi/seller-store';
+// import {
+//   authenticationTokenOperations,
+//   channelsOperations,
+//   dispatch,
+//   linkedWorkspacesOperations,
+//   userOperations,
+//   useAppSelector,
+//   getSelectedPrincipal,
+// } from '@zonofi/seller-store';
 import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
 
