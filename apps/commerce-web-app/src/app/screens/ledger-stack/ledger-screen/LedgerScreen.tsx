@@ -111,7 +111,7 @@ export const LedgerScreen: React.FC = () => {
         inviteId: principalWorkspaceDetails?.inviteId,
       });
     }
-  }, [selectedCustomer, dateSelectionRange, pageNo]);
+  }, [selectedCustomer, dateSelectionRange, pageNo, principalWorkspaceDetails]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data)

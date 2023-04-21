@@ -340,6 +340,16 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    addGroupsToCustomers: builder.mutation<any, any>({
+      query(arg) {
+        const { senderWorkspaceId, body } = arg;
+        return {
+          url: `customers/groupassignment/${senderWorkspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -370,4 +380,5 @@ export const {
   useLazyGetMessageHistoryQuery,
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
+  useAddGroupsToCustomersMutation,
 } = customersApi;

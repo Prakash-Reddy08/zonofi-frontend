@@ -2,31 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme, Button } from 'react-native-paper';
-import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
+import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import {
-  userOperations,
-  groupOperations,
-  invitesOperations,
-  linkedWorkspacesOperations,
-  getPageNoChannels,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
-import {
-  CustomerGroup,
   addCustomerGroups,
   dispatch,
-  getCustomerGroupItems,
   getLinkedWorkspaces,
   getWorkspaceId,
+  useAddGroupsToCustomersMutation,
   useAppSelector,
+  useLazyGetCustomerListQuery,
   useLazyGetHierarchyGroupsQuery,
 } from '@zonofi/seller-rtk-store';
-import { isWeb } from '@zonofi/seller-utilities';
 
 const AddCustomerGroups = (props) => {
   const theme = useTheme() as any;
@@ -41,19 +32,19 @@ const AddCustomerGroups = (props) => {
         x.clientWorkspaceId === route?.params?.clientWorkspaceId &&
         x.principalWorkspaceId === route?.params?.senderWorkspaceId
     )?.id ?? linkedWorkspaces[0].id;
-  const customerGroupData = getCustomerGroupItems();
+  const [customerGroupData, setCustomerGroupData] = useState<any[]>([]);
   const [getHierarchySubGroups, hiearachySubGroups] =
     useLazyGetHierarchyGroupsQuery();
-
   const [getHierarchyCustomerSubGroups, customerSubGroups] =
     useLazyGetHierarchyGroupsQuery();
+  const [addGroupsToCustomers] = useAddGroupsToCustomersMutation();
+  const [getCustomersList] = useLazyGetCustomerListQuery();
 
   const [isLoading, setLoading] = useState(false);
   const [id, setId] = useState('');
   const [header, setHeader] = useState(new Map());
   const [onselectGroupId, setOnSelectGroupId] = useState('');
   const [oldHeader, setOldHeader] = useState(new Map());
-
   const selectedHiearachyId = route?.params?.hiearachyId;
   const teamMemberPage = route?.params?.teammember;
   const buttonText =
@@ -83,6 +74,7 @@ const AddCustomerGroups = (props) => {
   useEffect(() => {
     if (customerSubGroups.isSuccess && customerSubGroups.data) {
       dispatch(addCustomerGroups(customerSubGroups?.data?.customerGroups));
+      setCustomerGroupData(customerSubGroups?.data?.customerGroups);
     }
   }, [customerSubGroups]);
 
@@ -96,6 +88,12 @@ const AddCustomerGroups = (props) => {
           }))
         )
       );
+      setCustomerGroupData(
+        hiearachySubGroups.data.customerGroups?.map((v) => ({
+          ...v,
+          isParent: true,
+        }))
+      );
     }
   }, [hiearachySubGroups]);
 
@@ -108,15 +106,13 @@ const AddCustomerGroups = (props) => {
         linkedWorkspacesId: linkedWorkspaceId,
         workspaceId: workspaceId,
       };
-      await props.addGroupsToCustomers({
-        principalWorkspaceId: route?.params?.senderWorkspaceId,
+      await addGroupsToCustomers({
+        senderWorkspaceId: route?.params?.senderWorkspaceId,
         body: body,
       });
 
-      props.getCustomersList({
+      getCustomersList({
         workspaceId: workspaceId,
-        pageNo: isWeb() && getPageNoChannels(),
-        pageSize: isWeb() && 10,
       });
       setLoading(false);
 
@@ -344,14 +340,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  getCustomersList: invitesOperations.getCustomersList,
-  getChildCustomerGroups: groupOperations.getChildCustomerGroups,
-  addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
-  addGroupToTeams: invitesOperations.addGroupsToTeams,
-  getHierarchySubGroups: hierarchyOperations.getHierarchySubGroups,
-  getHierarchyCustomerSubGroups:
-    hierarchyOperations.getHierarchyCustomerSubGroups,
-};
-
-export default connect(null, mapDispatchToProps)(AddCustomerGroups);
+export default AddCustomerGroups;
