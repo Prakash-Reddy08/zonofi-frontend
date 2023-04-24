@@ -23,6 +23,7 @@ import {
   useLazyGetActiveOrderQuery,
   useUpdateOrderMutation,
   getActiveOrder,
+  useSumbitCartOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -33,7 +34,7 @@ enum OperationType {
 }
 
 /* eslint-disable-next-line */
-export interface OrderCartModalProps { }
+export interface OrderCartModalProps {}
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const activeOrder = useAppSelector(getActiveOrder);
@@ -42,6 +43,8 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
     useState(false);
   const [updateOrder] = useUpdateOrderMutation();
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
+  const [submitCartOrder, submitCartOrderResponse] =
+    useSumbitCartOrderMutation();
 
   React.useEffect(() => {
     if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
@@ -183,7 +186,9 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               </View>
             ))}
           </View>
-          <OrderCartItemList orderLine={_.flatMap(activeOrder?.orders, "orderLine") || []} />
+          <OrderCartItemList
+            orderLine={_.flatMap(activeOrder?.orders, 'orderLine') || []}
+          />
           {paymentSummaryModalVisible && (
             <View style={styles.paymentModal}>
               <TouchableOpacity
@@ -250,16 +255,10 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                   <View style={styles.orderButtonContainer}>
                     <Button
                       onPress={() => {
-                        // activeOrder?.orderMetaData &&
-                        //   updateOrder({
-                        //     body: {
-                        //       documentDate: activeOrder?.documentDate,
-                        //       status: OrderStatus.WAITING_FOR_CONFIRMATION,
-                        //       orderMetaData: { ...activeOrder?.orderMetaData },
-                        //       orderLine: [],
-                        //     },
-                        //     workspaceId: selectedPrincipal?.sellerId,
-                        //   });
+                        submitCartOrder({
+                          customerId: selectedPrincipal?.inviteId,
+                          sellerWorkspaceId: selectedPrincipal?.sellerId,
+                        });
                       }}
                       text={Strings.PLACE_ORDER}
                       variant="gradient"

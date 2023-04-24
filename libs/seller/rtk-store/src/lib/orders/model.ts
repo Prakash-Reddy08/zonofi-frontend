@@ -603,7 +603,7 @@ export interface AddItemToActiveOrderResponse {
   orders: Order[];
   status: string;
   statusCode: number;
-  errors: Error[];
+  errors?: Error[];
   message?: string;
 }
 

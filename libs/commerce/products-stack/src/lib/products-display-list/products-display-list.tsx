@@ -824,7 +824,6 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           'drug',
           'molecule',
           'edit',
-          'addToCart',
         ].includes(x.id)
       )
     : columns.filter((x) =>
