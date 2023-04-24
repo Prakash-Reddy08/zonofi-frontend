@@ -13,7 +13,10 @@ import {
 } from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-import { paymentInvoiceOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { paymentInvoiceOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 
 interface InvoiceHelpSingleSectionContentProps {
@@ -71,13 +74,13 @@ const InvoiceHelpSingleSectionContent = (
           'Please upload invoices which are not paid yet'
         );
       } else {
-        await props.uploadInvoices(
-          {
-            files: fileUploadResult.output,
-            onSuccess: AlertMessage('Invoice Upload', 'Upload Started', true),
-          },
-          'Invoice'
-        );
+        // await props.uploadInvoices(
+        //   {
+        //     files: fileUploadResult.output,
+        //     onSuccess: AlertMessage('Invoice Upload', 'Upload Started', true),
+        //   },
+        //   'Invoice'
+        // );
       }
     } else {
       AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
@@ -298,7 +301,7 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
+  // uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
 };
 
 export default connect(

@@ -13,7 +13,10 @@ import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { KYCStatusEnum } from '../types/enums';
 import { connect } from 'react-redux';
-import { userOperations, ekycOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations, ekycOperations } from '@zonofi/seller-store';
 import {
   getKycData,
   getWorkspaceId,

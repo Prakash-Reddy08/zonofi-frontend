@@ -9,11 +9,15 @@ import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../header';
 import _isEmpty from 'lodash/isEmpty';
 import HierarchySegmentationLevel from './HierarchySegmentationLevel';
-import {
-  userOperations,
-  workspacesOperations,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   workspacesOperations,
+//   hierarchyOperations,
+// } from '@zonofi/seller-store';
+
 import HierarchyTextInput from './HierarchyTextInput';
 import { isWeb } from '@zonofi/seller-helpers';
 import {

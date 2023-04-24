@@ -12,12 +12,15 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import _differenceBy from 'lodash/differenceBy';
-import {
-  channelsOperations,
-  invitesOperations,
-  userOperations,
-  threadOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   channelsOperations,
+//   invitesOperations,
+//   userOperations,
+//   threadOperations,
+// } from '@zonofi/seller-store';
 import Header from './header';
 import MembersList from './MembersList';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
@@ -25,12 +28,12 @@ import { useLinkTo } from '@react-navigation/native';
 
 const AddMember = (props) => {
   const {
-    addMembersList,
-    addChannelMembers,
-    getMembers,
-    user,
+    // addMembersList,
+    // addChannelMembers,
+    // getMembers,
+    // user,
     onClose,
-    addThreadMembers,
+    // addThreadMembers,
   } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -38,21 +41,21 @@ const AddMember = (props) => {
   const [searchMember, setSearchMember] = useState('');
   const linkTo = useLinkTo();
 
-  useEffect(() => {
-    getMembers({
-      workspaceId: user.workspaceId,
-      params: { includeAllCustomers: true },
-    });
-  }, []);
-  useEffect(() => {
-    getMembers({
-      workspaceId: user.workspaceId,
-      params: {
-        includeAllCustomers: true,
-        searchKey: searchMember,
-      },
-    });
-  }, [searchMember]);
+  // useEffect(() => {
+  //   getMembers({
+  //     workspaceId: user.workspaceId,
+  //     params: { includeAllCustomers: true },
+  //   });
+  // }, []);
+  // useEffect(() => {
+  //   getMembers({
+  //     workspaceId: user.workspaceId,
+  //     params: {
+  //       includeAllCustomers: true,
+  //       searchKey: searchMember,
+  //     },
+  //   });
+  // }, [searchMember]);
 
   const itemClicked = (item) => {
     const selectedMember = new Map(selectMember);
@@ -68,39 +71,39 @@ const AddMember = (props) => {
     setSelectMember(selectedMember);
   };
 
-  const onSelect = async () => {
-    let channelMembers = Array.from(selectMember.values());
-    let threadObj: any = {
-      //@ts-ignore
-      ...threadOperations.getThreadsById(props.route?.params?.threadChannelID),
-    };
+  // const onSelect = async () => {
+  //   let channelMembers = Array.from(selectMember.values());
+  //   let threadObj: any = {
+  //     //@ts-ignore
+  //     ...threadOperations.getThreadsById(props.route?.params?.threadChannelID),
+  //   };
 
-    let workspaceId = userOperations.getUser()?.workspaceId;
-    let channelObj = {
-      channelId: props.route?.params?.threadChannelID,
-      channelMembers,
-      channelType: threadObj.channelType,
-      workspaceId,
-      channelSubType: threadObj.channelSubType,
-    };
-    addThreadMembers({ channelObj, linkTo });
+  //   let workspaceId = userOperations.getUser()?.workspaceId;
+  //   let channelObj = {
+  //     channelId: props.route?.params?.threadChannelID,
+  //     channelMembers,
+  //     channelType: threadObj.channelType,
+  //     workspaceId,
+  //     channelSubType: threadObj.channelSubType,
+  //   };
+  //   addThreadMembers({ channelObj, linkTo });
 
-    if (isWeb()) {
-      onClose(false);
-    } else {
-      props.navigation.goBack();
-    }
-  };
+  //   if (isWeb()) {
+  //     onClose(false);
+  //   } else {
+  //     props.navigation.goBack();
+  //   }
+  // };
 
-  const handleSearch = () => {
-    getMembers({
-      workspaceId: user.workspaceId,
-      params: {
-        includeAllCustomers: true,
-        searchKey: searchMember,
-      },
-    });
-  };
+  // const handleSearch = () => {
+  //   getMembers({
+  //     workspaceId: user.workspaceId,
+  //     params: {
+  //       includeAllCustomers: true,
+  //       searchKey: searchMember,
+  //     },
+  //   });
+  // };
   const handleReset = () => {
     setSearchMember('');
   };
@@ -128,7 +131,8 @@ const AddMember = (props) => {
         <Text style={styles.xIconHolder} onPress={handleReset}>
           x
         </Text>
-        <TouchableOpacity style={styles.searchIconView} onPress={handleSearch}>
+        {/* handleSearch method will be there */}
+        <TouchableOpacity style={styles.searchIconView} onPress={() => {}}>
           <Text style={styles.searchTextHolder}>Search</Text>
         </TouchableOpacity>
       </View>
@@ -154,11 +158,11 @@ const AddMember = (props) => {
             },
           ]}
         >
-          {addMembersList.length ?? 0} TEAM MEMBERS
+          {/* {addMembersList.length ?? 0} TEAM MEMBERS */}
         </Text>
         <View style={styles.divider} />
       </View>
-      {addMembersList?.length ? (
+      {/* {addMembersList?.length ? (
         <FlatList
           data={addMembersList}
           renderItem={(item) => {
@@ -178,7 +182,7 @@ const AddMember = (props) => {
             There are no members to add
           </Text>
         </View>
-      )}
+      )} */}
       {selectMember?.size ? (
         <View
           style={{
@@ -195,7 +199,7 @@ const AddMember = (props) => {
               uppercase={false}
               style={[styles.loginButton]}
               onPress={() => {
-                onSelect();
+                // onSelect();
                 AnalyticsService.logEvent({
                   category: 'Channel',
                   action: 'channel_addmember_clicked',
@@ -286,28 +290,28 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
-  let id = props.route?.params?.threadChannelID ?? '';
-  let teamMembersAndAllCustomers =
-    invitesOperations.getAllTeamMembersAndCustomers();
-  //@ts-ignore
-  let channelMembers = channelsOperations.getChannelById(id);
-  let user = userOperations.getUser();
-  let members = channelMembers?.members?.map((member: any) => {
-    return member.user;
-  });
+  // let id = props.route?.params?.threadChannelID ?? '';
+  // let teamMembersAndAllCustomers =
+  //   invitesOperations.getAllTeamMembersAndCustomers();
+  // //@ts-ignore
+  // let channelMembers = channelsOperations.getChannelById(id);
+  // let user = userOperations.getUser();
+  // let members = channelMembers?.members?.map((member: any) => {
+  //   return member.user;
+  // });
 
-  let addMembersList = _differenceBy(teamMembersAndAllCustomers, members, 'id');
+  // let addMembersList = _differenceBy(teamMembersAndAllCustomers, members, 'id');
 
-  return {
-    addMembersList,
-    user,
-  };
+  // return {
+  //   addMembersList,
+  //   user,
+  // };
 };
 
 const mapDispatchToProps = {
-  getMembers: invitesOperations.getTeamMembersAndAllCustomersFromServer,
-  addChannelMembers: channelsOperations.addChannelMembers,
-  addThreadMembers: threadOperations.addThreadMembers,
+  // getMembers: invitesOperations.getTeamMembersAndAllCustomersFromServer,
+  // addChannelMembers: channelsOperations.addChannelMembers,
+  // addThreadMembers: threadOperations.addThreadMembers,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(AddMember);

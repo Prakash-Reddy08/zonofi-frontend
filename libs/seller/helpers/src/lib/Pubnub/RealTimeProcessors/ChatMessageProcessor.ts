@@ -1,7 +1,10 @@
 //@ts-nocheck
 import SpecialMessageProcessor from './SpecialMessageProcessor';
-import { dispatch } from '@zonofi/seller-store';
-import { messagesOperations, threadOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { dispatch } from '@zonofi/seller-store';
+// import { messagesOperations, threadOperations } from '@zonofi/seller-store';
 import {
   ThreadTypesEnum,
   showNotification,
@@ -106,19 +109,19 @@ export default class ChatMessageProcessor {
 
   checkInDB = () => {
     console.log('in check in Db ', 1);
-    const temp = messagesOperations.getMessageById(this.msg._id);
-    console.log('in check in Db 1', temp);
-    if (temp?.channelID === this.msg?.channelID) {
-      console.log('message already in db!!!', 1);
-      if (this.msg.storageStatus === 'DEL2') {
-        return true;
-      }
-      this.msg.status = temp.status;
-      this.msg.contentType = temp.contentType;
-      this.msg.mimeType = temp.mimeType;
+    // const temp = messagesOperations.getMessageById(this.msg._id);
+    // console.log('in check in Db 1', temp);
+    // if (temp?.channelID === this.msg?.channelID) {
+    //   console.log('message already in db!!!', 1);
+    //   if (this.msg.storageStatus === 'DEL2') {
+    //     return true;
+    //   }
+    //   this.msg.status = temp.status;
+    //   this.msg.contentType = temp.contentType;
+    //   this.msg.mimeType = temp.mimeType;
 
-      return false;
-    }
+    //   return false;
+    // }
     return true;
   };
 
@@ -150,15 +153,15 @@ export default class ChatMessageProcessor {
     }
 
     if (this.msg.isGroup || this.msg.isChannel) {
-      dispatch(
-        messagesOperations.addChannelMessages({
-          channelID: this.msg.channelID,
-          // groupID: '5f561b3ed8851337d9719bdf',
-          messages: [this.msg],
-          updateCount: this.notification.shouldNotify,
-          channelMsgType: this.msg.data.channelType,
-        })
-      );
+      // dispatch(
+      //   messagesOperations.addChannelMessages({
+      //     channelID: this.msg.channelID,
+      //     // groupID: '5f561b3ed8851337d9719bdf',
+      //     messages: [this.msg],
+      //     updateCount: this.notification.shouldNotify,
+      //     channelMsgType: this.msg.data.channelType,
+      //   })
+      // );
     }
     return true;
   };
@@ -168,27 +171,27 @@ export default class ChatMessageProcessor {
     if (['DEL1', 'DEL2'].includes(this.msg.storageStatus)) {
       //realmDispatch(removeDeletedMessage(this.msg._id));
 
-      dispatch(
-        messagesOperations.removeChannelMessages({
-          channelID: this.msg.channelID,
-          ids: [this.msg._id],
-        })
-      );
+      // dispatch(
+      //   messagesOperations.removeChannelMessages({
+      //     channelID: this.msg.channelID,
+      //     ids: [this.msg._id],
+      //   })
+      // );
 
       /// updating last deleted msgid & timetoken in thread
       if (
         this.msg.channelType === ThreadTypesEnum.Thread ||
         this.msg.data.channelType === ThreadTypesEnum.Thread
       ) {
-        const thread = threadOperations.getThreadsById(this.msg.channelID);
-        if (this.msg._id === thread.latestMessageId && thread) {
-          const obj = {
-            contentType: this.msg.contentType,
-            id: this.msg.channelID,
-            textMessage: 'Message deleted',
-          };
-          dispatch(threadOperations.updateThread(obj));
-        }
+        // const thread = threadOperations.getThreadsById(this.msg.channelID);
+        // if (this.msg._id === thread.latestMessageId && thread) {
+        //   const obj = {
+        //     contentType: this.msg.contentType,
+        //     id: this.msg.channelID,
+        //     textMessage: 'Message deleted',
+        //   };
+        //   // dispatch(threadOperations.updateThread(obj));
+        // }
       }
     } else {
       console.log('entered chat message processor 1', 1);

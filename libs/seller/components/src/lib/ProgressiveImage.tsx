@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Text, Pressable, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { dispatch, mediaOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { dispatch, mediaOperations } from '@zonofi/seller-store';
 import { isWeb, mediaService, FastImage } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 
@@ -20,17 +23,17 @@ const ProgressiveImage = (props) => {
     if (mediaItem?.localPath) {
       setUri(mediaItem?.localPath);
     } else {
-      async function checkInFileStorageAndDownload() {
-        mediaService.getDownloadUrlAndHeaders(mediaItem, onSuccess, onError);
-      }
+      // async function checkInFileStorageAndDownload() {
+      //   mediaService.getDownloadUrlAndHeaders(mediaItem, onSuccess, onError);
+      // }
 
-      if (isWeb() && mediaItem) {
-        mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
-      }
+      // if (isWeb() && mediaItem) {
+      //   mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
+      // }
 
-      if (!isWeb()) {
-        checkInFileStorageAndDownload();
-      }
+      // if (!isWeb()) {
+      //   checkInFileStorageAndDownload();
+      // }
     }
   };
 
@@ -48,53 +51,53 @@ const ProgressiveImage = (props) => {
     downloadMedia();
   }, [mediaItem?.localPath, mediaID]);
 
-  const onSuccess = (data) => {
-    console.log('data in PImage', data);
-    if (data.uri) {
-      setUri(data.uri);
-      setHeaders(data.headers);
-    }
+  // const onSuccess = (data) => {
+  //   console.log('data in PImage', data);
+  //   if (data.uri) {
+  //     setUri(data.uri);
+  //     setHeaders(data.headers);
+  //   }
 
-    dispatch(
-      mediaOperations.updateMediaItem({
-        mediaID: mediaItem?.mediaID,
-        isLoading: false,
-        storageStatus: 'D',
-        contentUrl: mediaItem?.contentUrl,
-        localPath: data.uri ? data.uri : uri,
-        //@ts-ignore
-        tempHeaders: data.headers,
-      })
-    );
-  };
+  //   dispatch(
+  //     mediaOperations.updateMediaItem({
+  //       mediaID: mediaItem?.mediaID,
+  //       isLoading: false,
+  //       storageStatus: 'D',
+  //       contentUrl: mediaItem?.contentUrl,
+  //       localPath: data.uri ? data.uri : uri,
+  //       //@ts-ignore
+  //       tempHeaders: data.headers,
+  //     })
+  //   );
+  // };
 
-  const onSuccessWeb = (url) => {
-    if (url) {
-      setUri(url);
-    }
-    console.log('on success', url, mediaItem);
-    dispatch(
-      //@ts-ignore
-      mediaOperations.updateMediaItem({
-        mediaID: mediaItem?.mediaID,
-        isLoading: false,
-        storageStatus: 'D',
-        contentUrl: mediaItem?.contentUrl,
-        localPath: url ? url : '',
-      })
-    );
-  };
+  // const onSuccessWeb = (url) => {
+  //   if (url) {
+  //     setUri(url);
+  //   }
+  //   console.log('on success', url, mediaItem);
+  //   dispatch(
+  //     //@ts-ignore
+  //     mediaOperations.updateMediaItem({
+  //       mediaID: mediaItem?.mediaID,
+  //       isLoading: false,
+  //       storageStatus: 'D',
+  //       contentUrl: mediaItem?.contentUrl,
+  //       localPath: url ? url : '',
+  //     })
+  //   );
+  // };
 
-  const onError = () => {
-    dispatch(
-      //@ts-ignore
-      mediaOperations.updateMediaItem({
-        mediaID: mediaItem?.mediaID,
-        isLoading: false,
-        storageStatus: 'DF',
-      })
-    );
-  };
+  // const onError = () => {
+  //   dispatch(
+  //     //@ts-ignore
+  //     mediaOperations.updateMediaItem({
+  //       mediaID: mediaItem?.mediaID,
+  //       isLoading: false,
+  //       storageStatus: 'DF',
+  //     })
+  //   );
+  // };
 
   // console.log('PI Props', mediaItem.mediaID);
   const FastImageContainer = props.pinchable ? Image : FastImage;

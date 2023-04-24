@@ -2,7 +2,10 @@ import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import { dispatch } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { dispatch } from '@zonofi/seller-store';
 
 export default ({
   isGSTCredentialProvided,
@@ -45,7 +48,7 @@ export default ({
       </Text>
       <TouchableOpacity
         onPress={() => {
-          dispatch(deleteAllProgressInvoices());
+          // dispatch(deleteAllProgressInvoices());
           handleUpload();
         }}
         disabled={!isGSTCredentialProvided}

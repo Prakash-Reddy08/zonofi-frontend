@@ -15,13 +15,16 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
 import Icon from 'react-native-easy-icon';
 import Header from './header';
-import {
-  userOperations,
-  channelsOperations,
-  sessionOperations,
-  linkedWorkspacesOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   channelsOperations,
+//   sessionOperations,
+//   linkedWorkspacesOperations,
+//   workspacesOperations,
+// } from '@zonofi/seller-store';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { Styles } from '../InviteCustomers/index.styles';
 import { isWeb, mediaService, AnalyticsService } from '@zonofi/seller-helpers';
@@ -36,16 +39,16 @@ const AddChannel = (props) => {
   const theme = useTheme() as any;
   // const linkTo = useLinkTo();
   // const navigation = useNavigation();
-  const {
-    user,
-    createChannel,
-    createCustomerChannel,
-    route,
-    closeChannelModal,
-    linkedworkspace,
-    workspaceData,
-    goBackOnModal,
-  } = props;
+  // const {
+  //   user,
+  //   createChannel,
+  //   createCustomerChannel,
+  //   route,
+  //   closeChannelModal,
+  //   linkedworkspace,
+  //   workspaceData,
+  //   goBackOnModal,
+  // } = props;
   const { colors, fonts, fontSize } = theme;
 
   const [channelName, setChannelName] = useState('');
@@ -66,61 +69,61 @@ const AddChannel = (props) => {
 
   const pickImage = async () => {
     console.log('in pick image', 1);
-    const media = await mediaService.pickImagesWeb();
-    setImages(media);
+    // const media = await mediaService.pickImagesWeb();
+    // setImages(media);
   };
 
-  const addChannel = async () => {
-    setIsLoading(true);
-    setIsButtonDisable(true);
-    let accessType = isSwitchOn ? 'PVT' : 'ALL';
-    let id = isWeb() ? props.id : route?.params?.id ?? '';
-    if (id !== user.workspaceId) {
-      accessType = 'PVT';
-    }
-    if (id === user.workspaceId) {
-      let channelObj = {
-        channelName,
-        workspaceId: user.workspaceId,
-        accessType,
-        description,
-        contentType: images[0]?.mime,
-        localPath: images[0]?.path,
-      };
-      await createChannel({ channelObj });
-    } else {
-      let channelObj = {
-        channelName,
-        workspaceId: user.workspaceId,
-        customerGroupId: id,
-        description,
-        contentType: images[0]?.mime,
-        localPath: images[0]?.path,
-      };
-      await createCustomerChannel({ channelObj });
-    }
-    setIsLoading(false);
-    if (!isWeb()) {
-      props.navigation.pop(2);
-    } else {
-      closeChannelModal({
-        param: 'rootModal',
-        value: { visible: false, url: '' },
-      });
-    }
-  };
+  // const addChannel = async () => {
+  //   setIsLoading(true);
+  //   setIsButtonDisable(true);
+  //   let accessType = isSwitchOn ? 'PVT' : 'ALL';
+  //   let id = isWeb() ? props.id : route?.params?.id ?? '';
+  //   if (id !== user.workspaceId) {
+  //     accessType = 'PVT';
+  //   }
+  //   if (id === user.workspaceId) {
+  //     let channelObj = {
+  //       channelName,
+  //       workspaceId: user.workspaceId,
+  //       accessType,
+  //       description,
+  //       contentType: images[0]?.mime,
+  //       localPath: images[0]?.path,
+  //     };
+  //     await createChannel({ channelObj });
+  //   } else {
+  //     let channelObj = {
+  //       channelName,
+  //       workspaceId: user.workspaceId,
+  //       customerGroupId: id,
+  //       description,
+  //       contentType: images[0]?.mime,
+  //       localPath: images[0]?.path,
+  //     };
+  //     await createCustomerChannel({ channelObj });
+  //   }
+  //   setIsLoading(false);
+  //   if (!isWeb()) {
+  //     props.navigation.pop(2);
+  //   } else {
+  //     closeChannelModal({
+  //       param: 'rootModal',
+  //       value: { visible: false, url: '' },
+  //     });
+  //   }
+  // };
 
   const inputStyle = isWeb() ? { outline: 'none' } : {};
 
-  console.log('2916392196321', route?.params);
+  // console.log('2916392196321', route?.params);
 
-  let title = linkedworkspace?.spaceName ?? workspaceData?.spaceName;
-  let id = isWeb() ? props.id : route?.params?.id ?? '';
-  let name = isWeb() ? props.name : route?.params?.name ?? '';
+  // let title = linkedworkspace?.spaceName ?? workspaceData?.spaceName;
+  // let id = isWeb() ? props.id : route?.params?.id ?? '';
+  // let name = isWeb() ? props.name : route?.params?.name ?? '';
 
   return (
     <View style={{ flex: 1 }}>
-      {!isWeb() ? (
+      {/* {!isWeb() ? (
         <Header goBack={() => props.navigation.goBack()} title={title} />
       ) : (
         <View style={{ marginTop: 25 }}>
@@ -391,7 +394,7 @@ const AddChannel = (props) => {
           }}
           onModalClose={() => setIsActionSheet(false)}
         />
-      )}
+      )} */}
     </View>
   );
 };
@@ -482,23 +485,23 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
-  let user = userOperations.getUser();
-  let id = isWeb() ? props?.id : props.route?.params?.id ?? '';
-  //@ts-ignore
-  let linkedworkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(id);
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    user,
-    linkedworkspace,
-    workspaceData,
-  };
+  // let user = userOperations.getUser();
+  // let id = isWeb() ? props?.id : props.route?.params?.id ?? '';
+  // //@ts-ignore
+  // let linkedworkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(id);
+  // //@ts-ignore
+  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // return {
+  //   user,
+  //   linkedworkspace,
+  //   workspaceData,
+  // };
 };
 
 const mapDispatchToProps = {
-  closeChannelModal: sessionOperations.writeSessionData,
-  createChannel: channelsOperations.createChannel,
-  createCustomerChannel: channelsOperations.createCustomerChannel,
+  // closeChannelModal: sessionOperations.writeSessionData,
+  // createChannel: channelsOperations.createChannel,
+  // createCustomerChannel: channelsOperations.createCustomerChannel,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(AddChannel);

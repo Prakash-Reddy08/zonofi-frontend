@@ -1,13 +1,16 @@
 import React from 'react';
 import { Text, View, FlatList } from 'react-native';
 import TeamLists from './TeamLists';
-import { ISentInvites } from '@zonofi/seller-store';
 
-interface Props {
-  teamInvitesList: ISentInvites[];
-}
+// removed seller store
 
-const renderFlatListView = (props: Props) => {
+// import { ISentInvites } from '@zonofi/seller-store';
+
+// interface Props {
+//   teamInvitesList: ISentInvites[];
+// }
+
+const renderFlatListView = (props) => {
   const { teamInvitesList } = props;
   return (
     <View style={{ marginVertical: 20 }}>

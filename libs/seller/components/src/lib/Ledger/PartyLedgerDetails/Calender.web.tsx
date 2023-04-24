@@ -14,7 +14,11 @@ import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
 import { AnalyticsService, envConfig } from '@zonofi/seller-helpers';
-import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
+import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 
 const Calendar = (props) => {
   const theme = useTheme();

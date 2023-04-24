@@ -14,12 +14,15 @@ import {
   Events,
   ThreadContainer,
 } from '@zonofi/seller-components';
-import {
-  threadOperations,
-  unreadMessegeCountThread,
-  pubnubOperations,
-  dispatch,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   threadOperations,
+//   unreadMessegeCountThread,
+//   pubnubOperations,
+//   dispatch,
+// } from '@zonofi/seller-store';
 
 export const ThreadsLayout = (props) => {
   const { width, height } = Dimensions.get('window');
@@ -42,7 +45,7 @@ export const ThreadsLayout = (props) => {
   const onChannelPress = (item) => {
     console.log('onChannelPress', item);
     setShowEvents(false);
-    unreadMessegeCountThread();
+    // unreadMessegeCountThread();
     if (item && item.id) {
       linkTo(`/admin/threads/chat?threadChannelID=${item.id}`);
     } else {
@@ -57,11 +60,11 @@ export const ThreadsLayout = (props) => {
   const addFCMChannels = async () => {
     const fcmToken = await localStorage.getItem('fcmToken');
 
-    dispatch(
-      pubnubOperations.addFCMChannel({
-        fcmToken: fcmToken || '',
-      })
-    );
+    // dispatch(
+    //   pubnubOperations.addFCMChannel({
+    //     fcmToken: fcmToken || '',
+    //   })
+    // );
   };
 
   const renderLayout = () => {
@@ -87,13 +90,13 @@ export const ThreadsLayout = (props) => {
   };
   useEffect(() => {
     if (channelID) {
-      dispatch(
-        threadOperations.updateThread({
-          id: channelID,
-          //@ts-ignore
-          unreadMessageCount: 0,
-        })
-      );
+      // dispatch(
+      //   threadOperations.updateThread({
+      //     id: channelID,
+      //     //@ts-ignore
+      //     unreadMessageCount: 0,
+      //   })
+      // );
     }
   }, [route]);
 

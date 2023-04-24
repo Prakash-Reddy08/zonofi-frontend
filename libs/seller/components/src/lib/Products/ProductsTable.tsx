@@ -3,17 +3,20 @@ import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import ReactTable from '../ReactTable';
-import {
-  getProductsState,
-  Product,
-  ProductDetailsResponse,
-  productsOperations,
-  useAppSelector,
-  ProductDetailsRequest,
-  Facet,
-  getFacetState,
-  ProductVariant,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   getProductsState,
+//   Product,
+//   ProductDetailsResponse,
+//   productsOperations,
+//   useAppSelector,
+//   ProductDetailsRequest,
+//   Facet,
+//   getFacetState,
+//   ProductVariant,
+// } from '@zonofi/seller-store';
 import ProductDetailsDrawer from './ProductDetailsDrawer';
 import { BlurView } from '../BlurView';
 import { connect } from 'react-redux';
@@ -32,69 +35,69 @@ const ProductsTable = (props) => {
     emptyView,
     setEmptyView,
   } = props;
-  const state = useAppSelector(getProductsState);
-  const dynamicHeadingState = useAppSelector(getFacetState);
-  const [data, setData] = useState<ProductVariant[]>([]);
-  const [response, setResponse] = useState<ProductDetailsResponse>();
-  useEffect(() => {
-    const stateList = _.isArray(state?.product) ? state.product : [];
-    const data = stateList?.map((object) => {
-      return { ...object, id: object.id };
-    });
-    setData(data);
-  }, [state?.product, dynamicHeadingState]);
+  // const state = useAppSelector(getProductsState);
+  // const dynamicHeadingState = useAppSelector(getFacetState);
+  // const [data, setData] = useState<ProductVariant[]>([]);
+  // const [response, setResponse] = useState<ProductDetailsResponse>();
+  // useEffect(() => {
+  //   const stateList = _.isArray(state?.product) ? state.product : [];
+  //   const data = stateList?.map((object) => {
+  //     return { ...object, id: object.id };
+  //   });
+  //   setData(data);
+  // }, [state?.product, dynamicHeadingState]);
 
-  const resp = data?.map((item) => {
-    const facet1 = item?.facets.find(
-      (x) => x.id === dynamicHeadingState[0]?.id
-    );
-    return !_.isUndefined(facet1)
-      ? {
-          ...item,
-          facet1: facet1.values
-            .map((x) => {
-              return x.facetValueCode;
-            })
-            .join(', '),
-        }
-      : { ...item, facet1: '-' };
-  });
-  const molecule = resp?.map((item) => {
-    const facet2 = item?.facets.find(
-      (x) => x.id === dynamicHeadingState[1]?.id
-    );
-    return !_.isUndefined(facet2)
-      ? {
-          ...item,
-          facet2: facet2.values
-            .map((x) => {
-              return x.facetValueCode;
-            })
-            .join(','),
-        }
-      : { ...item, facet2: '-' };
-  });
+  // const resp = data?.map((item) => {
+  //   const facet1 = item?.facets.find(
+  //     (x) => x.id === dynamicHeadingState[0]?.id
+  //   );
+  //   return !_.isUndefined(facet1)
+  //     ? {
+  //         ...item,
+  //         facet1: facet1.values
+  //           .map((x) => {
+  //             return x.facetValueCode;
+  //           })
+  //           .join(', '),
+  //       }
+  //     : { ...item, facet1: '-' };
+  // });
+  // const molecule = resp?.map((item) => {
+  //   const facet2 = item?.facets.find(
+  //     (x) => x.id === dynamicHeadingState[1]?.id
+  //   );
+  //   return !_.isUndefined(facet2)
+  //     ? {
+  //         ...item,
+  //         facet2: facet2.values
+  //           .map((x) => {
+  //             return x.facetValueCode;
+  //           })
+  //           .join(','),
+  //       }
+  //     : { ...item, facet2: '-' };
+  // });
 
-  const [selectedId, setSelectedId] = useState(0);
-  const getData = async (id: number) => {
-    let obj = {
-      workspaceId: workspaceId,
-      productVariantIds: [id],
-    };
-    const res = await getProductDetails(obj);
-    setResponse(res);
-  };
+  // const [selectedId, setSelectedId] = useState(0);
+  // const getData = async (id: number) => {
+  //   let obj = {
+  //     workspaceId: workspaceId,
+  //     productVariantIds: [id],
+  //   };
+  //   const res = await getProductDetails(obj);
+  //   setResponse(res);
+  // };
 
-  useEffect(() => {
-    const temp = data.map((item) => {
-      return isOpen
-        ? selectedId === item.id
-          ? { ...item, color: 'white' }
-          : { ...item, color: '#9295a5' }
-        : { ...item, color: 'white' };
-    });
-    setData(temp);
-  }, [selectedId, isOpen]);
+  // useEffect(() => {
+  //   const temp = data.map((item) => {
+  //     return isOpen
+  //       ? selectedId === item.id
+  //         ? { ...item, color: 'white' }
+  //         : { ...item, color: '#9295a5' }
+  //       : { ...item, color: 'white' };
+  //   });
+  //   setData(temp);
+  // }, [selectedId, isOpen]);
 
   const columns = [
     {
@@ -366,9 +369,9 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[0])
+            {/* {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[0])
               ? dynamicHeadingState[0]?.name
-              : '-'}
+              : '-'} */}
           </div>
         );
       },
@@ -409,9 +412,9 @@ const ProductsTable = (props) => {
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
-            {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
+            {/* {!_.isNull(dynamicHeadingState) && !_.isNull(dynamicHeadingState[1])
               ? dynamicHeadingState[1]?.name
-              : '-'}
+              : '-'} */}
           </div>
         );
       },
@@ -490,9 +493,9 @@ const ProductsTable = (props) => {
                   onPress={() => {
                     setIsOpen(true);
                     setEditableView(true);
-                    getData(data?.id);
+                    // getData(data?.id);
                     setEmptyView(false);
-                    setSelectedId(data?.id);
+                    // setSelectedId(data?.id);
                   }}
                 />
               </div>
@@ -538,7 +541,7 @@ const ProductsTable = (props) => {
       }}
     >
       <br />
-      {data?.length > 0 ? (
+      {/* {data?.length > 0 ? (
         <ReactTable
           columns={requiredColumns}
           padding={5}
@@ -581,7 +584,7 @@ const ProductsTable = (props) => {
         workspaceId={workspaceId}
         editableView={editableView}
         emptyView={emptyView}
-      />
+      /> */}
     </View>
   );
 };
@@ -589,7 +592,7 @@ const ProductsTable = (props) => {
 const styles = EStyleSheet.create({});
 
 const mapDispatchToProps = {
-  getProductDetails: productsOperations.getProductDetails,
+  // getProductDetails: productsOperations.getProductDetails,
 };
 
 export default connect(null, mapDispatchToProps)(ProductsTable);

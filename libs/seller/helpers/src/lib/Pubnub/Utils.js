@@ -1,7 +1,10 @@
 import _isEmpty from 'lodash/isEmpty';
 import _forEach from 'lodash/forEach';
-import { userOperations, contactsOperations } from '@zonofi/seller-store';
-import { dispatch } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations, contactsOperations } from '@zonofi/seller-store';
+// import { dispatch } from '@zonofi/seller-store';
 import { pubnubService } from './PubnubService';
 // import {getContactName} from '../State/Utils/getContactName';
 
@@ -9,51 +12,51 @@ import { pubnubService } from './PubnubService';
  History
 */
 export const getLastHistoryTimeStamp = () => {
-  const user = userOperations.getUser();
+  // const user = userOperations.getUser();
   let historyTimeStamp;
 
-  if (user && user.historyTimestamp > 0) {
-    // this.isFirstTime = false;
-    historyTimeStamp = user.historyTimestamp;
-    // historyTimeStamp = new Date().getTime() - 3600 * 24 * 7 * 1000;
-    // this.isFirstTime = true;
-  } else {
-    historyTimeStamp = new Date().getTime() - 3600 * 24 * 7 * 1000;
-    // this.isFirstTime = true;
-  }
+  // if (user && user.historyTimestamp > 0) {
+  //   // this.isFirstTime = false;
+  //   historyTimeStamp = user.historyTimestamp;
+  //   // historyTimeStamp = new Date().getTime() - 3600 * 24 * 7 * 1000;
+  //   // this.isFirstTime = true;
+  // } else {
+  //   historyTimeStamp = new Date().getTime() - 3600 * 24 * 7 * 1000;
+  //   // this.isFirstTime = true;
+  // }
 
-  console.log(
-    'LAST HISTORY TIME STAMP 1',
-    user.historyTimestamp,
-    historyTimeStamp
-  );
+  // console.log(
+  //   'LAST HISTORY TIME STAMP 1',
+  //   user.historyTimestamp,
+  //   historyTimeStamp
+  // );
 
   return historyTimeStamp;
 };
 
 export const getLastMessageTimetoken = async () => {
-  const user = userOperations.getUser();
-  let lastMessageTimetoken;
-  console.log('in final local', user);
-  if (user && user.lastMessageTimetoken > 0) {
-    // this.isFirstTime = false;
-    lastMessageTimetoken = user.lastMessageTimetoken;
-    // historyTimeStamp = new Date().getTime() - 3600 * 24 * 7 * 1000;
-    // this.isFirstTime = true;
-  } else {
-    // lastMessageTimetoken = new Date().getTime() - 3600 * 24 * 7 * 1000;
-    // this.isFirstTime = true;
-    console.log('in final local 1', user);
-    lastMessageTimetoken = await pubnubService.getLastMessageTimetoken();
-  }
+  // const user = userOperations.getUser();
+  // let lastMessageTimetoken;
+  // console.log('in final local', user);
+  // if (user && user.lastMessageTimetoken > 0) {
+  //   // this.isFirstTime = false;
+  //   lastMessageTimetoken = user.lastMessageTimetoken;
+  //   // historyTimeStamp = new Date().getTime() - 3600 * 24 * 7 * 1000;
+  //   // this.isFirstTime = true;
+  // } else {
+  //   // lastMessageTimetoken = new Date().getTime() - 3600 * 24 * 7 * 1000;
+  //   // this.isFirstTime = true;
+  //   console.log('in final local 1', user);
+  //   lastMessageTimetoken = await pubnubService.getLastMessageTimetoken();
+  // }
 
-  console.log(
-    'LAST Message TIME STAMP',
-    user.lastMessageTimetoken,
-    lastMessageTimetoken
-  );
+  // console.log(
+  //   'LAST Message TIME STAMP',
+  //   user.lastMessageTimetoken,
+  //   lastMessageTimetoken
+  // );
 
-  return lastMessageTimetoken;
+  // return lastMessageTimetoken;
 };
 
 export const getValueByName = (localAdditionalInfo, name) => {
@@ -79,55 +82,55 @@ export const getValueByName = (localAdditionalInfo, name) => {
 };
 
 export const replacementText = (msg, contactsInPubnubMessage) => {
-  const loggedInUserId = userOperations.getUser().id;
+  // const loggedInUserId = userOperations.getUser().id;
 
-  const replacement = (contactID) => {
-    if (contactID === loggedInUserId) {
-      return 'You';
-    }
+  // const replacement = (contactID) => {
+  //   if (contactID === loggedInUserId) {
+  //     return 'You';
+  //   }
 
-    const filteredContacts = contactsOperations.getAllContacts.filter(
-      (contact) => contact.id === '${contactID}'
-    );
-    if (filteredContacts.length > 0) {
-      // return getContactName(contactObj);
-    } else if (contactID in contactsInPubnubMessage) {
-      return `~${contactsInPubnubMessage[contactID].systemFirstName}`;
-    }
-    return false;
-  };
+  //   const filteredContacts = contactsOperations.getAllContacts.filter(
+  //     (contact) => contact.id === '${contactID}'
+  //   );
+  //   if (filteredContacts.length > 0) {
+  //     // return getContactName(contactObj);
+  //   } else if (contactID in contactsInPubnubMessage) {
+  //     return `~${contactsInPubnubMessage[contactID].systemFirstName}`;
+  //   }
+  //   return false;
+  // };
 
-  if (msg.text) {
-    return msg.text.replace(
-      /{\w+}/g,
-      (all) => replacement(all.slice(1, -1)) || all
-    );
-  }
+  // if (msg.text) {
+  //   return msg.text.replace(
+  //     /{\w+}/g,
+  //     (all) => replacement(all.slice(1, -1)) || all
+  //   );
+  // }
   return '';
 };
 
 export const getContactObj = (contactObj) => {
   console.log('con check', contactObj.mobile);
-  const currentContactObj = contactsOperations.getContactById(
-    contactObj.mobile
-  );
-  if (!_isEmpty(currentContactObj)) {
-    contactObj.id = currentContactObj.id;
-    contactObj.isTappitUser = currentContactObj.isTappitUser;
-    contactObj.isWebUser = currentContactObj.isWebUser;
-    contactObj.name =
-      `${currentContactObj.firstName} ${currentContactObj.lastName}`.trim();
-    contactObj.registeredOn = currentContactObj.registeredOn;
-    contactObj.firstName = currentContactObj.firstName;
-    contactObj.lastName = currentContactObj.lastName;
-    return contactObj;
-  } else {
-    if (contactObj.registeredOn) {
-      contactObj.registeredOn = contactObj.registeredOn;
-    }
-    dispatch(contactsOperations.addContact(contactObj));
-    return contactObj;
-  }
+  // const currentContactObj = contactsOperations.getContactById(
+  //   contactObj.mobile
+  // );
+  // if (!_isEmpty(currentContactObj)) {
+  //   contactObj.id = currentContactObj.id;
+  //   contactObj.isTappitUser = currentContactObj.isTappitUser;
+  //   contactObj.isWebUser = currentContactObj.isWebUser;
+  //   contactObj.name =
+  //     `${currentContactObj.firstName} ${currentContactObj.lastName}`.trim();
+  //   contactObj.registeredOn = currentContactObj.registeredOn;
+  //   contactObj.firstName = currentContactObj.firstName;
+  //   contactObj.lastName = currentContactObj.lastName;
+  //   return contactObj;
+  // } else {
+  //   if (contactObj.registeredOn) {
+  //     contactObj.registeredOn = contactObj.registeredOn;
+  //   }
+  //   dispatch(contactsOperations.addContact(contactObj));
+  //   return contactObj;
+  // }
 };
 
 // export function cloneThenStoreAndReplaceContactObjs (obj) {

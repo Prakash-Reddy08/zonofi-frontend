@@ -40,7 +40,6 @@
     "seller-payment-stack": "libs/seller/payment-stack",
     "seller-rtk-store": "libs/seller/rtk-store",
     "seller-settings-stack": "libs/seller/settings-stack",
-    "seller-store": "libs/seller/store",
     "seller-styles": "libs/seller/styles",
     "seller-team-member-stack": "libs/seller/team-member-stack",
     "seller-test": "libs/seller/seller-test",

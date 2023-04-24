@@ -7,10 +7,13 @@ import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';
-import {
-  linkedWorkspacesOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   linkedWorkspacesOperations,
+//   workspacesOperations,
+// } from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
 
 const isWebPlatform = isWeb();

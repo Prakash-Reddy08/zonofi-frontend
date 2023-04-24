@@ -8,7 +8,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
-import { userOperations, onBoardingOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations, onBoardingOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
@@ -25,7 +28,7 @@ import ExistingWorkspace from './ExistingWorkspace';
 const isWebPlatform = isWeb();
 const CELL_COUNT = 4;
 
-const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
+const OTPForm = () => {
   const [value, setValue] = useState('');
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -34,7 +37,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
   });
   const [receivedOTP, setReceivedOTP] = useState('');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
-  const [phone, setPhone] = useState(invite?.phone);
+  // const [phone, setPhone] = useState(invite?.phone);
   const [counter, SetCounter] = useState(180); // Set here your own timer configurable
   const [random, SetRandom] = useState(Math.random());
   const [disabled, setDisabled] = useState(true);
@@ -61,14 +64,14 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
   const isLoginAttemptsMessage =
     failedCounts < 3 && timeLeft.length === 0 && resendAttemptsCount !== 1;
 
-  useEffect(() => {
-    console.log('phone', invite?.phone);
-    if (invite?.phone) {
-      setPhone(invite?.phone);
-      //@ts-ignore
-      sendOtp(invite?.phone);
-    }
-  }, [invite?.phone]);
+  // useEffect(() => {
+  //   console.log('phone', invite?.phone);
+  //   if (invite?.phone) {
+  //     setPhone(invite?.phone);
+  //     //@ts-ignore
+  //     sendOtp(invite?.phone);
+  //   }
+  // }, [invite?.phone]);
 
   useEffect(() => {}, [resendAttemptsCount, userData]);
 
@@ -85,86 +88,86 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
   }, [timeLeft]);
 
   const sendOtp = async (mobile, type) => {
-    if (type === 'RESEND') {
-      type = 'RESEND';
-    }
-    const response = await onSendOTP({ mobile: mobile, loginType: type });
-    console.log('response', response);
-    if (response?.payload?.status === 200) {
-      if (response?.payload?.data?.loginAttemptsLeftmessage) {
-        setLoginAttemptsMessage(
-          response?.payload?.data?.loginAttemptsLeftmessage
-        );
-        setFailedCounts(response?.payload?.data?.attemptsLeft);
-        setResendAttemptsCount(response?.payload?.data?.resendAttemptsLeft);
-        setErrorMessage('');
-        setTimeLeft('');
-      }
-      if (response?.payload?.data?.message) {
-        if (loginType === 'RESEND') {
-          if (response?.payload?.data?.resendAttemptsLeft === 0) {
-            setLoginType('');
-          }
-        }
-        setErrorMessage(response?.payload?.data?.message);
-        setTimeLeft(response?.payload?.data?.timeLeft);
-        // setFailedCounts(response?.payload?.data?.attemptsLeft);
-      }
-      if (response?.payload?.data?.otp) {
-        setReceivedOTP(response?.payload?.data?.otp);
-      }
-    }
+    // if (type === 'RESEND') {
+    //   type = 'RESEND';
+    // }
+    // const response = await onSendOTP({ mobile: mobile, loginType: type });
+    // console.log('response', response);
+    // if (response?.payload?.status === 200) {
+    //   if (response?.payload?.data?.loginAttemptsLeftmessage) {
+    //     setLoginAttemptsMessage(
+    //       response?.payload?.data?.loginAttemptsLeftmessage
+    //     );
+    //     setFailedCounts(response?.payload?.data?.attemptsLeft);
+    //     setResendAttemptsCount(response?.payload?.data?.resendAttemptsLeft);
+    //     setErrorMessage('');
+    //     setTimeLeft('');
+    //   }
+    //   if (response?.payload?.data?.message) {
+    //     if (loginType === 'RESEND') {
+    //       if (response?.payload?.data?.resendAttemptsLeft === 0) {
+    //         setLoginType('');
+    //       }
+    //     }
+    //     setErrorMessage(response?.payload?.data?.message);
+    //     setTimeLeft(response?.payload?.data?.timeLeft);
+    //     // setFailedCounts(response?.payload?.data?.attemptsLeft);
+    //   }
+    //   if (response?.payload?.data?.otp) {
+    //     setReceivedOTP(response?.payload?.data?.otp);
+    //   }
+    // }
   };
 
   const OnSubmitOtp = async () => {
-    const payload = {
-      mobile: phone,
-      otp: value,
-      firstName: invite?.firstName,
-      principalInviteId: invite?.id,
-      workspaceDetails: {
-        spaceName: invite?.inviteDetails?.companyName,
-        location: invite?.inviteDetails?.location,
-        address: invite?.inviteDetails?.physicalAddress,
-        gstin: invite?.inviteDetails?.gstin,
-      },
-    };
-    console.log('payload', payload, invite);
-    const response = await verifyotp(payload);
-    if (response?.status === 200) {
-      if (response?.data?.id) {
-        console.log('setUserData', response.data);
-        setUserData(response);
-      }
-      if (response?.data?.alertMessage) {
-        AlertMessage('INCORRECT OTP', response?.data?.alertMessage);
-      }
+    // const payload = {
+    //   mobile: phone,
+    //   otp: value,
+    //   firstName: invite?.firstName,
+    //   principalInviteId: invite?.id,
+    //   workspaceDetails: {
+    //     spaceName: invite?.inviteDetails?.companyName,
+    //     location: invite?.inviteDetails?.location,
+    //     address: invite?.inviteDetails?.physicalAddress,
+    //     gstin: invite?.inviteDetails?.gstin,
+    //   },
+    // };
+    // console.log('payload', payload, invite);
+    // const response = await verifyotp(payload);
+    // if (response?.status === 200) {
+    //   if (response?.data?.id) {
+    //     console.log('setUserData', response.data);
+    //     setUserData(response);
+    //   }
+    //   if (response?.data?.alertMessage) {
+    //     AlertMessage('INCORRECT OTP', response?.data?.alertMessage);
+    //   }
 
-      if (response?.data?.loginAttemptsLeftmessage) {
-        setLoginAttemptsMessage(response?.data?.loginAttemptsLeftmessage);
-        setResendAttemptsCount(0);
-        setFailedCounts(response?.data?.attemptsLeft);
-        setTimeLeft('');
-      }
+    //   if (response?.data?.loginAttemptsLeftmessage) {
+    //     setLoginAttemptsMessage(response?.data?.loginAttemptsLeftmessage);
+    //     setResendAttemptsCount(0);
+    //     setFailedCounts(response?.data?.attemptsLeft);
+    //     setTimeLeft('');
+    //   }
 
-      if (response?.data?.message) {
-        setErrorMessage(response?.data?.message);
-        setTimeLeft(response?.data?.timeLeft);
-        setFailedCounts(response?.data?.attemptsLeft);
-      }
-      if (response?.data?.workspaceExists) {
-        setDisabled(false);
-        setIsWorkspaceExists(true);
-      } else {
-        linkTo('/onboarding/success');
-      }
-    }
+    //   if (response?.data?.message) {
+    //     setErrorMessage(response?.data?.message);
+    //     setTimeLeft(response?.data?.timeLeft);
+    //     setFailedCounts(response?.data?.attemptsLeft);
+    //   }
+    //   if (response?.data?.workspaceExists) {
+    //     setDisabled(false);
+    //     setIsWorkspaceExists(true);
+    //   } else {
+    //     linkTo('/onboarding/success');
+    //   }
+    // }
   };
 
   const renderEditIcon = () => {
     return (
       <TouchableOpacity
-        onPress={() => linkTo(`/onboarding/createfirm?id=${invite?.id}`)}
+        // onPress={() => linkTo(`/onboarding/createfirm?id=${invite?.id}`)}
         style={styles.editButton}
       >
         <Text
@@ -315,7 +318,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
         alignItems: 'center',
       }}
     >
-      {isWorkspaceExists ? (
+      {/* {isWorkspaceExists ? (
         <ExistingWorkspace
           isWorkspaceExists={isWorkspaceExists}
           setIsWorkspaceExists={setIsWorkspaceExists}
@@ -471,7 +474,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
             )}
           </View>
         </>
-      )}
+      )} */}
     </View>
   );
 };
@@ -698,18 +701,18 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
-  let id = props.route?.params?.id ?? '';
-  console.log('mapStateToProps', id, props.route?.params);
-  const invite = onBoardingOperations.getinviteById(id);
-  console.log('mapStateToProps invite', invite);
-  return {
-    invite: invite,
-  };
+  // let id = props.route?.params?.id ?? '';
+  // console.log('mapStateToProps', id, props.route?.params);
+  // const invite = onBoardingOperations.getinviteById(id);
+  // console.log('mapStateToProps invite', invite);
+  // return {
+  //   invite: invite,
+  // };
 };
 
 const mapDispatchToProps = {
-  verifyotp: onBoardingOperations.verifyotp,
-  onSendOTP: userOperations.onSendOTP,
+  // verifyotp: onBoardingOperations.verifyotp,
+  // onSendOTP: userOperations.onSendOTP,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(OTPForm);

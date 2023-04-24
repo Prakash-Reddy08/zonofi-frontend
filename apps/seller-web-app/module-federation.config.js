@@ -22,7 +22,6 @@ module.exports = {
         'react-native-config',
         '@zonofi/seller-helpers',
         '@zonofi/seller-rtk-store',
-        '@zonofi/seller-store',
         '@zonofi/shared',
         '@reduxjs/toolkit',
         'redux',

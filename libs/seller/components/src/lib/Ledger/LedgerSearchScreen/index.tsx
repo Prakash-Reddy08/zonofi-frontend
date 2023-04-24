@@ -18,12 +18,15 @@ import { connect } from 'react-redux';
 //todo
 import _groupBy from 'lodash/groupBy';
 import _orderBy from 'lodash/orderBy';
-import {
-  ledgerOperations,
-  userOperations,
-  workspacesOperations,
-  linkedWorkspacesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   ledgerOperations,
+//   userOperations,
+//   workspacesOperations,
+//   linkedWorkspacesOperations,
+// } from '@zonofi/seller-store';
 import LedgerDetailsListView from '../PartyLedgerDetails/LedgerDetailsListView';
 import Header from '../PartyLedgerDetails/header.native';
 import TransactionDetailsItem from '../PartyLedgerDetails/TransactionDetailsItem';
@@ -31,12 +34,12 @@ import TransactionDetailsItem from '../PartyLedgerDetails/TransactionDetailsItem
 const LedgerScreen = (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const {
-    getLedgerTransactionSearch,
-    workspaceData,
-    ledgerItems,
-    linkedWorkSpaceData,
-  } = props;
+  // const {
+  //   getLedgerTransactionSearch,
+  //   workspaceData,
+  //   ledgerItems,
+  //   linkedWorkSpaceData,
+  // } = props;
   const [showExpandView, setShowExpandView] = useState(false);
   const [clearingTransactionItem, setClearingTransactionItem] = useState(null);
   const [clearTransactionData, setTransactionData] = useState([]);
@@ -52,18 +55,18 @@ const LedgerScreen = (props) => {
   }, [searchText]);
 
   const onSearch = async () => {
-    const response = await getLedgerTransactionSearch({
-      workspaceId: workspaceData.id,
-      searchKey: searchText,
-      pageNo: 1,
-      pageSize: 10,
-    });
-    if (response.length) {
-      setStopFetching(true);
-    } else {
-      setStopFetching(false);
-    }
-    setIsLoading(false);
+    // const response = await getLedgerTransactionSearch({
+    //   workspaceId: workspaceData.id,
+    //   searchKey: searchText,
+    //   pageNo: 1,
+    //   pageSize: 10,
+    // });
+    // if (response.length) {
+    //   setStopFetching(true);
+    // } else {
+    //   setStopFetching(false);
+    // }
+    // setIsLoading(false);
   };
 
   const onChangeText = (text) => {
@@ -90,22 +93,22 @@ const LedgerScreen = (props) => {
   };
 
   const onPagination = async () => {
-    if (stopFetching) {
-      setIsLoading(true);
-      const response = await getLedgerTransactionSearch({
-        workspaceId: workspaceData.id,
-        searchKey: searchText,
-        pageNo: pageNo + 1,
-        pageSize: 10,
-      });
-      setPageNo(pageNo + 1);
-      if (response.length) {
-        setStopFetching(true);
-      } else {
-        setStopFetching(false);
-      }
-      setIsLoading(false);
-    }
+    // if (stopFetching) {
+    //   setIsLoading(true);
+    //   const response = await getLedgerTransactionSearch({
+    //     workspaceId: workspaceData.id,
+    //     searchKey: searchText,
+    //     pageNo: pageNo + 1,
+    //     pageSize: 10,
+    //   });
+    //   setPageNo(pageNo + 1);
+    //   if (response.length) {
+    //     setStopFetching(true);
+    //   } else {
+    //     setStopFetching(false);
+    //   }
+    //   setIsLoading(false);
+    // }
   };
 
   const renderHeaderItem = () => {
@@ -213,7 +216,7 @@ const LedgerScreen = (props) => {
           </TouchableOpacity>
         </View>
       </View>
-      {ledgerItems.length ? (
+      {/* {ledgerItems.length ? (
         <LedgerDetailsListView
           ledgerItems={ledgerItems}
           onPagination={onPagination}
@@ -238,7 +241,7 @@ const LedgerScreen = (props) => {
             There are no transactions found for the search keyword
           </Text>
         </View>
-      )}
+      )} */}
       {showExpandView && (
         <Modal
           isVisible={showExpandView}
@@ -255,7 +258,7 @@ const LedgerScreen = (props) => {
             margin: 0,
           }}
         >
-          <Header
+          {/* <Header
             linkedWorkSpaceData={linkedWorkSpaceData}
             goBack={() => {
               if (showExpandView) {
@@ -267,7 +270,7 @@ const LedgerScreen = (props) => {
             isSearchView={true}
             showExpandView={showExpandView}
             onCloseExpandView={() => setShowExpandView(false)}
-          />
+          /> */}
           <LinearGradient
             colors={['#21222b', '#000000']}
             start={{ y: 0.0, x: 0.0 }}
@@ -328,23 +331,23 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
-  let id = props.route?.params?.id ?? '';
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  let ledgerItems = ledgerOperations.getLedgerItemsGroupBy({});
-  let linkedWorkSpaceData =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(id);
-  return {
-    workspaceData,
-    ledgerItems,
-    linkedWorkSpaceData,
-  };
+  // let id = props.route?.params?.id ?? '';
+  // let user = userOperations.getUser();
+  // //@ts-ignore
+  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // let ledgerItems = ledgerOperations.getLedgerItemsGroupBy({});
+  // let linkedWorkSpaceData =
+  //   //@ts-ignore
+  //   linkedWorkspacesOperations.getLinkedWorkspaceById(id);
+  // return {
+  //   workspaceData,
+  //   ledgerItems,
+  //   linkedWorkSpaceData,
+  // };
 };
 
 const mapDispatchToProps = {
-  getLedgerTransactionSearch: ledgerOperations.getLedgerTransactionSearch,
+  // getLedgerTransactionSearch: ledgerOperations.getLedgerTransactionSearch,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(LedgerScreen);

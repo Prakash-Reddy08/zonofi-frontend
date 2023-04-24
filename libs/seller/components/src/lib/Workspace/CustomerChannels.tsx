@@ -10,7 +10,10 @@ import moment from 'moment';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, titleTruncate, AnalyticsService } from '@zonofi/seller-helpers';
 import ChannelItem from './ChannelItem';
-import { groupOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { groupOperations } from '@zonofi/seller-store';
 import { ForwardChannelItem } from '../Forward';
 
 const CustomerChannels = (props) => {
@@ -29,115 +32,115 @@ const CustomerChannels = (props) => {
   const [header, setHeader] = useState(new Map());
   const [onSelectId, setOnSelectId] = useState('');
 
-  let innerViewBgColor = colors.bgInnerColorsList[index % 7];
-  let channelName = item?.customerGroupName;
-  let channelCounts = item.unreadMessageCount;
-  let group = groupOperations.getCustomerChannelItemById(onSelectId);
-  let arr = Array.from(header.keys());
-  let findIndexOfSelectedId = arr.indexOf(onSelectId);
+  // let innerViewBgColor = colors.bgInnerColorsList[index % 7];
+  // let channelName = item?.customerGroupName;
+  // let channelCounts = item.unreadMessageCount;
+  // // let group = groupOperations.getCustomerChannelItemById(onSelectId);
+  // let arr = Array.from(header.keys());
+  // let findIndexOfSelectedId = arr.indexOf(onSelectId);
 
-  const renderItem = () => {
-    let channels = group?.channels ? group?.channels : [];
-    let orderedChannels = _orderBy(
-      channels,
-      [
-        (channel) => {
-          return channel?.unreadMessageCount || 0;
-        },
-        (channel) => {
-          return channel?.latestMessageTime || 0;
-        },
-        (channel) => {
-          return channel?.updatedDate ? moment(channel.updatedDate) : '';
-        },
-      ],
-      ['desc', 'desc', 'desc']
-    );
-    // let orderedChannels = channels;
-    if (item?.customerGroupId === channelId) {
-      return (
-        <View>
-          <View
-            style={[
-              styles.dividerLine,
-              { backgroundColor: colors.borderColorsList[index % 7] },
-            ]}
-          />
-          {orderedChannels.map((channel, index) => {
-            return (
-              <View key={index}>
-                {forward === undefined ? (
-                  <ChannelItem
-                    key={index}
-                    channel={channel}
-                    onChannelPress={onChannelPress}
-                    selectedChannelId={selectedChannelId}
-                    handleLeaveChannel={handleLeaveChannel}
-                    forward={forward}
-                  />
-                ) : (
-                  <ForwardChannelItem
-                    key={index}
-                    channel={channel}
-                    onChannelPress={onChannelPress}
-                    selectedChannelId={selectedChannelId}
-                    handleLeaveChannel={handleLeaveChannel}
-                    forward={forward}
-                    selectedChannels={forwardSelectedChannels}
-                  />
-                )}
-              </View>
-            );
-          })}
-        </View>
-      );
-    }
-  };
+  // const renderItem = () => {
+  //   let channels = group?.channels ? group?.channels : [];
+  //   let orderedChannels = _orderBy(
+  //     channels,
+  //     [
+  //       (channel) => {
+  //         return channel?.unreadMessageCount || 0;
+  //       },
+  //       (channel) => {
+  //         return channel?.latestMessageTime || 0;
+  //       },
+  //       (channel) => {
+  //         return channel?.updatedDate ? moment(channel.updatedDate) : '';
+  //       },
+  //     ],
+  //     ['desc', 'desc', 'desc']
+  //   );
+  //   // let orderedChannels = channels;
+  //   if (item?.customerGroupId === channelId) {
+  //     return (
+  //       <View>
+  //         <View
+  //           style={[
+  //             styles.dividerLine,
+  //             { backgroundColor: colors.borderColorsList[index % 7] },
+  //           ]}
+  //         />
+  //         {orderedChannels.map((channel, index) => {
+  //           return (
+  //             <View key={index}>
+  //               {forward === undefined ? (
+  //                 <ChannelItem
+  //                   key={index}
+  //                   channel={channel}
+  //                   onChannelPress={onChannelPress}
+  //                   selectedChannelId={selectedChannelId}
+  //                   handleLeaveChannel={handleLeaveChannel}
+  //                   forward={forward}
+  //                 />
+  //               ) : (
+  //                 <ForwardChannelItem
+  //                   key={index}
+  //                   channel={channel}
+  //                   onChannelPress={onChannelPress}
+  //                   selectedChannelId={selectedChannelId}
+  //                   handleLeaveChannel={handleLeaveChannel}
+  //                   forward={forward}
+  //                   selectedChannels={forwardSelectedChannels}
+  //                 />
+  //               )}
+  //             </View>
+  //           );
+  //         })}
+  //       </View>
+  //     );
+  //   }
+  // };
 
-  const renderSubGroups = (group, index) => {
-    return (
-      <TouchableOpacity
-        key={index}
-        style={[styles.subItemStyle, { backgroundColor: innerViewBgColor }]}
-        onPress={() => {
-          setOnSelectId(group.customerGroupId);
-          let headerData = new Map(header);
-          let obj = {
-            customerGroupName: group?.customerGroupName,
-            customerGroupId: group?.customerGroupId,
-          };
-          headerData.set(`${group?.customerGroupId}`, obj);
-          setHeader(headerData);
-        }}
-      >
-        <View style={styles.unreadCountMainView}>
-          <Text
-            style={[
-              fontSize.p1,
-              fonts.regular,
-              styles.customerChannelParentName,
-            ]}
-          >
-            {group?.customerGroupName}
-          </Text>
-          {group?.unreadMessageCount > 0 && (
-            <View style={styles.unreadmsgCountView}>
-              <Text
-                style={[
-                  theme.fonts.bold,
-                  theme.fontSize.p0,
-                  styles.unreadmsgCountText,
-                ]}
-              >
-                {group?.unreadMessageCount}
-              </Text>
-            </View>
-          )}
-        </View>
-        <Icon type="entypo" name="chevron-right" size={24} color="#fff" />
-      </TouchableOpacity>
-    );
-  };
+  // const renderSubGroups = (group, index) => {
+  //   return (
+  //     <TouchableOpacity
+  //       key={index}
+  //       style={[styles.subItemStyle, { backgroundColor: innerViewBgColor }]}
+  //       onPress={() => {
+  //         setOnSelectId(group.customerGroupId);
+  //         let headerData = new Map(header);
+  //         let obj = {
+  //           customerGroupName: group?.customerGroupName,
+  //           customerGroupId: group?.customerGroupId,
+  //         };
+  //         headerData.set(`${group?.customerGroupId}`, obj);
+  //         setHeader(headerData);
+  //       }}
+  //     >
+  //       <View style={styles.unreadCountMainView}>
+  //         <Text
+  //           style={[
+  //             fontSize.p1,
+  //             fonts.regular,
+  //             styles.customerChannelParentName,
+  //           ]}
+  //         >
+  //           {group?.customerGroupName}
+  //         </Text>
+  //         {group?.unreadMessageCount > 0 && (
+  //           <View style={styles.unreadmsgCountView}>
+  //             <Text
+  //               style={[
+  //                 theme.fonts.bold,
+  //                 theme.fontSize.p0,
+  //                 styles.unreadmsgCountText,
+  //               ]}
+  //             >
+  //               {group?.unreadMessageCount}
+  //             </Text>
+  //           </View>
+  //         )}
+  //       </View>
+  //       <Icon type="entypo" name="chevron-right" size={24} color="#fff" />
+  //     </TouchableOpacity>
+  //   );
+  // };
 
   return (
     <View
@@ -149,7 +152,7 @@ const CustomerChannels = (props) => {
         },
       ]}
     >
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={{
           flexDirection: 'row',
           justifyContent: 'space-between',
@@ -296,11 +299,11 @@ const CustomerChannels = (props) => {
             style={{ marginRight: 5 }}
           />
         )}
-      </TouchableOpacity>
-      {channelId !== '' && renderItem()}
+      </TouchableOpacity> */}
+      {/* {channelId !== '' && renderItem()}
       {group?.customerGroups.map((group, index) => {
         return renderSubGroups(group, index);
-      })}
+      })} */}
     </View>
   );
 };

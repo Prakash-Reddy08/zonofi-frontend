@@ -17,7 +17,10 @@ import {
   titleTruncate,
   AnalyticsService,
 } from '@zonofi/seller-helpers';
-import { channelsOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { channelsOperations } from '@zonofi/seller-store';
 import { AlertMessage } from '../AlertMessage';
 
 const isWebPlatform = isWeb();
@@ -120,28 +123,29 @@ const Events = (props) => {
     }
   };
 
+
   const gotoOrderScreen = async (channelId, orderId) => {
     //@ts-ignore
-    let channelObj = channelsOperations.getChannelById(channelId);
-    if (!_isEmpty(channelObj)) {
-      if (isWebPlatform) {
-        // if (type === 'old') {
-        //   linkTo(
-        //     `/admin/channels/chat/app?channelID=${channelId}&orderId=${orderId}&appId=ORDAPP01`,
-        //   );
-        // } else {
-        linkTo(
-          `/admin/principal/order?id=${channelId}&orderId=${orderId}&appId=ORDAPP01&mode=new`
-        );
-        // }
-      } else {
-        linkTo(
-          `/admin/channels/ordersappmobileview?id=${channelId}&orderId=${orderId}`
-        );
-      }
-    } else {
-      AlertMessage('Error', 'You are not authorised to view the order');
-    }
+    // let channelObj = channelsOperations.getChannelById(channelId);
+  //   if (!_isEmpty(channelObj)) {
+  //     if (isWebPlatform) {
+  //       // if (type === 'old') {
+  //       //   linkTo(
+  //       //     `/admin/channels/chat/app?channelID=${channelId}&orderId=${orderId}&appId=ORDAPP01`,
+  //       //   );
+  //       // } else {
+  //       linkTo(
+  //         `/admin/principal/order?id=${channelId}&orderId=${orderId}&appId=ORDAPP01&mode=new`
+  //       );
+  //       // }
+  //     } else {
+  //       linkTo(
+  //         `/admin/channels/ordersappmobileview?id=${channelId}&orderId=${orderId}`
+  //       );
+  //     }
+  //   } else {
+  //     AlertMessage('Error', 'You are not authorised to view the order');
+  //   }
   };
 
   const gotoClaimScreen = async (claimId, workspaceId, inviteId) => {

@@ -4,8 +4,9 @@ import React from 'react';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import { ListInputItemOptions } from '@zonofi/seller-store';
-import SmartFilter from '../../SmartFilter/SmartFilter';
+// import {ListInputItemOptions} from '@zonofi/seller-store'
+import SmartFilter from '../../SmartFilter/SmartFilter'
+
 interface CustomerFiltersProps {
   startRecord: number;
   endRecord: number;

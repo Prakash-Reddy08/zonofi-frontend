@@ -13,7 +13,6 @@ import {
   CustomersIcon,
 } from '@zonofi/seller-components';
 import { AnalyticsService } from '@zonofi/seller-helpers';
-import { threadOperations, channelsOperations } from '@zonofi/seller-store';
 import {
   CustomersTabNavigator,
   LedgerTabNavigator,
@@ -186,7 +185,7 @@ const TabNavigator = (props: any) => {
         name="Customers"
         component={CustomersTabNavigator}
         listeners={{
-          tabPress: (e) => {},
+          tabPress: (e) => { },
         }}
         options={() => {
           return {
@@ -208,12 +207,10 @@ const TabNavigator = (props: any) => {
 
 const mapStateToTabProps = (state: any) => {
   const { userData } = state;
-  const threadCount = threadOperations.getTotalCountThreads();
-  const channelCount = channelsOperations.getTotalCountChannels();
+
   return {
     user: {},
-    threadCount,
-    channelCount,
+
   };
 };
 

@@ -8,6 +8,19 @@ import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   groupOperations,
+//   invitesOperations,
+//   linkedWorkspacesOperations,
+//   getPageNoChannels,
+//   hierarchyOperations,
+// } from '@zonofi/seller-store';
+
+
 import {
   addCustomerGroups,
   dispatch,
@@ -97,6 +110,7 @@ const AddCustomerGroups = (props) => {
     }
   }, [hiearachySubGroups]);
 
+
   const onAddGroup = async () => {
     setLoading(true);
     if (teamMemberPage === 'customer') {
@@ -116,36 +130,36 @@ const AddCustomerGroups = (props) => {
       });
       setLoading(false);
 
-      if (isWeb()) {
-        if (route?.params?.from === 'zonomoney') {
-          window.location.reload();
-          linkTo('/admin/payments/customers/list');
-        } else {
-          linkTo('/admin/invites/customers');
-        }
-      } else {
-        navigation.goBack();
-        navigation.goBack();
-      }
-    } else {
-      let body = {
-        customerGroups: [id],
-        inviteId: route?.params?.id,
-      };
-      await props.addGroupToTeams({
-        workspaceId: workspaceId,
-        body: body,
-      });
-      setLoading(false);
+  //     if (isWeb()) {
+  //       if (route?.params?.from === 'zonomoney') {
+  //         window.location.reload();
+  //         linkTo('/admin/payments/customers/list');
+  //       } else {
+  //         linkTo('/admin/invites/customers');
+  //       }
+  //     } else {
+  //       navigation.goBack();
+  //       navigation.goBack();
+  //     }
+  //   } else {
+  //     let body = {
+  //       customerGroups: [id],
+  //       inviteId: route?.params?.id,
+  //     };
+  //     await props.addGroupToTeams({
+  //       workspaceId: workspaceId,
+  //       body: body,
+  //     });
+  //     setLoading(false);
 
-      if (isWeb()) {
-        linkTo('/admin/teaminvites/sentTeamInvitesList');
-      } else {
-        navigation.goBack();
-        navigation.goBack();
-      }
-    }
-  };
+  //     if (isWeb()) {
+  //       linkTo('/admin/teaminvites/sentTeamInvitesList');
+  //     } else {
+  //       navigation.goBack();
+  //       navigation.goBack();
+  //     }
+  //   }
+  // };
 
   return (
     <View style={{ flex: 1 }}>
@@ -221,7 +235,7 @@ const AddCustomerGroups = (props) => {
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onAddGroup}
+                // onPress={onAddGroup}
               >
                 <Text
                   style={[
@@ -266,7 +280,7 @@ const AddCustomerGroups = (props) => {
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onAddGroup}
+                // onPress={onAddGroup}
               >
                 <Text
                   style={[
@@ -339,5 +353,6 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
 });
+
 
 export default AddCustomerGroups;

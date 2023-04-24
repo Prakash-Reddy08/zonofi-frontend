@@ -44,7 +44,10 @@ const CustomAvatar = (props) => {
     if (source.userID) {
       mediaItem.destination = 'users';
     }
-    mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
+
+    // removed seller store
+
+    // mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
   };
 
   const onSuccessWeb = (url) => {

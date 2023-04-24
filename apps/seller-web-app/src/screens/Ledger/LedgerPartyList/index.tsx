@@ -8,11 +8,14 @@ import {
 } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { LedgerPartyList } from '@zonofi/seller-components';
-import {
-  workspacesOperations,
-  userOperations,
-  linkedWorkspacesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   workspacesOperations,
+//   userOperations,
+//   linkedWorkspacesOperations,
+// } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 
 const LedgerPartyListLayout = (props) => {
@@ -49,29 +52,29 @@ const LedgerPartyListLayout = (props) => {
 };
 
 const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  //@ts-ignore
-  const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
+  // const user = userOperations.getUser();
+  // //@ts-ignore
+  // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // //@ts-ignore
+  // const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
 
-  return {
-    user,
-    recentlyViewedChannelId,
-    workspaceData,
-    principals:
-      workspaceData?.principals && workspaceData?.principals.length
-        ? //@ts-ignore
-          linkedWorkspacesOperations.getLinkedWorkspacesById(
-            workspaceData.principals
-          )
-        : [],
-  };
+  // return {
+  //   user,
+  //   recentlyViewedChannelId,
+  //   workspaceData,
+  //   principals:
+  //     workspaceData?.principals && workspaceData?.principals.length
+  //       ? //@ts-ignore
+  //         linkedWorkspacesOperations.getLinkedWorkspacesById(
+  //           workspaceData.principals
+  //         )
+  //       : [],
+  // };
 };
 
 const mapDispatchToProps = {
-  updateRecentlyViewedChannelInWorkspace:
-    workspacesOperations.updateRecentlyViewedChannelInWorkspace,
+  // updateRecentlyViewedChannelInWorkspace:
+  //   workspacesOperations.updateRecentlyViewedChannelInWorkspace,
 };
 
 export default connect(
