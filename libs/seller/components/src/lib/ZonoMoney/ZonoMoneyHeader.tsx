@@ -181,6 +181,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
+                  {zIndex: 200}
                 ]}
               >
                 Settlements
@@ -209,6 +210,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
+                  {zIndex: 200}
                 ]}
               >
                 Received

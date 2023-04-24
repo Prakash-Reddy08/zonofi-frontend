@@ -41,6 +41,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
         backgroundColor: Colors.zonoPrimaryDark,
         justifyContent: 'space-between',
         alignItems: 'center',
+        zIndex: -1,
         //height: '8.75%',
         width: '55%',
       }}

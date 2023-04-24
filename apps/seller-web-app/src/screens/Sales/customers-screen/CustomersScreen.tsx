@@ -114,7 +114,14 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         flex: 1,
       }}
     >
-      <View style={{ height: '7%', flexDirection: 'row', zIndex: 9999 }}>
+      <View
+        style={{
+          height: '5%',
+          flexDirection: 'row',
+          zIndex: 9999,
+          marginRight: 5,
+        }}
+      >
         <CustomerFilters
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}
@@ -138,7 +145,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           style={{
             display: 'flex',
             width: '100%',
-            height: '95%',
+            height: '92%',
           }}
         >
           <CustomersData customersList={customerList} />

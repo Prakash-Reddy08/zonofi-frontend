@@ -20,7 +20,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
-  retryPolicies: {},
+  retryPolicies: {}
 };
 
 export const miscellaneousSlice = createSlice({

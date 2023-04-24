@@ -288,6 +288,7 @@ const styles = EStyleSheet.create({
     backgroundColor: Colors.zonoPrimaryDark,
     justifyContent: 'flex-end',
     alignItems: 'center',
+    zIndex: -1,
     //height: '8.75%',
     width: '55%',
   },

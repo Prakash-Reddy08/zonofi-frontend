@@ -44,9 +44,9 @@ const SalesHeader = ({ disable = false }) => {
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
-  const ledger = route.name === 'ledger';
+  const ledger = route.name === 'ledgers';
   const invoices = route.name === 'invoices';
-  const customers = route.name === 'customers';
+  const customers = route.name === 'list';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [isSearchActive, setIsSearchActive] = useState(false);
@@ -55,6 +55,9 @@ const SalesHeader = ({ disable = false }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
   const navigateTo = (screen, params) => {
+    navigation.reset({
+      routes: [{ name: 'Sales' }],
+    });
     navigation.navigate(screen, params);
     setIsSearchActive(false);
     setText('');
@@ -211,7 +214,7 @@ const SalesHeader = ({ disable = false }) => {
                   navigateTo('customers');
                 })}
                 {tab('Ledgers', ledger, () => {
-                  navigateTo('ledger');
+                  navigateTo('ledgers');
                 })}
                 {tab('Orders', ordersApp, () => {
                   navigateTo('orders');
