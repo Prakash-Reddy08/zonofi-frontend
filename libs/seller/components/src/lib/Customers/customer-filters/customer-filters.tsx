@@ -1,37 +1,44 @@
-import {Text, View, TouchableOpacity} from 'react-native'
+import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import React from 'react'
+import React, { useContext } from 'react';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import {ListInputItemOptions} from '@zonofi/seller-store'
-import SmartFilter from '../../SmartFilter/SmartFilter'
+import { ListInputItemOptions } from '@zonofi/seller-store';
+import SmartFilter from '../../SmartFilter/SmartFilter';
+import { ThemeContext } from '@zonofi/shared';
 interface CustomerFiltersProps {
-  startRecord: number,
-  endRecord: number,
-  totalRecords: number,
-  onNextPage: any,
-  onPreviousPage: any,
-  setSelectedFilters?: any,
-  appliedFilters?: any,
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  onNextPage: any;
+  onPreviousPage: any;
+  setSelectedFilters?: any;
+  appliedFilters?: any;
 }
 
-export const CustomerFilters: React.FC<CustomerFiltersProps> = (
-  {
-    startRecord,
-    endRecord,
-    totalRecords,
-    onNextPage,
-    onPreviousPage,
-   }) => {
-    
-  const theme = useTheme() as any;
-  const { fontSize } = theme;
+export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
+  startRecord,
+  endRecord,
+  totalRecords,
+  onNextPage,
+  onPreviousPage,
+}) => {
+  const theme1 = useTheme() as any;
+  const { fontSize } = theme1;
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const getPagination = () => {
     return (
       <>
-        <Text style={[fontSize.p1, styles.totalRecordText]}>
+        <Text
+          style={[
+            fontSize.p1,
+            styles.totalRecordText,
+            { color: theme.text.primary },
+          ]}
+        >
           {`${startRecord}-${endRecord} of ${totalRecords}`}
         </Text>
         <TouchableOpacity
@@ -75,24 +82,25 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = (
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
-        justifyContent:  'flex-end',
+        // backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.table.linearGradient.primary,
+        justifyContent: 'flex-end',
         alignItems: 'center',
         width: '35%',
+        borderRadius: 10,
       }}
-  >
-    
-    {/* <SmartFilter 
+    >
+      {/* <SmartFilter 
       listInputItemOptions={[ListInputItemOptions.customers]}
       /> */}
-    {getPagination()}
-  </View>
-  )
-}
+      {getPagination()}
+    </View>
+  );
+};
 
 const styles = EStyleSheet.create({
   totalRecordText: {
-    color: 'white',
+    // color: 'white',
     textAlign: 'right',
     minWidth: 120,
   },
@@ -103,4 +111,4 @@ const styles = EStyleSheet.create({
   rightArrowStyle: {
     marginRight: 5,
   },
-})
+});

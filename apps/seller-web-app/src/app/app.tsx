@@ -9,7 +9,11 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
-import { SharedDataProvider, isWeb } from '@zonofi/shared';
+import {
+  SharedDataProvider,
+  isWeb,
+  ThemeContextProvider,
+} from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 
@@ -39,9 +43,11 @@ export default () => {
 
           <ReduxProvider store={store}>
             <PersistGate loading={null} persistor={persistor}>
-              <PaperProvider theme={ZonoDarkTheme}>
-                <Routes />
-              </PaperProvider>
+              <ThemeContextProvider>
+                <PaperProvider theme={ZonoDarkTheme}>
+                  <Routes />
+                </PaperProvider>
+              </ThemeContextProvider>
               <ToastComponent />
             </PersistGate>
           </ReduxProvider>

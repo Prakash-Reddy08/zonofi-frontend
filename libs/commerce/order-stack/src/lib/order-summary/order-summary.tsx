@@ -5,8 +5,9 @@ import {
   fontConfig,
   Pagination,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, StyleSheet } from 'react-native';
 import OrderSummaryItem from '../order-summary-item/order-summary-item';
 
@@ -46,21 +47,23 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   totalOrderValue,
   totalAmountSaved,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const data = [
     {
       text: Strings.TOTAL_ORDER_VALUE,
       value: currencyFormat.format(Number(totalOrderValue) / 100),
-      color: colors.white.color,
+      color: theme.status.default,
     },
     {
       text: Strings.TOTAL_ORDERS,
       value: totalOrders,
-      color: colors.persianOrange.color,
+      color: theme.status.neutral,
     },
     {
       text: Strings.TOTAL_AMOUNT_SAVED,
       value: currencyFormat.format(Number(totalAmountSaved) / 100),
-      color: colors.crayolaGreen.color,
+      color: theme.status.accent,
     },
   ];
   return (

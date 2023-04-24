@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useContext } from 'react';
 import { useTable, useSortBy, HeaderGroup } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../colors';
@@ -28,6 +28,7 @@ import {
   useLazyGetCommunicationTemplateQuery,
   useTriggerShareEventMutation,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -69,6 +70,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
 }) => {
   const [triggerShareEvent] = useTriggerShareEventMutation();
   const [isSearchView, setIsSearchView] = useState(false);
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [getCommunicationTemplate, communicationTemplate] =
     useLazyGetCommunicationTemplateQuery();
 
@@ -386,9 +390,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     display: 'flex',
                     backgroundColor:
                       row.original['id'] && hoveredItemId === row.original['id']
-                        ? '#2E2E34'
+                        ? theme.table.firstRow
                         : i % 2 === 1
-                        ? '#21222b'
+                        ? theme.table.secondRow
                         : '',
                     cursor: 'pointer',
                     marginLeft: '1%',

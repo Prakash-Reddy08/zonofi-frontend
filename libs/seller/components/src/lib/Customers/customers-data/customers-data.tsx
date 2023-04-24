@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
@@ -6,6 +6,8 @@ import { SVGS } from '../../Assets';
 import { Pressable, View, Text } from 'react-native';
 import ReactTable from '../../ReactTable';
 import { CustomerData } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface CustomerListProps {
   customersList?: CustomerData[];
@@ -18,6 +20,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  console.log(theme, 'theme');
   const renderGroups = (customerGroups) => {
     if (customerGroups.length) {
       return (
@@ -41,7 +46,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   borderRadius: 4,
                   border: `1px solid ${colors[index]}`,
                   padding: 4,
-                  backgroundColor: '#252d38',
+                  backgroundColor: theme.table.tag,
                   paddingTop: 4,
                   marginRight: 6,
                   marginTop: 4,
@@ -49,7 +54,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               >
                 <span
                   style={{
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                     fontSize: 10,
                     fontFamily: 'Fira Sans',
                     textAlign: 'center',
@@ -76,7 +81,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         >
           <span
             style={{
-              color: Colors.zonoWhite,
+              color: theme.text.primary,
               fontSize: 10,
               textAlign: 'center',
             }}
@@ -271,7 +276,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   fontFamily: 'Fira Sans',
                   fontWeight: 600,
                   fontSize: 16,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   width: '15rem',
                   maxWidth: '85%',
                   overflow: 'hidden',
@@ -290,12 +295,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     marginTop: 4,
                   }}
                 >
-                  <img src={SVGS.UserAddIcon} alt="user+" />
+                  {/* <img src={SVGS.UserAddIcon} alt="user+" /> */}
+                  <Icon
+                    type={'feather'}
+                    name={'user-plus'}
+                    size={12}
+                    color={theme.text.primary}
+                  />
                   <span
                     style={{
                       fontSize: 12,
                       fontFamily: 'Fira Sans',
-                      color: '#aaa',
+                      color: theme.text.primary,
                       marginLeft: 5,
                     }}
                   >
@@ -351,7 +362,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -365,7 +376,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                       fontFamily: 'Fira Sans',
                       fontSize: 14,
                       fontWeight: 500,
-                      color: Colors.zonoWhite,
+                      color: theme.text.primary,
                       textAlign: 'center',
                       width: '10rem',
                       flexWrap: 'wrap',
@@ -395,7 +406,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     style={{
                       fontSize: 12,
                       fontFamily: 'Fira Sans',
-                      color: Colors.zonoWhite,
+                      color: theme.text.primary,
                     }}
                   >
                     {customerCode}
@@ -449,7 +460,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >

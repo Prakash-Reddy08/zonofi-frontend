@@ -304,7 +304,7 @@ const OrdersAppWebView = (props) => {
             <View
               style={{
                 flex: 1,
-                backgroundColor: '#21222b',
+                // backgroundColor: '#21222b',
               }}
             >
               <IframeComm

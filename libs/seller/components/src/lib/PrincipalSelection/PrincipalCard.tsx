@@ -1,16 +1,19 @@
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import moment from 'moment';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const imageChar = (name) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const updateSelectedPrincipalData = () => {
     dispatch(
       updateSelectedPrincipal({
@@ -26,7 +29,12 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
 
   const renderHeader = () => {
     return (
-      <View style={styles.header}>
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: theme.principalHeader.header },
+        ]}
+      >
         <View
           style={{
             flexDirection: 'row',
@@ -56,10 +64,15 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
             //@ts-ignore
             style={{ cursor: 'pointer' }}
           >
-            <Text style={styles.headerLeft}>
+            <Text style={[styles.headerLeft, { color: theme.text.primary }]}>
               {principal?.spaceName ?? 'Unknown'}
             </Text>
-            <View style={styles.highLight} />
+            <View
+              style={[
+                styles.highLight,
+                { backgroundColor: theme.text.primary },
+              ]}
+            />
           </TouchableOpacity>
         </View>
         <View style={{ paddingRight: '4%', width: '50%' }}>
@@ -77,39 +90,116 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const renderInfo = (heading: string, value: string) => {
     return (
       <View>
-        <Text style={styles.headingText}>{heading}</Text>
-        <Text style={styles.valueText}>{value}</Text>
+        <Text style={[styles.headingText, { color: theme.text.primary }]}>
+          {heading}
+        </Text>
+        <Text style={[styles.valueText, { color: theme.text.primary }]}>
+          {value}
+        </Text>
       </View>
     );
   };
 
   const renderFooter = () => {
     return (
-      <View style={styles.footer}>
-        <View style={[styles.footerItem, { borderLeftColor: '#64E6BA' }]}>
-          <Text style={styles.footerText}>Orders</Text>
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: theme.linearGradient.primary,
+            borderColor: theme.principalHeader.border,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.footerItem,
+            {
+              backgroundColor: theme.principalHeader.header,
+              borderLeftColor: '#64E6BA',
+            },
+          ]}
+        >
+          <Text style={[styles.footerText, { color: theme.text.primary }]}>
+            Orders
+          </Text>
         </View>
-        <View style={[styles.footerItem, { borderLeftColor: '#E664C4' }]}>
-          <Text style={styles.footerText}>Ledger</Text>
+        <View
+          style={[
+            styles.footerItem,
+            {
+              backgroundColor: theme.principalHeader.header,
+              borderLeftColor: '#E664C4',
+            },
+          ]}
+        >
+          <Text style={[styles.footerText, { color: theme.text.primary }]}>
+            Ledger
+          </Text>
         </View>
-        <View style={[styles.footerItem, { borderLeftColor: '#0D717C' }]}>
-          <Text style={styles.footerText}>Products</Text>
+        <View
+          style={[
+            styles.footerItem,
+            {
+              backgroundColor: theme.principalHeader.header,
+              borderLeftColor: '#0D717C',
+            },
+          ]}
+        >
+          <Text style={[styles.footerText, { color: theme.text.primary }]}>
+            Products
+          </Text>
         </View>
-        <View style={[styles.footerItem, { borderLeftColor: '#E85B49' }]}>
-          <Text style={styles.footerText}>Schemes</Text>
+        <View
+          style={[
+            styles.footerItem,
+            {
+              backgroundColor: theme.principalHeader.header,
+              borderLeftColor: '#E85B49',
+            },
+          ]}
+        >
+          <Text style={[styles.footerText, { color: theme.text.primary }]}>
+            Schemes
+          </Text>
         </View>
-        <View style={[styles.footerItem, { borderLeftColor: '#648FE6' }]}>
-          <Text style={styles.footerText}>Tickets</Text>
+        <View
+          style={[
+            styles.footerItem,
+            {
+              backgroundColor: theme.principalHeader.header,
+              borderLeftColor: '#648FE6',
+            },
+          ]}
+        >
+          <Text style={[styles.footerText, { color: theme.text.primary }]}>
+            Tickets
+          </Text>
         </View>
-        <View style={[styles.footerItem, { borderLeftColor: '#E69464' }]}>
-          <Text style={styles.footerText}>Claims</Text>
+        <View
+          style={[
+            styles.footerItem,
+            {
+              backgroundColor: theme.principalHeader.header,
+              borderLeftColor: '#E69464',
+            },
+          ]}
+        >
+          <Text style={[styles.footerText, { color: theme.text.primary }]}>
+            Claims
+          </Text>
         </View>
       </View>
     );
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.principalHeader.foreground },
+      ]}
+    >
       {renderHeader()}
       <View
         style={{
@@ -164,7 +254,7 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#1A1B23',
+    // backgroundColor: '#1A1B23',
     borderRadius: 6,
     width: '31.5%',
     height: '50%',
@@ -175,7 +265,7 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     height: '20%',
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopLeftRadius: 6,
@@ -183,14 +273,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerLeft: {
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 16,
   },
   highLight: {
     height: 2,
-    backgroundColor: '#FFFFFF',
+    // backgroundColor: '#FFFFFF',
     marginTop: '3%',
   },
   headerRight: {
@@ -229,7 +319,7 @@ const styles = StyleSheet.create({
   headingText: {
     fontFamily: 'Fira Sans, Light',
     fontSize: 12,
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     letterSpacing: 1.2,
     opacity: 0.7,
   },
@@ -237,7 +327,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 14,
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
   },
   footer: {
     width: '92%',
@@ -249,10 +339,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     marginBottom: '2%',
-    borderColor: '#292A31',
+    // borderColor: '#292A31',
     paddingVertical: 9,
     paddingHorizontal: 13,
-    backgroundColor: '#21222B',
+    // backgroundColor: '#21222B',
     flexWrap: 'wrap',
   },
   footerItem: {
@@ -261,13 +351,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 5,
     paddingLeft: 5,
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     borderTopEndRadius: 3,
     borderBottomEndRadius: 3,
     borderLeftWidth: 2,
   },
   footerText: {
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     fontSize: 13,
     lineHeight: 21,
     fontFamily: 'Fira Sans',

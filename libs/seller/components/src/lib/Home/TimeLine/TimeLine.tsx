@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
@@ -15,6 +15,7 @@ import _ from 'lodash';
 import OnHoverScrollContainer, {
   ClassnameWrapper,
 } from '../../CustomScrollDiv';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface TimeLineProps {
   getEvents?: any;
@@ -34,6 +35,8 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   workspaceObject,
   events,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
   const [fetchEvents, response] = useLazyGetEventsQuery();
@@ -91,9 +94,13 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     }
   };
   return (
-    <View style={styles.container}>
-      <Text style={styles.headingText}>Live Feed</Text>
-      <Divider style={styles.divider} />
+    <View
+      style={[styles.container, { backgroundColor: theme.feed.background }]}
+    >
+      <Text style={[styles.headingText, { color: theme.text.primary }]}>
+        Live Feed
+      </Text>
+      {/* <Divider style={styles.divider} /> */}
       {/* <OnHoverScrollContainer
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
@@ -119,14 +126,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     height: '100vh',
     width: '100%',
-    backgroundColor: Colors.darkGunMetal,
+    // backgroundColor: Colors.darkGunMetal,
     margin: '1%',
     padding: '1%',
     paddingBottom: '3%',
     paddingTop: '3%',
   },
   headingText: {
-    color: Colors.white,
+    // color: Colors.white,
     fontSize: 14,
     fontFamily: 'Fira Sans',
     fontWeight: '600',

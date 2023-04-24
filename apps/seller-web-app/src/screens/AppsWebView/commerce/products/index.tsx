@@ -68,7 +68,7 @@ const CommerceProducts: React.FC = () => {
   }, [uploadResponse]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+    <View style={{ flex: 1 }}>
       <AppliedSmartFilterView />
       <Suspense
         fallback={

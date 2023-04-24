@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../Invoices/colors';
@@ -45,7 +45,11 @@ import {
   useTriggerShareEventMutation,
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { downloadText, getCSVDocumentAsync } from '@zonofi/shared';
+import {
+  downloadText,
+  getCSVDocumentAsync,
+  ThemeContext,
+} from '@zonofi/shared';
 import useSalesInvoicePage from './custom-hooks/getSalesInvoiceScreen';
 
 interface SelectState {
@@ -94,7 +98,8 @@ const SalesInvoiceScreen: React.FC = () => {
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [pendingAmount, setPendingAmount] = useState('');
   const [pendingAmountOperation, setPendingAmountOperation] = useState('');
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [sortValue, setSortValue] = useState({
     sortDirection: 'DESC',
     sortBy: 'invoiceDate',
@@ -514,13 +519,19 @@ const SalesInvoiceScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={[
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
+      ]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
-        width: '100%',
+        width: '99%',
         overflow: 'hidden',
         height: '100%',
+        marginHorizontal: 10,
+        marginTop: 20,
+        borderRadius: 10,
       }}
     >
       <View style={styles.summaryCard}>
@@ -544,7 +555,7 @@ const SalesInvoiceScreen: React.FC = () => {
             style={{
               fontFamily: 'Fira Sans',
               fontSize: 14,
-              color: Colors.zonoWhite,
+              color: theme.text.primary,
               marginRight: 10,
               marginBottom: 2,
             }}
@@ -582,6 +593,7 @@ const SalesInvoiceScreen: React.FC = () => {
           styles.invoiceTable,
           {
             height: '87%',
+            backgroundColor: theme.table.linearGradient.primary,
           },
         ]}
       >
@@ -772,7 +784,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
   },
   invoiceTable: {
-    backgroundColor: Colors.zonoBlackishShade,
+    // backgroundColor: Colors.zonoBlackishShade,
     overflow: 'scroll',
   },
 });

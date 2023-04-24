@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -19,20 +19,21 @@ import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
 import { useLazyGetCustomerTransactionsGraphDataQuery } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsGraphProps {
   workspaceID: string;
   date: any;
 }
-const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
-  workspaceID,
-  date
-}) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize, colors } = theme;
+const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
+  const theme1 = useTheme() as any;
+  const { fonts, fontSize, colors } = theme1;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [fetch] = useLazyGetCustomerTransactionsGraphDataQuery()
+  const [fetch] = useLazyGetCustomerTransactionsGraphDataQuery();
 
   const getPaymentsData = async () => {
     const payloadObj = {
@@ -49,8 +50,9 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
           duration: item?.xAxis ?? '',
           Payments: item?.valueTransactions ?? 0,
           count: item?.countTransactions ?? 0,
-          labelData: `${currencyFormat.format(item?.valueTransactions)} (${item?.countTransactions ?? 0
-            })`,
+          labelData: `${currencyFormat.format(item?.valueTransactions)} (${
+            item?.countTransactions ?? 0
+          })`,
         };
       });
       setData(items);
@@ -59,7 +61,6 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
       console.log(error);
       setIsLoading(false);
     }
-
   };
   useEffect(() => {
     if (workspaceID) {
@@ -76,7 +77,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
           y={y}
           fontSize={RFPercentage(0.5)}
           fontFamily="Fira Sans"
-          fill="#ffffff"
+          fill={theme.text.primary}
           textAnchor="left"
           dy={-4}
         >
@@ -93,13 +94,13 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
             borderRadius: 3,
             borderWidth: 1,
             padding: 3,
-            backgroundColor: '#373A46',
-            borderColor: '#ffffff',
+            backgroundColor: theme.graphs.header,
+            borderColor: theme.text.primary,
           }}
         >
           <text
             style={{
-              color: '#ffffff',
+              color: theme.text.primary,
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.5),
             }}
@@ -113,13 +114,21 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
     return null;
   };
   return (
-    <View style={styles.container}>
-      <View style={styles.heading}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.graphs.background,
+          borderColor: theme.graphs.border,
+        },
+      ]}
+    >
+      <View style={[styles.heading, { backgroundColor: theme.graphs.header }]}>
         <Text
           style={[
             fontSize.p1,
             fonts.medium,
-            { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
+            { color: theme.text.primary, marginLeft: '3%', fontWeight: 'bold' },
           ]}
         >
           Payments
@@ -152,7 +161,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
                 type="category"
                 interval={0}
                 fontSize={RFPercentage(0.5)}
-                stroke="#ffffff"
+                stroke={theme.text.primary}
                 fontFamily="Fira Sans"
                 tick={{ width: 120 }}
               />
@@ -160,7 +169,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
                 tickLine={false}
                 dataKey="Payments"
                 fontSize={RFPercentage(0.5)}
-                stroke="#ffffff"
+                stroke={theme.text.primary}
                 fontFamily="Fira Sans"
                 axisLine={false}
                 type="number"
@@ -169,7 +178,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
 
               <Bar
                 dataKey="Payments"
-                fill="#46917C"
+                fill={theme.graphs.stroke}
                 barSize={16}
                 isAnimationActive={false}
               >
@@ -207,7 +216,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    backgroundColor: '#1A1B23',
+    // backgroundColor: '#1A1B23',
     borderRadius: 6,
     width: '49.2%',
     height: '100%',
@@ -217,7 +226,7 @@ const styles = EStyleSheet.create({
   heading: {
     width: '100%',
     height: '17%',
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     justifyContent: 'center',
     alignContent: 'flex-start',
     borderTopLeftRadius: 6,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
@@ -46,6 +46,7 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
+import { ThemeContext } from '@zonofi/shared';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -70,7 +71,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   useEffect(() => {
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
@@ -366,11 +368,18 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
     >
       <Popup
         trigger={
-          <View style={styles.filterButton}>
+          <View
+            style={[
+              styles.filterButton,
+              { backgroundColor: theme.filter.background },
+            ]}
+          >
             <View style={{ paddingRight: 6 }}>
               <FilterIcon />
             </View>
-            <Text style={styles.lightText}>Filter</Text>
+            <Text style={[styles.lightText, { color: theme.filter.text }]}>
+              Filter
+            </Text>
           </View>
         }
         on={'click'}
@@ -401,7 +410,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    backgroundColor: colors.onyx,
+    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -414,7 +423,7 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.white,
+    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,

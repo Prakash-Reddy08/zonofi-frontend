@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
-import { colors, fontConfig, Strings, Pagination } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  Strings,
+  Pagination,
+  ThemeContext,
+} from '@zonofi/shared';
 import { SVGS } from '../assets';
 import SearchBar from '../search-bar/search-bar';
 import StatusFilter, { StatusFilters } from '../status-filter/status-filter';
@@ -73,24 +79,35 @@ export const Header: React.FC<HeaderProps> = ({
   navBack,
   allowPagination = true,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.table.card }]}>
       <View style={styles.rowContainer}>
         <View style={styles.row}>
           {navBack && (
             <Icon
               type="ionicon"
               name="chevron-back"
-              color={'white'}
+              color={theme.text.primary}
               size={25}
               onPress={navBack}
             />
           )}
-          <Text style={styles.headingText}>{title}</Text>
+          <Text style={[styles.headingText, { color: theme.text.primary }]}>
+            {title}
+          </Text>
           {totalRecords ? (
-            <View style={styles.recordsTagContainer}>
+            <View
+              style={[
+                styles.recordsTagContainer,
+                { backgroundColor: theme.tag },
+              ]}
+            >
               <Text style={styles.regularText}>{Strings.TOTAL_RECORDS}</Text>
-              <Text style={styles.boldText}>{totalRecords}</Text>
+              <Text style={[styles.boldText, { color: theme.text.primary }]}>
+                {totalRecords}
+              </Text>
             </View>
           ) : (
             <View />
@@ -153,7 +170,8 @@ export const Header: React.FC<HeaderProps> = ({
             </Text>
             <Text
               style={{
-                color: colors.white.color,
+                // color: colors.white.color,
+                color: theme.text.primary,
                 fontSize: 16,
                 ...fontConfig.default.regular,
               }}
@@ -228,10 +246,11 @@ export const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
     paddingHorizontal: '1%',
     paddingVertical: '1%',
     zIndex: 9999,
+    borderRadius: 10,
   },
   rowContainer: {
     flexDirection: 'row',
@@ -245,10 +264,10 @@ const styles = StyleSheet.create({
   headingText: {
     ...fontConfig.default.regular,
     fontSize: 22,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
   recordsTagContainer: {
-    backgroundColor: colors.charlestonGreen.tertiary,
+    // backgroundColor: colors.charlestonGreen.tertiary,
     flexDirection: 'row',
     marginLeft: 14,
     borderRadius: 4,
@@ -262,7 +281,7 @@ const styles = StyleSheet.create({
     lineHeight: 28,
   },
   boldText: {
-    color: colors.white.color,
+    // color: colors.white.color,
     fontSize: 12,
     ...fontConfig.default.semiBold,
     lineHeight: 28,

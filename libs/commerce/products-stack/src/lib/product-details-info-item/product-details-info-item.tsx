@@ -1,5 +1,6 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 import { Text, View, StyleSheet } from 'react-native';
 export interface ProductDetailsItemInfoProps {
   title: any;
@@ -9,10 +10,12 @@ export const ProductDetailsItemInfo: React.FC<ProductDetailsItemInfoProps> = ({
   title,
   value,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.header}>
       <Text style={styles.title}>{title}</Text>
-      <Text style={styles.value}>{value}</Text>
+      <Text style={[styles.value, { color: theme.text.primary }]}>{value}</Text>
     </View>
   );
 };
@@ -31,7 +34,7 @@ const styles = StyleSheet.create({
   value: {
     ...fontConfig.default.regular,
     fontSize: 14,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
 });
 

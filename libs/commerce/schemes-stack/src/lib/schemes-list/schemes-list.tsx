@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { Pressable, View } from 'react-native';
@@ -8,6 +8,7 @@ import {
   fontConfig,
   ReactTable,
   SchemeTypes,
+  ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -22,6 +23,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
   onOpenDrawer,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -111,7 +114,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.promotionCode ?? '-'}
@@ -152,7 +155,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {val}
@@ -173,7 +176,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -198,7 +201,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.name?.includes(' ')
@@ -228,7 +231,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -256,7 +259,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -280,7 +283,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -306,7 +309,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -328,7 +331,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               style={{
                 ...fontConfig.default.regular,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -360,7 +363,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 alignItems: 'center',
                 alignSelf: 'center',
                 borderRadius: '4px',
-                backgroundColor: colors.gunMetal.primary,
+                backgroundColor: theme.table.tag,
                 fontSize: 11,
                 ...fontConfig.default.semiBold,
                 color: colors.manatee.color,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   View,
@@ -12,10 +12,11 @@ import {
   dispatch,
   SelectedPrincipal,
   updateSelectedPrincipal,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -31,9 +32,12 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
 }) => {
   const [showDropdown, setShowDropdown] = React.useState(false);
   const handlePress = () => setShowDropdown(!showDropdown);
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View
+      style={[styles.container, { backgroundColor: theme.dropDown.background }]}
+    >
       <View style={styles.accordian}>
         <Pressable
           style={styles.dropDownContainer}
@@ -58,7 +62,9 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                 1
               )}
             />
-            <Text style={styles.selectedText}>
+            <Text
+              style={[styles.selectedText, { color: theme.text.secondary }]}
+            >
               {disableDropDown
                 ? customerName
                 : selectedLinkedWorkSpace?.spaceName}
@@ -74,7 +80,10 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="always"
               nestedScrollEnabled={true}
-              style={styles.dropDown}
+              style={[
+                styles.dropDown,
+                { backgroundColor: theme.dropDown.background },
+              ]}
             >
               {linkedWorkSpaces?.map((item, index) => {
                 return (
@@ -102,7 +111,17 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                       source={item.icon ?? ''}
                       title={imageTitle(item.spaceName, 1)}
                     />
-                    <Text style={styles.selectedText}>{item.spaceName}</Text>
+                    <Text
+                      style={[
+                        styles.selectedText,
+                        {
+                          color: theme.text.secondary,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ]}
+                    >
+                      {item.spaceName}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -116,11 +135,14 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
 
 const styles = EStyleSheet.create({
   container: {
-    backgroundColor: '#2D2F39',
-    width: '100%',
+    // backgroundColor: '#2D2F39',
+    width: '98%',
     height: '7%',
     minHeight: '68rem',
     zIndex: 9999,
+    borderRadius: 10,
+    marginVertical: 10,
+    marginLeft: 20,
   },
   accordian: {
     width: '13.5%',
@@ -141,7 +163,7 @@ const styles = EStyleSheet.create({
     zIndex: 99999,
   },
   dropDown: {
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
     width: '100%',
@@ -160,8 +182,6 @@ const styles = EStyleSheet.create({
     fontSize: '14rem',
     lineHeight: '17rem',
     fontWeight: 600,
-    color: '#ffffff',
-    fontFamily: 'Fira Sans',
   },
   avatar: {
     width: 30,

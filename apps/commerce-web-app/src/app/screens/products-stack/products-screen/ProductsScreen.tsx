@@ -1,5 +1,9 @@
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import {
+  LinearGradientCard,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   ProductDetailsDrawer,
   ProductsDisplayList,
@@ -23,6 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Header } from '@zonofi/commerce-design-system';
 import { View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface ProductsScreenProps {}
 
@@ -41,6 +46,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const getData = (filter: {
     facetFilter: ProductFacetFilter[];
     divisionIdFilter: string[];
@@ -174,11 +181,16 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [createProduct]);
 
   return (
-    <>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    >
       <LinearGradientCard
         cardStyle={{
-          width: '100%',
-          height: '100%',
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginTop: editIcon ? 20 : 10,
         }}
       >
         {submitResponse?.isLoading ? (
@@ -202,18 +214,20 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 }
               />
             ) : (
-              <Header
-                title={'Products View'}
-                allowSearch={false}
-                totalRecords={submitResponse.data?.total ?? 0}
-                pageNo={pageNo}
-                setPageNo={setPageNo}
-                startRecord={submitResponse?.data?.startRecord ?? 0}
-                endRecord={submitResponse?.data?.endRecord ?? 0}
-                lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
-                allowDateFilter={false}
-                allowFilter={false}
-              />
+              <View style={{ margin: 10 }}>
+                <Header
+                  title={'Products View'}
+                  allowSearch={false}
+                  totalRecords={submitResponse.data?.total ?? 0}
+                  pageNo={pageNo}
+                  setPageNo={setPageNo}
+                  startRecord={submitResponse?.data?.startRecord ?? 0}
+                  endRecord={submitResponse?.data?.endRecord ?? 0}
+                  lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+                  allowDateFilter={false}
+                  allowFilter={false}
+                />
+              </View>
             )}
             <div
               style={{
@@ -244,6 +258,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         editableView={editableView}
         createProduct={createProduct}
       />
-    </>
+    </LinearGradient>
   );
 };

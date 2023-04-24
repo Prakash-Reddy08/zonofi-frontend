@@ -264,7 +264,13 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   ];
 
   return (
-    <View style={{ height: '85%' }}>
+    <View
+      style={{
+        height: '85%',
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
+      }}
+    >
       <ReactTable
         columns={columns}
         data={ledgers ?? []}

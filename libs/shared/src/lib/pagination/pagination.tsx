@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -21,11 +21,13 @@ export const Pagination: React.FC<PaginationProps> = ({
   setPageNo,
   lastPage,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.container}>
       {totalRecords !== 0 && (
         <>
-          <Text style={styles.text}>
+          <Text style={[styles.text, { color: theme.text.primary }]}>
             {`${startRecord} - ${endRecord} of ${totalRecords}`}
           </Text>
           <TouchableOpacity
@@ -62,7 +64,7 @@ const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center', height: 20 },
   text: {
     fontSize: 14,
-    color: colors.white.color,
+    // color: colors.white.color,
     ...fontConfig.default.regular,
   },
 });

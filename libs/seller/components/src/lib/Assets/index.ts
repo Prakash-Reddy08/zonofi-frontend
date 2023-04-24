@@ -81,6 +81,7 @@ import UploadInvoiceHistory from './svgs/uploadInvoiceHistory.svg';
 import UserLogo from './svgs/userLogo.svg';
 import User from './svgs/user.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
+import UserAdd from './svgs/userAddBlack.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
 import Zono_Money_Icon from './svgs/Zono_Money_Icon.svg';
@@ -186,6 +187,7 @@ export const SVGS = {
   User: User,
   UserLogo: UserLogo,
   UserAddIcon: UserAddIcon,
+  UserAdd: UserAdd,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
   ZonoMoneyIcon: Zono_Money_Icon,

@@ -23,10 +23,11 @@ import {
   ErrorVariants,
   fontConfig,
   SelectDropDown,
+  ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, TouchableOpacity, View, Text, Modal } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -77,6 +78,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   enableIcon,
   createProduct,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [productDetails, setProductDetails] =
     useState<ProductDetailsInputData>(emptyState);
   const [productData, setProductData] =
@@ -636,7 +639,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               <Icon
                 name="inbox"
                 type="antdesign"
-                color={colors.white.color}
+                color={theme.text.primary}
                 size={24}
               />
             )
@@ -713,7 +716,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                       type={'feather'}
                       name={'edit-2'}
                       size={11}
-                      color={'#FFFFFF'}
+                      color={theme.text.primary}
                       onPress={() => setVisible(obj.id.toString())}
                       style={{ alignSelf: 'center' }}
                     />
@@ -723,7 +726,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                       type={'antdesign'}
                       name={'delete'}
                       size={11}
-                      color={'#FFFFFF'}
+                      color={theme.text.primary}
                       onPress={() => {
                         setTimeout(() => {
                           onDeleteFacet(obj?.id?.toString(), obj?.name);
@@ -785,10 +788,19 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           setProductData(emptyState);
         }}
         direction="right"
-        style={styles.drawer}
+        style={
+          // styles.drawer,
+          {
+            backgroundColor: theme.drawer.background,
+            width: '35%',
+            // backgroundColor: colors.darkGunmetal.color,
+            zIndex: 999999,
+            // paddingHorizontal: '3%',
+          }
+        }
         overlayOpacity={0.2}
       >
-        <View style={styles.flex}>
+        <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
           {editableView ? (
             <CreateProductHeader
               enable={enableIcon}
@@ -808,23 +820,34 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           <Divider style={styles.divider} />
           {!enableIcon ? (
             <View style={styles.productName}>
-              <Text style={styles.regular}>{productDetails?.title}</Text>
+              <Text style={[styles.regular, { color: theme.text.primary }]}>
+                {productDetails?.title}
+              </Text>
             </View>
           ) : (
             <>
               {!editableView ? (
                 <View style={styles.productName}>
-                  <Text style={styles.regular}>{productDetails?.title}</Text>
+                  <Text style={[styles.regular, { color: theme.text.primary }]}>
+                    {productDetails?.title}
+                  </Text>
                 </View>
               ) : (
                 <View style={styles.productName}>
-                  <Text style={styles.regular}>{productDetails?.title}</Text>
+                  <Text style={[styles.regular, { color: theme.text.primary }]}>
+                    {productDetails?.title}
+                  </Text>
                 </View>
               )}
             </>
           )}
         </View>
-        <View style={styles.container}>
+        <View
+          style={[
+            styles.container,
+            { backgroundColor: theme.drawer.background },
+          ]}
+        >
           <TabNavigator TabList={editableView ? tabs : tabs.slice(0, 2)} />
         </View>
       </Drawer>
@@ -847,7 +870,7 @@ const styles = StyleSheet.create({
   },
   drawer: {
     width: '35%',
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
     zIndex: 999999,
     paddingHorizontal: '3%',
   },
@@ -860,7 +883,7 @@ const styles = StyleSheet.create({
   regular: {
     fontSize: 20,
     ...fontConfig.default.regular,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
   divider: {
     height: 2,
@@ -890,7 +913,7 @@ const styles = StyleSheet.create({
     height: 19,
     width: 24,
     display: 'flex',
-    color: colors.white.color,
+    // color: colors.white.color,
     justifyContent: 'center',
     alignItems: 'center',
   },

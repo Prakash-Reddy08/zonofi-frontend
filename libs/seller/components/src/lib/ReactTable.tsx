@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
+import { ThemeContext } from '@zonofi/shared';
 
 const ReactTable = (props) => {
   const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
       columns,
@@ -27,7 +31,15 @@ const ReactTable = (props) => {
             ))}
           </tr>
         ))}
-        <div style={{ border: '0.2px solid #292933', marginTop: 10 }} />
+        <div
+          style={{
+            borderWidth: 0.2,
+            borderStyle: 'solid',
+            backgroundColor: theme.table.highlight,
+            borderColor: theme.table.highlight,
+            marginTop: 10,
+          }}
+        />
       </thead>
 
       <tbody
@@ -49,10 +61,10 @@ const ReactTable = (props) => {
               style={{
                 backgroundColor:
                   hoveredItemId === rowId
-                    ? '#1b1c24'
+                    ? theme.table.firstRow
                     : evenRow
                     ? null
-                    : 'rgb(33, 34, 43)',
+                    : theme.table.secondRow,
                 // : '#21222B',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -83,7 +95,7 @@ const ReactTable = (props) => {
                 return (
                   <td
                     style={{
-                      color: 'white',
+                      color: theme.text.primary,
                       justifyContent: 'center',
                       alignItems: 'center',
                       paddingTop: padding,

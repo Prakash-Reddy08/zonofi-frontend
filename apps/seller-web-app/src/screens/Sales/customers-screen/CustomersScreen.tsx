@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
 import { View } from 'react-native';
@@ -14,10 +14,13 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface CustomersScreenProps {}
 
 const Customers: React.FC<CustomersScreenProps> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
@@ -107,43 +110,57 @@ const Customers: React.FC<CustomersScreenProps> = () => {
 
   return (
     <LinearGradient
-      colors={['#21222b', '#000000']}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        flex: 1,
-      }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
-      <View style={{ height: '7%', flexDirection: 'row', zIndex: 9999 }}>
-        <CustomerFilters
-          onNextPage={onNextPage}
-          onPreviousPage={onPreviousPage}
-          startRecord={startRecord}
-          endRecord={endRecord}
-          totalRecords={totalCount}
-        />
-      </View>
-      <AppliedSmartFilterView />
-      {isLoading ? (
-        <View style={{ flex: 1, height: '100vh' }}>
-          <ActivityIndicator
-            color={'#9295A5'}
-            animating
-            size={'large'}
-            style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+      <LinearGradient
+        colors={[
+          theme.table.linearGradient.primary,
+          theme.table.linearGradient.secondary,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
+          flex: 1,
+          marginHorizontal: 10,
+          marginTop: 20,
+          borderRadius: 10,
+        }}
+      >
+        <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}>
+          <CustomerFilters
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
           />
         </View>
-      ) : (
-        <View
-          style={{
-            display: 'flex',
-            width: '100%',
-            height: '95%',
-          }}
-        >
-          <CustomersData customersList={customerList} />
-        </View>
-      )}
+        <AppliedSmartFilterView />
+        {isLoading ? (
+          <View style={{ flex: 1, height: '100vh' }}>
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            />
+          </View>
+        ) : (
+          <View
+            style={{
+              display: 'flex',
+              width: '100%',
+              height: '95%',
+            }}
+          >
+            <CustomersData customersList={customerList} />
+          </View>
+        )}
+      </LinearGradient>
     </LinearGradient>
   );
 };

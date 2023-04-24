@@ -1,6 +1,6 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -9,6 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
 
 const CommerceSchemes: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -23,15 +24,20 @@ const CommerceSchemes: React.FC = () => {
     async () => await import('commerce-web-app/Module')
   );
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={{ flex: 1 }}>
+    <LinearGradient
+      style={{ flex: 1 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    >
       <View style={{ flexDirection: 'row', flex: 1 }}>
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1, flexDirection: 'row' }}>
             <View
               style={{
                 flex: 1,
-                backgroundColor: '#21222b',
+                // backgroundColor: '#21222b',
               }}
             >
               <Suspense
@@ -42,7 +48,11 @@ const CommerceSchemes: React.FC = () => {
                 }
               >
                 <View
-                  style={{ flex: 1, backgroundColor: '#000000', height: 600 }}
+                  style={{
+                    flex: 1,
+                    // backgroundColor: '#000000',
+                    height: 600,
+                  }}
                 >
                   <CommerceWebApp
                     token={token}
@@ -64,7 +74,7 @@ const CommerceSchemes: React.FC = () => {
           </View>
         </View>
       </View>
-    </View>
+    </LinearGradient>
   );
 };
 

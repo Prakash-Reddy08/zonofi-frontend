@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import moment from 'moment';
 import { StyleSheet, Text } from 'react-native';
 import { Button } from 'react-native-paper';
@@ -8,7 +8,11 @@ import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.css';
-import { colors, getCurrentFinancialYearDates } from '@zonofi/shared';
+import {
+  colors,
+  getCurrentFinancialYearDates,
+  ThemeContext,
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CalendarProps {
@@ -29,7 +33,8 @@ export const Calendar: React.FC<CalendarProps> = ({
   const fiscalEnd = new Date(
     moment(fiscalYear.fiscalEnd, 'DD/MM/YYYY').toISOString()
   );
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
     startDate: startDate,
     endDate: endDate,
@@ -68,9 +73,9 @@ export const Calendar: React.FC<CalendarProps> = ({
         className="dateRangeInput"
         style={{
           width: '20.5rem',
-          backgroundColor: colors.darkGunmetal.color,
+          backgroundColor: theme.calendar.background,
           borderWidth: 1,
-          borderColor: colors.onyx.color,
+          borderColor: theme.calendar.border,
           borderRadius: '6px',
           display: 'flex',
           justifyContent: 'space-between',

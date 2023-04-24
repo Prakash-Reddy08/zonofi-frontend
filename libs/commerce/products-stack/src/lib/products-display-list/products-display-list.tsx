@@ -4,9 +4,9 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ReactTable, titleTruncate } from '@zonofi/shared';
+import { ReactTable, ThemeContext, titleTruncate } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 export interface ProductsDisplayListProps {
@@ -26,6 +26,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
 }) => {
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const columns = [
     {
       id: 'sku-code',
@@ -412,7 +414,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   type={'feather'}
                   name={'edit-2'}
                   size={20}
-                  color={'#FFFFFF'}
+                  color={theme.text.primary}
                   onPress={() => {
                     setIsOpen(true);
                     setEditableView(true);
@@ -460,6 +462,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       style={{
         height: '100%',
         marginTop: '1%',
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
       }}
     >
       <ReactTable

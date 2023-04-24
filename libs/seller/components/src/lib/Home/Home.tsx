@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -37,8 +37,12 @@ import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
+import { ThemeContext } from '@zonofi/shared';
+import { Button } from 'react-native-paper';
 
 const Home = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme, toggleTheme } = currentTheme;
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvites, teamInvitesresponse] = useLazyGetTeamInviteQuery();
   const events = useAppSelector(getEvents);
@@ -134,7 +138,7 @@ const Home = () => {
   console.log(selectedLinkedWorkSpace, 'selectedLinkedWorkSpace');
   return (
     <LinearGradient
-      colors={['#21222B', '#000000']}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradientStyle}
@@ -147,6 +151,17 @@ const Home = () => {
           customerName={workspace?.spaceName}
         />
 
+        <View style={styles.linearGradient}>
+          <Button
+            uppercase={false}
+            style={[{ backgroundColor: 'grey' }]}
+            onPress={() => toggleTheme()}
+          >
+            <Text style={[{ color: 'white', letterSpacing: 0 }]}>
+              Swap Theme
+            </Text>
+          </Button>
+        </View>
         <div
           style={{
             display: 'flex',
@@ -179,7 +194,17 @@ const Home = () => {
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.textView}>
-                      <Text style={styles.text}>Principal Ledger</Text>
+                      <Text
+                        style={[
+                          styles.text,
+                          {
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.bold.fontFamily,
+                          },
+                        ]}
+                      >
+                        Principal Ledger
+                      </Text>
                     </View>
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
@@ -209,7 +234,12 @@ const Home = () => {
                 <>
                   <View style={styles.DateSelector}>
                     <View style={styles.zonoView}>
-                      <Text style={styles.zonoMoneyText}>
+                      <Text
+                        style={[
+                          styles.zonoMoneyText,
+                          { color: theme.text.primary },
+                        ]}
+                      >
                         zono.money Dashboard
                       </Text>
                     </View>
@@ -227,7 +257,12 @@ const Home = () => {
                       selectedDay={getDateRangeString()}
                     />
                   </View>
-                  <View style={styles.highLight} />
+                  <View
+                    style={[
+                      styles.highLight,
+                      { backgroundColor: theme.highlight.primary },
+                    ]}
+                  />
                   <View style={styles.graphViewOne}>
                     <InvoicesGraph workspaceID={workspace?.id} date={date} />
                     <PaymentsGraph workspaceID={workspace?.id} date={date} />
@@ -306,8 +341,8 @@ const styles = EStyleSheet.create({
   },
   text: {
     fontSize: 14,
-    fontFamily: 'Fira Sans, SemiBold',
-    color: '#FFFFFF',
+    // fontFamily: 'Fira Sans, SemiBold',
+    // color: '#FFFFFF',
     fontWeight: 'bold',
   },
   ledger: {
@@ -350,7 +385,7 @@ const styles = EStyleSheet.create({
   },
   highLight: {
     height: 2,
-    backgroundColor: '#292933',
+    // backgroundColor: '#292933',
     width: '100%',
     marginBottom: '1%',
   },
@@ -362,7 +397,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans, SemiBold',
     fontSize: 14,
     lineHeight: 30,
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
   },
   zonoView: {
     marginTop: '3.5%',

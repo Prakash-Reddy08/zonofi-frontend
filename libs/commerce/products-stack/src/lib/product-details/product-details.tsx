@@ -1,8 +1,13 @@
 import { AccordionList } from '@zonofi/commerce-design-system';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
-import { colors, DropDownOptions, fontConfig } from '@zonofi/shared';
+import {
+  colors,
+  DropDownOptions,
+  fontConfig,
+  ThemeContext,
+} from '@zonofi/shared';
 import { style } from 'd3';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { emptyState } from '../product-details-drawer/product-details-drawer';
 import ProductDetailsItemInfo from '../product-details-info-item/product-details-info-item';
@@ -27,10 +32,16 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   taxResponse,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const ProductDetailsList = [
     {
       title: 'Description',
-      contents: <Text style={styles.text}>{productDetails?.description}</Text>,
+      contents: (
+        <Text style={[styles.text, { color: theme.text.primary }]}>
+          {productDetails?.description}
+        </Text>
+      ),
     },
     {
       title: 'Identifiers',
@@ -102,7 +113,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14,
     ...fontConfig.default.regular,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
   identifiers: {
     flexDirection: 'row',

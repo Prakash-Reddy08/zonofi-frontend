@@ -1,5 +1,5 @@
 //@ts-nocheck
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useContext } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -32,11 +32,11 @@ import {
   useAppSelector,
   clearFilters,
 } from '@zonofi/seller-rtk-store';
-
+import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
   const ref = useRef();
-  const theme = useTheme();
-  const { fonts, fontSize } = theme;
+  const theme1 = useTheme();
+  const { fonts, fontSize } = theme1;
   const route = useRoute();
   const linkTo = useLinkTo();
   const navigation = useNavigation();
@@ -56,6 +56,9 @@ const SalesHeader = ({ disable = false }) => {
   const [text, setText] = useState('');
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   // const {
   //   dispatchAppliedFilters,
   //   selectCommerceRoute,
@@ -253,128 +256,135 @@ const SalesHeader = ({ disable = false }) => {
   };
 
   return (
-    <View style={styles.mainView}>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+    >
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          width: '97%',
-          alignItems: 'center',
-        }}
+        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
       >
-        <Animated.View>
-          <View style={[styles.animatedMainView]}>
-            {backbutton && (
-              <Pressable
-                onPress={() => navigation.goBack()}
-                style={{
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon
-                  name="chevron-back"
-                  type="ionicon"
-                  color={'#ffffff'}
-                  size={32}
-                  style={{ alignItems: 'center', justifyContent: 'center' }}
-                />
-              </Pressable>
-            )}
-            {disable ? (
-              <View style={[styles.tabView, { width: '50rem' }]}>
-                {tab('Customers', customers, () => {}, disable)}
-                {tab('Ledgers', ledger, () => {}, disable)}
-                {tab('Orders', ordersApp, () => {}, disable)}
-                {tab('Invoices', invoices, () => {}, disable)}
-                {tab('Products', products, () => {}, disable)}
-                {tab('Schemes', schemesApp, () => {}, disable)}
-              </View>
-            ) : (
-              <View style={styles.tabView}>
-                {tab('Customers', customers, () => {
-                  navigateTo('customers');
-                })}
-                {tab('Ledgers', ledger, () => {
-                  navigateTo('ledger');
-                })}
-                {tab('Orders', ordersApp, () => {
-                  navigateTo('orders');
-                })}
-                {tab('Invoices', invoices, () => {
-                  navigateTo('invoices');
-                })}
-                {tab('Products', products, () => {
-                  navigateTo('products');
-                })}
-                {tab('Schemes', schemesApp, () => {
-                  navigateTo('schemes');
-                })}
-              </View>
-            )}
-          </View>
-        </Animated.View>
-        {customers && (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <SmartFilter
-              listInputItemOptions={[
-                ListInputItemOptions.customers,
-                ListInputItemOptions.routes,
-                ListInputItemOptions.divisions,
-              ]}
-              stringInputItemOptions={[
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ]}
-              salesPage={true}
-            />
-          </View>
-        )}
-        {products && (
-          <View
-            style={{
-              flexDirection: 'row',
-              // marginHorizontal: '3%',
-              alignItems: 'center',
-            }}
-          >
-            {!isSearchActive ? (
-              <>
-                <TouchableOpacity
-                  onPress={() => {
-                    setIsSearchActive(true);
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '97%',
+            alignItems: 'center',
+          }}
+        >
+          <Animated.View>
+            <View style={[styles.animatedMainView]}>
+              {backbutton && (
+                <Pressable
+                  onPress={() => navigation.goBack()}
+                  style={{
+                    justifyContent: 'center',
                   }}
-                  style={styles.searchButton}
                 >
-                  <img src={SVGS.SearchIcon} />
-                </TouchableOpacity>
-                <SmartFilter
-                  listInputItemOptions={[ListInputItemOptions.products]}
-                  salesPage={true}
-                />
-                <TouchableOpacity
-                  onPress={() => dispatch(updateCreateProduct(true))}
-                >
-                  <LinearGradient
-                    colors={['#49CCA0', '#00AA70']}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 1 }}
-                    style={styles.container}
+                  <Icon
+                    name="chevron-back"
+                    type="ionicon"
+                    color={'#ffffff'}
+                    size={32}
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
+                  />
+                </Pressable>
+              )}
+              {disable ? (
+                <View style={[styles.tabView, { width: '50rem' }]}>
+                  {tab('Customers', customers, () => {}, disable)}
+                  {tab('Ledgers', ledger, () => {}, disable)}
+                  {tab('Orders', ordersApp, () => {}, disable)}
+                  {tab('Invoices', invoices, () => {}, disable)}
+                  {tab('Products', products, () => {}, disable)}
+                  {tab('Schemes', schemesApp, () => {}, disable)}
+                </View>
+              ) : (
+                <View style={styles.tabView}>
+                  {tab('Customers', customers, () => {
+                    navigateTo('customers');
+                  })}
+                  {tab('Ledgers', ledger, () => {
+                    navigateTo('ledger');
+                  })}
+                  {tab('Orders', ordersApp, () => {
+                    navigateTo('orders');
+                  })}
+                  {tab('Invoices', invoices, () => {
+                    navigateTo('invoices');
+                  })}
+                  {tab('Products', products, () => {
+                    navigateTo('products');
+                  })}
+                  {tab('Schemes', schemesApp, () => {
+                    navigateTo('schemes');
+                  })}
+                </View>
+              )}
+            </View>
+          </Animated.View>
+          {customers && (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              <SmartFilter
+                listInputItemOptions={[
+                  ListInputItemOptions.customers,
+                  ListInputItemOptions.routes,
+                  ListInputItemOptions.divisions,
+                ]}
+                stringInputItemOptions={[
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ]}
+                salesPage={true}
+              />
+            </View>
+          )}
+          {products && (
+            <View
+              style={{
+                flexDirection: 'row',
+                // marginHorizontal: '3%',
+                alignItems: 'center',
+              }}
+            >
+              {!isSearchActive ? (
+                <>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setIsSearchActive(true);
+                    }}
+                    style={styles.searchButton}
                   >
-                    <Text style={styles.text}>Create</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </>
-            ) : (
-              renderSearch()
-            )}
-          </View>
-        )}
-        {/* {ordersApp && buttonVariant !== '' && (
+                    <img src={SVGS.SearchIcon} />
+                  </TouchableOpacity>
+                  <SmartFilter
+                    listInputItemOptions={[ListInputItemOptions.products]}
+                    salesPage={true}
+                  />
+                  <TouchableOpacity
+                    onPress={() => dispatch(updateCreateProduct(true))}
+                  >
+                    <LinearGradient
+                      colors={['#49CCA0', '#00AA70']}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.container}
+                    >
+                      <Text style={styles.text}>Create</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                renderSearch()
+              )}
+            </View>
+          )}
+          {/* {ordersApp && buttonVariant !== '' && (
           <TouchableOpacity
             style={{
               backgroundColor: '#5BBE84',
@@ -400,69 +410,70 @@ const SalesHeader = ({ disable = false }) => {
             )}
           </TouchableOpacity>
         )} */}
-        {invoices && (
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '25%',
-              justifyContent: 'space-between',
-            }}
-          >
-            <SmartFilter
-              listInputItemOptions={[
-                ListInputItemOptions.customers,
-                ListInputItemOptions.routes,
-              ]}
-              stringInputItemOptions={[StringInputItemOptions.customerCode]}
-            />
-            <SalesInvoiceDateFilter />
-          </View>
-        )}
-      </View>
-      <Popup
-        ref={ref}
-        trigger={
-          <View style={styles.optionsButton}>
-            <Icon
-              type={'entypo'}
-              name={'dots-three-vertical'}
-              color={'#9295A5'}
-              size={18}
-            />
-          </View>
-        }
-        on={['click']}
-        position={['bottom center', 'top center']}
-        closeOnDocumentClick
-        arrowStyle={{ color: '#34353e' }}
-        closeOnEscape
-      >
-        <View
-          style={{
-            backgroundColor: '#34353e',
-            paddingHorizontal: 20,
-            paddingVertical: 10,
-          }}
-        >
-          <TouchableOpacity
-            onPress={() => {
-              navigateTo('settings');
-              ref?.current?.close();
-            }}
-          >
-            <Text
+          {invoices && (
+            <View
               style={{
-                color: 'white',
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
+                flexDirection: 'row',
+                width: '25%',
+                justifyContent: 'space-between',
               }}
             >
-              Settings
-            </Text>
-          </TouchableOpacity>
+              <SmartFilter
+                listInputItemOptions={[
+                  ListInputItemOptions.customers,
+                  ListInputItemOptions.routes,
+                ]}
+                stringInputItemOptions={[StringInputItemOptions.customerCode]}
+              />
+              <SalesInvoiceDateFilter />
+            </View>
+          )}
         </View>
-      </Popup>
-    </View>
+        <Popup
+          ref={ref}
+          trigger={
+            <View style={styles.optionsButton}>
+              <Icon
+                type={'entypo'}
+                name={'dots-three-vertical'}
+                color={'#9295A5'}
+                size={18}
+              />
+            </View>
+          }
+          on={['click']}
+          position={['bottom center', 'top center']}
+          closeOnDocumentClick
+          arrowStyle={{ color: '#34353e' }}
+          closeOnEscape
+        >
+          <View
+            style={{
+              backgroundColor: '#34353e',
+              paddingHorizontal: 20,
+              paddingVertical: 10,
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                navigateTo('settings');
+                ref?.current?.close();
+              }}
+            >
+              <Text
+                style={{
+                  color: 'white',
+                  fontSize: 14,
+                  fontFamily: 'Fira Sans',
+                }}
+              >
+                Settings
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </Popup>
+      </View>
+    </LinearGradient>
   );
 };
 
@@ -472,7 +483,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '8vh',
+    height: '6vh',
   },
   tabView: {
     flexDirection: 'row',
@@ -496,11 +507,13 @@ const styles = EStyleSheet.create({
   },
   mainView: {
     flexDirection: 'row',
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '100%',
+    width: '99%',
     height: '100%',
+    borderRadius: 10,
+    margin: 10,
   },
   text: {
     fontSize: 12,

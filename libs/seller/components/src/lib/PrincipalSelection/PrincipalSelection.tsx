@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -14,6 +14,7 @@ import {
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const PrincipalSelectionScreen = () => {
   const route = useRoute();
@@ -26,6 +27,8 @@ const PrincipalSelectionScreen = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
       await getCustomerSummary(workspaceId);
@@ -80,9 +83,24 @@ const PrincipalSelectionScreen = () => {
   }, []);
 
   return (
-    <View style={styles.mainView}>
-      <View style={styles.header}>
-        <Text style={styles.topTitle}>Select a party</Text>
+    <View
+      style={[
+        styles.mainView,
+        {
+          backgroundColor: theme.linearGradient.primary,
+          borderRadius: 10,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: theme.principalHeader.background },
+        ]}
+      >
+        <Text style={[styles.topTitle, { color: theme.text.primary }]}>
+          Select a party
+        </Text>
         <Text style={styles.subTitle}>
           View Transaction Details For Individual Firms
         </Text>
@@ -114,15 +132,19 @@ const PrincipalSelectionScreen = () => {
 
 const styles = EStyleSheet.create({
   mainView: {
-    height: '100%',
-    width: '100%',
+    height: '99%',
+    width: '99%',
+    marginHorizontal: 10,
   },
   header: {
     height: '8.75%',
-    width: '100%',
+    width: '99%',
     justifyContent: 'center',
     paddingLeft: 20,
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginTop: 10,
   },
   bodyStyle: {
     height: '91.25%',
@@ -136,7 +158,7 @@ const styles = EStyleSheet.create({
     width: '100%',
   },
   topTitle: {
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     fontSize: '18rem',
     lineHeight: '15rem',
     fontFamily: 'Fira Sans',
