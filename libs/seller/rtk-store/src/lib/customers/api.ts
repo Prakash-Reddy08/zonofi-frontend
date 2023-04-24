@@ -240,16 +240,14 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
-    updateMobileNumber: builder.mutation<
-      UpdateMobileNumberResponse,
-      UpdateMobileNumberRequest
-    >({
+    updateMobileNumber: builder.mutation<string, UpdateMobileNumberRequest>({
       query(params: UpdateMobileNumberRequest) {
         const { inviteId, ...bodyObject } = params;
         return {
           url: `customers/edit/${inviteId}`,
           method: 'PUT',
           body: bodyObject,
+          responseHandler: (response) => response.text(),
         };
       },
     }),
