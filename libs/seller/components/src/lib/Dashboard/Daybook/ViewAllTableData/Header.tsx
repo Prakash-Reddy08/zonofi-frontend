@@ -35,8 +35,9 @@ const Header = ({
   const navigation = useNavigation()
   
   const goBack = () => {
+
     //@ts-ignore
-    navigation?.navigate('reports')
+    navigation?.navigate('App', { screen: 'reports' });
   }
   const downloadButton = (text, download) => {
     return (

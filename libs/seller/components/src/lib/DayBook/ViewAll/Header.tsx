@@ -38,7 +38,8 @@ const Header = ({ title, ...props }) => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const goBack = () => {
-    window.history.back();
+    //@ts-ignore
+    navigation?.navigate('App', { screen: 'reports' });
   };
   const navigateDaybookPage = () => {
     updateDaybookFilterInfo();
