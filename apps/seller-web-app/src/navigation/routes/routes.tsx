@@ -1011,7 +1011,7 @@ const renderAppSidebar = (
   let currentPath = !_.isUndefined(route?.params?.screen)
     ? route?.params?.screen
     : window.location.pathname;
-  if (!currentPath) {
+  if (currentPath === '/login' || !!_.isUndefined(currentPath)) {
     currentPath = 'home';
   }
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
