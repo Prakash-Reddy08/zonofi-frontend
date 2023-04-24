@@ -1,6 +1,9 @@
 // @ts-nocheck
 import moment from 'moment';
-import { contactsOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { contactsOperations } from '@zonofi/seller-store';
 
 export default class HistorySpecialMessageProcessor {
   constructor(
@@ -48,9 +51,9 @@ export default class HistorySpecialMessageProcessor {
 
     let modifiedContact = { ...user, avatar: user.profile_pic };
 
-    let existingContact =
-      this.contacts[user.id] || contactsOperations.getContactById(user.id);
-    this.contacts[user.id] = { ...existingContact, ...modifiedContact };
+    // let existingContact =
+    //   this.contacts[user.id] || contactsOperations.getContactById(user.id);
+    // this.contacts[user.id] = { ...existingContact, ...modifiedContact };
   };
 
   handleCTLG = () => {

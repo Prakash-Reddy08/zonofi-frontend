@@ -13,13 +13,16 @@ import moment from 'moment';
 import _groupBy from 'lodash/groupBy';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { DatePickerModal } from 'react-native-paper-dates';
-import {
-  chequeBookOperations,
-  userOperations,
-  workspacesOperations,
-  linkedWorkspacesOperations,
-  downloadsOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   chequeBookOperations,
+//   userOperations,
+//   workspacesOperations,
+//   linkedWorkspacesOperations,
+//   downloadsOperations,
+// } from '@zonofi/seller-store';
 import _ from 'lodash';
 import DateRangeTab from './DateRangeTab';
 import Header from './header';
@@ -42,15 +45,15 @@ const ChequeBookDetails = (props) => {
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
-  const {
-    workspaceData,
-    linkedWorkSpaceData,
-    downloadChequeBookReports,
-    pendingLedgerDownloadTasks,
-    chequeItems,
-    getChequeBookReports,
-    searchChequeBookReports,
-  } = props;
+  // const {
+  //   workspaceData,
+  //   linkedWorkSpaceData,
+  //   downloadChequeBookReports,
+  //   pendingLedgerDownloadTasks,
+  //   chequeItems,
+  //   getChequeBookReports,
+  //   searchChequeBookReports,
+  // } = props;
 
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
 
@@ -82,51 +85,51 @@ const ChequeBookDetails = (props) => {
   const filterArray = Array.from(selectedFilter.keys());
   const flatListRef = useRef(null);
 
-  useEffect(() => {
-    console.log('useEffect 1', 12345);
-    if (!isSearchOpen || filterArray.length) {
-      buildData();
-    }
-  }, [startDate, endDate, selectedFilter, isSearchOpen]);
+  // useEffect(() => {
+  //   console.log('useEffect 1', 12345);
+  //   if (!isSearchOpen || filterArray.length) {
+  //     buildData();
+  //   }
+  // }, [startDate, endDate, selectedFilter, isSearchOpen]);
 
   useEffect(() => {
     setEndDate(getInitialEndDate);
     setStartDate(getInitialStartDate);
   }, [tabIndex]);
 
-  useEffect(() => {
-    if (searchText.length > 2) onSearchCheque();
-  }, [searchText]);
+  // useEffect(() => {
+  //   if (searchText.length > 2) onSearchCheque();
+  // }, [searchText]);
 
-  const buildData = () => {
-    console.log('buildData', 12345);
-    handleChequeTransactions();
-  };
+  // const buildData = () => {
+  //   console.log('buildData', 12345);
+  //   handleChequeTransactions();
+  // };
 
-  const onSearchCheque = async () => {
-    setPageNo(1);
-    const body = {
-      workspaceId: workspaceData.id,
-      // chequeNo: `${searchText}`,
-      searchKey: searchText,
-      partyWorkspaceId,
-      partyType,
-      pageNo: 1,
-      pageSize: 10,
-    };
-    AnalyticsService.logEvent({
-      category: 'ChequeBook',
-      action: 'cheque_search_go_clicked',
-    });
-    console.log('onSearchCheque', body);
-    try {
-      const response = await searchChequeBookReports(body);
-      setStopFetching(false);
-      setIsLoading(false);
-    } catch (error) {
-      setIsLoading(false);
-    }
-  };
+  // const onSearchCheque = async () => {
+  //   setPageNo(1);
+  //   const body = {
+  //     workspaceId: workspaceData.id,
+  //     // chequeNo: `${searchText}`,
+  //     searchKey: searchText,
+  //     partyWorkspaceId,
+  //     partyType,
+  //     pageNo: 1,
+  //     pageSize: 10,
+  //   };
+  //   AnalyticsService.logEvent({
+  //     category: 'ChequeBook',
+  //     action: 'cheque_search_go_clicked',
+  //   });
+  //   console.log('onSearchCheque', body);
+  //   try {
+  //     const response = await searchChequeBookReports(body);
+  //     setStopFetching(false);
+  //     setIsLoading(false);
+  //   } catch (error) {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   useEffect(() => {
     BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
@@ -146,37 +149,37 @@ const ChequeBookDetails = (props) => {
     return true;
   };
 
-  const handleDownload = () => {
-    downloadChequeBookReports({
-      workspaceId: workspaceData.id,
-      downloadContentType: 'csv',
-      partyWorkspaceId,
-      partyType,
-      fromDate: moment(startDate).format('DD/MM/YYYY'),
-      toDate: moment(endDate).format('DD/MM/YYYY'),
-    });
-  };
+  // const handleDownload = () => {
+  //   downloadChequeBookReports({
+  //     workspaceId: workspaceData.id,
+  //     downloadContentType: 'csv',
+  //     partyWorkspaceId,
+  //     partyType,
+  //     fromDate: moment(startDate).format('DD/MM/YYYY'),
+  //     toDate: moment(endDate).format('DD/MM/YYYY'),
+  //   });
+  // };
 
   const onChangeText = (text) => {
     setSearchText(text);
   };
 
-  const onFilterSelection = (item) => {
-    console.log('onFilterSelection', item);
-    let oldSelectedFilter = new Map(selectedFilter);
-    if (oldSelectedFilter.get(`${item.type}`)) {
-      oldSelectedFilter.delete(`${item.type}`);
-    } else {
-      oldSelectedFilter.set(`${item.type}`, item.name);
-    }
-    console.log('oldSelectedFilter', oldSelectedFilter);
-    setPageNo(1);
-    setSelectedFilter(oldSelectedFilter);
-    AnalyticsService.logEvent({
-      category: 'ChequeBook',
-      action: 'cheque_filter_selected',
-    });
-  };
+  // const onFilterSelection = (item) => {
+  //   console.log('onFilterSelection', item);
+  //   let oldSelectedFilter = new Map(selectedFilter);
+  //   if (oldSelectedFilter.get(`${item.type}`)) {
+  //     oldSelectedFilter.delete(`${item.type}`);
+  //   } else {
+  //     oldSelectedFilter.set(`${item.type}`, item.name);
+  //   }
+  //   console.log('oldSelectedFilter', oldSelectedFilter);
+  //   setPageNo(1);
+  //   setSelectedFilter(oldSelectedFilter);
+  //   AnalyticsService.logEvent({
+  //     category: 'ChequeBook',
+  //     action: 'cheque_filter_selected',
+  //   });
+  // };
 
   // Date Range Modal
   const onDismiss = React.useCallback(() => {
@@ -207,65 +210,65 @@ const ChequeBookDetails = (props) => {
     [setOpenDateRange, setRange]
   );
 
-  const handleChequeTransactions = async () => {
-    try {
-      let payloadObj = {
-        workspaceId: workspaceData.id,
-        pageNo,
-        pageSize: 10,
-        partyWorkspaceId,
-        partyType,
-      };
-      console.log(
-        'handleChequeTransactions',
-        payloadObj,
-        tabIndex,
-        selectedFilter.size
-      );
-      if (selectedFilter.size) {
-        //@ts-ignore
-        payloadObj.filter = JSON.stringify({
-          PaymentStatus: Array.from(selectedFilter.keys()),
-        });
-      }
-      if (tabIndex === 0) {
-        //@ts-ignore
-        payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
-        //@ts-ignore
-        payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
-      } else {
-        //@ts-ignore
-        payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
-        //@ts-ignore
-        payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
-      }
+  // const handleChequeTransactions = async () => {
+  //   try {
+  //     let payloadObj = {
+  //       workspaceId: workspaceData.id,
+  //       pageNo,
+  //       pageSize: 10,
+  //       partyWorkspaceId,
+  //       partyType,
+  //     };
+  //     console.log(
+  //       'handleChequeTransactions',
+  //       payloadObj,
+  //       tabIndex,
+  //       selectedFilter.size
+  //     );
+  //     if (selectedFilter.size) {
+  //       //@ts-ignore
+  //       payloadObj.filter = JSON.stringify({
+  //         PaymentStatus: Array.from(selectedFilter.keys()),
+  //       });
+  //     }
+  //     if (tabIndex === 0) {
+  //       //@ts-ignore
+  //       payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
+  //       //@ts-ignore
+  //       payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
+  //     } else {
+  //       //@ts-ignore
+  //       payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
+  //       //@ts-ignore
+  //       payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
+  //     }
 
-      const response = await getChequeBookReports(payloadObj);
+  //     const response = await getChequeBookReports(payloadObj);
 
-      if (response) {
-        if (response.data.records.length) {
-          setStopFetching(true);
-        } else {
-          setStopFetching(false);
-        }
-        setIsLoading(false);
-      } else {
-        setStopFetching(false);
-        setIsLoading(false);
-      }
-    } catch (error) {
-      setIsLoading(false);
-    }
-  };
+  //     if (response) {
+  //       if (response.data.records.length) {
+  //         setStopFetching(true);
+  //       } else {
+  //         setStopFetching(false);
+  //       }
+  //       setIsLoading(false);
+  //     } else {
+  //       setStopFetching(false);
+  //       setIsLoading(false);
+  //     }
+  //   } catch (error) {
+  //     setIsLoading(false);
+  //   }
+  // };
 
-  const onPagination = () => {
-    console.log('onPagination', stopFetching);
-    if (stopFetching) {
-      setIsLoading(true);
-      setPageNo(pageNo + 1);
-      handleChequeTransactions();
-    }
-  };
+  // const onPagination = () => {
+  //   console.log('onPagination', stopFetching);
+  //   if (stopFetching) {
+  //     setIsLoading(true);
+  //     setPageNo(pageNo + 1);
+  //     handleChequeTransactions();
+  //   }
+  // };
 
   const dateTab = () => {
     return (
@@ -282,7 +285,7 @@ const ChequeBookDetails = (props) => {
 
   return (
     <View style={{ flex: 1 }}>
-      {!isSearchOpen ? (
+      {/* {!isSearchOpen ? (
         <Header
           searchOpen={() => {
             setIsSearchOpen(true);
@@ -438,8 +441,8 @@ const ChequeBookDetails = (props) => {
             />
           </View>
         }
-      </View>
-      {!chequeItems.length && (
+      </View> */}
+      {/* {!chequeItems.length && (
         <Text
           style={[
             fonts.regular,
@@ -449,7 +452,7 @@ const ChequeBookDetails = (props) => {
         >
           There are no cheques present
         </Text>
-      )}
+      )} */}
 
       {
         //Todo
@@ -504,29 +507,29 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = (state, props) => {
   // console.log('Testing complete state', state);
-  const id = props.route?.params?.id ?? '';
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaceData =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(id);
-  const pendingLedgerDownloadTasks =
-    downloadsOperations.getPendingChequeDownloadTasks(id);
-  const chequeItems = chequeBookOperations.getChequeBookGroupBy({});
-  console.log(chequeItems, 'chequeDataSearch');
-  return {
-    workspaceData,
-    linkedWorkSpaceData,
-    pendingLedgerDownloadTasks,
-    chequeItems,
-  };
+  // const id = props.route?.params?.id ?? '';
+  // const user = userOperations.getUser();
+  // //@ts-ignore
+  // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // const linkedWorkSpaceData =
+  //   //@ts-ignore
+  //   linkedWorkspacesOperations.getLinkedWorkspaceById(id);
+  // const pendingLedgerDownloadTasks =
+  //   downloadsOperations.getPendingChequeDownloadTasks(id);
+  // const chequeItems = chequeBookOperations.getChequeBookGroupBy({});
+  // console.log(chequeItems, 'chequeDataSearch');
+  // return {
+  //   workspaceData,
+  //   linkedWorkSpaceData,
+  //   pendingLedgerDownloadTasks,
+  //   chequeItems,
+  // };
 };
 
 const mapDispatchToProps = {
-  getChequeBookReports: chequeBookOperations.getChequeBookReports,
-  searchChequeBookReports: chequeBookOperations.searchChequeBookReports,
-  downloadChequeBookReports: chequeBookOperations.downloadChequeBookReports,
+  // getChequeBookReports: chequeBookOperations.getChequeBookReports,
+  // searchChequeBookReports: chequeBookOperations.searchChequeBookReports,
+  // downloadChequeBookReports: chequeBookOperations.downloadChequeBookReports,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ChequeBookDetails);

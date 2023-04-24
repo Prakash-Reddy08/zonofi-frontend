@@ -6,29 +6,32 @@ import { useLinkTo } from '@react-navigation/native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
-import {
-  userOperations,
-  channelsOperations,
-  ChannelPayload,
-  UserPayload,
-  sessionOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   channelsOperations,
+//   ChannelPayload,
+//   UserPayload,
+//   sessionOperations,
+// } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 import ChannelsList from './ChannelsList';
 import _isEmpty from 'lodash/isEmpty';
 
-interface NewChatProps {
-  channels: ChannelPayload[];
-  navigation: any;
-  route: any;
-  userData: UserPayload;
-  urlParams: any;
-  closeNewChatModal: Function;
-}
+// interface NewChatProps {
+//   channels: ChannelPayload[];
+//   navigation: any;
+//   route: any;
+//   userData: UserPayload;
+//   urlParams: any;
+//   closeNewChatModal: Function;
+// }
 
 const isWebPlatform = isWeb();
 
-const NewChatContainer = (props: NewChatProps) => {
+const NewChatContainer = (props) => {
   const { channels, route, userData, urlParams } = props;
   const [selectedChannels, setSelectedChannels] = useState(new Map());
   const theme = useTheme() as any;
@@ -37,11 +40,11 @@ const NewChatContainer = (props: NewChatProps) => {
   console.log('props', props.navigation, props.route);
 
   const onChannelClicked = (item) => {
-    let newChannel = new Map();
+    // let newChannel = new Map();
 
-    newChannel.set(`${item.id}`, item);
+    // newChannel.set(`${item.id}`, item);
 
-    setSelectedChannels(newChannel);
+    // setSelectedChannels(newChannel);
   };
 
   const onNewChatClick = async () => {
@@ -102,16 +105,16 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = (state) => {
-  let user = userOperations.getUser();
-  let channels = channelsOperations.getChannelsByRecency(user.workspaceId);
-  return {
-    userData: user,
-    channels,
-  };
+  // let user = userOperations.getUser();
+  // let channels = channelsOperations.getChannelsByRecency(user.workspaceId);
+  // return {
+  //   userData: user,
+  //   channels,
+  // };
 };
 
 const mapDispatchToProps = {
-  closeNewChatModal: sessionOperations.writeSessionData,
+  // closeNewChatModal: sessionOperations.writeSessionData,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(NewChatContainer);

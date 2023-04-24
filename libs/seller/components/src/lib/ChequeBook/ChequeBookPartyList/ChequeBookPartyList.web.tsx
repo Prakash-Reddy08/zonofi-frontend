@@ -12,18 +12,21 @@ import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import Header from './Header.web';
 import ListItem from './ListItem.web';
-import {
-  userOperations,
-  workspacesOperations,
-  sessionOperations,
-  ledgerOperations,
-  dispatch,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   workspacesOperations,
+//   sessionOperations,
+//   ledgerOperations,
+//   dispatch,
+// } from '@zonofi/seller-store';
 import { PrincipalEmptyIcon, CustomersEmptyIcon } from '../../Icons';
 import LedgerFloatingNav from '../../Ledger/LedgerFloatingNav';
 
 const ChequeBookPartyList = (props) => {
-  const { workspaceData, getLedgerPartyList } = props;
+  // const { workspaceData, getLedgerPartyList } = props;
   const theme = useTheme() as any;
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
@@ -41,34 +44,34 @@ const ChequeBookPartyList = (props) => {
   }, [isFocused, tabIndex, isSearchOpen, searchString]);
 
   const buildData = async () => {
-    try {
-      dispatch(
-        sessionOperations.writeSessionData({
-          param: 'isLedgerFetching',
-          value: true,
-        })
-      );
-      console.log('workspaceData', workspaceData);
-      const payload: any = {
-        workspaceId: workspaceData.id,
-      };
-      setShowSearchCount(false);
-      if (searchString.length) {
-        setShowSearchCount(true);
-        payload.searchKey = searchString;
-      }
-      const response: any = await getLedgerPartyList(payload);
-      console.log('response', response.data);
-      setData(response.data);
-      dispatch(
-        sessionOperations.writeSessionData({
-          param: 'isLedgerFetching',
-          value: false,
-        })
-      );
-    } catch (error) {
-      console.log('error');
-    }
+    // try {
+    //   dispatch(
+    //     sessionOperations.writeSessionData({
+    //       param: 'isLedgerFetching',
+    //       value: true,
+    //     })
+    //   );
+    //   console.log('workspaceData', workspaceData);
+    //   const payload: any = {
+    //     workspaceId: workspaceData.id,
+    //   };
+    //   setShowSearchCount(false);
+    //   if (searchString.length) {
+    //     setShowSearchCount(true);
+    //     payload.searchKey = searchString;
+    //   }
+    //   const response: any = await getLedgerPartyList(payload);
+    //   console.log('response', response.data);
+    //   setData(response.data);
+    //   dispatch(
+    //     sessionOperations.writeSessionData({
+    //       param: 'isLedgerFetching',
+    //       value: false,
+    //     })
+    //   );
+    // } catch (error) {
+    //   console.log('error');
+    // }
   };
 
   const onPressChannel = (id, partyType) => {
@@ -370,16 +373,16 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    workspaceData,
-  };
+  // let user = userOperations.getUser();
+  // //@ts-ignore
+  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // return {
+  //   workspaceData,
+  // };
 };
 
 const mapDispatchToProps = {
-  getLedgerPartyList: ledgerOperations.getLedgerPartyList,
+  // getLedgerPartyList: ledgerOperations.getLedgerPartyList,
 };
 
 export default connect(

@@ -5,7 +5,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
-import { onBoardingOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { onBoardingOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { envConfig } from '@zonofi/seller-helpers';
@@ -18,7 +21,7 @@ const ExistingWorkspace = (props) => {
     setIsWorkspaceExists,
     spaceName,
     userData,
-    processingAfterVerifyOtp,
+    // processingAfterVerifyOtp,
     invite,
   } = props;
   const theme = useTheme();
@@ -38,7 +41,7 @@ const ExistingWorkspace = (props) => {
     });
     if (response.status === 200) {
       delete userData?.data?.worspace;
-      await processingAfterVerifyOtp(userData);
+      // await processingAfterVerifyOtp(userData);
     }
   };
   return (
@@ -172,7 +175,7 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  processingAfterVerifyOtp: onBoardingOperations.processingAfterVerifyOtp,
+  // processingAfterVerifyOtp: onBoardingOperations.processingAfterVerifyOtp,
 };
 
 export default connect(null, mapDispatchToProps)(ExistingWorkspace);

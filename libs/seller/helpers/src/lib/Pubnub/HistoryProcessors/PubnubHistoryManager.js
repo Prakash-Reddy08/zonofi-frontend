@@ -1,14 +1,17 @@
 /* eslint-disable arrow-parens */
 import HistoryChatMessageProcessor from './HistoryChatMessageProcessor';
-import {
-  threadOperations,
-  mediaOperations,
-  messagesOperations,
-  channelsOperations,
-  contactsOperations,
-  userOperations,
-  dispatch,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   threadOperations,
+//   mediaOperations,
+//   messagesOperations,
+//   channelsOperations,
+//   contactsOperations,
+//   userOperations,
+//   dispatch,
+// } from '@zonofi/seller-store';
 
 export default class PubNubHistoryManager {
   constructor(messages, userId) {
@@ -19,9 +22,9 @@ export default class PubNubHistoryManager {
     this.messagesMap = {};
     this.isFirstTime = true;
     this.messages = messages;
-    this.latestMessageTime = [
-      userOperations.getUser().lastMessageTimetoken ?? 0,
-    ];
+    // this.latestMessageTime = [
+    //   userOperations.getUser().lastMessageTimetoken ?? 0,
+    // ];
   }
   updateData = () => {
     console.log(
@@ -79,44 +82,44 @@ export default class PubNubHistoryManager {
     let channelNameThread =
       channelTypeCheck && finalMessages[0]?.user?.firstName;
 
-    dispatch(mediaOperations.updateMediaItems(finalMedia));
-    const thread = threadOperations.getThreadsById(channels[0]?.id);
-    if (channelTypeCheck && thread) {
-      if (thread) {
-        dispatch(threadOperations.updateThreads(channels));
-      } else {
-        let threadObj = {
-          id: channels[0].id,
-          channelName: channelNameThread,
-          unreadMessageCount: 0,
-          linkedWorkspaceId: null,
-          accessType: 'PVT',
-          profilePic: null,
-          contentType: null,
-          isDefault: false,
-          customerGroupId: null,
-          groupsId: null,
-          appId: null,
-          parentChannelId: null,
-          channelType: 'TH',
-          channelSubType: 'THT',
-          membersCount: { count: 2 },
-        };
-        dispatch(threadOperations.updateThread(threadObj));
-      }
-    }
+    // dispatch(mediaOperations.updateMediaItems(finalMedia));
+    // const thread = threadOperations.getThreadsById(channels[0]?.id);
+    // if (channelTypeCheck && thread) {
+    //   if (thread) {
+    //     dispatch(threadOperations.updateThreads(channels));
+    //   } else {
+    //     let threadObj = {
+    //       id: channels[0].id,
+    //       channelName: channelNameThread,
+    //       unreadMessageCount: 0,
+    //       linkedWorkspaceId: null,
+    //       accessType: 'PVT',
+    //       profilePic: null,
+    //       contentType: null,
+    //       isDefault: false,
+    //       customerGroupId: null,
+    //       groupsId: null,
+    //       appId: null,
+    //       parentChannelId: null,
+    //       channelType: 'TH',
+    //       channelSubType: 'THT',
+    //       membersCount: { count: 2 },
+    //     };
+    //     dispatch(threadOperations.updateThread(threadObj));
+    //   }
+    // }
 
-    if (!channelTypeCheck) {
-      dispatch(channelsOperations.updateChannels(channels));
-    }
+    // if (!channelTypeCheck) {
+    //   dispatch(channelsOperations.updateChannels(channels));
+    // }
 
-    dispatch(contactsOperations.updateContacts(contacts));
-    dispatch(
-      messagesOperations.updateMessagesWithoutChannelID({
-        messages: finalMessages,
-      })
-    );
-    dispatch(userOperations.updateLastMessageTimetoken(user));
+    // dispatch(contactsOperations.updateContacts(contacts));
+    // dispatch(
+    //   messagesOperations.updateMessagesWithoutChannelID({
+    //     messages: finalMessages,
+    //   })
+    // );
+    // dispatch(userOperations.updateLastMessageTimetoken(user));
   };
 
   processMessage = (msg, timetoken) => {

@@ -3,7 +3,10 @@ import { Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { getInvoicePaymentStatusAsset } from '../helpers';
-import { InvoicesEntity } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
@@ -24,7 +27,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.INVOICE_DATE}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      // InvoicesEntity
+      accessor: (data) => {
         return (
           <View style={styles.flexAlignCenter}>
             <div
@@ -54,7 +58,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.INVOICE_NUMBER}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return <Text style={styles.textAccessor}>{data.docNumber}</Text>;
       },
       alignment: 'flex-end',
@@ -66,7 +71,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.CUSTOMER_NAME}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {data.customerName.length > 0 ? data.customerName : '-'}
@@ -82,7 +88,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.DUE_ON}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      // InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {data.dueDate ? moment(data.dueDate).format('Do MMM, YYYY') : ''}
@@ -97,7 +104,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.AMOUNT}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {currencyFormat.format(data.invoiceAmount)}
@@ -112,7 +120,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.AMOUNT_PAID}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {data?.paidAmount === 0
@@ -129,7 +138,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.PAYMENT_ID}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <View
             style={{
@@ -176,7 +186,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.STATUS}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         let isOverDue =
           (data.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
             data.invoiceStatus ===

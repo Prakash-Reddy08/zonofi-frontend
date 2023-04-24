@@ -6,10 +6,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../Web/Avtar';
 import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-helpers';
-import {
-  threadOperations,
-  unreadMessegeCountThread,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   threadOperations,
+//   unreadMessegeCountThread,
+// } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
 
@@ -17,9 +20,9 @@ const ThreadsItem = (props) => {
   const theme = useTheme();
   const { threadObj, onChannelPress } = props;
   //@ts-ignore
-  const thread = threadOperations.getThreadsById(threadObj.id);
+  // const thread = threadOperations.getThreadsById(threadObj.id);
   //@ts-ignore
-  let usersInChannel = thread?.members?.map((el) => el.user.firstName) ?? [];
+  // let usersInChannel = thread?.members?.map((el) => el.user.firstName) ?? [];
   //@ts-ignore
   let titleFontstyle = theme.fontSize.h4;
   //@ts-ignore
@@ -62,32 +65,32 @@ const ThreadsItem = (props) => {
     );
   };
 
-  useEffect(() => {
-    unreadMessegeCountThread();
-  }, [threadObj.unreadMessageCount]);
+  // useEffect(() => {
+  //   unreadMessegeCountThread();
+  // }, [threadObj.unreadMessageCount]);
 
   return (
     <TouchableOpacity
       style={styles.itemStyle}
-      onPress={() => {
-        AnalyticsService.logEvent({
-          category: 'Channels',
-          action: `${usersInChannel}_chat_channel_open`,
-        });
-        if (threadObj?.id) {
-          onChannelPress(threadObj && threadObj?.id);
-        }
-      }}
+      // onPress={() => {
+      //   AnalyticsService.logEvent({
+      //     category: 'Channels',
+      //     action: `${usersInChannel}_chat_channel_open`,
+      //   });
+      //   if (threadObj?.id) {
+      //     onChannelPress(threadObj && threadObj?.id);
+      //   }
+      // }}
     >
       <View style={styles.customerAvtarStyles}>
-        <CustomAvatar
+        {/* <CustomAvatar
           style={styles.imageStyle}
           userName={usersInChannel[0] ?? ''}
           title={imageTitle(usersInChannel[0] ?? '', 1)}
           source={''}
           //@ts-ignore
           titleStyle={[titleFontstyle, theme.fonts.semiBold]}
-        />
+        /> */}
       </View>
 
       {threadObj && (

@@ -32,12 +32,15 @@ import { connect } from 'react-redux';
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import useDashboardPage from './custom-hooks/getDashboardScreen';
-import {
-  paymentsOperations,
-  userOperations,
-  paymentInvoiceOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   paymentsOperations,
+//   userOperations,
+//   paymentInvoiceOperations,
+//   workspacesOperations,
+// } from '@zonofi/seller-store';
 import { getMapOfPaymentsModeCode, getMapOfInvoiceAgingCode } from '../helpers';
 import { ClockIcon } from '../../Icons';
 import { useRoute } from '@react-navigation/native';
@@ -49,16 +52,17 @@ const invoiceAgingOrder = [
   DashboardInvoiceAgingCode.GREATER_THAN_THIRTY,
 ];
 
-const DashboardHome = ({
-  getPaymentsChartData,
-  getPaymentModeChartData,
-  getInvoicesChartData,
-  getInvoiceAgingChartData,
-  getPaymentAggregationResults,
-  workspaceId,
-  getWorkspaceFY,
-  getLastRefreshToken,
-}) => {
+const DashboardHome = (props) => {
+// const {
+//   getPaymentsChartData,
+//   getPaymentModeChartData,
+//   getInvoicesChartData,
+//   getInvoiceAgingChartData,
+//   getPaymentAggregationResults,
+//   workspaceId,
+//   getWorkspaceFY,
+//   getLastRefreshToken,
+// } = props
   const [selectedId, setSelectedId] = useState('This Week');
   const [paymentsData, setPaymentsData] = useState([]);
   const [paymentModeData, setPaymentModeData] = useState([]);
@@ -153,197 +157,197 @@ const DashboardHome = ({
     setFinancialYear(`${thisFiscalStart} - ${thisFiscalEnd}`);
   }, []);
 
-  useEffect(() => {
-    getWorkspaceFYData();
-    getPaymentsData();
-    getPaymentModeData();
-    getInvoicesData();
-    getInvoiceAgingData();
-    setLoadingStatus({
-      error: '',
-      loading: true,
-    });
-    getPaymentAggregationResultsFromServer();
-    getLastRefreshTime();
-  }, [date]);
+  // useEffect(() => {
+  //   getWorkspaceFYData();
+  //   getPaymentsData();
+  //   getPaymentModeData();
+  //   getInvoicesData();
+  //   getInvoiceAgingData();
+  //   setLoadingStatus({
+  //     error: '',
+  //     loading: true,
+  //   });
+  //   getPaymentAggregationResultsFromServer();
+  //   getLastRefreshTime();
+  // }, [date]);
 
-  const getPaymentsData = async () => {
-    let payloadObj = {
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      workspaceId: workspaceId,
-    };
-    const response = await getPaymentsChartData(payloadObj);
-    if (response?.status === 200) {
-      let items = response?.data?.map((item) => {
-        return {
-          duration: item?.xAxis ?? '',
-          Payments: item?.valueTransactions ?? 0,
-          count: item?.countTransactions ?? 0,
-          labelData: `₹${item?.valueTransactions}(${
-            item?.countTransactions ?? 0
-          })`,
-        };
-      });
-      setPaymentsData(items);
-    }
-  };
+  // const getPaymentsData = async () => {
+  //   let payloadObj = {
+  //     endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     workspaceId: workspaceId,
+  //   };
+  //   const response = await getPaymentsChartData(payloadObj);
+  //   if (response?.status === 200) {
+  //     let items = response?.data?.map((item) => {
+  //       return {
+  //         duration: item?.xAxis ?? '',
+  //         Payments: item?.valueTransactions ?? 0,
+  //         count: item?.countTransactions ?? 0,
+  //         labelData: `₹${item?.valueTransactions}(${
+  //           item?.countTransactions ?? 0
+  //         })`,
+  //       };
+  //     });
+  //     setPaymentsData(items);
+  //   }
+  // };
 
-  const getPaymentModeData = async () => {
-    let payloadObj = {
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      workspaceId: workspaceId,
-    };
-    const response = await getPaymentModeChartData(payloadObj);
-    if (response?.status === 200) {
-      let items = response?.data?.map((item) => {
-        return {
-          name: getMapOfPaymentsModeCode(item?.paymentMode) ?? '',
-          value: item?.valueTransactions ?? 0,
-        };
-      });
-      setPaymentModeData(items);
-    }
-  };
+  // const getPaymentModeData = async () => {
+  //   let payloadObj = {
+  //     endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     workspaceId: workspaceId,
+  //   };
+  //   const response = await getPaymentModeChartData(payloadObj);
+  //   if (response?.status === 200) {
+  //     let items = response?.data?.map((item) => {
+  //       return {
+  //         name: getMapOfPaymentsModeCode(item?.paymentMode) ?? '',
+  //         value: item?.valueTransactions ?? 0,
+  //       };
+  //     });
+  //     setPaymentModeData(items);
+  //   }
+  // };
 
-  const getLastRefreshTime = async () => {
-    const response = await getLastRefreshToken();
-    if (response?.status === 200) {
-      let input = response?.data?.maxRefreshTime;
-      let format = 'YYYY-MM-DD HH:mm:ss';
-      let date = moment(input).format(format);
-      setLastRefresh(moment(date).format('Do MMM, YYYY HH:mm:ss'));
-    }
-  };
+  // const getLastRefreshTime = async () => {
+  //   const response = await getLastRefreshToken();
+  //   if (response?.status === 200) {
+  //     let input = response?.data?.maxRefreshTime;
+  //     let format = 'YYYY-MM-DD HH:mm:ss';
+  //     let date = moment(input).format(format);
+  //     setLastRefresh(moment(date).format('Do MMM, YYYY HH:mm:ss'));
+  //   }
+  // };
 
-  const getInvoicesData = async () => {
-    let payloadObj = {
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      workspaceId: workspaceId,
-    };
-    const response = await getInvoicesChartData(payloadObj);
-    if (response?.status === 200) {
-      let items = response?.data?.map((item) => {
-        return {
-          duration: item?.xAxis ?? '',
-          Invoices: item?.valueInvoices ?? 0,
-          count: item?.countInvoices ?? 0,
-          labelData: `₹${item?.valueInvoices}(${item?.countInvoices ?? 0})`,
-        };
-      });
-      setInvoicesData(items);
-    }
-  };
+  // const getInvoicesData = async () => {
+  //   let payloadObj = {
+  //     endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     workspaceId: workspaceId,
+  //   };
+  //   const response = await getInvoicesChartData(payloadObj);
+  //   if (response?.status === 200) {
+  //     let items = response?.data?.map((item) => {
+  //       return {
+  //         duration: item?.xAxis ?? '',
+  //         Invoices: item?.valueInvoices ?? 0,
+  //         count: item?.countInvoices ?? 0,
+  //         labelData: `₹${item?.valueInvoices}(${item?.countInvoices ?? 0})`,
+  //       };
+  //     });
+  //     setInvoicesData(items);
+  //   }
+  // };
 
-  const getInvoiceAgingData = async () => {
-    let payloadObj = {
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
-      workspaceId: workspaceId,
-    };
-    const response = await getInvoiceAgingChartData(payloadObj);
-    if (response?.status === 200) {
-      let invoiceAgingItems = arrangeInvoiceAging(response?.data);
-      let items = invoiceAgingItems.map((item, index) => {
-        return {
-          duration: getMapOfInvoiceAgingCode(invoiceAgingOrder[index]) ?? '',
-          Invoices: item?.valueInvoices ?? 0,
-          labelData: `₹${item?.valueInvoices ?? 0}`,
-        };
-      });
-      setInvoiceAgingData(items);
-    }
-  };
+  // const getInvoiceAgingData = async () => {
+  //   let payloadObj = {
+  //     endDate: `${moment(date.endDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     startDate: `${moment(date.startDate, 'DD/MM/YYYY').format('DD-MM-YYYY')}`,
+  //     workspaceId: workspaceId,
+  //   };
+  //   const response = await getInvoiceAgingChartData(payloadObj);
+  //   if (response?.status === 200) {
+  //     let invoiceAgingItems = arrangeInvoiceAging(response?.data);
+  //     let items = invoiceAgingItems.map((item, index) => {
+  //       return {
+  //         duration: getMapOfInvoiceAgingCode(invoiceAgingOrder[index]) ?? '',
+  //         Invoices: item?.valueInvoices ?? 0,
+  //         labelData: `₹${item?.valueInvoices ?? 0}`,
+  //       };
+  //     });
+  //     setInvoiceAgingData(items);
+  //   }
+  // };
 
-  const getWorkspaceFYData = async () => {
-    const response = await getWorkspaceFY();
-    if (response?.status === 200) {
-      let items = response?.data?.map((item) => {
-        return {
-          year: item?.year ?? '',
-          yearStart: item?.fiscalYearStart ?? '',
-          yearEnd: item?.fiscalYearEnd ?? '',
-        };
-      });
-      setYearData(items);
-    }
-  };
+  // const getWorkspaceFYData = async () => {
+  //   const response = await getWorkspaceFY();
+  //   if (response?.status === 200) {
+  //     let items = response?.data?.map((item) => {
+  //       return {
+  //         year: item?.year ?? '',
+  //         yearStart: item?.fiscalYearStart ?? '',
+  //         yearEnd: item?.fiscalYearEnd ?? '',
+  //       };
+  //     });
+  //     setYearData(items);
+  //   }
+  // };
 
-  const arrangeInvoiceAging = (items) => {
-    const order = invoiceAgingOrder;
-    const finalOrder = order.map((value) => {
-      let output = items.filter((item) => {
-        if (item.durationType === value) {
-          return item;
-        }
-      });
-      return output[0];
-    });
-    return finalOrder;
-  };
+  // const arrangeInvoiceAging = (items) => {
+  //   const order = invoiceAgingOrder;
+  //   const finalOrder = order.map((value) => {
+  //     let output = items.filter((item) => {
+  //       if (item.durationType === value) {
+  //         return item;
+  //       }
+  //     });
+  //     return output[0];
+  //   });
+  //   return finalOrder;
+  // };
 
-  const getPaymentAggregationResultsFromServer = async () => {
-    const response = await getPaymentAggregationResults({
-      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
-      workspaceId: workspaceId,
-    });
-    if (response) {
-      if (response.status === AsyncStateStatus.SUCCESS) {
-        if (response.data) {
-          setSummaryCardGroupData({
-            summaryCard: [
-              {
-                id: SummaryStatus.All_Payments,
-                amount: response.data.total?.toString(),
-              },
-              {
-                id: SummaryStatus.Paid,
-                amount: response.data.paid.toString(),
-              },
-              {
-                id: SummaryStatus.UnPaid,
-                amount: response.data.unpaid.toString(),
-              },
-              {
-                id: SummaryStatus.OverDue,
-                amount: response.data.overdue.toString(),
-              },
-            ],
-          });
-          setLoadingStatus({
-            error: '',
-            loading: false,
-          });
-        }
-      } else {
-        setLoadingStatus({
-          error: 'We are facing some problem to fetch some data',
-          loading: false,
-        });
-      }
-    } else {
-      setLoadingStatus({
-        loading: false,
-        error: 'There seems to  be some problem',
-      });
-    }
-  };
+  // const getPaymentAggregationResultsFromServer = async () => {
+  //   const response = await getPaymentAggregationResults({
+  //     endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
+  //       'YYYY-MM-DD'
+  //     )} 23:59:59`,
+  //     startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
+  //       'YYYY-MM-DD'
+  //     )} 00:00:00`,
+  //     workspaceId: workspaceId,
+  //   });
+  //   if (response) {
+  //     if (response.status === AsyncStateStatus.SUCCESS) {
+  //       if (response.data) {
+  //         setSummaryCardGroupData({
+  //           summaryCard: [
+  //             {
+  //               id: SummaryStatus.All_Payments,
+  //               amount: response.data.total?.toString(),
+  //             },
+  //             {
+  //               id: SummaryStatus.Paid,
+  //               amount: response.data.paid.toString(),
+  //             },
+  //             {
+  //               id: SummaryStatus.UnPaid,
+  //               amount: response.data.unpaid.toString(),
+  //             },
+  //             {
+  //               id: SummaryStatus.OverDue,
+  //               amount: response.data.overdue.toString(),
+  //             },
+  //           ],
+  //         });
+  //         setLoadingStatus({
+  //           error: '',
+  //           loading: false,
+  //         });
+  //       }
+  //     } else {
+  //       setLoadingStatus({
+  //         error: 'We are facing some problem to fetch some data',
+  //         loading: false,
+  //       });
+  //     }
+  //   } else {
+  //     setLoadingStatus({
+  //       loading: false,
+  //       error: 'There seems to  be some problem',
+  //     });
+  //   }
+  // };
 
-  const chartContainer = (title: any) => {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>{title}</Text>
-        {getChart(title)}
-      </View>
-    );
-  };
+  // const chartContainer = (title: any) => {
+  //   return (
+  //     <View style={styles.container}>
+  //       <Text style={styles.title}>{title}</Text>
+  //       {getChart(title)}
+  //     </View>
+  //   );
+  // };
 
   return (
     <LinearGradient
@@ -463,14 +467,14 @@ const DashboardHome = ({
         </View>
       </View>
       <View style={styles.graphsContainer}>
-        <View style={styles.chartContainer}>
+        {/* <View style={styles.chartContainer}>
           {chartContainer('Invoices')}
           {chartContainer('Payments')}
         </View>
         <View style={styles.chartContainer}>
           {chartContainer('Invoice ageing')}
           {chartContainer('Mode of payment')}
-        </View>
+        </View> */}
       </View>
       <View style={styles.refreshTimeContainer}>
         <ClockIcon />
@@ -598,21 +602,21 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = (props) => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId: workspaceId,
-  };
+  // const user = userOperations.getUser();
+  // const workspaceId = user?.workspaceId ?? '';
+  // return {
+  //   workspaceId: workspaceId,
+  // };
 };
 
 const mapDispatchToProps = {
-  getPaymentsChartData: paymentsOperations.getPaymentsChartData,
-  getPaymentModeChartData: paymentsOperations.getPaymentModeChartData,
-  getInvoicesChartData: paymentInvoiceOperations.getInvoicesChartData,
-  getInvoiceAgingChartData: paymentInvoiceOperations.getInvoiceAgingChartData,
-  getPaymentAggregationResults:
-    paymentInvoiceOperations.getPaymentInvoiceAggregationResults,
-  getWorkspaceFY: workspacesOperations.getWorkspaceFY,
-  getLastRefreshToken: paymentInvoiceOperations.getLastRefreshToken,
+  // getPaymentsChartData: paymentsOperations.getPaymentsChartData,
+  // getPaymentModeChartData: paymentsOperations.getPaymentModeChartData,
+  // getInvoicesChartData: paymentInvoiceOperations.getInvoicesChartData,
+  // getInvoiceAgingChartData: paymentInvoiceOperations.getInvoiceAgingChartData,
+  // getPaymentAggregationResults:
+  //   paymentInvoiceOperations.getPaymentInvoiceAggregationResults,
+  // getWorkspaceFY: workspacesOperations.getWorkspaceFY,
+  // getLastRefreshToken: paymentInvoiceOperations.getLastRefreshToken,
 };
 export default connect(mapStateToProps, mapDispatchToProps)(DashboardHome);

@@ -18,81 +18,84 @@ import { FloatingTextInput } from '../../FloatingTextInput';
 //todo
 import Icon from 'react-native-easy-icon';
 import { Styles } from '../../InviteCustomers/index.styles';
-import { channelsOperations, threadOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { channelsOperations, threadOperations } from '@zonofi/seller-store';
 import Header from './header';
 import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import ActionSheetForMobile from '../../Chats/ChatActions/ActionSheetForMobile';
 import CustomAvatar from '../../CustomAvatar';
 
 const EditChannel = (props) => {
-  const { onClose, channelData, editChannel } = props;
+  // const { onClose, channelData, editChannel } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const [channelName, setChannelName] = useState(
-    channelData?.channelName ?? ''
-  );
-  const [description, setDescription] = useState(
-    channelData?.description ?? ''
-  );
+  // const [channelName, setChannelName] = useState(
+  //   channelData?.channelName ?? ''
+  // );
+  // const [description, setDescription] = useState(
+  //   channelData?.description ?? ''
+  // );
   const [isActionSheet, setIsActionSheet] = useState(false);
   const [images, setImages] = useState([]);
 
-  const handleChannelName = (text: string) => {
-    setChannelName(text);
-  };
+  // const handleChannelName = (text: string) => {
+  //   setChannelName(text);
+  // };
 
-  const handleDescription = (text: string) => {
-    setDescription(text);
-  };
+  // const handleDescription = (text: string) => {
+  //   setDescription(text);
+  // };
 
   const pickImage = async () => {
     console.log('in pick image', 1);
-    const media = await mediaService.pickImagesWeb();
-    setImages(media);
-    onUpload(media);
+    // const media = await mediaService.pickImagesWeb();
+    // setImages(media);
+    // onUpload(media);
   };
 
-  const onUpload = async (media) => {
-    let mediaItem = {
-      contentUrl: `${channelData.id}.${media[0].mime.split('/')[1]}`,
-      channelID: channelData.id,
-      mimeType: media[0]?.mime,
-      localPath: media[0]?.path,
-    };
-    const isUploaded = isWeb()
-      ? await mediaService.uploadMediaWeb(mediaItem)
-      : await mediaService.uploadMedia(mediaItem);
+  // const onUpload = async (media) => {
+    // let mediaItem = {
+    //   contentUrl: `${channelData.id}.${media[0].mime.split('/')[1]}`,
+    //   channelID: channelData.id,
+    //   mimeType: media[0]?.mime,
+    //   localPath: media[0]?.path,
+    // };
+    // const isUploaded = isWeb()
+      // ? await mediaService.uploadMediaWeb(mediaItem)
+      // : await mediaService.uploadMedia(mediaItem);
 
-    console.log('isUploaded', isUploaded);
-  };
+    // console.log('isUploaded', isUploaded);
+  // };
 
-  const updateChannel = async () => {
-    let channelObj = {
-      channelName,
-      description,
-      contentType: images[0]?.mime ?? channelData?.avatar?.mimeType,
-      channelId: channelData.id,
-    };
-    const response = await editChannel({ channelObj });
-    if (response?.status === 200) {
-      if (isWeb()) {
-        onClose(false);
-      } else {
-        props.navigation.goBack();
-      }
-    }
-  };
+  // const updateChannel = async () => {
+  //   let channelObj = {
+  //     channelName,
+  //     description,
+  //     contentType: images[0]?.mime ?? channelData?.avatar?.mimeType,
+  //     channelId: channelData.id,
+  //   };
+  //   const response = await editChannel({ channelObj });
+  //   if (response?.status === 200) {
+  //     if (isWeb()) {
+  //       onClose(false);
+  //     } else {
+  //       props.navigation.goBack();
+  //     }
+  //   }
+  // };
 
   const inputStyle = isWeb() ? { outline: 'none' } : {};
 
-  console.log('qe32132131', channelData);
+  // console.log('qe32132131', channelData);
 
   return (
     <View style={{ flex: 1 }}>
       <Header
         goBack={() => {
           if (isWeb()) {
-            onClose(false);
+            // onClose(false);
           } else {
             props.navigation.goBack();
           }
@@ -130,7 +133,7 @@ const EditChannel = (props) => {
           </TouchableOpacity>
         ) : (
           <View>
-            {_isEmpty(channelData?.avatar) ? (
+            {/* {_isEmpty(channelData?.avatar) ? (
               <TouchableOpacity
                 style={[styles.imageView, { backgroundColor: '#20423b' }]}
                 onPress={() => {
@@ -167,7 +170,7 @@ const EditChannel = (props) => {
               >
                 <CustomAvatar
                   style={[styles.imageView]}
-                  source={channelData?.avatar}
+                  // source={channelData?.avatar}
                 />
                 <View style={styles.addImageStyle}>
                   <Icon
@@ -177,13 +180,13 @@ const EditChannel = (props) => {
                   />
                 </View>
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
         )}
         <Text style={[fontSize.p2, fonts.regular, styles.textStyle]}>
           Set a new thread picture
         </Text>
-        <View style={{ marginTop: 30 }}>
+        {/* <View style={{ marginTop: 30 }}>
           <FloatingTextInput
             //@ts-ignore
             maxLength={100}
@@ -200,8 +203,8 @@ const EditChannel = (props) => {
             value={channelName}
             onChangeText={handleChannelName}
           />
-        </View>
-        <View style={styles.descriptionStyle}>
+        </View> */}
+        {/* <View style={styles.descriptionStyle}>
           <Input
             multiline
             style={[
@@ -217,7 +220,7 @@ const EditChannel = (props) => {
             value={description}
             maxLength={255}
           />
-        </View>
+        </View> */}
         <Text
           style={[
             fontSize.p0,
@@ -238,7 +241,7 @@ const EditChannel = (props) => {
         <Button
           uppercase={false}
           style={[styles.loginButton]}
-          onPress={updateChannel}
+          // onPress={updateChannel}
         >
           <Text
             style={[
@@ -255,7 +258,7 @@ const EditChannel = (props) => {
         style={styles.cancelButton}
         onPress={() => {
           if (isWeb()) {
-            onClose(false);
+            // onClose(false);
           } else {
             props.navigation.goBack();
           }
@@ -400,23 +403,23 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
-  let id = props.route?.params?.threadChannelID ?? '';
-  //@ts-ignore
-  let channel = channelsOperations.getChannelById(id);
-  //@ts-ignore
-  let thread: any = threadOperations.getThreadsById(id);
-  const channelData = {
-    ...thread,
-    membersCount: thread?.membersCount?.count ?? 0,
-  };
+  // let id = props.route?.params?.threadChannelID ?? '';
+  // //@ts-ignore
+  // let channel = channelsOperations.getChannelById(id);
+  // //@ts-ignore
+  // let thread: any = threadOperations.getThreadsById(id);
+  // const channelData = {
+  //   ...thread,
+  //   membersCount: thread?.membersCount?.count ?? 0,
+  // };
 
-  return {
-    channelData,
-  };
+  // return {
+  //   channelData,
+  // };
 };
 
 const mapDispatchToProps = {
-  editChannel: threadOperations.editChannel,
+  // editChannel: threadOperations.editChannel,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(EditChannel);

@@ -8,14 +8,17 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-import {
-  userOperations,
-  groupOperations,
-  invitesOperations,
-  linkedWorkspacesOperations,
-  getPageNoChannels,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   groupOperations,
+//   invitesOperations,
+//   linkedWorkspacesOperations,
+//   getPageNoChannels,
+//   hierarchyOperations,
+// } from '@zonofi/seller-store';
 import {
   CustomerGroup,
   addCustomerGroups,
@@ -99,57 +102,57 @@ const AddCustomerGroups = (props) => {
     }
   }, [hiearachySubGroups]);
 
-  const onAddGroup = async () => {
-    setLoading(true);
-    if (teamMemberPage === 'customer') {
-      let body = {
-        customerGroups: [id],
-        inviteId: route?.params?.id,
-        linkedWorkspacesId: linkedWorkspaceId,
-        workspaceId: workspaceId,
-      };
-      await props.addGroupsToCustomers({
-        principalWorkspaceId: route?.params?.senderWorkspaceId,
-        body: body,
-      });
+  // const onAddGroup = async () => {
+  //   setLoading(true);
+  //   if (teamMemberPage === 'customer') {
+  //     let body = {
+  //       customerGroups: [id],
+  //       inviteId: route?.params?.id,
+  //       linkedWorkspacesId: linkedWorkspaceId,
+  //       workspaceId: workspaceId,
+  //     };
+  //     await props.addGroupsToCustomers({
+  //       principalWorkspaceId: route?.params?.senderWorkspaceId,
+  //       body: body,
+  //     });
 
-      props.getCustomersList({
-        workspaceId: workspaceId,
-        pageNo: isWeb() && getPageNoChannels(),
-        pageSize: isWeb() && 10,
-      });
-      setLoading(false);
+  //     props.getCustomersList({
+  //       workspaceId: workspaceId,
+  //       pageNo: isWeb() && getPageNoChannels(),
+  //       pageSize: isWeb() && 10,
+  //     });
+  //     setLoading(false);
 
-      if (isWeb()) {
-        if (route?.params?.from === 'zonomoney') {
-          window.location.reload();
-          linkTo('/admin/payments/customers/list');
-        } else {
-          linkTo('/admin/invites/customers');
-        }
-      } else {
-        navigation.goBack();
-        navigation.goBack();
-      }
-    } else {
-      let body = {
-        customerGroups: [id],
-        inviteId: route?.params?.id,
-      };
-      await props.addGroupToTeams({
-        workspaceId: workspaceId,
-        body: body,
-      });
-      setLoading(false);
+  //     if (isWeb()) {
+  //       if (route?.params?.from === 'zonomoney') {
+  //         window.location.reload();
+  //         linkTo('/admin/payments/customers/list');
+  //       } else {
+  //         linkTo('/admin/invites/customers');
+  //       }
+  //     } else {
+  //       navigation.goBack();
+  //       navigation.goBack();
+  //     }
+  //   } else {
+  //     let body = {
+  //       customerGroups: [id],
+  //       inviteId: route?.params?.id,
+  //     };
+  //     await props.addGroupToTeams({
+  //       workspaceId: workspaceId,
+  //       body: body,
+  //     });
+  //     setLoading(false);
 
-      if (isWeb()) {
-        linkTo('/admin/teaminvites/sentTeamInvitesList');
-      } else {
-        navigation.goBack();
-        navigation.goBack();
-      }
-    }
-  };
+  //     if (isWeb()) {
+  //       linkTo('/admin/teaminvites/sentTeamInvitesList');
+  //     } else {
+  //       navigation.goBack();
+  //       navigation.goBack();
+  //     }
+  //   }
+  // };
 
   return (
     <View style={{ flex: 1 }}>
@@ -225,7 +228,7 @@ const AddCustomerGroups = (props) => {
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onAddGroup}
+                // onPress={onAddGroup}
               >
                 <Text
                   style={[
@@ -270,7 +273,7 @@ const AddCustomerGroups = (props) => {
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onAddGroup}
+                // onPress={onAddGroup}
               >
                 <Text
                   style={[
@@ -345,13 +348,13 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  getCustomersList: invitesOperations.getCustomersList,
-  getChildCustomerGroups: groupOperations.getChildCustomerGroups,
-  addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
-  addGroupToTeams: invitesOperations.addGroupsToTeams,
-  getHierarchySubGroups: hierarchyOperations.getHierarchySubGroups,
-  getHierarchyCustomerSubGroups:
-    hierarchyOperations.getHierarchyCustomerSubGroups,
+  // getCustomersList: invitesOperations.getCustomersList,
+  // getChildCustomerGroups: groupOperations.getChildCustomerGroups,
+  // addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
+  // addGroupToTeams: invitesOperations.addGroupsToTeams,
+  // getHierarchySubGroups: hierarchyOperations.getHierarchySubGroups,
+  // getHierarchyCustomerSubGroups:
+  //   hierarchyOperations.getHierarchyCustomerSubGroups,
 };
 
 export default connect(null, mapDispatchToProps)(AddCustomerGroups);

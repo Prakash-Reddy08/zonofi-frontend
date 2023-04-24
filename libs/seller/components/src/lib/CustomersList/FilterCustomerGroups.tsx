@@ -8,26 +8,29 @@ import { CustomerGroupItem } from '../CreateChannel';
 import { isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  groupOperations,
-  userOperations,
-  invitesOperations,
-  linkedWorkspacesOperations,
-  channelsOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   groupOperations,
+//   userOperations,
+//   invitesOperations,
+//   linkedWorkspacesOperations,
+//   channelsOperations,
+// } from '@zonofi/seller-store';
 
 const FilterCustomerGroups = (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const {
-    getCustomerGroups,
-    getChildCustomerGroups,
-    workspaceId,
-    customerGroupData,
-    addGroupsToCustomers,
-    linkedWorkspaceId,
-    getCustomersList,
-  } = props;
+  // const {
+  //   getCustomerGroups,
+  //   getChildCustomerGroups,
+  //   workspaceId,
+  //   customerGroupData,
+  //   addGroupsToCustomers,
+  //   linkedWorkspaceId,
+  //   getCustomersList,
+  // } = props;
 
   const [isLoading, setLoading] = useState(false);
   const [id, setId] = useState('');
@@ -37,51 +40,51 @@ const FilterCustomerGroups = (props) => {
   const { h1 } = fontSize;
   const linkTo = useLinkTo();
 
-  let group: any = groupOperations.getCustomerGroupsByParentId(id);
-  useEffect(() => {
-    getCustomerGroups({ workspaceId: workspaceId });
-  }, [getCustomerGroups, workspaceId]);
+  // let group: any = groupOperations.getCustomerGroupsByParentId(id);
+  // useEffect(() => {
+  //   getCustomerGroups({ workspaceId: workspaceId });
+  // }, [getCustomerGroups, workspaceId]);
 
-  const onSelectSubGroup = (groupId) => {
-    getChildCustomerGroups({
-      workspaceId,
-      parentGroupId: groupId,
-    });
-  };
+  // const onSelectSubGroup = (groupId) => {
+  //   getChildCustomerGroups({
+  //     workspaceId,
+  //     parentGroupId: groupId,
+  //   });
+  // };
 
-  const onAddGroup = async () => {
-    setLoading(true);
-    let body = {
-      customerGroups: [id],
-      inviteId: props?.route?.params?.id,
-      linkedWorkspacesId: linkedWorkspaceId,
-      workspaceId: workspaceId,
-    };
+  // const onAddGroup = async () => {
+  //   setLoading(true);
+  //   let body = {
+  //     customerGroups: [id],
+  //     inviteId: props?.route?.params?.id,
+  //     linkedWorkspacesId: linkedWorkspaceId,
+  //     workspaceId: workspaceId,
+  //   };
 
-    const response = await getCustomersList({
-      workspaceId,
-      pageNo: 1,
-      pageSize: 10,
-      customerGroupId: id,
-    });
-    // const response = await addGroupsToCustomers({
-    //   principalWorkspaceId: props?.route?.params?.senderWorkspaceId,
-    //   body: body,
-    // });
+  //   const response = await getCustomersList({
+  //     workspaceId,
+  //     pageNo: 1,
+  //     pageSize: 10,
+  //     customerGroupId: id,
+  //   });
+  //   // const response = await addGroupsToCustomers({
+  //   //   principalWorkspaceId: props?.route?.params?.senderWorkspaceId,
+  //   //   body: body,
+  //   // });
 
-    props.updateStartRecord(response?.data?.startRecord);
-    props.updateEndRecord(response?.data?.endRecord);
-    props.updateTotalRecord(response?.data?.totalCount);
-    props.filterCustomerGroupId(id);
+  //   props.updateStartRecord(response?.data?.startRecord);
+  //   props.updateEndRecord(response?.data?.endRecord);
+  //   props.updateTotalRecord(response?.data?.totalCount);
+  //   props.filterCustomerGroupId(id);
 
-    setLoading(false);
-    isWeb()
-      ? linkTo(`/admin/invites/customers?senderId=${id}&searchKey`)
-      : props.navigation.goBack();
-  };
-  const handleGoBack = () => {
-    props.navigation.goBack();
-  };
+  //   setLoading(false);
+  //   isWeb()
+  //     ? linkTo(`/admin/invites/customers?senderId=${id}&searchKey`)
+  //     : props.navigation.goBack();
+  // };
+  // const handleGoBack = () => {
+  //   props.navigation.goBack();
+  // };
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -105,7 +108,7 @@ const FilterCustomerGroups = (props) => {
               height: 80,
             }}
           >
-            <Pressable onPress={() => handleGoBack()}>
+            {/* <Pressable onPress={() => handleGoBack()}>
               <Icon
                 type="ionicon"
                 name="chevron-back"
@@ -113,7 +116,7 @@ const FilterCustomerGroups = (props) => {
                 size={32}
                 style={{ alignItems: 'center', justifyContent: 'center' }}
               />
-            </Pressable>
+            </Pressable> */}
             <Appbar.Content
               title="Filter Customer with Group"
               titleStyle={[
@@ -159,21 +162,22 @@ const FilterCustomerGroups = (props) => {
               customerGroupData.map((group, index) => {
                 if (group?.isParent) {
                   return (
-                    <CustomerGroupItem
-                      item={group}
-                      index={index}
-                      key={index}
-                      id={id}
-                      setId={setId}
-                      onSelectSubGroup={onSelectSubGroup}
-                      onselectGroupId={onselectGroupId}
-                      setOnSelectGroupId={setOnSelectGroupId}
-                      header={header}
-                      oldHeader={oldHeader}
-                      setHeader={setHeader}
-                      setOldHeader={setOldHeader}
-                      workspaceId={workspaceId}
-                    />
+                    // <CustomerGroupItem
+                    //   item={group}
+                    //   index={index}
+                    //   key={index}
+                    //   id={id}
+                    //   setId={setId}
+                    //   onSelectSubGroup={onSelectSubGroup}
+                    //   onselectGroupId={onselectGroupId}
+                    //   setOnSelectGroupId={setOnSelectGroupId}
+                    //   header={header}
+                    //   oldHeader={oldHeader}
+                    //   setHeader={setHeader}
+                    //   setOldHeader={setOldHeader}
+                    //   workspaceId={workspaceId}
+                    // />
+                    <View />
                   );
                 }
               })
@@ -189,7 +193,7 @@ const FilterCustomerGroups = (props) => {
                 end={{ y: 0.0, x: 1.0 }}
                 style={styles.linearGradientweb}
               >
-                <Button
+                {/* <Button
                   uppercase={false}
                   style={[styles.loginButton]}
                   onPress={onAddGroup}
@@ -203,7 +207,7 @@ const FilterCustomerGroups = (props) => {
                   >
                     {isLoading ? 'Filter...' : 'Filter With Groups'}
                   </Text>
-                </Button>
+                </Button> */}
               </LinearGradient>
             ) : (
               <View style={styles.linearGradientweb}>
@@ -234,7 +238,7 @@ const FilterCustomerGroups = (props) => {
                 end={{ y: 0.0, x: 1.0 }}
                 style={styles.linearGradient}
               >
-                <Button
+                {/* <Button
                   uppercase={false}
                   style={[styles.loginButton]}
                   onPress={onAddGroup}
@@ -248,7 +252,7 @@ const FilterCustomerGroups = (props) => {
                   >
                     {isLoading ? 'Filter...' : 'Filter With Groups'}
                   </Text>
-                </Button>
+                </Button> */}
               </LinearGradient>
             ) : (
               ///web
@@ -333,37 +337,37 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
-  //@ts-ignore
+  // let user = userOperations.getUser();
+  // //@ts-ignore
+  // let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
+  // //@ts-ignore
 
-  let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
-    if (
-      item?.clientWorkspaceId === props?.route?.params?.clientWorkspaceId &&
-      item?.principalWorkspaceId === props?.route?.params?.senderWorkspaceId
-    ) {
-      return item;
-    }
-  });
-  return {
-    workspaceId: user?.workspaceId,
-    customerGroupData: groupOperations.getCustomerGroupItems(),
-    linkedWorkspaceId: selectedLinkedWorkspace.length
-      ? selectedLinkedWorkspace[0]?.id
-      : '',
-  };
+  // let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
+  //   if (
+  //     item?.clientWorkspaceId === props?.route?.params?.clientWorkspaceId &&
+  //     item?.principalWorkspaceId === props?.route?.params?.senderWorkspaceId
+  //   ) {
+  //     return item;
+  //   }
+  // });
+  // return {
+  //   workspaceId: user?.workspaceId,
+  //   customerGroupData: groupOperations.getCustomerGroupItems(),
+  //   linkedWorkspaceId: selectedLinkedWorkspace.length
+  //     ? selectedLinkedWorkspace[0]?.id
+  //     : '',
+  // };
 };
 
 const mapDispatchToProps = {
-  getCustomersList: invitesOperations.getCustomersList,
-  getCustomerGroups: groupOperations.getCustomerGroups,
-  getChildCustomerGroups: groupOperations.getChildCustomerGroups,
-  addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
-  updateStartRecord: channelsOperations.updateStartRecord,
-  updateEndRecord: channelsOperations.updateEndRecord,
-  updateTotalRecord: channelsOperations.updateTotalRecord,
-  filterCustomerGroupId: channelsOperations.filterCustomerGroupId,
+  // getCustomersList: invitesOperations.getCustomersList,
+  // getCustomerGroups: groupOperations.getCustomerGroups,
+  // getChildCustomerGroups: groupOperations.getChildCustomerGroups,
+  // addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
+  // updateStartRecord: channelsOperations.updateStartRecord,
+  // updateEndRecord: channelsOperations.updateEndRecord,
+  // updateTotalRecord: channelsOperations.updateTotalRecord,
+  // filterCustomerGroupId: channelsOperations.filterCustomerGroupId,
 };
 
 export default connect(

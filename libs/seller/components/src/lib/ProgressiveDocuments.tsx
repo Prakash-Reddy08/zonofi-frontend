@@ -9,7 +9,11 @@ import {
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { mediaOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+
+// import { mediaOperations } from '@zonofi/seller-store';
 
 const ProgressiveDocuments = (props) => {
   const { currentMessage } = props;
@@ -24,38 +28,38 @@ const ProgressiveDocuments = (props) => {
     media.contentUrl.lastIndexOf('.')
   );
   //@ts-ignore
-  const mediaItem = mediaOperations.getMediaItemById(media);
+  // const mediaItem = mediaOperations.getMediaItemById(media);
 
-  var channelTitle = mediaItem?.contentUrl;
+  // var channelTitle = mediaItem?.contentUrl;
   const onSuccess = (url) => {
     console.log('onSuccessurl', url);
     setPdfUrl(url);
   };
-  let title = mediaItem ? channelTitle : orderTitle;
+  // let title = mediaItem ? channelTitle : orderTitle;
 
   const onError = () => {};
 
-  React.useEffect(() => {
-    if (mediaItem) {
-      mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
-    } else {
-      mediaService.getDocumentUrl(media, onSuccess, onError);
-    }
-  }, [mediaItem]);
+  // React.useEffect(() => {
+    // if (mediaItem) {
+    //   mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
+    // } else {
+    //   mediaService.getDocumentUrl(media, onSuccess, onError);
+    // }
+  // }, [mediaItem]);
 
-  const contentType = mediaItem?.mimeType === 'application/pdf' && 'pdf';
-  const downloadAndOpenApps = async () => {
-    const response = await DocumentDownloader.downloadAndOpenDocuments(
-      pdfUrl,
-      `${mediaItem.messageID}.${contentType}`,
-      mediaItem.mimeType
-    );
+  // const contentType = mediaItem?.mimeType === 'application/pdf' && 'pdf';
+  // const downloadAndOpenApps = async () => {
+  //   const response = await DocumentDownloader.downloadAndOpenDocuments(
+  //     pdfUrl,
+  //     `${mediaItem.messageID}.${contentType}`,
+  //     mediaItem.mimeType
+  //   );
 
-    console.log('response', response);
-    if (response) {
-      setIsLoading(false);
-    }
-  };
+    // console.log('response', response);
+    // if (response) {
+    //   setIsLoading(false);
+    // }
+  // };
   // console.log(
   //   'isLoading',
   //   isLoading,
@@ -100,7 +104,7 @@ const ProgressiveDocuments = (props) => {
             color="#c82031"
             style={{ marginRight: 5 }}
           />
-          <Text
+          {/* <Text
             style={{
               fontFamily: 'regular',
               color: 'white',
@@ -113,7 +117,7 @@ const ProgressiveDocuments = (props) => {
               //@ts-ignore
               mediaItem?.size ? ` (${convertBytesToSize(mediaItem?.size)})` : ''
             }
-          </Text>
+          </Text> */}
         </View>
         {/* <Icon type='antdesign' name="download" size={20} color="#a1a3b4" /> */}
       </View>
@@ -122,7 +126,7 @@ const ProgressiveDocuments = (props) => {
     <TouchableOpacity
       onPress={() => {
         setIsLoading(true);
-        downloadAndOpenApps();
+        // downloadAndOpenApps();
       }}
       style={{
         flexDirection: 'row',
@@ -139,7 +143,7 @@ const ProgressiveDocuments = (props) => {
         marginLeft: '2%',
       }}
     >
-      <View
+      {/* <View
         style={{
           flexWrap: 'wrap',
           flex: 0.7,
@@ -191,7 +195,7 @@ const ProgressiveDocuments = (props) => {
         ) : (
           <Icon type="antdesign" name="download" size={20} color="#a1a3b4" />
         )}
-      </View>
+      </View> */}
     </TouchableOpacity>
   );
 };

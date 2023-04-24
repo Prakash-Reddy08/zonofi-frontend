@@ -15,7 +15,10 @@ import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { IAutoCompletePayload } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { IAutoCompletePayload } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const modalHeight = Dimensions.get('screen').height;
@@ -26,7 +29,8 @@ interface LocationSearchModalProps {
   searchText: string;
   handleSearchInput: (arg: string) => void;
   isModalVisible: boolean;
-  searchData: IAutoCompletePayload[];
+  //IAutoCompletePayload
+  searchData: any[];
   onHandleCurrentLocation: () => void;
   onClearText: () => void;
   onSelection: (arg: any) => void;

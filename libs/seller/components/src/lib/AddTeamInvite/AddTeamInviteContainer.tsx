@@ -6,17 +6,20 @@ import LinearGradient from 'react-native-linear-gradient';
 
 import Header from './header';
 import TeamDetails from './TeamDetails';
-import { userOperations, invitesOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations, invitesOperations } from '@zonofi/seller-store';
 import { AlertMessage } from '../AlertMessage';
 
-interface InviteTeamProps {
-  sendTeamInvite: (arg1) => void;
-  workspaceId: string;
-}
+// interface InviteTeamProps {
+//   sendTeamInvite: (arg1) => void;
+//   workspaceId: string;
+// }
 
-const AddTeamInviteContainer = (props: InviteTeamProps) => {
+const AddTeamInviteContainer = (props) => {
   const navigation = useNavigation();
-  const { sendTeamInvite, workspaceId } = props;
+  // const { sendTeamInvite, workspaceId } = props;
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -43,24 +46,24 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
       });
     });
 
-    if (nameCount === 0 && numberCount === 0) {
-      console.log('newData', newData);
-      const teamInviteObj = {
-        senderWorkspaceId: workspaceId,
-        invites: newData,
-      };
-      const response: any = await sendTeamInvite({ teamInviteObj });
-      setIsLoading(false);
-      if (response?.status === 200) {
-        navigation.goBack();
-      }
-    } else if (nameCount > 0) {
-      setIsLoading(false);
-      AlertMessage('INVALID NAME', 'Please enter a valid name');
-    } else if (numberCount > 0) {
-      setIsLoading(false);
-      AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
-    }
+    // if (nameCount === 0 && numberCount === 0) {
+    //   console.log('newData', newData);
+    //   const teamInviteObj = {
+    //     senderWorkspaceId: workspaceId,
+    //     invites: newData,
+    //   };
+    //   const response: any = await sendTeamInvite({ teamInviteObj });
+    //   setIsLoading(false);
+    //   if (response?.status === 200) {
+    //     navigation.goBack();
+    //   }
+    // } else if (nameCount > 0) {
+    //   setIsLoading(false);
+    //   AlertMessage('INVALID NAME', 'Please enter a valid name');
+    // } else if (numberCount > 0) {
+    //   setIsLoading(false);
+    //   AlertMessage('INVALID PHONE', 'Please enter a valid mobile number');
+    // }
   };
 
   const teamDetailsProps = {
@@ -85,15 +88,15 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
 };
 
 const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId,
-  };
+  // const user = userOperations.getUser();
+  // const workspaceId = user?.workspaceId ?? '';
+  // return {
+  //   workspaceId,
+  // };
 };
 
 const mapDispatchToProps = {
-  sendTeamInvite: invitesOperations.sendTeamInvitesToServer,
+  // sendTeamInvite: invitesOperations.sendTeamInvitesToServer,
 };
 
 export default connect(

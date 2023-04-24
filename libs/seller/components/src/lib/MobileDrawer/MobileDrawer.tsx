@@ -9,11 +9,14 @@ import {
   useLinkBuilder,
 } from '@react-navigation/native';
 import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
-import {
-  dispatch,
-  workspacesOperations,
-  sessionOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   dispatch,
+//   workspacesOperations,
+//   sessionOperations,
+// } from '@zonofi/seller-store';
 import CustomAvatar from '../CustomAvatar';
 import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 // import codePush from 'react-native-code-push';
@@ -49,12 +52,12 @@ export default ({ workspaceTitle, ...drawerProps }) => {
       <TouchableOpacity
         style={styles.addIconView}
         onPress={() => {
-          dispatch(
-            sessionOperations.writeSessionData({
-              param: 'isWorkspaceCreationFlowInApp',
-              value: true,
-            })
-          );
+          // dispatch(
+          //   sessionOperations.writeSessionData({
+          //     param: 'isWorkspaceCreationFlowInApp',
+          //     value: true,
+          //   })
+          // );
           setTimeout(() => {
             // linkTo('/workspace/create/form');
             navigation.navigate('CreateWorkspace');
@@ -100,8 +103,8 @@ export default ({ workspaceTitle, ...drawerProps }) => {
             >
               <TouchableOpacity
                 style={styles.workspaceIconView}
-                onPress={() =>
-                  dispatch(workspacesOperations.switchWorkspace(id))
+                onPress={() => {}
+                  // dispatch(workspacesOperations.switchWorkspace(id))
                 }
               >
                 <CustomAvatar
@@ -198,12 +201,12 @@ export default ({ workspaceTitle, ...drawerProps }) => {
                       labelStyle={styles.labelStyle}
                       style={itemStyle}
                       onPress={async () => {
-                        dispatch(
-                          sessionOperations.writeSessionData({
-                            param: 'isLoggedOut',
-                            value: true,
-                          })
-                        );
+                        // dispatch(
+                        //   sessionOperations.writeSessionData({
+                        //     param: 'isLoggedOut',
+                        //     value: true,
+                        //   })
+                        // );
                       }}
                     />
                   )}

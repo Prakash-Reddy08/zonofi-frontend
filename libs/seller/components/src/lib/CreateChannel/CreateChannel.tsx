@@ -7,11 +7,14 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import Header from './header';
-import {
-  linkedWorkspacesOperations,
-  userOperations,
-  groupOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   linkedWorkspacesOperations,
+//   userOperations,
+//   groupOperations,
+// } from '@zonofi/seller-store';
 import CustomerGroupItem from './CustomerGroupItem';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
@@ -19,14 +22,15 @@ const CreateChannel = (props) => {
   // const navigation = useNavigation();
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
-  const {
-    linkedWorkspaces,
-    workspaceId,
-    onNext,
-    customerGroupData,
-    getChildCustomerGroups,
-    getCustomerGroups,
-  } = props;
+  // const {
+  //   linkedWorkspaces,
+  //   workspaceId,
+  //   onNext,
+  //   customerGroupData,
+  //   getChildCustomerGroups,
+  //   getCustomerGroups,
+  // } = props;
+  const {onNext} = props
   const { colors, fonts, fontSize } = theme;
   const [showList, setShowList] = useState(false);
   const [id, setId] = useState('');
@@ -34,22 +38,22 @@ const CreateChannel = (props) => {
   const [onselectGroupId, setOnSelectGroupId] = useState('');
   const [oldHeader, setOldHeader] = useState(new Map());
 
-  useEffect(() => {
-    getCustomerGroups({ workspaceId: workspaceId });
-  }, []);
+  // useEffect(() => {
+  //   getCustomerGroups({ workspaceId: workspaceId });
+  // }, []);
 
-  const onSelectSubGroup = (groupId) => {
-    getChildCustomerGroups({
-      workspaceId,
-      parentGroupId: groupId,
-    });
-  };
+  // const onSelectSubGroup = (groupId) => {
+  //   getChildCustomerGroups({
+  //     workspaceId,
+  //     parentGroupId: groupId,
+  //   });
+  // };
 
-  let buttonText = header.get(`${onselectGroupId}`);
+  // let buttonText = header.get(`${onselectGroupId}`);
 
   return (
     <View style={{ flex: 1 }}>
-      {!isWeb() ? (
+      {/* {!isWeb() ? (
         <Header goBack={() => props.navigation.goBack()} />
       ) : (
         <View style={{ alignSelf: 'center', marginTop: 25 }}>
@@ -57,8 +61,8 @@ const CreateChannel = (props) => {
             Create new channel
           </Text>
         </View>
-      )}
-      <ScrollView
+      )} */}
+      {/* <ScrollView
         style={styles.container}
         showsHorizontalScrollIndicator={false}
       >
@@ -254,7 +258,7 @@ const CreateChannel = (props) => {
             </Text>
           </Button>
         </View>
-      )}
+      )} */}
     </View>
   );
 };
@@ -347,16 +351,16 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  return {
-    workspaceId: user?.workspaceId,
-    //@ts-ignore
-    linkedWorkspaces: linkedWorkspacesOperations.getAllLinkedWorkspaces(),
-    customerGroupData: groupOperations.getCustomerGroupItems(),
-  };
+  // let user = userOperations.getUser();
+  // return {
+  //   workspaceId: user?.workspaceId,
+  //   //@ts-ignore
+  //   linkedWorkspaces: linkedWorkspacesOperations.getAllLinkedWorkspaces(),
+  //   customerGroupData: groupOperations.getCustomerGroupItems(),
+  // };
 };
 
 export default connect(mapStateToProps, {
-  getCustomerGroups: groupOperations.getCustomerGroups,
-  getChildCustomerGroups: groupOperations.getChildCustomerGroups,
+  // getCustomerGroups: groupOperations.getCustomerGroups,
+  // getChildCustomerGroups: groupOperations.getChildCustomerGroups,
 })(CreateChannel);

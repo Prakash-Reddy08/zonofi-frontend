@@ -19,12 +19,15 @@ export default (props) => {
   const [isActionSheet, setIsActionSheet] = useState(false);
   const pickImage = async () => {
     console.log('in pick image', 1);
-    const media = await mediaService.pickImagesWeb();
-    if (setContentType) {
-      setContentType(`${media[0]?.mime}`);
-    }
-    setImages(media);
-    onUpload(media);
+
+   // removed seller store
+
+    // const media = await mediaService.pickImagesWeb();
+    // if (setContentType) {
+    //   setContentType(`${media[0]?.mime}`);
+    // }
+    // setImages(media);
+    // onUpload(media);
   };
 
   const onUpload = async (media) => {
@@ -37,8 +40,8 @@ export default (props) => {
       destination: 'users',
     };
     const isUploaded = isWeb()
-      ? await mediaService.uploadMediaWeb(mediaItem)
-      : await mediaService.uploadMedia(mediaItem);
+      // ? await mediaService.uploadMediaWeb(mediaItem)
+      // : await mediaService.uploadMedia(mediaItem);
 
     console.log('isUploaded', isUploaded);
     if (setIsSaveActive) {

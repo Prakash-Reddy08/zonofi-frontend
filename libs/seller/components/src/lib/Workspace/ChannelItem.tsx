@@ -11,7 +11,10 @@ import {
   imageTitle,
 } from '@zonofi/seller-helpers';
 import MobileActionModal from '../MobileActionModal';
-import { unreadMessegeCountChannel } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { unreadMessegeCountChannel } from '@zonofi/seller-store';
 
 const channelActions = [
   { title: 'Pin Channel', type: 'Pin' },
@@ -24,7 +27,7 @@ const ChannelItem = (props) => {
   const { channel, onChannelPress, handleLeaveChannel } = props;
   const [isOpenModal, setIsOpenModal] = useState(false);
   useEffect(() => {
-    unreadMessegeCountChannel();
+    // unreadMessegeCountChannel();
   }, [channel?.unreadMessageCount]);
   let channelName = channel?.channelName;
   let title = imageTitle(channelName, 1);
@@ -61,7 +64,7 @@ const ChannelItem = (props) => {
           });
           if (channel?.id) {
             onChannelPress(channel);
-            unreadMessegeCountChannel();
+            // unreadMessegeCountChannel();
             // linkTo(`/admin/reports`);
             // navigation.navigate()
           }

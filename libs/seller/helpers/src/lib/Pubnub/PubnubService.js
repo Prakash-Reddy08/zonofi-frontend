@@ -15,7 +15,10 @@ import {
   NavigationService,
   isWeb,
 } from '../../lib';
-import { dispatch } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { dispatch } from '@zonofi/seller-store';
 import moment from 'moment';
 // import {
 //   NotificationTitle,
@@ -23,7 +26,7 @@ import moment from 'moment';
 // } from './Notifications/NotificationMessages';
 // import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
 // import { envConfig } from '../envConfig';
-import { Api } from '@zonofi/seller-store';
+// import { Api } from '@zonofi/seller-store';
 // import { createUUID } from '../createUUID';
 // import firebase from 'react-native-firebase';
 // import BugsnagNotify from '../Common/Utils/BugsnagNotify';
@@ -37,13 +40,13 @@ import { v4 as uuidv4 } from 'uuid';
 // import createChatMessage from '../Features/cloudChatMessageCreation';
 // import { isWeb } from '../config';
 // import { localNotificationService } from '../Notifications/LocalNotificationService';
-import {
-  channelsOperations,
-  userOperations,
-  pubnubOperations,
-  threadOperations,
-  mediaOperations,
-} from '@zonofi/seller-store';
+// import {
+//   channelsOperations,
+//   userOperations,
+//   pubnubOperations,
+//   threadOperations,
+//   mediaOperations,
+// } from '@zonofi/seller-store';
 
 // import { mediaService } from '../Media/MediaService';
 // import { ThreadTypesEnum } from '../enum-types';
@@ -364,208 +367,208 @@ function trackPublishMsg(message, channelName) {
 
 export async function sendMessages(msgs) {
   console.log('send messages entered 097787', msgs);
-  const userId = userOperations.getUser().id;
-  console.log('pubnub send messages entered', msgs, userId);
-  for (const msg of msgs) {
-    const copy = { ...msg };
-    if (copy?.data?.items?.length) {
-      copy.data = { items: [...copy.data.items] };
-    }
-    // if (!['DEL1', 'DEL2'].includes(copy.storageStatus)) {
-    //  console.log('............sending messages', copy);
-    let canPublish = true;
+  // const userId = userOperations.getUser().id;
+  // console.log('pubnub send messages entered', msgs, userId);
+  // for (const msg of msgs) {
+  //   const copy = { ...msg };
+  //   if (copy?.data?.items?.length) {
+  //     copy.data = { items: [...copy.data.items] };
+  //   }
+  //   // if (!['DEL1', 'DEL2'].includes(copy.storageStatus)) {
+  //   //  console.log('............sending messages', copy);
+  //   let canPublish = true;
 
-    const memberIds = copy.memberIds;
-    delete copy.memberIds;
+  //   const memberIds = copy.memberIds;
+  //   delete copy.memberIds;
 
-    if (!['DEL1', 'DEL2'].includes(copy.storageStatus)) {
-      if (copy.contentType === 'image' || copy.contentType === 'document') {
-        // for sending messages again which are not sent
-        console.log('sending message images', copy);
-        if (copy.messageSubtype === 'FRWD') {
-          let media = [];
-          for (const mediaID of copy.data.items) {
-            console.log('sending message image 1', mediaID);
-            const mediaItem = mediaOperations.getMediaItemById(mediaID);
-            console.log('sending message image 2', mediaItem);
-            let mediaItemCopy = { ...mediaItem };
-            mediaItemCopy.localPath = '';
-            mediaItemCopy.isLoading = false;
-            media.push(mediaItemCopy);
-          }
-          copy.data.items = media;
-        } else {
-          let media = [];
-          let mediaData = copy.data.items;
-          for (const mediaID of copy.data.items) {
-            console.log('sending message image 1', mediaID);
-            const mediaItem = mediaOperations.getMediaItemById(mediaID);
-            console.log('sending message image 2', mediaItem);
+  //   if (!['DEL1', 'DEL2'].includes(copy.storageStatus)) {
+  //     if (copy.contentType === 'image' || copy.contentType === 'document') {
+  //       // for sending messages again which are not sent
+  //       console.log('sending message images', copy);
+  //       if (copy.messageSubtype === 'FRWD') {
+  //         let media = [];
+  //         for (const mediaID of copy.data.items) {
+  //           console.log('sending message image 1', mediaID);
+  //           const mediaItem = mediaOperations.getMediaItemById(mediaID);
+  //           console.log('sending message image 2', mediaItem);
+  //           let mediaItemCopy = { ...mediaItem };
+  //           mediaItemCopy.localPath = '';
+  //           mediaItemCopy.isLoading = false;
+  //           media.push(mediaItemCopy);
+  //         }
+  //         copy.data.items = media;
+  //       } else {
+  //         let media = [];
+  //         let mediaData = copy.data.items;
+  //         for (const mediaID of copy.data.items) {
+  //           console.log('sending message image 1', mediaID);
+  //           const mediaItem = mediaOperations.getMediaItemById(mediaID);
+  //           console.log('sending message image 2', mediaItem);
 
-            if (
-              mediaItem.storageStatus === 'F' ||
-              mediaItem.storageStatus === 'UF'
-            ) {
-              dispatch(
-                mediaOperations.updateMediaItem({
-                  mediaID: mediaItem.mediaID,
-                  isLoading: true,
-                  storageStatus: 'P',
-                })
-              );
-            }
+  //           if (
+  //             mediaItem.storageStatus === 'F' ||
+  //             mediaItem.storageStatus === 'UF'
+  //           ) {
+  //             // dispatch(
+  //             //   mediaOperations.updateMediaItem({
+  //             //     mediaID: mediaItem.mediaID,
+  //             //     isLoading: true,
+  //             //     storageStatus: 'P',
+  //             //   })
+  //             // );
+  //           }
 
-            const isUploaded = isWeb()
-              ? await mediaService.uploadMediaWeb(mediaItem)
-              : await mediaService.uploadMedia(mediaItem);
-            console.log('is Uploaded', isUploaded);
-            if (isUploaded) {
-              dispatch(
-                mediaOperations.updateMediaItem({
-                  mediaID: mediaItem.mediaID,
-                  isLoading: false,
-                  storageStatus: 'U',
-                })
-              );
-              // for receiver
-              let mediaItemCopy = { ...mediaItem };
-              mediaItemCopy.localPath = '';
-              mediaItemCopy.isLoading = false;
-              mediaItemCopy.storageStatus = 'P';
-              media.push(mediaItemCopy);
-            } else {
-              canPublish = false;
-              console.log('image upload failed', mediaItem.localPath);
-              dispatch(
-                mediaOperations.updateMediaItem({
-                  mediaID: mediaItem.mediaID,
-                  isLoading: false,
-                  storageStatus: 'UF',
-                })
-              );
-            }
-          }
-          copy.data.items = media;
-        }
-      }
-    }
+  //           const isUploaded = isWeb()
+  //             ? await mediaService.uploadMediaWeb(mediaItem)
+  //             : await mediaService.uploadMedia(mediaItem);
+  //           console.log('is Uploaded', isUploaded);
+  //           if (isUploaded) {
+  //             // dispatch(
+  //             //   mediaOperations.updateMediaItem({
+  //             //     mediaID: mediaItem.mediaID,
+  //             //     isLoading: false,
+  //             //     storageStatus: 'U',
+  //             //   })
+  //             // );
+  //             // for receiver
+  //             let mediaItemCopy = { ...mediaItem };
+  //             mediaItemCopy.localPath = '';
+  //             mediaItemCopy.isLoading = false;
+  //             mediaItemCopy.storageStatus = 'P';
+  //             media.push(mediaItemCopy);
+  //           } else {
+  //             canPublish = false;
+  //             console.log('image upload failed', mediaItem.localPath);
+  //             // dispatch(
+  //             //   mediaOperations.updateMediaItem({
+  //             //     mediaID: mediaItem.mediaID,
+  //             //     isLoading: false,
+  //             //     storageStatus: 'UF',
+  //             //   })
+  //             // );
+  //           }
+  //         }
+  //         copy.data.items = media;
+  //       }
+  //     }
+  //   }
 
-    if (canPublish) {
-      if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
-        let obj = {
-          channelId: msg?.channelID,
-          channelType: msg?.data?.channelType,
-          message: getMessageFromV1(copy),
-        };
-        if (msg?.data?.channelType === 'C' && copy.repliedFor) {
-          const replyMessageUID = createUUID();
+  //   if (canPublish) {
+  //     if (msg?.data?.channelType === 'C' || msg?.data?.channelType === 'P') {
+  //       let obj = {
+  //         channelId: msg?.channelID,
+  //         channelType: msg?.data?.channelType,
+  //         message: getMessageFromV1(copy),
+  //       };
+  //       if (msg?.data?.channelType === 'C' && copy.repliedFor) {
+  //         const replyMessageUID = createUUID();
 
-          const repliedFor =
-              'messagesOperations.getMessageById(copy.repliedFor)',
-            repliedForCopy = {
-              _id: replyMessageUID,
-              text: repliedFor.text || '',
-              // text: 'test',
-              location: repliedFor?.location?.latitude
-                ? [repliedFor.location.latitude, repliedFor.location.longitude]
-                : [],
-              messageType: repliedFor.messageType || '',
-              channelID: repliedFor.channelID,
-              createdAt: repliedFor.createdAt,
-              senderID: repliedFor.senderID,
-              contentType: repliedFor.contentType,
-              status: 'toBeSent',
-              additionalInfo: repliedFor?.additionalInfo ?? [],
-              user: repliedFor.user,
-              system: repliedFor?.system ?? false,
-              isChannel: true,
-              repliedFor: '',
-              data: repliedFor?.data ?? {},
-              oldMsgId: repliedFor._id,
-            };
-          const workspaceId = userOperations.getUser().workspaceId;
+  //         const repliedFor =
+  //             'messagesOperations.getMessageById(copy.repliedFor)',
+  //           repliedForCopy = {
+  //             _id: replyMessageUID,
+  //             text: repliedFor.text || '',
+  //             // text: 'test',
+  //             location: repliedFor?.location?.latitude
+  //               ? [repliedFor.location.latitude, repliedFor.location.longitude]
+  //               : [],
+  //             messageType: repliedFor.messageType || '',
+  //             channelID: repliedFor.channelID,
+  //             createdAt: repliedFor.createdAt,
+  //             senderID: repliedFor.senderID,
+  //             contentType: repliedFor.contentType,
+  //             status: 'toBeSent',
+  //             additionalInfo: repliedFor?.additionalInfo ?? [],
+  //             user: repliedFor.user,
+  //             system: repliedFor?.system ?? false,
+  //             isChannel: true,
+  //             repliedFor: '',
+  //             data: repliedFor?.data ?? {},
+  //             oldMsgId: repliedFor._id,
+  //           };
+  //         const workspaceId = userOperations.getUser().workspaceId;
 
-          let obj = {
-            memberIds: memberIds,
-            senderId: msg?.senderID,
-            conversation: {
-              message: {
-                type: 'ChatMessage',
-                //  entity: JSON.stringify(copy),
-                entity: { ...copy, repliedFor: replyMessageUID },
-              },
-              // message: copy,
-              repliedFor: {
-                type: 'ChatMessage',
-                //  entity: JSON.stringify(copy),
-                entity: repliedForCopy,
-              },
-            },
-            workspaceId,
-          };
-          const response = await Api.post(
-            `channels/publishToThread/${workspaceId}`,
-            obj
-          );
+  //         let obj = {
+  //           memberIds: memberIds,
+  //           senderId: msg?.senderID,
+  //           conversation: {
+  //             message: {
+  //               type: 'ChatMessage',
+  //               //  entity: JSON.stringify(copy),
+  //               entity: { ...copy, repliedFor: replyMessageUID },
+  //             },
+  //             // message: copy,
+  //             repliedFor: {
+  //               type: 'ChatMessage',
+  //               //  entity: JSON.stringify(copy),
+  //               entity: repliedForCopy,
+  //             },
+  //           },
+  //           workspaceId,
+  //         };
+          // const response = await Api.post(
+          //   `channels/publishToThread/${workspaceId}`,
+          //   obj
+          // );
 
-          console.log('publish to thread', response?.data);
-          if (response.status === 200) {
-            await dispatch(
-              threadOperations.updateThreadRecords([response.data])
-            );
-            const { channelID } = copy;
-            const ids = [copy._id];
-            // dispatch(
-            //   messagesOperations.updateMessages({
-            //     channelID,
-            //     messages: [{...repliedFor, threadId: response?.data?.id}],
-            //   }),
-            // );
+          // console.log('publish to thread', response?.data);
+          // if (response.status === 200) {
+          //   await dispatch(
+          //     threadOperations.updateThreadRecords([response.data])
+          //   );
+          //   const { channelID } = copy;
+          //   const ids = [copy._id];
+          //   dispatch(
+          //     messagesOperations.updateMessages({
+          //       channelID,
+          //       messages: [{...repliedFor, threadId: response?.data?.id}],
+          //     }),
+          //   );
 
-            // dispatch(messagesOperations.removeQueueMessage(copy._id));
-            // dispatch(messagesOperations.removeMessages({channelID, ids}));
+          //   dispatch(messagesOperations.removeQueueMessage(copy._id));
+          //   dispatch(messagesOperations.removeMessages({channelID, ids}));
 
-            console.log(
-              'thread path',
-              `/admin/threads/chat?threadChannelID=${response?.data?.id}`
-            );
-            NavigationService.navigateToPath(
-              `/admin/threads/chat?threadChannelID=${response?.data?.id}`
-            );
-          }
-        } else {
-          const response = await Api.post('channels/publishToHierarchy', obj);
-          console.log(
-            'customer group channels publishing to pubnub',
-            response?.data
-          );
-          if (response) {
-            const { channelID } = copy;
-            const ids = [copy._id];
-            console.log('678', channelID, ids);
-            // dispatch(messagesOperations.removeQueueMessage(copy._id));
-            if (['DEL1', 'DEL2'].includes(copy.storageStatus)) {
-              // dispatch(messagesOperations.removeMessages({channelID, ids}));
-            } else {
-              let msgoBJ = {
-                status: 'sent',
-                sentTime: Number(response.timetoken / 10000),
-                _id: copy._id,
-                storageStatus: 'U',
-              };
-              // dispatch(
-              //   messagesOperations.updateMessages({
-              //     channelID,
-              //     messages: [msgoBJ],
-              //   }),
-              // );
-            }
-          }
-        }
-      } else {
-        publishMessage(userId, copy);
-      }
-    }
+          //   console.log(
+          //     'thread path',
+          //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
+          //   );
+          //   NavigationService.navigateToPath(
+          //     `/admin/threads/chat?threadChannelID=${response?.data?.id}`
+          //   );
+          // }
+        // } else {
+          // const response = await Api.post('channels/publishToHierarchy', obj);
+          // console.log(
+          //   'customer group channels publishing to pubnub',
+          //   response?.data
+          // );
+          // if (response) {
+          //   const { channelID } = copy;
+          //   const ids = [copy._id];
+          //   console.log('678', channelID, ids);
+          //   // dispatch(messagesOperations.removeQueueMessage(copy._id));
+          //   if (['DEL1', 'DEL2'].includes(copy.storageStatus)) {
+          //     // dispatch(messagesOperations.removeMessages({channelID, ids}));
+          //   } else {
+          //     let msgoBJ = {
+          //       status: 'sent',
+          //       sentTime: Number(response.timetoken / 10000),
+          //       _id: copy._id,
+          //       storageStatus: 'U',
+          //     };
+          //     dispatch(
+          //       messagesOperations.updateMessages({
+          //         channelID,
+          //         messages: [msgoBJ],
+          //       }),
+          //     );
+          //   }
+          // }
+    //     }
+    //   } else {
+    //     publishMessage(userId, copy);
+    //   }
+    // }
     // }
     // else {
     //   let modifiedCopy;
@@ -577,7 +580,7 @@ export async function sendMessages(msgs) {
     //   }
     //   publishMessage(userId, modifiedCopy);
     // }
-  }
+  // }
 }
 
 function processACKD(msg, userId) {
@@ -620,16 +623,16 @@ function trackReceiveMsg(msg, user) {
   ) {
     let receiveTime = moment().format();
     receiveTime = receiveTime.substring(0, receiveTime.length - 6);
-    console.log('Analytics check_receive', {
-      messageID: msg._id,
-      channelID: msg.channelID,
-      sender_mobile: msg.user.mobile,
-      recipient_mobile: userOperations.getUser().mobile,
-      receive_time: receiveTime,
-      message_type: msg.messageType,
-      is_group_message: msg.isCommunity,
-      is_offer: !!msg.dealID,
-    });
+    // console.log('Analytics check_receive', {
+    //   messageID: msg._id,
+    //   channelID: msg.channelID,
+    //   sender_mobile: msg.user.mobile,
+    //   recipient_mobile: userOperations.getUser().mobile,
+    //   receive_time: receiveTime,
+    //   message_type: msg.messageType,
+    //   is_group_message: msg.isCommunity,
+    //   is_offer: !!msg.dealID,
+    // });
   }
 }
 
@@ -637,41 +640,41 @@ function publishACKD(msgs, userId) {
   for (const tempMsg of msgs) {
     const msg = tempMsg;
     if (msg.user) {
-      const userInDB = userOperations.getUser();
-      const ackMessage = {
-        _id: createUUID(),
-        text: 'Acknowledgement',
-        senderID: userId,
-        channelID: msg.channelID,
-        messageType: 'ACKD',
-        createdAt: new Date().getTime(),
-        status: 'D',
-        user: { id: userId, mobile: userInDB.mobile },
-        additionalInfo: [{ name: 'originalMessageID', value: msg._id }],
-      };
+      // const userInDB = userOperations.getUser();
+      // const ackMessage = {
+      //   _id: createUUID(),
+      //   text: 'Acknowledgement',
+      //   senderID: userId,
+      //   channelID: msg.channelID,
+      //   messageType: 'ACKD',
+      //   createdAt: new Date().getTime(),
+      //   status: 'D',
+      //   user: { id: userId, mobile: userInDB.mobile },
+      //   additionalInfo: [{ name: 'originalMessageID', value: msg._id }],
+      // };
 
-      pubnub.publish(
-        {
-          message: {
-            type: 'ChatMessage',
-            entity: JSON.stringify(ackMessage),
-          },
-          channel: `inbound_${msg.user.id}_v3`,
-          sendByPost: false, // true to send via post
-          storeInHistory: true, // override default storage options
-        },
-        (status, response) => {
-          if (status.error) {
-            // handle error
-          } else {
-            //  console.log('ACK message Published w/ timetoken');
-            // messagesOperations.updateMessages({
-            //   _id: msg._id,
-            //   status: 'RCVDACKD',
-            // });
-          }
-        }
-      );
+      // pubnub.publish(
+      //   {
+      //     message: {
+      //       type: 'ChatMessage',
+      //       entity: JSON.stringify(ackMessage),
+      //     },
+      //     channel: `inbound_${msg.user.id}_v3`,
+      //     sendByPost: false, // true to send via post
+      //     storeInHistory: true, // override default storage options
+      //   },
+      //   (status, response) => {
+      //     if (status.error) {
+      //       // handle error
+      //     } else {
+      //       //  console.log('ACK message Published w/ timetoken');
+      //       // messagesOperations.updateMessages({
+      //       //   _id: msg._id,
+      //       //   status: 'RCVDACKD',
+      //       // });
+      //     }
+      //   }
+      // );
     }
   }
 }
@@ -728,12 +731,12 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
     if (processMsg) {
       console.log('processMsg', processMsg, messageObj);
 
-      dispatch(
-        userOperations.updateLastMessageTimetoken({
-          token: timetoken,
-          updatePubnub: true,
-        })
-      );
+      // dispatch(
+      //   userOperations.updateLastMessageTimetoken({
+      //     token: timetoken,
+      //     updatePubnub: true,
+      //   })
+      // );
       let notifyPath = messageObj?.pn_gcm?.data?.path ?? '/Channels';
       let notifyParams = messageObj?.pn_gcm?.data?.params ?? {};
 
@@ -862,19 +865,19 @@ export async function addChannelsForPushNotifications(channelsList) {
 }
 
 export async function removeChannelsForPushNotifications(fcmToken) {
-  let channels = channelsOperations.getAllChannelIds();
-  const channelsList = [inboundChannel, ...channels];
-  console.log('REMOVE CHANNELS FROM PUSH', channelsList);
-  console.log('FCM TOKEN', fcmToken);
-  try {
-    pubnub.push.removeChannels({
-      channels: channelsList,
-      device: fcmToken,
-      pushGateway: 'gcm', // apns, gcm, mpns
-    });
-  } catch (e) {
-    //  console.log(e);
-  }
+  // let channels = channelsOperations.getAllChannelIds();
+  // const channelsList = [inboundChannel, ...channels];
+  // console.log('REMOVE CHANNELS FROM PUSH', channelsList);
+  // console.log('FCM TOKEN', fcmToken);
+  // try {
+  //   pubnub.push.removeChannels({
+  //     channels: channelsList,
+  //     device: fcmToken,
+  //     pushGateway: 'gcm', // apns, gcm, mpns
+  //   });
+  // } catch (e) {
+  //   //  console.log(e);
+  // }
 }
 
 class PubnubService {
@@ -929,44 +932,44 @@ class PubnubService {
       });
 
       this.watchOutbox(userId);
-      pubnubOperations.updateHistoryUnreadMessageCounts();
+      // pubnubOperations.updateHistoryUnreadMessageCounts();
     });
   }
 
   fcmRegister = (fcmToken) => {
-    let channels = channelsOperations.getAllChannelIds();
-    console.log('fcm register', fcmToken, channels);
+    // let channels = channelsOperations.getAllChannelIds();
+    // console.log('fcm register', fcmToken, channels);
 
-    try {
-      pubnub.push.addChannels({
-        channels: [inboundChannel, ...channels],
-        // eslint-disable-next-line no-undef
-        device: fcmToken,
-        pushGateway: 'gcm', // apns, gcm, mpns
-      });
-    } catch (e) {
-      //  console.log(e);
-    }
+    // try {
+    //   pubnub.push.addChannels({
+    //     channels: [inboundChannel, ...channels],
+    //     // eslint-disable-next-line no-undef
+    //     device: fcmToken,
+    //     pushGateway: 'gcm', // apns, gcm, mpns
+    //   });
+    // } catch (e) {
+    //   //  console.log(e);
+    // }
   };
 
   updateLastMessageTimetoken = ({ token }) => {
-    console.log('in set mem', token);
-    const userId = userOperations.getUser().id;
-    pubnub.objects.setMemberships({
-      uuid: userId,
-      channels: [
-        {
-          id: `${userId}_inbound_v1`,
-          custom: { lastMessageTimetoken: token },
-        },
-      ],
-      include: {
-        // To include channel fields in response
-        channelFields: true,
-        customFields: true,
-        customChannelFields: true,
-      },
-    });
+    // console.log('in set mem', token);
+    // const userId = userOperations.getUser().id;
+    // pubnub.objects.setMemberships({
+    //   uuid: userId,
+    //   channels: [
+    //     {
+    //       id: `${userId}_inbound_v1`,
+    //       custom: { lastMessageTimetoken: token },
+    //     },
+    //   ],
+    //   include: {
+    //     // To include channel fields in response
+    //     channelFields: true,
+    //     customFields: true,
+    //     customChannelFields: true,
+    //   },
+    // });
   };
 
   /// new for pubunb
@@ -993,42 +996,42 @@ class PubnubService {
   };
 
   getAllChannelMembershipsInfo = async (payload) => {
-    var userInfo = userOperations?.getUser()?.id;
-    try {
-      if (payload) {
-        const { page } = payload;
-        const result = await pubnub.objects.getMemberships({
-          uuid: userInfo,
-          limit: 100,
-          include: {
-            totalCount: true,
-            channelFields: true,
-            customFields: true,
-            customChannelFields: true,
-          },
-          page: {
-            next: page,
-          },
-        });
-        console.log(result);
-        return result;
-      } else {
-        const result = await pubnub.objects.getMemberships({
-          uuid: userInfo,
-          limit: 100,
-          include: {
-            totalCount: true,
-            channelFields: true,
-            customFields: true,
-            customChannelFields: true,
-          },
-        });
-        console.log(result);
-        return result;
-      }
-    } catch (status) {
-      console.log('operation failed w/ error:', status);
-    }
+    // var userInfo = userOperations?.getUser()?.id;
+    // try {
+    //   if (payload) {
+    //     const { page } = payload;
+    //     const result = await pubnub.objects.getMemberships({
+    //       uuid: userInfo,
+    //       limit: 100,
+    //       include: {
+    //         totalCount: true,
+    //         channelFields: true,
+    //         customFields: true,
+    //         customChannelFields: true,
+    //       },
+    //       page: {
+    //         next: page,
+    //       },
+    //     });
+    //     console.log(result);
+    //     return result;
+    //   } else {
+    //     const result = await pubnub.objects.getMemberships({
+    //       uuid: userInfo,
+    //       limit: 100,
+    //       include: {
+    //         totalCount: true,
+    //         channelFields: true,
+    //         customFields: true,
+    //         customChannelFields: true,
+    //       },
+    //     });
+    //     console.log(result);
+    //     return result;
+    //   }
+    // } catch (status) {
+    //   console.log('operation failed w/ error:', status);
+    // }
   };
 
   getAllChannelMembershipsInfoUnreadCountPubnub = async (payload) => {
@@ -1082,7 +1085,7 @@ class PubnubService {
                     : recentMsg.message.entity.text,
                   latestMessageTime: token,
                 };
-                dispatch(threadOperations.updateThread(threadObj));
+                // dispatch(threadOperations.updateThread(threadObj));
               } else if (
                 recentMsg?.message?.entity?.data?.items &&
                 recentMsg.message.entity.messageSubtype !== 'FRWD' &&
@@ -1098,7 +1101,7 @@ class PubnubService {
                       : recentMsg.message.entity.contentType,
                     latestMessageTime: token,
                   };
-                  dispatch(threadOperations.updateThread(threadObj));
+                  // dispatch(threadOperations.updateThread(threadObj));
                 }
               }
             }
@@ -1113,40 +1116,40 @@ class PubnubService {
 
   ///end...
 
-  getLastMessageTimetoken = () => {
-    return new Promise((resolve, reject) => {
-      pubnub.objects.getMemberships(
-        {
-          uuid: userOperations.getUser().id,
-          include: {
-            channelFields: true,
-            customFields: true,
-            customChannelFields: true,
-          },
-        },
-        (error, response) => {
-          console.log('channels in GMT', error, response);
-          const defaultToken = new Date().getTime() - 3600 * 24 * 7 * 1000;
-          if (response) {
-            const { data, status } = response;
-            if (status === 200) {
-              console.log('channels in GMT 1', data);
-              const lastMessageTimetoken =
-                (data && data[0]?.custom?.lastMessageTimetoken) || defaultToken;
-              resolve(lastMessageTimetoken);
-              dispatch(
-                userOperations.updateLastMessageTimetoken({
-                  token: lastMessageTimetoken,
-                })
-              );
-            } else {
-              resolve(defaultToken);
-            }
-          }
-        }
-      );
-    });
-  };
+  // getLastMessageTimetoken = () => {
+  //   return new Promise((resolve, reject) => {
+  //     pubnub.objects.getMemberships(
+  //       {
+  //         uuid: userOperations.getUser().id,
+  //         include: {
+  //           channelFields: true,
+  //           customFields: true,
+  //           customChannelFields: true,
+  //         },
+  //       },
+  //       (error, response) => {
+  //         console.log('channels in GMT', error, response);
+  //         const defaultToken = new Date().getTime() - 3600 * 24 * 7 * 1000;
+  //         if (response) {
+  //           const { data, status } = response;
+  //           if (status === 200) {
+  //             console.log('channels in GMT 1', data);
+  //             const lastMessageTimetoken =
+  //               (data && data[0]?.custom?.lastMessageTimetoken) || defaultToken;
+  //             resolve(lastMessageTimetoken);
+  //             // dispatch(
+  //             //   userOperations.updateLastMessageTimetoken({
+  //             //     token: lastMessageTimetoken,
+  //             //   })
+  //             // );
+  //           } else {
+  //             resolve(defaultToken);
+  //           }
+  //         }
+  //       }
+  //     );
+  //   });
+  // };
 
   wakeupWatchOutbox = (userId) => {
     if (!watchOutboxFlag) this.watchOutbox(userId);
@@ -1180,7 +1183,7 @@ export const processMessagesToPubnub = (messages) => {
   console.log('in process Messages To pubnub', messages);
   let toBeSentMessages = [];
   let toBeSentACKDMessages = [];
-  let userId = userOperations.getUser().id;
+  // let userId = userOperations.getUser().id;
   messages.forEach((message) => {
     const { status, senderID } = message;
 
@@ -1188,13 +1191,13 @@ export const processMessagesToPubnub = (messages) => {
       toBeSentMessages.push(message);
     }
 
-    if (status && status === 'RCVD' && senderID != userId) {
-      // RCVDMessages.push(message);
-    }
+    // if (status && status === 'RCVD' && senderID != userId) {
+    //   // RCVDMessages.push(message);
+    // }
   });
 
-  sendMessages(toBeSentMessages, userId);
-  publishACKD(toBeSentACKDMessages, userId);
+  // sendMessages(toBeSentMessages, userId);
+  // publishACKD(toBeSentACKDMessages, userId);
 };
 
 export const pubnubService = new PubnubService();
