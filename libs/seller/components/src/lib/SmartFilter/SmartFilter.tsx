@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
@@ -378,44 +378,39 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       : [];
   };
 
+  const ref = useRef() as any;
+
   return (
-    <TouchableOpacity
-      onPress={() => {
-        setShowFilter(true);
-      }}
+    <Popup
+      ref={ref}
+      trigger={
+        <View style={styles.filterButton}>
+          <View style={{ paddingRight: 6 }}>
+            <FilterIcon />
+          </View>
+          <Text style={styles.lightText}>Filter</Text>
+        </View>
+      }
+      on={['click']}
+      position={'bottom right'}
+      closeOnDocumentClick
+      arrowStyle={{ color: '#34353e' }}
     >
-      <Popup
-        trigger={
-          <View style={styles.filterButton}>
-            <View style={{ paddingRight: 6 }}>
-              <FilterIcon />
-            </View>
-            <Text style={styles.lightText}>Filter</Text>
-          </View>
-        }
-        on={'click'}
-        position={'bottom right'}
-        onClose={() => {
-          setShowFilter(true);
-        }}
-      >
-        {showFilter && (
-          <View style={styles.container}>
-            {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
-              getBooleanInputItem()}
-            <Text style={styles.semiBoldText}>FILTERS</Text>
-            <SmartFilterAccordion list={accordionList()} />
-            <SmartFilterGradiantButton
-              colors={[colors.pictonBlue, colors.starCommandBlue]}
-              text={'Apply Filter'}
-              onPress={() => {
-                dispatch(updateAppliedFilters());
-              }}
-            />
-          </View>
-        )}
-      </Popup>
-    </TouchableOpacity>
+      <View style={styles.container}>
+        {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
+          getBooleanInputItem()}
+        <Text style={styles.semiBoldText}>FILTERS</Text>
+        <SmartFilterAccordion list={accordionList()} />
+        <SmartFilterGradiantButton
+          colors={[colors.pictonBlue, colors.starCommandBlue]}
+          text={'Apply Filter'}
+          onPress={() => {
+            dispatch(updateAppliedFilters());
+            ref?.current?.close();
+          }}
+        />
+      </View>
+    </Popup>
   );
 };
 
