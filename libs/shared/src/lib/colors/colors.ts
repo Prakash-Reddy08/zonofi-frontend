@@ -1,6 +1,7 @@
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
+    opacity10: '#64E6BA1A',
     opacity20: '#64E6BA33',
     opacity30: '#64E6BA4D',
   },
