@@ -9,7 +9,9 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import RNFetchBlob from 'rn-fetch-blob';
+//TO-DO
+// import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 
 /* eslint-disable-next-line */
 interface ClaimsProps {

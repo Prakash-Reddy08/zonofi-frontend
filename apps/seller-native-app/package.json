@@ -2,6 +2,9 @@
   "name": "seller-native-app",
   "version": "0.0.1",
   "private": true,
+  "scripts": {
+    "open:ios": "open ./ios/*.xcworkspace"
+  },
   "dependencies": {
     "react-native-screens": "*",
     "react-native-safe-area-context": "*",
@@ -103,12 +106,13 @@
     "redux": "*",
     "react-native-parsed-text": "*",
     "react-native-communications": "*",
-    "rn-fetch-blob": "*",
     "react-native-get-random-values": "*",
     "@react-native-firebase/app": "*",
     "@react-native-firebase/messaging": "*",
     "@notifee/react-native": "*",
     "react-native-bootsplash": "*",
-    "react-native-image-crop-picker": "*"
+    "react-native-image-crop-picker": "*",
+    "prop-types": "*",
+    "react-modern-drawer": "*"
   }
 }

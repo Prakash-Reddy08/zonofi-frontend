@@ -33,7 +33,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
-import RNFetchBlob from 'rn-fetch-blob';
+//TO-DO
+// import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 import Share from 'react-native-share';
 
 /* eslint-disable-next-line */

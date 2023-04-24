@@ -35,7 +35,9 @@ import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getConfigValue, shareFile } from '@zonofi/shared';
-import RNFetchBlob from 'rn-fetch-blob';
+//TO-DO
+// import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 import { useDispatch } from 'react-redux';
 import {
   ErrorVariants,

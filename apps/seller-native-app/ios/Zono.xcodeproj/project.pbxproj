@@ -8,12 +8,113 @@
 
 /* Begin PBXBuildFile section */
 		00E356F31AD99517003FC87E /* ZonoTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* ZonoTests.m */; };
-		0C80B921A6F3F58F76C31292 /* libPods-Zono.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-Zono.a */; };
+		01C8376458DA429B94FDB67E /* FiraSansCondensed-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DDD4760277A14AF79919592B /* FiraSansCondensed-Regular.ttf */; };
+		022C3E90554C8140CFF18F75 /* libPods-ZonoCommonPods-Zono.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F6202B01D8C0C8C4EC4773C /* libPods-ZonoCommonPods-Zono.a */; };
+		047C2E614B95447FBC3D2C81 /* FiraSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D924446C472F45DB872CCBE3 /* FiraSans-Bold.ttf */; };
+		06EBFAAF09504BE9ABB588B2 /* FiraSansCondensed-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6BA8EF2A354A468D90F792C3 /* FiraSansCondensed-ThinItalic.ttf */; };
+		072C385D902E4D31BBBF6A09 /* FiraSans-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0DE5877EC6904A7EBAA8537A /* FiraSans-Thin.ttf */; };
+		0B14F19A9F1542C68106F3B4 /* FiraSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14CF5450CED44ACABA02911A /* FiraSans-SemiBold.ttf */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		7699B88040F8A987B510C191 /* libPods-Zono-ZonoTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 19F6CBCC0A4E27FBF8BF4A61 /* libPods-Zono-ZonoTests.a */; };
+		168657311A2C17E35B38DB77 /* libPods-ZonoCommonPods-ZonoTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5C0D1BF4AA57D752EB7F4C48 /* libPods-ZonoCommonPods-ZonoTests.a */; };
+		2759D3E63EE84D4BA7D0FE03 /* CircularStd-BlackItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = C38C3162C0ED4740A719CD02 /* CircularStd-BlackItalic.otf */; };
+		31C8B0DCBA0B4CA8A7F93BB1 /* FiraSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4A29F2D7B8604E58BFDDDAE1 /* FiraSans-Medium.ttf */; };
+		34076C1A51D049D48C505500 /* FiraSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44461C67F6FA4D718C03E3FC /* FiraSans-Regular.ttf */; };
+		3947390522FA44A9BF8BF64C /* FiraSansCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F3180EE338224C8590952AE2 /* FiraSansCondensed-Bold.ttf */; };
+		3A5A7122096A4685B847142E /* FiraSansCondensed-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF2FFE91780D404A9F2BD577 /* FiraSansCondensed-Italic.ttf */; };
+		437C29DC70524B0C93C817B7 /* FiraSansCondensed-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B73855B15AC4C5A8CCE13CA /* FiraSansCondensed-BlackItalic.ttf */; };
+		4400938C9C0346C591FE8341 /* CircularStd-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 654C94D9DE2F4356BEC5D441 /* CircularStd-Medium.otf */; };
+		46EB03681CE746E59B7FEA22 /* FiraSans-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DFE3B6473B2E478285C726C6 /* FiraSans-BoldItalic.ttf */; };
+		4720B8C6E5B44758B374D27A /* FiraSansCondensed-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 72A605FE7F094D959A4DF4AA /* FiraSansCondensed-MediumItalic.ttf */; };
+		4A34F10D95A84756B99F1436 /* FiraSansCondensed-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D084FE7618B24E679A2AB265 /* FiraSansCondensed-LightItalic.ttf */; };
+		642689D2E5B94369A1A3C5DB /* CircularStd-Book.otf in Resources */ = {isa = PBXBuildFile; fileRef = DADE6CDE39DB42FD9ADBF700 /* CircularStd-Book.otf */; };
+		657AC0F18DB140608F13E8A6 /* FiraSans-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0B63DE803697412C9BCDA13B /* FiraSans-SemiBoldItalic.ttf */; };
+		67FFC3452FB44AB0873D6282 /* FiraSansCondensed-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BC1A40180984EFBA9112EC3 /* FiraSansCondensed-Light.ttf */; };
+		6928D9CED23A4A63AE1BACF3 /* CircularStd-BoldItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 80E17EB5339342CD8E83A4F9 /* CircularStd-BoldItalic.otf */; };
+		6CD63BD478E842A594BBD2B9 /* zono-icon.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14ECDAE8A6234CA9BD6CF4A1 /* zono-icon.ttf */; };
+		709A6EDB29EFFD5200BB17FD /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
+		709A6EDC29EFFD5200BB17FD /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		709A6EE029EFFD5200BB17FD /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		709A6EE129EFFD5200BB17FD /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		709A6EE229EFFD5200BB17FD /* CircularStd-Black.otf in Resources */ = {isa = PBXBuildFile; fileRef = 21F43E9299374E2EB5881480 /* CircularStd-Black.otf */; };
+		709A6EE329EFFD5200BB17FD /* CircularStd-BlackItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = C38C3162C0ED4740A719CD02 /* CircularStd-BlackItalic.otf */; };
+		709A6EE429EFFD5200BB17FD /* CircularStd-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 50B6FCE80386417F82AB7B51 /* CircularStd-Bold.otf */; };
+		709A6EE529EFFD5200BB17FD /* CircularStd-BoldItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 80E17EB5339342CD8E83A4F9 /* CircularStd-BoldItalic.otf */; };
+		709A6EE629EFFD5200BB17FD /* CircularStd-Book.otf in Resources */ = {isa = PBXBuildFile; fileRef = DADE6CDE39DB42FD9ADBF700 /* CircularStd-Book.otf */; };
+		709A6EE729EFFD5200BB17FD /* CircularStd-BookItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = CAFC0814B3FE491ABBC47CAA /* CircularStd-BookItalic.otf */; };
+		709A6EE829EFFD5200BB17FD /* CircularStd-Light Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 27A392408D6F42DD875F7A96 /* CircularStd-Light Italic.otf */; };
+		709A6EE929EFFD5200BB17FD /* CircularStd-Light.otf in Resources */ = {isa = PBXBuildFile; fileRef = 310078D5B0D246EAB5D981F8 /* CircularStd-Light.otf */; };
+		709A6EEA29EFFD5200BB17FD /* CircularStd-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 654C94D9DE2F4356BEC5D441 /* CircularStd-Medium.otf */; };
+		709A6EEB29EFFD5200BB17FD /* CircularStd-MediumItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 65B7F49B554B4701A8EF6DEB /* CircularStd-MediumItalic.otf */; };
+		709A6EEC29EFFD5200BB17FD /* FiraSans-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00C3061B317D4ADC98C820B3 /* FiraSans-Black.ttf */; };
+		709A6EED29EFFD5200BB17FD /* FiraSans-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00352B007D784F11A1E91BB7 /* FiraSans-BlackItalic.ttf */; };
+		709A6EEE29EFFD5200BB17FD /* FiraSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D924446C472F45DB872CCBE3 /* FiraSans-Bold.ttf */; };
+		709A6EEF29EFFD5200BB17FD /* FiraSans-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DFE3B6473B2E478285C726C6 /* FiraSans-BoldItalic.ttf */; };
+		709A6EF029EFFD5200BB17FD /* FiraSans-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 07BB37900DF749D4B9311843 /* FiraSans-ExtraBold.ttf */; };
+		709A6EF129EFFD5200BB17FD /* FiraSans-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C76F16F65BF3444DA885716C /* FiraSans-ExtraBoldItalic.ttf */; };
+		709A6EF229EFFD5200BB17FD /* FiraSans-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEAD1493FB93400DAC7F92EA /* FiraSans-ExtraLight.ttf */; };
+		709A6EF329EFFD5200BB17FD /* FiraSans-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D2B85933D83F4D6C9450C6C6 /* FiraSans-ExtraLightItalic.ttf */; };
+		709A6EF429EFFD5200BB17FD /* FiraSans-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 883D8DBC61DE419983E8B0EA /* FiraSans-Italic.ttf */; };
+		709A6EF529EFFD5200BB17FD /* FiraSans-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 42A4BEE513EF4CD59BFEAAF9 /* FiraSans-Light.ttf */; };
+		709A6EF629EFFD5200BB17FD /* FiraSans-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D08B199A4074125B610AA7B /* FiraSans-LightItalic.ttf */; };
+		709A6EF729EFFD5200BB17FD /* FiraSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4A29F2D7B8604E58BFDDDAE1 /* FiraSans-Medium.ttf */; };
+		709A6EF829EFFD5200BB17FD /* FiraSans-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C65D9303BF3F474AB61E95EE /* FiraSans-MediumItalic.ttf */; };
+		709A6EF929EFFD5200BB17FD /* FiraSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44461C67F6FA4D718C03E3FC /* FiraSans-Regular.ttf */; };
+		709A6EFA29EFFD5200BB17FD /* FiraSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14CF5450CED44ACABA02911A /* FiraSans-SemiBold.ttf */; };
+		709A6EFB29EFFD5200BB17FD /* FiraSans-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0B63DE803697412C9BCDA13B /* FiraSans-SemiBoldItalic.ttf */; };
+		709A6EFC29EFFD5200BB17FD /* FiraSans-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0DE5877EC6904A7EBAA8537A /* FiraSans-Thin.ttf */; };
+		709A6EFD29EFFD5200BB17FD /* FiraSans-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1263EA2AF97C4574B694D099 /* FiraSans-ThinItalic.ttf */; };
+		709A6EFE29EFFD5200BB17FD /* FiraSansCondensed-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 372902D2802C4EC88752C5D8 /* FiraSansCondensed-Black.ttf */; };
+		709A6EFF29EFFD5200BB17FD /* FiraSansCondensed-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B73855B15AC4C5A8CCE13CA /* FiraSansCondensed-BlackItalic.ttf */; };
+		709A6F0029EFFD5200BB17FD /* FiraSansCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F3180EE338224C8590952AE2 /* FiraSansCondensed-Bold.ttf */; };
+		709A6F0129EFFD5200BB17FD /* FiraSansCondensed-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 01C39C50A78F465387F70B74 /* FiraSansCondensed-BoldItalic.ttf */; };
+		709A6F0229EFFD5200BB17FD /* FiraSansCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6D06CA286504E3EA9D7ECA6 /* FiraSansCondensed-ExtraBold.ttf */; };
+		709A6F0329EFFD5200BB17FD /* FiraSansCondensed-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 62D7A01CA7904A3A909CF266 /* FiraSansCondensed-ExtraBoldItalic.ttf */; };
+		709A6F0429EFFD5200BB17FD /* FiraSansCondensed-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 940F6B464D514A3FB02C0FBD /* FiraSansCondensed-ExtraLight.ttf */; };
+		709A6F0529EFFD5200BB17FD /* FiraSansCondensed-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 917B99A1CBEE41C3AE3A28F3 /* FiraSansCondensed-ExtraLightItalic.ttf */; };
+		709A6F0629EFFD5200BB17FD /* FiraSansCondensed-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF2FFE91780D404A9F2BD577 /* FiraSansCondensed-Italic.ttf */; };
+		709A6F0729EFFD5200BB17FD /* FiraSansCondensed-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BC1A40180984EFBA9112EC3 /* FiraSansCondensed-Light.ttf */; };
+		709A6F0829EFFD5200BB17FD /* FiraSansCondensed-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D084FE7618B24E679A2AB265 /* FiraSansCondensed-LightItalic.ttf */; };
+		709A6F0929EFFD5200BB17FD /* FiraSansCondensed-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 13E08C59C0B24BBCBD924C67 /* FiraSansCondensed-Medium.ttf */; };
+		709A6F0A29EFFD5200BB17FD /* FiraSansCondensed-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 72A605FE7F094D959A4DF4AA /* FiraSansCondensed-MediumItalic.ttf */; };
+		709A6F0B29EFFD5200BB17FD /* FiraSansCondensed-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DDD4760277A14AF79919592B /* FiraSansCondensed-Regular.ttf */; };
+		709A6F0C29EFFD5200BB17FD /* FiraSansCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 67635B786A9046D99A6BE05C /* FiraSansCondensed-SemiBold.ttf */; };
+		709A6F0D29EFFD5200BB17FD /* FiraSansCondensed-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9105C481BAFA4DA4A93A0DD3 /* FiraSansCondensed-SemiBoldItalic.ttf */; };
+		709A6F0E29EFFD5200BB17FD /* FiraSansCondensed-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4EAB43CF211144F39DFE375A /* FiraSansCondensed-Thin.ttf */; };
+		709A6F0F29EFFD5200BB17FD /* FiraSansCondensed-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6BA8EF2A354A468D90F792C3 /* FiraSansCondensed-ThinItalic.ttf */; };
+		709A6F1029EFFD5200BB17FD /* fira-sans-book.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9B123A6BF8A54B50A7299780 /* fira-sans-book.ttf */; };
+		709A6F1129EFFD5200BB17FD /* zono-icon.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14ECDAE8A6234CA9BD6CF4A1 /* zono-icon.ttf */; };
+		70BAD477075F4152854DA0BE /* FiraSansCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6D06CA286504E3EA9D7ECA6 /* FiraSansCondensed-ExtraBold.ttf */; };
+		77F4AE93D3754B22AC06A1A1 /* CircularStd-MediumItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 65B7F49B554B4701A8EF6DEB /* CircularStd-MediumItalic.otf */; };
+		8186377E754F4D7A902CCC8E /* FiraSans-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C65D9303BF3F474AB61E95EE /* FiraSans-MediumItalic.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		88D6AD4A6EB54983B9B6F715 /* FiraSansCondensed-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 62D7A01CA7904A3A909CF266 /* FiraSansCondensed-ExtraBoldItalic.ttf */; };
+		8D2D017A9B604977AD43F9D0 /* FiraSans-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEAD1493FB93400DAC7F92EA /* FiraSans-ExtraLight.ttf */; };
+		8D2D133CBA97441CB9843738 /* FiraSansCondensed-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 940F6B464D514A3FB02C0FBD /* FiraSansCondensed-ExtraLight.ttf */; };
+		8EFFF5EC04C54306A9CE3FC5 /* FiraSans-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1263EA2AF97C4574B694D099 /* FiraSans-ThinItalic.ttf */; };
+		91F19A86CBCE4FC494CBAF24 /* FiraSans-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00352B007D784F11A1E91BB7 /* FiraSans-BlackItalic.ttf */; };
+		952234F9F4E148EBB335C18A /* FiraSans-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00C3061B317D4ADC98C820B3 /* FiraSans-Black.ttf */; };
+		9D03DC3DDB2E41F29BF8731E /* FiraSansCondensed-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 917B99A1CBEE41C3AE3A28F3 /* FiraSansCondensed-ExtraLightItalic.ttf */; };
+		9DBFAADE7CB94FF7919DA690 /* FiraSansCondensed-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 13E08C59C0B24BBCBD924C67 /* FiraSansCondensed-Medium.ttf */; };
+		9ECEB31E55A5485FA116C76E /* FiraSansCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 67635B786A9046D99A6BE05C /* FiraSansCondensed-SemiBold.ttf */; };
+		A7F9112E76FC43ACB653EB1F /* FiraSans-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 07BB37900DF749D4B9311843 /* FiraSans-ExtraBold.ttf */; };
+		B654F5FA68C9478E8A1E5900 /* CircularStd-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 50B6FCE80386417F82AB7B51 /* CircularStd-Bold.otf */; };
+		B7AAF0FAE638509A89527A05 /* libPods-ZonoCommonPods-ZonoQa.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F59E165BC104473F17CCC201 /* libPods-ZonoCommonPods-ZonoQa.a */; };
+		B9BDB8B4EC01425B9F68B9BB /* FiraSans-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 883D8DBC61DE419983E8B0EA /* FiraSans-Italic.ttf */; };
+		C616535A89964C0A98432C60 /* FiraSansCondensed-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9105C481BAFA4DA4A93A0DD3 /* FiraSansCondensed-SemiBoldItalic.ttf */; };
+		D4273B8B856B49429210BB55 /* CircularStd-BookItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = CAFC0814B3FE491ABBC47CAA /* CircularStd-BookItalic.otf */; };
+		D483B96F16724C9281D34ED0 /* fira-sans-book.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9B123A6BF8A54B50A7299780 /* fira-sans-book.ttf */; };
+		D69C295D01AA44A681847F76 /* FiraSans-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D08B199A4074125B610AA7B /* FiraSans-LightItalic.ttf */; };
+		E314780059F3401CA4BEFC8D /* FiraSans-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D2B85933D83F4D6C9450C6C6 /* FiraSans-ExtraLightItalic.ttf */; };
+		E6EC815C54984B3F8F548C29 /* FiraSans-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C76F16F65BF3444DA885716C /* FiraSans-ExtraBoldItalic.ttf */; };
+		E76417A513C34F22B937B703 /* FiraSans-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 42A4BEE513EF4CD59BFEAAF9 /* FiraSans-Light.ttf */; };
+		E7AFFEB888D749BEA724A647 /* FiraSansCondensed-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4EAB43CF211144F39DFE375A /* FiraSansCondensed-Thin.ttf */; };
+		ED21ABBD23614C1493BA3398 /* FiraSansCondensed-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 372902D2802C4EC88752C5D8 /* FiraSansCondensed-Black.ttf */; };
+		EF3C269D3E9B490095136F72 /* FiraSansCondensed-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 01C39C50A78F465387F70B74 /* FiraSansCondensed-BoldItalic.ttf */; };
+		F1D74412B64446E2A3652F1F /* CircularStd-Light.otf in Resources */ = {isa = PBXBuildFile; fileRef = 310078D5B0D246EAB5D981F8 /* CircularStd-Light.otf */; };
+		F51BFB323B9B47869822B371 /* CircularStd-Black.otf in Resources */ = {isa = PBXBuildFile; fileRef = 21F43E9299374E2EB5881480 /* CircularStd-Black.otf */; };
+		F934C36386584D8E9522921E /* CircularStd-Light Italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 27A392408D6F42DD875F7A96 /* CircularStd-Light Italic.otf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,23 +128,80 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		00352B007D784F11A1E91BB7 /* FiraSans-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-BlackItalic.ttf"; path = "../src/assets/fonts/FiraSans-BlackItalic.ttf"; sourceTree = "<group>"; };
+		00C3061B317D4ADC98C820B3 /* FiraSans-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Black.ttf"; path = "../src/assets/fonts/FiraSans-Black.ttf"; sourceTree = "<group>"; };
 		00E356EE1AD99517003FC87E /* ZonoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZonoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* ZonoTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ZonoTests.m; sourceTree = "<group>"; };
+		01C39C50A78F465387F70B74 /* FiraSansCondensed-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-BoldItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-BoldItalic.ttf"; sourceTree = "<group>"; };
+		07BB37900DF749D4B9311843 /* FiraSans-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-ExtraBold.ttf"; path = "../src/assets/fonts/FiraSans-ExtraBold.ttf"; sourceTree = "<group>"; };
+		0B63DE803697412C9BCDA13B /* FiraSans-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-SemiBoldItalic.ttf"; path = "../src/assets/fonts/FiraSans-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
+		0DE5877EC6904A7EBAA8537A /* FiraSans-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Thin.ttf"; path = "../src/assets/fonts/FiraSans-Thin.ttf"; sourceTree = "<group>"; };
+		1263EA2AF97C4574B694D099 /* FiraSans-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-ThinItalic.ttf"; path = "../src/assets/fonts/FiraSans-ThinItalic.ttf"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* Zono.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Zono.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = Zono/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = Zono/AppDelegate.mm; sourceTree = "<group>"; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Zono/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Zono/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Zono/main.m; sourceTree = "<group>"; };
-		19F6CBCC0A4E27FBF8BF4A61 /* libPods-Zono-ZonoTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Zono-ZonoTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		3B4392A12AC88292D35C810B /* Pods-Zono.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono.debug.xcconfig"; path = "Target Support Files/Pods-Zono/Pods-Zono.debug.xcconfig"; sourceTree = "<group>"; };
-		5709B34CF0A7D63546082F79 /* Pods-Zono.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono.release.xcconfig"; path = "Target Support Files/Pods-Zono/Pods-Zono.release.xcconfig"; sourceTree = "<group>"; };
-		5B7EB9410499542E8C5724F5 /* Pods-Zono-ZonoTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono-ZonoTests.debug.xcconfig"; path = "Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests.debug.xcconfig"; sourceTree = "<group>"; };
-		5DCACB8F33CDC322A6C60F78 /* libPods-Zono.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Zono.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		13E08C59C0B24BBCBD924C67 /* FiraSansCondensed-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Medium.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Medium.ttf"; sourceTree = "<group>"; };
+		14CF5450CED44ACABA02911A /* FiraSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-SemiBold.ttf"; path = "../src/assets/fonts/FiraSans-SemiBold.ttf"; sourceTree = "<group>"; };
+		14ECDAE8A6234CA9BD6CF4A1 /* zono-icon.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "zono-icon.ttf"; path = "../src/assets/fonts/zono-icon.ttf"; sourceTree = "<group>"; };
+		21F43E9299374E2EB5881480 /* CircularStd-Black.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Black.otf"; path = "../src/assets/fonts/CircularStd-Black.otf"; sourceTree = "<group>"; };
+		27A392408D6F42DD875F7A96 /* CircularStd-Light Italic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Light Italic.otf"; path = "../src/assets/fonts/CircularStd-Light Italic.otf"; sourceTree = "<group>"; };
+		2876C5B179505A04840FF663 /* Pods-ZonoCommonPods-Zono.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZonoCommonPods-Zono.debug.xcconfig"; path = "Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono.debug.xcconfig"; sourceTree = "<group>"; };
+		310078D5B0D246EAB5D981F8 /* CircularStd-Light.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Light.otf"; path = "../src/assets/fonts/CircularStd-Light.otf"; sourceTree = "<group>"; };
+		372902D2802C4EC88752C5D8 /* FiraSansCondensed-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Black.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Black.ttf"; sourceTree = "<group>"; };
+		42A4BEE513EF4CD59BFEAAF9 /* FiraSans-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Light.ttf"; path = "../src/assets/fonts/FiraSans-Light.ttf"; sourceTree = "<group>"; };
+		44461C67F6FA4D718C03E3FC /* FiraSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Regular.ttf"; path = "../src/assets/fonts/FiraSans-Regular.ttf"; sourceTree = "<group>"; };
+		4A29F2D7B8604E58BFDDDAE1 /* FiraSans-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Medium.ttf"; path = "../src/assets/fonts/FiraSans-Medium.ttf"; sourceTree = "<group>"; };
+		4BC1A40180984EFBA9112EC3 /* FiraSansCondensed-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Light.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Light.ttf"; sourceTree = "<group>"; };
+		4D08B199A4074125B610AA7B /* FiraSans-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-LightItalic.ttf"; path = "../src/assets/fonts/FiraSans-LightItalic.ttf"; sourceTree = "<group>"; };
+		4EAB43CF211144F39DFE375A /* FiraSansCondensed-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Thin.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Thin.ttf"; sourceTree = "<group>"; };
+		50B6FCE80386417F82AB7B51 /* CircularStd-Bold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Bold.otf"; path = "../src/assets/fonts/CircularStd-Bold.otf"; sourceTree = "<group>"; };
+		57CB3BD61F89DC7C6D84AA86 /* Pods-Zono.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono.release.xcconfig"; path = "Target Support Files/Pods-Zono/Pods-Zono.release.xcconfig"; sourceTree = "<group>"; };
+		5C0D1BF4AA57D752EB7F4C48 /* libPods-ZonoCommonPods-ZonoTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ZonoCommonPods-ZonoTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		62D7A01CA7904A3A909CF266 /* FiraSansCondensed-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
+		654C94D9DE2F4356BEC5D441 /* CircularStd-Medium.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Medium.otf"; path = "../src/assets/fonts/CircularStd-Medium.otf"; sourceTree = "<group>"; };
+		65B7F49B554B4701A8EF6DEB /* CircularStd-MediumItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-MediumItalic.otf"; path = "../src/assets/fonts/CircularStd-MediumItalic.otf"; sourceTree = "<group>"; };
+		67635B786A9046D99A6BE05C /* FiraSansCondensed-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-SemiBold.ttf"; path = "../src/assets/fonts/FiraSansCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
+		6B73855B15AC4C5A8CCE13CA /* FiraSansCondensed-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-BlackItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-BlackItalic.ttf"; sourceTree = "<group>"; };
+		6BA8EF2A354A468D90F792C3 /* FiraSansCondensed-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-ThinItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-ThinItalic.ttf"; sourceTree = "<group>"; };
+		709A6F1929EFFD5200BB17FD /* ZonoQa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZonoQa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		709A6F5E29EFFDC000BB17FD /* ZonoQa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZonoQa-Info.plist"; path = "/Users/symplrr/Desktop/Projects/ReactNativeProjects/zonofi/apps/seller-native-app/ios/ZonoQa-Info.plist"; sourceTree = "<absolute>"; };
+		72A605FE7F094D959A4DF4AA /* FiraSansCondensed-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-MediumItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-MediumItalic.ttf"; sourceTree = "<group>"; };
+		7E5BA9F159E894B2A33B9B45 /* Pods-ZonoCommonPods-Zono.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZonoCommonPods-Zono.release.xcconfig"; path = "Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono.release.xcconfig"; sourceTree = "<group>"; };
+		7F6202B01D8C0C8C4EC4773C /* libPods-ZonoCommonPods-Zono.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ZonoCommonPods-Zono.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		80E17EB5339342CD8E83A4F9 /* CircularStd-BoldItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-BoldItalic.otf"; path = "../src/assets/fonts/CircularStd-BoldItalic.otf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Zono/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		89C6BE57DB24E9ADA2F236DE /* Pods-Zono-ZonoTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono-ZonoTests.release.xcconfig"; path = "Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests.release.xcconfig"; sourceTree = "<group>"; };
+		883D8DBC61DE419983E8B0EA /* FiraSans-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Italic.ttf"; path = "../src/assets/fonts/FiraSans-Italic.ttf"; sourceTree = "<group>"; };
+		9105C481BAFA4DA4A93A0DD3 /* FiraSansCondensed-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-SemiBoldItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
+		917B99A1CBEE41C3AE3A28F3 /* FiraSansCondensed-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-ExtraLightItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
+		93EFDB34196D00559A96BDF6 /* Pods-Zono.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono.debug.xcconfig"; path = "Target Support Files/Pods-Zono/Pods-Zono.debug.xcconfig"; sourceTree = "<group>"; };
+		940F6B464D514A3FB02C0FBD /* FiraSansCondensed-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-ExtraLight.ttf"; path = "../src/assets/fonts/FiraSansCondensed-ExtraLight.ttf"; sourceTree = "<group>"; };
+		9B123A6BF8A54B50A7299780 /* fira-sans-book.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "fira-sans-book.ttf"; path = "../src/assets/fonts/fira-sans-book.ttf"; sourceTree = "<group>"; };
+		9E371B6A1D5E92BB53B30050 /* Pods-ZonoCommonPods-ZonoQa.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZonoCommonPods-ZonoQa.debug.xcconfig"; path = "Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa.debug.xcconfig"; sourceTree = "<group>"; };
+		C10991C5EF50DE7B3D0A143C /* Pods-Zono-ZonoTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono-ZonoTests.release.xcconfig"; path = "Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests.release.xcconfig"; sourceTree = "<group>"; };
+		C38C3162C0ED4740A719CD02 /* CircularStd-BlackItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-BlackItalic.otf"; path = "../src/assets/fonts/CircularStd-BlackItalic.otf"; sourceTree = "<group>"; };
+		C596C0F8A08FBF3064AA11DE /* Pods-ZonoCommonPods-ZonoTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZonoCommonPods-ZonoTests.release.xcconfig"; path = "Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests.release.xcconfig"; sourceTree = "<group>"; };
+		C65D9303BF3F474AB61E95EE /* FiraSans-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-MediumItalic.ttf"; path = "../src/assets/fonts/FiraSans-MediumItalic.ttf"; sourceTree = "<group>"; };
+		C76F16F65BF3444DA885716C /* FiraSans-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/FiraSans-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
+		CAFC0814B3FE491ABBC47CAA /* CircularStd-BookItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-BookItalic.otf"; path = "../src/assets/fonts/CircularStd-BookItalic.otf"; sourceTree = "<group>"; };
+		CEAD1493FB93400DAC7F92EA /* FiraSans-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-ExtraLight.ttf"; path = "../src/assets/fonts/FiraSans-ExtraLight.ttf"; sourceTree = "<group>"; };
+		D084FE7618B24E679A2AB265 /* FiraSansCondensed-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-LightItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-LightItalic.ttf"; sourceTree = "<group>"; };
+		D2B85933D83F4D6C9450C6C6 /* FiraSans-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-ExtraLightItalic.ttf"; path = "../src/assets/fonts/FiraSans-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
+		D6D06CA286504E3EA9D7ECA6 /* FiraSansCondensed-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-ExtraBold.ttf"; path = "../src/assets/fonts/FiraSansCondensed-ExtraBold.ttf"; sourceTree = "<group>"; };
+		D924446C472F45DB872CCBE3 /* FiraSans-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-Bold.ttf"; path = "../src/assets/fonts/FiraSans-Bold.ttf"; sourceTree = "<group>"; };
+		DADE6CDE39DB42FD9ADBF700 /* CircularStd-Book.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "CircularStd-Book.otf"; path = "../src/assets/fonts/CircularStd-Book.otf"; sourceTree = "<group>"; };
+		DDD4760277A14AF79919592B /* FiraSansCondensed-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Regular.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Regular.ttf"; sourceTree = "<group>"; };
+		DE95034C71B555FCA9E7D8FA /* Pods-Zono-ZonoTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Zono-ZonoTests.debug.xcconfig"; path = "Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests.debug.xcconfig"; sourceTree = "<group>"; };
+		DFE3B6473B2E478285C726C6 /* FiraSans-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSans-BoldItalic.ttf"; path = "../src/assets/fonts/FiraSans-BoldItalic.ttf"; sourceTree = "<group>"; };
+		E9F9AEE531588A95B6B8C5F0 /* Pods-ZonoCommonPods-ZonoTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZonoCommonPods-ZonoTests.debug.xcconfig"; path = "Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests.debug.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F3180EE338224C8590952AE2 /* FiraSansCondensed-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Bold.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Bold.ttf"; sourceTree = "<group>"; };
+		F59E165BC104473F17CCC201 /* libPods-ZonoCommonPods-ZonoQa.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ZonoCommonPods-ZonoQa.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F7558832AF335A074402A072 /* Pods-ZonoCommonPods-ZonoQa.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ZonoCommonPods-ZonoQa.release.xcconfig"; path = "Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa.release.xcconfig"; sourceTree = "<group>"; };
+		FF2FFE91780D404A9F2BD577 /* FiraSansCondensed-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-Italic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-Italic.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,7 +209,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7699B88040F8A987B510C191 /* libPods-Zono-ZonoTests.a in Frameworks */,
+				168657311A2C17E35B38DB77 /* libPods-ZonoCommonPods-ZonoTests.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,7 +217,15 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0C80B921A6F3F58F76C31292 /* libPods-Zono.a in Frameworks */,
+				022C3E90554C8140CFF18F75 /* libPods-ZonoCommonPods-Zono.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		709A6EDD29EFFD5200BB17FD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7AAF0FAE638509A89527A05 /* libPods-ZonoCommonPods-ZonoQa.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,10 +266,66 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				5DCACB8F33CDC322A6C60F78 /* libPods-Zono.a */,
-				19F6CBCC0A4E27FBF8BF4A61 /* libPods-Zono-ZonoTests.a */,
+				7F6202B01D8C0C8C4EC4773C /* libPods-ZonoCommonPods-Zono.a */,
+				F59E165BC104473F17CCC201 /* libPods-ZonoCommonPods-ZonoQa.a */,
+				5C0D1BF4AA57D752EB7F4C48 /* libPods-ZonoCommonPods-ZonoTests.a */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		7182F2C70F4243BEB794D852 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				21F43E9299374E2EB5881480 /* CircularStd-Black.otf */,
+				C38C3162C0ED4740A719CD02 /* CircularStd-BlackItalic.otf */,
+				50B6FCE80386417F82AB7B51 /* CircularStd-Bold.otf */,
+				80E17EB5339342CD8E83A4F9 /* CircularStd-BoldItalic.otf */,
+				DADE6CDE39DB42FD9ADBF700 /* CircularStd-Book.otf */,
+				CAFC0814B3FE491ABBC47CAA /* CircularStd-BookItalic.otf */,
+				27A392408D6F42DD875F7A96 /* CircularStd-Light Italic.otf */,
+				310078D5B0D246EAB5D981F8 /* CircularStd-Light.otf */,
+				654C94D9DE2F4356BEC5D441 /* CircularStd-Medium.otf */,
+				65B7F49B554B4701A8EF6DEB /* CircularStd-MediumItalic.otf */,
+				00C3061B317D4ADC98C820B3 /* FiraSans-Black.ttf */,
+				00352B007D784F11A1E91BB7 /* FiraSans-BlackItalic.ttf */,
+				D924446C472F45DB872CCBE3 /* FiraSans-Bold.ttf */,
+				DFE3B6473B2E478285C726C6 /* FiraSans-BoldItalic.ttf */,
+				07BB37900DF749D4B9311843 /* FiraSans-ExtraBold.ttf */,
+				C76F16F65BF3444DA885716C /* FiraSans-ExtraBoldItalic.ttf */,
+				CEAD1493FB93400DAC7F92EA /* FiraSans-ExtraLight.ttf */,
+				D2B85933D83F4D6C9450C6C6 /* FiraSans-ExtraLightItalic.ttf */,
+				883D8DBC61DE419983E8B0EA /* FiraSans-Italic.ttf */,
+				42A4BEE513EF4CD59BFEAAF9 /* FiraSans-Light.ttf */,
+				4D08B199A4074125B610AA7B /* FiraSans-LightItalic.ttf */,
+				4A29F2D7B8604E58BFDDDAE1 /* FiraSans-Medium.ttf */,
+				C65D9303BF3F474AB61E95EE /* FiraSans-MediumItalic.ttf */,
+				44461C67F6FA4D718C03E3FC /* FiraSans-Regular.ttf */,
+				14CF5450CED44ACABA02911A /* FiraSans-SemiBold.ttf */,
+				0B63DE803697412C9BCDA13B /* FiraSans-SemiBoldItalic.ttf */,
+				0DE5877EC6904A7EBAA8537A /* FiraSans-Thin.ttf */,
+				1263EA2AF97C4574B694D099 /* FiraSans-ThinItalic.ttf */,
+				372902D2802C4EC88752C5D8 /* FiraSansCondensed-Black.ttf */,
+				6B73855B15AC4C5A8CCE13CA /* FiraSansCondensed-BlackItalic.ttf */,
+				F3180EE338224C8590952AE2 /* FiraSansCondensed-Bold.ttf */,
+				01C39C50A78F465387F70B74 /* FiraSansCondensed-BoldItalic.ttf */,
+				D6D06CA286504E3EA9D7ECA6 /* FiraSansCondensed-ExtraBold.ttf */,
+				62D7A01CA7904A3A909CF266 /* FiraSansCondensed-ExtraBoldItalic.ttf */,
+				940F6B464D514A3FB02C0FBD /* FiraSansCondensed-ExtraLight.ttf */,
+				917B99A1CBEE41C3AE3A28F3 /* FiraSansCondensed-ExtraLightItalic.ttf */,
+				FF2FFE91780D404A9F2BD577 /* FiraSansCondensed-Italic.ttf */,
+				4BC1A40180984EFBA9112EC3 /* FiraSansCondensed-Light.ttf */,
+				D084FE7618B24E679A2AB265 /* FiraSansCondensed-LightItalic.ttf */,
+				13E08C59C0B24BBCBD924C67 /* FiraSansCondensed-Medium.ttf */,
+				72A605FE7F094D959A4DF4AA /* FiraSansCondensed-MediumItalic.ttf */,
+				DDD4760277A14AF79919592B /* FiraSansCondensed-Regular.ttf */,
+				67635B786A9046D99A6BE05C /* FiraSansCondensed-SemiBold.ttf */,
+				9105C481BAFA4DA4A93A0DD3 /* FiraSansCondensed-SemiBoldItalic.ttf */,
+				4EAB43CF211144F39DFE375A /* FiraSansCondensed-Thin.ttf */,
+				6BA8EF2A354A468D90F792C3 /* FiraSansCondensed-ThinItalic.ttf */,
+				9B123A6BF8A54B50A7299780 /* fira-sans-book.ttf */,
+				14ECDAE8A6234CA9BD6CF4A1 /* zono-icon.ttf */,
+			);
+			name = Resources;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -122,6 +344,8 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				7182F2C70F4243BEB794D852 /* Resources */,
+				709A6F5E29EFFDC000BB17FD /* ZonoQa-Info.plist */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -133,6 +357,7 @@
 			children = (
 				13B07F961A680F5B00A75B9A /* Zono.app */,
 				00E356EE1AD99517003FC87E /* ZonoTests.xctest */,
+				709A6F1929EFFD5200BB17FD /* ZonoQa.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -140,10 +365,16 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				3B4392A12AC88292D35C810B /* Pods-Zono.debug.xcconfig */,
-				5709B34CF0A7D63546082F79 /* Pods-Zono.release.xcconfig */,
-				5B7EB9410499542E8C5724F5 /* Pods-Zono-ZonoTests.debug.xcconfig */,
-				89C6BE57DB24E9ADA2F236DE /* Pods-Zono-ZonoTests.release.xcconfig */,
+				93EFDB34196D00559A96BDF6 /* Pods-Zono.debug.xcconfig */,
+				57CB3BD61F89DC7C6D84AA86 /* Pods-Zono.release.xcconfig */,
+				DE95034C71B555FCA9E7D8FA /* Pods-Zono-ZonoTests.debug.xcconfig */,
+				C10991C5EF50DE7B3D0A143C /* Pods-Zono-ZonoTests.release.xcconfig */,
+				2876C5B179505A04840FF663 /* Pods-ZonoCommonPods-Zono.debug.xcconfig */,
+				7E5BA9F159E894B2A33B9B45 /* Pods-ZonoCommonPods-Zono.release.xcconfig */,
+				9E371B6A1D5E92BB53B30050 /* Pods-ZonoCommonPods-ZonoQa.debug.xcconfig */,
+				F7558832AF335A074402A072 /* Pods-ZonoCommonPods-ZonoQa.release.xcconfig */,
+				E9F9AEE531588A95B6B8C5F0 /* Pods-ZonoCommonPods-ZonoTests.debug.xcconfig */,
+				C596C0F8A08FBF3064AA11DE /* Pods-ZonoCommonPods-ZonoTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -155,12 +386,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "ZonoTests" */;
 			buildPhases = (
-				A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */,
+				3F0EE195D41D0EFB7371A7D3 /* [CP] Check Pods Manifest.lock */,
 				00E356EA1AD99517003FC87E /* Sources */,
 				00E356EB1AD99517003FC87E /* Frameworks */,
 				00E356EC1AD99517003FC87E /* Resources */,
-				C59DA0FBD6956966B86A3779 /* [CP] Embed Pods Frameworks */,
-				F6A41C54EA430FDDC6A6ED99 /* [CP] Copy Pods Resources */,
+				A5FC3F9E35E96D2D3EAEB8EE /* [CP] Embed Pods Frameworks */,
+				07ECE2D2CE3625F84E06113B /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -176,14 +407,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Zono" */;
 			buildPhases = (
-				C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */,
+				6F1F70C901109A019A51EA31 /* [CP] Check Pods Manifest.lock */,
 				FD10A7F022414F080027D42C /* Start Packager */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
-				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
+				008B4F7B86487974DE0A0884 /* [CP] Embed Pods Frameworks */,
+				36D976CC0C650FBB5A66D02D /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -192,6 +423,28 @@
 			name = Zono;
 			productName = Zono;
 			productReference = 13B07F961A680F5B00A75B9A /* Zono.app */;
+			productType = "com.apple.product-type.application";
+		};
+		709A6ED729EFFD5200BB17FD /* ZonoQa */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 709A6F1629EFFD5200BB17FD /* Build configuration list for PBXNativeTarget "ZonoQa" */;
+			buildPhases = (
+				709A6ED829EFFD5200BB17FD /* [CP] Check Pods Manifest.lock */,
+				709A6ED929EFFD5200BB17FD /* Start Packager */,
+				709A6EDA29EFFD5200BB17FD /* Sources */,
+				709A6EDD29EFFD5200BB17FD /* Frameworks */,
+				709A6EDF29EFFD5200BB17FD /* Resources */,
+				709A6F1229EFFD5200BB17FD /* Bundle React Native code and images */,
+				709A6F1329EFFD5200BB17FD /* [CP] Embed Pods Frameworks */,
+				709A6F1429EFFD5200BB17FD /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZonoQa;
+			productName = Zono;
+			productReference = 709A6F1929EFFD5200BB17FD /* ZonoQa.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -226,6 +479,7 @@
 			targets = (
 				13B07F861A680F5B00A75B9A /* Zono */,
 				00E356ED1AD99517003FC87E /* ZonoTests */,
+				709A6ED729EFFD5200BB17FD /* ZonoQa */,
 			);
 		};
 /* End PBXProject section */
@@ -244,12 +498,134 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				F51BFB323B9B47869822B371 /* CircularStd-Black.otf in Resources */,
+				2759D3E63EE84D4BA7D0FE03 /* CircularStd-BlackItalic.otf in Resources */,
+				B654F5FA68C9478E8A1E5900 /* CircularStd-Bold.otf in Resources */,
+				6928D9CED23A4A63AE1BACF3 /* CircularStd-BoldItalic.otf in Resources */,
+				642689D2E5B94369A1A3C5DB /* CircularStd-Book.otf in Resources */,
+				D4273B8B856B49429210BB55 /* CircularStd-BookItalic.otf in Resources */,
+				F934C36386584D8E9522921E /* CircularStd-Light Italic.otf in Resources */,
+				F1D74412B64446E2A3652F1F /* CircularStd-Light.otf in Resources */,
+				4400938C9C0346C591FE8341 /* CircularStd-Medium.otf in Resources */,
+				77F4AE93D3754B22AC06A1A1 /* CircularStd-MediumItalic.otf in Resources */,
+				952234F9F4E148EBB335C18A /* FiraSans-Black.ttf in Resources */,
+				91F19A86CBCE4FC494CBAF24 /* FiraSans-BlackItalic.ttf in Resources */,
+				047C2E614B95447FBC3D2C81 /* FiraSans-Bold.ttf in Resources */,
+				46EB03681CE746E59B7FEA22 /* FiraSans-BoldItalic.ttf in Resources */,
+				A7F9112E76FC43ACB653EB1F /* FiraSans-ExtraBold.ttf in Resources */,
+				E6EC815C54984B3F8F548C29 /* FiraSans-ExtraBoldItalic.ttf in Resources */,
+				8D2D017A9B604977AD43F9D0 /* FiraSans-ExtraLight.ttf in Resources */,
+				E314780059F3401CA4BEFC8D /* FiraSans-ExtraLightItalic.ttf in Resources */,
+				B9BDB8B4EC01425B9F68B9BB /* FiraSans-Italic.ttf in Resources */,
+				E76417A513C34F22B937B703 /* FiraSans-Light.ttf in Resources */,
+				D69C295D01AA44A681847F76 /* FiraSans-LightItalic.ttf in Resources */,
+				31C8B0DCBA0B4CA8A7F93BB1 /* FiraSans-Medium.ttf in Resources */,
+				8186377E754F4D7A902CCC8E /* FiraSans-MediumItalic.ttf in Resources */,
+				34076C1A51D049D48C505500 /* FiraSans-Regular.ttf in Resources */,
+				0B14F19A9F1542C68106F3B4 /* FiraSans-SemiBold.ttf in Resources */,
+				657AC0F18DB140608F13E8A6 /* FiraSans-SemiBoldItalic.ttf in Resources */,
+				072C385D902E4D31BBBF6A09 /* FiraSans-Thin.ttf in Resources */,
+				8EFFF5EC04C54306A9CE3FC5 /* FiraSans-ThinItalic.ttf in Resources */,
+				ED21ABBD23614C1493BA3398 /* FiraSansCondensed-Black.ttf in Resources */,
+				437C29DC70524B0C93C817B7 /* FiraSansCondensed-BlackItalic.ttf in Resources */,
+				3947390522FA44A9BF8BF64C /* FiraSansCondensed-Bold.ttf in Resources */,
+				EF3C269D3E9B490095136F72 /* FiraSansCondensed-BoldItalic.ttf in Resources */,
+				70BAD477075F4152854DA0BE /* FiraSansCondensed-ExtraBold.ttf in Resources */,
+				88D6AD4A6EB54983B9B6F715 /* FiraSansCondensed-ExtraBoldItalic.ttf in Resources */,
+				8D2D133CBA97441CB9843738 /* FiraSansCondensed-ExtraLight.ttf in Resources */,
+				9D03DC3DDB2E41F29BF8731E /* FiraSansCondensed-ExtraLightItalic.ttf in Resources */,
+				3A5A7122096A4685B847142E /* FiraSansCondensed-Italic.ttf in Resources */,
+				67FFC3452FB44AB0873D6282 /* FiraSansCondensed-Light.ttf in Resources */,
+				4A34F10D95A84756B99F1436 /* FiraSansCondensed-LightItalic.ttf in Resources */,
+				9DBFAADE7CB94FF7919DA690 /* FiraSansCondensed-Medium.ttf in Resources */,
+				4720B8C6E5B44758B374D27A /* FiraSansCondensed-MediumItalic.ttf in Resources */,
+				01C8376458DA429B94FDB67E /* FiraSansCondensed-Regular.ttf in Resources */,
+				9ECEB31E55A5485FA116C76E /* FiraSansCondensed-SemiBold.ttf in Resources */,
+				C616535A89964C0A98432C60 /* FiraSansCondensed-SemiBoldItalic.ttf in Resources */,
+				E7AFFEB888D749BEA724A647 /* FiraSansCondensed-Thin.ttf in Resources */,
+				06EBFAAF09504BE9ABB588B2 /* FiraSansCondensed-ThinItalic.ttf in Resources */,
+				D483B96F16724C9281D34ED0 /* fira-sans-book.ttf in Resources */,
+				6CD63BD478E842A594BBD2B9 /* zono-icon.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		709A6EDF29EFFD5200BB17FD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				709A6EE029EFFD5200BB17FD /* LaunchScreen.storyboard in Resources */,
+				709A6EE129EFFD5200BB17FD /* Images.xcassets in Resources */,
+				709A6EE229EFFD5200BB17FD /* CircularStd-Black.otf in Resources */,
+				709A6EE329EFFD5200BB17FD /* CircularStd-BlackItalic.otf in Resources */,
+				709A6EE429EFFD5200BB17FD /* CircularStd-Bold.otf in Resources */,
+				709A6EE529EFFD5200BB17FD /* CircularStd-BoldItalic.otf in Resources */,
+				709A6EE629EFFD5200BB17FD /* CircularStd-Book.otf in Resources */,
+				709A6EE729EFFD5200BB17FD /* CircularStd-BookItalic.otf in Resources */,
+				709A6EE829EFFD5200BB17FD /* CircularStd-Light Italic.otf in Resources */,
+				709A6EE929EFFD5200BB17FD /* CircularStd-Light.otf in Resources */,
+				709A6EEA29EFFD5200BB17FD /* CircularStd-Medium.otf in Resources */,
+				709A6EEB29EFFD5200BB17FD /* CircularStd-MediumItalic.otf in Resources */,
+				709A6EEC29EFFD5200BB17FD /* FiraSans-Black.ttf in Resources */,
+				709A6EED29EFFD5200BB17FD /* FiraSans-BlackItalic.ttf in Resources */,
+				709A6EEE29EFFD5200BB17FD /* FiraSans-Bold.ttf in Resources */,
+				709A6EEF29EFFD5200BB17FD /* FiraSans-BoldItalic.ttf in Resources */,
+				709A6EF029EFFD5200BB17FD /* FiraSans-ExtraBold.ttf in Resources */,
+				709A6EF129EFFD5200BB17FD /* FiraSans-ExtraBoldItalic.ttf in Resources */,
+				709A6EF229EFFD5200BB17FD /* FiraSans-ExtraLight.ttf in Resources */,
+				709A6EF329EFFD5200BB17FD /* FiraSans-ExtraLightItalic.ttf in Resources */,
+				709A6EF429EFFD5200BB17FD /* FiraSans-Italic.ttf in Resources */,
+				709A6EF529EFFD5200BB17FD /* FiraSans-Light.ttf in Resources */,
+				709A6EF629EFFD5200BB17FD /* FiraSans-LightItalic.ttf in Resources */,
+				709A6EF729EFFD5200BB17FD /* FiraSans-Medium.ttf in Resources */,
+				709A6EF829EFFD5200BB17FD /* FiraSans-MediumItalic.ttf in Resources */,
+				709A6EF929EFFD5200BB17FD /* FiraSans-Regular.ttf in Resources */,
+				709A6EFA29EFFD5200BB17FD /* FiraSans-SemiBold.ttf in Resources */,
+				709A6EFB29EFFD5200BB17FD /* FiraSans-SemiBoldItalic.ttf in Resources */,
+				709A6EFC29EFFD5200BB17FD /* FiraSans-Thin.ttf in Resources */,
+				709A6EFD29EFFD5200BB17FD /* FiraSans-ThinItalic.ttf in Resources */,
+				709A6EFE29EFFD5200BB17FD /* FiraSansCondensed-Black.ttf in Resources */,
+				709A6EFF29EFFD5200BB17FD /* FiraSansCondensed-BlackItalic.ttf in Resources */,
+				709A6F0029EFFD5200BB17FD /* FiraSansCondensed-Bold.ttf in Resources */,
+				709A6F0129EFFD5200BB17FD /* FiraSansCondensed-BoldItalic.ttf in Resources */,
+				709A6F0229EFFD5200BB17FD /* FiraSansCondensed-ExtraBold.ttf in Resources */,
+				709A6F0329EFFD5200BB17FD /* FiraSansCondensed-ExtraBoldItalic.ttf in Resources */,
+				709A6F0429EFFD5200BB17FD /* FiraSansCondensed-ExtraLight.ttf in Resources */,
+				709A6F0529EFFD5200BB17FD /* FiraSansCondensed-ExtraLightItalic.ttf in Resources */,
+				709A6F0629EFFD5200BB17FD /* FiraSansCondensed-Italic.ttf in Resources */,
+				709A6F0729EFFD5200BB17FD /* FiraSansCondensed-Light.ttf in Resources */,
+				709A6F0829EFFD5200BB17FD /* FiraSansCondensed-LightItalic.ttf in Resources */,
+				709A6F0929EFFD5200BB17FD /* FiraSansCondensed-Medium.ttf in Resources */,
+				709A6F0A29EFFD5200BB17FD /* FiraSansCondensed-MediumItalic.ttf in Resources */,
+				709A6F0B29EFFD5200BB17FD /* FiraSansCondensed-Regular.ttf in Resources */,
+				709A6F0C29EFFD5200BB17FD /* FiraSansCondensed-SemiBold.ttf in Resources */,
+				709A6F0D29EFFD5200BB17FD /* FiraSansCondensed-SemiBoldItalic.ttf in Resources */,
+				709A6F0E29EFFD5200BB17FD /* FiraSansCondensed-Thin.ttf in Resources */,
+				709A6F0F29EFFD5200BB17FD /* FiraSansCondensed-ThinItalic.ttf in Resources */,
+				709A6F1029EFFD5200BB17FD /* fira-sans-book.ttf in Resources */,
+				709A6F1129EFFD5200BB17FD /* zono-icon.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		008B4F7B86487974DE0A0884 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -266,24 +642,41 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */ = {
+		07ECE2D2CE3625F84E06113B /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono/Pods-Zono-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono/Pods-Zono-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Zono/Pods-Zono-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */ = {
+		36D976CC0C650FBB5A66D02D /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-Zono/Pods-ZonoCommonPods-Zono-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		3F0EE195D41D0EFB7371A7D3 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -298,14 +691,14 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Zono-ZonoTests-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-ZonoCommonPods-ZonoTests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {
+		6F1F70C901109A019A51EA31 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -320,62 +713,119 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Zono-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-ZonoCommonPods-Zono-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		C59DA0FBD6956966B86A3779 /* [CP] Embed Pods Frameworks */ = {
+		709A6ED829EFFD5200BB17FD /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-ZonoCommonPods-ZonoQa-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		709A6ED929EFFD5200BB17FD /* Start Packager */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Start Packager";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		709A6F1229EFFD5200BB17FD /* Bundle React Native code and images */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/.xcode.env",
+			);
+			name = "Bundle React Native code and images";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+		};
+		709A6F1329EFFD5200BB17FD /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		E235C05ADACE081382539298 /* [CP] Copy Pods Resources */ = {
+		709A6F1429EFFD5200BB17FD /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono/Pods-Zono-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono/Pods-Zono-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Zono/Pods-Zono-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoQa/Pods-ZonoCommonPods-ZonoQa-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		F6A41C54EA430FDDC6A6ED99 /* [CP] Copy Pods Resources */ = {
+		A5FC3F9E35E96D2D3EAEB8EE /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Copy Pods Resources";
+			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Zono-ZonoTests/Pods-Zono-ZonoTests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ZonoCommonPods-ZonoTests/Pods-ZonoCommonPods-ZonoTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		FD10A7F022414F080027D42C /* Start Packager */ = {
@@ -417,6 +867,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		709A6EDA29EFFD5200BB17FD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				709A6EDB29EFFD5200BB17FD /* AppDelegate.mm in Sources */,
+				709A6EDC29EFFD5200BB17FD /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -430,7 +889,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5B7EB9410499542E8C5724F5 /* Pods-Zono-ZonoTests.debug.xcconfig */;
+			baseConfigurationReference = E9F9AEE531588A95B6B8C5F0 /* Pods-ZonoCommonPods-ZonoTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -444,6 +903,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"-ObjC",
 					"-lc++",
@@ -457,7 +917,7 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 89C6BE57DB24E9ADA2F236DE /* Pods-Zono-ZonoTests.release.xcconfig */;
+			baseConfigurationReference = C596C0F8A08FBF3064AA11DE /* Pods-ZonoCommonPods-ZonoTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
@@ -468,6 +928,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"-ObjC",
 					"-lc++",
@@ -481,17 +942,19 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-Zono.debug.xcconfig */;
+			baseConfigurationReference = 2876C5B179505A04840FF663 /* Pods-ZonoCommonPods-Zono.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Zono/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Zono;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -507,16 +970,18 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-Zono.release.xcconfig */;
+			baseConfigurationReference = 7E5BA9F159E894B2A33B9B45 /* Pods-ZonoCommonPods-Zono.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Zono/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Zono;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -524,6 +989,60 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = Zono;
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		709A6F1729EFFD5200BB17FD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9E371B6A1D5E92BB53B30050 /* Pods-ZonoCommonPods-ZonoQa.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = "ZonoQa-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = ZonoQa;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		709A6F1829EFFD5200BB17FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F7558832AF335A074402A072 /* Pods-ZonoCommonPods-ZonoQa.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = "ZonoQa-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = ZonoQa;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -596,6 +1115,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 			};
 			name = Debug;
@@ -659,6 +1179,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -681,6 +1202,15 @@
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
 				13B07F951A680F5B00A75B9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		709A6F1629EFFD5200BB17FD /* Build configuration list for PBXNativeTarget "ZonoQa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				709A6F1729EFFD5200BB17FD /* Debug */,
+				709A6F1829EFFD5200BB17FD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
