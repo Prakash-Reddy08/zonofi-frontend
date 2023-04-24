@@ -15,6 +15,7 @@ import {
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { xor } from 'lodash';
 
 const OutstandingCustomersList = (props: any) => {
   const {
@@ -35,7 +36,6 @@ const OutstandingCustomersList = (props: any) => {
   const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
   const [data, setData] = useState<any[]>([]);
-  console.log(data, 'OutstandingCustomersList');
   useEffect(() => {
     setData(
       customersList.map((x) => {
@@ -57,6 +57,7 @@ const OutstandingCustomersList = (props: any) => {
     );
   };
   const handleCustomerSelection = (event, selectedId, isSelected) => {
+    console.log('handleCustomer27', event, selectedId, isSelected)
     dispatch(
       updateCustomerSelectionById({ id: selectedId, selected: isSelected })
     );
@@ -128,6 +129,7 @@ const OutstandingCustomersList = (props: any) => {
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
+        console.log('handleCustomer27', data)
         return (
           <div
             style={{
@@ -482,12 +484,6 @@ const OutstandingCustomersList = (props: any) => {
             }}
           >
             <a
-              onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: '15%' }}
-            >
-              <img src={SVGS.UploadInvoice} alt="" />
-            </a>
-            <a
               onClick={(event) => editCustomer(event, id)}
               style={{ marginRight: '15%' }}
             >
@@ -510,7 +506,7 @@ const OutstandingCustomersList = (props: any) => {
       <ReactTable
         columns={columns}
         data={data}
-        navigation={navigateDetailPage}
+        navigation={()=> {}}
       />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}

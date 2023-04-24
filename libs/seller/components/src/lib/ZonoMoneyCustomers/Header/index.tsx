@@ -109,9 +109,10 @@ const Header = (props) => {
         flex: 1,
         flexDirection: 'row',
         backgroundColor: Colors.zonoPrimaryDark,
+        zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
-        width: isCustomerListPage ? '55%' : '100%',
+        width: isCustomerListPage ? '35%' : '100%',
       }}
     >
       {isCustomerListPage ? (
@@ -227,7 +228,6 @@ const Header = (props) => {
                 />
               )}
             </View>
-            {getPagination()}
           </>
         ) : (
           <>
@@ -276,7 +276,7 @@ const Header = (props) => {
                 </Text>
               </TouchableOpacity>
             </LinearGradient>
-            {getPagination()}
+            {/* {getPagination()} */}
           </>
         )
       ) : (

@@ -10,7 +10,11 @@ import {
   Pressable,
 } from 'react-native';
 import TableCellModified from './TableCell';
-import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
+import {
+  InvoiceColumnTypes,
+  InvoiceSortDirection,
+  InvoicesMoreOptions,
+} from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
@@ -260,7 +264,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                 setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
                 getSortingDirection(
                   getSortDirectionValue(sortCreatedDateTableHeader),
-                  column.id
+                  'invoiceDate'
                 );
               }}
             >
@@ -425,9 +429,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     ) : cell.column.id === 'search' ? (
                       <td
                         {...cell.getCellProps()}
-                        onClick={() => {
-                          console.log(row, 'search');
-                        }}
+                        onClick={() => {}}
                         style={{
                           borderBottom: 'none',
                           padding: '16px',
@@ -441,19 +443,25 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                             flex: 1,
                             flexDirection: 'row',
                             padding: 12,
-                            justifyContent: 'center',
                             alignItems: 'center',
+                            justifyContent: 'space-between',
                           }}
                         >
                           {MoreOptionArray2.map((value) => {
+                            const check =
+                              ['PD', 'C'].includes(
+                                //@ts-ignore
+                                cell.row.original?.invoiceStatus
+                              ) &&
+                              value.text === InvoicesMoreOptions.SEND_REMAINDER;
                             return (
                               <Popup
                                 position={'bottom right'}
                                 trigger={
                                   <TouchableOpacity
                                     style={{
-                                      marginRight: '22px',
                                       padding: '3px',
+                                      marginHorizontal: 10,
                                     }}
                                     onPress={() =>
                                       moreOptionsEventHandler(
@@ -461,8 +469,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                         row.original
                                       )
                                     }
+                                    disabled={check}
                                   >
-                                    {value.icon}
+                                    {!check ? value.icon : <View />}
                                   </TouchableOpacity>
                                 }
                                 on={'hover'}

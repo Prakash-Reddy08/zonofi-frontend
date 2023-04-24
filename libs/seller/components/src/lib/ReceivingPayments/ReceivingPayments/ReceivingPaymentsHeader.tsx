@@ -92,6 +92,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     width: '55%',
+    zIndex: -1,
   },
 });
 

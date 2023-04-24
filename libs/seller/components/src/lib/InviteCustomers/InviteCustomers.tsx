@@ -19,18 +19,19 @@ import {
 import {
   getCustomerList,
   getSentPrincipalInvites,
-  getWorkspaceId,
+  getWorkspace,
   useAppSelector,
   useGetAllCountriesQuery,
   useGetAllStatesQuery,
   useSendPrincipalInviteMutation,
   useUpdateMobileNumberMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 
 const Container = (props) => {
   const totalSteps = 3;
   const navigation = useNavigation();
+  const linkTo = useLinkTo();
   const route = useRoute() as any;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -39,7 +40,8 @@ const Container = (props) => {
   const inviteList = useAppSelector(getSentPrincipalInvites) ?? [];
   const inviteDetails = inviteList.find((x) => x.id === inviteId);
   const [addCustomer, addCustomerResponse] = useSendPrincipalInviteMutation();
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = workspace?.id;
   const [editCustomerDetails, editCustomerResponse] =
     useUpdateMobileNumberMutation();
   const customerDetails = inviteId
@@ -73,7 +75,6 @@ const Container = (props) => {
   const [territory, setTerritory] = useState('');
   const [zone, setZone] = useState('');
   const [region, setRegion] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const pageNo = route?.params?.pageNo ?? 1;
   const [addressLine1, setAddressLine1] = useState('');
   const [addressLine2, setAddressLine2] = useState('');
@@ -85,7 +86,6 @@ const Container = (props) => {
   const countries = useGetAllCountriesQuery();
   const [statesData, setStatesData] = useState([]);
   const [countriesData, setCountriesData] = useState([]);
-
   let validName = isValidName(firmName);
   let validMobileNo = isValidPhone(customerMobile);
 
@@ -137,7 +137,6 @@ const Container = (props) => {
   };
 
   const onAddCustomer = async () => {
-    setIsLoading(true);
     let inviteDetailsObj;
     if (customerEmail !== '') {
       inviteDetailsObj = {
@@ -182,7 +181,6 @@ const Container = (props) => {
         customerDetails: inviteDetailsObj,
         inviteStatus: 'sent',
       });
-      setIsLoading(false);
     } else {
       if (!validName) {
         AlertMessage(
@@ -190,20 +188,15 @@ const Container = (props) => {
           `Company or trade name should have minimum three letter`,
           false
         );
-        setIsLoading(false);
       } else {
         AlertMessage('', `invalid Mobile No`, false);
-        setIsLoading(false);
       }
     }
   };
 
   useEffect(() => {
-    if (addCustomerResponse.isSuccess && addCustomerResponse.data?.success) {
-      // TODO: Replace this with linkTo
-      navigation.goBack();
-      console.log('addCustomerResponse customer created', addCustomerResponse);
-
+    if (addCustomerResponse.isSuccess && addCustomerResponse.data) {
+      workspace.isInZonoMoney && linkTo('/admin/payments/customers/list');
       AlertMessage(
         '',
         `${addCustomerResponse.data?.companyName} customer is added to the customer master`,
@@ -215,7 +208,6 @@ const Container = (props) => {
   }, [addCustomerResponse]);
 
   const editCustomer = async () => {
-    setIsLoading(true);
     let inviteDetailsObj;
     if (customerEmail !== '') {
       inviteDetailsObj = {
@@ -257,7 +249,7 @@ const Container = (props) => {
         senderWorkspaceId: workspaceId,
         inviteId: customerDetails?.id,
         phone: `091${customerMobile}`,
-        customerDetails: inviteDetailsObj,
+        ...inviteDetailsObj,
       });
     } else {
       if (!validName) {
@@ -266,18 +258,15 @@ const Container = (props) => {
           `Company or trade name should have minimum three letter`,
           false
         );
-        setIsLoading(false);
       } else {
         AlertMessage('', `invalid Mobile No`, false);
-        setIsLoading(false);
       }
     }
   };
 
   useEffect(() => {
-    if (editCustomerResponse.isSuccess && editCustomerResponse.data) {
-      navigation.goBack();
-      setIsLoading(false);
+    if (editCustomerResponse.isSuccess) {
+      workspace.isInZonoMoney && linkTo('/admin/payments/customers/list');
     }
   }, [editCustomerResponse]);
 
@@ -387,7 +376,10 @@ const Container = (props) => {
               </Text>
             </Button>
             <View style={{ position: 'absolute', right: 60, top: 5 }}>
-              {isLoading && <ActivityIndicator size="large" color="#fff" />}
+              {(addCustomerResponse?.isLoading ||
+                editCustomerResponse?.isLoading) && (
+                <ActivityIndicator size="large" color="#fff" />
+              )}
             </View>
           </LinearGradient>
         ) : (
@@ -411,7 +403,9 @@ const Container = (props) => {
         )}
       </ScrollView>
       {error && renderError()}
-      {isLoading && <LoadingOverlay />}
+      {(addCustomerResponse?.isLoading || editCustomerResponse?.isLoading) && (
+        <LoadingOverlay />
+      )}
     </View>
   );
 };

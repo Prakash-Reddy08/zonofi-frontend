@@ -1,33 +1,29 @@
-import {Text, View, TouchableOpacity} from 'react-native'
+import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import React from 'react'
+import React from 'react';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-
-// removed seller store
-
 // import {ListInputItemOptions} from '@zonofi/seller-store'
 import SmartFilter from '../../SmartFilter/SmartFilter'
+
 interface CustomerFiltersProps {
-  startRecord: number,
-  endRecord: number,
-  totalRecords: number,
-  onNextPage: any,
-  onPreviousPage: any,
-  setSelectedFilters?: any,
-  appliedFilters?: any,
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  onNextPage: any;
+  onPreviousPage: any;
+  setSelectedFilters?: any;
+  appliedFilters?: any;
 }
 
-export const CustomerFilters: React.FC<CustomerFiltersProps> = (
-  {
-    startRecord,
-    endRecord,
-    totalRecords,
-    onNextPage,
-    onPreviousPage,
-   }) => {
-    
+export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
+  startRecord,
+  endRecord,
+  totalRecords,
+  onNextPage,
+  onPreviousPage,
+}) => {
   const theme = useTheme() as any;
   const { fontSize } = theme;
 
@@ -79,19 +75,18 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = (
         flex: 1,
         flexDirection: 'row',
         backgroundColor: Colors.zonoPrimaryDark,
-        justifyContent:  'flex-end',
+        justifyContent: 'flex-end',
         alignItems: 'center',
         width: '35%',
       }}
-  >
-    
-    {/* <SmartFilter 
+    >
+      {/* <SmartFilter 
       listInputItemOptions={[ListInputItemOptions.customers]}
       /> */}
-    {getPagination()}
-  </View>
-  )
-}
+      {getPagination()}
+    </View>
+  );
+};
 
 const styles = EStyleSheet.create({
   totalRecordText: {
@@ -106,4 +101,4 @@ const styles = EStyleSheet.create({
   rightArrowStyle: {
     marginRight: 5,
   },
-})
+});

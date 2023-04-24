@@ -111,7 +111,7 @@ const OutStandingByRoute = () => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
         `${route.params['routeId']}.${downloadType === 'CSV' ? 'csv' : 'pdf'}`

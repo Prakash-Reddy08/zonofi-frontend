@@ -120,8 +120,10 @@ export const customersSlice = createSlice({
       state.isSelectAllCustomers = updatedCustomers.every(
         (x) => x.isSelected === true
       );
+      
       //@ts-ignore
       state.outStandingCustomers = updatedCustomers;
+      console.log('outStandingCustomers', state.outStandingCustomers)
     },
     addRemindersData(state, action: PayloadAction<ReminderRecord[]>) {
       const data = action.payload;
@@ -217,6 +219,7 @@ export const customersSlice = createSlice({
         : updateRemoved;
     },
     updateCustomerSelectionById(state, action) {
+      console.log('state', state)
       const index = state.outStandingCustomers.findIndex(
         (x) => x.id === action.payload?.id
       );
@@ -224,7 +227,7 @@ export const customersSlice = createSlice({
         ...state.outStandingCustomers[index],
         isSelected: action.payload.selected,
       };
-      state.isSelectAllCustomers = state.outStandingCustomers.every(
+      state.isSelectAllCustomers = state.outStandingCustomers?.every(
         (x) => x.isSelected === true
       );
       action.payload?.selected
@@ -374,3 +377,8 @@ export const getInviteId = createSelector(
   getCustomersSliceState,
   (state) => state.inviteId
 );
+
+export const getOutStandingCustomers = createSelector(
+  getCustomersSliceState,
+  (state) => state.outStandingCustomers
+)

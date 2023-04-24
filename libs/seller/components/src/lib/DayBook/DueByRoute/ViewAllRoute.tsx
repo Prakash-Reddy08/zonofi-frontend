@@ -92,7 +92,7 @@ const ViewAllRoute = () => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
         `due_by_routes.${downloadType === 'CSV' ? 'csv' : 'pdf'}`

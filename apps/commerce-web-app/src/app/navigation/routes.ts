@@ -6,7 +6,7 @@ export const ROUTES = {
   PRINCIPAL_LEDGER_SCREEN: '/admin/principal/ledger',
   PRINCIPAL_LEDGER_PAYMENT_DETAILS_SCREEN: '/admin/principal/ledger/details',
   EMPTY_ORDERS_SCREEN: '/admin/principal/emptyOrder',
-  SALES_LEDGER_SCREEN: '/admin/sales/ledger',
+  SALES_LEDGER_SCREEN: '/admin/sales/ledgers',
   SALES_ORDER_LIST: '/admin/sales/orders',
   SALES_SCHEMES_SCREEN: '/admin/sales/schemes',
   SALES_ORDER_DETAILS_SCREEN: '/admin/sales/orderDetails',

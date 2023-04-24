@@ -233,27 +233,6 @@ export const Columns = (handleCheckBoxSelection) => {
   ];
 };
 
-export const ActualInvoiceTableData = [
-  {
-    id: '3e092e41-1337-4510-b9cc-7f0700375d7d',
-    createdDate: '2021-12-29T13:13:57.247Z',
-    updatedDate: '2021-12-29T13:13:57.000Z',
-    referenceInvoiceNumber: '',
-    supTyp: '',
-    invoiceDate: '2021-12-29T13:13:57.000Z',
-    invoiceAmount: 2147483647,
-    irn: '',
-    customerName: 'Alex 651 Com',
-    docType: '',
-    docNumber: 'BRNQAE29B04',
-    status: 'P',
-    workspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
-    inviteId: '8fe92aad-9b54-4aee-a177-2569d5d0a229',
-    linkedWorkspacesId: '',
-    eInvoice: [],
-  },
-];
-
 const styles = EStyleSheet.create({
   thead: {
     fontSize: '12px',

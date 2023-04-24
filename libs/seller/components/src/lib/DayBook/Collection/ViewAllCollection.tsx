@@ -92,7 +92,7 @@ const ViewAllCollection = () => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
         `collection_by_team_members.${downloadType === 'CSV' ? 'csv' : 'pdf'}`
