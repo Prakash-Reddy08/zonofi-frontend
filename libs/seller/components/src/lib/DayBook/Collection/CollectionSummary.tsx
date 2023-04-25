@@ -125,8 +125,7 @@ const CollectionSummary = () => {
     let toDate;
     fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
-
-    await downloadFile({
+    downloadFile({
       sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
