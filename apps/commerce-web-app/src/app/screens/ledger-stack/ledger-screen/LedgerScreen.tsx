@@ -18,6 +18,7 @@ import {
   useAppSelector,
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
+  useLazyGetActiveOrderQuery,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -41,6 +42,7 @@ export const LedgerScreen: React.FC = () => {
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
 
@@ -51,6 +53,13 @@ export const LedgerScreen: React.FC = () => {
       )}/ledger/details?paymentId=${id}`
     );
   };
+
+  useEffect(() => {
+    fetchActiveOrder({
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      customerInviteId: principalWorkspaceDetails?.inviteId,
+    });
+  }, [principalWorkspaceDetails]);
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
@@ -102,7 +111,7 @@ export const LedgerScreen: React.FC = () => {
         inviteId: principalWorkspaceDetails?.inviteId,
       });
     }
-  }, [selectedCustomer, dateSelectionRange, pageNo]);
+  }, [selectedCustomer, dateSelectionRange, pageNo, principalWorkspaceDetails]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data)
@@ -127,7 +136,9 @@ export const LedgerScreen: React.FC = () => {
             endRecord={response?.data?.endRecord ?? 0}
             totalRecords={response?.data?.totalPartyAccountBook ?? 0}
             pageNo={pageNo}
-            lastPage={response?.data?.totalPartyAccountBook ?? 0 / pageNo}
+            lastPage={Math.ceil(
+              response?.data?.totalPartyAccountBook / pageSize
+            )}
             setPageNo={setPageNo}
             summaryData={summaryData}
           />
@@ -137,6 +148,9 @@ export const LedgerScreen: React.FC = () => {
             <LedgerList
               ledgers={response.data?.partyAccountBook}
               navigateToPaymentDetails={navigateToPaymentDetails}
+              isSales={
+                checkRouteType(principalWorkspaceDetails?.type) === 'sales'
+              }
             />
           )}
         </>

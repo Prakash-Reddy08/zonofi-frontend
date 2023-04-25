@@ -10,6 +10,7 @@ import {
   CfaTeamMember,
   AssignCustomerResponse,
   AssignRequest,
+  Country,
 } from './model';
 
 export const cfaApi = Api.injectEndpoints({
@@ -24,7 +25,7 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    getCfaCustomers: builder.query<CfaCustomer[], CfaCustomerRequest>({
+    getCfaCustomers: builder.query<CfaCustomer, CfaCustomerRequest>({
       query(arg) {
         return {
           url: `fulfillment-locations/customers`,
@@ -52,7 +53,10 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    getLocationDetailsById: builder.query<LocationDetails, string>({
+    getLocationDetailsById: builder.query<
+      { cfa: LocationDetails; status: string; statusCode: number },
+      string
+    >({
       query(arg) {
         return {
           url: `fulfillment-location/${arg}`,
@@ -63,6 +67,14 @@ export const cfaApi = Api.injectEndpoints({
     getAllStates: builder.query<State[], void>({
       query() {
         return { url: 'states', method: 'GET' };
+      },
+    }),
+    getAllCountries: builder.query<Country[], void>({
+      query() {
+        return {
+          url: `countries`,
+          method: 'GET',
+        };
       },
     }),
     createCfa: builder.mutation<LocationDetails, CfaUpdateRequest>({
@@ -114,4 +126,5 @@ export const {
   useLazyGetCfaTeamMembersQuery,
   useAssignCustomerToCfaMutation,
   useAssignTeamMemberToCfaMutation,
+  useGetAllCountriesQuery,
 } = cfaApi;

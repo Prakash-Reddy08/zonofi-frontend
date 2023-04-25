@@ -10,6 +10,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
+import { useLazyGetCustomerListQuery } from '@zonofi/seller-rtk-store';
 
 export default function CollapsibleHeader(props) {
   const {
@@ -21,9 +22,9 @@ export default function CollapsibleHeader(props) {
     updateData,
     removeCustomersGroupAssignment,
     customerPage,
-    getCustomerList,
     customerPageNo,
   } = props;
+  const [fetchCustomerList] = useLazyGetCustomerListQuery()
   return (
     <ScrollView
       style={{ marginTop: 25 }}
@@ -44,7 +45,7 @@ export default function CollapsibleHeader(props) {
             toggle={x?.isShow}
             removeCustomersGroupAssignment={removeCustomersGroupAssignment}
             customerPage={customerPage}
-            getCustomerList={getCustomerList}
+            getCustomerList={fetchCustomerList}
             customerPageNo={customerPageNo}
           />
         );

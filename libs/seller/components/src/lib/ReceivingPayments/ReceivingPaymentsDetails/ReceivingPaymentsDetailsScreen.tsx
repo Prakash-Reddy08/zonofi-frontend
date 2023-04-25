@@ -2,14 +2,6 @@ import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect, ConnectedProps } from 'react-redux';
-import {
-  useAppSelector,
-  getReceivePaymentsState,
-  dispatch,
-  receivePaymentsOperations,
-  updateSelectedTeamMemberForReceivePayments,
-} from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import ReceivingPaymentsDetailsHeader from './ReceivingPaymentsDetailsHeader';
 import _ from 'lodash';
@@ -19,33 +11,47 @@ import ReceivingPaymentsDetailsTable from './ReceivingPaymentsDetailsTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { SVGS } from '../../Assets';
-interface Props extends PropsFromRedux {}
-
-const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
+import {
+  dispatch,
+  getReceivedPayments,
   getReceivedPaymentsDetails,
-}) => {
+  updateSelectedTeamMemberForReceivePayments,
+  useAppSelector,
+  useLazyGetRecievedPaymentDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+
+const ReceivingPaymentsDetailsScreen: React.FC = () => {
+  const [getReceivedPaymentsDetail, recievedPaymentResponse] =
+    useLazyGetRecievedPaymentDetailsQuery();
   const route = useRoute();
   const navigation = useNavigation();
   const paymentReceivedId = route.params['receivedId'];
-  const [isLoading, setIsLoading] = useState(false);
-  const data = useAppSelector(getReceivePaymentsState)?.receivedPaymentsDetails;
-  const userData = useAppSelector(getReceivePaymentsState)
-    .receivePaymentsDetails?.selectedTeamMemberForReceivePayments;
+  const data = useAppSelector(getReceivedPayments);
+  const userData = useAppSelector(
+    getReceivedPaymentsDetails
+  )?.selectedTeamMemberForReceivePayments;
 
   useEffect(() => {
     async function getData() {
-      setIsLoading(true);
-      const payloadObj = {
-        paymentReceivedId: route.params['receivedId'],
-      };
-      const response = await getReceivedPaymentsDetails(payloadObj);
-      updateSelectedTeamMember(response);
-      setIsLoading(false);
+      try {
+        const payloadObj = {
+          paymentReceivedId: route.params['receivedId'],
+        };
+        await getReceivedPaymentsDetail(payloadObj);
+      } catch (error) {
+        console.error(error);
+      }
     }
     if (paymentReceivedId) {
       getData();
     }
   }, [paymentReceivedId]);
+
+  useEffect(() => {
+    if (recievedPaymentResponse.isSuccess && recievedPaymentResponse.data) {
+      updateSelectedTeamMember(recievedPaymentResponse.data);
+    }
+  }, [recievedPaymentResponse]);
 
   const navigateToRecordReceivePayments = () => {
     updateSelectedTeamMember(data?.summary);
@@ -80,13 +86,11 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
       </View>
       <View style={styles.summaryDetails}>
         <ReceivingPaymentsDetailsSummary
-          summaryData={data?.summary}
-          receivedDate={userData?.selectedReceiveDate}
-          cashierName={userData?.cashierName}
+          summaryData={recievedPaymentResponse.data}
         />
       </View>
       <View style={styles.tableHeaderStyle}>
-        {isLoading ? (
+        {recievedPaymentResponse.isFetching ? (
           <ActivityIndicator
             color={Colors.zonoDarkGrey}
             size={'large'}
@@ -97,8 +101,10 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
               alignItems: 'center',
             }}
           />
-        ) : !_.isNull(data) && !_.isEmpty(data?.payments) ? (
-          <ReceivingPaymentsDetailsTable data={data?.payments ?? []} />
+        ) : !_.isEmpty(recievedPaymentResponse.data?.payments) ? (
+          <ReceivingPaymentsDetailsTable
+            data={recievedPaymentResponse.data?.payments ?? []}
+          />
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
@@ -258,12 +264,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  getReceivedPaymentsDetails:
-    receivePaymentsOperations.getReceivedPaymentsDetails,
-};
-const ReduxConnector = connect(null, mapDispatchToProps);
-
-type PropsFromRedux = ConnectedProps<typeof ReduxConnector>;
-
-export default ReduxConnector(ReceivingPaymentsDetailsScreen);
+export default ReceivingPaymentsDetailsScreen;

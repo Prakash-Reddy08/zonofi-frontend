@@ -12,10 +12,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { MessageImage, Time } from 'react-native-gifted-chat';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, isWeb, NavigationService } from '@zonofi/seller-helpers';
-import {
-  channelsOperations,
-  linkedWorkspacesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   channelsOperations,
+//   linkedWorkspacesOperations,
+// } from '@zonofi/seller-store';
 
 const Bubble = (props) => {
   const renderMessageText = () => {
@@ -94,10 +97,10 @@ const Bubble = (props) => {
       currentMessage?.data?.channelType !== 'TH'
     ) {
       //@ts-ignore
-      const threadDetails = channelsOperations.getChannelById(
-        currentMessage?.threadId
-      );
-      console.log('Thread details', threadDetails);
+      // const threadDetails = channelsOperations.getChannelById(
+      //   currentMessage?.threadId
+      // );
+      // console.log('Thread details', threadDetails);
       let threadLink = `/admin/threads/chat?threadChannelID=${currentMessage.threadId}`;
       return (
         <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
@@ -127,14 +130,14 @@ const Bubble = (props) => {
     let linkedWorkspace;
     let firmName;
 
-    if (currentMessage?.user?.workspaceId) {
-      linkedWorkspace =
-        //@ts-ignore
-        linkedWorkspacesOperations.getLinkedWorkspaceByPrincipalId(
-          currentMessage?.user?.workspaceId
-        );
-      firmName = linkedWorkspace?.spaceName;
-    }
+    // if (currentMessage?.user?.workspaceId) {
+    //   linkedWorkspace =
+    //     //@ts-ignore
+    //     linkedWorkspacesOperations.getLinkedWorkspaceByPrincipalId(
+    //       currentMessage?.user?.workspaceId
+    //     );
+    //   firmName = linkedWorkspace?.spaceName;
+    // }
 
     return (
       linkedWorkspace && (

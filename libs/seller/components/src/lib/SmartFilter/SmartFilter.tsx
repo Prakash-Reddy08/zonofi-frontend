@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
@@ -15,80 +15,106 @@ import { colors } from './colors';
 import { FilterIcon } from '../Icons';
 import { SmartFilterGradiantButton } from './GradiantButton';
 import { SmartFilterSearchBar } from './SearchBar';
-import {
-  useAppSelector,
-  dispatch,
-  userOperations,
-  customersList,
-  getFilters,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  updateListInputItem,
-  updateListSearchInputItem,
-  updateAppliedFilters,
-  updateBooleanInputItem,
-  BooleanInputItemOptions,
-  addBooleanInputItem,
-  hierarchyRoutesList,
-  getSelectedPrincipal,
-  addStringInputItems,
-  updateStringInputItems,
-  productsList,
-  divisionsList,
-} from '@zonofi/seller-store';
-import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
-import { connect } from 'react-redux';
+import {
+  getWorkspaceId,
+  useLazyFilterDivisionListQuery,
+  useLazyFilterHierarchyListQuery,
+  useLazyFilterCustomerListQuery,
+  useLazyFilterProductsListQuery,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  BooleanInputItemOptions,
+  useAppSelector,
+  dispatch,
+  addBooleanInputItem,
+  addStringInputItems,
+  getFilters,
+  updateBooleanInputItem,
+  updateListSearchInputItem,
+  updateListInputItem,
+  updateStringInputItems,
+  updateAppliedFilters,
+  addOperationInputItem,
+  Operator,
+  ArithmeticOperatorInputOptions,
+  updateOperationInputItem,
+  addListInputItems,
+  useLazyFilterTeamMembersListQuery,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
+import { Picker } from '@react-native-picker/picker';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
-  workspaceId?: string;
-  customersList?: any;
-  hierarchyRoutesList?: any;
+  arithmaticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
-  productsList?: any;
-  divisionsList?: any;
 }
 
 const SmartFilter: React.FC<SmartFilterProps> = ({
-  workspaceId,
   listInputItemOptions,
-  customersList,
-  productsList,
-  divisionsList,
   booleanInputItemOptions,
   stringInputItemOptions,
-  hierarchyRoutesList,
+  arithmaticInputItemOptions,
   salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [customersList] = useLazyFilterCustomerListQuery();
+  const [divisionsList] = useLazyFilterDivisionListQuery();
+  const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
+  const [productsList] = useLazyFilterProductsListQuery();
+  const [teamMemberList] = useLazyFilterTeamMembersListQuery();
+  const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
 
   useEffect(() => {
+    setRequiredKeys([
+      ...(listInputItemOptions ?? []),
+      ...(stringInputItemOptions ?? []),
+      ...(booleanInputItemOptions ?? []),
+      ...(arithmaticInputItemOptions ?? []),
+    ]);
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
         switch (x) {
           case ListInputItemOptions.customers:
-            customersList(workspaceId);
+            workspaceId && customersList(workspaceId);
             break;
           case ListInputItemOptions.routes:
-            hierarchyRoutesList(workspaceId);
+            workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.products:
-            salesPage
-              ? productsList({
-                  workspaceId: workspaceId,
-                })
-              : productsList({
-                  sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-                  customerWorksapceId: selectedPrincipal?.workspaceId,
-                });
+            selectedPrincipal &&
+              (salesPage
+                ? productsList({
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                  })
+                : productsList({
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                    customerWorksapceId: selectedPrincipal?.customerId,
+                  }));
             break;
           case ListInputItemOptions.divisions:
-            divisionsList(workspaceId);
+            workspaceId && divisionsList(workspaceId);
+            break;
+          case ListInputItemOptions.teamMembers:
+            workspaceId && teamMemberList(workspaceId);
+            break;
+          case ListInputItemOptions.status:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.status,
+                inputItems: [
+                  { id: 'P', value: 'Success', selected: false },
+                  { id: 'F', value: 'Failed', selected: false },
+                  { id: 'N', value: 'Cancelled', selected: false },
+                ],
+              })
+            );
             break;
           default:
             break;
@@ -112,192 +138,279 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, [salesPage]);
+    arithmaticInputItemOptions &&
+      arithmaticInputItemOptions?.forEach((x) => {
+        dispatch(
+          addOperationInputItem({
+            key: x,
+            operator: Operator.less_than,
+            value: 0,
+          })
+        );
+      });
+  }, [salesPage, selectedPrincipal, workspaceId]);
 
   const storeFilterInputs = useAppSelector(getFilters);
-  console.log(storeFilterInputs, 'storeFilterInputs');
+
   const getBooleanInputItem = () => {
-    return Object.keys(storeFilterInputs.booleanInputItem)?.map((key) => {
-      return (
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
-          <Switch
-            trackColor={{ false: '#767577', true: '#007AB2' }}
-            thumbColor={'#fff'}
-            onValueChange={(value) => {
-              dispatch(
-                updateBooleanInputItem({
-                  key: key,
-                  value: value,
-                })
-              );
+    return Object.keys(storeFilterInputs.booleanInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return (
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
             }}
-            value={storeFilterInputs.booleanInputItem[key]}
-          />
-        </View>
-      );
-    });
+          >
+            <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
+            <Switch
+              trackColor={{ false: '#767577', true: '#007AB2' }}
+              thumbColor={'#fff'}
+              onValueChange={(value) => {
+                dispatch(
+                  updateBooleanInputItem({
+                    key: key,
+                    value: value,
+                  })
+                );
+              }}
+              value={storeFilterInputs.booleanInputItem[key]}
+            />
+          </View>
+        );
+      });
   };
 
   const getListInputItem = () => {
-    return Object.keys(storeFilterInputs?.listInputItem)?.map((key) => {
-      return {
-        title: key,
-        type: key,
-        contents: (
-          <>
-            <SmartFilterSearchBar
-              placeholder={`Search ${key} Name`}
-              defaultValue={
-                storeFilterInputs.searchInputItem.listInputItem[key]
-                  ? storeFilterInputs?.searchInputItem.searchTerm
-                  : ''
-              }
-              setSearchTerm={(value) => {
-                dispatch(
-                  updateListSearchInputItem({
-                    searchTerm: value,
-                    value: storeFilterInputs?.listInputItem[key]?.filter((x) =>
-                      x?.value?.toLowerCase()?.includes(value?.toLowerCase())
-                    ),
-                    key: key,
-                  })
-                );
-              }}
+    return Object.keys(storeFilterInputs?.listInputItem)
+      ?.filter(
+        (x) =>
+          (requiredKeys.includes('products') &&
+            !(Object.values(ListInputItemOptions) as string[]).includes(x)) ||
+          requiredKeys.includes(x)
+      )
+      ?.map((key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <>
+              <SmartFilterSearchBar
+                placeholder={`Search ${key} Name`}
+                defaultValue={
+                  storeFilterInputs.searchInputItem.listInputItem[key]
+                    ? storeFilterInputs?.searchInputItem.searchTerm
+                    : ''
+                }
+                setSearchTerm={(value) => {
+                  dispatch(
+                    updateListSearchInputItem({
+                      searchTerm: value,
+                      value: storeFilterInputs?.listInputItem[key]?.filter(
+                        (x) =>
+                          x?.value
+                            ?.toLowerCase()
+                            ?.includes(value?.toLowerCase())
+                      ),
+                      key: key,
+                    })
+                  );
+                }}
+              />
+              <FlatList
+                data={
+                  storeFilterInputs.searchInputItem.searchTerm !== ''
+                    ? storeFilterInputs?.searchInputItem.listInputItem[key]
+                    : storeFilterInputs?.listInputItem[key]
+                }
+                extraData={storeFilterInputs?.listInputItem[key]}
+                renderItem={({ item }) => (
+                  <SmartFilterCheckListItem
+                    setSelectedValue={(id, value, isSelected) => {
+                      const newValue = storeFilterInputs.listInputItem[key].map(
+                        (item) => {
+                          return {
+                            ...item,
+                            selected:
+                              item.id === id ? isSelected : item.selected,
+                          };
+                        }
+                      );
+                      dispatch(
+                        updateListInputItem({
+                          value: newValue,
+                          key: key,
+                        })
+                      );
+                    }}
+                    listItem={item}
+                  />
+                )}
+                style={styles.listStyle}
+              />
+            </>
+          ),
+          icon: (
+            <Icon
+              type="material-community"
+              name={'account-outline'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
             />
-            <FlatList
-              data={
-                storeFilterInputs.searchInputItem.searchTerm !== ''
-                  ? storeFilterInputs?.searchInputItem.listInputItem[key]
-                  : storeFilterInputs?.listInputItem[key]
-              }
-              extraData={storeFilterInputs?.listInputItem[key]}
-              renderItem={({ item }) => (
-                <SmartFilterCheckListItem
-                  setSelectedValue={(id, value, isSelected) => {
-                    const newValue = storeFilterInputs.listInputItem[key].map(
-                      (item) => {
-                        return {
-                          ...item,
-                          selected: item.id === id ? isSelected : item.selected,
-                        };
-                      }
-                    );
-                    dispatch(
-                      updateListInputItem({
-                        value: newValue,
-                        key: key,
-                      })
-                    );
-                  }}
-                  listItem={item}
-                />
-              )}
-              style={styles.listStyle}
-            />
-          </>
-        ),
-        icon: (
-          <Icon
-            type="material-community"
-            name={'account-outline'}
-            size={20}
-            style={{ paddingHorizontal: 5 }}
-          />
-        ),
-      };
-    });
+          ),
+        };
+      });
   };
 
   const getStringInputItem = () => {
-    return Object.keys(storeFilterInputs?.stringInputItem)?.map((key) => {
-      return {
-        title: key,
-        type: key,
-        contents: (
-          <View style={styles.inputBox}>
-            <TextInput
-              value={
-                storeFilterInputs.stringInputItem[key]
-                  ? storeFilterInputs?.stringInputItem[key].value
-                  : ''
-              }
-              onChangeText={(text) => {
-                dispatch(
-                  updateStringInputItems({
-                    key: key,
-                    value: text,
-                  })
-                );
-              }}
-              style={styles.lightText}
+    return Object.keys(storeFilterInputs?.stringInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <View style={styles.inputBox}>
+              <TextInput
+                value={
+                  storeFilterInputs.stringInputItem[key]
+                    ? storeFilterInputs?.stringInputItem[key].value
+                    : ''
+                }
+                onChangeText={(text) => {
+                  dispatch(
+                    updateStringInputItems({
+                      key: key,
+                      value: text,
+                    })
+                  );
+                }}
+                style={styles.lightText}
+              />
+            </View>
+          ),
+          icon: (
+            <Icon
+              type="font-awesome5"
+              name={'at'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
             />
-          </View>
-        ),
-        icon: (
-          <Icon
-            type="font-awesome5"
-            name={'at'}
-            size={20}
-            style={{ paddingHorizontal: 5 }}
-          />
-        ),
-      };
-    });
+          ),
+        };
+      });
   };
+
+  const getArithmaticInputItem = () => {
+    return Object.keys(storeFilterInputs?.arithmeticOperatorInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return {
+          title: key,
+          type: key,
+          contents: (
+            <>
+              <Picker
+                selectedValue={
+                  storeFilterInputs?.arithmeticOperatorInputItem[key].operator
+                }
+                onValueChange={(itemValue: Operator) => {
+                  dispatch(
+                    updateOperationInputItem({
+                      key: key,
+                      value:
+                        storeFilterInputs?.arithmeticOperatorInputItem[key]
+                          .value,
+                      operator: itemValue,
+                    })
+                  );
+                }}
+                mode="dropdown"
+                style={styles.dropDownStyle}
+              >
+                <Picker.Item label="less than" value={'lt'} />
+                <Picker.Item label="equal to" value={'eq'} />
+                <Picker.Item label="greater than" value={'gt'} />
+              </Picker>
+              <View style={styles.inputBox}>
+                <Text style={styles.lightText}>{`₹ `}</Text>
+                <TextInput
+                  value={
+                    storeFilterInputs?.arithmeticOperatorInputItem[key].value
+                  }
+                  onChangeText={(text) => {
+                    const value = parseFloat(text.replace(/[^0-9\.]+/g, ''));
+                    dispatch(
+                      updateOperationInputItem({
+                        key: key,
+                        value: value,
+                        operator:
+                          storeFilterInputs?.arithmeticOperatorInputItem[key]
+                            .operator,
+                      })
+                    );
+                  }}
+                  style={styles.lightText}
+                />
+              </View>
+            </>
+          ),
+          icon: (
+            <Icon
+              type="material-community"
+              name={'progress-clock'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
+            />
+          ),
+        };
+      });
+  };
+
   const accordionList = () => {
     const listArray = getListInputItem();
     const stringArray = getStringInputItem();
-    return [...listArray, ...stringArray].length > 0
-      ? [...listArray, ...stringArray]
+    const operationArray = getArithmaticInputItem();
+    return [...listArray, ...stringArray, ...operationArray].length > 0
+      ? [...listArray, ...stringArray, ...operationArray]
       : [];
   };
 
-  console.log(accordionList(), 'accordionList');
+  const ref = useRef() as any;
+
   return (
-    <TouchableOpacity
-      onPress={() => {
-        setShowFilter(true);
-      }}
+    <Popup
+      ref={ref}
+      trigger={
+        <View style={styles.filterButton}>
+          <View style={{ paddingRight: 6 }}>
+            <FilterIcon />
+          </View>
+          <Text style={styles.lightText}>Filter</Text>
+        </View>
+      }
+      on={['click']}
+      position={'bottom right'}
+      closeOnDocumentClick
+      arrowStyle={{ color: '#34353e' }}
     >
-      <Popup
-        trigger={
-          <View style={styles.filterButton}>
-            <View style={{ paddingRight: 6 }}>
-              <FilterIcon />
-            </View>
-            <Text style={styles.lightText}>Filter</Text>
-          </View>
-        }
-        on={'click'}
-        position={'bottom right'}
-        onClose={() => {
-          setShowFilter(true);
-        }}
-      >
-        {showFilter && (
-          <View style={styles.container}>
-            {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
-              getBooleanInputItem()}
-            <Text style={styles.semiBoldText}>FILTERS</Text>
-            <SmartFilterAccordion list={accordionList()} />
-            <SmartFilterGradiantButton
-              colors={[colors.pictonBlue, colors.starCommandBlue]}
-              text={'Apply Filter'}
-              onPress={() => {
-                dispatch(updateAppliedFilters());
-              }}
-            />
-          </View>
-        )}
-      </Popup>
-    </TouchableOpacity>
+      <View style={styles.container}>
+        {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
+          getBooleanInputItem()}
+        <Text style={styles.semiBoldText}>FILTERS</Text>
+        <SmartFilterAccordion list={accordionList()} />
+        <SmartFilterGradiantButton
+          colors={[colors.pictonBlue, colors.starCommandBlue]}
+          text={'Apply Filter'}
+          onPress={() => {
+            dispatch(updateAppliedFilters());
+            ref?.current?.close();
+          }}
+        />
+      </View>
+    </Popup>
   );
 };
 
@@ -366,18 +479,4 @@ const styles = StyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  return {
-    workspaceId: user.workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  customersList: customersList,
-  hierarchyRoutesList: hierarchyRoutesList,
-  productsList: productsList,
-  divisionsList: divisionsList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SmartFilter);
+export default SmartFilter;

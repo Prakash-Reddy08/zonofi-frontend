@@ -6,14 +6,14 @@ import { Colors } from '../colors';
 import { currencyFormat, isWeb } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { InvoiceArrow } from '../../Icons';
-import { BillDetail, InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import { SVGS } from '../../Assets';
+import { BillDetail, Invoice } from '@zonofi/seller-rtk-store';
 
 interface InvoiceMainDetailsProps {
-  data: InvoicesEntity;
+  data: Invoice;
   billDetails: BillDetail;
 }
 const isWebPlatform = isWeb();
@@ -24,7 +24,6 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize } = theme;
-
   const getStatusStyle = (paymentStatus) => {
     switch (paymentStatus) {
       case 'P':

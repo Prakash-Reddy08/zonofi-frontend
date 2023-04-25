@@ -44,7 +44,7 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     postProductDetails: builder.mutation<
-      CreateProductResponse,
+      { product: CreateProductResponse; status: string; statusCode: number },
       {
         body: CreateProductRequest;
         workspaceId: string;
@@ -56,10 +56,10 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    getTaxCategory: builder.query<TaxCategoryResponse, void>({
-      query() {
+    getTaxCategory: builder.query<TaxCategoryResponse, string>({
+      query(arg) {
         return {
-          url: `commerce-v2/taxation/category`,
+          url: `commerce-v2/taxation/category/${arg}`,
           method: 'GET',
         };
       },
@@ -87,6 +87,6 @@ export const {
   useGetProductsListMutation,
   useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
-  useGetTaxCategoryQuery,
+  useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
 } = productsApi;

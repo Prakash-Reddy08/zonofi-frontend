@@ -2,7 +2,7 @@ import { LoginOnBehalf } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const LoginOnBehalfLayout = (props) => {
+export const LoginOnBehalfLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -12,7 +12,7 @@ export const LoginOnBehalfLayout = (props) => {
         flex: 1,
       }}
     >
-      <LoginOnBehalf {...props} />
+      <LoginOnBehalf />
     </LinearGradient>
   );
 };

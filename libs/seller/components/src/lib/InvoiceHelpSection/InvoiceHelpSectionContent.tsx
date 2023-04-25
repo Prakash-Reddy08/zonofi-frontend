@@ -96,8 +96,9 @@ const InvoiceHelpSectionContent = () => {
 
       {tabIndex === 0 && (
         <ScrollView style={{ marginBottom: '2%' }}>
-          <InvoiceHelpSingleSectionContent data={Data.TabZero} />
-          <InvoiceHelpSingleSectionContent data={Data.TabOne} />
+          {/* removed seller store */}
+          <InvoiceHelpSingleSectionContent data={Data.TabZero} uploadInvoices={undefined} />
+          <InvoiceHelpSingleSectionContent data={Data.TabOne} uploadInvoices={undefined} />
           <View style={{ marginHorizontal: 20, marginTop: 30 }}>
             <Text
               style={[
@@ -117,8 +118,7 @@ const InvoiceHelpSectionContent = () => {
             >
               <InvoiceHelpSingleSectionContent
                 data={Data.TabTwoOne}
-                isMiddleOne
-              />
+                isMiddleOne uploadInvoices={undefined}              />
               <Text
                 style={[
                   fonts.bold,
@@ -130,22 +130,21 @@ const InvoiceHelpSectionContent = () => {
               </Text>
               <InvoiceHelpSingleSectionContent
                 data={Data.TabTwoTwo}
-                isMiddleOne
-              />
+                isMiddleOne uploadInvoices={undefined}              />
             </View>
           </View>
-          <InvoiceHelpSingleSectionContent data={Data.TabThree} />
-          <InvoiceHelpSingleSectionContent data={Data.TabFour} />
+          <InvoiceHelpSingleSectionContent data={Data.TabThree} uploadInvoices={undefined} />
+          <InvoiceHelpSingleSectionContent data={Data.TabFour} uploadInvoices={undefined} />
         </ScrollView>
       )}
       {tabIndex === 1 && (
         <View style={{ height: '100%' }}>
-          <InvoiceHelpSingleSectionContent data={Data.TabOne} />
+          <InvoiceHelpSingleSectionContent data={Data.TabOne} uploadInvoices={undefined} />
         </View>
       )}
       {tabIndex === 2 && (
         <View style={{ height: '100%' }}>
-          <InvoiceHelpSingleSectionContent data={Data.TabTwoTwo} />
+          <InvoiceHelpSingleSectionContent data={Data.TabTwoTwo} uploadInvoices={undefined} />
         </View>
       )}
     </View>

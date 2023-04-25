@@ -1,14 +1,17 @@
 import _isEmpty from 'lodash/isEmpty';
-import { workspacesOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { workspacesOperations } from '@zonofi/seller-store';
 
 export const NotificationMessages = (msg, type = '') => {
   console.log('NotificationMessages', msg);
   let workspace;
-  if (msg.data.workspaceId) {
-    workspace = workspacesOperations.getWorkspaceById(msg.data.workspaceId);
-  }
+  // if (msg.data.workspaceId) {
+  //   workspace = workspacesOperations.getWorkspaceById(msg.data.workspaceId);
+  // }
 
-  console.log('workspace in notification messages', workspace);
+  // console.log('workspace in notification messages', workspace);
 
   let contact;
 
@@ -43,12 +46,12 @@ export const NotificationMessages = (msg, type = '') => {
           messageContent = `You have received invite to join the team of ${msg.data.firmName}. Accept the invite to join the team and start participating in the team activities.`;
         } else {
           // Principal invite sent
-          messageContent = `Your firm ${workspace.spaceName} has received new connection request from ${msg.data.firmName}. Accept the invite to activate the connection.`;
+          // messageContent = `Your firm ${workspace.spaceName} has received new connection request from ${msg.data.firmName}. Accept the invite to activate the connection.`;
         }
       } else if (messageType === 'WSMC') {
         if (msg.data.isTeams) {
           //Team invite accepted
-          messageContent = `${msg.data.userName} has accepted the team invite and joined your ${workspace.spaceName} team on ZONO`;
+          // messageContent = `${msg.data.userName} has accepted the team invite and joined your ${workspace.spaceName} team on ZONO`;
         } else {
           // Principal invite accepted
           messageContent = `${msg.data.firmName} has accepted the connection request and the connection is active now.`;

@@ -282,7 +282,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
     <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
-        data={data}
+        data={data ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={4}

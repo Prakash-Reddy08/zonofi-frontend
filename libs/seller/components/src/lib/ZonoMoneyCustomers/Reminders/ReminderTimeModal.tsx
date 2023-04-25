@@ -9,19 +9,20 @@ import {
   useAppSelector,
   getCustomerState,
   updateReminderPayload,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import { BlurView } from '../../BlurView';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
 import DropDown from './DropDown';
 import moment from 'moment-timezone';
+import _ from 'lodash';
 
 const ReminderTimeModal = (props) => {
   const { showReminderTime, setShowReminderTime, setShowReminderConfirm } =
     props;
   const [showDropdown, setShowDropdown] = useState(false);
   const theme = useTheme() as any;
-  const [time, setTime] = useState('9:00 AM');
+  const [time, setTime] = useState('');
   const [amount, setAmount] = useState(null);
   const customerState = useAppSelector(getCustomerState);
   const reminderData = customerState?.reminderPayload;
@@ -79,6 +80,7 @@ const ReminderTimeModal = (props) => {
                 onClick={() => {
                   setShowReminderTime(false);
                 }}
+                alt=""
               />
             </View>
           </View>
@@ -147,7 +149,11 @@ const ReminderTimeModal = (props) => {
           </View>
           <View style={styles.modalButtonContainer}>
             <LinearGradient
-              colors={['#50C9FF', '#007AB2']}
+              colors={
+                !_.isNull(amount) && !_.isEmpty(time)
+                  ? ['#50C9FF', '#007AB2']
+                  : ['#34353E', '#34353E']
+              }
               start={{ x: 0, y: 1 }}
               end={{ x: 1, y: 0 }}
               style={styles.buttonContainer}
@@ -159,7 +165,7 @@ const ReminderTimeModal = (props) => {
                   setShowReminderTime(false);
                 }}
                 style={styles.modalButton}
-                disabled={false}
+                disabled={_.isNull(amount) || _.isEmpty(time)}
               >
                 <Text style={styles.recordPaymentButtonLabel}>Next</Text>
               </TouchableOpacity>

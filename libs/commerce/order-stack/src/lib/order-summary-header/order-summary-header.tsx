@@ -1,6 +1,7 @@
 import {
+  CreateOrderResponse,
   dispatch,
-  getActiveOrder,
+  getOrder,
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
@@ -21,16 +22,17 @@ interface OrderSummaryHeaderProps {
     value: number | string;
     color?: string;
   }[];
+  orderDetails?: CreateOrderResponse;
 }
 
 export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   navigate,
   summaryData,
   emptyOrder,
+  orderDetails,
 }) => {
   const [showState, setShowState] = useState(false);
   const [status, setStatus] = useState('Draft');
-  const orderDetails = useAppSelector(getActiveOrder);
   const [post, response] = useCreateOrUpdateOrderMutation();
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -81,10 +83,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
               status === 'Active'
                 ? colors.crayolaGreen.secondary
                 : status === 'Cancelled'
-                  ? colors.blackCoffee.color
-                  : status === 'Draft'
-                    ? colors.jade.color
-                    : colors.gunMetal.primary,
+                ? colors.blackCoffee.color
+                : status === 'Draft'
+                ? colors.jade.color
+                : colors.gunMetal.primary,
           },
         ]}
       >
@@ -96,10 +98,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
                 status === 'Active'
                   ? colors.munsellGreen.color
                   : status === 'Cancelled'
-                    ? colors.venetianRed.color
-                    : status === 'Draft'
-                      ? colors.white.color
-                      : colors.manatee.color,
+                  ? colors.venetianRed.color
+                  : status === 'Draft'
+                  ? colors.white.color
+                  : colors.manatee.color,
             },
           ]}
         >
@@ -114,42 +116,43 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
     }
   }, [orderDetails]);
 
+  //TODO:ORDER
   const submitOrder = async () => {
-    const body = {
-      documentDate: orderDetails?.documentDate,
-      status:
-        principalWorkspaceDetails?.type === 'P'
-          ? OrderStatus.WAITING_FOR_CONFIRMATION
-          : OrderStatus.CONFIRMED,
-      orderMetaData: { ...orderDetails?.orderMetaData },
-      orderLine: [],
-    };
-    try {
-      await post({
-        //@ts-ignore
-        body: body,
-        workspaceId: principalWorkspaceDetails?.sellerId,
-      }).unwrap();
-      dispatch(
-        showToast({
-          message: `Order ${orderDetails?.id} updated successfully...`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-      navigate();
-    } catch (err: any) {
-      console.log(err);
-      dispatch(
-        showToast({
-          message: err?.data?.message,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    // const body = {
+    //   documentDate: orderDetails?.documentDate,
+    //   status:
+    //     principalWorkspaceDetails?.type === 'P'
+    //       ? OrderStatus.WAITING_FOR_CONFIRMATION
+    //       : OrderStatus.CONFIRMED,
+    //   orderMetaData: { ...orderDetails?.orderMetaData },
+    //   orderLine: [],
+    // };
+    // try {
+    //   await post({
+    //     //@ts-ignore
+    //     body: body,
+    //     workspaceId: principalWorkspaceDetails?.sellerId,
+    //   }).unwrap();
+    //   dispatch(
+    //     showToast({
+    //       message: `Order ${orderDetails?.id} updated successfully...`,
+    //       type: ErrorVariants.SUCCESS,
+    //       canDisplay: true,
+    //       responseStatus: 'Success',
+    //     })
+    //   );
+    //   navigate();
+    // } catch (err: any) {
+    //   console.log(err);
+    //   dispatch(
+    //     showToast({
+    //       message: err?.data?.message,
+    //       type: ErrorVariants.DANGER,
+    //       canDisplay: true,
+    //       responseStatus: 'Error',
+    //     })
+    //   );
+    // }
   };
 
   const displayButton = () => {
@@ -200,7 +203,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
         </View>
       </View>
       <View style={{ width: '12%' }}>
-        <FulfillmentSelectInput status={status !== 'Draft'}  />
+        <FulfillmentSelectInput
+          status={status !== 'Draft'}
+          orderDetails={orderDetails}
+        />
       </View>
       <View style={styles.summarView}>
         {summaryData?.map((el: any, index) => {
@@ -215,10 +221,7 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
         })}
       </View>
       {!emptyOrder && displayButton() && (
-        <TouchableOpacity
-          style={styles.button}
-          onPress={submitOrder}
-        >
+        <TouchableOpacity style={styles.button} onPress={submitOrder}>
           <Text
             style={{ ...fontConfig.default.regular, color: colors.white.color }}
           >

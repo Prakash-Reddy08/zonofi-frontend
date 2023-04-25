@@ -1,4 +1,3 @@
-//@ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { View, Dimensions, Text } from 'react-native';
 import {
@@ -14,28 +13,36 @@ import {
   TimeLine,
 } from '@zonofi/seller-components';
 import { ChannelDetailsLayout } from '../ChannelDetails';
-import {
-  workspacesOperations,
-  userOperations,
-  linkedWorkspacesOperations,
-  channelsOperations,
-  dispatch,
-  pubnubOperations,
-  unreadMessegeObjectDecreaseInTree,
-  getChannelsLastRefreshedDateTime,
-  useAppSelector,
-  eventsOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   workspacesOperations,
+//   userOperations,
+//   linkedWorkspacesOperations,
+//   channelsOperations,
+//   dispatch,
+//   pubnubOperations,
+//   unreadMessegeObjectDecreaseInTree,
+//   getChannelsLastRefreshedDateTime,
+//   useAppSelector,
+//   eventsOperations,
+// } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import { MarketPromotionLabel, AnalyticsService } from '@zonofi/seller-helpers';
+import { getEvents, store } from '@zonofi/seller-rtk-store';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+
+const MarketPromotionLabel = 'Marketing Promotions';
 
 const ChatsLayout = (props) => {
   const { width, height } = Dimensions.get('window');
   const [channelItem, setChannelItem] = useState();
   const [showChannelDetails, setShowChannelDetails] = useState(false);
   const [showEvents, setShowEvents] = useState(true);
+  // const events = useAppSelector(() => getEvents(store.getState()));
   const linkTo = useLinkTo();
   const route = useRoute();
+
   console.log('Utkarsha routes', route);
   //@ts-ignore
   const channelID = route?.params?.channelID ?? '';
@@ -43,17 +50,17 @@ const ChatsLayout = (props) => {
   let orderId = route?.params?.orderId ?? '';
   console.log('route in chats layout', route);
   const state = useNavigationState((state) => state);
-  let params = getPathFromState(state);
-  console.log('q63872', params);
+  // let params = getPathFromState(state);
+  // console.log('q63872', params);
   console.log('dim', width, height);
   let isIpad = false;
   if (width < 1024) {
     isIpad = true;
   }
 
-  const lastRefreshedDateTime = useAppSelector(
-    getChannelsLastRefreshedDateTime
-  );
+  // const lastRefreshedDateTime = useAppSelector(
+  //   getChannelsLastRefreshedDateTime
+  // );
 
   const onChannelPress = (item) => {
     if (item?.channelName === MarketPromotionLabel) {
@@ -71,7 +78,7 @@ const ChatsLayout = (props) => {
           id: item.id,
           unreadMessageCount: item.unreadMessageCount,
         };
-        unreadMessegeObjectDecreaseInTree(payload);
+        // unreadMessegeObjectDecreaseInTree(payload);
       }
     } else {
       linkTo('/admin/channels/chat');
@@ -82,144 +89,145 @@ const ChatsLayout = (props) => {
     addFCMChannels();
   }, []);
 
+  // useEffect(() => {
+  //   let {
+  //     recentlyViewedChannelId: id,
+  //     workspaceData,
+  //     user,
+  //     principals,
+  //   } = props;
+  //   console.log('in check recent', id, workspaceData, params, user.workspaceId);
+  //   console.log('props21321321', props, !id);
+
+  //   const nowUtc = new Date().valueOf() * 10000;
+  //   if (user.workspaceId && params.startsWith('/channels')) {
+  //     if (!channelID) {
+  //       id = workspaceData?.defaultChannelId;
+  //       console.log('workspaceData', workspaceData, id);
+  //       if (workspaceData?.defaultChannelId) {
+  //         onChannelPress({ id });
+
+  //         dispatch(
+  //           pubnubOperations.updateLastUnreadMessegeTimetoken({
+  //             channelsId: id,
+  //             time: nowUtc,
+  //           })
+  //         );
+  //         dispatch(channelsOperations.getChannelMembers({ id: id }));
+  //       } else {
+  //         if (principals?.length) {
+  //           let channels = principals[0]?.channels
+  //             ? //@ts-ignore
+  //               channelsOperations.getChannelsById(principals[0]?.channels)
+  //             : [];
+  //           let defaultChannel = channels.filter(
+  //             (channel) => channel?.isDefault
+  //           );
+
+  //           dispatch(
+  //             pubnubOperations.updateLastUnreadMessegeTimetoken({
+  //               channelsId: defaultChannel[0],
+  //               time: nowUtc,
+  //             })
+  //           );
+  //           dispatch(
+  //             channelsOperations.getChannelMembers({ id: defaultChannel[0] })
+  //           );
+
+  //           onChannelPress(defaultChannel[0]);
+  //         } else {
+  //           let channels = workspaceData?.channels
+  //             ? //@ts-ignore
+  //               channelsOperations.getChannelsById(workspaceData?.channels)
+  //             : [];
+  //           let defaultChannel = channels.filter(
+  //             (channel) => channel?.isDefault
+  //           );
+
+  //           dispatch(
+  //             pubnubOperations.updateLastUnreadMessegeTimetoken({
+  //               channelsId: defaultChannel[0],
+  //               time: nowUtc,
+  //             })
+  //           );
+
+  //           dispatch(
+  //             channelsOperations.getChannelMembers({ id: defaultChannel[0] })
+  //           );
+  //           onChannelPress(defaultChannel[0]);
+  //         }
+  //       }
+  //     } else if ((id && !channelID) || (id && channelID && channelID !== id)) {
+  //       console.log('in check recent1', id);
+  //       onChannelPress({ channelID });
+  //       dispatch(
+  //         pubnubOperations.updateLastUnreadMessegeTimetoken({
+  //           channelsId: channelID,
+  //           time: nowUtc,
+  //         })
+  //       );
+
+  //       dispatch(channelsOperations.getChannelMembers({ id: channelID }));
+  //     }
+  //   }
+  // }, [props.user.workspaceId]);
+
   useEffect(() => {
-    let {
-      recentlyViewedChannelId: id,
-      workspaceData,
-      user,
-      principals,
-    } = props;
-    console.log('in check recent', id, workspaceData, params, user.workspaceId);
-    console.log('props21321321', props, !id);
-
-    const nowUtc = new Date().valueOf() * 10000;
-    if (user.workspaceId && params.startsWith('/channels')) {
-      if (!channelID) {
-        id = workspaceData?.defaultChannelId;
-        console.log('workspaceData', workspaceData, id);
-        if (workspaceData?.defaultChannelId) {
-          onChannelPress({ id });
-
-          dispatch(
-            pubnubOperations.updateLastUnreadMessegeTimetoken({
-              channelsId: id,
-              time: nowUtc,
-            })
-          );
-          dispatch(channelsOperations.getChannelMembers({ id: id }));
-        } else {
-          if (principals?.length) {
-            let channels = principals[0]?.channels
-              ? //@ts-ignore
-                channelsOperations.getChannelsById(principals[0]?.channels)
-              : [];
-            let defaultChannel = channels.filter(
-              (channel) => channel?.isDefault
-            );
-
-            dispatch(
-              pubnubOperations.updateLastUnreadMessegeTimetoken({
-                channelsId: defaultChannel[0],
-                time: nowUtc,
-              })
-            );
-            dispatch(
-              channelsOperations.getChannelMembers({ id: defaultChannel[0] })
-            );
-
-            onChannelPress(defaultChannel[0]);
-          } else {
-            let channels = workspaceData?.channels
-              ? //@ts-ignore
-                channelsOperations.getChannelsById(workspaceData?.channels)
-              : [];
-            let defaultChannel = channels.filter(
-              (channel) => channel?.isDefault
-            );
-
-            dispatch(
-              pubnubOperations.updateLastUnreadMessegeTimetoken({
-                channelsId: defaultChannel[0],
-                time: nowUtc,
-              })
-            );
-
-            dispatch(
-              channelsOperations.getChannelMembers({ id: defaultChannel[0] })
-            );
-            onChannelPress(defaultChannel[0]);
-          }
-        }
-      } else if ((id && !channelID) || (id && channelID && channelID !== id)) {
-        console.log('in check recent1', id);
-        onChannelPress({ channelID });
-        dispatch(
-          pubnubOperations.updateLastUnreadMessegeTimetoken({
-            channelsId: channelID,
-            time: nowUtc,
-          })
-        );
-
-        dispatch(channelsOperations.getChannelMembers({ id: channelID }));
-      }
-    }
-  }, [props.user.workspaceId]);
-
-  useEffect(() => {
-    let { user, recentlyViewedChannelId } = props;
-    if (channelID && channelID !== recentlyViewedChannelId) {
-      props.updateRecentlyViewedChannelInWorkspace({
-        id: user.workspaceId,
-        recentlyViewedChannelId: channelID,
-      });
-      const date = new Date();
-      const nowUtc = new Date().valueOf() * 10000;
-      dispatch(
-        pubnubOperations.updateLastUnreadMessegeTimetoken({
-          channelsId: channelID,
-          time: nowUtc,
-        })
-      );
-      dispatch(channelsOperations.getChannelMembers({ id: channelID }));
-    }
+    // let { user, recentlyViewedChannelId } = props;
+    // if (channelID && channelID !== recentlyViewedChannelId) {
+    //   props.updateRecentlyViewedChannelInWorkspace({
+    //     id: user.workspaceId,
+    //     recentlyViewedChannelId: channelID,
+    //   });
+    //   const date = new Date();
+    //   const nowUtc = new Date().valueOf() * 10000;
+    //   dispatch(
+    //     pubnubOperations.updateLastUnreadMessegeTimetoken({
+    //       channelsId: channelID,
+    //       time: nowUtc,
+    //     })
+    //   );
+    //   dispatch(channelsOperations.getChannelMembers({ id: channelID }));
+    // }
   }, [channelID]);
 
   const addFCMChannels = async () => {
-    const fcmToken = await localStorage.getItem('fcmToken');
+    // const fcmToken = await localStorage.getItem('fcmToken');
 
-    dispatch(
-      pubnubOperations.addFCMChannel({
-        fcmToken: fcmToken || '',
-      })
-    );
+    // dispatch(
+    //   pubnubOperations.addFCMChannel({
+    //     fcmToken: fcmToken || '',
+    //   })
+    // );
   };
 
   const renderLayout = () => {
-    if (params.startsWith('/details')) {
-      return (
-        <View style={{ flex: 0.7 }}>
-          <ChannelDetailsLayout
-            {...route}
-            onCloseChannelDetails={() =>
-              linkTo(`/admin/channels/chat?channelID=${channelID}`)
-            }
-            isThreadChannel={false}
-          />
-        </View>
-      );
-    } else if (showEvents) {
-      return (
-        <View style={{ flex: 0.7, backgroundColor: '#21222b' }}>
-          <TimeLine
-            getEvents={props?.getEvents}
-            workSpaceId={props?.workspaceData?.id}
-            events={props?.events}
-            lastRefreshedDateTime={lastRefreshedDateTime}
-            selectedPrincipal={''}
-          />
-        </View>
-      );
-    }
+    // if (params.startsWith('/details')) {
+    //   return (
+    //     <View style={{ flex: 0.7 }}>
+    //       <ChannelDetailsLayout
+    //         {...route}
+    //         onCloseChannelDetails={() =>
+    //           linkTo(`/admin/channels/chat?channelID=${channelID}`)
+    //         }
+    //         isThreadChannel={false}
+    //       />
+    //     </View>
+    //   );
+    // } else if (showEvents) {
+    //   return (
+    //     <View style={{ flex: 0.7, backgroundColor: '#21222b' }}>
+    //       <TimeLine
+    //         workSpaceId={props?.workspaceData?.id}
+    //         events={events}
+    //         lastRefreshedDateTime={lastRefreshedDateTime}
+    //         selectedPrincipal={''}
+    //         workspaceObject={props?.workspaceData}
+    //       />
+    //     </View>
+    //   );
+    // }
+    return null;
   };
 
   return (
@@ -241,7 +249,7 @@ const ChatsLayout = (props) => {
         </View>
 
         <View style={{ flex: 1 }}>
-          {channelID || params.startsWith('/channelDetails') ? (
+          {/* {channelID || params.startsWith('/channelDetails') ? (
             <View style={{ flex: 1, flexDirection: 'row' }}>
               <View
                 style={{
@@ -280,7 +288,7 @@ const ChatsLayout = (props) => {
                 <Text>Click on Channels for chat</Text>
               </View>
             </LinearGradient>
-          )}
+          )} */}
         </View>
       </View>
     </View>
@@ -288,33 +296,32 @@ const ChatsLayout = (props) => {
 };
 
 const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  //@ts-ignore
-  const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
-  const workspaceId = user?.workSpaceId;
-  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
+  // const user = userOperations.getUser();
+  // //@ts-ignore
+  // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // //@ts-ignore
+  // const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
+  // const workspaceId = user?.workSpaceId;
+  // const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
 
-  return {
-    user,
-    recentlyViewedChannelId,
-    workspaceData,
-    events,
-    principals:
-      workspaceData?.principals && workspaceData?.principals.length
-        ? //@ts-ignore
-          linkedWorkspacesOperations.getLinkedWorkspacesById(
-            workspaceData.principals
-          )
-        : [],
-  };
+  // return {
+  //   user,
+  //   recentlyViewedChannelId,
+  //   workspaceData,
+  //   events,
+  //   principals:
+  //     workspaceData?.principals && workspaceData?.principals.length
+  //       ? //@ts-ignore
+  //         linkedWorkspacesOperations.getLinkedWorkspacesById(
+  //           workspaceData.principals
+  //         )
+  //       : [],
+  // };
 };
 
 const mapDispatchToProps = {
-  updateRecentlyViewedChannelInWorkspace:
-    workspacesOperations.updateRecentlyViewedChannelInWorkspace,
-  getEvents: eventsOperations.getEventsFromServer,
+  // updateRecentlyViewedChannelInWorkspace:
+  //   workspacesOperations.updateRecentlyViewedChannelInWorkspace,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ChatsLayout);

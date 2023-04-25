@@ -12,6 +12,7 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
         flex: 1,
         flexDirection: 'row',
         backgroundColor: Colors.zonoPrimaryDark,
+        zIndex: -1,
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',

@@ -11,11 +11,11 @@ import {
   updateReminderPayload,
   useAppSelector,
   dispatch,
-} from '@zonofi/seller-store';
-//todo
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { xor } from 'lodash';
 
 const OutstandingCustomersList = (props: any) => {
   const {
@@ -35,6 +35,14 @@ const OutstandingCustomersList = (props: any) => {
   const customerState = useAppSelector(getCustomerState);
   const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
+  const [data, setData] = useState<any[]>([]);
+  useEffect(() => {
+    setData(
+      customersList.map((x) => {
+        return { ...x, id: x.inviteId };
+      })
+    );
+  }, [customersList]);
 
   useEffect(() => {
     dispatch(updateReminderPayload({ inviteIds: selectedCustomerIds }));
@@ -42,10 +50,21 @@ const OutstandingCustomersList = (props: any) => {
 
   const handleAllSelection = (isSelected) => {
     dispatch(updateSelectAllCustomers({ isAllSelected: isSelected }));
+    setData(
+      data.map((x) => {
+        return { ...x, isSelected: isSelected };
+      })
+    );
   };
   const handleCustomerSelection = (event, selectedId, isSelected) => {
+    console.log('handleCustomer27', event, selectedId, isSelected)
     dispatch(
       updateCustomerSelectionById({ id: selectedId, selected: isSelected })
+    );
+    setData(
+      data.map((x) => {
+        return x.id === selectedId ? { ...x, isSelected: isSelected } : x;
+      })
     );
     event.stopPropagation();
   };
@@ -78,9 +97,9 @@ const OutstandingCustomersList = (props: any) => {
                 }}
               >
                 {isAllSelected ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
+                  <img src={SVGS.CheckBoxGreenSVG} alt="" />
                 ) : (
-                  <img src={SVGS.CheckBox} />
+                  <img src={SVGS.CheckBox} alt="" />
                 )}
               </div>
             )}
@@ -108,8 +127,9 @@ const OutstandingCustomersList = (props: any) => {
         senderWorkspaceId: any;
         isSelected: boolean;
       }) => {
-        let profilePic = data.profilePic ?? '';
-        let companyName = data.companyName ?? 'Unknown';
+        const profilePic = data.profilePic ?? '';
+        const companyName = data.companyName ?? 'Unknown';
+        console.log('handleCustomer27', data)
         return (
           <div
             style={{
@@ -134,9 +154,9 @@ const OutstandingCustomersList = (props: any) => {
                 }}
               >
                 {data?.isSelected ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
+                  <img src={SVGS.CheckBoxGreenSVG} alt="" />
                 ) : (
-                  <img src={SVGS.CheckBox} />
+                  <img src={SVGS.CheckBox} alt="" />
                 )}
               </div>
             )}
@@ -212,7 +232,7 @@ const OutstandingCustomersList = (props: any) => {
         );
       },
       accessor: (data: { distributorCode: any }) => {
-        let customerCode = data.distributorCode ?? '-';
+        const customerCode = data.distributorCode ?? '-';
         return (
           <div
             style={{
@@ -451,7 +471,7 @@ const OutstandingCustomersList = (props: any) => {
         );
       },
       accessor: (data: { id: any }) => {
-        let id = data?.id ?? '';
+        const id = data?.id ?? '';
         return (
           <div
             style={{
@@ -464,22 +484,16 @@ const OutstandingCustomersList = (props: any) => {
             }}
           >
             <a
-              onClick={(event) => viewLedger(event, id)}
-              style={{ marginRight: '15%' }}
-            >
-              <img src={SVGS.UploadInvoice} />
-            </a>
-            <a
               onClick={(event) => editCustomer(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.CreateIcon} />
+              <img src={SVGS.CreateIcon} alt="" />
             </a>
             <a
               onClick={(event) => viewProfile(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.User} />
+              <img src={SVGS.User} alt="" />
             </a>
             {renderPopOver(data)}
           </div>
@@ -491,9 +505,8 @@ const OutstandingCustomersList = (props: any) => {
     <>
       <ReactTable
         columns={columns}
-        data={customersList}
-        isCustomer={true}
-        navigation={navigateDetailPage}
+        data={data}
+        navigation={()=> {}}
       />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}

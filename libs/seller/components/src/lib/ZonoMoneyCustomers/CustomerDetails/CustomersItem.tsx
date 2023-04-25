@@ -4,7 +4,6 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
 
 const CustomersItem = (props) => {
   const theme = useTheme();
@@ -21,7 +20,7 @@ const CustomersItem = (props) => {
   };
 
   const imageChar = (name) => {
-    return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+    return name?.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
   return (

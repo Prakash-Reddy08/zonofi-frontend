@@ -2,49 +2,58 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme, Button } from 'react-native-paper';
-import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
-import { isWeb } from '@zonofi/seller-helpers';
-import { useLinkTo } from '@react-navigation/native';
+import { isWeb } from '@zonofi/seller-utilities';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import {
-  userOperations,
-  groupOperations,
-  invitesOperations,
-  linkedWorkspacesOperations,
-  getPageNoChannels,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
+  addCustomerGroups,
+  dispatch,
+  getLinkedWorkspaces,
+  getWorkspaceId,
+  useAddGroupsToCustomersMutation,
+  useAppSelector,
+  useLazyGetCustomerListQuery,
+  useLazyGetHierarchyGroupsQuery,
+} from '@zonofi/seller-rtk-store';
 
 const AddCustomerGroups = (props) => {
   const theme = useTheme() as any;
+  const route = useRoute() as any;
+  const navigation = useNavigation();
   const { colors, fonts, fontSize } = theme;
-  const {
-    getHierarchyCustomerSubGroups,
-    workspaceId,
-    addGroupsToCustomers,
-    linkedWorkspaceId,
-    getCustomersList,
-    customerGroupData,
-  } = props;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const linkedWorkspaceId =
+    linkedWorkspaces.find(
+      (x) =>
+        x.clientWorkspaceId === route?.params?.clientWorkspaceId &&
+        x.principalWorkspaceId === route?.params?.senderWorkspaceId
+    )?.id ?? linkedWorkspaces[0].id;
+  const [customerGroupData, setCustomerGroupData] = useState<any[]>([]);
+  const [getHierarchySubGroups, hiearachySubGroups] =
+    useLazyGetHierarchyGroupsQuery();
+  const [getHierarchyCustomerSubGroups, customerSubGroups] =
+    useLazyGetHierarchyGroupsQuery();
+  const [addGroupsToCustomers] = useAddGroupsToCustomersMutation();
+  const [getCustomersList] = useLazyGetCustomerListQuery();
 
   const [isLoading, setLoading] = useState(false);
   const [id, setId] = useState('');
   const [header, setHeader] = useState(new Map());
   const [onselectGroupId, setOnSelectGroupId] = useState('');
   const [oldHeader, setOldHeader] = useState(new Map());
-
-  const selectedHiearachyId = props?.route?.params?.hiearachyId;
-  const teamMemberPage = props?.route?.params?.teammember;
+  const selectedHiearachyId = route?.params?.hiearachyId;
+  const teamMemberPage = route?.params?.teammember;
   const buttonText =
     teamMemberPage === 'customer' ? 'Add Customer Member' : 'Add Team Member';
 
   const getData = async (groupId) => {
-    const response = await props.getHierarchySubGroups({
+    await getHierarchySubGroups({
       workspaceId: workspaceId,
-      groupsHierarchyId: groupId,
+      groupHierarchyId: groupId,
     });
   };
 
@@ -58,46 +67,70 @@ const AddCustomerGroups = (props) => {
     getHierarchyCustomerSubGroups({
       workspaceId,
       customerGroupId: groupId,
-      groupsHierarchyId: selectedHiearachyId,
+      groupHierarchyId: selectedHiearachyId,
     });
   };
+
+  useEffect(() => {
+    if (customerSubGroups.isSuccess && customerSubGroups.data) {
+      dispatch(addCustomerGroups(customerSubGroups?.data?.customerGroups));
+      setCustomerGroupData(customerSubGroups?.data?.customerGroups);
+    }
+  }, [customerSubGroups]);
+
+  useEffect(() => {
+    if (hiearachySubGroups.isSuccess && hiearachySubGroups.data) {
+      dispatch(
+        addCustomerGroups(
+          hiearachySubGroups.data.customerGroups?.map((v) => ({
+            ...v,
+            isParent: true,
+          }))
+        )
+      );
+      setCustomerGroupData(
+        hiearachySubGroups.data.customerGroups?.map((v) => ({
+          ...v,
+          isParent: true,
+        }))
+      );
+    }
+  }, [hiearachySubGroups]);
 
   const onAddGroup = async () => {
     setLoading(true);
     if (teamMemberPage === 'customer') {
       let body = {
         customerGroups: [id],
-        inviteId: props?.route?.params?.id,
+        inviteId: route?.params?.id,
         linkedWorkspacesId: linkedWorkspaceId,
         workspaceId: workspaceId,
       };
       await addGroupsToCustomers({
-        principalWorkspaceId: props?.route?.params?.senderWorkspaceId,
+        senderWorkspaceId: route?.params?.senderWorkspaceId,
         body: body,
       });
 
       getCustomersList({
         workspaceId: workspaceId,
-        pageNo: isWeb() && getPageNoChannels(),
-        pageSize: isWeb() && 10,
       });
       setLoading(false);
 
       if (isWeb()) {
-        if (props?.route?.params?.from === 'zonomoney') {
+        if (route?.params?.from === 'zonomoney') {
           window.location.reload();
           linkTo('/admin/payments/customers/list');
         } else {
           linkTo('/admin/invites/customers');
         }
       } else {
-        props.navigation.goBack();
-        props.navigation.goBack();
+        navigation.goBack();
+        navigation.goBack();
       }
     } else {
       let body = {
         customerGroups: [id],
-        inviteId: props?.route?.params?.id,
+        inviteId: route?.params?.id,
       };
       await props.addGroupToTeams({
         workspaceId: workspaceId,
@@ -108,8 +141,8 @@ const AddCustomerGroups = (props) => {
       if (isWeb()) {
         linkTo('/admin/teaminvites/sentTeamInvitesList');
       } else {
-        props.navigation.goBack();
-        props.navigation.goBack();
+        navigation.goBack();
+        navigation.goBack();
       }
     }
   };
@@ -118,7 +151,7 @@ const AddCustomerGroups = (props) => {
     <View style={{ flex: 1 }}>
       <CustomersListHeaderWeb
         title={'Add to a Customer Group'}
-        goBack={() => props.navigation.goBack()}
+        goBack={() => navigation.goBack()}
       />
       <ScrollView style={styles.container}>
         <View
@@ -153,7 +186,6 @@ const AddCustomerGroups = (props) => {
         <View style={{ paddingVertical: 15 }}>
           {customerGroupData &&
             //@ts-ignore
-
             customerGroupData.map((group, index) => {
               if (group?.isParent) {
                 return (
@@ -308,37 +340,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
-  //@ts-ignore
-
-  let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
-    if (
-      item?.clientWorkspaceId === props?.route?.params?.clientWorkspaceId &&
-      item?.principalWorkspaceId === props?.route?.params?.senderWorkspaceId
-    ) {
-      return item;
-    }
-  });
-  return {
-    workspaceId: user?.workspaceId,
-    customerGroupData: groupOperations.getCustomerGroupItems(),
-    linkedWorkspaceId: selectedLinkedWorkspace.length
-      ? selectedLinkedWorkspace[0]?.id
-      : '',
-  };
-};
-
-const mapDispatchToProps = {
-  getCustomersList: invitesOperations.getCustomersList,
-  getChildCustomerGroups: groupOperations.getChildCustomerGroups,
-  addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
-  addGroupToTeams: invitesOperations.addGroupsToTeams,
-  getHierarchySubGroups: hierarchyOperations.getHierarchySubGroups,
-  getHierarchyCustomerSubGroups:
-    hierarchyOperations.getHierarchyCustomerSubGroups,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(AddCustomerGroups);
+export default AddCustomerGroups;

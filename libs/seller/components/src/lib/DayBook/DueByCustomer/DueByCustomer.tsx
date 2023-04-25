@@ -5,34 +5,34 @@ import moment from 'moment';
 import _ from 'lodash';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-import {
-  useAppSelector,
-  getDayBookState,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  DueTodayByCustomerSegment,
-} from '@zonofi/seller-store';
 import { useNavigation } from '@react-navigation/native';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import { getFiscalDates } from '../helpers/helpers';
+import {
+  useLazyGetDueTodayByCustomersQuery,
+  getDateFilters,
+  SelectedDateFilterType,
+  useAppSelector,
+  DueTodayByCustomersResponse,
+} from '@zonofi/seller-rtk-store';
 
 export interface DueByCustomerProps {
   workspaceID: string;
-  DueByCustomerData: any;
 }
 export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   workspaceID,
-  DueByCustomerData,
 }) => {
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+
+  const [fetch, response] = useLazyGetDueTodayByCustomersQuery();
 
   useEffect(() => {
     async function getData() {
-      await DueByCustomerData({
+      fetch({
         workspaceId: workspaceID,
-        startDate: getFiscalDates().thisFiscalStart,
+        startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
+          .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
@@ -40,8 +40,6 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
       getData();
     }
   }, [workspaceID, date]);
-
-  const dayBookState = useAppSelector(getDayBookState);
 
   const navigation = useNavigation();
 
@@ -60,7 +58,7 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
     return colours[index];
   };
 
-  const dueByCustomerCard = (data: DueTodayByCustomerSegment[]) => {
+  const dueByCustomerCard = (data: DueTodayByCustomersResponse[]) => {
     return (
       data &&
       data?.map((x, index) => {
@@ -91,15 +89,15 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
     <View style={styles.container}>
       <View style={styles.titleContainer}>
         <Text style={styles.titleText}>Due by customers</Text>
-        {!_.isEmpty(dayBookState?.dueTodayByCustomerSegments) && (
+        {!_.isEmpty(response?.data) && (
           <TouchableOpacity onPress={() => navigateViewAllCustomer()}>
             <Text style={styles.viewAllText}>View All</Text>
           </TouchableOpacity>
         )}
       </View>
-      {dayBookState?.dueTodayByCustomerSegmentsLoadingState ? (
-        !_.isEmpty(dayBookState?.dueTodayByCustomerSegments) ? (
-          dueByCustomerCard(dayBookState?.dueTodayByCustomerSegments)
+      {response?.isSuccess ? (
+        !_.isEmpty(response?.data) ? (
+          dueByCustomerCard(response?.data)
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView

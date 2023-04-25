@@ -6,15 +6,10 @@ import _ from 'lodash';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentSettleMentStatusEnum } from '../../Payments';
 import ReactTable from '../../ReactTable';
-import { useAppSelector } from '@zonofi/seller-store';
-import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/Operations';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
+
 const SettlementTable = (props) => {
-  // const {isSpace} = props;
-
-  const state = useAppSelector(getSettlementsState);
-
   const navigation = useNavigation();
   const getPaymentStatusByEnumValue = (enumValue) => {
     let keys = Object.keys(PaymentSettleMentStatusEnum).filter(
@@ -180,8 +175,10 @@ const SettlementTable = (props) => {
             </div>
           );
         },
-        accessor: (data: { paymentRefCode: any; id: any; inviteId: any }) => {
-          let paymentRefCode = data.paymentRefCode ? data.paymentRefCode : '-';
+        accessor: (data) => {
+          let paymentRefCode = data.payments
+            ? data?.payments[0]?.paymentRefCode ?? '-'
+            : '-';
 
           return (
             <span
@@ -218,8 +215,6 @@ const SettlementTable = (props) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                // justifyContent: 'flex-end',
-
                 width: 100,
                 color: 'white',
                 textAlign: 'start',
@@ -231,8 +226,10 @@ const SettlementTable = (props) => {
             </div>
           );
         },
-        accessor: (data: { customerName: any }) => {
-          let customerName = data?.customerName ? data?.customerName : '-';
+        accessor: (data) => {
+          let customerName = data?.payments
+            ? data?.payments[0]?.customerName ?? '-'
+            : '-';
           return (
             <div
               style={{
@@ -273,8 +270,10 @@ const SettlementTable = (props) => {
             </div>
           );
         },
-        accessor: (data: { amountPaid: any }) => {
-          let amountPaid = data?.amountPaid ? `₹ ${data?.amountPaid}` : '-';
+        accessor: (data) => {
+          let amountPaid = data?.payments
+            ? `₹ ${data?.payments[0]?.amountPaid ?? 0}`
+            : '-';
           return (
             <div
               style={{
@@ -413,12 +412,12 @@ const SettlementTable = (props) => {
   return (
     <View style={{ height: '83%' }}>
       <br />
-      {state?.data?.length > 0 ? (
+      {props?.data?.length > 0 ? (
         <ReactTable
           columns={columns}
           padding={5}
-          data={state.data ?? []}
-          isloading={state?.isloading}
+          data={props.data ?? []}
+          isloading={props?.isloading}
           isCustomer={false}
           navigation={() => {}}
         />

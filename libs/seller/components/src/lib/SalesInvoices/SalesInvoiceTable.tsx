@@ -7,7 +7,6 @@ import {
   MoreOptionArray2,
 } from '../Invoices/helpers';
 import Popup from 'reactjs-popup';
-import { InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import {
   PaymentInvoicesStatusParamCode,
@@ -15,6 +14,7 @@ import {
 } from '../Invoices/types/enum';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../Assets';
+import { Invoice } from '@zonofi/seller-rtk-store';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -56,7 +56,7 @@ export const SalesInvoiceTableColumns = (
     setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
     setSortValue({
       sortDirection: getSortDirectionValue(sortCreatedDateTableHeader),
-      sortBy: 'createdDate',
+      sortBy: 'invoiceDate',
     });
   };
 
@@ -103,7 +103,7 @@ export const SalesInvoiceTableColumns = (
           </div>
         );
       },
-      accessor: (data: InvoicesEntity) => {
+      accessor: (data: Invoice) => {
         return (
           <div
             style={{
@@ -139,7 +139,7 @@ export const SalesInvoiceTableColumns = (
           </div>
         );
       },
-      accessor: (data: InvoicesEntity) => {
+      accessor: (data: Invoice) => {
         return (
           <div
             style={{
@@ -187,7 +187,7 @@ export const SalesInvoiceTableColumns = (
           </div>
         );
       },
-      accessor: (data: InvoicesEntity) => {
+      accessor: (data: Invoice) => {
         return (
           <div
             style={{
@@ -235,7 +235,7 @@ export const SalesInvoiceTableColumns = (
           </div>
         );
       },
-      accessor: (data: InvoicesEntity) => {
+      accessor: (data: Invoice) => {
         return (
           <div
             style={{
@@ -273,7 +273,7 @@ export const SalesInvoiceTableColumns = (
           </div>
         );
       },
-      accessor: (data: InvoicesEntity) => {
+      accessor: (data: Invoice) => {
         const isOverDue =
           (data.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
             data.invoiceStatus ===
@@ -336,7 +336,7 @@ export const SalesInvoiceTableColumns = (
           />
         );
       },
-      accessor: (data: InvoicesEntity) => {
+      accessor: (data: Invoice) => {
         return (
           <div
             style={{

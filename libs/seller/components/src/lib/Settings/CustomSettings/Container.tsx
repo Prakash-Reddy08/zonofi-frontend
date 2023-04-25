@@ -1,28 +1,23 @@
-import React, { useState } from 'react';
+import {
+  getUserPreferencesState,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetWorkspaceQuery,
+  useUpdateWorkspaceDetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { AlertMessage } from '../../AlertMessage';
 import { COMMUNICATION, PAYMENTS } from '../constants';
 import CustomSetting from './CustomSetting';
 import { PaymentSettings } from './PaymentSettings';
-import {
-  useAppSelector,
-  getUserPreferencesState,
-  workspacesOperations,
-  userOperations,
-  userPreferenceOperations,
-} from '@zonofi/seller-store';
-import { connect } from 'react-redux';
 
 const Container = (props) => {
-  const {
-    workspace,
-    workspaceData,
-    workspaceId,
-    getWorkspace,
-    throwError,
-    getPaymentPreferences,
-    updatePaymentPreferences,
-    getBankAccountDetails,
-  } = props;
+  const { setIsLoading } = props;
+  const workspaceData = useAppSelector(getWorkspace);
+  const [updateWorkspaceDetails, response] =
+    useUpdateWorkspaceDetailsMutation();
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [isSandBox, setIsSandBox] = useState(
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
   );
@@ -33,17 +28,24 @@ const Container = (props) => {
 
   const saveFirmDetails = async () => {
     setIsSaveActive(false);
-    const response = await props.updateWorkspaceDetails({
-      workspaceId,
+    await updateWorkspaceDetails({
+      workspaceId: workspaceData.id,
       isAutoInvoiceComm: isSandBox,
     });
+  };
+  const throwError = () => {
+    setIsLoading(false);
+    AlertMessage('SOMETHING WENT WRONG', 'Please try again!');
+  };
 
-    if (response?.status === 200) {
-      getWorkspace();
+  useEffect(() => {
+    if (response?.isSuccess) {
+      fetchWorkspace();
     } else {
       throwError();
     }
-  };
+  }, [response]);
+
   return (
     <View>
       {activeTab === COMMUNICATION ? (
@@ -56,27 +58,10 @@ const Container = (props) => {
           onSaveClick={saveFirmDetails}
         />
       ) : (
-        <PaymentSettings
-          workspaceId={workspaceId}
-          get={getPaymentPreferences}
-          update={updatePaymentPreferences}
-          getBankDetails={getBankAccountDetails}
-        />
+        <PaymentSettings />
       )}
     </View>
   );
 };
 
-const mapDispatchToProps = {
-  getPaymentPreferences: userPreferenceOperations.getPaymentPreferences,
-  updatePaymentPreferences: userPreferenceOperations.updatePaymentPreferences,
-  getBankAccountDetails: userPreferenceOperations.getBankDetails,
-};
-
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Container);
+export default Container;

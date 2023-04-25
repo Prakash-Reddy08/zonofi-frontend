@@ -8,7 +8,7 @@ import Icon from 'react-native-easy-icon';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
+import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import { getTransactionTypeEnum } from './DatePicker';
 
 export const PopUp = (props) => {
@@ -21,19 +21,16 @@ export const PopUp = (props) => {
   const options = ['All', 'Payment', 'Invoice', 'Credit Note', 'Debit Note'];
   const customerState = useAppSelector(getCustomerState);
 
-  useEffect(() => {}, [selectedValue]);
-
   const selectedFilter = (item) => {
     setPagination({
       ...pagination,
       pageNo: 1,
     });
     setSelectedValue(item);
-    let val = getTransactionTypeEnum(item);
+    const val = getTransactionTypeEnum(item);
     setSelectedFilter(val);
   };
   return (
-    <>
       <TouchableOpacity style={styles.touchable}>
         <Popup
           trigger={
@@ -64,7 +61,7 @@ export const PopUp = (props) => {
             </Text>
             <View style={styles.scrollViewBackground}>
               {options?.map((item, index) => {
-                let isSelected = selectedValue;
+                const isSelected = selectedValue;
                 return (
                   <TouchableOpacity
                     style={styles.item}
@@ -100,7 +97,6 @@ export const PopUp = (props) => {
           </View>
         </Popup>
       </TouchableOpacity>
-    </>
   );
 };
 

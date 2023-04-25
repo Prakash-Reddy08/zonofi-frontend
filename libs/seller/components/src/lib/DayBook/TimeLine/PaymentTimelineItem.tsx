@@ -2,14 +2,14 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import { EventModel, PaymentAddInfo } from '@zonofi/seller-store';
+import { Event, PaymentAddInfo } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 import { getPaymentMode, toTitleCase } from '../../Home/helpers';
 
 interface PaymentTimelineItemProps {
-  item: EventModel;
+  item: Event;
 }
 
 export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
@@ -19,11 +19,7 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
   return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
 };
 
-const getPaymentFeed = (
-  item: EventModel,
-  addInfo: PaymentAddInfo,
-  linkTo: any
-) => {
+const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
   return addInfo?.clientInfo?.buyer?.name ? (
     <TouchableOpacity
       style={styles.container}

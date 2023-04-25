@@ -1,4 +1,4 @@
-import { LinearGradientCard } from '@zonofi/shared';
+import { LinearGradientCard, Pagination } from '@zonofi/shared';
 import React, { useState, useEffect } from 'react';
 import _ from 'lodash';
 import {
@@ -12,6 +12,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
+import { View } from 'react-native';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -19,14 +20,15 @@ export const CfaScreen: React.FC = () => {
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
-
+  const [pageNo, setPageNo] = useState(1);
+  const pageSize = 20;
   useEffect(() => {
-    fetch({ workspaceId: workspaceId });
+    fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageSize });
   }, [workspaceId]);
 
   useEffect(() => {
     if (response?.isSuccess) {
-      setData(response.data.locations);
+      setData(response.data?.cfas);
     }
   }, [response]);
 
@@ -46,6 +48,15 @@ export const CfaScreen: React.FC = () => {
       <LinearGradientCard
         cardStyle={{ flex: 1, justifyContent: 'space-between' }}
       >
+        <View style={{ alignItems: 'flex-end' }}>
+          <Pagination
+            startRecord={response.data?.startRecord}
+            endRecord={response.data?.endRecord}
+            totalRecords={response.data?.totalRecords}
+            pageNo={pageNo}
+            lastPage={Math.ceil(response.data?.totalRecords / pageSize)}
+          />
+        </View>
         <CfaList onOpenDrawer={onOpenDrawer} data={data} />
         <FloatingNav
           onPress={() => {

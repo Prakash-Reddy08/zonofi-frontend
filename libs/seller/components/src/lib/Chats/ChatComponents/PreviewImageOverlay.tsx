@@ -15,7 +15,10 @@ import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 import ProgressiveImage from '../../ProgressiveImage';
 import CustomAvatar from '../../CustomAvatar';
 import { useLinkTo } from '@react-navigation/native';
-import { sessionOperations, mediaOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { sessionOperations, mediaOperations } from '@zonofi/seller-store';
 import PreviewImageWrapper from './PreviewImageWrapper';
 import { BlurView } from '../../BlurView';
 
@@ -32,7 +35,7 @@ const PreviewImageOverlay = (props) => {
     onCloseModal,
     onDownload,
     avatar,
-    openForwardModal,
+    // openForwardModal,
     onShareToWhatsapp,
   } = props;
   const [selectedPosition, setIsSelectedPosition] = useState(0);
@@ -43,24 +46,24 @@ const PreviewImageOverlay = (props) => {
     console.log('media item 09', mediaIDs);
     let mediaID = mediaIDs[selectedPosition];
     //@ts-ignore
-    let messageID = mediaOperations.getMediaItemById(mediaID).messageID;
-    if (isWeb()) {
-      let url = `/forward?mediaID=${mediaID}`;
-      openForwardModal({
-        param: 'rootModal',
-        value: { visible: true, url },
-      });
-    } else {
-      linkTo(`/admin/channels/forward?mediaID=${mediaID}`);
-    }
-    console.log(
-      'forward url',
-      `/admin/channels/forward?messageID=${messageID}&mediaID=${mediaID}`
-    );
+    // let messageID = mediaOperations.getMediaItemById(mediaID).messageID;
+    // if (isWeb()) {
+    //   let url = `/forward?mediaID=${mediaID}`;
+    //   openForwardModal({
+    //     param: 'rootModal',
+    //     value: { visible: true, url },
+    //   });
+    // } else {
+    //   linkTo(`/admin/channels/forward?mediaID=${mediaID}`);
+    // }
+    // console.log(
+    //   'forward url',
+    //   `/admin/channels/forward?messageID=${messageID}&mediaID=${mediaID}`
+    // );
   };
   let mediaID = mediaIDs[selectedPosition];
   //@ts-ignore
-  const mediaItem = mediaOperations.getMediaItemById(mediaID);
+  // const mediaItem = mediaOperations.getMediaItemById(mediaID);
 
   const renderInnerView = () => {
     return (
@@ -189,10 +192,10 @@ const PreviewImageOverlay = (props) => {
         <View style={isWeb() ? styles.imageViewWeb : styles.imageViewMobile}>
           {isWeb() ? (
             <View>
-              <PreviewImageWrapper
+              {/* <PreviewImageWrapper
                 style={styles.imageWeb}
                 uri={mediaItem.localPath}
-              />
+              /> */}
             </View>
           ) : (
             <ProgressiveImage
@@ -411,5 +414,5 @@ const styles = EStyleSheet.create({
   },
 });
 export default connect(null, {
-  openForwardModal: sessionOperations.writeSessionData,
+  // openForwardModal: sessionOperations.writeSessionData,
 })(PreviewImageOverlay);

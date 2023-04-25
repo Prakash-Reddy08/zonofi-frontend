@@ -12,10 +12,9 @@ import {
   showToast,
   useAppSelector,
   useGetProductsBySKUIdsMutation,
-  useGetTaxCategoryQuery,
+  useLazyGetTaxCategoryQuery,
   usePostProductDetailsMutation,
   useLazyGetDivisionsQuery,
-  getDivisionsList,
   useAddDivisionsToProductMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -98,17 +97,23 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [facetEdit, setFacetEdit] = useState(false);
   const [facetId, setFacetId] = useState(0);
   const [facetValueId, setFacetValueId] = useState(0);
-  const tax = useGetTaxCategoryQuery();
+  const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const facetData = useAppSelector(getFacetsData);
-  const [postDivisionsToProduct] = useAddDivisionsToProductMutation();
+  const [postDivisionsToProduct, addDivisionsToProductResponse] =
+    useAddDivisionsToProductMutation();
   const [fetchDivisions] = useLazyGetDivisionsQuery();
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
     []
   );
+
+  useEffect(() => {
+    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
+  }, []);
+
   const getData = (id: number) => {
     if (id !== 0) {
       post({
@@ -152,14 +157,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         ],
       },
     });
-    selectedDivisions?.length > 0 &&
-      postDivisionsToProduct({
-        body: {
-          divisionIds: selectedDivisions,
-          productVariantIds: [selectedId],
-        },
-        workspaceId: selectedPrincipal.sellerId,
-      });
   };
 
   const productCreation = () => {
@@ -182,7 +179,26 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   }, []);
 
   useEffect(() => {
-    if (submitPostProduct?.isSuccess) {
+    if (submitPostProduct?.isSuccess && submitPostProduct?.data) {
+      selectedDivisions?.length > 0 &&
+        postDivisionsToProduct({
+          body: {
+            divisionIds: selectedDivisions,
+            productVariantIds:
+              submitPostProduct?.data?.product?.variants?.map((x) => x?.id) ??
+              [],
+          },
+          workspaceId: selectedPrincipal.sellerId,
+        });
+    }
+  }, [submitPostProduct?.isSuccess]);
+
+  useEffect(() => {
+    if (
+      (submitPostProduct?.isSuccess &&
+        addDivisionsToProductResponse.isUninitialized) ||
+      addDivisionsToProductResponse.isSuccess
+    ) {
       if (createProduct) {
         dispatch(
           showToast({
@@ -208,7 +224,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     } else {
       setFacetEdit(true);
     }
-  }, [submitPostProduct?.isSuccess]);
+  }, [addDivisionsToProductResponse, submitPostProduct]);
 
   useEffect(() => {
     editableView &&
@@ -345,7 +361,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const taxCategory = () => {
     if (tax && tax?.data) {
       setTaxResponse(
-        tax?.data?.map((item) => {
+        tax?.data?.taxCategory?.map((item) => {
           return { mainText: item?.name ?? '', id: item?.id.toString() ?? '' };
         })
       );
@@ -771,6 +787,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         onClose={() => {
           closeDrawer();
           setFacetEdit(false);
+          setProductData(emptyState);
         }}
         direction="right"
         style={styles.drawer}

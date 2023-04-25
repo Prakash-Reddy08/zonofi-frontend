@@ -15,19 +15,23 @@ import { colors } from './colors';
 import { FilterIcon } from '../Icons';
 import { GradiantButton } from './GradiantButton';
 import { SearchBar } from './SearchBar';
-import {
-  Customer,
-  getFilterCustomerList,
-  getFilterCustomerSearchList,
-  useAppSelector,
-  routesList,
-  getRoutes,
-  RoutesState,
-  RouteState,
-  dispatch,
-  getCustomerState,
-  invitesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   Customer,
+//   getFilterCustomerList,
+//   getFilterCustomerSearchList,
+//   useAppSelector,
+//   routesList,
+//   getRoutes,
+//   RoutesState,
+//   RouteState,
+//   dispatch,
+//   getCustomerState,
+//   invitesOperations,
+//   store,
+// } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { CheckListItem } from './CheckListItem';
@@ -193,9 +197,9 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     molecule: InputItem[];
   }>(searchInitialState);
 
-  const customerData = useAppSelector(getCustomerState);
-  const routesState: RoutesState = useAppSelector(getRoutes);
-  const teamMembersData = invitesOperations.getAllSentTeamInvitesInWorkspace();
+  // const customerData = useAppSelector(() => getCustomerState(store.getState()));
+  // const routesState: RoutesState = useAppSelector(getRoutes);
+  // const teamMembersData = invitesOperations.getAllSentTeamInvitesInWorkspace();
   const [defaultValues, setDefaultValues] = useState({
     customers: [],
     routes: [],
@@ -204,95 +208,95 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     molecule: [],
   });
 
-  useEffect(() => {
-    if (customerData && searchCriteria.searchTerm.length === 0) {
-      let customers: Customer[] = Object.values(
-        customerData?.filterCustomerData
-      );
-      customers = customers.slice(0, 10);
-      updateCustomerInputs(customers);
-      setDefaultValues((prevState) => ({
-        ...prevState,
-        customers: customers?.map((x) => ({
-          id: x.id,
-          value: x.companyName,
-          selected: false,
-        })),
-      }));
-    } else {
-      customerData?.filterSearchedCustomer &&
-        setSearchCriteria((prevState) => ({
-          ...prevState,
-          customers: Object.values(customerData?.filterSearchedCustomer)?.map(
-            (x) => ({
-              id: x.id,
-              selected: filterInputs?.customers.find(
-                (y) => y.id === x.id && y.selected
-              )
-                ? true
-                : false,
-              value: x.companyName,
-            })
-          ),
-        }));
-    }
-  }, [customerData?.filterCustomerData, customerData?.filterSearchedCustomer]);
+  // useEffect(() => {
+  //   if (customerData && searchCriteria.searchTerm.length === 0) {
+  //     let customers: Customer[] = Object.values(
+  //       customerData?.filterCustomerData
+  //     );
+  //     customers = customers.slice(0, 10);
+  //     updateCustomerInputs(customers);
+  //     setDefaultValues((prevState) => ({
+  //       ...prevState,
+  //       customers: customers?.map((x) => ({
+  //         id: x.id,
+  //         value: x.companyName,
+  //         selected: false,
+  //       })),
+  //     }));
+  //   } else {
+  //     customerData?.filterSearchedCustomer &&
+  //       setSearchCriteria((prevState) => ({
+  //         ...prevState,
+  //         customers: Object.values(customerData?.filterSearchedCustomer)?.map(
+  //           (x) => ({
+  //             id: x?.id,
+  //             selected: filterInputs?.customers.find(
+  //               (y) => y.id === x.id && y.selected
+  //             )
+  //               ? true
+  //               : false,
+  //             value: x?.companyName,
+  //           })
+  //         ),
+  //       }));
+  //   }
+  // }, [customerData?.filterCustomerData, customerData?.filterSearchedCustomer]);
 
-  useEffect(() => {
-    if (routesState?.state === RouteState.SUCCESS) {
-      const routesData = routesState?.data;
-      if (!_.isEmpty(routesData)) {
-        const data = routesData?.map((x) => ({
-          id: x.customerGroupId,
-          value: x.customerGroupName,
-          selected: false,
-        }));
-        setFilterInputs((prevState) => ({
-          ...prevState,
-          routes: data,
-        }));
-        setDefaultValues((prevState) => ({
-          ...prevState,
-          routes: data,
-        }));
-      }
-    }
-  }, [routesState]);
+  // useEffect(() => {
+  //   if (routesState?.state === RouteState.SUCCESS) {
+  //     const routesData = routesState?.data;
+  //     if (!_.isEmpty(routesData)) {
+  //       const data = routesData?.map((x) => ({
+  //         id: x.customerGroupId,
+  //         value: x.customerGroupName,
+  //         selected: false,
+  //       }));
+  //       setFilterInputs((prevState) => ({
+  //         ...prevState,
+  //         routes: data,
+  //       }));
+  //       setDefaultValues((prevState) => ({
+  //         ...prevState,
+  //         routes: data,
+  //       }));
+  //     }
+  //   }
+  // }, [routesState]);
 
-  useEffect(() => {
-    if (!_.isEmpty(teamMembersData)) {
-      const data = teamMembersData?.map((x) => ({
-        id: x.id,
-        value: x.name,
-        selected: false,
-      }));
-      setFilterInputs((prevState) => ({
-        ...prevState,
-        teamMembers: data,
-      }));
-      setDefaultValues((prevState) => ({
-        ...prevState,
-        teamMembers: data,
-      }));
-    }
-  }, [teamMembersData]);
+  // useEffect(() => {
+  //   if (!_.isEmpty(teamMembersData)) {
+  //     const data = teamMembersData?.map((x) => ({
+  //       id: x.id,
+  //       value: x.name,
+  //       selected: false,
+  //     }));
+  //     setFilterInputs((prevState) => ({
+  //       ...prevState,
+  //       teamMembers: data,
+  //     }));
+  //     setDefaultValues((prevState) => ({
+  //       ...prevState,
+  //       teamMembers: data,
+  //     }));
+  //   }
+  // }, [teamMembersData]);
 
-  const updateCustomerInputs = (data: Customer[]) => {
-    const newInputKeyValues = data.map((x) => ({
-      id: x.id,
-      selected: false,
-      value: x.companyName,
-    }));
+  // const updateCustomerInputs = (data: Customer[]) => {
+  //   const newInputKeyValues = data.map((x) => ({
+  //     id: x.id,
+  //     selected: false,
+  //     value: x.companyName,
+  //   }));
 
-    setFilterInputs((prevState) => ({
-      ...prevState,
-      customers: _.unionBy(
-        newInputKeyValues,
-        filterInputs?.customers.filter((x) => x.selected === true),
-        'value'
-      ),
-    }));
-  };
+  //   setFilterInputs((prevState) => ({
+  //     ...prevState,
+  //     customers: _.unionBy(
+  //       newInputKeyValues,
+  //       filterInputs?.customers.filter((x) => x.selected === true),
+  //       'value'
+  //     ),
+  //   }));
+  // };
 
   const updateCustomersIncludingDefaultInputs = (data: FilterInputs) => {
     const values = defaultValues;
@@ -419,97 +423,97 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     if (searchCriteria?.searchTerm && searchCriteria.searchTerm.length > 2) {
       switch (searchCriteria?.searchKey) {
         case 'customer':
-          const filteredCustomers = filterInputs?.customers?.filter((x) =>
-            x.value
-              .toLowerCase()
-              .includes(searchCriteria.searchTerm.trim().toLowerCase())
-          );
-          if (!_isEmpty(filteredCustomers)) {
-            setSearchCriteria((prevState) => ({
-              ...prevState,
-              customers: filteredCustomers.map((x) => ({
-                id: x.id,
-                selected: x.selected,
-                value: x.value,
-              })),
-            }));
-          } else {
-            searchCustomer(searchCriteria.searchTerm);
-          }
+          // const filteredCustomers = filterInputs?.customers?.filter((x) =>
+          //   x.value
+          //     .toLowerCase()
+          //     .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          // );
+          // if (!_isEmpty(filteredCustomers)) {
+          //   setSearchCriteria((prevState) => ({
+          //     ...prevState,
+          //     customers: filteredCustomers.map((x) => ({
+          //       id: x.id,
+          //       selected: x.selected,
+          //       value: x.value,
+          //     })),
+          //   }));
+          // } else {
+          //   searchCustomer(searchCriteria.searchTerm);
+          // }
           break;
         case 'route':
-          if (routesState?.state === RouteState.SUCCESS) {
-            const filteredRoutes = routesState?.data?.filter((x) =>
-              x.customerGroupName
-                .toLowerCase()
-                .includes(searchCriteria.searchTerm.trim().toLowerCase())
-            );
-            if (!_isEmpty(filteredRoutes)) {
-              setSearchCriteria((prevState) => ({
-                ...prevState,
-                routes: filteredRoutes.map((x) => ({
-                  id: x.customerGroupId,
-                  selected: filterInputs?.routes?.find(
-                    (y) => y.id === x.customerGroupId && y.selected
-                  )
-                    ? true
-                    : false,
-                  value: x.customerGroupName,
-                })),
-              }));
-            }
-          }
+          // if (routesState?.state === RouteState.SUCCESS) {
+          //   const filteredRoutes = routesState?.data?.filter((x) =>
+          //     x.customerGroupName
+          //       .toLowerCase()
+          //       .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          //   );
+          //   if (!_isEmpty(filteredRoutes)) {
+          //     setSearchCriteria((prevState) => ({
+          //       ...prevState,
+          //       routes: filteredRoutes.map((x) => ({
+          //         id: x.customerGroupId,
+          //         selected: filterInputs?.routes?.find(
+          //           (y) => y.id === x.customerGroupId && y.selected
+          //         )
+          //           ? true
+          //           : false,
+          //         value: x.customerGroupName,
+          //       })),
+          //     }));
+          //   }
+          // }
           break;
         case 'teamMember':
-          const filteredTeamMembers = filterInputs?.teamMembers?.filter((x) =>
-            x.value
-              .toLowerCase()
-              .includes(searchCriteria.searchTerm.trim().toLowerCase())
-          );
-          if (!_isEmpty(filteredTeamMembers)) {
-            setSearchCriteria((prevState) => ({
-              ...prevState,
-              teamMembers: filteredTeamMembers.map((x) => ({
-                id: x.id,
-                selected: x.selected,
-                value: x.value,
-              })),
-            }));
-          }
+          // const filteredTeamMembers = filterInputs?.teamMembers?.filter((x) =>
+          //   x.value
+          //     .toLowerCase()
+          //     .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          // );
+          // if (!_isEmpty(filteredTeamMembers)) {
+          //   setSearchCriteria((prevState) => ({
+          //     ...prevState,
+          //     teamMembers: filteredTeamMembers.map((x) => ({
+          //       id: x.id,
+          //       selected: x.selected,
+          //       value: x.value,
+          //     })),
+          //   }));
+          // }
           break;
         case 'ingredients':
-          const filteredIngredients = filterInputs?.ingredients?.filter((x) =>
-            x.value
-              .toLowerCase()
-              .includes(searchCriteria.searchTerm.trim().toLowerCase())
-          );
-          if (!_isEmpty(filteredIngredients)) {
-            setSearchCriteria((prevState) => ({
-              ...prevState,
-              ingredients: filteredIngredients.map((x) => ({
-                id: x.id,
-                selected: x.selected,
-                value: x.value,
-              })),
-            }));
-          }
+          // const filteredIngredients = filterInputs?.ingredients?.filter((x) =>
+          //   x.value
+          //     .toLowerCase()
+          //     .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          // );
+          // if (!_isEmpty(filteredIngredients)) {
+          //   setSearchCriteria((prevState) => ({
+          //     ...prevState,
+          //     ingredients: filteredIngredients.map((x) => ({
+          //       id: x.id,
+          //       selected: x.selected,
+          //       value: x.value,
+          //     })),
+          //   }));
+          // }
           break;
         case 'molecule':
-          const filteredMolecule = filterInputs?.molecule?.filter((x) =>
-            x.value
-              .toLowerCase()
-              .includes(searchCriteria.searchTerm.trim().toLowerCase())
-          );
-          if (!_isEmpty(filteredMolecule)) {
-            setSearchCriteria((prevState) => ({
-              ...prevState,
-              ingredients: filteredMolecule.map((x) => ({
-                id: x.id,
-                selected: x.selected,
-                value: x.value,
-              })),
-            }));
-          }
+          // const filteredMolecule = filterInputs?.molecule?.filter((x) =>
+          //   x.value
+          //     .toLowerCase()
+          //     .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          // );
+          // if (!_isEmpty(filteredMolecule)) {
+          //   setSearchCriteria((prevState) => ({
+          //     ...prevState,
+          //     ingredients: filteredMolecule.map((x) => ({
+          //       id: x.id,
+          //       selected: x.selected,
+          //       value: x.value,
+          //     })),
+          //   }));
+          // }
           break;
         default:
           break;
@@ -523,14 +527,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       pageNo: 1,
       pageSize: 10,
     };
-    dispatch(getFilterCustomerList(payloadObj));
+    // dispatch(getFilterCustomerList(payloadObj));
   };
   const loadDefaultRoutes = async () => {
     const payloadObj = {
       workspaceId: workspaceID,
       hierarchy: 'route',
     };
-    dispatch(routesList(payloadObj));
+    // dispatch(routesList(payloadObj));
   };
   const loadDefaultTeamMembers = async () => {
     const payloadObj = {
@@ -538,7 +542,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       pageNo: 1,
       pageSize: 10,
     };
-    dispatch(invitesOperations.getSentTeamInvitesFromServer(payloadObj));
+    // dispatch(invitesOperations.getSentTeamInvitesFromServer(payloadObj));
   };
 
   // Function for loading default using api
@@ -550,7 +554,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       pageSize: 10,
       searchKey: searchCustomerText,
     };
-    dispatch(getFilterCustomerSearchList(payloadObj));
+    // dispatch(getFilterCustomerSearchList(payloadObj));
   };
 
   const toggleChange = (changedValue) => {
@@ -576,99 +580,99 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
   };
 
   const FilterListForScreen = () => {
-    switch (screenForFilters.toLowerCase()) {
-      case 'invoices':
-        const invoicesFilterList = accordionList?.filter(
-          (x) =>
-            ![
-              FilterType.status,
-              FilterType.paymentId,
-              FilterType.teamMembers,
-              FilterType.mobileNumber,
-              FilterType.sku,
-              FilterType.mdmCode,
-              FilterType.ingredients,
-              FilterType.molecule,
-            ].includes(x.type)
-        );
-        return invoicesFilterList;
-      case 'payments':
-        const paymentsFilterList = accordionList?.filter(
-          (x) =>
-            ![
-              FilterType.routes,
-              FilterType.teamMembers,
-              FilterType.mobileNumber,
-              FilterType.sku,
-              FilterType.mdmCode,
-              FilterType.ingredients,
-              FilterType.molecule,
-            ].includes(x.type)
-        );
-        return paymentsFilterList;
-      case 'customers':
-        const customersFilterList = accordionList?.filter(
-          (x) =>
-            ![
-              FilterType.status,
-              FilterType.paymentId,
-              FilterType.teamMembers,
-              FilterType.pendingAmount,
-              FilterType.sku,
-              FilterType.mdmCode,
-              FilterType.ingredients,
-              FilterType.molecule,
-            ].includes(x.type)
-        );
-        return customersFilterList;
-      case 'outstanding customers':
-        const outstandingCustomersFilterList = accordionList?.filter(
-          (x) =>
-            ![
-              FilterType.status,
-              FilterType.paymentId,
-              FilterType.teamMembers,
-              FilterType.sku,
-              FilterType.mdmCode,
-              FilterType.ingredients,
-              FilterType.molecule,
-            ].includes(x.type)
-        );
-        return outstandingCustomersFilterList;
-      case 'products':
-        const productsFilterList = accordionList?.filter(
-          (x) =>
-            ![
-              FilterType.status,
-              FilterType.paymentId,
-              FilterType.routes,
-              FilterType.cutomerCode,
-              FilterType.customers,
-              FilterType.mobileNumber,
-              FilterType.includePendingPayments,
-              FilterType.pendingAmount,
-              FilterType.teamMembers,
-            ].includes(x.type)
-        );
-        return productsFilterList;
-      default:
-        const receivedPaymentsFilterList = accordionList?.filter(
-          (x) =>
-            ![
-              FilterType.status,
-              FilterType.paymentId,
-              FilterType.routes,
-              FilterType.cutomerCode,
-              FilterType.customers,
-              FilterType.mobileNumber,
-              FilterType.sku,
-              FilterType.mdmCode,
-              FilterType.ingredients,
-              FilterType.molecule,
-            ].includes(x.type)
-        );
-        return receivedPaymentsFilterList;
-    }
+    // switch (screenForFilters.toLowerCase()) {
+    //   case 'invoices':
+    //     const invoicesFilterList = accordionList?.filter(
+    //       (x) =>
+    //         ![
+    //           FilterType.status,
+    //           FilterType.paymentId,
+    //           FilterType.teamMembers,
+    //           FilterType.mobileNumber,
+    //           FilterType.sku,
+    //           FilterType.mdmCode,
+    //           FilterType.ingredients,
+    //           FilterType.molecule,
+    //         ].includes(x.type)
+    //     );
+    //     return invoicesFilterList;
+    //   case 'payments':
+    //     const paymentsFilterList = accordionList?.filter(
+    //       (x) =>
+    //         ![
+    //           FilterType.routes,
+    //           FilterType.teamMembers,
+    //           FilterType.mobileNumber,
+    //           FilterType.sku,
+    //           FilterType.mdmCode,
+    //           FilterType.ingredients,
+    //           FilterType.molecule,
+    //         ].includes(x.type)
+    //     );
+    //     return paymentsFilterList;
+    //   case 'customers':
+    //     const customersFilterList = accordionList?.filter(
+    //       (x) =>
+    //         ![
+    //           FilterType.status,
+    //           FilterType.paymentId,
+    //           FilterType.teamMembers,
+    //           FilterType.pendingAmount,
+    //           FilterType.sku,
+    //           FilterType.mdmCode,
+    //           FilterType.ingredients,
+    //           FilterType.molecule,
+    //         ].includes(x.type)
+    //     );
+    //     return customersFilterList;
+    //   case 'outstanding customers':
+    //     const outstandingCustomersFilterList = accordionList?.filter(
+    //       (x) =>
+    //         ![
+    //           FilterType.status,
+    //           FilterType.paymentId,
+    //           FilterType.teamMembers,
+    //           FilterType.sku,
+    //           FilterType.mdmCode,
+    //           FilterType.ingredients,
+    //           FilterType.molecule,
+    //         ].includes(x.type)
+    //     );
+    //     return outstandingCustomersFilterList;
+    //   case 'products':
+    //     const productsFilterList = accordionList?.filter(
+    //       (x) =>
+    //         ![
+    //           FilterType.status,
+    //           FilterType.paymentId,
+    //           FilterType.routes,
+    //           FilterType.cutomerCode,
+    //           FilterType.customers,
+    //           FilterType.mobileNumber,
+    //           FilterType.includePendingPayments,
+    //           FilterType.pendingAmount,
+    //           FilterType.teamMembers,
+    //         ].includes(x.type)
+    //     );
+    //     return productsFilterList;
+    //   default:
+    //     const receivedPaymentsFilterList = accordionList?.filter(
+    //       (x) =>
+    //         ![
+    //           FilterType.status,
+    //           FilterType.paymentId,
+    //           FilterType.routes,
+    //           FilterType.cutomerCode,
+    //           FilterType.customers,
+    //           FilterType.mobileNumber,
+    //           FilterType.sku,
+    //           FilterType.mdmCode,
+    //           FilterType.ingredients,
+    //           FilterType.molecule,
+    //         ].includes(x.type)
+    //     );
+    //     return receivedPaymentsFilterList;
+    // }
   };
 
   const NameForAmountFilter = () => {
@@ -1352,7 +1356,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
             </View>
           )}
           <Text style={styles.semiBoldText}>FILTERS</Text>
-          <Accordion list={FilterListForScreen()} />
+          {/* <Accordion list={FilterListForScreen()} /> */}
           <GradiantButton
             colors={[colors.pictonBlue, colors.starCommandBlue]}
             text={'Apply Filter'}

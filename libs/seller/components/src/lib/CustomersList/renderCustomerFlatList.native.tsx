@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View, FlatList, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
 import CustomerListItem from './CustomerListItem';
 import MobileActionModal from '../MobileActionModal';
 import InviteSuccess from './InviteSuccess';
+import {
+  useInviteViaEmailMutation,
+  useReInviteCustomerMutation,
+} from '@zonofi/seller-rtk-store';
 
 const RenderCustomerFlatList = (props) => {
   const {
@@ -13,7 +17,7 @@ const RenderCustomerFlatList = (props) => {
     onPagination,
     isLoading,
     onNavigationToGroup,
-    inviteViaEmail,
+
     pageNo,
     fetchedAll,
   } = props;
@@ -22,6 +26,8 @@ const RenderCustomerFlatList = (props) => {
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const [isReInviteSelected, setIsReInviteSelected] = useState(false);
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
+  const [reInviteCustomer, reInvite] = useReInviteCustomerMutation();
+  const [inviteViaEmail, response] = useInviteViaEmailMutation();
 
   const onClickActions = (item) => {
     setSelectedItem(item);
@@ -87,13 +93,15 @@ const RenderCustomerFlatList = (props) => {
     console.log('onInviteViaEmailMObile', item);
     const { id, senderWorkspaceId } = item;
     const reInviteBody = { inviteId: id, senderWorkspaceId };
-    const response = await inviteViaEmail(reInviteBody);
+    await inviteViaEmail(reInviteBody);
     setShowModal(false);
     setIsReInviteSelected(false);
-    if (response?.status === 200) {
+  };
+  useEffect(() => {
+    if (response?.isSuccess) {
       setInviteSuccessModal(true);
     }
-  };
+  }, [response]);
 
   const renderFooterItem = () => {
     if (isLoading) {
@@ -146,7 +154,6 @@ const RenderCustomerFlatList = (props) => {
             setShowModal(false);
             setIsReInviteSelected(false);
           }}
-          isCustomer={true}
           item={selectedItem}
           onEdit={() => {
             onEdit(selectedItem, pageNo);

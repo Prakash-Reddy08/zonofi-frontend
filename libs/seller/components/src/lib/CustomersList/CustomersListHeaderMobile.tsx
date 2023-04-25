@@ -18,8 +18,6 @@ export default (props) => {
     goBack = () => {},
     onSearch = () => {},
     workspaceData,
-    senderID,
-    buildData,
     removeFilter,
     senderIdState,
     setSenderIdState,

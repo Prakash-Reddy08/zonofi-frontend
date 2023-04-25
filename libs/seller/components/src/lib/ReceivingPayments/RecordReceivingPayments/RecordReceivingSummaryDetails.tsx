@@ -4,9 +4,10 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SVGS } from '../../Assets';
 import moment from 'moment-timezone';
-import { ReceivedSummary } from '@zonofi/seller-store';
+import { ReceivedPaymentsSummary } from '@zonofi/seller-rtk-store';
+
 interface RecordReceivingSummaryDetailsProps {
-  summaryData: ReceivedSummary;
+  summaryData: ReceivedPaymentsSummary;
   receivedDate: string;
   cashierName: string;
   resetEditedAmount: (val) => void;

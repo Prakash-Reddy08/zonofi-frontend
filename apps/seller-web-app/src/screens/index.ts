@@ -43,6 +43,7 @@ export * from './Reports';
 export * from './RootModalMultiScreenTest';
 export * from './SendTeamInviteList';
 export * from './Settings';
+export * from './Settlement';
 export * from './SuccessInviteScreen';
 export * from './SuccessWorkspace';
 export * from './TermsAndConditions';

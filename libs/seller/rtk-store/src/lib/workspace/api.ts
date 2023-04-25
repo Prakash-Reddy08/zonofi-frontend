@@ -1,7 +1,6 @@
-import { Api } from '../../lib';
+import { addWorkspace, Api, store, updateLinkedWorkspaces } from '../../lib';
 import { Workspace, WorkspacePostRequest } from './model';
 import { updateChannels } from '../channels';
-import {addWorkspace} from './slice'
 import _ from 'lodash';
 
 export const workspaceApi = Api.injectEndpoints({
@@ -16,8 +15,25 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const workspaces = data.map(x => ({...x, isInZonoMoney: true, isPaymentInvoicesAvailable: true }))
-          dispatch(addWorkspace(workspaces))
+          const workspaces = data.map((x) => ({
+            ...x,
+            isInZonoMoney: true,
+            isPaymentInvoicesAvailable: true,
+          }));
+          dispatch(addWorkspace(workspaces));
+          // if (!_.isEmpty(store.getState().workspace.workspaces)) {
+          //   const workspaceIds = data.map((x) => x.id);
+          //   let workspaces = store.getState().workspace.workspaces;
+          //   console.log(workspaces, 'workspaces');
+          //   workspaces = workspaces.map((x) =>
+          //     workspaceIds.includes(x.id)
+          //       ? { ...x, ...data.find((y) => y.id === x.id) }
+          //       : x
+          //   );
+          //   dispatch(addWorkspace(workspaces));
+          // } else {
+          //   dispatch(addWorkspace(data));
+          // }
           data.map(async (workspace) => {
             //defaultChannels
             if (workspace?.channels) {
@@ -29,6 +45,9 @@ export const workspaceApi = Api.injectEndpoints({
                 if (principal?.channels) {
                   dispatch(updateChannels(principal.channels));
                 }
+                dispatch(
+                  updateLinkedWorkspaces({ ...principal, id: principal.id })
+                );
               });
             }
           });
@@ -42,8 +61,30 @@ export const workspaceApi = Api.injectEndpoints({
         return { url: `workspaces`, method: 'POST', body: arg };
       },
     }),
+    updateWorkspaceDetails: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'workspace/details',
+          method: 'PUT',
+          body: arg,
+        };
+      },
+    }),
+    updateWorkspaceCredentials: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'workspace-details/credentials',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
-export const { useLazyGetWorkspaceQuery, useCreateWorkspaceMutation } =
-  workspaceApi;
+export const {
+  useLazyGetWorkspaceQuery,
+  useCreateWorkspaceMutation,
+  useUpdateWorkspaceCredentialsMutation,
+  useUpdateWorkspaceDetailsMutation,
+} = workspaceApi;

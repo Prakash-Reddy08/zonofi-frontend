@@ -32,7 +32,7 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { transactionDate: any }) => {
-          let transactionDate =
+          const transactionDate =
             moment(data?.transactionDate).format('Do MMM, YYYY') ?? '-';
           return (
             <div
@@ -72,7 +72,7 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { docNumber: any }) => {
-          let id = data?.docNumber ?? '-';
+          const id = data?.docNumber ?? '-';
           return (
             <div
               style={{
@@ -112,9 +112,9 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { transactionType: any }) => {
-          let transactionType2 = getTransactionType(data.transactionType);
+          const transactionType2 = getTransactionType(data.transactionType);
 
-          let transactionType = transactionType2 ?? '';
+          const transactionType = transactionType2 ?? '';
           return (
             <div
               style={{
@@ -155,7 +155,7 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { narration: any }) => {
-          let narration = data?.narration ?? '-';
+          const narration = data?.narration ?? '-';
           return (
             <div
               style={{
@@ -194,7 +194,7 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { creditAmount: any }) => {
-          let creditedAmount = data?.creditAmount
+          const creditedAmount = data?.creditAmount
             ? currencyFormat.format(data?.creditAmount)
             : '-';
           return (
@@ -239,7 +239,7 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { debitAmount: any }) => {
-          let DebitedAmount = data?.debitAmount
+          const DebitedAmount = data?.debitAmount
             ? currencyFormat.format(data?.debitAmount)
             : '-';
           return (
@@ -284,7 +284,7 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { balance: any }) => {
-          let balanceAmount = data?.balance
+          const balanceAmount = data?.balance
             ? currencyFormat.format(data?.balance)
             : '-';
           return (
@@ -317,7 +317,6 @@ const CustomerLedgerTable = (props) => {
       <ReactTable
         columns={columns}
         data={data ?? []}
-        isCustomer={true}
         navigation={() => {}}
         padding={15}
       />

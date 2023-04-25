@@ -1,75 +1,71 @@
 import React, { Suspense } from 'react';
-import {
-  authenticationTokenOperations,
-  getSelectedPrincipal,
-  linkedWorkspacesOperations,
-  useAppSelector,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { View } from 'react-native';
-import { connect } from 'react-redux';
 import { LoadingSpinner } from '@zonofi/shared';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  getToken,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useRoute } from '@react-navigation/native';
 
-interface SalesSettingsProps {
-  workspaceData: any;
-  token: string;
-  route: any;
-}
-
-const SalesSettings: React.FC<SalesSettingsProps> = ({
-  workspaceData,
-  token,
-  route,
-}) => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-  const linkedWorkspace =
-    //@ts-ignore
-    linkedWorkspacesOperations.getLinkedWorkspaceById(selectedPrincipal?.id);
+const SalesSettings: React.FC = () => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceData = useAppSelector(getWorkspace);
+  const token = useAppSelector(getToken);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const route = useRoute();
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
-      <Suspense
-        fallback={
-          <View style={{ height: '100vh' }}>
-            <LoadingSpinner size={'large'} />
+    <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', flex: 1 }}>
+        <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, flexDirection: 'row' }}>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: '#21222b',
+              }}
+            >
+              <Suspense
+                fallback={
+                  <View style={{ height: '100vh' }}>
+                    <LoadingSpinner size={'large'} />
+                  </View>
+                }
+              >
+                <View
+                  style={{ flex: 1, backgroundColor: '#000000', height: 600 }}
+                >
+                  <CommerceWebApp
+                    token={token}
+                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                    //@ts-ignore
+                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
+                    inviteId={selectedPrincipal?.inviteId}
+                    principalId={selectedPrincipal?.id}
+                    principalWorkspaceId={
+                      //@ts-ignore
+                      route?.params?.salesPage
+                        ? workspaceData?.id
+                        : linkedWorkspace?.principalWorkspaceId
+                    }
+                  />
+                </View>
+              </Suspense>
+            </View>
           </View>
-        }
-      >
-        <CommerceWebApp
-          token={token}
-          clientWorkspaceId={
-            route?.params?.salesPage ? '' : linkedWorkspace?.clientWorkspaceId
-          }
-          transactionType={route?.params?.salesPage ? 'S' : 'P'}
-          inviteId={selectedPrincipal.inviteId}
-          principalId={selectedPrincipal.id}
-          principalWorkspaceId={
-            route?.params?.salesPage
-              ? workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
-          }
-        />
-      </Suspense>
+        </View>
+      </View>
     </View>
   );
 };
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user?.workspaceId
-  );
-  const token = authenticationTokenOperations.getAllTokens().token;
-
-  return {
-    workspaceData,
-    token,
-  };
-};
-export default connect(mapStateToProps, null)(SalesSettings);
+export default SalesSettings;

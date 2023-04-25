@@ -7,13 +7,16 @@ import { useLinkTo } from '@react-navigation/native';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
-import { useAppSelector, getSelectedPrincipal } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { useAppSelector, getSelectedPrincipal } from '@zonofi/seller-store';
 
 const ClaimCard = (props) => {
   const linkTo = useLinkTo();
   const { currentMessage } = props;
   const isActive = currentMessage?.data?.status === 'Active';
-  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipal);
+  // const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipal);
 
   const statuses = [
     { code: 'INIT', name: 'Initiated', color: '#00A66D' },
@@ -117,9 +120,9 @@ const ClaimCard = (props) => {
               `/admin/channels/claimsappmobileview?claimId=${currentMessage?.data?.claimId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01`
             );
           } else {
-            linkTo(
-              `/admin/principal/claims?claimId=${currentMessage?.data?.claimId}&inviteId=${selectedLinkedWorkSpace?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
-            );
+            // linkTo(
+            //   `/admin/principal/claims?claimId=${currentMessage?.data?.claimId}&inviteId=${selectedLinkedWorkSpace?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
+            // );
           }
         }}
       >

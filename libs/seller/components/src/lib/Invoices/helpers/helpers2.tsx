@@ -27,14 +27,14 @@ export const getInvoicePaymentStatusAsset = (type: string) => {
 
 export const MoreOptionArray2 = [
   {
-    icon: <RightShareArrow style={{ marginRight: 10 }} />,
+    icon: <RightShareArrow />,
     text: InvoicesMoreOptions.SHARE,
     action: () => {
       console.log('SHARE');
     },
   },
   {
-    icon: <SendReminder style={{ color: Colors.zonoWhite, marginRight: 9 }} />,
+    icon: <SendReminder style={{ color: Colors.zonoWhite }} />,
     text: InvoicesMoreOptions.SEND_REMAINDER,
     action: () => {
       console.log('Help');

@@ -1,21 +1,13 @@
 import { ParamListBase, RouteProp } from '@react-navigation/native';
-import { AxiosResponse } from 'axios';
 import _ from 'lodash';
 import moment from 'moment-timezone';
 import React from 'react';
 import {
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
-import {
   mapSummaryStatusToInitialIdInvoice,
   splitStrToKeyValuePairInvoice,
 } from '../helpers/helpers';
-import {
-  InvoiceAsyncStateStatus,
-  InvoicesDateFilterOption,
-} from '../types/enum';
+import { InvoicesDateFilterOption } from '../types/enum';
+import { Invoice, PaymentInvoicesPayloadProps } from '@zonofi/seller-rtk-store';
 
 const useInvoicePage = (
   date: {
@@ -38,12 +30,12 @@ const useInvoicePage = (
   searchDate: string,
   pageNo: number,
   workspaceId: string,
-  pageLimit: number,
-  customerCode: string[],
-  customerIds: string[],
-  customerGroupId: string[],
-  pendingAmount: string,
-  pendingAmountOperation: string
+  pageLimit?: number,
+  customerCode?: string,
+  customerIds?: string[],
+  customerGroupId?: string[],
+  pendingAmount?: string,
+  pendingAmountOperation?: string
 ) => {
   const getInvoiceRecords = async (
     setRecordRanges: (
@@ -60,10 +52,8 @@ const useInvoicePage = (
       }>
     ) => void,
     selectedStatusId: string,
-    setTableData: (value: React.SetStateAction<InvoicesEntity[]>) => void,
-    getPaymentInvoiceRecords: (
-      payload: PaymentInvoicesPayloadProps
-    ) => Promise<AxiosResponse<PaymentInvoices>>
+    setTableData: (value: React.SetStateAction<Invoice[]>) => void,
+    getPaymentInvoiceRecords: any
   ) => {
     const routeNameToCode = (routeName: string) => {
       switch (routeName) {
@@ -118,7 +108,7 @@ const useInvoicePage = (
       requestObject = { invoiceDate: searchDate, ...requestObject };
     }
     if (customerCode?.length > 0) {
-      requestObject = { customerCode: customerCode, ...requestObject };
+      requestObject = { customerCode: [customerCode], ...requestObject };
     }
     if (customerGroupId?.length > 0) {
       requestObject = { customerGroupId: customerGroupId, ...requestObject };
@@ -135,13 +125,10 @@ const useInvoicePage = (
         ...requestObject,
       };
     }
-
-    console.log(requestObject, searchDate);
-
     const response = await getPaymentInvoiceRecords(requestObject);
 
     if (response) {
-      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
+      if (response.isSuccess) {
         if (response.data) {
           if (response.data.totalInvoices < 20) {
             setRecordRanges({

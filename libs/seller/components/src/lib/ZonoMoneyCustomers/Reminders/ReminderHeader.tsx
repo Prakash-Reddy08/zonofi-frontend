@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 //todo
-import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
+import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { ArrowBack } from '../../Icons';
@@ -9,7 +9,7 @@ import { SVGS } from '../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
 
 const ReminderHeader = (props) => {
-  let { setIsManageReminders, setShowReminderMethod, deleteReminder } = props;
+  const { setIsManageReminders, setShowReminderMethod, deleteReminder } = props;
   const customerState = useAppSelector(getCustomerState);
   const reminderPayload = customerState?.reminderPayload;
   const isEnable = reminderPayload?.inviteIds?.length > 0;
@@ -23,6 +23,7 @@ const ReminderHeader = (props) => {
         alignItems: 'center',
         width: '100%',
         justifyContent: 'space-between',
+        height: '8vh',
       }}
     >
       <View style={styles.titleContainer}>
@@ -66,7 +67,7 @@ const ReminderHeader = (props) => {
             deleteReminder();
           }}
         >
-          <img src={isEnable ? SVGS.DeleteEnabled : SVGS.Delete} />
+          <img src={isEnable ? SVGS.DeleteEnabled : SVGS.Delete} alt="" />
         </TouchableOpacity>
       </View>
     </View>

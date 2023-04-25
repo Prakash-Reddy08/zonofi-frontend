@@ -6,10 +6,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { AnalyticsService, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from './Avtar';
-import {
-  threadOperations,
-  unreadMessegeCountThread,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   threadOperations,
+//   unreadMessegeCountThread,
+// } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
 
@@ -19,11 +22,11 @@ const ThreadsItem = (props) => {
   const { fontSize } = theme;
   const { onChannelPress, threadObj, channelID } = props;
   //@ts-ignore
-  const threadInfo = threadOperations.getThreadsById(threadObj.id);
-  let usersInChannel = threadInfo
-    ? //@ts-ignore
-      threadInfo?.members?.map((el) => el?.user?.firstName)
-    : [];
+  // const threadInfo = threadOperations.getThreadsById(threadObj.id);
+  // let usersInChannel = threadInfo
+  //   ? //@ts-ignore
+  //     threadInfo?.members?.map((el) => el?.user?.firstName)
+  //   : [];
   //@ts-ignore
   let titleFontstyle = theme.fontSize.h4;
 
@@ -55,9 +58,9 @@ const ThreadsItem = (props) => {
     }
   };
 
-  useEffect(() => {
-    unreadMessegeCountThread();
-  }, [threadObj?.unreadMessageCount]);
+  // useEffect(() => {
+  //   unreadMessegeCountThread();
+  // }, [threadObj?.unreadMessageCount]);
 
   return (
     <TouchableOpacity
@@ -69,13 +72,13 @@ const ThreadsItem = (props) => {
         },
       ]}
       onPress={() => {
-        AnalyticsService.logEvent({
-          category: 'Channels',
-          action: `${usersInChannel}_chat_channel_open`,
-        });
-        if (threadObj?.id) {
-          onChannelPress(threadObj);
-        }
+        // AnalyticsService.logEvent({
+        //   category: 'Channels',
+        //   action: `${usersInChannel}_chat_channel_open`,
+        // });
+        // if (threadObj?.id) {
+        //   onChannelPress(threadObj);
+        // }
       }}
     >
       <View style={styles.customerAvtarStyles}>

@@ -1,32 +1,32 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
-
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
-
 import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
 import {
-  userOperations,
-  workspacesOperations,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
+  getHierarchyItems,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetHierarchyListQuery,
+} from '@zonofi/seller-rtk-store';
 
 const HierarchyList = (props) => {
-  const { workspaceData, getHierarchyList, hierarchyList } = props;
+  const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-
   useEffect(() => {
     buildData();
   }, []);
 
   const buildData = () => {
-    getHierarchyList({ workspaceId: workspaceData.id });
+    getHierarchyList({ workspaceId: workspaceId });
   };
+
+  const hierarchyList = getHierarchyItems();
 
   return (
     <View style={{ flex: 1 }}>
@@ -122,19 +122,20 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  let hierarchyList = hierarchyOperations.getHierarchyItems();
-  return {
-    workspaceData,
-    hierarchyList,
-  };
-};
+// const mapStateToProps = () => {
+//   let user = userOperations.getUser();
+//   //@ts-ignore
+//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+//   let hierarchyList = hierarchyOperations.getHierarchyItems();
+//   return {
+//     workspaceData,
+//     hierarchyList,
+//   };
+// };
 
-const mapDispatchToProps = {
-  getHierarchyList: hierarchyOperations.getHierarchyList,
-};
+// const mapDispatchToProps = {
+//   getHierarchyList: hierarchyOperations.getHierarchyList,
+// };
 
-export default connect(mapStateToProps, mapDispatchToProps)(HierarchyList);
+// export default connect(mapStateToProps, mapDispatchToProps)(HierarchyList);
+export default HierarchyList;

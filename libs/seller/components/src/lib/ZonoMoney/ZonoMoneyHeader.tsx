@@ -6,6 +6,7 @@ import { Colors } from '../Invoices/colors';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import DaybookIcon from '../Icons/DaybookIcon';
+import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 
 interface ZonoMoneyHeaderProps {}
 
@@ -22,6 +23,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
     });
     //@ts-ignore
     navigation.navigate(screen);
+    dispatch(clearAppliedFilter());
   };
 
   return (
@@ -179,6 +181,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
+                  {zIndex: 200}
                 ]}
               >
                 Settlements
@@ -207,6 +210,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
+                  {zIndex: 200}
                 ]}
               >
                 Received

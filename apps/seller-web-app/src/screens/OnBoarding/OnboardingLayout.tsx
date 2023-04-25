@@ -1,10 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { OnBoarding } from '@zonofi/seller-components';
 
-export const OnBoardingLayout = (props) => {
-  console.log('OnBoardingLayout', props);
+export const OnBoardingLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -14,7 +12,7 @@ export const OnBoardingLayout = (props) => {
         flex: 1,
       }}
     >
-      <OnBoarding {...props} />
+      <OnBoarding />
     </LinearGradient>
   );
 };

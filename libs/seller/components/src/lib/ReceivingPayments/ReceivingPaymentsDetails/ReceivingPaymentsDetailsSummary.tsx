@@ -4,11 +4,12 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment-timezone';
+import { RecivedPayment } from '@zonofi/seller-rtk-store';
 
 const ReceivingPaymentsDetailsSummary = ({
   summaryData,
-  receivedDate,
-  cashierName,
+}: {
+  summaryData: RecivedPayment;
 }) => {
   const details = (title, value) => {
     return (
@@ -24,13 +25,13 @@ const ReceivingPaymentsDetailsSummary = ({
         <View style={styles.textView}>
           {details(
             'Receiving Date',
-            moment(receivedDate).format('Do MMMM YYYY') ?? '-'
+            moment(summaryData?.receivedDate).format('Do MMMM YYYY') ?? '-'
           )}
           {details(
             'RECEIVING AMOUNT',
             currencyFormat.format(summaryData?.totalAmountReceived ?? 0)
           )}
-          {details('CASHIER', cashierName ?? '-')}
+          {details('CASHIER', summaryData?.cashierTeamMemberName ?? '-')}
         </View>
         <View style={styles.textView}>
           {details(

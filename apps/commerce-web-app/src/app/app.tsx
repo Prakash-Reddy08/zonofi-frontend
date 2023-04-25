@@ -15,7 +15,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
-import { ToastComponent } from '@zonofi/seller-design-system';
+import { OrderCartModal } from '@zonofi/commerce-order-stack';
 
 const App = ({
   token,
@@ -26,7 +26,7 @@ const App = ({
   appliedFilters,
   principalWorkspaceId,
 }) => {
-  const [fetchUser] = useLazyGetUserQuery();
+  // const [fetchUser] = useLazyGetUserQuery();
   const tokenValue = useAppSelector(getToken);
 
   React.useEffect(() => {
@@ -55,9 +55,9 @@ const App = ({
     }
   }, [principalWorkspaceId]);
 
-  React.useEffect(() => {
-    if (tokenValue) fetchUser();
-  }, [tokenValue]);
+  // React.useEffect(() => {
+  //   if (tokenValue) fetchUser();
+  // }, [tokenValue]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>
@@ -65,7 +65,7 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
-          <ToastComponent/>
+          <OrderCartModal />
         </PersistGate>
       </Provider>
     </SafeAreaView>

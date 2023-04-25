@@ -5,36 +5,51 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { connect } from 'react-redux';
-import { useLinkTo } from '@react-navigation/native';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../header';
 import _isEmpty from 'lodash/isEmpty';
 import HierarchySegmentationLevel from './HierarchySegmentationLevel';
-import {
-  userOperations,
-  workspacesOperations,
-  hierarchyOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   workspacesOperations,
+//   hierarchyOperations,
+// } from '@zonofi/seller-store';
+
 import HierarchyTextInput from './HierarchyTextInput';
 import { isWeb } from '@zonofi/seller-helpers';
-const HierarchySegmentationContainer = (props) => {
+import {
+  getWorkspace,
+  useAppSelector,
+  useCreateHierarchyMutation,
+  useLazyGetHierarchyListQuery,
+} from '@zonofi/seller-rtk-store';
+
+const HierarchySegmentationContainer = () => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const { createHierarchy, workspaceData } = props;
+  const workspaceData = useAppSelector(getWorkspace);
+  const [createHierarchy, createResponse] = useCreateHierarchyMutation();
   const [entities, setEntities] = useState(new Map());
   const [data, setData] = useState({});
   const [text, setText] = useState('');
   const [showTextInput, setShowTextInput] = useState(false);
   const [editText, setEditText] = useState('');
   const [showButton, setShowButton] = useState(true);
+  const route = useRoute();
+  const navigation = useNavigation();
+  const [getHierarchyList, hierarchyList] = useLazyGetHierarchyListQuery();
   const linkTo = useLinkTo();
 
   useEffect(() => {
     Keyboard.addListener('keyboardDidShow', onKeyboardDidShow);
     Keyboard.addListener('keyboardDidHide', onKeyboardDidHide);
     return () => {
-       //@ts-ignore
+      //@ts-ignore
       Keyboard.removeListener('keyboardDidShow', onKeyboardDidShow);
-       //@ts-ignore
+      //@ts-ignore
       Keyboard.removeListener('keyboardDidHide', onKeyboardDidHide);
     };
   }, []);
@@ -308,26 +323,39 @@ const HierarchySegmentationContainer = (props) => {
   };
   const onCreateHierarchy = async (treeNodeData) => {
     let finalTreeNode = {
-      name: props.route?.params?.name,
+      //@ts-ignore
+      name: route?.params?.name,
       dimensions: treeNodeData,
     };
     await createHierarchy({
       workspaceId: workspaceData.id,
       hierarchyObj: finalTreeNode,
     });
-
-    if (isWeb()) {
-      linkTo('/admin/hierarchy/list');
-    } else {
-      props.navigation.pop(2);
-    }
   };
+
+  useEffect(() => {
+    if (createResponse.isSuccess && createResponse.data) {
+      getHierarchyList({ workspaceId: workspaceData.id });
+    }
+  }, [createResponse]);
+
+  useEffect(() => {
+    if (hierarchyList.isSuccess && hierarchyList.data) {
+      if (isWeb()) {
+        linkTo('/admin/hierarchy/list');
+      } else {
+        //@ts-ignore
+        navigation.pop(2);
+      }
+    }
+  }, [hierarchyList]);
 
   return (
     <View style={{ flex: 1 }}>
       <Header
-        title={props.route?.params?.name}
-        goBack={() => props.navigation.goBack()}
+        //@ts-ignore
+        title={route?.params?.name}
+        goBack={() => navigation.goBack()}
       />
       <ScrollView keyboardShouldPersistTaps={'handled'}>
         <View style={{ marginTop: showButton ? 60 : 30, marginBottom: 20 }}>
@@ -462,18 +490,5 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
 });
-const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    workspaceData,
-  };
-};
-const mapDispatchToProps = {
-  createHierarchy: hierarchyOperations.createHierarchy,
-};
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(HierarchySegmentationContainer);
+
+export default HierarchySegmentationContainer;

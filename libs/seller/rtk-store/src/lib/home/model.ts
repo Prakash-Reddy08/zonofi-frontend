@@ -45,7 +45,7 @@ export interface Claim {
   remarks: any[];
 }
 
-export interface ActivitiesCount {
+interface ActivitiesCount {
   totalActivities: number;
   teamActivities: number;
   claimedActivities: number;
@@ -58,7 +58,7 @@ export interface OrderRequest {
   orderIds?: number;
 }
 
-export interface Order {
+export interface OrderResponse {
   id: number;
   documentDate: string;
   customerId: string;
@@ -82,7 +82,7 @@ export interface Order {
   getBilledOrderLineCountByNumber: GetBilledOrderLineCountByNumber[];
 }
 
-export interface LineCount {
+interface LineCount {
   edited: number;
   opted: number;
   total: number;
@@ -95,7 +95,7 @@ export interface LineCountBySkuType {
   linesOpted: number;
 }
 
-export interface OrderHistory {
+interface OrderHistory {
   id: string;
   orderId: number;
   status: string;

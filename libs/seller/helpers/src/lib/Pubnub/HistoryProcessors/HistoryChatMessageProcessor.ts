@@ -1,7 +1,10 @@
 // @ts-nocheck
 import HistorySpecialMessageProcessor from './HistorySpecialMessageProcessor.ts';
-import { messagesOperations } from '@zonofi/seller-store';
-import { dispatch } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { messagesOperations } from '@zonofi/seller-store';
+// import { dispatch } from '@zonofi/seller-store';
 export default class HistoryChatMessageProcessor {
   constructor(
     msg,
@@ -108,17 +111,17 @@ export default class HistoryChatMessageProcessor {
       }
     }
     if (!temp) {
-      temp = messagesOperations.getMessageById(this.msg._id);
-      console.log('no in db', temp);
-      if (temp) {
-        this.msg.isInDB = true;
-        isInDB = true;
-        if (temp && this.msg.storageStatus === 'DEL2') {
-          if (temp.storageStatus !== 'DEL2') {
-            return false;
-          }
-        }
-      }
+      // temp = messagesOperations.getMessageById(this.msg._id);
+      // console.log('no in db', temp);
+      // if (temp) {
+      //   this.msg.isInDB = true;
+      //   isInDB = true;
+      //   if (temp && this.msg.storageStatus === 'DEL2') {
+      //     if (temp.storageStatus !== 'DEL2') {
+      //       return false;
+      //     }
+      //   }
+      // }
       // console.log('MESSAGE yes in db', temp);
     }
     if (temp) {
@@ -270,12 +273,12 @@ export default class HistoryChatMessageProcessor {
       ) {
         delete this.channelMessagesMap[this.msg.channelID][this.msg._id];
       } else {
-        dispatch(
-          messagesOperations.removeChannelMessages({
-            channelID: this.msg.channelID,
-            ids: [this.msg._id],
-          })
-        );
+        // dispatch(
+        //   messagesOperations.removeChannelMessages({
+        //     channelID: this.msg.channelID,
+        //     ids: [this.msg._id],
+        //   })
+        // );
       }
     } else {
       this.replaceContacts();

@@ -40,7 +40,6 @@ export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
           onPress={() => {
             createProduct();
             // isValid && setProductData(emptyState);
-            setFacetEdit(false);
           }}
         />
       </View>

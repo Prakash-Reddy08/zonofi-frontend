@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React from 'react';
-import { dispatch } from '@zonofi/seller-store';
+import { dispatch } from '@zonofi/seller-rtk-store';
 import { InvoicesDateFilterOption } from '../../Invoices';
 //todo
 import moment from 'moment-timezone';
@@ -18,7 +18,7 @@ export const getSelectedDate = (
       setOpenDateRangePickerModal(!openDateRangePickerModal);
       break;
     case InvoicesDateFilterOption.This_Month:
-      let month = {
+      const month = {
         startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
         type: 'This Month',
@@ -30,7 +30,7 @@ export const getSelectedDate = (
       });
       break;
     case InvoicesDateFilterOption.This_Quarter:
-      let quarter = {
+      const quarter = {
         startDate: moment().startOf('quarter').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('quarter').format('YYYY-MM-DD').toString(),
         type: 'This Quarter',
@@ -43,7 +43,7 @@ export const getSelectedDate = (
       });
       break;
     case InvoicesDateFilterOption.This_Year:
-      let year = {
+      const year = {
         startDate: getCurrentFinancialYearDates().thisFiscalStart,
         endDate: getCurrentFinancialYearDates().thisFiscalEnd,
         type: 'This Year',
@@ -55,7 +55,7 @@ export const getSelectedDate = (
       });
       break;
     case InvoicesDateFilterOption.This_Week:
-      let week = {
+      const week = {
         startDate: moment().startOf('week').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('week').format('YYYY-MM-DD').toString(),
         type: 'This Week',
@@ -67,7 +67,7 @@ export const getSelectedDate = (
       });
       break;
     case InvoicesDateFilterOption.Yesterday:
-      let days = {
+      const days = {
         startDate: moment().subtract(1, 'day').format('YYYY-MM-DD').toString(),
         endDate: moment().subtract(1, 'day').format('YYYY-MM-DD').toString(),
         type: 'Yesterday',
@@ -80,7 +80,7 @@ export const getSelectedDate = (
       });
       break;
     case InvoicesDateFilterOption.Today:
-      let today = {
+      const today = {
         startDate: moment().startOf().format('YYYY-MM-DD').toString(),
         endDate: moment().endOf().format('YYYY-MM-DD').toString(),
         type: 'Today',

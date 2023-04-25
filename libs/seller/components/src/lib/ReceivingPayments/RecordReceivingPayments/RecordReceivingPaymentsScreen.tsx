@@ -1,64 +1,54 @@
 import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  ActivityIndicator,
-  TextInput,
-  Modal,
-  TouchableOpacity,
-} from 'react-native';
+import { Text, View, ActivityIndicator, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect, ConnectedProps } from 'react-redux';
-import {
-  receivePaymentsOperations,
-  userOperations,
-  useAppSelector,
-  getReceivePaymentsState,
-  updateSelectedTeamMemberForReceivePayments,
-  dispatch,
-} from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
-import _, { update } from 'lodash';
+import _ from 'lodash';
 import _isUndefined from 'lodash/isUndefined';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-// import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import RecordReceivingSummaryDetails from './RecordReceivingSummaryDetails';
 import RecordReceivingTable from './RecordReceivingTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../../AlertMessage';
+import {
+  dispatch,
+  getWorkspaceId,
+  getReceivedPayments,
+  getReceivedPaymentsDetails,
+  updateSelectedTeamMemberForReceivePayments,
+  useAppSelector,
+  useGetCustomerPaymentsMutation,
+  useLazyGetPaymentDetailsQuery,
+  useLazyGetRecievedPaymentDetailsQuery,
+  useSubmitReceivedPaymentsMutation,
+} from '@zonofi/seller-rtk-store';
 
-interface Props extends PropsFromRedux {}
-interface SelectState {
-  value: string;
-  selected: boolean;
-}
 interface PaymentNarration {
   paymentTransactionId: string;
   narration: string;
 }
 
-const RecordReceivingPaymentsScreen: React.FC<Props> = ({
-  workspaceId,
-  submitReceivedPayments,
-  getPaymentsList,
-  getPaymentsListSummary,
-  getReceivedPaymentsDetails,
-}) => {
+const RecordReceivingPaymentsScreen: React.FC = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [submitReceivedPayments, submitResponse] =
+    useSubmitReceivedPaymentsMutation();
+  const [getPaymentsList] = useGetCustomerPaymentsMutation();
+  const [getPaymentsListSummary] = useLazyGetPaymentDetailsQuery();
+  const [getReceivedPaymentsDetail] = useLazyGetRecievedPaymentDetailsQuery();
   const navigation = useNavigation();
   const route = useRoute();
   const paymentReceivedId = route?.params?.['receivedId'] ?? null;
   const [canSubmit, setCanSubmit] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const receivePaymentsData = useAppSelector(getReceivePaymentsState);
-  const paymentsData = receivePaymentsData?.receivedPaymentsDetails?.payments;
-  const userData =
-    receivePaymentsData?.receivePaymentsDetails
-      ?.selectedTeamMemberForReceivePayments;
-  const summaryData = receivePaymentsData?.receivedPaymentsDetails?.summary;
+  const receivePaymentsData = useAppSelector(getReceivedPayments);
+  const paymentsData = receivePaymentsData?.records;
+  const userData = useAppSelector(
+    getReceivedPaymentsDetails
+  )?.selectedTeamMemberForReceivePayments;
+  const summaryData = receivePaymentsData?.summary;
   const [amountReceived, setAmountReceived] = useState(0);
   const [editDetails, setEditDetails] = useState({
     amountByCash: 0,
@@ -116,7 +106,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         endDate: `${userData?.selectedReceiveDate} 23:59:59`,
         paymentType: 'OFLN',
       };
-      const response = await getPaymentsList(payloadObj);
+      await getPaymentsList(payloadObj);
       setIsLoading(false);
     }
     async function getSummary() {
@@ -129,8 +119,9 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         paymentProvider: 'CFAUTOCOLLECT',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
         endDate: `${userData?.selectedReceiveDate} 23:59:59`,
+        includeSettlement: true,
       };
-      const response = await getPaymentsListSummary(payloadObj);
+      await getPaymentsListSummary(payloadObj);
     }
     if (workspaceId && paymentReceivedId === null) {
       getData();
@@ -144,7 +135,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       const payloadObj = {
         paymentReceivedId: paymentReceivedId,
       };
-      const response = await getReceivedPaymentsDetails(payloadObj);
+      const response = await getReceivedPaymentsDetail(payloadObj);
       updateSelectedTeamMember(response);
       setIsLoading(false);
     }
@@ -299,11 +290,11 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     if (paymentReceivedId !== null) {
       payloadObj['paymentReceivedId'] = paymentReceivedId;
     }
-    const response = await submitReceivedPayments(payloadObj);
-    if (response?.status === 200) {
+    await submitReceivedPayments(payloadObj);
+    if (submitResponse.isSuccess) {
       navigateToReceivedPayments();
     } else {
-      AlertMessage('Error', response?.data?.message);
+      AlertMessage('Error', submitResponse?.data?.message);
     }
   };
 
@@ -638,23 +629,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  submitReceivedPayments: receivePaymentsOperations.submitReceivedPayments,
-  getPaymentsList: receivePaymentsOperations.getPaymentsList,
-  getPaymentsListSummary: receivePaymentsOperations.getPaymentsListSummary,
-  getReceivedPaymentsDetails:
-    receivePaymentsOperations.getReceivedPaymentsDetails,
-};
-const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
-
-type PropsFromRedux = ConnectedProps<typeof ReduxConnector>;
-
-export default ReduxConnector(RecordReceivingPaymentsScreen);
+export default RecordReceivingPaymentsScreen;

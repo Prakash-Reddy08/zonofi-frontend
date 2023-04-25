@@ -34,7 +34,7 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const [fetchUser] = useLazyGetUserQuery();
+  // const [fetchUser] = useLazyGetUserQuery();
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
@@ -61,8 +61,13 @@ export const SchemesScreen: React.FC = () => {
   };
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
-    let temp = new Map();
-    temp.set(`${item.name}`, item.value);
+    let temp = new Map(selectedFilters);
+    if (temp.get(`${item.name}`)) {
+      temp.delete(`${item.name}`);
+    } else {
+      temp = new Map();
+      temp.set(`${item.name}`, item.value);
+    }
     setSelectedFilters(temp);
   };
 
@@ -77,7 +82,7 @@ export const SchemesScreen: React.FC = () => {
 
   React.useEffect(() => {
     if (tokenValue) {
-      fetchUser();
+      // fetchUser();
       fetch({
         principalWorkspaceId: sellerWorkspaceId,
         params: {

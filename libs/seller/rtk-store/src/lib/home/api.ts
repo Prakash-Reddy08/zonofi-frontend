@@ -4,7 +4,7 @@ import {
   PrincipalLedgerRequestParams,
   ClaimRequestParams,
   Claim,
-  Order,
+  OrderResponse,
   OrderRequest,
 } from './model';
 
@@ -34,7 +34,7 @@ export const homeApi = Api.injectEndpoints({
         return responseData[0];
       },
     }),
-    getLatestOrder: builder.query<Order, OrderRequest>({
+    getLatestOrder: builder.query<OrderResponse, OrderRequest>({
       query(params: OrderRequest) {
         return {
           url: `commerce/orders/view/latest`,
@@ -42,7 +42,7 @@ export const homeApi = Api.injectEndpoints({
           params: params,
         };
       },
-      transformResponse: (responseData: Order[]) => {
+      transformResponse: (responseData: OrderResponse[]) => {
         return responseData[0];
       },
     }),

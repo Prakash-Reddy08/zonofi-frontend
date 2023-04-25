@@ -3,22 +3,18 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ActivityIndicator,
   Modal,
 } from 'react-native';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { getReminders } from '@zonofi/seller-store';
-import CustomAvatar from '../../CustomAvatar';
 import { BlurView } from '../../BlurView';
 import {
   clearSelectedCustomers,
   dispatch,
   clearReminderPayload,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 
 const ReminderSuccessModal = (props) => {
   const {
@@ -42,7 +38,7 @@ const ReminderSuccessModal = (props) => {
       <View style={styles.customerModalBackground}>
         <View style={styles.customerModalUploadHistory}>
           <View style={{ alignItems: 'center', marginTop: 40 }}>
-            <img src={SVGS.ReminderSuccess} />
+            <img src={SVGS.ReminderSuccess} alt="" />
           </View>
           <View style={{ alignItems: 'center', marginTop: 30, width: '100%' }}>
             <Text style={styles.title}>Reminder has successfully Created</Text>

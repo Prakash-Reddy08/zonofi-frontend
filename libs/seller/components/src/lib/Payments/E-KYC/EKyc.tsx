@@ -1,7 +1,6 @@
 //@ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
 import EKycSteps from './EKycSteps';
@@ -10,16 +9,16 @@ import BusinessDetails from './BusinessDetails';
 import AadharCardDetails from './AadharCardDetails';
 import ConfirmEKycDetail from './ConfirmEKycDetail';
 import EKycSummary from './EKycSummary';
-import { connect } from 'react-redux';
-import {
-  ekycOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { KYCStatusEnum } from '../types/enums';
+import {
+  getKycData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
-const Ekyc = (props) => {
-  const { ekycData, user, workspaceData } = props;
+const Ekyc = () => {
+  const ekycData = useAppSelector(getKycData);
+  const workspaceData = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState(-1);
   const [detailsCompleted, setDetailsCompleted] = useState(false);
 
@@ -98,16 +97,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const ekycData = ekycOperations.getEkycData();
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    ekycData,
-    user,
-    workspaceData,
-  };
-};
-
-export default connect(mapStateToProps, null)(Ekyc);
+export default Ekyc;

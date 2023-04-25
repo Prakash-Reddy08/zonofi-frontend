@@ -10,8 +10,11 @@ import {
   Pressable,
 } from 'react-native';
 import TableCellModified from './TableCell';
-import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
-import { InvoicesEntity } from '@zonofi/seller-store';
+import {
+  InvoiceColumnTypes,
+  InvoiceSortDirection,
+  InvoicesMoreOptions,
+} from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
@@ -24,6 +27,11 @@ import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
 import _ from 'lodash';
+import {
+  Invoice,
+  useLazyGetCommunicationTemplateQuery,
+  useTriggerShareEventMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -38,17 +46,12 @@ interface InvoiceTableProps {
   onSearchPress: (searchValue: string, type: string) => void;
   refreshSearchText: () => void;
   uploadInvoice: () => void;
-  getCommunicationTemplateData: (payloadObj: any) => any;
-  triggerShareEvent: (payloadObj: any) => any;
   tBodyRef: any;
   setSelectState: any;
   getAllIds: any;
   selected: any;
   setSelected: any;
   selectAllCheckBoxState: any;
-  getInviteLink: any;
-  updatePhone: any;
-  getCustomerDetails: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -61,19 +64,17 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   onSearchPress,
   refreshSearchText,
   uploadInvoice,
-  getCommunicationTemplateData,
-  triggerShareEvent,
   tBodyRef,
   setSelectState,
   getAllIds,
   selected,
   setSelected,
   selectAllCheckBoxState,
-  getInviteLink,
-  updatePhone,
-  getCustomerDetails,
 }) => {
+  const [triggerShareEvent] = useTriggerShareEventMutation();
   const [isSearchView, setIsSearchView] = useState(false);
+  const [getCommunicationTemplate, communicationTemplate] =
+    useLazyGetCommunicationTemplateQuery();
 
   const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =
     useState(false);
@@ -82,7 +83,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [sortCreatedDateTableHeader, setSortCreatedDateTableHeader] =
     useState(false);
 
-  const [invoiceTableD, setInvoiceTableD] = useState<InvoicesEntity[]>([]);
+  const [invoiceTableD, setInvoiceTableD] = useState<Invoice[]>([]);
   const [filterInputDoc, setFilterInputDoc] = useState('');
   const [filterInputCustomerNameValue, setFilterInputCustomerNameValue] =
     useState('');
@@ -97,7 +98,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
-
   useEffect(() => {
     if (isSearchView) {
       const searchViewTable = [
@@ -190,13 +190,15 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       communicationType: communicationType,
       communicationEvent: communicationEvent,
     };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
-      setSubjectText(response.data?.subject ?? '');
-      setBodyText(response.data?.body ?? '');
-      setIsLoading(false);
-    }
+    await getCommunicationTemplate(payloadObj);
   };
+
+  useEffect(() => {
+    if (communicationTemplate.isSuccess && communicationTemplate.data) {
+      setSubjectText(communicationTemplate.data?.subject ?? '');
+      setBodyText(communicationTemplate.data?.body ?? '');
+    }
+  }, [communicationTemplate]);
 
   const handleShareClick = async (canSend = true) => {
     if (canSend) {
@@ -206,12 +208,15 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
         communicationEvent: communicationEvent,
         workspaceId: customerDetails.workspaceId,
       };
-
-      const response = await triggerShareEvent(payloadObj);
-      if (response?.status === 200) {
-        setShowModal(false);
-        setCommunicationType('EMAIL');
-        AlertMessage('Success', 'Message sent successfully', true);
+      try {
+        const response = await triggerShareEvent(payloadObj).unwrap();
+        if (response?.success) {
+          setShowModal(false);
+          setCommunicationType('EMAIL');
+          AlertMessage('Success', 'Message sent successfully', true);
+        }
+      } catch (error) {
+        console.error(error);
       }
     }
   };
@@ -259,7 +264,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                 setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
                 getSortingDirection(
                   getSortDirectionValue(sortCreatedDateTableHeader),
-                  column.id
+                  'invoiceDate'
                 );
               }}
             >
@@ -424,9 +429,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     ) : cell.column.id === 'search' ? (
                       <td
                         {...cell.getCellProps()}
-                        onClick={() => {
-                          console.log(row);
-                        }}
+                        onClick={() => {}}
                         style={{
                           borderBottom: 'none',
                           padding: '16px',
@@ -440,19 +443,25 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                             flex: 1,
                             flexDirection: 'row',
                             padding: 12,
-                            justifyContent: 'center',
                             alignItems: 'center',
+                            justifyContent: 'space-between',
                           }}
                         >
                           {MoreOptionArray2.map((value) => {
+                            const check =
+                              ['PD', 'C'].includes(
+                                //@ts-ignore
+                                cell.row.original?.invoiceStatus
+                              ) &&
+                              value.text === InvoicesMoreOptions.SEND_REMAINDER;
                             return (
                               <Popup
                                 position={'bottom right'}
                                 trigger={
                                   <TouchableOpacity
                                     style={{
-                                      marginRight: '22px',
                                       padding: '3px',
+                                      marginHorizontal: 10,
                                     }}
                                     onPress={() =>
                                       moreOptionsEventHandler(
@@ -460,8 +469,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                         row.original
                                       )
                                     }
+                                    disabled={check}
                                   >
-                                    {value.icon}
+                                    {!check ? value.icon : <View />}
                                   </TouchableOpacity>
                                 }
                                 on={'hover'}
@@ -617,10 +627,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           isShare={isShare}
           subjectText={subjectText}
           bodyText={bodyText}
-          isLoading={isLoading}
-          getInviteLink={getInviteLink}
+          isLoading={communicationTemplate.isFetching}
           setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -629,7 +637,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          updatePhone={updatePhone}
         />
       )}
     </>

@@ -1,46 +1,49 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect } from 'react-redux';
-import { IconButton, useTheme } from 'react-native-paper';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
-import {
-  userOperations,
-  hierarchyOperations,
-  workspacesOperations,
-  dispatch,
-} from '@zonofi/seller-store';
+import { useTheme } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
+import {
+  dispatch,
+  getHierarchyItems,
+  getUserData,
+  getWorkspace,
+  logOut,
+  useAppSelector,
+  useLazyGetHierarchyListQuery,
+} from '@zonofi/seller-rtk-store';
+import { NavigationService } from '@zonofi/seller-utilities';
 
-const Menu = (props) => {
-  const {
-    userfirstName,
-    mobile,
-    getHierarchyList,
-    workspaceData,
-    hierarchyList,
-  } = props;
+const Menu = () => {
   const theme = useTheme() as any;
+  const workspaceData = useAppSelector(getWorkspace);
   const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
-  const navigation = useNavigation();
-  let title = props.workspaceTitle.split(' ').join('');
-  const { userRole } = props;
+  const user = useAppSelector(getUserData);
+  const userRole = user?.role;
+  const userfirstName = user?.firstName;
+  const mobile = user?.mobile;
+  const role = workspaceData?.role;
+  const workspaceTitle = workspaceData?.spaceName || '';
+  let title = workspaceTitle.split(' ').join('');
+  const hierarchyList = getHierarchyItems();
+  const [getHierarchyList] = useLazyGetHierarchyListQuery();
 
   React.useEffect(() => {
     if (workspaceData) {
       getHierarchyList({ workspaceId: workspaceData.id });
     }
-  }, [getHierarchyList, workspaceData]);
+  }, [workspaceData]);
 
   return (
     <View style={styles['mainView']}>
       <View style={styles['container']}>
         <View>
           <Text style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}>
-            {props.workspaceTitle}
-            {userfirstName === props.workspaceTitle ? '' : '/'}
-            {userfirstName === props.workspaceTitle ? '' : userfirstName}
+            {workspaceTitle}
+            {userfirstName === workspaceTitle ? '' : '/'}
+            {userfirstName === workspaceTitle ? '' : userfirstName}
           </Text>
           <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
             +{mobile?.slice(1)}
@@ -166,7 +169,8 @@ const Menu = (props) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            dispatch(userOperations.logout());  
+            dispatch(logOut());
+            linkTo('/login');
           }}
           style={[styles['logout']]}
         >
@@ -234,22 +238,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(props.id);
-  let hierarchyList = hierarchyOperations.getHierarchyItems();
-  const workspaceTitle = workspaceData?.spaceName || '';
-  const role = workspaceData?.role;
-  return {
-    workspaceTitle,
-    role,
-    hierarchyList,
-    workspaceData,
-  };
-};
-
-const mapDispatchToProps = {
-  getHierarchyList: hierarchyOperations.getHierarchyList,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Menu);
+export default Menu;

@@ -1,10 +1,12 @@
-import { Api } from '../../lib';
+import { Api, store, updateUser } from '../../lib';
 import {
   PrincipalInvite,
   PrincipalInviteResponse,
   TeamInvite,
   TeamInviteResponse,
   AcceptInviteResponse,
+  CustomerInviteResponse,
+  PrincipalInviteObject,
 } from './model';
 
 export const inviteApi = Api.injectEndpoints({
@@ -18,6 +20,16 @@ export const inviteApi = Api.injectEndpoints({
       },
       transformResponse: (response: TeamInviteResponse) => {
         return response.teamInvites;
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          let user = store.getState().userAuth.userData;
+          user = { ...user, teamInviteId: data[0].id };
+          dispatch(updateUser(user));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     getPrincipalInvite: builder.query<PrincipalInvite[], void>({
@@ -48,6 +60,67 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerInviteDetails: builder.query<CustomerInviteResponse, string>({
+      query: (id) => ({
+        url: `invite/${id}`,
+        method: 'GET',
+      }),
+    }),
+    sendPrincipalInvite: builder.mutation<PrincipalInviteObject, any>({
+      query(arg) {
+        return {
+          url: 'send/principalinvites',
+          method: 'POST',
+          body: arg,
+        };
+      },
+      transformResponse: (data: any) => {
+        return {
+          address: null,
+          businessPAN: data.customerDetails.businessPAN,
+          companyName: data.customerDetails.companyName,
+          createdDate: data.customerDetails.createdDate,
+          customerGroups: data.customerGroup,
+          distributorCode: data.customerDetails.distributorCode,
+          gstin: data.customerDetails.gstin,
+          physicalAddress: JSON.stringify(data.customerDetails.physicalAddress),
+          postalCode: data.customerDetails.postalCode,
+          profilePic: null,
+          senderUserId: data.senderUserId,
+          senderWorkspaceId: data.senderWorkspaceId,
+          spaceName: null,
+          status: data.status,
+          success: data.success,
+          updatedDate: data.customerDetails.updatedDate,
+          workspaceMembersCount: 0,
+          name: data.customerDetails.name,
+          phone: data.phone,
+          id: data.customerDetails.inviteId,
+          stateId: data.customerDetails.stateId,
+          countryId: data.customerDetails.countryId,
+          email: data.customerDetails.email,
+          cityName: data.customerDetails.cityName,
+        };
+      },
+    }),
+    reInviteCustomer: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'customers/reinvite',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    inviteUploadedCustomer: builder.mutation<any, string>({
+      query(arg) {
+        return {
+          url: `customers/${arg}`,
+          method: 'PUT',
+          body: { status: 'P' },
+        };
+      },
+    }),
   }),
 });
 
@@ -56,4 +129,8 @@ export const {
   useLazyGetPrincipalInviteQuery,
   useAcceptTeamInviteMutation,
   useAcceptPrincipalInviteMutation,
+  useLazyGetCustomerInviteDetailsQuery,
+  useSendPrincipalInviteMutation,
+  useReInviteCustomerMutation,
+  useInviteUploadedCustomerMutation,
 } = inviteApi;

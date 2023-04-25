@@ -2,31 +2,38 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from './colors';
 import LinearGradient from 'react-native-linear-gradient';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
-import { connect } from 'react-redux';
-import {
-  userOperations,
-  paymentInvoiceOperations,
-  useAppSelector,
-  customerOperations,
-  getCustomerState,
-  onBoardingOperations,
-  dispatch,
-  clearSelectedCustomers,
-} from '@zonofi/seller-store';
 import Header from './Header';
 import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
+import { CustomerFilters } from '../Customers';
 import {
-  DocumentDownloader,
-  DocumentPickerWeb as DocumentPicker,
-} from '@zonofi/seller-helpers';
-import { envConfig } from '@zonofi/seller-helpers';
-import { FilterInputs, AppliedFiltersView } from '../InvoiceFilter';
+  dispatch,
+  useAppSelector,
+  getCustomerState,
+  getWorkspaceId,
+  useLazyGetCustomerListQuery,
+  useGetCustomerInvoicesMutation,
+  useLazyGetCustomerListSearchQuery,
+  useLazyGetCustomerPartyAccountQuery,
+  useCreateCustomerReminderMutation,
+  useSendSMSToCustomersMutation,
+  useLazyRemoveCustomerReminderQuery,
+  useLazyGetRemindersQuery,
+  useLazyGetCustomerSMSTemplateQuery,
+  clearSelectedCustomers,
+  useUploadCSVFileMutation,
+  UploadTypes,
+  getAppliedFilters,
+  StringInputItemOptions,
+  InputItem,
+  ListInputItemOptions,
+  ArithmeticOperatorInputOptions,
+  getOutStandingCustomers,
+} from '@zonofi/seller-rtk-store';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import {
@@ -38,27 +45,18 @@ import {
   ReminderHeader,
   SendTemplateModal,
 } from './Reminders';
+import {
+  downloadFile,
+  getConfigValue,
+  getCSVDocumentAsync,
+} from '@zonofi/shared';
+import { AppliedSmartFilterView } from '../SmartFilter';
 
-const Customers = (props) => {
+const Customers = () => {
   const [pageNo, setPageNo] = useState(1);
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const linkTo = useLinkTo();
-  const {
-    workspaceId,
-    getCustomerList,
-    getOutstandingCustomerList,
-    inviteViaEmail,
-    getCustomerPartyAccount,
-    getCustomerSearchList,
-    createCustomerReminder,
-    sendSMSToCustomers,
-    removeCustomerReminder,
-    getReminders,
-    getCustomerSMSTemplate,
-  } = props;
-  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
-  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [customerCode, setCustomerCode] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
@@ -66,15 +64,18 @@ const Customers = (props) => {
   const [outstandingAmount, setOutstandingAmount] = useState('');
   const [outstandingAmountOperator, setOutstandingAmountOperator] =
     useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
   const customerState = useAppSelector(getCustomerState);
   const isAllCustomersTab = customerState?.isAllCustomersTab;
-  const data = Object.values(customerState?.data);
+  const data = Object.values(customerState?.customers);
   const outstandingData = customerState?.outStandingCustomers;
   const reminderPayload = customerState?.reminderPayload;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
   const customerList = data.slice(
     startRecord - 1,
     Math.ceil(endRecord / 20) * 20
@@ -95,6 +96,23 @@ const Customers = (props) => {
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [templateBody, setTemplatebody] = useState('');
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
+  const [uploadCustomers, uploadResponse] = useUploadCSVFileMutation();
+  const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
+  const outStandingCustomers = useAppSelector(getOutStandingCustomers)
+  const [fetchOutstandingCustomerList, outstandingCustomerListRes] =
+    useGetCustomerInvoicesMutation();
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [createCustomerReminder, customerReminderRes] =
+    useCreateCustomerReminderMutation();
+  const [sendSMSToCustomers, sendSMSToCustomersRes] =
+    useSendSMSToCustomersMutation();
+  const [removeCustomerReminder, removeCustomerReminderRes] =
+    useLazyRemoveCustomerReminderQuery();
+  const [fetchCustomerSMSTemplate, customerSMSTemplateRes] =
+    useLazyGetCustomerSMSTemplateQuery();
+  const [fetchReminders] = useLazyGetRemindersQuery();
 
   useEffect(() => {
     isAllCustomersTab
@@ -135,15 +153,30 @@ const Customers = (props) => {
       workspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: 20,
+      includeWorkspaceMembers: 1,
+      includeCustomerGroupAssignments: 1,
     };
-    const response = await getCustomerList(payloadObj);
-    if (response) {
-      setIsLoading(false);
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      setTotalCount(response?.totalCount);
-    }
+    await fetchCustomerList(payloadObj);
+    setIsLoading(false);
   };
+
+  React.useEffect(() => {
+    if (customerListRes?.data) {
+      setStartRecord(customerListRes?.data?.startRecord);
+      setEndRecord(customerListRes?.data?.endRecord);
+      setTotalCount(customerListRes?.data?.totalCount);
+    }
+  }, [customerListRes?.data]);
+
+  React.useEffect(() => {
+    if (outstandingCustomerListRes?.data) {
+      setIsLoading(false);
+      setStartRecord(outstandingCustomerListRes?.data?.startRecord);
+      setEndRecord(outstandingCustomerListRes?.data?.endRecord);
+      pageNo === 1 &&
+        setTotalCount(outstandingCustomerListRes?.data?.totalRecords);
+    }
+  }, [outstandingCustomerListRes?.data]);
 
   const buildOutstandingCustomerData = async () => {
     setIsLoading(true);
@@ -177,19 +210,15 @@ const Customers = (props) => {
         outstandingAmountOperator: outstandingAmountOperator,
       };
     }
-    const response = await getOutstandingCustomerList(payloadObj);
-    if (response) {
-      setIsLoading(false);
-      setStartRecord(response?.startRecord);
-      setEndRecord(response?.endRecord);
-      pageNo === 1 && setTotalCount(response?.totalRecords);
-    }
+    await fetchOutstandingCustomerList(payloadObj);
   };
 
   const buildSearchData = async () => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
     };
     if (customerGroupId?.length > 0) {
       payloadObj = { ...payloadObj, customerGroupIds: customerGroupId };
@@ -203,11 +232,17 @@ const Customers = (props) => {
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
     }
-    const response = await getCustomerSearchList(payloadObj);
-    if (response) {
-      setIsLoading(false);
-    }
+    await fetchCustomerSearchList(payloadObj);
   };
+
+  React.useEffect(() => {
+    if (customerSearchListRes?.data) {
+      setIsLoading(false);
+      setStartRecord(customerSearchListRes?.data?.startRecord);
+      setEndRecord(customerSearchListRes?.data?.endRecord);
+      pageNo === 1 && setTotalCount(customerSearchListRes?.data?.totalCount);
+    }
+  }, [customerSearchListRes?.data]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -239,21 +274,34 @@ const Customers = (props) => {
 
   const handleCustomerUpload = async () => {
     const fileUploadResult = await pickCustomersDocuments();
+    //@ts-ignore
     if (fileUploadResult.type !== 'fail') {
-      await props.uploadCustomers(
-        {
-          files: fileUploadResult.output,
-          onSuccess: () => {},
-        },
-        'Customer'
-      );
+      //@ts-ignore
+      fileUploadResult.output.forEach(async (file) => {
+        await uploadCustomers({
+          workspaceId: workspaceId,
+          records: file.data,
+          fileName: file.name,
+          uploadType: UploadTypes.customers,
+        });
+      });
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
     }
   };
 
+  const onSuccess = () => {
+    AlertMessage('Customer Upload', 'Upload Started', true);
+  };
+
+  useEffect(() => {
+    if (uploadResponse.isSuccess) {
+      onSuccess();
+    }
+  }, [uploadResponse]);
+
   const pickCustomersDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    const result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -262,63 +310,80 @@ const Customers = (props) => {
     return result;
   };
 
-  const downloadFile = () => {
-    const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
-    DocumentDownloader.downloadFile(
+  const downloadSampleFile = () => {
+    const publicLink = getConfigValue('S3_BUCKET_PUBLIC');
+    downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
       'SampleCustomerUploadFile.csv'
     );
   };
 
   const getCustomerData = async (id: string) => {
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
     const payloadObj = {
-      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
       inviteId: id,
-      dates: ledgerDate,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
     };
 
-    getCustomerPartyAccount(payloadObj);
-  };
-
-  const appliedFilterState = (filters: FilterInputs) => {
-    const state =
-      !_.isNil(filters) &&
-      (!_.isEmpty(filters.customerCode) ||
-        !_.isEmpty(filters.mobileNumber) ||
-        filters.customers.length > 0 ||
-        filters.routes.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
-    return state;
+    fetchCustomerPartyAccount(payloadObj);
   };
 
   useEffect(() => {
     if (appliedFilters) {
-      const customerCode = !_.isEmpty(appliedFilters?.customerCode)
-        ? appliedFilters?.customerCode
+      const customerCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]
         : '';
-      const mobileNumber = !_.isEmpty(appliedFilters?.mobileNumber)
-        ? appliedFilters?.mobileNumber
+      const mobileNumber = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]
         : '';
-      const customerIds = appliedFilters?.customers?.map((x) => {
-        return x.id;
-      });
-      const customerGroupId = appliedFilters?.routes?.map((x) => {
-        return x.id;
-      });
+      const customerIds: InputItem[] =
+        appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.customers]
+          ?.filter((x) => x.selected)
+          ?.map((x) => x.id);
+      const customerGroupId: InputItem[] =
+        appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.routes]
+          ?.filter((x) => x.selected)
+          ?.map((x) => x.id);
       const outstandingAmount =
-        appliedFilters?.pendingAmount?.value === '0' &&
-        appliedFilters?.pendingAmount?.key === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.operator === 'lt'
           ? ''
-          : appliedFilters?.pendingAmount?.value;
+          : appliedFilters?.arithmeticOperatorInputItem
+          ? appliedFilters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.outstandingPayment
+            ]?.value.toString()
+          : '';
       const outstandingAmountOperator =
-        appliedFilters?.pendingAmount?.value === '0' &&
-        appliedFilters?.pendingAmount?.key === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.operator === 'lt'
           ? ''
-          : appliedFilters?.pendingAmount?.key;
+          : appliedFilters?.arithmeticOperatorInputItem
+          ? appliedFilters?.arithmeticOperatorInputItem[
+              ArithmeticOperatorInputOptions.outstandingPayment
+            ]?.operator
+          : '';
       setIsLoading(true);
       setPageNo(1);
       setCustomerGroupId(customerGroupId);
@@ -333,15 +398,25 @@ const Customers = (props) => {
           mobileNumber?.length > 0 ||
           customerCode?.length > 0
       );
+      setIsFilterApplied(
+        customerCode?.length > 0 ||
+          mobileNumber?.length > 0 ||
+          customerIds?.length > 0 ||
+          customerGroupId?.length > 0 ||
+          outstandingAmount?.length > 0
+      );
     }
   }, [appliedFilters]);
 
   const createReminder = async (payloadObject) => {
-    const response = await createCustomerReminder(payloadObject);
-    if (response?.statusCode === 200) {
+    await createCustomerReminder(payloadObject);
+  };
+
+  React.useEffect(() => {
+    if (customerReminderRes?.data?.statusCode === 200) {
       setShowReminderSuccess(true);
     }
-  };
+  }, [customerReminderRes?.data]);
 
   const deleteReminder = async () => {
     const ids = reminderPayload?.inviteIds?.map((x) => x.inviteId);
@@ -349,15 +424,18 @@ const Customers = (props) => {
       workspaceId: workspaceId,
       inviteId: ids,
     };
-    const response = await removeCustomerReminder(payloadObj);
-    if (response?.statusCode === 200) {
+    await removeCustomerReminder(payloadObj);
+  };
+
+  React.useEffect(() => {
+    if (removeCustomerReminderRes?.data?.statusCode === 200) {
       buildReminderData();
     }
-  };
+  }, [removeCustomerReminderRes?.data]);
 
   const buildReminderData = async () => {
     const payloadObj = { workspaceId: workspaceId };
-    const response = await getReminders(payloadObj);
+    await fetchReminders(payloadObj);
   };
 
   const sendSMS = async () => {
@@ -369,12 +447,15 @@ const Customers = (props) => {
       inviteIds,
       communicationType: 'SMS',
     };
-    const response = await sendSMSToCustomers(payload);
-    if (response?.statusCode === 200) {
-      dispatch(clearSelectedCustomers());
+    await sendSMSToCustomers(payload);
+  };
+
+  React.useEffect(() => {
+    if (sendSMSToCustomersRes?.data?.statusCode === 200) {
+      dispatch(clearSelectedCustomers);
       AlertMessage('Success', 'SMS sent Successfully', true);
     }
-  };
+  }, [sendSMSToCustomersRes?.data]);
 
   const getSMSTemplate = async () => {
     setIsTemplateLoading(true);
@@ -386,127 +467,141 @@ const Customers = (props) => {
       inviteId: [inviteIds[0]],
       communicationType: 'SMS',
     };
-    const response = await getCustomerSMSTemplate(payload);
-    if (response?.statusCode === 200) {
-      setTemplatebody(response?.body ?? '');
-      setIsTemplateLoading(false);
-    }
+    await fetchCustomerSMSTemplate(payload);
   };
 
+  React.useEffect(() => {
+    if (customerSMSTemplateRes?.data?.statusCode === 200) {
+      setTemplatebody(customerSMSTemplateRes?.data?.body ?? '');
+      setIsTemplateLoading(false);
+    }
+  }, [customerSMSTemplateRes?.data]);
+
   return (
-    <>
-      <LinearGradient
-        colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          width: '100%',
-          overflow: 'hidden',
-          height: '100%',
-        }}
-      >
-        {!isManageReminders ? (
+    <LinearGradient
+      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        height: '100%',
+      }}
+    >
+      {!isManageReminders ? (
+        <>
           <View style={styles.header}>
-            <ZonoMoneyHeader />
-            <Header
-              onNextPage={onNextPage}
-              onPreviousPage={onPreviousPage}
-              totalRecords={totalCount}
-              endRecord={endRecord}
-              startRecord={startRecord}
-              lastPage={lastPage}
-              pageNo={pageNo}
-              setPageNo={setPageNo}
-              screenName={'list'}
-              setSelectedFilters={setSelectedFilters}
-              workspaceId={workspaceId}
-              appliedFilters={appliedFilters}
-              isAllCustomersTab={isAllCustomersTab}
-              isSendReminder={isSendReminder}
-              setIsSendReminder={setIsSendReminder}
-              setShowReminderMethod={setShowReminderMethod}
-              isSendSMS={isSendSMS}
-              setIsSendSMS={setIsSendSMS}
-              setShowTemplateModal={setShowTemplateModal}
-              isDisabledNextButton={
-                customerState?.reminderPayload?.inviteIds?.length <= 0
-              }
-            />
-          </View>
-        ) : (
-          <ReminderHeader
-            setIsManageReminders={setIsManageReminders}
+          <ZonoMoneyHeader />
+          <Header
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            totalRecords={totalCount}
+            endRecord={endRecord}
+            startRecord={startRecord}
+            lastPage={lastPage}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            screenName={'list'}
+            workspaceId={workspaceId}
+            appliedFilters={appliedFilters}
+            isAllCustomersTab={isAllCustomersTab}
+            isSendReminder={isSendReminder}
+            setIsSendReminder={setIsSendReminder}
             setShowReminderMethod={setShowReminderMethod}
-            deleteReminder={deleteReminder}
+            isSendSMS={isSendSMS}
+            setIsSendSMS={setIsSendSMS}
+            setShowTemplateModal={setShowTemplateModal}
+            isDisabledNextButton={
+              customerState?.reminderPayload?.inviteIds?.length <= 0
+            }
           />
-        )}
-        {isLoading && (
-          <ActivityIndicator
-            color={Colors.zonoDarkGrey}
-            size={'large'}
-            style={{
-              height: '9.25vh',
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          />
-        )}
+        </View>
         <View
           style={{
-            display: isLoading ? 'none' : 'flex',
-            height: '91%',
-            width: '100%',
-          }}
-        >
-          {selectedFilters && (
-            <View style={styles.filterView}>
-              <AppliedFiltersView
-                setAppliedFilters={setAppliedFilters}
-                selectedFilters={selectedFilters}
-              />
-            </View>
-          )}
-          <View
-            style={[
-              styles.detailsContainer,
-              { height: appliedFilterState(appliedFilters) ? '95%' : '100%' },
-            ]}
-          >
-            <CustomerList
-              customersList={
-                showSearchedCustomers
-                  ? isAllCustomersTab
-                    ? searchList
-                    : outstandingData
-                  : isAllCustomersTab
-                  ? customerList
-                  : outstandingData
-              }
-              pageNo={pageNo}
-              inviteViaEmail={inviteViaEmail}
-              getCustomer={getCustomerData}
-              getCustomerList={getCustomerList}
-              isAllCustomersTab={isAllCustomersTab}
-              isSendReminder={isSendReminder}
-              isManageReminders={isManageReminders}
-              setIsManageReminders={setIsManageReminders}
-              setShowReminderMethod={setShowReminderMethod}
-            />
-          </View>
-          {customerList?.length > 0 && !isManageReminders && (
-            <CustomersFloatingNav
-              navigateToImports={navigateToCustomerImports}
-              onAddCustomerClick={onAddCustomerClick}
-              handleCustomerUpload={handleCustomerUpload}
-              downloadFile={downloadFile}
-              navigateToCustomerHelpSection={navigateToCustomerHelpSection}
-              setIsManageReminders={setIsManageReminders}
-            />
-          )}
+            marginLeft: 'auto',
+            marginRight: -90,
+            height: 40,
+          }}>
+          <CustomerFilters
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
+          />
         </View>
-        )
-      </LinearGradient>
+        </>
+      ) : (
+        <ReminderHeader
+          setIsManageReminders={setIsManageReminders}
+          setShowReminderMethod={setShowReminderMethod}
+          deleteReminder={deleteReminder}
+        />
+      )}
+      {(customerListRes.isFetching || outstandingCustomerListRes.isLoading) && (
+        <ActivityIndicator
+          color={Colors.zonoDarkGrey}
+          size={'large'}
+          style={{
+            height: '9.25vh',
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        />
+      )}
+      <View
+        style={{
+          display:
+            customerListRes.isFetching || outstandingCustomerListRes.isLoading
+              ? 'none'
+              : 'flex',
+          height: '91%',
+          width: '100%',
+        }}
+      >
+        <View style={styles.filterView}>
+          <AppliedSmartFilterView />
+        </View>
+        <View
+          style={[
+            styles.detailsContainer,
+            { height: isFilterApplied ? '87%' : '92%' },
+          ]}
+        >
+          <CustomerList
+            customersList={
+              showSearchedCustomers
+                ? isAllCustomersTab
+                  ? customerSearchListRes.data?.records ?? []
+                  : outStandingCustomers ?? []
+                : isAllCustomersTab
+                ? customerListRes.data?.records ?? []
+                : outstandingCustomerListRes.data?.customers ?? []
+            }
+            pageNo={pageNo}
+            getCustomer={getCustomerData}
+            isAllCustomersTab={isAllCustomersTab}
+            isSendReminder={isSendReminder}
+            isManageReminders={isManageReminders}
+            setIsManageReminders={setIsManageReminders}
+            setShowReminderMethod={setShowReminderMethod}
+          />
+        </View>
+        <View>
+        {customerList?.length > 0 && !isManageReminders && (
+          <CustomersFloatingNav
+            navigateToImports={navigateToCustomerImports}
+            onAddCustomerClick={onAddCustomerClick}
+            handleCustomerUpload={handleCustomerUpload}
+            downloadFile={downloadSampleFile}
+            navigateToCustomerHelpSection={navigateToCustomerHelpSection}
+            setIsManageReminders={setIsManageReminders}
+          />
+        )}
+        </View>
+      </View>
+      )
       {showReminderMethod && (
         <ReminderMethodModal
           showReminderMethod={showReminderMethod}
@@ -558,7 +653,7 @@ const Customers = (props) => {
           body={templateBody}
         />
       )}
-    </>
+    </LinearGradient>
   );
 };
 
@@ -574,26 +669,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  return {
-    //getCustomers: customerOperations.getCustomerState(state),
-    workspaceId,
-  };
-};
-
-const mapDispatchToProps = {
-  getCustomerList: customerOperations.getCustomerList,
-  getOutstandingCustomerList: customerOperations.getOutstandingCustomerList,
-  getCustomerSearchList: customerOperations.getCustomerSearchList,
-  getCustomerPartyAccount: customerOperations.getCustomerPartyAccount,
-  uploadCustomers: paymentInvoiceOperations.uploadCSVFile,
-  inviteViaEmail: onBoardingOperations.InviteViaEmail,
-  createCustomerReminder: customerOperations.createCustomerReminder,
-  sendSMSToCustomers: customerOperations.sendSMSToCustomers,
-  removeCustomerReminder: customerOperations.removeCustomerReminder,
-  getReminders: customerOperations.getReminders,
-  getCustomerSMSTemplate: customerOperations.getCustomerSMSTemplate,
-};
-export default connect(mapStateToProps, mapDispatchToProps)(Customers);
+export default Customers;

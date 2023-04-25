@@ -7,7 +7,10 @@ import {
   FulfillmentLocation,
   FulfillmentLocationResponse,
   PrincipalWorkspaceDetails,
+  ActiveOrder,
+  OrderLine,
 } from './model';
+import _ from 'lodash';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
@@ -16,7 +19,9 @@ interface OrderData {
   request: CreateOrderRequest | null;
   principalWorkspaceDetails: PrincipalWorkspaceDetails;
   fulfillmentLocations: FulfillmentLocation[] | null;
-  modifiedProductIds: string[];
+  modifiedProductIds: number[];
+  activeOrder: ActiveOrder | null;
+  cartOrderLine: OrderLine[] | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -30,6 +35,8 @@ export const initialOrderState: OrderData = {
   },
   fulfillmentLocations: null,
   modifiedProductIds: [],
+  activeOrder: null,
+  cartOrderLine: [],
 };
 
 export const ordersSlice = createSlice({
@@ -51,8 +58,12 @@ export const ordersSlice = createSlice({
     ) {
       state.principalWorkspaceDetails = action.payload;
     },
-    updateModifiedProductIds(state, action: PayloadAction<string[]>) {
+    updateModifiedProductIds(state, action: PayloadAction<number[]>) {
       state.modifiedProductIds = action.payload;
+    },
+
+    updateActiveOrder(state, action: PayloadAction<ActiveOrder>) {
+      state.activeOrder = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -74,6 +85,13 @@ export const ordersSlice = createSlice({
         ordersSlice.caseReducers.addFulfillments(state, action);
       }
     );
+
+    builder.addMatcher(
+      ordersApi.endpoints.getActiveOrder.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.updateActiveOrder(state, action);
+      }
+    );
   },
 });
 
@@ -84,15 +102,16 @@ export const {
   updatePrincipalWorkspaceDetails,
   addOrderRequest,
   updateModifiedProductIds,
+  updateActiveOrder,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
   rootState[SLICE_FEATURE_KEY];
 
-export const getActiveOrder = createSelector(
-  getOrdersSliceState,
-  (state) => state?.order
-);
+// export const getActiveOrder = createSelector(
+//   getOrdersSliceState,
+//   (state) => state?.order
+// );
 export const getPrincipalWorkspaceDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.principalWorkspaceDetails
@@ -108,4 +127,24 @@ export const getFulfillmentLocations = createSelector(
 export const getModifiedProductIds = createSelector(
   getOrdersSliceState,
   (state) => state?.modifiedProductIds
+);
+
+export const getActiveOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activeOrder
+);
+
+export const getActiveOrderLines = createSelector(
+  getOrdersSliceState,
+  (state) => _.flatMap(state?.activeOrder?.orders, 'orderLine')
+);
+
+export const getOrder = createSelector(
+  [getOrdersSliceState, (filter) => filter],
+  (state, id: number) => {
+    return {
+      order: state?.activeOrder?.orders?.find((x) => x.id === id),
+      summary: state?.activeOrder?.summary,
+    };
+  }
 );

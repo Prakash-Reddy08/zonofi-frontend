@@ -21,10 +21,7 @@ import ProductsList from '../products-list/products-list';
 import ProductSearch from '../product-search/product-search';
 import {
   useGetProductsListMutation,
-  useAddItemsToOrderMutation,
-  addProductsToOrderData,
   useAppSelector,
-  getActiveOrder,
   getSelectedScheme,
   getSelectedTab,
   Product,
@@ -34,6 +31,8 @@ import {
   updateModifiedProductsList,
   dispatch,
   ModifiedProducts,
+  useUpdateActiveOrderItemMutation,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -60,7 +59,7 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   setIsRefreshSummary,
 }) => {
   const [fetch, response] = useGetProductsListMutation();
-  const [addToOrder, addToOrderResponse] = useAddItemsToOrderMutation();
+  const [addToOrder, addToOrderResponse] = useUpdateActiveOrderItemMutation();
   const [fetchOrder] = useLazyGetOrderDetailQuery();
   const [searchKey, setSearchKey] = useState('');
   const [pageNo, setPageNo] = useState(1);
@@ -69,15 +68,15 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   const [endRecord, setEndRecord] = useState(pageSize);
   const [totalRecords, setTotalRecords] = useState(0);
   const [lastPage, setLastPage] = useState(1);
-  const order = useAppSelector(getActiveOrder);
   const selectedScheme = useAppSelector(getSelectedScheme);
   const selection = useAppSelector(getSelectedTab);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
 
   const modifiedProducts = useAppSelector(getModifiedProductsList);
   const modifiedIds =
-    modifiedProducts?.map((x: ModifiedProducts) =>
-      parseInt(x.productVariantId)
-    ) ?? [];
+    modifiedProducts?.map((x: ModifiedProducts) => x.productVariantId) ?? [];
 
   const addItem = (productIds: number[]) => {
     if (inputFormParams && setInputFormParams) {
@@ -133,13 +132,17 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
 
   const addProductsToOrder = async () => {
     await addToOrder({
-      body: { orderId: String(order?.id), lines: modifiedProducts },
-      workspaceId: workspaceId,
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+      body: {
+        customerId: principalWorkspaceDetails?.inviteId,
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+        lines: modifiedProducts,
+      },
     });
-    fetchOrder({
-      workspaceId: workspaceId,
-      orderId: order?.id ?? 0,
-    });
+    // fetchOrder({
+    //   workspaceId: workspaceId,
+    //   orderId: order?.id ?? 0,
+    // });
     onClose();
     setIsRefreshSummary && setIsRefreshSummary(true);
     navigate && navigate();

@@ -14,24 +14,20 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/seller-utilities';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
-import {
-  ekycOperations,
-  userOperations,
-  workspacesOperations,
-} from '@zonofi/seller-store';
 import { KYCStatusEnum, KYCStepStatusEnum } from '../types/enums';
+import {
+  getKycData,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 
-const EKycSummary = ({
-  setDetailsCompleted,
-  setCurrentStep,
-  ekycData,
-  workspaceData,
-}) => {
+const EKycSummary = ({ setDetailsCompleted, setCurrentStep }) => {
+  const ekycData = useAppSelector(getKycData);
+  const workspaceData = useAppSelector(getWorkspace);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
   const [failedItem, setFailedItem] = useState('');
@@ -45,15 +41,15 @@ const EKycSummary = ({
   const styles = makeStyles(colors);
 
   useEffect(() => {
-    setPan(getKycData(KYCStatusEnum.PAN)?.panNumber);
-    setAadhar(getKycData(KYCStatusEnum.AADHAR)?.aadharNumber);
-    setBank(getKycData(KYCStatusEnum.BANK)?.bankAccountNumber);
+    setPan(getEKycData(KYCStatusEnum.PAN)?.panNumber);
+    setAadhar(getEKycData(KYCStatusEnum.AADHAR)?.aadharNumber);
+    setBank(getEKycData(KYCStatusEnum.BANK)?.bankAccountNumber);
     setIsSubmitted(getPendingItems()?.length);
     setIsFailed(getFailedItem()?.length);
     setFailedItem(getFailedItem()?.[0]?.kycStepType);
   }, [ekycData]);
 
-  const getKycData = (type) => {
+  const getEKycData = (type) => {
     const data = ekycData?.kycSteps;
     const panObj = data?.filter((item) => item?.kycStepType === type);
     return panObj?.[0];
@@ -350,15 +346,4 @@ const makeStyles = (colors: any) =>
     },
   });
 
-const mapStateToProps = () => {
-  const ekycData = ekycOperations.getEkycData();
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    ekycData,
-    workspaceData,
-  };
-};
-
-export default connect(mapStateToProps, null)(EKycSummary);
+export default EKycSummary;

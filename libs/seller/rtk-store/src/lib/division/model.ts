@@ -1,3 +1,9 @@
+export interface DivisionResponse {
+  divisions: Division[];
+  status: string;
+  statusCode: number;
+}
+
 export interface Division {
   id: string;
   name: string;

@@ -1,4 +1,4 @@
-import { dispatch, updateFilterInfo } from '@zonofi/seller-store';
+import { dispatch, updateDateFilter } from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import { DayFilterOption } from '../types/enum';
 
@@ -18,7 +18,7 @@ export const DaySelectionOptionsArray = [
     },
   },
   {
-    label: DayFilterOption.Select_Date,
+    label: DayFilterOption.Date_Range,
     dateTime: {
       startDate: null,
       endDate: null,
@@ -26,33 +26,30 @@ export const DaySelectionOptionsArray = [
   },
 ];
 
-export const getFiscalDates = () => {
+export const getFiscalDates = (date = moment()) => {
   let thisFiscalStart = '';
   let thisFiscalEnd = '';
-  if (moment().quarter() >= 2) {
-    thisFiscalStart = moment()
-      .month('April')
-      .startOf('month')
-      .format('YYYY-MM-DD');
-    thisFiscalEnd = moment()
+  if (date.quarter() >= 2) {
+    thisFiscalStart = date.month('April').startOf('month').format('YYYY-MM-DD');
+    thisFiscalEnd = date
       .add(1, 'year')
       .month('March')
       .endOf('month')
       .format('YYYY-MM-DD');
   } else {
-    thisFiscalStart = moment()
+    thisFiscalStart = date
       .subtract(1, 'year')
       .month('April')
       .startOf('month')
       .format('YYYY-MM-DD');
-    thisFiscalEnd = moment().month('March').endOf('month').format('YYYY-MM-DD');
+    thisFiscalEnd = date.month('March').endOf('month').format('YYYY-MM-DD');
   }
   return { thisFiscalStart, thisFiscalEnd };
 };
 
 export const updateDateFilters = (segment, startDate, endDate, selectedId) => {
   dispatch(
-    updateFilterInfo({
+    updateDateFilter({
       segment: segment,
       startDate: startDate,
       endDate: endDate,

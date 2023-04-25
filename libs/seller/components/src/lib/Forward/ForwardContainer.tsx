@@ -9,38 +9,41 @@ import ChannelsList from './ChannelsList';
 import { isWeb, createUUID } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import moment from 'moment';
-import {
-  dispatch,
-  userOperations,
-  channelsOperations,
-  messagesOperations,
-  mediaOperations,
-  UserModel,
-  sessionOperations,
-  channelModel,
-  workspacesOperations,
-  groupOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   dispatch,
+//   userOperations,
+//   channelsOperations,
+//   messagesOperations,
+//   mediaOperations,
+//   UserModel,
+//   sessionOperations,
+//   channelModel,
+//   workspacesOperations,
+//   groupOperations,
+// } from '@zonofi/seller-store';
 import { Api } from '@zonofi/seller-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 
-interface ForwardProps {
-  channels: channelModel[];
-  navigation: any;
-  route: any;
-  userData: UserModel;
-  urlParams: any;
-  closeForwardModal: Function;
-  customerGroupData: any;
-  workspaceData: any;
-  user: any;
-  handleLeaveChannelToServer: any;
-}
+// interface ForwardProps {
+//   channels: channelModel[];
+//   navigation: any;
+//   route: any;
+//   userData: UserModel;
+//   urlParams: any;
+//   closeForwardModal: Function;
+//   customerGroupData: any;
+//   workspaceData: any;
+//   user: any;
+//   handleLeaveChannelToServer: any;
+// }
 
 const isWebPlatform = isWeb();
 
-const ForwardContainer = (props: ForwardProps) => {
+const ForwardContainer = (props) => {
   const {
     channels,
     route,
@@ -208,22 +211,22 @@ const ForwardContainer = (props: ForwardProps) => {
         // console.log('media itm', newMessage.data.items);
 
         if (response) {
-          dispatch(
-            messagesOperations.addChannelMessages({
-              channelID,
-              messages: [newMessage],
-              updateCount: true,
-            })
-          );
+          // dispatch(
+          //   messagesOperations.addChannelMessages({
+          //     channelID,
+          //     messages: [newMessage],
+          //     updateCount: true,
+          //   })
+          // );
         }
       } else {
-        dispatch(
-          messagesOperations.addChannelMessages({
-            channelID,
-            messages: [newMessage],
-            updateCount: true,
-          })
-        );
+        // dispatch(
+        //   messagesOperations.addChannelMessages({
+        //     channelID,
+        //     messages: [newMessage],
+        //     updateCount: true,
+        //   })
+        // );
       }
 
       // forwardMessages.push(newMessage);
@@ -291,12 +294,12 @@ const ForwardContainer = (props: ForwardProps) => {
             showsVerticalScrollIndicator={false}
           >
             <View style={{}}>
-              <ChannelsList
+              {/* <ChannelsList
                 channels={channels}
                 onForwardClick={onForwardClick}
                 selectedChannels={selectedChannels}
                 onChannelClicked={onChannelClicked}
-              />
+              /> */}
             </View>
           </ScrollView>
         ) : (
@@ -309,12 +312,12 @@ const ForwardContainer = (props: ForwardProps) => {
                 top: 20,
               }}
             >
-              <ChannelsList
+              {/* <ChannelsList
                 channels={channels}
                 onForwardClick={onForwardClick}
                 selectedChannels={selectedChannels}
                 onChannelClicked={onChannelClicked}
-              />
+              /> */}
             </View>
           </ScrollView>
         )}
@@ -410,21 +413,21 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = (state) => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let channels = channelsOperations.getAllChannels();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user?.workspaceId);
-  return {
-    workspaceData: workspaceData,
-    userData: user,
-    channels,
-    customerGroupData: groupOperations.getCustomerChannelItems(),
-  };
+  // let user = userOperations.getUser();
+  // //@ts-ignore
+  // let channels = channelsOperations.getAllChannels();
+  // //@ts-ignore
+  // let workspaceData = workspacesOperations.getWorkspaceById(user?.workspaceId);
+  // return {
+  //   workspaceData: workspaceData,
+  //   userData: user,
+  //   channels,
+  //   customerGroupData: groupOperations.getCustomerChannelItems(),
+  // };
 };
 
 const mapDispatchToProps = {
-  closeForwardModal: sessionOperations.writeSessionData,
+  // closeForwardModal: sessionOperations.writeSessionData,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ForwardContainer);

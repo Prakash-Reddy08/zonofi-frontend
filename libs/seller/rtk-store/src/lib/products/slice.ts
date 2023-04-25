@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { Facets, ProductVariants, Value, ModifiedProducts } from './model';
-import { Division, divisionApi } from '../division';
+import { Division, divisionApi, DivisionResponse } from '../division';
 
 export const PRODUCTS_FEATURE_KEY = 'productsData';
 
@@ -47,8 +47,8 @@ export const productsSlice = createSlice({
     ) {
       state.modifiedProductsList = action.payload;
     },
-    addDivisions(state, action: PayloadAction<Division[]>) {
-      state.divisionsList = action.payload;
+    addDivisions(state, action: PayloadAction<DivisionResponse>) {
+      state.divisionsList = action.payload.divisions;
     },
   },
   extraReducers(builder) {

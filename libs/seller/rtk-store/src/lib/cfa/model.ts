@@ -17,13 +17,12 @@ export interface CfaCustomerRequest {
 }
 
 export interface CfaCustomer {
-  workspaceId: null | string;
-  name?: string;
-  address?: null | string;
-  phone: string;
-  email: null | string;
-  customerCode: null | string;
-  userId?: string;
+  status: string;
+  statusCode: number;
+  cfas: any[];
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
 }
 
 export interface CfaRequest {
@@ -36,7 +35,9 @@ export interface CfaResponse {
   startRecord: number;
   endRecord: number;
   totalRecords: number;
-  locations: Location[];
+  cfas: Location[];
+  status: string;
+  statusCode: number;
 }
 
 export interface Location {
@@ -106,4 +107,13 @@ export interface AssignCustomerResponse {
   workspaceId: string;
   inviteId: string;
   fulfillmentLocationId: string;
+}
+
+export interface Country {
+  id: string;
+  countryCode: string;
+  name: string;
+  timeZone: any;
+  createdDate: string;
+  updatedDate: string;
 }

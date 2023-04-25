@@ -5,12 +5,15 @@ import Icon from 'react-native-vector-icons/Ionicons';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import TeamLists from './TeamLists';
-import { ISentInvites } from '@zonofi/seller-store';
 
-interface Props {
-  teamInvitesList: ISentInvites[];
-}
-const renderSwipeListView = (props: Props) => {
+// removed seller store
+
+// import { ISentInvites } from '@zonofi/seller-store';
+
+// interface Props {
+//   teamInvitesList: ISentInvites[];
+// }
+const renderSwipeListView = (props) => {
   const { teamInvitesList } = props;
 
   const onRowDidOpen = (rowKey, rowMap) => {

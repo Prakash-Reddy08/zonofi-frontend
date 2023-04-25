@@ -15,9 +15,22 @@ import {
   PaymentSummaryDetailsResponse,
   CustomerSearchRecordsResponse,
   CustomerSearchRecordsRequest,
+  Settlements,
+  SettlementRequest,
+  ReceivedPaymentsReponse,
+  ReceivedPaymentsRequest,
+  PaymentTransaction,
+  RecivedPayment,
+  UpdatePaymentResponse,
+  UpdatePaymentRequest,
+  PaymentModeGraphResponse,
+  GraphRequest,
+  CustomerTransactionsGraphResponse,
+  PaymentPreferencesResponse,
 } from './model';
-import { Api } from '../../lib';
+import { Api, updateReceivedPaymentsData } from '../../lib';
 import _ from 'lodash';
+import { getConfigValue, getQueryParams } from '@zonofi/shared';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -65,29 +78,9 @@ export const paymentApi = Api.injectEndpoints({
     }),
     getCustomerPayments: builder.mutation<PaymentsResponse, PaymentsRequest>({
       query(params: PaymentsRequest) {
-        const queryParams = Object.keys(params)
-          .map((key) => {
-            const qString: string[] = [];
-            //@ts-ignore
-            if (Array.isArray(params[key])) {
-              //@ts-ignore
-              for (let index = 0; index < params[key].length; index++) {
-                //@ts-ignore
-                const value = params[key][index];
-                qString.push(
-                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-                );
-              }
-              return qString.join('&');
-            }
-            return `${encodeURIComponent(key)}=${encodeURIComponent(
-              //@ts-ignore
-              params[key]
-            )}`;
-          })
-          .join('&');
+        const queryParams = getQueryParams(params);
         return {
-          url: `invoiceservice/payments/?${queryParams}`,
+          url: `invoiceservice/payments?${queryParams}`,
           method: 'GET',
         };
       },
@@ -96,11 +89,11 @@ export const paymentApi = Api.injectEndpoints({
       PaymentDetailsResponse,
       PaymentDetailsRequest
     >({
-      query(PaymentDetailsRequest: PaymentDetailsRequest) {
+      query(params: PaymentDetailsRequest) {
+        const queryParams = getQueryParams(params);
         return {
-          url: `invoiceservice/payments/aggregated`,
+          url: `invoiceservice/payments/aggregated?${queryParams}`,
           method: 'GET',
-          params: PaymentDetailsRequest,
         };
       },
     }),
@@ -162,6 +155,155 @@ export const paymentApi = Api.injectEndpoints({
             };
       },
     }),
+    getPaymentSettlements: builder.query<Settlements, SettlementRequest>({
+      query(arg) {
+        return {
+          url: `invoiceservice/payments/settlements`,
+          params: arg,
+          method: 'GET',
+        };
+      },
+    }),
+    getReceivedPayments: builder.query<
+      ReceivedPaymentsReponse,
+      ReceivedPaymentsRequest
+    >({
+      query(arg) {
+        const queryParams = getQueryParams(arg);
+        return {
+          url: `invoiceservice/payments/received/?${queryParams}`,
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(updateReceivedPaymentsData(data));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
+    submitReceivedPayments: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/received',
+          params: arg,
+          method: 'POST',
+        };
+      },
+    }),
+    getRecievedPaymentDetails: builder.query<
+      RecivedPayment,
+      { paymentReceivedId: string }
+    >({
+      query(arg) {
+        {
+          return {
+            url: 'invoiceservice/payments/received/details',
+            params: arg,
+            method: 'GET',
+          };
+        }
+      },
+    }),
+    cancelPayment: builder.mutation<
+      PaymentTransaction,
+      {
+        paymentTransactionId: string;
+        inviteId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/cancel',
+          params: arg,
+          method: 'POST',
+        };
+      },
+    }),
+    downloadPayments: builder.query<any, PaymentsRequest>({
+      query(params) {
+        const queryParams = getQueryParams(params);
+        return {
+          url: `invoiceservice/payments/download?${queryParams}`,
+          method: 'GET',
+          responseHandler: (response) => {
+            return response.arrayBuffer();
+          },
+        };
+      },
+    }),
+    downloadPaymentDetails: builder.query<any, string>({
+      query(arg) {
+        return {
+          url: `invoiceservice/payments/download-payment-details?paymentId=${arg}`,
+          method: 'GET',
+          responseHandler(response) {
+            return response.arrayBuffer();
+          },
+        };
+      },
+    }),
+    updatePayment: builder.mutation<
+      UpdatePaymentResponse,
+      UpdatePaymentRequest
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/edit',
+          method: 'PUT',
+          body: arg,
+        };
+      },
+    }),
+    getPaymentModeGraphData: builder.query<
+      PaymentModeGraphResponse,
+      GraphRequest
+    >({
+      query(params) {
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-daily-transanctions-by-paymentmode`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getCustomerTransactionsGraphData: builder.query<
+      CustomerTransactionsGraphResponse,
+      GraphRequest
+    >({
+      query(params) {
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}api/reports/get-daily-transanctions-by-customer`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getPaymentPreferences: builder.query<PaymentPreferencesResponse, any>({
+      query(arg) {
+        return {
+          url: `invoiceservice/settings/paymentlink/${arg?.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    updatePaymentPreferences: builder.mutation<PaymentPreferencesResponse, any>(
+      {
+        query(arg) {
+          return {
+            url: `invoiceservice/settings/paymentlink`,
+            method: 'POST',
+            body: arg,
+          };
+        },
+      }
+    ),
   }),
 });
 
@@ -178,4 +320,18 @@ export const {
   useLazyPaymentSummaryDetailsQuery,
   useGetCustomerSearchRecordsQuery,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetPaymentSettlementsQuery,
+  useLazyGetReceivedPaymentsQuery,
+  useLazyGetRecievedPaymentDetailsQuery,
+  useCancelPaymentMutation,
+  useLazyDownloadPaymentsQuery,
+  useLazyDownloadPaymentDetailsQuery,
+  useUpdatePaymentMutation,
+  useSubmitReceivedPaymentsMutation,
+  useLazyGetPaymentModeGraphDataQuery,
+  useGetPaymentModeGraphDataQuery,
+  useLazyGetCustomerTransactionsGraphDataQuery,
+  useGetCustomerTransactionsGraphDataQuery,
+  useLazyGetPaymentPreferencesQuery,
+  useUpdatePaymentPreferencesMutation,
 } = paymentApi;

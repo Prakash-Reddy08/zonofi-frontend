@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Text, TouchableOpacity, View, Modal } from 'react-native';
 import { TouchableRipple, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -6,15 +6,18 @@ import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
 import { useLinkTo } from '@react-navigation/native';
 import { GroupOperations } from '../GroupOperations';
 import { BlurView } from '../BlurView';
+import { imageTitle } from '@zonofi/seller-utilities';
+import { useInviteViaEmailMutation } from '@zonofi/seller-rtk-store';
 
 const CustomerListGrid = (props: any) => {
+  console.log(props, 'props');
   const { setInviteSuccessModal, inviteSuccessModal, onNavigationToGroup } =
     props;
+  const [inviteViaEmail, response] = useInviteViaEmailMutation();
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
@@ -43,13 +46,19 @@ const CustomerListGrid = (props: any) => {
 
   const onInviteViaEmail = async (payload) => {
     console.log('onInviteViaEmail', 12345);
-    const response = await props.inviteViaEmail(payload);
+    await inviteViaEmail(payload);
     console.log('onInviteViaEmail response', response);
-    if (response?.status === 200) {
-      setInviteSuccessModal(true);
-      // setSnackBarMessage('Customer was re-invited via Email');
-    }
+    // if (response?.status === 200) {
+    //   setInviteSuccessModal(true);
+    //   // setSnackBarMessage('Customer was re-invited via Email');
+    // }
   };
+
+  useEffect(() => {
+    if (response?.isSuccess) {
+      setInviteSuccessModal(true);
+    }
+  }, [response]);
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (

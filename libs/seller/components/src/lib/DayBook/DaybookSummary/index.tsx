@@ -1,10 +1,4 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
-import {
-  getDayBookState,
-  getUserPreferencesState,
-  SelectedDateFilterType,
-  useAppSelector,
-} from '@zonofi/seller-store';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
@@ -13,19 +7,23 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../colors';
 import { getFiscalDates } from '../helpers/helpers';
 import CircularProgress from './CircularProgress';
+import {
+  useLazyGetDaybookSummaryQuery,
+  getDateFilters,
+  SelectedDateFilterType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface DaybookSummaryProps {
   workspaceId: string;
-  getDaybookSummary: any;
 }
 
 export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
   workspaceId,
-  getDaybookSummary,
 }) => {
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+  const [fetch, response] = useLazyGetDaybookSummaryQuery();
 
   useEffect(() => {
     if (workspaceId) {
@@ -34,16 +32,18 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
   }, [workspaceId, date]);
 
   const getData = async () => {
-    const resp = await getDaybookSummary({
+    fetch({
       workspaceId: workspaceId,
-      startDate: `${getFiscalDates().thisFiscalStart} 00:00:00`,
-      endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
+      daybookSummaryRequest: {
+        startDate: `${
+          getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY')).thisFiscalStart
+        } 00:00:00`,
+        endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        )} 23:59:59`,
+      },
     });
   };
-
-  const dayBookData = useAppSelector(getDayBookState);
 
   const display = (
     title: string,
@@ -101,32 +101,18 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
         }}
       >
         <View style={{ justifyContent: 'space-between' }}>
-          {display(
-            'Total Amount',
-            dayBookData?.daybookSummary?.total ?? 0,
-            true,
-            true
-          )}
-          {display(
-            'Total Invoices',
-            dayBookData?.daybookSummary?.invoiceCount ?? 0
-          )}
+          {display('Total Amount', response?.data?.total ?? 0, true, true)}
+          {display('Total Invoices', response?.data?.invoiceCount ?? 0)}
         </View>
         <View style={styles.verticalDivider} />
         <View style={{ justifyContent: 'space-between' }}>
-          {display('Paid', dayBookData?.daybookSummary?.paid ?? 0, true)}
-          {display(
-            'Unpaid Invoices',
-            dayBookData?.daybookSummary?.unpaidInvoiceCount ?? 0
-          )}
+          {display('Paid', response?.data?.paid ?? 0, true)}
+          {display('Unpaid Invoices', response?.data?.unpaidInvoiceCount ?? 0)}
         </View>
         <View style={styles.verticalDivider} />
         <View style={{ justifyContent: 'space-between' }}>
-          {display('Unpaid', dayBookData?.daybookSummary?.unpaid ?? 0, true)}
-          {display(
-            'Due Customers',
-            dayBookData?.daybookSummary?.unpaidCustomerCount ?? 0
-          )}
+          {display('Unpaid', response?.data?.unpaid ?? 0, true)}
+          {display('Due Customers', response?.data?.unpaidCustomerCount ?? 0)}
         </View>
       </View>
       <View
@@ -140,15 +126,12 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
         <CircularProgress
           percent={
             isNaN(
-              calculatePercentage(
-                dayBookData?.daybookSummary?.unpaid,
-                dayBookData?.daybookSummary?.total
-              )
+              calculatePercentage(response?.data?.unpaid, response?.data?.total)
             )
               ? 0
               : calculatePercentage(
-                  dayBookData?.daybookSummary?.unpaid,
-                  dayBookData?.daybookSummary?.total
+                  response?.data?.unpaid,
+                  response?.data?.total
                 )
           }
         />

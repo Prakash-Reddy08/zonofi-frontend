@@ -1,18 +1,23 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
-import { InvoiceFilter } from '../../InvoiceFilter';
 import LinearGradient from 'react-native-linear-gradient';
-import { dispatch, updateSelectedTab } from '@zonofi/seller-store';
+import {
+  ArithmeticOperatorInputOptions,
+  dispatch,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  updateCustomerSelectedTab,
+} from '@zonofi/seller-rtk-store';
+import { SmartFilter } from '../../SmartFilter';
 
 const Header = (props) => {
-  let {
+  const {
     onNextPage,
     onPreviousPage,
     startRecord,
@@ -53,7 +58,7 @@ const Header = (props) => {
   };
 
   const updateSelectedListTab = (value) => {
-    dispatch(updateSelectedTab(value));
+    dispatch(updateCustomerSelectedTab(value));
   };
 
   const getPagination = () => {
@@ -75,6 +80,7 @@ const Header = (props) => {
                 ? SVGS.LeftArrowCircleIcon
                 : SVGS.LeftArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -90,6 +96,7 @@ const Header = (props) => {
                 ? SVGS.RightArrowCircleIcon
                 : SVGS.RightArrowCircleIconActive
             }
+            alt=""
           />
         </TouchableOpacity>
       </>
@@ -102,9 +109,10 @@ const Header = (props) => {
         flex: 1,
         flexDirection: 'row',
         backgroundColor: Colors.zonoPrimaryDark,
+        zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
-        width: isCustomerListPage ? '55%' : '100%',
+        width: isCustomerListPage ? '35%' : '100%',
       }}
     >
       {isCustomerListPage ? (
@@ -167,44 +175,59 @@ const Header = (props) => {
                 padding: 10,
               }}
             >
-              <InvoiceFilter
-                setSelectedFilters={setSelectedFilters}
-                workspaceID={workspaceId}
-                appliedFilters={appliedFilters}
-                screenForFilters={
-                  isAllCustomersTab ? 'customers' : 'outstanding customers'
-                }
-              />
+              {!isAllCustomersTab ? (
+                <View style={{ flexDirection: 'row' }}>
+                  <SmartFilter
+                    listInputItemOptions={[
+                      ListInputItemOptions.customers,
+                      ListInputItemOptions.routes,
+                    ]}
+                    stringInputItemOptions={[
+                      StringInputItemOptions.customerCode,
+                      StringInputItemOptions.mobileNumber,
+                    ]}
+                    arithmaticInputItemOptions={[
+                      ArithmeticOperatorInputOptions.outstandingPayment,
+                    ]}
+                  />
+                  <TouchableOpacity
+                    style={styles.setReminderStyle}
+                    onPress={() => {
+                      setIsSendReminder(true);
+                    }}
+                  >
+                    <img src={SVGS.CalendarIcon} alt="" />
+                  </TouchableOpacity>
+                  <LinearGradient
+                    colors={['#50C9FF', '#007AB2']}
+                    start={{ x: 0, y: 1 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.sendSMSStyle}
+                  >
+                    <TouchableOpacity
+                      style={styles.sendSMS}
+                      onPress={() => {
+                        setIsSendSMS(true);
+                        setIsSendReminder(true);
+                      }}
+                    >
+                      <Text style={styles.sendSMSText}>Send SMS</Text>
+                    </TouchableOpacity>
+                  </LinearGradient>
+                </View>
+              ) : (
+                <SmartFilter
+                  listInputItemOptions={[
+                    ListInputItemOptions.customers,
+                    ListInputItemOptions.routes,
+                  ]}
+                  stringInputItemOptions={[
+                    StringInputItemOptions.customerCode,
+                    StringInputItemOptions.mobileNumber,
+                  ]}
+                />
+              )}
             </View>
-            {!isAllCustomersTab && (
-              <TouchableOpacity
-                style={styles.setReminderStyle}
-                onPress={() => {
-                  setIsSendReminder(true);
-                }}
-              >
-                <img src={SVGS.CalendarIcon} />
-              </TouchableOpacity>
-            )}
-            {!isAllCustomersTab && (
-              <LinearGradient
-                colors={['#50C9FF', '#007AB2']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.sendSMSStyle}
-              >
-                <TouchableOpacity
-                  style={styles.sendSMS}
-                  onPress={() => {
-                    setIsSendSMS(true);
-                    setIsSendReminder(true);
-                  }}
-                >
-                  <Text style={styles.sendSMSText}>Send SMS</Text>
-                </TouchableOpacity>
-              </LinearGradient>
-            )}
-            {getPagination()}
           </>
         ) : (
           <>
@@ -253,7 +276,7 @@ const Header = (props) => {
                 </Text>
               </TouchableOpacity>
             </LinearGradient>
-            {getPagination()}
+            {/* {getPagination()} */}
           </>
         )
       ) : (

@@ -8,6 +8,10 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
 import {
+  useLazyGetCommunicationTemplateQuery,
+  useTriggerShareEventMutation,
+} from '@zonofi/seller-rtk-store';
+import {
   ProvideContactModal,
   ShareModal,
   CustomerData,
@@ -18,8 +22,6 @@ const InvoicesScreen = (props) => {
   const {
     inviteId,
     invoiceDetails,
-    getCommunicationTemplateData,
-    triggerShareEvent,
     setSortValue,
     sortInvoiceDateTableHeader,
     setSortInvoiceDateTableHeader,
@@ -27,9 +29,6 @@ const InvoicesScreen = (props) => {
     setSortInvoiceAmountTableHeader,
     sortCreatedDateTableHeader,
     setSortCreatedDateTableHeader,
-    getInviteLink,
-    updatePhone,
-    getCustomerDetails,
   } = props;
   const [showModal, setShowModal] = useState(false);
   const [customerDetails, setCustomerDetails] = useState<CustomerData>();
@@ -41,7 +40,10 @@ const InvoicesScreen = (props) => {
   const [bodyText, setBodyText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
-
+  const [fetchCommunicationTemplateData, templateDataRes] =
+    useLazyGetCommunicationTemplateQuery();
+  const [triggerShareEvent, triggerShareEventRes] =
+    useTriggerShareEventMutation();
   const navigation = useNavigation();
 
   const navigateDetailPage = (id) => {
@@ -84,10 +86,10 @@ const InvoicesScreen = (props) => {
       communicationType: communicationType,
       communicationEvent: communicationEvent,
     };
-    const response = await getCommunicationTemplateData(payloadObj);
-    if (response?.status === 200) {
-      setSubjectText(response.data?.subject ?? '');
-      setBodyText(response.data?.body ?? '');
+    await fetchCommunicationTemplateData(payloadObj);
+    if (templateDataRes?.isSuccess) {
+      setSubjectText(templateDataRes.data?.subject ?? '');
+      setBodyText(templateDataRes.data?.body ?? '');
       setIsLoading(false);
     }
   };
@@ -101,8 +103,8 @@ const InvoicesScreen = (props) => {
         workspaceId: customerDetails.workspaceId,
       };
 
-      const response = await triggerShareEvent(payloadObj);
-      if (response?.status === 200) {
+      await triggerShareEvent(payloadObj);
+      if (triggerShareEventRes?.isSuccess) {
         setShowModal(false);
         setCommunicationType('EMAIL');
         AlertMessage('Success', 'Message sent successfully', true);
@@ -125,19 +127,16 @@ const InvoicesScreen = (props) => {
             setSortCreatedDateTableHeader
           )}
           data={invoiceDetails ?? []}
-          isCustomer={true}
           navigation={navigateDetailPage}
           padding={15}
         />
       ) : (
-        <>
-          <View style={{ marginTop: '10%' }}>
-            <EmptyStateView
-              link={SVGS.WarningSymbol}
-              title={'At the moment, there are no invoices for the customer.'}
-            />
-          </View>
-        </>
+        <View style={{ marginTop: '10%' }}>
+          <EmptyStateView
+            link={SVGS.WarningSymbol}
+            title={'At the moment, there are no invoices for the customer.'}
+          />
+        </View>
       )}
       {showModal && (
         <ShareModal
@@ -152,9 +151,7 @@ const InvoicesScreen = (props) => {
           subjectText={subjectText}
           bodyText={bodyText}
           isLoading={isLoading}
-          getInviteLink={getInviteLink}
           setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (
@@ -163,7 +160,6 @@ const InvoicesScreen = (props) => {
           setShowModal={setShowAddNumberModal}
           handleShareClick={handleShareClick}
           customerData={customerDetails}
-          updatePhone={updatePhone}
         />
       )}
     </View>

@@ -13,17 +13,20 @@ import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { KYCStatusEnum } from '../types/enums';
 import { connect } from 'react-redux';
-import { userOperations, ekycOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations, ekycOperations } from '@zonofi/seller-store';
+import {
+  getKycData,
+  getWorkspaceId,
+  useAppSelector,
+  useSubmitKycMutation,
+} from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 
-const ConfirmEKycDetail = ({
-  setCurrentStep,
-  workspaceId,
-  submitEkycDetails,
-  ekycData,
-  setDetailsCompleted,
-}) => {
+const ConfirmEKycDetail = ({ setCurrentStep, setDetailsCompleted }) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const styles = makeStyles(colors);
@@ -32,15 +35,18 @@ const ConfirmEKycDetail = ({
   const [bank, setBank] = useState('');
   const [ifsc, setIfsc] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const ekycData = useAppSelector(getKycData);
+  const [submitEkycDetails, response] = useSubmitKycMutation();
 
   useEffect(() => {
-    setPan(getKycData(KYCStatusEnum.PAN)?.panNumber);
-    setAadhar(getKycData(KYCStatusEnum.AADHAR)?.aadharNumber);
-    setBank(getKycData(KYCStatusEnum.BANK)?.bankAccountNumber);
-    setIfsc(getKycData(KYCStatusEnum.BANK)?.IFSCCode);
+    setPan(getEKycData(KYCStatusEnum.PAN)?.panNumber);
+    setAadhar(getEKycData(KYCStatusEnum.AADHAR)?.aadharNumber);
+    setBank(getEKycData(KYCStatusEnum.BANK)?.bankAccountNumber);
+    setIfsc(getEKycData(KYCStatusEnum.BANK)?.IFSCCode);
   }, [ekycData]);
 
-  const getKycData = (type) => {
+  const getEKycData = (type) => {
     const data = ekycData?.kycSteps;
     const panObj = data?.filter((item) => item?.kycStepType === type);
     return panObj?.[0];
@@ -51,14 +57,18 @@ const ConfirmEKycDetail = ({
     const payloadObj = {
       workspaceId: workspaceId,
     };
-    const response = await submitEkycDetails(payloadObj);
-    if (response.status === 200) {
+    await submitEkycDetails(payloadObj);
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
       setDetailsCompleted(true);
       setIsLoading(false);
     } else {
       console.log('Error in posting kyc details');
     }
-  };
+  }, [response]);
+
   const detailField = (label, value, stepValue) => {
     return (
       <View style={styles.detailField}>
@@ -228,17 +238,4 @@ const makeStyles = (colors: any) =>
     },
   });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const ekycData = ekycOperations.getEkycData();
-  return {
-    workspaceId: user.workspaceId,
-    ekycData: ekycData,
-  };
-};
-
-const mapDispatchToProps = {
-  submitEkycDetails: ekycOperations.submitEkycDetails,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ConfirmEKycDetail);
+export default ConfirmEKycDetail;

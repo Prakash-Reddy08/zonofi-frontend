@@ -12,7 +12,7 @@ export const ReceivingPaymentsLayout = (props) => {
         flex: 1,
       }}
     >
-      <ReceivingPaymentsScreen {...props} />
+      <ReceivingPaymentsScreen />
     </LinearGradient>
   );
 };

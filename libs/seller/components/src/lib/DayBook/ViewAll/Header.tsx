@@ -6,12 +6,12 @@ import Popup from 'reactjs-popup';
 import DayPicker from '../DateFilter/DayPicker/DayPicker';
 import DayFilterPickerModal from '../DateFilter/DayFilterPickerModal/DayFilterPickerModal';
 import { DayFilterOption } from '../types/enum';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import {
-  getUserPreferencesState,
+  getDateFilters,
   useAppSelector,
   SelectedDateFilterType,
-} from '@zonofi/seller-store';
+} from '@zonofi/seller-rtk-store';
 import { updateDateFilters, getFiscalDates } from '../helpers/helpers';
 import moment from 'moment-timezone';
 import { ArrowBack, FileDownload } from '../../Icons';
@@ -35,11 +35,11 @@ const Header = ({ title, ...props }) => {
     'customerLedgerSummary',
   ].includes(route.name);
   const isFromDaybookPage = route?.params['isDaybook'] === true;
-  const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+  const selectedDateFilters = useAppSelector(getDateFilters);
+  const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const goBack = () => {
-    window.history.back();
+    //@ts-ignore
+    navigation?.navigate('App', { screen: 'reports' });
   };
   const navigateDaybookPage = () => {
     updateDaybookFilterInfo();
@@ -60,25 +60,28 @@ const Header = ({ title, ...props }) => {
     route.name === 'teamCollection' && props.setDateKey(true);
     updateDateFilters(
       SelectedDateFilterType.DAYBOOK,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
     updateDateFilters(
       SelectedDateFilterType.DUE_BY_CUSTOMER,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
     updateDateFilters(
       SelectedDateFilterType.DUE_BY_ROUTE,
-      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
-        'DD/MM/YYYY'
-      ),
+      moment(
+        getFiscalDates(moment(date.endDate, 'DD/MM/YYYY')).thisFiscalStart,
+        'YYYY-MM-DD'
+      ).format('DD/MM/YYYY'),
       date.endDate,
       date.type
     );
@@ -126,7 +129,6 @@ const Header = ({ title, ...props }) => {
         </TouchableOpacity>
         <Text style={styles.headerText}>{title}</Text>
       </View>
-      {/* {!isCollectionSummary && ( */}
       <View
         style={{
           display: 'flex',
@@ -137,22 +139,13 @@ const Header = ({ title, ...props }) => {
           height: '100%',
         }}
       >
-        {/* {route.name === 'outstandingByTeamMember' && (
-          <TouchableOpacity
-            onPress={() => {}}
-            disabled={true}
-            style={styles.buttonDisabledStyle}
-          >
-            {<Text style={styles.buttonText}>Send SMS</Text>}
-          </TouchableOpacity>
-        )} */}
         <Popup
           trigger={
             <View
               style={{
                 height: '56%',
                 width:
-                  props.selectedId === DayFilterOption.Select_Date
+                  props.selectedId === DayFilterOption.Date_Range
                     ? props.isTeamRoute ||
                       props.isOutstandingByRoute ||
                       props.isOutstandingByTeamMember
@@ -161,10 +154,10 @@ const Header = ({ title, ...props }) => {
                     : '19%',
               }}
             >
-              {props.selectedId === DayFilterOption.Select_Date ? (
+              {props.selectedId === DayFilterOption.Date_Range ? (
                 <DayPicker
                   placeholder={props.selectedDay}
-                  selectedId={DayFilterOption.Select_Date}
+                  selectedId={DayFilterOption.Date_Range}
                   getDateSelectedId={(dateSelectedId) => {
                     props.getDateSelectedId(dateSelectedId);
                   }}

@@ -1,20 +1,13 @@
 import React, { useState } from 'react';
 import { OrderSummaryHeader } from '@zonofi/commerce-order-stack';
-import {
-  LinearGradientCard,
-  LoadingSpinner,
-  OrderStatus,
-  Strings,
-} from '@zonofi/shared';
+import { LinearGradientCard, LoadingSpinner, Strings } from '@zonofi/shared';
 import { AddOrderButton } from '@zonofi/commerce-order-stack';
 import {
-  dispatch,
   useAppSelector,
   getToken,
   useLazyGetFulfillmentLocationsQuery,
-  addOrderRequest,
-  useCreateOrUpdateOrderMutation,
   getPrincipalWorkspaceDetails,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
@@ -23,7 +16,7 @@ import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { checkRouteType } from '@zonofi/shared';
 
 export const EmptyOrderScreen: React.FC = () => {
-  const [post, response] = useCreateOrUpdateOrderMutation();
+  const [post, response] = useUpdateActiveOrderItemMutation();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
   const navigation = useNavigation();
   const storeToken = useAppSelector(getToken);
@@ -31,9 +24,7 @@ export const EmptyOrderScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const [openModal, setOpenModal] = useState(false);
-  const routeType =  checkRouteType(
-    principalWorkspaceDetails?.type ?? ''
-  )
+  const routeType = checkRouteType(principalWorkspaceDetails?.type ?? '');
   const navigateToOrderScreen = () => {
     navigation.reset({
       // @ts-ignore
@@ -52,43 +43,20 @@ export const EmptyOrderScreen: React.FC = () => {
     navigation.navigate('orderDetails');
   };
 
-  React.useEffect(() => {
-    if (response.isSuccess) {
-      dispatch(addOrderRequest(response?.originalArgs?.body));
-    }
-  }, [response]);
-
   const fetchFulfillmentAndCreateOrder = async () => {
     await fetchLocation({
       principalWorkspaceId: principalWorkspaceDetails?.sellerId,
       inviteId: principalWorkspaceDetails?.inviteId,
     })
       .unwrap()
-      .then((val) => {
+      .then(() => {
         post({
+          sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
           body: {
-            documentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
             customerId: principalWorkspaceDetails?.inviteId,
-            status: OrderStatus.PAYMENT_AUTHORIZED,
-            fullFillmentLocationId: val?.locations?.find((x) => x.isDefault)
-              ?.id,
-            orderMetaData: {
-              refOrderNumber:
-                'testingEmptyOrder' + Math.floor(Math.random() * 486),
-              suggestedOrderNumber: 'testingBilledSug001',
-              erpOrderNumber: `${moment()
-                .format('MMM')
-                .toUpperCase()}${moment().format('YYYY')}_${Math.floor(
-                  Math.random() * 486
-                )}`,
-              erpOrderDate: moment().format('YYYY-MM-DD'),
-              generationType: 'S',
-            },
-            orderLine: [],
-            sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-            customerWorkspaceId: principalWorkspaceDetails?.customerId,
+            sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+            lines: [],
           },
-          workspaceId: principalWorkspaceDetails.sellerId,
         });
       })
       .catch((err) => console.log(err, 'error'));

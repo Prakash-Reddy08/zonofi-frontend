@@ -169,7 +169,7 @@ export interface Variant {
   sortOrder: number;
   price: number;
   facetValues: FacetValues[];
-  taxCategory: TaxCategoryList;
+  taxCategory: ProductTaxCategory;
   variantAttributes: VariantAttributes;
 }
 
@@ -232,15 +232,22 @@ export interface VariantAttributes {
   volume: number;
 }
 
-export type TaxCategoryResponse = TaxCategoryList[];
+export interface TaxCategoryResponse {
+  taxCategory: ProductTaxCategory[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  status: string;
+  statusCode: number;
+}
 
-export interface TaxCategoryList {
+export interface ProductTaxCategory {
   createdAt: string;
   updatedAt: string;
   name: string;
   isDefault: boolean;
   id: number;
-  taxRates?: TaxRate[];
+  taxRates: TaxRate[];
 }
 
 export interface TaxRate {
@@ -317,7 +324,7 @@ export interface ProductFacetFilter {
 }
 
 export interface ModifiedProducts {
-  productVariantId: string;
+  productVariantId: number;
   quantity: number;
 }
 
