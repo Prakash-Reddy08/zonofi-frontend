@@ -10,6 +10,7 @@ import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import {
   addCustomerGroups,
+  clearAppliedFilter,
   dispatch,
   getLinkedWorkspaces,
   getWorkspaceId,
@@ -55,6 +56,18 @@ const AddCustomerGroups = (props) => {
       workspaceId: workspaceId,
       groupHierarchyId: groupId,
     });
+  };
+
+  const navigateTo = (screen: string) => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('payments', {
+      screen: screen,
+    });
+    dispatch(clearAppliedFilter());
   };
 
   useEffect(() => {
@@ -117,9 +130,11 @@ const AddCustomerGroups = (props) => {
       setLoading(false);
 
       if (isWeb()) {
+        console.log('RAKSHIT909', route);
         if (route?.params?.from === 'zonomoney') {
-          window.location.reload();
-          linkTo('/admin/payments/customers/list');
+          // window.location.reload();
+          navigateTo('customers');
+          // linkTo('/admin/payments/customers/list');
         } else {
           linkTo('/admin/invites/customers');
         }
