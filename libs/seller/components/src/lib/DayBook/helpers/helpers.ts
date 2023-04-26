@@ -26,6 +26,30 @@ export const DaySelectionOptionsArray = [
   },
 ];
 
+export const DaySelectionOptionsArray1 = [
+  {
+    label: DayFilterOption.Today,
+    dateTime: {
+      startDate: moment().format('DD/MM/YYYY'),
+      endDate: moment().format('DD/MM/YYYY'),
+    },
+  },
+  {
+    label: DayFilterOption.Yesterday,
+    dateTime: {
+      startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
+    },
+  },
+  {
+    label: DayFilterOption.Select_Date,
+    dateTime: {
+      startDate: null,
+      endDate: null,
+    },
+  },
+];
+
 export const getFiscalDates = (date = moment()) => {
   let thisFiscalStart = '';
   let thisFiscalEnd = '';
