@@ -239,7 +239,10 @@ const ViewAll = ({
         </View>
       )}
       <View
-        style={[styles.detailsContainer, { height: showCards ? '72%' : '87%' }]}
+        style={[
+          styles.detailsContainer,
+          { height: showCards || isDueByRoute ? '72%' : '87%' },
+        ]}
       >
         {isLoading ? (
           <>
