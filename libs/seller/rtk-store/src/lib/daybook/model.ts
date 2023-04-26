@@ -166,6 +166,8 @@ export interface CollectionByTeamMemberRequest {
   startDate: string;
   endDate: string;
   format?: string;
+  pageNo?: number;
+  pageSize?: number;
 }
 
 export interface CollectionByTeamMember {
@@ -188,6 +190,8 @@ export interface OutstandingSummaryOfTeamMember {
   totalCustomers: number;
   totalTeamMembers: number;
   records: TeamMemberRecord[];
+  startRecord?: number;
+  endRecord?: number;
 }
 
 export interface TeamMemberRecord {
@@ -317,7 +321,8 @@ export interface CustomerLedgerSummaryReq {
   workspaceId: string;
   startDate: string;
   endDate: string;
-  pageNo: number;
+  pageNo?: number;
+  pageSize?: number;
 }
 
 export interface downloadOutstandingSummaryRequest {
