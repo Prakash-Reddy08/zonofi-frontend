@@ -16,6 +16,7 @@ import { updateDateFilters, getFiscalDates } from '../helpers/helpers';
 import moment from 'moment-timezone';
 import { ArrowBack, FileDownload } from '../../Icons';
 import { SVGS } from '../../Assets';
+import { isUndefined } from 'lodash';
 
 const Header = ({ title, ...props }) => {
   const navigation = useNavigation();
@@ -33,6 +34,13 @@ const Header = ({ title, ...props }) => {
     'outstandingByRoute',
     'outstandingByTeamMember',
     'customerLedgerSummary',
+  ].includes(route.name);
+  const isDateRangeRequired = [
+    'teamCollectionSummary',
+    'customerLedgerSummary',
+    'dueByRoute',
+    'dueByCustomerReport',
+    'teamMemberOutstandingSummary',
   ].includes(route.name);
   const isFromDaybookPage = route?.params['isDaybook'] === true;
   const selectedDateFilters = useAppSelector(getDateFilters);
@@ -179,6 +187,7 @@ const Header = ({ title, ...props }) => {
               props.getDateSelectedId(dateSelectedId);
             }}
             selectedId={props.selectedId}
+            isDateRangeRequired={isDateRangeRequired}
           />
         </Popup>
         {props.disableDownload &&
@@ -224,7 +233,9 @@ const Header = ({ title, ...props }) => {
         {props.showPagination && (
           <View style={styles.pagination}>
             <Text style={styles.totalRecordText}>
-              {`${props.startRecord}-${props.endRecord} of ${props.totalCount}`}
+              {!isUndefined(props.startRecord) && !isUndefined(props.endRecord)
+                ? `${props.startRecord}-${props.endRecord} of ${props.totalCount}`
+                : ''}
             </Text>
             <TouchableOpacity
               disabled={props.pageNo === 1 ? true : false}
