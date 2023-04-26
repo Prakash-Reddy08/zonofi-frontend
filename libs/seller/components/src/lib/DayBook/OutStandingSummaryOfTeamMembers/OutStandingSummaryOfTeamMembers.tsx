@@ -31,6 +31,8 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   const [fetch, response] = useLazyGetOutstandingSummaryOfTeamMembersQuery();
   const [download, downloadResponse] =
     useLazyDownloadTeamMemberOutstandingSummaryQuery();
+  const [pageNo, setPageNo] = useState(1);
+  const pageSize = 20;
 
   useEffect(() => {
     async function getData() {
@@ -39,13 +41,15 @@ const OutStandingSummaryOfTeamMembers = (props) => {
         startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
           .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
+        pageSize: 20,
+        pageNo: pageNo,
       });
     }
 
     if (workspaceId) {
       getData();
     }
-  }, [workspaceId, date]);
+  }, [workspaceId, date, pageNo]);
 
   useEffect(() => {
     const data = outstandingSummaryOfTeamMember?.records?.map(
@@ -403,6 +407,9 @@ const OutStandingSummaryOfTeamMembers = (props) => {
       isDownload={isDownload}
       noDataMessage={'No Outstanding Summary Of Team Members Data Found'}
       isLoading={response?.isSuccess}
+      setPageNo={setPageNo}
+      startRecord={response?.data?.startRecord ?? 0}
+      endRecord={response?.data?.endRecord ?? 0}
     />
   );
 };
