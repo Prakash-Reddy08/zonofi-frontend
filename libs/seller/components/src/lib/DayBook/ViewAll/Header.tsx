@@ -162,10 +162,10 @@ const Header = ({ title, ...props }) => {
                     : '19%',
               }}
             >
-              {props.selectedId === DayFilterOption.Date_Range ? (
+              {props.selectedId === DayFilterOption.Select_Date ? (
                 <DayPicker
                   placeholder={props.selectedDay}
-                  selectedId={DayFilterOption.Date_Range}
+                  selectedId={DayFilterOption.Select_Date}
                   getDateSelectedId={(dateSelectedId) => {
                     props.getDateSelectedId(dateSelectedId);
                   }}
