@@ -108,6 +108,10 @@ export const userSlice = createSlice({
       userApi.endpoints.loginOnBehalf.matchFulfilled,
       (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
     );
+    builder.addMatcher(
+      userApi.endpoints.regenerateToken.matchFulfilled,
+      (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
+    );
   },
 });
 

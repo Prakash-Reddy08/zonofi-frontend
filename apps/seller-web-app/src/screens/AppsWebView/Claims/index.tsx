@@ -19,7 +19,6 @@ import {
   store,
   getAllTokens,
   getAllChannels,
-  updateUserTokens,
   logOut,
   getWorkspaceId,
   getSelectedPrincipalAccount,
@@ -27,6 +26,9 @@ import {
   getUser,
   getLinkedWorkspaces,
   Api,
+  useRegenerateTokenMutation,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
 import { createUUID, envConfig } from '@zonofi/seller-helpers';
@@ -44,7 +46,9 @@ const ClaimsAppWebView = (props) => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const tokens = getAllTokens(store.getState());
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+  const [post, response] = useRegenerateTokenMutation();
 
   let linkedWorkspaceId = linkedWorkspace?.id;
   let claimId = props?.route?.params?.id;
@@ -64,11 +68,18 @@ const ClaimsAppWebView = (props) => {
   useEffect(() => {
     if (selectedPrincipal) {
       navigation.setParams({
-        id: selectedPrincipal?.id,
+        id: selectedPrincipal?.id ?? '',
       });
       setIndex((index) => index + 1);
     }
   }, [selectedPrincipal]);
+
+  useEffect(() => {
+    if (response?.error) {
+      dispatch(logOut());
+      AlertMessage('ERROR', 'Too many active sessions found. Please relogin');
+    }
+  }, [response]);
 
   useEffect(() => {
     if (isFocused) {
@@ -106,7 +117,7 @@ const ClaimsAppWebView = (props) => {
   // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
 
   let payload = {};
-  payload.token = tokens.token;
+  payload.token = accessToken;
   payload.workspaceId =
     channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
   payload.inviteId = linkedWorkspace?.inviteId;
@@ -132,22 +143,9 @@ const ClaimsAppWebView = (props) => {
     }
     if (data?.isUnauthorized) {
       setIsLoading(true);
-      Api.post('regenerate/token', tokens).then((res) => {
-        if (res?.status === 200) {
-          dispatch(
-            updateUserTokens({
-              token: res.data.token,
-              refreshToken: res.data.refreshToken,
-            })
-          );
-          setTimeout(() => setIsLoading(false), 2300);
-        } else if (res?.status === 401) {
-          dispatch(logOut());
-          AlertMessage(
-            'ERROR',
-            'Too many active sessions found. Please relogin'
-          );
-        }
+      post({
+        refreshToken: refreshToken,
+        token: accessToken,
       });
     }
     if (data?.modeType) {
@@ -168,7 +166,7 @@ const ClaimsAppWebView = (props) => {
   let URL;
   URL = `${webviewUrl}`;
   if (claimId && claimId !== 'null') {
-    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${tokens.token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
+    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${accessToken}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   }
