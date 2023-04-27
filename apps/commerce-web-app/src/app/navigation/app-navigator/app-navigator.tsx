@@ -12,6 +12,10 @@ import {
   ProductsScreen,
   PaymentDetailsScreen,
   DivisionScreen,
+  DivisionsScreen,
+  WorkspaceScreen,
+  CustomersGroupsScreen,
+  CustomersScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -66,6 +70,22 @@ export const AppNavigator = () => {
         />
         <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
         <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
+        <Route
+          path={ROUTES.CONFIG_SETTINGS_DIVISIONS_SCREEN}
+          element={<DivisionsScreen />}
+        />
+        <Route
+          path={ROUTES.CONFIG_SETTINGS_WORKSSPACE_SCREEN}
+          element={<WorkspaceScreen />}
+        />
+        <Route
+          path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_SCREEN}
+          element={<CustomersScreen />}
+        />
+        <Route
+          path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN}
+          element={<CustomersGroupsScreen />}
+        />
       </Routes>
     </BrowserRouter>
   );

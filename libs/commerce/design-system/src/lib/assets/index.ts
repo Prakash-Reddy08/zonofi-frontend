@@ -2,6 +2,7 @@ import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
+import CalendarIcon from './svgs/calendar.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import SearchIconGrey from './svgs/searchIconGrey.svg';
 import DropDown from './svgs/Dropdown.svg';
@@ -32,15 +33,20 @@ import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
 import ArrowDown from './pngs/arrowDown.png';
 import ArrowUp from './pngs/arrowUp.png';
+import FilterIcon from './svgs/FilterIcon';
+import CreateIcon from './svgs/createIcon.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  CalendarIcon: CalendarIcon,
+  CreateIcon: CreateIcon,
   SearchIcon: SearchIcon,
   DropDown: DropDown,
   Filter: Filter,
+  FilterIcon: FilterIcon,
   Sort: Sort,
   LeftArrowCircleIcon: LeftArrowCircleIcon,
   rightArrowCircleIconActive: rightArrowCircleIconActive,

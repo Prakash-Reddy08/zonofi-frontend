@@ -9,3 +9,9 @@ export * from './lib/search-modal/search-modal';
 export * from './lib/cfa-details-drawer/cfa-details-drawer';
 export * from './lib/cfa-list/cfa-list';
 export * from './lib/commerce-sales-settings-stack';
+export * from './lib/customers-groups-list/customers-groups-list'
+export * from './lib/customers-list/customers-list'
+export * from './lib/divisions-list/divisions-list';
+export * from './lib/workspace-list/workspace-list';
+export * from './lib/config-settings-header/custom-settings-header';
+export * from './lib/config-settings-drawer/config-settings-drawer';

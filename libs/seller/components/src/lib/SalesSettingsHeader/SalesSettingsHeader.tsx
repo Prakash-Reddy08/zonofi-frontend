@@ -20,15 +20,17 @@ const SalesSettingsHeader = () => {
   const navigation = useNavigation();
   const cfa = route.name === 'cfa';
   const division = route.name === 'division';
+  const configSettings = route.name === 'configSettings'
 
   const navigateTo = (screen, params = {}) => {
     navigation.navigate(screen, params);
   };
 
   const tab = (title, selected, onPress, disabled = false) => {
+    const marginLeft = title === 'CFA' ? "4%" : '26%';
     return (
       <TouchableOpacity
-        style={{ marginLeft: '26%' }}
+        style={{marginLeft}}
         onPress={onPress}
         disabled={disabled}
       >
@@ -75,6 +77,9 @@ const SalesSettingsHeader = () => {
             })}
             {tab('Division', division, () => {
               navigateTo('division');
+            })}
+            {tab('Config Settings', configSettings, () => {
+              navigateTo('configSettings');
             })}
           </View>
         </View>

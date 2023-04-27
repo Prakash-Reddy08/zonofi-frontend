@@ -5,7 +5,9 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
+  StyleProp,
   FlatList,
+  ViewStyle,
   Modal,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -31,6 +33,7 @@ export interface SelectDropDownProps {
   color?: string;
   enableSearch?: boolean;
   maxLimit?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -43,6 +46,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   color,
   enableSearch = false,
   maxLimit = 2,
+  style,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
@@ -241,6 +245,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         style={[
           styles.container,
           { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+          style,
         ]}
         onPress={toggleDropdown}
         disabled={disabled}
