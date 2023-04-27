@@ -270,11 +270,11 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               justifyContent: 'flex-start',
               color: '#9295A5',
               fontSize: 12,
-              width: '30%',
+              width: '100%',
               height: 14,
               // marginLeft: 10,
               font: 'normal normal normal 12px/15px Fira Sans',
-              textAlign: 'start',
+              textAlign: 'center',
             }}
           >
             Base UOM
@@ -286,11 +286,11 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <div
             style={{
               alignItems: 'center',
-              width: '30%',
+              width: '100%',
               display: 'flex',
               flexDirection: 'row',
               fontSize: 14,
-              justifyContent: 'flex-end',
+              justifyContent: 'center ',
               fontFamily: 'Fira Sans',
               color: data.color,
               textAlign: 'end',
@@ -311,9 +311,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'center',
-              width: '22%',
+              width: '100%',
               color: '#9295A5',
-              textAlign: 'end',
+              textAlign: 'center',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
           >
@@ -326,13 +326,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <span
             style={{
               alignItems: 'center',
-              width: '22%',
+              width: '100%',
               display: 'flex',
-              justifyContent: 'flex-end',
+              justifyContent: 'center',
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-              textAlign: 'end',
+              textAlign: 'center',
               color: data.color,
             }}
           >
@@ -351,9 +351,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              textAlign: 'start',
-              width: '32%',
+              justifyContent: 'center',
+              textAlign: 'center',
+              width: '100%',
               color: '#9295A5',
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
@@ -367,13 +367,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <div
             style={{
               alignItems: 'center',
-              width: '40%',
+              width: '100%',
               display: 'flex',
-              justifyContent: 'flex-start',
+              justifyContent: 'center',
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-              textAlign: 'start',
+              textAlign: 'center',
               // marginLeft: '12%',
               color: data.color,
             }}
@@ -608,7 +608,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             }}
           >
             {prductInACart === 0 ? (
-              <div style={{ width: '8vw' }}>
+              <div style={{ width: '100%' }}>
                 <TouchableOpacity
                   onPress={async () => {
                     await updateQuantity(data?.id, minOrderQty);
