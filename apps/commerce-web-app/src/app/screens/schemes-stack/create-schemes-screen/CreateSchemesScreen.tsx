@@ -24,11 +24,11 @@ import {
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useNavigate } from 'react-router-dom';
+import { useLinkTo } from '@react-navigation/native';
 import { ROUTES } from '../../../navigation';
 
 export const CreateSchemesScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const linkTo = useLinkTo(); 
   const [inputValues, setInputValues] = useState<CreateSchemeInputs>({
     promotionCode: '',
     name: '',
@@ -180,7 +180,7 @@ export const CreateSchemesScreen: React.FC = () => {
   ]);
 
   const goBack = () => {
-    navigate(`${ROUTES.SALES_SCHEMES_SCREEN}`);
+    linkTo(`${ROUTES.SALES_SCHEMES_SCREEN}`);
   };
 
   return (

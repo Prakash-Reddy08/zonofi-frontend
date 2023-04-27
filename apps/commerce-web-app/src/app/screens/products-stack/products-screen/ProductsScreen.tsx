@@ -20,6 +20,9 @@ import {
   useGetProductsListMutation,
   getCreateProduct,
   updateCreateProduct,
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  getWorkspace
 } from '@zonofi/seller-rtk-store';
 import { Header } from '@zonofi/commerce-design-system';
 import { View } from 'react-native';
@@ -27,27 +30,33 @@ import { View } from 'react-native';
 interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
-  const [post, submitResponse] = useGetProductsListMutation();
+  const [post, salesCustomersRes] = useGetProductsListMutation();
+  const [fetch, principalCustomersRes] = useGetProductsListMutation();
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal_ = useAppSelector(getSelectedPrincipalAccount);
   const [facets, setFacets] = useState<Facets[]>([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const editIcon = selectedPrincipal?.type === 'S';
+  const editIcon = window.location.pathname.includes('sales');
   const [molecule, setMolecule] = useState([]);
   const createProduct = useAppSelector(getCreateProduct);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
-
+  const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal_?.id
+  );
+  const submitResponse = editIcon ? salesCustomersRes : principalCustomersRes
   const getData = (filter: {
     facetFilter: ProductFacetFilter[];
     divisionIdFilter: string[];
   }) => {
     editIcon
       ? post({
-          workspaceId: selectedPrincipal?.sellerId,
+          workspaceId: workspaceData.id,
           params: {
             pageNo: pageNo,
             pageSize: pageSize,
@@ -59,8 +68,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             ...filter,
           },
         })
-      : post({
-          workspaceId: selectedPrincipal?.sellerId,
+      :  fetch({
+          workspaceId: linkedWorkspace?.principalWorkspaceId,
           params: {
             pageNo: pageNo,
             pageSize: pageSize,
@@ -225,6 +234,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 data={molecule ?? []}
                 setEditableView={setEditableView}
                 setIsOpen={setIsOpen}
+                editIcon={editIcon}
                 setSelectedId={setSelectedId}
               />
             </div>

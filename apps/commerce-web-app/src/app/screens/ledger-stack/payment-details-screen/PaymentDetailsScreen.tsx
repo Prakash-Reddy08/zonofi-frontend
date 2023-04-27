@@ -12,12 +12,12 @@ import {
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { useNavigation } from '@react-navigation/native';
 import { Header } from '@zonofi/commerce-design-system';
-import { ROUTES } from '../../../navigation';
 
 export const PaymentDetailsScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const navigation = useNavigation();
   const [searchParams] = useSearchParams();
   const paymentId = searchParams.get('paymentId');
   const principalWorkspaceDetails = useAppSelector(
@@ -43,12 +43,15 @@ export const PaymentDetailsScreen: React.FC = () => {
       <Header
         title={Strings.PAYMENT_DETAIL}
         navBack={() =>
-          navigate(
-            checkSales
-              ? `${ROUTES.SALES_LEDGER_SCREEN}`
-              : `${ROUTES.PRINCIPAL_LEDGER_SCREEN}`
-          )
-        }
+          {navigation.reset({
+            // @ts-ignore
+            routes: [{ name: principalWorkspaceDetails?.type }],
+          });
+          //@ts-ignore
+          navigation.navigate(checkSales
+            ? 'ledgers'
+            : 'ledger')
+        }}
         totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
         allowDateFilter={false}
         allowFilter={false}

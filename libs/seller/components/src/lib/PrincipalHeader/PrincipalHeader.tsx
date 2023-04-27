@@ -41,6 +41,7 @@ const PrincipalHeader = ({ disable = false }) => {
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder', 'orderDetails'];
+  const ledgerApp = route.name === 'ledger' || route.name === 'ledgerDetails'
   const ordersApp = orderStack.includes(route.name);
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
@@ -192,15 +193,14 @@ const PrincipalHeader = ({ disable = false }) => {
                   style={[
                     fonts.regular,
                     fontSize.p1,
-
                     fonts.bold,
-                    route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                    ledgerApp ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Ledger
                 </Text>
-                {route.name === 'ledger' && (
+                {ledgerApp && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,
@@ -309,13 +309,13 @@ const PrincipalHeader = ({ disable = false }) => {
                     fontSize.p1,
 
                     fonts.bold,
-                    route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                    ledgerApp ? styles.selectedTab : styles.tab,
                     styles.paddingLeftTwenty,
                   ]}
                 >
                   Ledger
                 </Text>
-                {route.name === 'ledger' && (
+                {ledgerApp && (
                   <View
                     style={[
                       styles.selectedTabHighlighter,

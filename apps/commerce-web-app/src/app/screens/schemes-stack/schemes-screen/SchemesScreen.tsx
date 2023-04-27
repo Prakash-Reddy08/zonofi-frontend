@@ -20,7 +20,7 @@ import {
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
+import { useLinkTo } from '@react-navigation/native'; 
 import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
 
@@ -30,7 +30,7 @@ const Filters = [
 ];
 
 export const SchemesScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const linkTo = useLinkTo()
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
@@ -142,7 +142,7 @@ export const SchemesScreen: React.FC = () => {
           ]}
           onPressItem={() => {
             setOpenOptions(!openOptions);
-            navigate(ROUTES.CREATE_SCHEMES_SCREEN);
+            linkTo(ROUTES.CREATE_SCHEMES_SCREEN);
           }}
           onPressMain={() => setOpenOptions(!openOptions)}
           onPressBackdrop={() => setOpenOptions(false)}

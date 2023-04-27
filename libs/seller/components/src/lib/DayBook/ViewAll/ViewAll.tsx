@@ -88,6 +88,7 @@ const ViewAll = ({
     >
       <View style={styles.header}>
         <Header
+          goBack={props?.goBack}
           title={title}
           getDateSelectedId={(dateSelectedId) => {
             isTeamRoute && props.setDateKey(true);

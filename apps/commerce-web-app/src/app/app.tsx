@@ -11,6 +11,7 @@ import {
   useLazyGetUserQuery,
   updateSelectedFilters,
 } from '@zonofi/seller-rtk-store';
+import { useRoute } from '@react-navigation/native';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
@@ -28,6 +29,7 @@ const App = ({
 }) => {
   // const [fetchUser] = useLazyGetUserQuery();
   const tokenValue = useAppSelector(getToken);
+  const route = useRoute()
 
   React.useEffect(() => {
     if (token) {
@@ -40,9 +42,10 @@ const App = ({
       dispatch(updateSelectedFilters(appliedFilters));
     }
   }, [appliedFilters]);
-
+  console.log('principalWorkspaceId')
   React.useEffect(() => {
     if (principalWorkspaceId) {
+      console.log('principalWorkspaceId', principalWorkspaceId)
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: principalWorkspaceId,
@@ -53,7 +56,7 @@ const App = ({
         })
       );
     }
-  }, [principalWorkspaceId]);
+  }, [principalWorkspaceId, route.name]);
 
   // React.useEffect(() => {
   //   if (tokenValue) fetchUser();

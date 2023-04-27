@@ -41,10 +41,16 @@ const SalesHeader = ({ disable = false }) => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder', 'orderDetails'];
+  const orderStack = [
+    'order',
+    'orders',
+    'orderApp',
+    'emptyOrder',
+    'orderDetails',
+  ];
   const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
-  const ledger = route.name === 'ledgers';
+  const ledger = route.name === 'ledgers' || route.name === 'ledgerDetails';
   const invoices = route.name === 'invoices';
   const customers = route.name === 'list';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);

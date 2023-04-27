@@ -33,6 +33,7 @@ export interface ProductsDisplayListProps {
   setIsOpen: (state: boolean) => void;
   setEditableView: (state: boolean) => void;
   setSelectedId: (id: number) => void;
+  editIcon?: boolean;
 }
 
 interface ProductQnty {
@@ -48,8 +49,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   setIsOpen,
   setEditableView,
   setSelectedId,
+  editIcon
 }) => {
-  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
   const [post, response] = useUpdateActiveOrderItemMutation();

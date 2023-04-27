@@ -33,7 +33,7 @@ const Reports = () => {
         <View style={styles.section}>
           <Text style={styles.heading}>Collection Reports</Text>
           <View style={styles.buttonContainer}>
-            {renderButton('Collection by team members', () => {
+            {renderButton('Collection by team members', () => {          
               linkTo('/admin/payments/daybook/teamCollection?isDaybook=false');
             })}
             {renderButton(

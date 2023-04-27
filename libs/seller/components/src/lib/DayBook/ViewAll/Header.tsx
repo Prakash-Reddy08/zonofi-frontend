@@ -16,6 +16,7 @@ import { updateDateFilters, getFiscalDates } from '../helpers/helpers';
 import moment from 'moment-timezone';
 import { ArrowBack, FileDownload } from '../../Icons';
 import { SVGS } from '../../Assets';
+import _ from 'lodash';
 
 const Header = ({ title, ...props }) => {
   const navigation = useNavigation();
@@ -122,7 +123,10 @@ const Header = ({ title, ...props }) => {
       <View style={styles.titleContainer}>
         <TouchableOpacity
           onPress={() => {
-            isSummary ? goBack() : navigateDaybookPage();
+            isSummary ? 
+            !_.isUndefined(props?.goBack) ? props?.goBack()
+            : goBack() 
+            : navigateDaybookPage();
           }}
         >
           <ArrowBack color={Colors.zonoWhite} />

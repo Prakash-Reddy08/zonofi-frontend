@@ -1,19 +1,20 @@
 import { dispatch, updateAppParams } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { useRoute } from '@react-navigation/native';
 
 export const LoadingScreen: React.FC = () => {
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const Route = useRoute()
 
+  const [searchParams] = useSearchParams();
   React.useEffect(() => {
     dispatch(
       updateAppParams({
-        route: location?.pathname?.split('/').pop(),
+        route: Route.name,
         queryParams: searchParams.get('oid'),
       })
     );
-  }, [location]);
+  }, [Route.name]);
 
   return null;
 };

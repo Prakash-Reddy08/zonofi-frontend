@@ -22,10 +22,9 @@ import {
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
+import { useNavigation } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC = () => {
-  const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const [fetchCustomers, customersResponse] =
@@ -45,13 +44,16 @@ export const LedgerScreen: React.FC = () => {
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
+  const navigation = useNavigation()
 
   const navigateToPaymentDetails = (id: string) => {
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type
-      )}/ledger/details?paymentId=${id}`
-    );
+    navigation.reset({
+      // @ts-ignore
+      routes: [{ name: principalWorkspaceDetails?.type }],
+    });
+
+    // @ts-ignore
+    navigation.navigate('ledgerDetails', {paymentId: id});
   };
 
   useEffect(() => {

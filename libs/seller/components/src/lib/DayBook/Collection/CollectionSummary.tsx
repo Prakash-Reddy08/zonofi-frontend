@@ -29,6 +29,7 @@ import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePi
 import ReactTable from '../../ReactTable';
 import { getMapOfPaymentsModeCode, PaymentModeObj } from '../../Payments';
 import { downloadText } from '@zonofi/shared';
+import { useLinkTo } from '@react-navigation/native';
 
 const borderColors = [
   Colors.zonoMellowYellow,
@@ -44,6 +45,7 @@ const borderColors = [
 
 const CollectionSummary = () => {
   const route = useRoute();
+  const linkTo = useLinkTo();
   const navigation = useNavigation();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
@@ -407,6 +409,9 @@ const CollectionSummary = () => {
       <View style={styles.header}>
         <Header
           title={'Team Member Collection Summary'}
+          goBack = {() => {
+            linkTo('/admin/payments/daybook/teamCollection?isDaybook=false');
+          }}
           getDateSelectedId={(dateSelectedId) => {
             getDateFilter(
               dateSelectedId,

@@ -99,6 +99,16 @@ const SalesNavigator = () => {
         }}
       />
       <Sales.Screen
+        name="ledgerDetails"
+        component={CommerceLedger}
+        initialParams={{
+          salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
+        }}
+      />
+      <Sales.Screen
         name="orders"
         component={CommerceOrderAppWebView}
         initialParams={{

@@ -81,13 +81,11 @@ const CommerceProducts: React.FC = () => {
           <CommerceWebApp
             token={token}
             clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-            //@ts-ignore
-            transactionType={route?.params?.salesPage ? 'S' : 'P'}
+            transactionType={window.location.pathname.includes('sales') ? 'S' : 'P'}
             inviteId={selectedPrincipal?.inviteId}
             principalId={selectedPrincipal?.id}
             principalWorkspaceId={
-              //@ts-ignore
-              route?.params?.salesPage
+              window.location.pathname.includes('sales')
                 ? workspaceData?.id
                 : linkedWorkspace?.principalWorkspaceId
             }

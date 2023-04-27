@@ -24,6 +24,7 @@ import {
 } from '../../Invoices';
 import { SVGS } from '../../Assets';
 import { downloadText } from '@zonofi/shared';
+import { useLinkTo } from '@react-navigation/native';
 
 const OutStandingByRoute = () => {
   const route = useRoute();
@@ -40,6 +41,7 @@ const OutStandingByRoute = () => {
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
   const [pageNo, setPageNo] = useState(1);
+  const linkTo = useLinkTo();
   const [show, setShow] = useState({
     due: false,
     invoice: false,
@@ -711,6 +713,9 @@ const OutStandingByRoute = () => {
       columns={columns}
       data={response?.data?.invoices ?? []}
       title={'Outstanding by route'}
+      goBack={() => {
+        linkTo('/admin/payments/daybook/dueByRoute?isDaybook=false')
+      }}
       navigation={() => {}}
       startRecord={startRecord}
       endRecord={endRecord}

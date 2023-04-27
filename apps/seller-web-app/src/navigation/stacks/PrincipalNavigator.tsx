@@ -69,6 +69,13 @@ const PrincipalsNavigator = () => {
             }}
           />
           <Principal.Screen
+            name="ledgerDetails"
+            component={CommerceLedger}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+          />
+          <Principal.Screen
             name="checkBook"
             component={ChequeBookDetailsWeb}
             initialParams={{

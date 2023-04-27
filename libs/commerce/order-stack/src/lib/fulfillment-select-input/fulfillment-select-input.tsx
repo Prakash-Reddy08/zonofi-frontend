@@ -88,7 +88,6 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = ({
     <SelectDropDown
       optionList={fulfillmentList}
       title={Strings.CFA_SELECTED}
-      disabled={status}
       initialValue={fulfillmentList.filter((x) => x.id === id)}
       onSelect={onItemPress}
       disabled={orderDetails?.status !== 'PaymentAuthorized'}

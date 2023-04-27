@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
+import { ROUTES } from '../../../navigation';
 import {
   useAppSelector,
   useLazyListOrdersQuery,
@@ -159,7 +160,8 @@ export const OrderScreen: React.FC = () => {
           ]}
           onPressItem={() => {
             setOpenOptions(!openOptions);
-            navigate(ROUTES.EMPTY_ORDERS_SCREEN);
+            // @ts-ignore
+            navigation.navigate(ROUTES.EMPTY_ORDERS_SCREEN);
           }}
           onPressMain={() => setOpenOptions(!openOptions)}
           onPressBackdrop={() => setOpenOptions(false)}

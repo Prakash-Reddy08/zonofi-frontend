@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { CardName, ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import {
   getDateFilters,
   useLazyGetOutstandingRouteSummaryQuery,
@@ -28,6 +28,7 @@ import { downloadText } from '@zonofi/shared';
 const TeamMemberOutstanding = () => {
   const route = useRoute();
   const navigation = useNavigation();
+  const linkTo = useLinkTo();
   // const customerState = useAppSelector(getCustomerState);
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
@@ -685,6 +686,11 @@ const TeamMemberOutstanding = () => {
       columns={columns}
       data={response?.data?.invoices ?? []}
       title={'Outstanding by team member'}
+      goBack={() => {
+        linkTo(
+          `/admin/payments/daybook/teamMemberOutstandingSummary?isDaybook=false`
+        );
+      }}
       navigation={() => {}}
       startRecord={startRecord}
       endRecord={endRecord}

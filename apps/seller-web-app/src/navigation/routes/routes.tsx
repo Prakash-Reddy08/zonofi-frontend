@@ -404,7 +404,9 @@ const linking = {
               },
               ledger: {
                 path: 'ledger',
-                screens: { details: { path: 'details' } },
+              },
+              ledgerDetails: {
+                path: 'ledgerDetails',
               },
               products: {
                 path: 'products',
@@ -438,6 +440,9 @@ const linking = {
                   },
                   ledger: {
                     path: 'ledger',
+                  },
+                  ledgerDetails: {
+                    path: 'ledgerDetails',
                   },
                   invoice: {
                     path: 'invoice',
