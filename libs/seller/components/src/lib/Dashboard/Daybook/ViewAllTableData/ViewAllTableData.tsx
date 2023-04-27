@@ -319,6 +319,10 @@ const ViewAllTableData = () => {
     // setSmsLoading(false);
   };
 
+  useEffect(() => {
+    if (showTemplateModal) getCommunicationMessageData();
+  }, [showTemplateModal]);
+
   const getCommunicationMessageData = async () => {
     setIsTemplateLoading(true);
     const invoiceIds = selectState
@@ -337,6 +341,7 @@ const ViewAllTableData = () => {
       communicationEvent: 'REMINDER',
     };
     await getCommunicationTemplateData(payloadObj);
+    console.log('RAKSHIT IS HERE!!', communicationTemplate);
     if (communicationTemplate.isSuccess) {
       setTemplatebody(communicationTemplate.data?.body ?? '');
       setIsTemplateLoading(false);

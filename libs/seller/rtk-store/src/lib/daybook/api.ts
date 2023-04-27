@@ -170,6 +170,9 @@ export const daybookApi = Api.injectEndpoints({
           )}reports/daybook/dueOfTeamMember/download`,
           method: 'GET',
           params: params,
+          responseHandler: (response) => {
+            return response.arrayBuffer();
+          },
         };
       },
     }),
