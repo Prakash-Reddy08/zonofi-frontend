@@ -130,11 +130,8 @@ const AddCustomerGroups = (props) => {
       setLoading(false);
 
       if (isWeb()) {
-        console.log('RAKSHIT909', route);
         if (route?.params?.from === 'zonomoney') {
-          // window.location.reload();
           navigateTo('customers');
-          // linkTo('/admin/payments/customers/list');
         } else {
           linkTo('/admin/invites/customers');
         }

@@ -2,8 +2,8 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from '../DateSelectionOption/DateSelectionOpen';
 import {
-  DaySelectionOptionsArray,
-  DaySelectionOptionsArray1,
+  DateRangeSelectionOptionsArray,
+  DateSelctionOptionArray,
 } from '../../helpers/helpers';
 import { isUndefined } from 'lodash';
 
@@ -20,9 +20,8 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
 }) => {
   return (
     <View style={{ flexDirection: 'column' }}>
-      {console.log('RAKSHITisDateRangeRequired', isDateRangeRequired)}
       {!isUndefined(isDateRangeRequired) && isDateRangeRequired
-        ? DaySelectionOptionsArray1.map((value) => {
+        ? DateSelctionOptionArray.map((value) => {
             return (
               <TouchableOpacity
                 onPress={() => {
@@ -37,7 +36,7 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
               </TouchableOpacity>
             );
           })
-        : DaySelectionOptionsArray.map((value) => {
+        : DateRangeSelectionOptionsArray.map((value) => {
             return (
               <TouchableOpacity
                 onPress={() => {

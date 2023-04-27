@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from '../DateSelectionOption/DateSelectionOpen';
-import { DaySelectionOptionsArray } from '../../../DayBook/helpers/helpers';
+import { DateRangeSelectionOptionsArray } from '../../../DayBook/helpers/helpers';
 
 interface DaySelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;
@@ -14,7 +14,7 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
 }) => {
   return (
     <View style={{ flexDirection: 'column' }}>
-      {DaySelectionOptionsArray.map((value) => {
+      {DateRangeSelectionOptionsArray.map((value) => {
         return (
           <TouchableOpacity
             onPress={() => {

@@ -2,7 +2,7 @@ import { dispatch, updateDateFilter } from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import { DayFilterOption } from '../types/enum';
 
-export const DaySelectionOptionsArray = [
+export const DateRangeSelectionOptionsArray = [
   {
     label: DayFilterOption.Today,
     dateTime: {
@@ -26,7 +26,7 @@ export const DaySelectionOptionsArray = [
   },
 ];
 
-export const DaySelectionOptionsArray1 = [
+export const DateSelctionOptionArray = [
   {
     label: DayFilterOption.Today,
     dateTime: {
