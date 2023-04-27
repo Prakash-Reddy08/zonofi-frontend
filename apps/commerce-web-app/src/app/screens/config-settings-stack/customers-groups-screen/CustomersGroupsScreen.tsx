@@ -119,9 +119,9 @@ export const CustomersGroupsScreen: React.FC = () => {
       setData(data);
     }
   }, [customerGroupsResponse]);
-  let data_ = searchData?.length > 0 ? searchData : data
+  let data_ = searchData?.length > 0 ? searchData : data;
   if (!data_) {
-    data_ = []
+    data_ = [];
   }
 
   return (
@@ -150,10 +150,7 @@ export const CustomersGroupsScreen: React.FC = () => {
             filterData={filterData}
           />
           <View style={{ height: '90%' }}>
-            <CustomersGroupsList
-              data={data_}
-              onOpenDrawer={onOpenDrawer}
-            />
+            <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
           </View>
           <ConfigSettingsDrawer
             open={open}
