@@ -45,8 +45,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
             selectedId === InvoicesDateFilterOption.Date_Range
               ? RFPercentage(1)
               : 15,
-          marginRight:
-            selectedId === InvoicesDateFilterOption.Date_Range ? '15%' : 0,
+          marginRight: 0,
         }}
       >
         {placeholder}

@@ -15,6 +15,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../Assets';
 import { Invoice } from '@zonofi/seller-rtk-store';
+import { View } from 'react-native';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -351,6 +352,10 @@ export const SalesInvoiceTableColumns = (
             }}
           >
             {MoreOptionArray2.map((value) => {
+              const check = ['PD', 'C'].includes(
+                //@ts-ignore
+                data?.invoiceStatus
+              );
               return (
                 <Popup
                   position={'bottom right'}
@@ -366,9 +371,10 @@ export const SalesInvoiceTableColumns = (
                         moreOptionsEventHandler(value.text, data);
                       }}
                     >
-                      {value.icon}
+                      {!check ? value.icon : <View />}
                     </a>
                   }
+                  disabled={check}
                   on={'hover'}
                 >
                   <div
