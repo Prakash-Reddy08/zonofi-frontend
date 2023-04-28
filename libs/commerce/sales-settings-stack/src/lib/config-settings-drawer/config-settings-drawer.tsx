@@ -46,6 +46,14 @@ export interface configSettings {
   dropDownValues: dropDown[];
   isEdit: boolean;
 }
+export enum ConfigModule {
+  CATALOGUE = 'Catalogue',
+  PROMOTIONS = 'Promotions',
+  ORDER = 'Order',
+  INVOICE = 'Invoice',
+  CUSTOMER = 'Customer',
+  TAX = 'Tax',
+}
 
 export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   open,
@@ -63,8 +71,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   });
   const [dateType, setDateType] = useState('');
   const scrollViewRef = useRef() as any;
-  const options = ['Order', 'Promotions', 'Catalogue', 'Payment'];
-  const [module, setModule] = useState(options[1]);
+  const options = ['Order', 'Promotions', 'Catalogue', 'Invoice', 'Customer', 'Tax'];
+  const [module, setModule] = useState(options[0]);
 
   useEffect(() => {
     setConfigSettingsList(generateSettings());
