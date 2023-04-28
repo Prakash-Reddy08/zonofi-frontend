@@ -74,7 +74,7 @@ export default (props) => {
         title="* Enter Mobile Number"
         isMobileNumber
         countryCode={
-          customerMobile
+          !customerMobile
             ? customerMobile.slice(0, customerMobile.length - 11)
             : '091'
         }
