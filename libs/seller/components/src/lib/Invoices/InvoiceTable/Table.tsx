@@ -448,12 +448,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                           }}
                         >
                           {MoreOptionArray2.map((value) => {
-                            const check =
-                              ['PD', 'C'].includes(
-                                //@ts-ignore
-                                cell.row.original?.invoiceStatus
-                              ) &&
-                              value.text === InvoicesMoreOptions.SEND_REMAINDER;
+                            const check = ['PD', 'C'].includes(
+                              //@ts-ignore
+                              cell.row.original?.invoiceStatus
+                            );
                             return (
                               <Popup
                                 position={'bottom right'}

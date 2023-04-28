@@ -7,6 +7,7 @@ import {
   FCMTokenRequest,
   FCMTokenResponse,
   loginOnBehalfRequest,
+  UserTokens,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -65,6 +66,18 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    regenerateToken: build.mutation<
+      UserTokens,
+      { refreshToken: string; token: string }
+    >({
+      query(arg) {
+        return {
+          url: 'regenerate/token',
+          body: arg,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 
   overrideExisting: true,
@@ -78,4 +91,5 @@ export const {
   useGetUserQuery,
   useLoginOnBehalfMutation,
   useUpdateUserMutation,
+  useRegenerateTokenMutation,
 } = userApi;
