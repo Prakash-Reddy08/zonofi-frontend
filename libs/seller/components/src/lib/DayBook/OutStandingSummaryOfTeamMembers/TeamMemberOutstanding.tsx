@@ -14,6 +14,9 @@ import {
   useLazyDownloadOutstandingSummaryQuery,
   updateInviteId,
   dispatch,
+  getCustomerState,
+  useLazyGetCustomerListQuery,
+  useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -134,13 +137,28 @@ const TeamMemberOutstanding = () => {
     });
   };
 
-  const handleClickCustomer = (inviteId) => {
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const customerState = useAppSelector(getCustomerState);
+
+  const handleClickCustomer = async (inviteId) => {
     dispatch(updateInviteId(inviteId));
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
+    await getCustomerList({
+      workspaceId: workspaceId,
     });
-    //@ts-ignore
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: inviteId,
+      startDate: ledgerDate.startDate,
+      endDate: ledgerDate.endDate,
+    };
+    await getCustomerPartyAccount(payloadObj);
+
+    // @ts-ignore
     navigation.navigate('customers', {
       screen: 'profile',
     });
@@ -337,35 +355,6 @@ const TeamMemberOutstanding = () => {
           );
         },
         accessor: (data) => {
-          // const handleClickCustomer = (inviteId, customerName) => {
-          //   dispatch(updateInviteId(inviteId));
-          //   dispatch(
-          //     getCustomerSearchList({
-          //       workspaceId: workspaceId,
-          //       searchKey: customerName,
-          //     })
-          //   );
-          //   let ledgerDate = {
-          //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
-          //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-          //   };
-          //   const payloadObj = {
-          //     workspaceId: workspaceId,
-          //     inviteId: inviteId,
-          //     dates: ledgerDate,
-          //   };
-
-          //   dispatch(getCustomerPartyAccount(payloadObj));
-
-          //   navigation.reset({
-          //     //@ts-ignore
-          //     routes: [{ name: 'payments' }],
-          //   });
-          //   //@ts-ignore
-          //   navigation.navigate('customers', {
-          //     screen: 'profile',
-          //   });
-          // };
           return (
             <div
               style={{

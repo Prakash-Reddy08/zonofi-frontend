@@ -91,19 +91,21 @@ const PrincipalSelectionScreen = () => {
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
-              <PrincipalCard
-                principal={principal}
-                summary={
-                  principalData?.length > 0
-                    ? principalData?.find(
-                        (x) =>
-                          x?.workspaceId === principal?.principalWorkspaceId
-                      )
-                    : undefined
-                }
-                isLoading={isLoading}
-                navigateTo={navigateTo}
-              />
+              <View style={{ width: '33%', padding: '1%' }}>
+                <PrincipalCard
+                  principal={principal}
+                  summary={
+                    principalData?.length > 0
+                      ? principalData?.find(
+                          (x) =>
+                            x?.workspaceId === principal?.principalWorkspaceId
+                        )
+                      : undefined
+                  }
+                  isLoading={isLoading}
+                  navigateTo={navigateTo}
+                />
+              </View>
             );
           })}
         </View>

@@ -1,23 +1,20 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import moment from 'moment-timezone';
-
 import {
   getCustomerState,
+  getInviteId,
   useAppSelector,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 import { useLinkTo } from '@react-navigation/native';
 import { currencyFormat } from '@zonofi/seller-helpers';
 
-const Details = (props) => {
+const Details = () => {
   const linkTo = useLinkTo();
   const customerState = useAppSelector(getCustomerState);
-
-  const selectedId = customerState?.inviteId;
+  const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
   const customer = customerState?.customers[selectedId];
 
   const editProfile = () => {
@@ -219,6 +216,5 @@ const styles = EStyleSheet.create({
     letterSpacing: 1,
   },
 });
-
 
 export default Details;

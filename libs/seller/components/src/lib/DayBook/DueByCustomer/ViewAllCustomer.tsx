@@ -15,6 +15,9 @@ import {
   getWorkspaceId,
   dispatch,
   updateInviteId,
+  getCustomerState,
+  useLazyGetCustomerListQuery,
+  useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
@@ -136,48 +139,33 @@ const ViewAllCustomer = () => {
       />
     );
   };
-  const handleClickCustomer = (inviteId) => {
-    dispatch(updateInviteId(inviteId));
 
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const customerState = useAppSelector(getCustomerState);
+
+  const handleClickCustomer = async (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    await getCustomerList({
+      workspaceId: workspaceId,
     });
-    //@ts-ignore
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: inviteId,
+      startDate: ledgerDate.startDate,
+      endDate: ledgerDate.endDate,
+    };
+    await getCustomerPartyAccount(payloadObj);
+
+    // @ts-ignore
     navigation.navigate('customers', {
       screen: 'profile',
     });
   };
-
-  // const handleClickCustomer = (inviteId, customerName) => {
-  //   dispatch(updateInviteId(inviteId));
-  //   dispatch(
-  //     getCustomerSearchList({
-  //       workspaceId: user.workspaceId,
-  //       searchKey: customerName,
-  //     })
-  //   );
-  //   const ledgerDate = {
-  //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
-  //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-  //   };
-  //   const payloadObj = {
-  //     workspaceId: user.workspaceId,
-  //     inviteId: inviteId,
-  //     dates: ledgerDate,
-  //   };
-
-  //   dispatch(getCustomerPartyAccount(payloadObj));
-
-  //   navigation.reset({
-  //     //@ts-ignore
-  //     routes: [{ name: 'payments' }],
-  //   });
-  //   //@ts-ignore
-  //   navigation.navigate('customers', {
-  //     screen: 'profile',
-  //   });
-  // };
 
   const columns = useMemo(
     () => [

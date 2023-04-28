@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   useAppSelector,
   getCustomerState,
   useLazyGetCheckinDetailsQuery,
+  getInviteId,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { EmptyStateView } from '../../EmptyStateView';
@@ -15,8 +15,9 @@ import moment from 'moment-timezone';
 
 const CheckInDetails = () => {
   const customerState = useAppSelector(getCustomerState);
-  const customer = customerState?.customers[customerState?.inviteId];
-  const [fetchCheckinDetails] = useLazyGetCheckinDetailsQuery()
+  const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
+  const customer = customerState?.customers[selectedId];
+  const [fetchCheckinDetails] = useLazyGetCheckinDetailsQuery();
 
   const address = customer?.physicalAddress
     ? JSON.parse(customer?.physicalAddress)
@@ -25,7 +26,7 @@ const CheckInDetails = () => {
 
   useEffect(() => {
     if (customerState?.inviteId) {
-      fetchCheckinDetails({customerId: customerState?.inviteId});
+      fetchCheckinDetails({ customerId: customerState?.inviteId });
     }
   }, [customerState?.inviteId]);
 

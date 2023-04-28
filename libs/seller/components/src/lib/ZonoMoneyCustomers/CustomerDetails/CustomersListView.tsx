@@ -26,9 +26,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import CustomersItem from './CustomersItem';
-//todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
+
 const CustomersList = () => {
   const [customerSearch, setCustomerSearch] = useState('');
   const [isloading, setIsloading] = useState(false);
@@ -36,15 +36,12 @@ const CustomersList = () => {
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
   const customerState = useAppSelector(getCustomerState);
   const workspaceId = useAppSelector(getWorkspaceId);
-  //const [selectedId, setSelectedId] = useState('');
   const selectedId = useAppSelector(getInviteId);
   const customerList = Object.values(customerState?.customers);
   const navigation = useNavigation();
   const searchList =
     customerState.searchedCustomer &&
     Object.values(customerState?.searchedCustomer);
-  //const customerId = customerData?.inviteId;
-  console.log(selectedId, 'selectedID');
   const [fetchCustomerList] = useLazyGetCustomerListQuery();
   const [fetchCustomerSearchList] = useLazyGetCustomerListSearchQuery();
   const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
@@ -74,10 +71,6 @@ const CustomersList = () => {
     setTotalRecords(customerState?.totalCount);
   }, [customerState]);
 
-  // useEffect(() => {
-  //   setSelectedId(customerId);
-  // }, [customerId]);
-
   const buildSearchData = async (payloadObj) => {
     fetchCustomerSearchList(payloadObj);
   };
@@ -101,7 +94,6 @@ const CustomersList = () => {
     );
   };
   const onCustomerPress = async (id) => {
-    //setSelectedId(id);
     dispatch(updateInviteId(id));
 
     const ledgerDate = {

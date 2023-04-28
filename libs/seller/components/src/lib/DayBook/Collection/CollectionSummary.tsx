@@ -18,6 +18,8 @@ import {
   dispatch,
   updateInviteId,
   getCustomerState,
+  useLazyGetCustomerPartyAccountQuery,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
@@ -104,13 +106,28 @@ const CollectionSummary = () => {
     });
   };
 
-  const handleClickCustomer = (inviteId) => {
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const customerState = useAppSelector(getCustomerState);
+
+  const handleClickCustomer = async (inviteId) => {
     dispatch(updateInviteId(inviteId));
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
+    await getCustomerList({
+      workspaceId: workspaceId,
     });
-    //@ts-ignore
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: inviteId,
+      startDate: ledgerDate.startDate,
+      endDate: ledgerDate.endDate,
+    };
+    await getCustomerPartyAccount(payloadObj);
+
+    // @ts-ignore
     navigation.navigate('customers', {
       screen: 'profile',
     });
