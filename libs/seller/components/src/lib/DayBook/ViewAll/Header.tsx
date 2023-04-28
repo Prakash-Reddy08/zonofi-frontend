@@ -99,6 +99,18 @@ const Header = ({ title, ...props }) => {
       date.endDate,
       date.type
     );
+    updateDateFilters(
+      SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY,
+      date.endDate,
+      date.endDate,
+      date.type
+    );
+    updateDateFilters(
+      SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY,
+      date.endDate,
+      date.endDate,
+      date.type
+    );
   };
 
   const downloadButton = (text, download) => {
