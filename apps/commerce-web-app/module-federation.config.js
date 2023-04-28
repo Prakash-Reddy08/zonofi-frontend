@@ -4,6 +4,8 @@ module.exports = {
     './Module': './src/remote-entry.ts',
     './OrderDetails':
       './src/app/screens/order-stack/order-details-screen/OrderDetailsScreen.tsx',
+    './SalesNavigator':
+      './src/app/navigation/app-navigator/sales-navigator.tsx',
   },
   shared: (libraryName, libraryConfig) => {
     if (['@zonofi/shared'].includes(libraryName)) {

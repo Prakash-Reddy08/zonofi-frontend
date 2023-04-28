@@ -19,6 +19,10 @@ import { SalesHeader } from '@zonofi/seller-components';
 import SalesSettingsNavigator from './SalesSettingsNavigator';
 import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
+const CommerceSalesNavigator = React.lazy(
+  async () => await import('commerce-web-app/SalesNavigator')
+);
+
 
 const InovicesStack = createStackNavigator();
 const Sales = createStackNavigator();
@@ -75,9 +79,19 @@ const SalesNavigator = () => {
   return (
     <Sales.Navigator
       screenOptions={{
-        title: 'Sales',
+        title: 'Sales'
       }}
     >
+      <Sales.Screen
+        name="c"
+        component={CommerceSalesNavigator}
+        initialParams={{
+          salesPage: true,
+        }}
+        options={{
+          headerShown: false,
+        }}
+      />
       <Sales.Screen
         name="customers"
         component={CustomerStackScreen}
@@ -88,7 +102,7 @@ const SalesNavigator = () => {
           headerShown: false,
         }}
       />
-      <Sales.Screen
+      {/* <Sales.Screen
         name="ledgers"
         component={CommerceLedger}
         initialParams={{
@@ -156,7 +170,7 @@ const SalesNavigator = () => {
         options={{
           header: () => <SalesHeader />,
         }}
-      />
+      /> */}
 
       <Sales.Screen
         name="invoices"
@@ -168,12 +182,14 @@ const SalesNavigator = () => {
           header: () => <SalesHeader />,
         }}
       />
-      <Sales.Screen
+
+      {/* <Sales.Screen
         name="settings"
         component={SalesSettingsNavigator}
         initialParams={{ salesPage: true }}
         options={{ headerShown: false }}
-      />
+      /> */}
+    
     </Sales.Navigator>
   );
 };
