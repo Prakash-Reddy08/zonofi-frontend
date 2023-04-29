@@ -2,11 +2,11 @@ import { Text, View } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import {
-  useAppSelector, 
-  useLazyGetDivisionsQuery, 
+  useAppSelector,
+  useLazyGetDivisionsQuery,
   getPrincipalWorkspaceDetails,
   useLazyGetConfigSummaryQuery,
-  Hierarchy
+  Hierarchy,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -35,15 +35,16 @@ export const DivisionsScreen: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
   const filterData = ['filter1', 'filter2', 'filter3'];
-  const [fetchDivisions, divisionRes ] = useLazyGetDivisionsQuery()
-  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery()
+  const [fetchDivisions, divisionRes] = useLazyGetDivisionsQuery();
+  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
   const [data, setData] = useState<DivisionData[]>([]);
-  const [searchData, setSearchData] = useState<DivisionData[]>([])
+  const [searchData, setSearchData] = useState<DivisionData[]>([]);
   const [selectedData, setSelectedData] = useState<DivisionData>();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
 
+  console.log('workspaceId', workspaceId);
   const getSelectedDay = (date: string) => {
-    const DATE = date?.split('T')[0]
+    const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
     } else {
@@ -54,10 +55,10 @@ export const DivisionsScreen: React.FC = () => {
   React.useEffect(() => {
     if (data) {
       const filteredData = data?.filter((x) =>
-      x.division.toLowerCase().replace(' ', '').includes(searchText)
-    );
-    const newData = filteredData?.length === 0 ? data : filteredData;
-    setSearchData(newData);
+        x.division.toLowerCase().replace(' ', '').includes(searchText)
+      );
+      const newData = filteredData?.length === 0 ? data : filteredData;
+      setSearchData(newData);
     }
   }, [searchText]);
 
@@ -74,28 +75,25 @@ export const DivisionsScreen: React.FC = () => {
     fetchDivisions({ workspaceId: workspaceId });
   }, []);
 
-
-
   useEffect(() => {
     if (divisionRes?.data) {
-      const entityIds = divisionRes?.data?.divisions?.map(x => x.id)
+      const entityIds = divisionRes?.data?.divisions?.map((x) => x?.id);
       fetchConfigSummary({
-        entityIds: entityIds.join(','),
+        entityIds: entityIds?.join(','),
         workspaceId: workspaceId,
         hierarchy: Hierarchy.DIVISION,
-      })
-      const data = divisionRes.data?.divisions?.map(x => ({
+      });
+      const data = divisionRes.data?.divisions?.map((x) => ({
         id: x.id,
         division: x.name,
         totalDivisions: 157,
         moduleName: '01 Module',
         activeSettings: '05 settings',
         lastUpdated: getSelectedDay(x.updatedDate),
-      }))
-      setData(data)
+      }));
+      setData(data);
     }
-  },[divisionRes?.data])
-
+  }, [divisionRes?.data]);
 
   return (
     <LinearGradientCard
@@ -122,7 +120,10 @@ export const DivisionsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <DivisionsList data={searchData?.length > 0  ? searchData : data} onOpenDrawer={onOpenDrawer} />
+          <DivisionsList
+            data={searchData?.length > 0 ? searchData : data}
+            onOpenDrawer={onOpenDrawer}
+          />
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
