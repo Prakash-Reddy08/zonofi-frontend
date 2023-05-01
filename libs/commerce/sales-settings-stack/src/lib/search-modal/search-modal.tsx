@@ -2,6 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetDivisionsQuery,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
@@ -24,11 +25,15 @@ import Icon from 'react-native-easy-icon';
 export interface SearchModalProps {
   openModal: boolean;
   onClose: () => void;
-  variant: 'customer' | 'team-member';
-  onSubmit: (id: string) => void;
+  variant: 'customer' | 'team-member' | 'division' | 'remove-division';
+  onSubmit: (id: any) => void;
+  openAnotherModal?: () => void;
+  updateItems?: (listItems: ListItem[]) => void;
+  updatedItems?: ListItem[];
+  multiSelect: boolean;
 }
 
-interface ListItem {
+export interface ListItem {
   id: string;
   name: string;
 }
@@ -38,16 +43,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   variant,
   onSubmit,
+  openAnotherModal,
+  updateItems,
+  updatedItems,
+  multiSelect,
 }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [searchKey, setSearchKey] = useState('');
   const [customerList, setCustomerList] = useState<ListItem[]>([]);
   const [teamMemberList, setTeamMemberList] = useState<ListItem[]>([]);
+  const [divisionsList, setDivisionList] = useState<ListItem[]>([]);
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchTeamMember, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
 
   useEffect(() => {
     fetchCustomers({
@@ -57,13 +68,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   }, [searchKey, workspaceId]);
 
   useEffect(() => {
+    if (variant === 'customer' && selectedIds.length > 0) {
+      const customers = customerList?.filter((x) => selectedIds?.includes(x.id));
+      !_.isUndefined(updateItems) && updateItems(customers);
+    }
+  }, [selectedIds]);
+
+  useEffect(() => {
+    fetchDivisions({ workspaceId: workspaceId });
+  }, [searchKey, workspaceId]);
+
+  useEffect(() => {
     if (
       customersResponse.isSuccess &&
       customersResponse.data &&
       customersResponse.data.records
     ) {
       setCustomerList(
-        customersResponse.data.records.map((x) => {
+        customersResponse.data.records.map((x: any) => {
           return { id: x.id, name: x.companyName };
         })
       );
@@ -84,11 +106,60 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
   }, [teamMemberResponse]);
 
+  useEffect(() => {
+    if (divisionsResponse.isSuccess && divisionsResponse.data) {
+      setDivisionList(
+        divisionsResponse.data.divisions.map((x) => {
+          return { id: x.code, name: x.name };
+        })
+      );
+    }
+  }, [divisionsResponse]);
+
   const onItemPress = (id: string) => {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((x) => x !== id));
+    if (multiSelect) {
+      if (selectedIds.includes(id)) {
+        setSelectedIds(selectedIds.filter((x) => x !== id));
+      } else {
+        setSelectedIds([...selectedIds, id]);
+      }
     } else {
-      setSelectedIds([...selectedIds, id]);
+      setSelectedIds([id]);
+    }
+  };
+
+  const removePopSelector = () => {
+    !_.isUndefined(updateItems) && updateItems([]);
+    setSelectedIds([]);
+    !_.isUndefined(openAnotherModal) && openAnotherModal();
+    onClose();
+  };
+
+  const renderVariantList = () => {
+    switch (variant) {
+      case 'customer':
+        return customerList;
+      case 'division':
+        return divisionsList;
+      case 'team-member':
+        return teamMemberList;
+      case 'remove-division':
+        return updatedItems && updatedItems;
+      default:
+        return [];
+    }
+  };
+
+  const renderText = () => {
+    switch (variant) {
+      case 'customer':
+        return 'Search Customers';
+      case 'team-member':
+        return 'Search Team Members';
+      case 'remove-division':
+        return 'Remove Division';
+      default:
+        return '';
     }
   };
 
@@ -104,13 +175,40 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <View style={styles.container}>
           <View style={styles.row}>
             <View />
-            <View>
-              <Text style={styles.heading}>
-                {`Search ${
-                  variant === 'customer' ? 'Customers' : 'Team Members'
-                }`}
-              </Text>
-            </View>
+            {variant === 'division' ? (
+              <View>
+                <View style={styles.divisionHeader}>
+                  <Text style={styles.regularText}>Selected Customer:</Text>
+                  <Text style={styles.selectedText}>
+                    {!_.isUndefined(updatedItems) && updatedItems[0]?.name}
+                  </Text>
+                  <TouchableOpacity
+                    style={[
+                      styles.circle,
+                      {
+                        backgroundColor: colors.manatee.color,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type="entypo"
+                      name="cross"
+                      onPress={() => {
+                        removePopSelector();
+                      }}
+                      size={15}
+                      color={colors.onyx.color}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : (
+              <View>
+                <Text style={styles.heading}>
+                  {renderText()}
+                </Text>
+              </View>
+            )}
             <TouchableOpacity style={styles.iconView} onPress={onClose}>
               <Image
                 style={styles.image}
@@ -142,7 +240,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 />
               </View>
               <FlatList
-                data={variant === 'customer' ? customerList : teamMemberList}
+                data={renderVariantList()}
                 renderItem={({ item }) => (
                   <CheckListItem
                     listItem={{
@@ -153,7 +251,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
-                style={{ height: '57vh' }}
+                style={{ height: '32vh' }}
               />
             </View>
             <Button
@@ -163,7 +261,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               style={styles.button}
               textStyle={styles.buttonText}
               onPress={() => {
-                onSubmit(selectedIds.join(''));
+                onSubmit(multiSelect ? selectedIds : selectedIds.join(''));
                 setSelectedIds([]);
               }}
             />
@@ -192,8 +290,9 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '50%',
-    height: '90%',
-    minHeight: 550,
+    maxWidth: 600,
+    height: '57%',
+    minHeight: 400,
     borderRadius: 22,
     paddingVertical: 30,
     paddingHorizontal: 40,
@@ -250,6 +349,33 @@ const styles = StyleSheet.create({
     ...fontConfig.default.semiBold,
     fontSize: 16,
     color: colors.white.color,
+  },
+  divisionHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  regularText: {
+    fontSize: 13,
+    ...fontConfig.default.medium,
+    marginRight: 8,
+    fontFamily: 'Fira Sans',
+    color: colors.white.color,
+    lineHeight: 20,
+  },
+  selectedText: {
+    fontSize: 13,
+    ...fontConfig.default.semiBold,
+    fontFamily: 'Fira Sans',
+    color: colors.white.color,
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
