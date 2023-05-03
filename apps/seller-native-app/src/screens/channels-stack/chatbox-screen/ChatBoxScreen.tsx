@@ -26,20 +26,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { isWeb } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
 
 export const ChatBoxScreen: React.FC<
   ChannelsStackNavProps<'ChatBoxScreen'>
 > = ({ navigation, route }) => {
   //   const route = useRoute();
-  // const navigation = useNavigation();
-  const navigate = useNavigate();
+  //   const navigation = useNavigation();
   const isFocused = useIsFocused();
   const channelID = route?.params?.channelId ?? '';
-  console.log(channelID, 'chatBoxScreens');
   const channel = getChannelById(channelID);
   const user = useAppSelector(getUserData);
-
   // const messages = useAppSelector((state) => {
   //   getMessagesByChannelID(channelID).map((message: MessageModel) => {
   //     return {
@@ -263,9 +259,6 @@ export const ChatBoxScreen: React.FC<
     }
   }, [channel]);
 
-  const navigateToOrders = () => {
-    navigate(`/admin/home`);
-  };
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -301,9 +294,7 @@ export const ChatBoxScreen: React.FC<
           appId={channel?.appId}
           openEvents={() => {
             //onShowEvents
-            //TO-DonkTo(
-            //   `/admin/communication/channels/details?channelID=${channel.id}`
-            // );
+            //TO-Do
           }}
           navigateToChannelDetailsScreen={() => {
             if (!isWeb()) {
@@ -315,23 +306,11 @@ export const ChatBoxScreen: React.FC<
                 },
               });
             } else {
-              console.log('in else condition');
               // linkTo(
               //   `/admin/communication/channels/details?channelID=${channel.id}`
               // );
-              //@ts-ignore
-              // navigation.navigate('principal', {
-              //   screen: 'claims',
-              //   params: {
-              //     channelID: channel?.id,
-              //   },
-              // });
-              // navigate(`/admin/principal/orders`);
-              navigate(`/admin/home`);
             }
           }}
-          navigateToOrders={navigateToOrders}
-          navigateToClaims={() => navigate(`/admin/home`)}
         />
       )}
       {isLoading ? (

@@ -8,8 +8,6 @@ import {
   store,
   updatePrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetUserQuery,
-  updateSelectedFilters,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
@@ -23,23 +21,13 @@ const App = ({
   transactionType,
   inviteId,
   principalId,
-  appliedFilters,
   principalWorkspaceId,
 }) => {
-  // const [fetchUser] = useLazyGetUserQuery();
-  const tokenValue = useAppSelector(getToken);
-
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
     }
   }, [token]);
-
-  React.useEffect(() => {
-    if (appliedFilters) {
-      dispatch(updateSelectedFilters(appliedFilters));
-    }
-  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (principalWorkspaceId) {
@@ -54,10 +42,6 @@ const App = ({
       );
     }
   }, [principalWorkspaceId]);
-
-  // React.useEffect(() => {
-  //   if (tokenValue) fetchUser();
-  // }, [tokenValue]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

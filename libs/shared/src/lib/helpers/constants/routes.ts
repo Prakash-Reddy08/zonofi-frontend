@@ -158,4 +158,5 @@ export const COMMUNICATION_WEB_APP_ROUTES = {
   THREADS_SCREEN: '/admin/communication/threads',
   CREATE_CHANNEL_SCREEN: '/admin/communication/create-channel',
   CLAIM_DETAILS_SCREEN: '/admin/communication/claim/details',
+  ORDER_DETAILS_SCREEN: '/admin/communication/order/details',
 };

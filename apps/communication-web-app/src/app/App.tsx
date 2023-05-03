@@ -5,6 +5,7 @@ import {
   dispatch,
   persistor,
   store,
+  updateChannelNavigation,
   updateSelectedChannelWorkspaceID,
   updateSellerWebAppTokens,
   updateToken,
@@ -47,6 +48,10 @@ const App = ({ tokens, workspaceId }) => {
       }
     }
   }, [tokens, workspaceId]);
+
+  React.useEffect(() => {
+    dispatch(updateChannelNavigation(''));
+  }, []);
 
   return (
     <SafeAreaView style={{ height: '100vh' }}>

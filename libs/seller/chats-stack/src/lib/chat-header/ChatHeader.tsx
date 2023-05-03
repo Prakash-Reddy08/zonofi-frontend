@@ -20,8 +20,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   goBack,
   channel,
   navigateToChannelDetailsScreen,
-  navigateToOrders,
-  navigateToClaims,
+  navigateToOrders = () => {},
+  navigateToClaims = () => {},
 }) => {
   const formattedTitle = _.startCase(
     _.camelCase(channel?.channelName ?? 'unknown')
@@ -70,7 +70,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           channelID={channel?.id}
           contentType={channel?.contentType}
         />
-        <Pressable onPress={() => navigateToChannelDetailsScreen()}>
+        <Pressable onPress={navigateToChannelDetailsScreen}>
           <View style={{ flexDirection: 'row' }}>
             <Text
               style={[
@@ -113,7 +113,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           style={{
             marginLeft: '28%',
           }}
-          onPress={() => navigateToOrders && navigateToOrders()}
+          onPress={navigateToOrders}
         >
           <OrderIcon />
         </Pressable>
@@ -123,12 +123,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           style={{
             marginLeft: '28%',
           }}
-          onPress={() => navigateToClaims()}
+          onPress={navigateToClaims}
         >
           <OrderIcon />
         </Pressable>
       )}
-      <Pressable onPress={() => navigateToChannelDetailsScreen()}>
+      <Pressable onPress={navigateToChannelDetailsScreen}>
         <Icon
           type="material-community"
           name="information-outline"
