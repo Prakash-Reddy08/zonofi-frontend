@@ -36,13 +36,14 @@ export interface ConfigDetailsRequest {
     rollback: boolean;
 }
 
-interface Config {
+export interface Config {
     cfaApprovalRequired?: boolean;
     orderCutOffTime?: number;
     MOQ_delta?: number;
     priceCalculationStrategy?: string;
     distributorMargin?: number;
 }
+
 export interface ConfigDetailsResponse {
     id: string;
     createdDate: string;
@@ -79,4 +80,12 @@ export interface ConfigSetting {
     hierarchy: string[];
     required: boolean;
     settingName?: string;
+}
+
+export interface ConfigSchema {
+    cfaApprovalRequired?: ConfigSetting;
+    orderCutOffTime?: ConfigSetting;
+    MOQ_delta?: ConfigSetting;
+    priceCalculationStrategy?: ConfigSetting;
+    distributorMargin?: ConfigSetting;
 }

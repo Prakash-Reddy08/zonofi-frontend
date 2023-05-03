@@ -7,6 +7,7 @@ import {
   CreateConfigSettingsResponse,
   CreateConfigSettingsRequest,
   ConfigSchemaRequest,
+  ConfigSchema,
 } from './model';
 
 export const configApi = Api.injectEndpoints({
@@ -47,7 +48,7 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-    getConfigSchema: builder.query<any, ConfigSchemaRequest>({
+    getConfigSchema: builder.query<ConfigSchema, ConfigSchemaRequest>({
       query(arg) {
         return {
           url: `configsettings/schema`,
