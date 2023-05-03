@@ -26,10 +26,6 @@ const App = ({
   orderId = '',
 }) => {
   React.useEffect(() => {
-    dispatch(updateCurrentOrderId(orderId));
-  }, [orderId]);
-
-  React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
     }
