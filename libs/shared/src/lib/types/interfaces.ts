@@ -178,6 +178,10 @@ export interface Theme {
     card: string;
     tag: string;
     highlight: string;
+    foreground: {
+      primary: string;
+      secondary: string;
+    };
   };
   header: {
     primary: string;
@@ -208,7 +212,26 @@ export interface Theme {
   filter: {
     background: string;
     text: string;
+    foreground: string;
+    highlight: string;
+    input: string;
+    border: string;
   };
+  principalSelection: {
+    header: string;
+    border: string;
+    background: string;
+    divider: string;
+    footer: string;
+    foreground: string;
+    tag: string;
+    text: string;
+  };
+  gradientButton: object;
+  button: {
+    primary: string;
+  };
+  gradientFilter: object;
   // background: {
   //   primary: string;
   //   secondary: string;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import {
   StyleSheet,
@@ -21,6 +21,7 @@ import {
   SchemeTypes,
   SelectDropDown,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
 import moment from 'moment';
 import _ from 'lodash';
@@ -68,7 +69,8 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
   const [fetchYSKUs, responseYSKUs] = useGetProductsBySKUIdsMutation();
   const [fetchSKUs, responseSKUs] = useGetProductsBySKUIdsMutation();
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -156,10 +158,16 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
         open={open}
         onClose={onClose}
         direction="right"
-        style={styles.drawer}
+        style={
+          // styles.drawer,
+          {
+            backgroundColor: theme.drawer.background,
+            width: '35%',
+          }
+        }
         overlayOpacity={0.2}
       >
-        <GradientView
+        <View
           style={{
             flex: 1,
             height: '100%',
@@ -314,7 +322,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                       </View>
                     )
                   ) : (
-                    <View/>
+                    <View />
                   )
                 ) : selection === SchemeActionButtons.CONDITIONS ? (
                   <View>
@@ -383,7 +391,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
               </View>
             </ScrollView>
           )}
-        </GradientView>
+        </View>
       </Drawer>
     </Modal>
   );
@@ -392,6 +400,10 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
 const styles = StyleSheet.create({
   drawer: {
     width: '35%',
+    flex: 1,
+    height: '100%',
+    paddingVertical: '2%',
+    paddingHorizontal: '5%',
   },
   button: {
     paddingVertical: '2%',

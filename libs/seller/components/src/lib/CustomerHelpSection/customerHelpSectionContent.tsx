@@ -457,11 +457,16 @@ const CustomerHelpSectionContent = () => {
     );
   };
   return (
+   // removed seller store
     <View style={[{ height: '91.25%', width: '100%' }]}>
       <ScrollView style={{ marginBottom: '2%' }}>
         {customerHelpHeader(Data.TabZero)}
         {customerMiddle(Data.TabOne)}
-        <CustomerHelpSingleSectionContent data={Data.TabTwoTwo} />
+        <CustomerHelpSingleSectionContent 
+          data={Data.TabTwoTwo} 
+          uploadInvoices={undefined} 
+          uploadCustomers={undefined} 
+        />
         {customerLastSection(Data.TabFour)}
       </ScrollView>
     </View>

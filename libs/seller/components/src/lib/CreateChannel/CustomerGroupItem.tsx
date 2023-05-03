@@ -4,7 +4,10 @@ import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { groupOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { groupOperations } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const CustomerGroupItem = (props) => {
@@ -26,7 +29,7 @@ const CustomerGroupItem = (props) => {
     setOnSelectGroupId,
   } = props;
 
-  let group: any = groupOperations.getCustomerGroupsByParentId(id);
+  // let group: any = groupOperations.getCustomerGroupsByParentId(id);
   let selectedHeaderArray = header.get(`${onselectGroupId}`);
   let innerViewBgColor = colors.bgInnerColorsList[index % 7];
   // useEffect(() => {
@@ -260,11 +263,11 @@ const CustomerGroupItem = (props) => {
                   { backgroundColor: colors.borderColorsList[index % 7] },
                 ]}
               />
-              {group.length > 0
+              {/* {group.length > 0
                 ? group.map((groupItem, index) => {
                     return renderSubGroups(groupItem, index, false);
                   })
-                : lastGroup && <>{renderSubGroups(lastGroup, 1, true)}</>}
+                : lastGroup && <>{renderSubGroups(lastGroup, 1, true)}</>} */}
             </View>
           ) : null}
         </View>
@@ -415,11 +418,11 @@ const CustomerGroupItem = (props) => {
                   { backgroundColor: colors.borderColorsList[index % 7] },
                 ]}
               />
-              {group.length > 0
+              {/* {group.length > 0
                 ? group.map((groupItem, index) => {
                     return renderSubGroups(groupItem, index, false);
                   })
-                : lastGroup && <>{renderSubGroups(lastGroup, 1, true)}</>}
+                : lastGroup && <>{renderSubGroups(lastGroup, 1, true)}</>} */}
             </View>
           ) : null}
         </View>

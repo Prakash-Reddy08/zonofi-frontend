@@ -30,7 +30,7 @@ import {
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
-  clearFilters,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
@@ -44,96 +44,27 @@ const SalesHeader = ({ disable = false }) => {
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
   const ordersApp = orderStack.includes(route.name);
   const products = route.name === 'products';
-  const ledger = route.name === 'ledger';
+  const ledger = route.name === 'ledgers';
   const invoices = route.name === 'invoices';
-  const customers = route.name === 'customers';
+  const customers = route.name === 'list';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
-  const [buttonVariant, setButtonVariant] = useState('');
-  const [submitloading, setSubmitLoading] = useState(false);
-  const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [text, setText] = useState('');
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  // const {
-  //   dispatchAppliedFilters,
-  //   selectCommerceRoute,
-  //   dispatchSearchKey,
-  //   createProduct,
-  // } = useRTKStore();
-  // const commerceAppParams = useAppSelector(getCommerceAppParams);
-
-  // function observeStore(
-  //   store: RootState,
-  //   onChange: (currentState: RootState) => void
-  // ) {
-  //   let currentState;
-  //   const handleChange = () => {
-  //     const nextState = rtkStore.getState().miscellaneous.appParams;
-  //     if (nextState !== currentState) {
-  //       currentState = nextState;
-  //       onChange(currentState);
-  //     }
-  //   };
-  //   const unsubscribe = store.subscribe(handleChange);
-  //   handleChange();
-  //   return unsubscribe;
-  // }
-
-  // useEffect(() => {
-  //   const i = observeStore(rtkStore, (current: RootState) => {
-  //     if (commerceAppParams?.route !== current?.route)
-  //       dispatch(
-  //         updateCommerceAppParams({
-  //           route: current?.route,
-  //           queryParams: current?.queryParams,
-  //         })
-  //       );
-  //   });
-  //   return () => {
-  //     i();
-  //   };
-  // });
-
-  // useEffect(() => {
-  //   if (
-  //     route.name?.includes('orders') &&
-  //     commerceAppParams?.route === 'orderDetails'
-  //   ) {
-  //     if (commerceAppParams?.queryParams === 'PaymentAuthorized')
-  //       setButtonVariant('SubmitOrder');
-  //     else if (commerceAppParams?.queryParams === 'Confirmed')
-  //       setButtonVariant('BillOrder');
-  //     else setButtonVariant('');
-  //   } else if (route.name?.includes('schemes')) {
-  //     setButtonVariant('CreateScheme');
-  //   } else {
-  //     setButtonVariant('');
-  //   }
-  // }, [route, commerceAppParams]);
-
-  // useEffect(() => {
-  //   if (commerceAppParams?.route === 'schemes') {
-  //     setButtonVariant('CreateScheme');
-  //   } else {
-  //     setButtonVariant('');
-  //   }
-  // }, [commerceAppParams]);
-
-  // useEffect(() => {
-  //   dispatchAppliedFilters(appliedFilters);
-  // }, [appliedFilters]);
 
   const navigateTo = (screen, params) => {
+    navigation.reset({
+      routes: [{ name: 'Sales' }],
+    });
     navigation.navigate(screen, params);
     setIsSearchActive(false);
     setText('');
     dispatch(updateSearchKey(''));
-    dispatch(clearFilters());
+    dispatch(clearAppliedFilter());
   };
 
   React.useEffect(() => {
@@ -169,19 +100,6 @@ const SalesHeader = ({ disable = false }) => {
       routes: [{ name: 'Sales' }],
     });
   }, []);
-
-  // const handleSubmitOrder = async () => {
-  //   setSubmitLoading(true);
-  //   const payload = {
-  //     workspaceId: workspaceData?.id,
-  //     //bad Patch
-  //     orderId: orderId,
-  //     status: buttonVariant === 'SubmitOrder' ? 'WaitingForCNF' : 'Billed',
-  //   };
-  //   const res = await dispatch(changeOrderDetailsStatus(payload));
-  //   AlertMessage('Success', `Order ${orderId} updated successfully`, true);
-  //   setSubmitLoading(false);
-  // };
 
   const tab = (title, selected, onPress, disabled = false) => {
     return (
@@ -305,7 +223,7 @@ const SalesHeader = ({ disable = false }) => {
                     navigateTo('customers');
                   })}
                   {tab('Ledgers', ledger, () => {
-                    navigateTo('ledger');
+                    navigateTo('ledgers');
                   })}
                   {tab('Orders', ordersApp, () => {
                     navigateTo('orders');
@@ -323,14 +241,14 @@ const SalesHeader = ({ disable = false }) => {
               )}
             </View>
           </Animated.View>
-          {customers && (
+          {customers ? (
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
             >
-              <SmartFilter
+              {/* <SmartFilter
                 listInputItemOptions={[
                   ListInputItemOptions.customers,
                   ListInputItemOptions.routes,
@@ -341,14 +259,12 @@ const SalesHeader = ({ disable = false }) => {
                   StringInputItemOptions.mobileNumber,
                 ]}
                 salesPage={true}
-              />
+              /> */}
             </View>
-          )}
-          {products && (
+          ) : products ? (
             <View
               style={{
                 flexDirection: 'row',
-                // marginHorizontal: '3%',
                 alignItems: 'center',
               }}
             >
@@ -383,34 +299,7 @@ const SalesHeader = ({ disable = false }) => {
                 renderSearch()
               )}
             </View>
-          )}
-          {/* {ordersApp && buttonVariant !== '' && (
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#5BBE84',
-              width: 141,
-              height: 34,
-              borderRadius: 4,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-            }}
-            onPress={async () => {
-              await handleSubmitOrder();
-            }}
-          >
-            {submitloading ? (
-              <ActivityIndicator size={'small'} color={'#FFFFFF'} />
-            ) : (
-              <Text style={[{ color: 'white', paddingLeft: 8 }]}>
-                {buttonVariant === 'SubmitOrder'
-                  ? 'Submit Order'
-                  : 'Bill Order'}
-              </Text>
-            )}
-          </TouchableOpacity>
-        )} */}
-          {invoices && (
+          ) : invoices ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -427,7 +316,7 @@ const SalesHeader = ({ disable = false }) => {
               />
               <SalesInvoiceDateFilter />
             </View>
-          )}
+          ) : null}
         </View>
         <Popup
           ref={ref}
@@ -444,12 +333,12 @@ const SalesHeader = ({ disable = false }) => {
           on={['click']}
           position={['bottom center', 'top center']}
           closeOnDocumentClick
-          arrowStyle={{ color: '#34353e' }}
+          arrowStyle={{ color: theme.highlight.secondary }}
           closeOnEscape
         >
           <View
             style={{
-              backgroundColor: '#34353e',
+              backgroundColor: theme.highlight.secondary,
               paddingHorizontal: 20,
               paddingVertical: 10,
             }}
@@ -462,9 +351,9 @@ const SalesHeader = ({ disable = false }) => {
             >
               <Text
                 style={{
-                  color: 'white',
+                  color: theme.text.primary,
                   fontSize: 14,
-                  fontFamily: 'Fira Sans',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
                 Settings

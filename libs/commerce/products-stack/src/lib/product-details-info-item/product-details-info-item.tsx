@@ -14,8 +14,27 @@ export const ProductDetailsItemInfo: React.FC<ProductDetailsItemInfoProps> = ({
   const { theme } = currentTheme;
   return (
     <View style={styles.header}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={[styles.value, { color: theme.text.primary }]}>{value}</Text>
+      <Text
+        style={[
+          styles.title,
+          {
+            fontFamily: theme.fontConfig.medium.fontFamily,
+          },
+        ]}
+      >
+        {title}
+      </Text>
+      <Text
+        style={[
+          styles.value,
+          {
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          },
+        ]}
+      >
+        {value}
+      </Text>
     </View>
   );
 };
@@ -25,14 +44,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    ...fontConfig.default.medium,
+    // ...fontConfig.default.medium,
     fontSize: 10,
     color: colors.metallicSilver.primaryShade,
     letterSpacing: 1,
     paddingBottom: 6,
   },
   value: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 14,
     // color: colors.white.color,
   },

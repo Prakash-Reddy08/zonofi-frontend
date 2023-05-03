@@ -78,7 +78,7 @@ const CustomerLedgerSummary = (props) => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
         `customer_ledger_summary.${downloadType === 'CSV' ? 'csv' : 'pdf'}`

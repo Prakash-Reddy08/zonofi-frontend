@@ -1,14 +1,21 @@
 import {
+  CreateOrderResponse,
   dispatch,
-  getActiveOrder,
+  getOrder,
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
   useCreateOrUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
-import { colors, ErrorVariants, fontConfig, OrderStatus } from '@zonofi/shared';
+import {
+  colors,
+  ErrorVariants,
+  fontConfig,
+  OrderStatus,
+  ThemeContext,
+} from '@zonofi/shared';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import FulfillmentSelectInput from '../fulfillment-select-input/fulfillment-select-input';
@@ -21,30 +28,40 @@ interface OrderSummaryHeaderProps {
     value: number | string;
     color?: string;
   }[];
+  orderDetails?: CreateOrderResponse;
 }
 
 export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   navigate,
   summaryData,
   emptyOrder,
+  orderDetails,
 }) => {
   const [showState, setShowState] = useState(false);
   const [status, setStatus] = useState('Draft');
-  const orderDetails = useAppSelector(getActiveOrder);
   const [post, response] = useCreateOrUpdateOrderMutation();
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const SummaryCard = (label: string, value: number, color?: string) => {
     return (
       <View style={styles.summaryCardView}>
-        <Text style={styles.labelStyles}>{label}</Text>
+        <Text
+          style={[
+            styles.labelStyles,
+            { fontFamily: theme.fontConfig.regular.fontFamily },
+          ]}
+        >
+          {label}
+        </Text>
         <Text
           style={[
             styles.amountStyles,
             {
-              color: color ?? colors.white.color,
+              color: color ?? theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             },
           ]}
         >
@@ -81,10 +98,10 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
               status === 'Active'
                 ? colors.crayolaGreen.secondary
                 : status === 'Cancelled'
-                  ? colors.blackCoffee.color
-                  : status === 'Draft'
-                    ? colors.jade.color
-                    : colors.gunMetal.primary,
+                ? colors.blackCoffee.color
+                : status === 'Draft'
+                ? colors.jade.color
+                : theme.tag,
           },
         ]}
       >
@@ -96,10 +113,11 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
                 status === 'Active'
                   ? colors.munsellGreen.color
                   : status === 'Cancelled'
-                    ? colors.venetianRed.color
-                    : status === 'Draft'
-                      ? colors.white.color
-                      : colors.manatee.color,
+                  ? colors.venetianRed.color
+                  : status === 'Draft'
+                  ? colors.white.color
+                  : colors.manatee.color,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             },
           ]}
         >
@@ -114,42 +132,43 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
     }
   }, [orderDetails]);
 
+  //TODO:ORDER
   const submitOrder = async () => {
-    const body = {
-      documentDate: orderDetails?.documentDate,
-      status:
-        principalWorkspaceDetails?.type === 'P'
-          ? OrderStatus.WAITING_FOR_CONFIRMATION
-          : OrderStatus.CONFIRMED,
-      orderMetaData: { ...orderDetails?.orderMetaData },
-      orderLine: [],
-    };
-    try {
-      await post({
-        //@ts-ignore
-        body: body,
-        workspaceId: principalWorkspaceDetails?.sellerId,
-      }).unwrap();
-      dispatch(
-        showToast({
-          message: `Order ${orderDetails?.id} updated successfully...`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-      navigate();
-    } catch (err: any) {
-      console.log(err);
-      dispatch(
-        showToast({
-          message: err?.data?.message,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    // const body = {
+    //   documentDate: orderDetails?.documentDate,
+    //   status:
+    //     principalWorkspaceDetails?.type === 'P'
+    //       ? OrderStatus.WAITING_FOR_CONFIRMATION
+    //       : OrderStatus.CONFIRMED,
+    //   orderMetaData: { ...orderDetails?.orderMetaData },
+    //   orderLine: [],
+    // };
+    // try {
+    //   await post({
+    //     //@ts-ignore
+    //     body: body,
+    //     workspaceId: principalWorkspaceDetails?.sellerId,
+    //   }).unwrap();
+    //   dispatch(
+    //     showToast({
+    //       message: `Order ${orderDetails?.id} updated successfully...`,
+    //       type: ErrorVariants.SUCCESS,
+    //       canDisplay: true,
+    //       responseStatus: 'Success',
+    //     })
+    //   );
+    //   navigate();
+    // } catch (err: any) {
+    //   console.log(err);
+    //   dispatch(
+    //     showToast({
+    //       message: err?.data?.message,
+    //       type: ErrorVariants.DANGER,
+    //       canDisplay: true,
+    //       responseStatus: 'Error',
+    //     })
+    //   );
+    // }
   };
 
   const displayButton = () => {
@@ -171,12 +190,12 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   };
 
   return (
-    <View style={styles.mainContainer}>
+    <View style={[styles.mainContainer, { backgroundColor: theme.table.card }]}>
       <View style={styles.subViewContainer}>
         <Icon
           type="ionicon"
           name="chevron-back"
-          color={'white'}
+          color={theme.text.primary}
           size={32}
           style={styles.iconBack}
           onPress={navigate}
@@ -184,7 +203,17 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
 
         <View style={[styles.statusSubView]}>
           <View style={{ flexDirection: 'row' }}>
-            <Text style={styles.orderidText}>{orderDetails?.id}</Text>
+            <Text
+              style={[
+                styles.orderidText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
+              {orderDetails?.id}
+            </Text>
             <View style={styles.statusContainer}>
               <View style={styles.rowCenter}>
                 <View style={{ paddingHorizontal: 6, marginVertical: 3 }}>
@@ -194,15 +223,20 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
             </View>
           </View>
 
-          <Text style={[styles.cfaText]}>
+          <Text
+            style={[
+              styles.cfaText,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          >
             {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
           </Text>
         </View>
       </View>
       <View style={{ width: '12%' }}>
-        <FulfillmentSelectInput />
+        <FulfillmentSelectInput orderDetails={orderDetails} />
       </View>
-      <View style={styles.summarView}>
+      <View style={[styles.summarView, { backgroundColor: theme.tag }]}>
         {summaryData?.map((el: any, index) => {
           return (
             <>
@@ -215,10 +249,7 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
         })}
       </View>
       {!emptyOrder && displayButton() && (
-        <TouchableOpacity
-          style={styles.button}
-          onPress={submitOrder}
-        >
+        <TouchableOpacity style={styles.button} onPress={submitOrder}>
           <Text
             style={{ ...fontConfig.default.regular, color: colors.white.color }}
           >
@@ -243,7 +274,7 @@ const styles = StyleSheet.create({
   },
   orderidText: {
     fontSize: 20,
-    color: colors.zonoWhite.color,
+    // color: colors.zonoWhite.color,
     opacity: 1,
   },
   cfaText: {
@@ -251,7 +282,7 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
     marginTop: 3,
     color: colors.metallicSilver.color,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
   },
   draftText: {
     color: colors.mediumAquamarine.color,
@@ -276,8 +307,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.backgroundLinearGradient.firstColor,
+    // backgroundColor: colors.backgroundLinearGradient.firstColor,
     padding: 10,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    marginHorizontal: 10,
+    marginTop: 10,
   },
   button: {
     backgroundColor: '#5BBE84',
@@ -303,7 +338,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: colors.gunMetal.teritiary,
+    // backgroundColor: colors.gunMetal.teritiary,
     borderRadius: 6,
     width: '55%',
     marginVertical: '0.5%',
@@ -320,12 +355,12 @@ const styles = StyleSheet.create({
   },
   labelStyles: {
     color: colors.manatee.color,
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: 12,
   },
   amountStyles: {
-    color: colors.zonoWhite.color,
-    fontFamily: 'Fira Sans',
+    // color: colors.zonoWhite.color,
+    // fontFamily: 'Fira Sans',
     fontSize: 20,
   },
   tagContainer: {
@@ -338,13 +373,13 @@ const styles = StyleSheet.create({
   },
   tagText: {
     color: colors.mediumAquamarine.color,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 12,
   },
   regularText: {
     ...fontConfig.default.regular,
     fontSize: 20,
-    color: colors.white.color,
+    // color: colors.white.color,
     fontFamily: 'Fira Sans',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },

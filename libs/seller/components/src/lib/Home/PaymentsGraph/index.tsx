@@ -76,7 +76,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
           x={x}
           y={y}
           fontSize={RFPercentage(0.5)}
-          fontFamily="Fira Sans"
+          fontFamily={theme.fontConfig.regular.fontFamily}
           fill={theme.text.primary}
           textAnchor="left"
           dy={-4}
@@ -101,7 +101,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
           <text
             style={{
               color: theme.text.primary,
-              fontFamily: 'Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: RFPercentage(0.5),
             }}
           >
@@ -127,8 +127,12 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
         <Text
           style={[
             fontSize.p1,
-            fonts.medium,
-            { color: theme.text.primary, marginLeft: '3%', fontWeight: 'bold' },
+            {
+              color: theme.text.primary,
+              marginLeft: '3%',
+              fontWeight: 'bold',
+              fontFamily: theme.fontConfig.medium.fontFamily,
+            },
           ]}
         >
           Payments
@@ -162,7 +166,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
                 interval={0}
                 fontSize={RFPercentage(0.5)}
                 stroke={theme.text.primary}
-                fontFamily="Fira Sans"
+                fontFamily={theme.fontConfig.regular.fontFamily}
                 tick={{ width: 120 }}
               />
               <YAxis
@@ -170,7 +174,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({ workspaceID, date }) => {
                 dataKey="Payments"
                 fontSize={RFPercentage(0.5)}
                 stroke={theme.text.primary}
-                fontFamily="Fira Sans"
+                fontFamily={theme.fontConfig.regular.fontFamily}
                 axisLine={false}
                 type="number"
                 interval={0}

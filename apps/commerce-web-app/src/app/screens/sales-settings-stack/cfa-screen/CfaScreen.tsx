@@ -1,5 +1,5 @@
-import { LinearGradientCard, Pagination } from '@zonofi/shared';
-import React, { useState, useEffect } from 'react';
+import { LinearGradientCard, Pagination, ThemeContext } from '@zonofi/shared';
+import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import {
   CfaList,
@@ -13,6 +13,7 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -22,6 +23,8 @@ export const CfaScreen: React.FC = () => {
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   useEffect(() => {
     fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageSize });
   }, [workspaceId]);
@@ -44,9 +47,21 @@ export const CfaScreen: React.FC = () => {
   };
 
   return (
-    <>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
+    >
       <LinearGradientCard
-        cardStyle={{ flex: 1, justifyContent: 'space-between' }}
+        cardStyle={{
+          flex: 1,
+          justifyContent: 'space-between',
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginBottom: 10,
+          marginTop: 20,
+        }}
       >
         <View style={{ alignItems: 'flex-end' }}>
           <Pagination
@@ -69,6 +84,6 @@ export const CfaScreen: React.FC = () => {
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-    </>
+    </LinearGradient>
   );
 };

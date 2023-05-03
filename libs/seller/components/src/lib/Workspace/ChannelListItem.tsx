@@ -4,7 +4,10 @@ import { Text, View, Platform } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { channelsOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { channelsOperations } from '@zonofi/seller-store';
 import ChannelItem from './ChannelItem';
 import CustomAvatar from '../CustomAvatar';
 import { isWeb, titleTruncate } from '@zonofi/seller-helpers';
@@ -18,28 +21,28 @@ const ChannelListItem = (props) => {
   let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
 
   const renderItem = (item) => {
-    let channels = item?.channels
-      ? //@ts-ignore
-        channelsOperations.getChannelsById(item?.channels)
-      : [];
-    let orderedChannels = _orderBy(
-      channels,
-      [
-        (channel) => {
-          return channel?.unreadMessageCount || 0;
-        },
-        (channel) => {
-          return channel?.latestMessageTime || 0;
-        },
-        (channel) => {
-          return channel?.updatedDate ? moment(channel.updatedDate) : '';
-        },
-      ],
-      ['desc', 'desc', 'desc']
-    );
+    // let channels = item?.channels
+    //   ? //@ts-ignore
+    //     channelsOperations.getChannelsById(item?.channels)
+    //   : [];
+    // let orderedChannels = _orderBy(
+    //   channels,
+    //   [
+    //     (channel) => {
+    //       return channel?.unreadMessageCount || 0;
+    //     },
+    //     (channel) => {
+    //       return channel?.latestMessageTime || 0;
+    //     },
+    //     (channel) => {
+    //       return channel?.updatedDate ? moment(channel.updatedDate) : '';
+    //     },
+    //   ],
+    //   ['desc', 'desc', 'desc']
+    // );
     return (
       <View>
-        {orderedChannels.map((channel, index) => {
+        {/* {orderedChannels.map((channel, index) => {
           let unreadMessageCountFontStyle = channel?.unreadMessageCount
             ? //@ts-ignore
               theme.fonts.bold
@@ -130,7 +133,7 @@ const ChannelListItem = (props) => {
               ) : null}
             </View>
           );
-        })}
+        })} */}
       </View>
     );
   };

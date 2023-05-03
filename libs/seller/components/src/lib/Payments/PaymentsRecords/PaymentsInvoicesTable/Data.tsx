@@ -6,7 +6,10 @@ import moment from 'moment-timezone';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, View } from 'react-native';
-import { InvoicesEntity } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { InvoicesEntity } from '@zonofi/seller-store';
 import { SVGS } from '../../../Assets';
 
 /**
@@ -19,7 +22,8 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.INVOICE_DATE_TEXT}</Text>;
     },
-    accessor: (data: InvoicesEntity) => {
+     // InvoicesEntity interface should be here
+    accessor: (data) => {
       return (
         <View style={styles.flexAlignCenter}>
           {/* {!paymentId ? ( */}
@@ -51,7 +55,8 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.DUE_DATE}</Text>;
     },
-    accessor: (data: InvoicesEntity) => {
+    // InvoicesEntity interface should be here
+    accessor: (data) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
           {moment(data.dueDate).format('Do MMM, YYYY')}
@@ -154,7 +159,7 @@ export const Columns = (paymentId: string) => [
   },
 ];
 
-export let ActualPaymentsInvoicesTableData = [
+export const ActualPaymentsInvoicesTableData = [
   {
     id: '1',
     invoiceNumber: '1',

@@ -102,14 +102,41 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
             style={[styles.dueCard, { backgroundColor: getCardColour(index) }]}
           >
             <View style={styles.cardText}>
-              <Text style={styles.dueTextStyle}>Due Days</Text>
-              <Text style={styles.daysTextStyle}>{`${x.duration}`}</Text>
+              <Text
+                style={[
+                  styles.dueTextStyle,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >
+                Due Days
+              </Text>
+              <Text
+                style={[
+                  styles.daysTextStyle,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >{`${x.duration}`}</Text>
             </View>
             <View style={styles.cardText}>
-              <Text style={[styles.amountTextStyle, { textAlign: 'right' }]}>
+              <Text
+                style={[
+                  styles.amountTextStyle,
+                  {
+                    textAlign: 'right',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
                 {x?.labelData}
               </Text>
-              <Text style={styles.customerTextStyle}>{x?.invoices}</Text>
+              <Text
+                style={[
+                  styles.customerTextStyle,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >
+                {x?.invoices}
+              </Text>
             </View>
           </View>
         );
@@ -133,7 +160,15 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
           { backgroundColor: theme.graphs.header },
         ]}
       >
-        <Text style={[styles.titleText, { color: theme.text.primary }]}>
+        <Text
+          style={[
+            styles.titleText,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
           InvoiceAging
         </Text>
       </View>
@@ -182,10 +217,10 @@ const styles = EStyleSheet.create({
   },
   titleText: {
     // color: '#FFFFFF',
-    fontSize: '16rem',
+    fontSize: '14rem',
     lineHeight: '21rem',
     fontWeight: 'bold',
-    fontStyle: 'Fira Sans',
+    // fontStyle: 'Fira Sans',
   },
   viewAllText: {
     color: '#4CA6D0',
@@ -205,25 +240,25 @@ const styles = EStyleSheet.create({
   },
   dueTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: '10rem',
     lineHeight: '8rem',
   },
   daysTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontWeight: 300,
     fontSize: '14rem',
   },
   amountTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontWeight: 600,
     fontSize: '14rem',
   },
   customerTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: '10rem',
     lineHeight: '8rem',
   },

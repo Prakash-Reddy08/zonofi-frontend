@@ -154,7 +154,6 @@ const RenderCustomerFlatList = (props) => {
             setShowModal(false);
             setIsReInviteSelected(false);
           }}
-          isCustomer={true}
           item={selectedItem}
           onEdit={() => {
             onEdit(selectedItem, pageNo);

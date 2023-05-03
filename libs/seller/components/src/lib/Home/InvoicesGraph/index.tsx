@@ -72,7 +72,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
         y={y}
         dy={-12}
         fontSize={RFPercentage(0.5)}
-        fontFamily="Fira Sans"
+        fontFamily={theme.fontConfig.regular.fontFamily}
         fill={theme.text.primary}
         textAnchor="middle"
       >
@@ -93,7 +93,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
           style={{
             color: theme.text.primary,
             fontSize: RFPercentage(0.5),
-            fontFamily: 'Fira Sans',
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {payload.value}
@@ -116,8 +116,13 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
         <Text
           style={[
             fontSize.p1,
-            fonts.medium,
-            { color: theme.text.primary, marginLeft: '3%', fontWeight: 'bold' },
+
+            {
+              color: theme.text.primary,
+              marginLeft: '3%',
+              fontWeight: 'bold',
+              fontFamily: theme.fontConfig.medium.fontFamily,
+            },
           ]}
         >
           Invoices
@@ -140,7 +145,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
               <XAxis
                 fontSize={RFPercentage(0.1)}
                 stroke={theme.text.primary}
-                fontFamily="Fira Sans"
+                fontFamily={theme.fontConfig.regular.fontFamily}
                 dataKey="duration"
                 interval={0}
                 textAnchor="start"
@@ -151,7 +156,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
               <YAxis
                 fontSize={RFPercentage(0.5)}
                 stroke={theme.text.primary}
-                fontFamily="Fira Sans"
+                fontFamily={theme.fontConfig.regular.fontFamily}
                 dataKey="Invoices"
                 interval={0}
                 tickLine={false}

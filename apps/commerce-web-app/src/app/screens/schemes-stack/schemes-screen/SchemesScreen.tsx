@@ -34,7 +34,7 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const [fetchUser] = useLazyGetUserQuery();
+  // const [fetchUser] = useLazyGetUserQuery();
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
@@ -82,7 +82,7 @@ export const SchemesScreen: React.FC = () => {
 
   React.useEffect(() => {
     if (tokenValue) {
-      fetchUser();
+      // fetchUser();
       fetch({
         principalWorkspaceId: sellerWorkspaceId,
         params: {
@@ -111,28 +111,28 @@ export const SchemesScreen: React.FC = () => {
           marginTop: checkSales ? 20 : 10,
         }}
       >
-        <View style={{ margin: 10 }}>
-          <Header
-            title={Strings.SCHEMES_VIEW}
-            allowSearch={false}
-            totalRecords={response.data?.totalRecords}
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-            filterList={Filters}
-            filterActive={isFilterSelected}
-            setFilterActive={setIsFilterSelected}
-            onFilterSelection={onFilterSelection}
-            selectedFilters={selectedFilters}
-            setSelectedFilters={setSelectedFilters}
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            isDateRange={isDateRange}
-            setIsDateRange={setIsDateRange}
-          />
-        </View>
+        {/* <View style={{ margin: 10 }}> */}
+        <Header
+          title={Strings.SCHEMES_VIEW}
+          allowSearch={false}
+          totalRecords={response.data?.totalRecords}
+          pageNo={pageNo}
+          setPageNo={setPageNo}
+          startRecord={response?.data?.startRecord ?? 0}
+          endRecord={response?.data?.endRecord ?? 0}
+          lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
+          filterList={Filters}
+          filterActive={isFilterSelected}
+          setFilterActive={setIsFilterSelected}
+          onFilterSelection={onFilterSelection}
+          selectedFilters={selectedFilters}
+          setSelectedFilters={setSelectedFilters}
+          dateSelectionRange={dateSelectionRange}
+          setDateSelectionRange={setDateSelectionRange}
+          isDateRange={isDateRange}
+          setIsDateRange={setIsDateRange}
+        />
+        {/* </View> */}
         {response.isFetching ? (
           <LoadingSpinner size={'large'} />
         ) : (

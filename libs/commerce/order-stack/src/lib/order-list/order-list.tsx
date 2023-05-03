@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -8,6 +8,7 @@ import {
   currencyFormat,
   fontConfig,
   ReactTable,
+  ThemeContext,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -42,6 +43,9 @@ export const OrderList: React.FC<OrderListProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  console.log(orderList, 'orderList');
   const tableHeader = (headerText: string) => {
     return (
       <div
@@ -57,7 +61,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             textAlign: 'center',
             fontSize: '12px',
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -93,7 +97,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           textAlign: 'center',
           fontSize: '14px',
           paddingTop: '12px',
-          ...fontConfig.default.regular,
+          fontFamily: theme.fontConfig.regular.fontFamily,
         }}
       >
         {value}
@@ -125,7 +129,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               fontSize: '12px',
               color: colors.manatee.color,
               display: 'flex',
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
             Order Id.
@@ -137,7 +141,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           <div>
             <text
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
               }}
             >
@@ -157,7 +161,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               fontSize: '12px',
               color: colors.manatee.color,
               display: 'flex',
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
             Po No.
@@ -169,7 +173,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           <div>
             <text
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
               }}
             >
@@ -191,7 +195,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
               cursor: 'pointer',
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             onClick={() => {
               if (sortByOrderDate === 'ASC') {
@@ -233,7 +237,7 @@ export const OrderList: React.FC<OrderListProps> = ({
             style={{
               textAlign: 'center',
               fontSize: '14px',
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
             {data.orderLine.length}
@@ -269,7 +273,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                 fontSize: '12px',
                 color: colors.manatee.color,
                 marginRight: '2px',
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {'Order Value'}
@@ -283,7 +287,7 @@ export const OrderList: React.FC<OrderListProps> = ({
           <div
             style={{
               fontSize: '14px',
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               textAlign: 'right',
               width: '80%',
             }}
@@ -321,7 +325,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                     ? colors.blackCoffee.color
                     : data?.status === 'PaymentAuthorized'
                     ? colors.jade.color
-                    : colors.gunMetal.primary,
+                    : theme.table.tag,
                 padding: '4px 8px',
                 borderRadius: '4px',
                 textAlign: 'center',

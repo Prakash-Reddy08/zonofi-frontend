@@ -1,8 +1,14 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig, ReactTable, Strings } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  Strings,
+  ThemeContext,
+} from '@zonofi/shared';
 import moment from 'moment';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -17,6 +23,8 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   navigateToPaymentDetails,
   isSales,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const getDocType = (type: string) => {
     switch (type) {
       case 'INV':
@@ -73,7 +81,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -91,9 +99,9 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw', paddingLeft: 10 }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {moment(data?.transactionDate).format('Do MMMM, YYYY')}
@@ -110,9 +118,9 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.docNumber}
@@ -129,7 +137,8 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <div
               style={{
-                backgroundColor: colors.gunMetal.teritiary,
+                // backgroundColor: colors.gunMetal.teritiary,
+                backgroundColor: theme.table.tag,
                 padding: 6,
                 borderRadius: 4,
                 width: 'fit-content',
@@ -159,9 +168,9 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.narration}
@@ -179,7 +188,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
                 color: colors.crayolaGreen.color,
               }}
@@ -201,7 +210,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
                 color: colors.venetianRed.color,
               }}
@@ -222,9 +231,9 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.balance
@@ -266,9 +275,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   return (
     <View
       style={{
-        height: '85%',
+        maxHeight: '83%',
         borderBottomLeftRadius: 10,
         borderBottomRightRadius: 10,
+        flex: 1,
       }}
     >
       <ReactTable

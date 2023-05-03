@@ -56,7 +56,7 @@ export const SalesInvoiceTableColumns = (
     setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
     setSortValue({
       sortDirection: getSortDirectionValue(sortCreatedDateTableHeader),
-      sortBy: 'createdDate',
+      sortBy: 'invoiceDate',
     });
   };
 

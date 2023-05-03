@@ -87,7 +87,15 @@ export const Card: React.FC<CardProps> = ({
     return (
       <View style={[styles.header, { backgroundColor: theme.graphs.header }]}>
         <View style={{ paddingLeft: '4%' }}>
-          <Text style={[styles.headerLeft, { color: theme.text.primary }]}>
+          <Text
+            style={[
+              styles.headerLeft,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.medium.fontFamily,
+              },
+            ]}
+          >
             {headerLeft}
           </Text>
           <View
@@ -103,7 +111,10 @@ export const Card: React.FC<CardProps> = ({
             style={[
               styles.headerRight,
               styles.title,
-              { color: theme.text.primary },
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
             ]}
           >
             {headerRight}
@@ -115,7 +126,10 @@ export const Card: React.FC<CardProps> = ({
                   style={[
                     styles.headerRight,
                     styles.info,
-                    { color: theme.text.primary },
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
                   ]}
                   onPress={navigateToDetails}
                 >
@@ -130,7 +144,10 @@ export const Card: React.FC<CardProps> = ({
                 style={[
                   styles.headerRight,
                   styles.info,
-                  { color: theme.text.primary },
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
                 ]}
                 onPress={navigateToDetails}
               >
@@ -153,20 +170,51 @@ export const Card: React.FC<CardProps> = ({
     const { theme } = currentTheme;
     return (
       <View>
-        <Text style={[styles.headingText, { color: theme.text.primary }]}>
+        <Text
+          style={[
+            styles.headingText,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
           {heading}
         </Text>
         {_.isString(value) ? (
           taxIncluded ? (
             <View style={styles.valueContainer}>
-              <Text style={styles.valueText}>{value}</Text>
-              <Text style={[styles.taxText, { color: theme.text.primary }]}>
+              <Text
+                style={[
+                  styles.valueText,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >
+                {value}
+              </Text>
+              <Text
+                style={[
+                  styles.taxText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
                 {' '}
                 (Including Tax)
               </Text>
             </View>
           ) : (
-            <Text style={[styles.valueText, { color: theme.text.primary }]}>
+            <Text
+              style={[
+                styles.valueText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                },
+              ]}
+            >
               {value}
             </Text>
           )
@@ -213,7 +261,10 @@ export const Card: React.FC<CardProps> = ({
                 <Text
                   style={[
                     styles.ordersFooterHeading,
-                    { color: theme.text.primary },
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.light.fontFamily,
+                    },
                   ]}
                 >
                   {footer[0].heading}
@@ -221,7 +272,10 @@ export const Card: React.FC<CardProps> = ({
                 <Text
                   style={[
                     styles.ordersFooterContent,
-                    { color: theme.text.primary },
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.medium.fontFamily,
+                    },
                   ]}
                 >
                   {footer[0].value}
@@ -241,7 +295,10 @@ export const Card: React.FC<CardProps> = ({
                   <Text
                     style={[
                       styles.claimsFooterContent,
-                      { color: theme.text.primary },
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
                     ]}
                   >
                     {footer[0].value}
@@ -257,7 +314,10 @@ export const Card: React.FC<CardProps> = ({
                 <Text
                   style={[
                     styles.ordersFooterHeading,
-                    { color: theme.text.primary },
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.light.fontFamily,
+                    },
                   ]}
                 >
                   {footer[0].heading}
@@ -265,7 +325,10 @@ export const Card: React.FC<CardProps> = ({
                 <Text
                   style={[
                     styles.ordersFooterContent,
-                    { color: theme.text.primary },
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.medium.fontFamily,
+                    },
                   ]}
                 >
                   {footer[0].value}
@@ -281,7 +344,10 @@ export const Card: React.FC<CardProps> = ({
                 <Text
                   style={[
                     styles.ordersFooterHeading,
-                    { color: theme.text.primary },
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.light.fontFamily,
+                    },
                   ]}
                 >
                   {footer[1].heading}
@@ -291,7 +357,10 @@ export const Card: React.FC<CardProps> = ({
                     style={[
                       [
                         styles.ordersFooterContent,
-                        { color: theme.text.primary },
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.medium.fontFamily,
+                        },
                       ],
                       !_.isUndefined(footer[1].color) && {
                         color: footer[1].color,
@@ -327,7 +396,15 @@ export const Card: React.FC<CardProps> = ({
             {banner.textLeft}
           </Text>
           {banner.textRight && (
-            <Text style={[styles.bannerText, { color: theme.text.primary }]}>
+            <Text
+              style={[
+                styles.bannerText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
               {banner.textRight}
             </Text>
           )}
@@ -402,7 +479,7 @@ const styles = StyleSheet.create({
   },
   headerLeft: {
     // color: theme.text.primary,
-    fontFamily: 'Fira Sans, Medium',
+    // fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 16,
   },
@@ -414,7 +491,7 @@ const styles = StyleSheet.create({
   headerRight: {
     textAlign: 'right',
     fontSize: 12,
-    fontFamily: 'Fira Sans, Regular',
+    // fontFamily: 'Fira Sans, Regular',
   },
   title: {
     letterSpacing: 1.2,
@@ -440,14 +517,14 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   headingText: {
-    fontFamily: 'Fira Sans, Light',
+    // fontFamily: 'Fira Sans, Light',
     fontSize: 12,
     // color: theme.text.primary,
     letterSpacing: 1.2,
     opacity: 0.7,
   },
   valueText: {
-    fontFamily: 'Fira Sans, Medium',
+    // fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 14,
     // color: theme.text.primary,
@@ -473,7 +550,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
   },
   bannerText: {
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: 10,
     // color: '#FFF',
   },
@@ -484,14 +561,14 @@ const styles = StyleSheet.create({
     paddingTop: '1%',
   },
   ordersFooterHeading: {
-    fontFamily: 'Fira Sans, Light',
+    // fontFamily: 'Fira Sans, Light',
     fontSize: 10,
     // color: theme.text.primary,
     opacity: 0.7,
     letterSpacing: 1,
   },
   ordersFooterContent: {
-    fontFamily: 'Fira Sans, Medium',
+    // fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 14,
     // color: theme.text.primary,
@@ -512,13 +589,13 @@ const styles = StyleSheet.create({
     paddingVertical: '2%',
   },
   claimsFooterContent: {
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: 12,
     // color: '#fff'
   },
   valueContainer: { flexDirection: 'row', alignItems: 'baseline' },
   taxText: {
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: 8,
     fontWeight: '100',
     // color: '#fff',

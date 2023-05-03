@@ -109,9 +109,10 @@ const Header = (props) => {
         flex: 1,
         flexDirection: 'row',
         backgroundColor: Colors.zonoPrimaryDark,
+        zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
-        width: isCustomerListPage ? '55%' : '100%',
+        width: isCustomerListPage ? '35%' : '100%',
       }}
     >
       {isCustomerListPage ? (
@@ -174,51 +175,59 @@ const Header = (props) => {
                 padding: 10,
               }}
             >
-              <SmartFilter
-                listInputItemOptions={[
-                  ListInputItemOptions.customers,
-                  ListInputItemOptions.routes,
-                ]}
-                stringInputItemOptions={[
-                  StringInputItemOptions.customerCode,
-                  StringInputItemOptions.mobileNumber,
-                ]}
-                arithmaticInputItemOptions={
-                  !isAllCustomersTab
-                    ? [ArithmeticOperatorInputOptions.outstandingPayment]
-                    : []
-                }
-              />
+              {!isAllCustomersTab ? (
+                <View style={{ flexDirection: 'row' }}>
+                  <SmartFilter
+                    listInputItemOptions={[
+                      ListInputItemOptions.customers,
+                      ListInputItemOptions.routes,
+                    ]}
+                    stringInputItemOptions={[
+                      StringInputItemOptions.customerCode,
+                      StringInputItemOptions.mobileNumber,
+                    ]}
+                    arithmaticInputItemOptions={[
+                      ArithmeticOperatorInputOptions.outstandingPayment,
+                    ]}
+                  />
+                  <TouchableOpacity
+                    style={styles.setReminderStyle}
+                    onPress={() => {
+                      setIsSendReminder(true);
+                    }}
+                  >
+                    <img src={SVGS.CalendarIcon} alt="" />
+                  </TouchableOpacity>
+                  <LinearGradient
+                    colors={['#50C9FF', '#007AB2']}
+                    start={{ x: 0, y: 1 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.sendSMSStyle}
+                  >
+                    <TouchableOpacity
+                      style={styles.sendSMS}
+                      onPress={() => {
+                        setIsSendSMS(true);
+                        setIsSendReminder(true);
+                      }}
+                    >
+                      <Text style={styles.sendSMSText}>Send SMS</Text>
+                    </TouchableOpacity>
+                  </LinearGradient>
+                </View>
+              ) : (
+                <SmartFilter
+                  listInputItemOptions={[
+                    ListInputItemOptions.customers,
+                    ListInputItemOptions.routes,
+                  ]}
+                  stringInputItemOptions={[
+                    StringInputItemOptions.customerCode,
+                    StringInputItemOptions.mobileNumber,
+                  ]}
+                />
+              )}
             </View>
-            {!isAllCustomersTab && (
-              <TouchableOpacity
-                style={styles.setReminderStyle}
-                onPress={() => {
-                  setIsSendReminder(true);
-                }}
-              >
-                <img src={SVGS.CalendarIcon} alt="" />
-              </TouchableOpacity>
-            )}
-            {!isAllCustomersTab && (
-              <LinearGradient
-                colors={['#50C9FF', '#007AB2']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.sendSMSStyle}
-              >
-                <TouchableOpacity
-                  style={styles.sendSMS}
-                  onPress={() => {
-                    setIsSendSMS(true);
-                    setIsSendReminder(true);
-                  }}
-                >
-                  <Text style={styles.sendSMSText}>Send SMS</Text>
-                </TouchableOpacity>
-              </LinearGradient>
-            )}
-            {getPagination()}
           </>
         ) : (
           <>
@@ -267,7 +276,7 @@ const Header = (props) => {
                 </Text>
               </TouchableOpacity>
             </LinearGradient>
-            {getPagination()}
+            {/* {getPagination()} */}
           </>
         )
       ) : (

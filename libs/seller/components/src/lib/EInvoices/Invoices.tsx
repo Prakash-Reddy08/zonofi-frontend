@@ -12,12 +12,15 @@ import Header from './header';
 import RenderTableList from './RenderTableList';
 import DateInput from './DatePicker';
 import RenderUploadLogModal from './RenderUploadLogModal';
-import {
-  userOperations,
-  dispatch,
-  workspacesOperations,
-  invoicesOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   dispatch,
+//   workspacesOperations,
+//   invoicesOperations,
+// } from '@zonofi/seller-store';
 import {
   DocumentPickerWeb as DocumentPicker,
   DocumentDownloader,
@@ -31,14 +34,14 @@ import { BlurView } from '../BlurView';
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 
 const Invoices = (props) => {
-  const {
-    user,
-    getInvoicesList,
-    uploadInvoices,
-    invoicesList,
-    isGSTCredentialProvided,
-    getAuthorizationToken,
-  } = props;
+  // const {
+  //   user,
+  //   getInvoicesList,
+  //   uploadInvoices,
+  //   invoicesList,
+  //   isGSTCredentialProvided,
+  //   getAuthorizationToken,
+  // } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
@@ -76,7 +79,7 @@ const Invoices = (props) => {
         buildData();
       }
     } else {
-      handleAuthToken();
+      // handleAuthToken();
     }
   }, [startDate, endDate, token]);
 
@@ -90,25 +93,25 @@ const Invoices = (props) => {
     setShowUploadView(true);
   }, [props.progressInvoices.length]);
 
-  useEffect(() => {
-    if (!isGSTCredentialProvided) {
-      setShowGSTToast(true);
-    } else {
-      setShowGSTToast(false);
-    }
-  }, [isGSTCredentialProvided]);
+  // useEffect(() => {
+  //   if (!isGSTCredentialProvided) {
+  //     setShowGSTToast(true);
+  //   } else {
+  //     setShowGSTToast(false);
+  //   }
+  // }, [isGSTCredentialProvided]);
 
-  const handleAuthToken = async () => {
-    let userToken = user.integrationToken;
-    if (!userToken) {
-      userToken = await getAuthorizationToken({
-        workspaceId: user.workspaceId,
-      });
-    }
-    if (userToken) {
-      setToken(true);
-    }
-  };
+  // const handleAuthToken = async () => {
+  //   let userToken = user.integrationToken;
+  //   if (!userToken) {
+  //     userToken = await getAuthorizationToken({
+  //       workspaceId: user.workspaceId,
+  //     });
+  //   }
+  //   if (userToken) {
+  //     setToken(true);
+  //   }
+  // };
 
   const buildData = async () => {
     setPageNo(1);
@@ -141,10 +144,10 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    // const response = await getInvoicesList(user.workspaceId, payloadObj);
+    // setStartRecord(response?.data?.startRecord ?? 0);
+    // setEndRecord(response?.data?.endRecord ?? 0);
+    // setTotalInvoices(response?.data?.totalInvoices ?? 0);
   };
 
   const dateFilter = async () => {
@@ -182,10 +185,10 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    // const response = await getInvoicesList(user.workspaceId, payloadObj);
+    // setStartRecord(response?.data?.startRecord ?? 0);
+    // setEndRecord(response?.data?.endRecord ?? 0);
+    // setTotalInvoices(response?.data?.totalInvoices ?? 0);
   };
 
   const searchInvoice = async () => {
@@ -220,10 +223,10 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    // const response = await getInvoicesList(user.workspaceId, payloadObj);
+    // setStartRecord(response?.data?.startRecord ?? 0);
+    // setEndRecord(response?.data?.endRecord ?? 0);
+    // setTotalInvoices(response?.data?.totalInvoices ?? 0);
   };
 
   const onNextPage = () => {
@@ -270,10 +273,10 @@ const Invoices = (props) => {
     if (searchInvoiceDate) {
       payloadObj.invoiceDate = moment(searchInvoiceDate).format('DD/MM/YYYY');
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    // const response = await getInvoicesList(user.workspaceId, payloadObj);
+    // setStartRecord(response?.data?.startRecord ?? 0);
+    // setEndRecord(response?.data?.endRecord ?? 0);
+    // setTotalInvoices(response?.data?.totalInvoices ?? 0);
   };
 
   const onStartDateChange = (e) => {
@@ -325,10 +328,10 @@ const Invoices = (props) => {
       payloadObj.sortBy = sortName;
       payloadObj.sortDirection = type;
     }
-    const response = await getInvoicesList(user.workspaceId, payloadObj);
-    setStartRecord(response?.data?.startRecord ?? 0);
-    setEndRecord(response?.data?.endRecord ?? 0);
-    setTotalInvoices(response?.data?.totalInvoices ?? 0);
+    // const response = await getInvoicesList(user.workspaceId, payloadObj);
+    // setStartRecord(response?.data?.startRecord ?? 0);
+    // setEndRecord(response?.data?.endRecord ?? 0);
+    // setTotalInvoices(response?.data?.totalInvoices ?? 0);
   };
 
   const onRefresh = () => {
@@ -343,7 +346,7 @@ const Invoices = (props) => {
   };
 
   const uploadInvoiceFiles = (files) => {
-    uploadInvoices({ files, onSuccess: onUploadSuccess });
+    // uploadInvoices({ files, onSuccess: onUploadSuccess });
   };
 
   const downloadInvoiceFiles = async (ids, status, format) => {
@@ -355,33 +358,33 @@ const Invoices = (props) => {
       startDate: moment(startDate, 'DD/MM/YYYY').format('YYYY-MM-DD 00:00:00'),
       endDate: moment(endDate, 'DD/MM/YYYY').format('YYYY-MM-DD 23:59:59'),
     };
-    const { workspaceId } = user;
-    let url = `${API_ENDPOINT}invoiceservice/invoices/download/${workspaceId}`;
-    const response = await axios({
-      method: 'post',
-      url: url,
-      responseType: format === 'application/json' ? 'json' : 'arraybuffer',
-      data: obj,
-      headers: {
-        Authorization: `Bearer ${user?.token}`,
-      },
-    });
-    // const response: any = await API_ENDPOINT.post('invoices/download', ids);
-    const fileName =
-      format === 'text/csv'
-        ? `eInvoice_${moment().format('DDMM_HHmmss')}.csv`
-        : format === 'application/xlsx'
-        ? `eInvoice_${moment().format('DDMM_HHmmss')}.xlsx`
-        : `eInvoice_${moment().format('DDMM_HHmmss')}.json`;
-    if (format === 'text/csv') {
-      DocumentDownloader.downloadText(response.data, fileName);
-    } else if (format === 'application/xlsx') {
-      DocumentDownloader.downloadExcel(response.data, fileName);
-    } else {
-      DocumentDownloader.downloadJSON(response.data, fileName);
-    }
+    // const { workspaceId } = user;
+    // let url = `${API_ENDPOINT}invoiceservice/invoices/download/${workspaceId}`;
+    // const response = await axios({
+    //   method: 'post',
+    //   url: url,
+    //   responseType: format === 'application/json' ? 'json' : 'arraybuffer',
+    //   data: obj,
+    //   headers: {
+    //     Authorization: `Bearer ${user?.token}`,
+    //   },
+    // });
+    // // const response: any = await API_ENDPOINT.post('invoices/download', ids);
+    // const fileName =
+    //   format === 'text/csv'
+    //     ? `eInvoice_${moment().format('DDMM_HHmmss')}.csv`
+    //     : format === 'application/xlsx'
+    //     ? `eInvoice_${moment().format('DDMM_HHmmss')}.xlsx`
+    //     : `eInvoice_${moment().format('DDMM_HHmmss')}.json`;
+    // if (format === 'text/csv') {
+    //   DocumentDownloader.downloadText(response.data, fileName);
+    // } else if (format === 'application/xlsx') {
+    //   DocumentDownloader.downloadExcel(response.data, fileName);
+    // } else {
+    //   DocumentDownloader.downloadJSON(response.data, fileName);
+    // }
 
-    console.log('download response', response.data);
+    // console.log('download response', response.data);
   };
 
   const renderLog = (item) => {
@@ -401,7 +404,7 @@ const Invoices = (props) => {
     }
   };
 
-  console.log('invoiceLength', invoicesList.length);
+  // console.log('invoiceLength', invoicesList.length);
 
   const renderModal = () => {
     console.log('renderModal', 12345);
@@ -494,7 +497,7 @@ const Invoices = (props) => {
         onToggleSwitch={onToggleSwitch}
       />
       <View style={{ paddingHorizontal: 25, flex: 1 }}>
-        {true || invoicesList?.length ? (
+        {/* {true || invoicesList?.length ? (
           <div className="tooltipBoundary">
             <RenderTableList
               customersList={invoicesList}
@@ -536,9 +539,9 @@ const Invoices = (props) => {
             }
             handleUpload={handleUpload}
           />
-        )}
+        )} */}
       </View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={styles.iconView}
         disabled={!isGSTCredentialProvided}
         onPress={() => {
@@ -547,7 +550,7 @@ const Invoices = (props) => {
         }}
       >
         <Icon type="ionicon" name="ios-add-outline" style={styles.iconStyle} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       <View style={{ position: 'absolute', bottom: 20, right: 90 }}>
         {props.progressInvoices.length && showUploadView && (
           <UploadView
@@ -557,7 +560,7 @@ const Invoices = (props) => {
           />
         )}
       </View>
-      {showModal && (
+      {/* {showModal && (
         <RenderUploadLogModal
           isModalVisible={showModal}
           item={uploadItem}
@@ -565,7 +568,7 @@ const Invoices = (props) => {
           token={user.token}
           oncloseModal={() => setShowModal(false)}
         />
-      )}
+      )} */}
       {showGSTToast && renderModal()}
     </View>
   );
@@ -698,30 +701,30 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(
-    user.workspaceId
-  ) as any;
-  const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName
-  );
+  // const user = userOperations.getUser();
+  // //@ts-ignore
+  // const workspaceData = workspacesOperations.getWorkspaceById(
+  //   user.workspaceId
+  // ) as any;
+  // const isGSTCredentialProvided = !_isEmpty(
+  //   workspaceData?.businessDetails?.gstPortalUserName
+  // );
 
-  return {
-    //@ts-ignore
-    invoicesList: invoicesOperations.getAllInvoices(),
-    //@ts-ignore
-    progressInvoices: invoicesOperations.getAllProgressInvoices(),
-    user,
-    isGSTCredentialProvided,
-  };
+  // return {
+    // //@ts-ignore
+    // invoicesList: invoicesOperations.getAllInvoices(),
+    // //@ts-ignore
+    // progressInvoices: invoicesOperations.getAllProgressInvoices(),
+    // user,
+    // isGSTCredentialProvided,
+  // };
 };
 
 const mapDispatchToProps = {
-  getInvoicesList: invoicesOperations.getInvoicesFromServer,
-  uploadInvoices: invoicesOperations.uploadInvoices,
-  getAuthorizationToken: invoicesOperations.getAuthorizationToken,
-  getUploadInvoiceHistory: invoicesOperations.getUploadInvoiceHistoryFromServer,
+  // getInvoicesList: invoicesOperations.getInvoicesFromServer,
+  // uploadInvoices: invoicesOperations.uploadInvoices,
+  // getAuthorizationToken: invoicesOperations.getAuthorizationToken,
+  // getUploadInvoiceHistory: invoicesOperations.getUploadInvoiceHistoryFromServer,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(Invoices);

@@ -1,4 +1,5 @@
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -20,6 +21,8 @@ export interface IncrementDecrementInputProps {
 export const IncrementDecrementInput: React.FC<
   IncrementDecrementInputProps
 > = ({ value, setValue, disabled = false, percentage = false }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.container}>
       <View
@@ -34,7 +37,13 @@ export const IncrementDecrementInput: React.FC<
               setValue && setValue(0);
             }
           }}
-          style={styles.input}
+          style={[
+            styles.input,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
           editable={!disabled}
         />
         {!disabled && (
@@ -100,8 +109,8 @@ const styles = StyleSheet.create({
     paddingVertical: hp(1),
   },
   input: {
-    ...fontConfig.default.regular,
-    color: colors.white.color,
+    // ...fontConfig.default.regular,
+    // color: colors.white.color,
     fontSize: 19,
     lineHeight: 23,
     width: '80%',

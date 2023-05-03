@@ -15,7 +15,7 @@ import {
   paymentInformation,
   updateInviteId,
   dispatch,
-} from '@zonofi/seller-rtk-store'
+} from '@zonofi/seller-rtk-store';
 
 //todo
 import moment from 'moment-timezone';
@@ -24,14 +24,19 @@ import { BlurView } from '../../BlurView';
 import AllCustomersList from './AllCustomersData';
 import OutstandingCustomersList from './OutstandingCustomersData';
 import ManageReminders from './ManageReminders';
-import {useInviteViaEmailMutation} from '@zonofi/seller-rtk-store'
+import {
+  useInviteViaEmailMutation,
+  getOutStandingCustomers,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
   const navigation = useNavigation();
-  const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation()
+  const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
+  const outStandingCustomers = useAppSelector(getOutStandingCustomers);
   const getStatus = (status) => {
     switch (status) {
       case 'P':
@@ -119,7 +124,7 @@ const CustomerList = (props: any) => {
     if (inviteResponse?.data?.success) {
       setInviteSuccessModal(true);
     }
-  },[inviteResponse?.data])
+  }, [inviteResponse?.data]);
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
@@ -685,7 +690,7 @@ const CustomerList = (props: any) => {
         inviteSuccessModal={inviteSuccessModal}
         renderModal={renderModal}
         renderAddTeamModal={renderAddTeamModal}
-        customersList={props.customersList ?? []}
+        customersList={outStandingCustomers ?? []}
         isSendReminder={props?.isSendReminder}
       />
     )

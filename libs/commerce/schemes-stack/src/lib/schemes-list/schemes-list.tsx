@@ -76,7 +76,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           style={{
             fontSize: '14px',
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
             textAlign: textAlign,
           }}
         >
@@ -112,7 +112,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '8vw', paddingLeft: 10 }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -153,7 +153,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '10vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -174,7 +174,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '9vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -199,7 +199,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -229,7 +229,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           >
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -257,7 +257,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
                 textAlign: 'center',
@@ -281,7 +281,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
                 textAlign: 'center',
@@ -307,7 +307,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
                 textAlign: 'center',
@@ -329,7 +329,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
                 textAlign: 'center',
@@ -365,7 +365,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 borderRadius: '4px',
                 backgroundColor: theme.table.tag,
                 fontSize: 11,
-                ...fontConfig.default.semiBold,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: colors.manatee.color,
                 padding: 5,
               }}

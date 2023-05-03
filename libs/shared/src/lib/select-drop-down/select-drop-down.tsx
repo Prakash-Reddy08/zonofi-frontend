@@ -1,5 +1,6 @@
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -31,6 +32,7 @@ export interface SelectDropDownProps {
   color?: string;
   enableSearch?: boolean;
   maxLimit?: number;
+  height?: number;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -43,6 +45,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   color,
   enableSearch = false,
   maxLimit = 2,
+  height,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
@@ -50,7 +53,8 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const [options, setOptions] = useState(optionList);
   // const [searchKey, setSearckKey] = useState('');
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   useEffect(() => {
     if (initialValue) {
       setValue(initialValue);
@@ -166,6 +170,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       style={[
         styles.list,
         {
+          backgroundColor: theme.linearGradient.primary,
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
@@ -280,11 +285,23 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           </View>
         ) : (
           <TextInput
-            label={<Text style={styles.regularText14Grey}>{title}</Text>}
+            label={
+              <Text
+                style={[
+                  styles.regularText14Grey,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                {title}
+              </Text>
+            }
             theme={{
               colors: {
                 primary: colors.transparent.color,
-                text: colors.white.color,
+                text: theme.text.primary,
                 accent: colors.transparent.color,
                 background: colors.transparent.color,
               },
@@ -294,7 +311,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             }}
             value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
             editable={false}
-            style={{ width: '80%' }}
+            style={{ width: '80%', height: height ? height : 'auto' }}
             underlineColor={colors.transparent.color}
           />
         )}
@@ -343,9 +360,9 @@ const styles = StyleSheet.create({
     marginVertical: hp(1),
   },
   regularText14Grey: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 14,
-    color: colors.manatee.color,
+    // color: colors.manatee.color,
   },
   boldText16: {
     ...fontConfig.default.semiBold,
@@ -372,7 +389,7 @@ const styles = StyleSheet.create({
   list: {
     maxHeight: hp(30),
     position: 'absolute',
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
     width: '100%',
     borderColor: colors.manatee.color,
     borderRadius: 6,

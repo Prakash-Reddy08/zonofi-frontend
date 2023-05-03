@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-empty-interface */
 export interface CreateOrderResponse {
   id: number;
   documentDate: string;
@@ -39,12 +40,157 @@ export interface CreateOrderRequest {
   fullFillmentLocationId?: string;
   customerWorkspaceId?: string;
 }
-
 export interface ActiveOrder {
+  orders: Order[];
+  summary: ActiveOrderSummary;
+  status: string;
+  statusCode: number;
+}
+
+export interface Order {
   id: number;
-  orderRequest?: CreateOrderRequest;
-  sellerWorkspaceId?: string;
-  customerWorkspaceId?: string;
+  status: string;
+  suggestedValue: number;
+  suggestedValueWithTax: number;
+  taxAmount: string;
+  discount: string;
+  fullFillmentLocationId: string;
+  orderLine: OrderLine[];
+  createdAt?: string;
+}
+
+export interface OrderLine {
+  id: number;
+  sku: string;
+  skuName: string;
+  description: string;
+  unitPrice: number;
+  productVariantId: number;
+  quantity: number;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  suggestedValue: number;
+  suggestedQuantity: number;
+  changedValue: number;
+}
+
+export interface ActiveOrderSummary {
+  totalOrder: number;
+  totalOrderLineCount: number;
+  totalSubTotal: number;
+  totalSubTotalWithTaxAmount: number;
+  totalDiscount: number;
+  totalTaxAmount: number;
+}
+
+export interface ShippingAddress {}
+
+export interface BillingAddress {}
+
+// export interface OrderLine {
+//   createdAt: string;
+//   updatedAt: string;
+//   initialListPrice: any;
+//   listPrice: number;
+//   listPriceIncludesTax: boolean;
+//   quantity: number;
+//   cancelledQuantity: number;
+//   orderId: number;
+//   unitPrice: string;
+//   unitPriceWithTax: string;
+//   discountedUnitPrice: string;
+//   discountedUnitPriceWithTax: string;
+//   proratedUnitPrice: string;
+//   proratedUnitPriceWithTax: number;
+//   linePrice: string;
+//   linePriceWithTax: string;
+//   discountedLinePrice: string;
+//   discountedLinePriceWithTax: string;
+//   lineTax: string;
+//   proratedLinePrice: string;
+//   proratedLinePriceWithTax: string;
+//   proratedLineTax: string;
+//   isDeleted: boolean;
+//   id: number;
+//   refundId: any;
+//   customFields: CustomFieldDetails;
+//   productVariant: ProductVariant;
+//   items: any[];
+//   orderLineToTaxRates: any[];
+//   unitPriceWithTaxChangeSinceAdded: number;
+//   totalLi: number;
+//   discounts: any[];
+// }
+
+export interface CustomFieldDetails {
+  perItemPrice: any;
+  skuType: any;
+}
+
+export interface ProductVariant {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  enabled: boolean;
+  isDeleted: boolean;
+  sku: string;
+  sortOrder: number;
+  stockOnHand: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  translations: Translation[];
+  product: ProductDetails;
+  price: number;
+  priceWithTax: number;
+}
+
+export interface ProductDetails {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  parentSku: string;
+  enabled: boolean;
+  id: number;
+}
+
+export interface CustomerDetails {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  title: any;
+  firstName: string;
+  lastName: string;
+  customerWorkspaceId: string;
+  phoneNumber: string;
+  emailAddress: string;
+  id: number;
+  customerChannels: CustomerChannel[];
+}
+
+export interface CustomerChannel {
+  id: string;
+  createdDate: any;
+  updatedDate: any;
+  inviteId: string;
+}
+
+export interface OrderToTaxRates {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedByUserId: string;
+  orderId: number;
+  taxLines: any[];
+  total_tax_amount: number;
 }
 
 export interface addItemsToOrderResponse {
@@ -159,7 +305,7 @@ export interface addItemsToOrderRequest {
 }
 
 export interface addProductsToOrderData {
-  productVariantId: string;
+  productVariantId: number;
   quantity: number;
 }
 
@@ -403,29 +549,8 @@ export interface LineCountBySkuTypeEntity {
 }
 
 export type LatestOrderDetailsResponse = Array<LatestOrderDetailsData>;
-export interface ActiveOrderResponse {
-  id: number;
-  documentDate: any;
-  status: string;
-  orderConfirmationETA: string;
-  subTotal: number;
-  subTotalWithTax: number;
-  subTotalWithTaxAmount: number;
-  taxAmount: number;
-  total: string;
-  totalWithTax: number;
-  fullFillmentLocationId: string;
-  createdAt: string;
-  updatedAt: string;
-  orderHistory: any[];
-  orderLine: OrderLine[];
-  totalQuantity: number;
-  discount: number;
-  facets: Facet2[];
-  orderMetaData?: OrderMetaData;
-}
 
-export interface OrderLine {
+export interface OrderLineItem {
   id: number;
   sku: string;
   skuName: string;
@@ -462,12 +587,27 @@ export interface FacetValue {
   facetValueCode: string;
   product: number;
 }
-export interface AddItemToActiveOrder {
+export interface AddItemToActiveOrderRequest {
   customerId: string;
+  sellerWorkspaceId: string;
+  fullFillmentLocationId?: string;
   lines: Line[];
 }
 
 export interface Line {
-  productVariantId: string;
+  productVariantId: number;
   quantity: number;
+}
+
+export interface AddItemToActiveOrderResponse {
+  orders: Order[];
+  status: string;
+  statusCode: number;
+  errors?: Error[];
+  message?: string;
+}
+
+export interface Error {
+  msg: string;
+  productVariantId: string;
 }

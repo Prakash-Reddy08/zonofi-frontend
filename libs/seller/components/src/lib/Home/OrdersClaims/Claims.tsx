@@ -3,7 +3,7 @@ import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
@@ -11,6 +11,7 @@ import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
 import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface ClaimsProps {
   selectedPrincipal: any;
@@ -22,6 +23,8 @@ export const Claims: React.FC<ClaimsProps> = ({
   selectedPrincipal,
   workspaceId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const linkTo = useLinkTo();
   useEffect(() => {
     if (
@@ -31,25 +34,23 @@ export const Claims: React.FC<ClaimsProps> = ({
       getClaimData();
     }
   }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
-  const [fetch, response] = useLazyGetLatestClaimQuery()
+  const [fetch, response] = useLazyGetLatestClaimQuery();
 
   async function getClaimData() {
     try {
       await fetch({
-
         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
         customerId: selectedPrincipal?.inviteId,
         requestedTotalItems: 1,
-
-      })
+      });
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
 
   //TODOMIGRASTORE
   //Add get latest claim slice update in new rtk store slice
-  const claimsState = response?.data ? {claim: response?.data[0]} : undefined;
+  const claimsState = response?.data ? { claim: response?.data[0] } : undefined;
   console.log(claimsState, 'claimsState');
   console.log(claimsState?.claim?.status, 'claimsState?.claim?.status');
   const ClaimType = getClaimType(
@@ -91,8 +92,8 @@ export const Claims: React.FC<ClaimsProps> = ({
           textLeft: 'ABI APPROVED',
           textRight: claimsState?.claim?.ABIApprovalDate
             ? `APPROVED ON ${moment(claimsState?.claim?.ABIApprovalDate).format(
-              'DD MMM YYYY | hh:mm a'
-            )}`
+                'DD MMM YYYY | hh:mm a'
+              )}`
             : undefined,
         };
       case ClaimsVariants.EINVOICE_GENERATED:
@@ -155,13 +156,15 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'TOTAL ACTIVITIES',
-            value: `${claimsState?.claim?.activitiesCount?.totalActivities ?? '-'
-              }`,
+            value: `${
+              claimsState?.claim?.activitiesCount?.totalActivities ?? '-'
+            }`,
           },
           {
             heading: 'TEAM ACTIVITIES',
-            value: `${claimsState?.claim?.activitiesCount?.claimedActivities ?? '-'
-              }`,
+            value: `${
+              claimsState?.claim?.activitiesCount?.claimedActivities ?? '-'
+            }`,
           },
         ];
       case ClaimsVariants.DRAFT:
@@ -260,13 +263,14 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: ` ${!_.isNull(claimsState?.claim?.approvedAmount)
-              ? currencyFormat.format(
-                claimsState?.claim?.claimedAmount +
-                claimsState?.claim?.taxAmount
-              )
-              : '-'
-              }`,
+            value: ` ${
+              !_.isNull(claimsState?.claim?.approvedAmount)
+                ? currencyFormat.format(
+                    claimsState?.claim?.claimedAmount +
+                      claimsState?.claim?.taxAmount
+                  )
+                : '-'
+            }`,
             taxIncluded: true,
           },
           {
@@ -308,10 +312,11 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: `${!_.isNull(claimsState?.claim?.approvedAmount)
-              ? currencyFormat.format(claimsState?.claim?.approvedAmount)
-              : '-'
-              }`,
+            value: `${
+              !_.isNull(claimsState?.claim?.approvedAmount)
+                ? currencyFormat.format(claimsState?.claim?.approvedAmount)
+                : '-'
+            }`,
             taxIncluded: true,
           },
           {
@@ -331,8 +336,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'TOTAL CLAIMED AMOUNT',
-            value: `${claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
-              }`,
+            value: `${
+              claimsState?.claim?.claimedAmount + claimsState?.claim?.taxAmount
+            }`,
             taxIncluded: true,
           },
           {
@@ -369,13 +375,14 @@ export const Claims: React.FC<ClaimsProps> = ({
                 name="infocirlceo"
                 type={'antdesign'}
                 size={21.3}
-                color={'#FFFFFF'}
+                color={theme.text.primary}
               />
             ),
-            value: `For the Month of ${claimsState?.claim?.claimMonth
-              } - Last Date of Submission is ${moment(
-                claimsState?.claim?.claimLockTime
-              ).format('Do MMM')}`,
+            value: `For the Month of ${
+              claimsState?.claim?.claimMonth
+            } - Last Date of Submission is ${moment(
+              claimsState?.claim?.claimLockTime
+            ).format('Do MMM')}`,
           },
         ];
       case ClaimsVariants.DRAFT:
@@ -386,13 +393,14 @@ export const Claims: React.FC<ClaimsProps> = ({
                 name="infocirlceo"
                 type={'antdesign'}
                 size={21.3}
-                color={'#FFFFFF'}
+                color={theme.text.primary}
               />
             ),
-            value: `For the Month of ${claimsState?.claim?.claimMonth
-              } - Last Date of Submission is ${moment(
-                claimsState?.claim?.claimLockTime
-              ).format('Do MMM')}`,
+            value: `For the Month of ${
+              claimsState?.claim?.claimMonth
+            } - Last Date of Submission is ${moment(
+              claimsState?.claim?.claimLockTime
+            ).format('Do MMM')}`,
           },
         ];
       case ClaimsVariants.SUBMITTED:
@@ -406,10 +414,11 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#E8A549'}
               />
             ),
-            value: `Claim for the month of ${claimsState?.claim?.claimMonth} ${claimsState?.claim?.claimYear
-              } is submitted on ${moment(
-                claimsState?.claim?.remarks[0]?.updatedDate
-              ).format('Do MMM, YYYY')}.`,
+            value: `Claim for the month of ${claimsState?.claim?.claimMonth} ${
+              claimsState?.claim?.claimYear
+            } is submitted on ${moment(
+              claimsState?.claim?.remarks[0]?.updatedDate
+            ).format('Do MMM, YYYY')}.`,
           },
         ];
       case ClaimsVariants.ABI_APPROVED:
@@ -447,10 +456,11 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#00A66D'}
               />
             ),
-            value: `Claim is approved by ABI - eInvoice generated with IRN ${!_.isNull(claimsState?.claim?.irn)
-              ? titleTruncate(claimsState?.claim?.irn, 45)
-              : '-'
-              }`,
+            value: `Claim is approved by ABI - eInvoice generated with IRN ${
+              !_.isNull(claimsState?.claim?.irn)
+                ? titleTruncate(claimsState?.claim?.irn, 45)
+                : '-'
+            }`,
           },
         ];
       case ClaimsVariants.ABI_REJECTED:
@@ -466,8 +476,9 @@ export const Claims: React.FC<ClaimsProps> = ({
             ),
             value: `Claim is rejected by ABI - Resubmit by ${moment(
               claimsState?.claim?.remarks[0]?.updatedDate
-            ).format('Do MMM, YYYY')} \nReason: ${claimsState?.claim?.remarks[0]?.remark
-              }.`,
+            ).format('Do MMM, YYYY')} \nReason: ${
+              claimsState?.claim?.remarks[0]?.remark
+            }.`,
           },
         ];
       case ClaimsVariants.FT_APPROVED:
@@ -481,10 +492,11 @@ export const Claims: React.FC<ClaimsProps> = ({
                 color={'#00A66D'}
               />
             ),
-            value: `Claim for the month of ${claimsState?.claim?.claimMonth} ${claimsState?.claim?.claimYear
-              } is approved by Finance team on ${moment(
-                claimsState?.claim?.validatedDate
-              ).format('Do MMM, YYYY')}.`,
+            value: `Claim for the month of ${claimsState?.claim?.claimMonth} ${
+              claimsState?.claim?.claimYear
+            } is approved by Finance team on ${moment(
+              claimsState?.claim?.validatedDate
+            ).format('Do MMM, YYYY')}.`,
           },
         ];
       case ClaimsVariants.FT_REJECTED:
@@ -500,8 +512,9 @@ export const Claims: React.FC<ClaimsProps> = ({
             ),
             value: `Claim is rejected by Finance team on ${moment(
               claimsState?.claim?.remarks[0]?.updatedDate
-            ).format('Do MMM, YYYY')}  \nReason: ${claimsState?.claim?.remarks[0]?.remark
-              }.`,
+            ).format('Do MMM, YYYY')}  \nReason: ${
+              claimsState?.claim?.remarks[0]?.remark
+            }.`,
           },
         ];
       case ClaimsVariants.CREDIT_NOTE_GEN:

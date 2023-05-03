@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import { View, Text, TouchableOpacity } from 'react-native';
-import {
-  PaymentsInvoicesEntity,
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   PaymentsInvoicesEntity,
+//   InvoicesEntity,
+//   PaymentInvoices,
+//   PaymentInvoicesPayloadProps,
+// } from '@zonofi/seller-store';
 import _ from 'lodash';
 //todo
 import { Container, Table } from 'react-bootstrap';

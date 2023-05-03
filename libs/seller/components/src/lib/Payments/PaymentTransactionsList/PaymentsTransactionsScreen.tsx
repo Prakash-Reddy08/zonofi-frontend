@@ -658,9 +658,12 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
       filters?.listInputItem[ListInputItemOptions.status]
         ?.filter((x) => x.selected)
         .map((x) => x.id);
+    // filters?.booleanInputItem &&
+    //   filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+    //   paymentStatus.push('C');
     filters?.booleanInputItem &&
-      filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
-      paymentStatus.push('C');
+      !filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment] &&
+      setPaymentStatus(['P', 'F', 'N']);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
@@ -693,21 +696,18 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     setCustomerCode(customerCode);
     setPaymentId(paymentId);
     setCustomerIds(customerIds);
-    setPaymentStatus(paymentStatus);
+    _.isUndefined(paymentStatus) || _.isEmpty(paymentStatus)
+      ? filters?.booleanInputItem &&
+        filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment]
+        ? setPaymentStatus([])
+        : setPaymentStatus(['P', 'F', 'N'])
+      : filters?.booleanInputItem &&
+        filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment]
+      ? setPaymentStatus([...paymentStatus, 'C'])
+      : setPaymentStatus(paymentStatus);
     setPendingAmount(pendingAmount);
     setPendingAmountOperation(pendingAmountOperation);
   };
-
-  // const appliedFilterState = (filters: FilterInputs) => {
-  //   const state =
-  //     !_.isNil(filters) &&
-  //     (!_.isEmpty(filters.customerCode) ||
-  //       !_.isEmpty(filters.paymentId) ||
-  //       filters.customers.length > 0 ||
-  //       filters.status.length > 0 ||
-  //       parseFloat(filters.pendingAmount.value) > 0);
-  //   return state;
-  // };
 
   useEffect(() => {
     if (appliedFilters) {

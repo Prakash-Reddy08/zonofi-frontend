@@ -1,8 +1,17 @@
-import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  DropDownOptions,
+  fontConfig,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import SelectDropDown from '../select-drop-down/select-drop-down';
 /* eslint-disable-next-line */
 export interface PaginationProps {
   startRecord: number;
@@ -11,6 +20,7 @@ export interface PaginationProps {
   pageNo: number;
   setPageNo?: (value: number) => void;
   lastPage: number;
+  optionList?: DropDownOptions[];
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -20,16 +30,17 @@ export const Pagination: React.FC<PaginationProps> = ({
   pageNo,
   setPageNo,
   lastPage,
+  optionList,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View
+      style={[styles.container, { backgroundColor: theme.dropDown.background }]}
+    >
       {totalRecords !== 0 && (
         <>
-          <Text style={[styles.text, { color: theme.text.primary }]}>
-            {`${startRecord} - ${endRecord} of ${totalRecords}`}
-          </Text>
+          {/* <View style={{ flexDirection: 'row' }}> */}
           <TouchableOpacity
             onPress={() => setPageNo && setPageNo(pageNo - 1)}
             disabled={pageNo === 1}
@@ -54,6 +65,34 @@ export const Pagination: React.FC<PaginationProps> = ({
               size={25}
             />
           </TouchableOpacity>
+          {/* </View> */}
+          <Text
+            style={[
+              styles.text,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
+            {`${startRecord} - ${endRecord} of ${totalRecords}`}
+          </Text>
+          <View
+            style={{
+              width: 2,
+              height: hp(2.3),
+              backgroundColor: 'red',
+            }}
+          ></View>
+          <View
+            style={{
+              maxWidth: wp(12),
+              // height: hp(3.5),
+              justifyContent: 'center',
+            }}
+          >
+            <SelectDropDown optionList={optionList ?? []} height={10} />
+          </View>
         </>
       )}
     </View>
@@ -61,11 +100,18 @@ export const Pagination: React.FC<PaginationProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', alignItems: 'center', height: 20 },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: hp(4),
+    width: wp(30),
+    borderRadius: 6,
+    justifyContent: 'space-around',
+  },
   text: {
     fontSize: 14,
     // color: colors.white.color,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
   },
 });
 

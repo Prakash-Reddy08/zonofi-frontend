@@ -1,13 +1,6 @@
 import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  ActivityIndicator,
-  TextInput,
-  Modal,
-  TouchableOpacity,
-} from 'react-native';
+import { Text, View, ActivityIndicator, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
@@ -15,7 +8,6 @@ import _ from 'lodash';
 import _isUndefined from 'lodash/isUndefined';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-// import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import RecordReceivingSummaryDetails from './RecordReceivingSummaryDetails';
 import RecordReceivingTable from './RecordReceivingTable';

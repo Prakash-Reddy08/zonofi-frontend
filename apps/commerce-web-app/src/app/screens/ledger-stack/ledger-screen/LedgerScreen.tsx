@@ -116,7 +116,7 @@ export const LedgerScreen: React.FC = () => {
         inviteId: principalWorkspaceDetails?.inviteId,
       });
     }
-  }, [selectedCustomer, dateSelectionRange, pageNo]);
+  }, [selectedCustomer, dateSelectionRange, pageNo, principalWorkspaceDetails]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data)
@@ -126,7 +126,10 @@ export const LedgerScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{
+        flex: 1,
+        paddingBottom: '0.5%',
+      }}
     >
       <LinearGradientCard
         cardStyle={{
@@ -137,7 +140,6 @@ export const LedgerScreen: React.FC = () => {
             checkRouteType(principalWorkspaceDetails?.type) === 'sales'
               ? 20
               : 10,
-          marginBottom: 10,
         }}
       >
         {customersResponse.isFetching ? (
@@ -147,23 +149,23 @@ export const LedgerScreen: React.FC = () => {
           <LedgerEmptyElement setOpenModal={setOpenModal} />
         ) : (
           <>
-            <View style={{ margin: 10 }}>
-              <LedgerHeader
-                setOpenModal={setOpenModal}
-                selectedCustomer={selectedCustomer}
-                dateSelectionRange={dateSelectionRange}
-                setDateSelectionRange={setDateSelectionRange}
-                startRecord={response?.data?.startRecord ?? 0}
-                endRecord={response?.data?.endRecord ?? 0}
-                totalRecords={response?.data?.totalPartyAccountBook ?? 0}
-                pageNo={pageNo}
-                lastPage={Math.ceil(
-                  response?.data?.totalPartyAccountBook / pageSize
-                )}
-                setPageNo={setPageNo}
-                summaryData={summaryData}
-              />
-            </View>
+            {/* <View style={{ margin: 10 }}> */}
+            <LedgerHeader
+              setOpenModal={setOpenModal}
+              selectedCustomer={selectedCustomer}
+              dateSelectionRange={dateSelectionRange}
+              setDateSelectionRange={setDateSelectionRange}
+              startRecord={response?.data?.startRecord ?? 0}
+              endRecord={response?.data?.endRecord ?? 0}
+              totalRecords={response?.data?.totalPartyAccountBook ?? 0}
+              pageNo={pageNo}
+              lastPage={Math.ceil(
+                response?.data?.totalPartyAccountBook / pageSize
+              )}
+              setPageNo={setPageNo}
+              summaryData={summaryData}
+            />
+            {/* </View> */}
             {response.isLoading ? (
               <LoadingSpinner size={'large'} />
             ) : (

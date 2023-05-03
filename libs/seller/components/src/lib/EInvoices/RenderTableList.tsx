@@ -15,7 +15,10 @@ import Icon from 'react-native-easy-icon';
 import ReactTable from './ReactTable';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
-import { invoicesOperations, dispatch } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { invoicesOperations, dispatch } from '@zonofi/seller-store';
 
 const width = Dimensions.get('window').width;
 
@@ -136,25 +139,25 @@ const RenderTableList = (props) => {
     let { id } = item;
     switch (type) {
       case 'delete':
-        dispatch(invoicesOperations.deleteInvoice({ id }));
+        // dispatch(invoicesOperations.deleteInvoice({ id }));
         break;
       case 'log':
         props.renderLog(item);
         // props.handleReply();
         break;
       case 'retry':
-        dispatch(
-          invoicesOperations.retryInvoice({
-            id,
-            onSuccess: props.handleRefresh,
-          })
-        );
+        // dispatch(
+        //   invoicesOperations.retryInvoice({
+        //     id,
+        //     onSuccess: props.handleRefresh,
+        //   })
+        // );
         break;
       case 'download':
-        props.downloadInvoiceFiles([id], item.status);
+        // props.downloadInvoiceFiles([id], item.status);
         break;
       case 'cancel':
-        dispatch(invoicesOperations.cancelInvoice({ id }));
+        // dispatch(invoicesOperations.cancelInvoice({ id }));
         break;
       default:
         break;

@@ -12,7 +12,7 @@ import {
   showToast,
   useAppSelector,
   useGetProductsBySKUIdsMutation,
-  useGetTaxCategoryQuery,
+  useLazyGetTaxCategoryQuery,
   usePostProductDetailsMutation,
   useLazyGetDivisionsQuery,
   useAddDivisionsToProductMutation,
@@ -100,7 +100,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [facetEdit, setFacetEdit] = useState(false);
   const [facetId, setFacetId] = useState(0);
   const [facetValueId, setFacetValueId] = useState(0);
-  const tax = useGetTaxCategoryQuery();
+  const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -112,6 +112,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
     []
   );
+
+  useEffect(() => {
+    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
+  }, []);
+
   const getData = (id: number) => {
     if (id !== 0) {
       post({
@@ -359,7 +364,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const taxCategory = () => {
     if (tax && tax?.data) {
       setTaxResponse(
-        tax?.data?.map((item) => {
+        tax?.data?.taxCategory?.map((item) => {
           return { mainText: item?.name ?? '', id: item?.id.toString() ?? '' };
         })
       );
@@ -656,7 +661,16 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               <View style={styles.rowStyle2}>
                 <View style={styles.borderStyle}>
                   <Text style={styles.text}>Name</Text>
-                  <Text style={styles.text2}>{obj.name}</Text>
+                  <Text
+                    style={[
+                      styles.text2,
+                      {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    {obj.name}
+                  </Text>
                 </View>
                 <View style={styles.borderStyle2}>
                   <Text style={styles.text}>Value</Text>
@@ -820,7 +834,15 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           <Divider style={styles.divider} />
           {!enableIcon ? (
             <View style={styles.productName}>
-              <Text style={[styles.regular, { color: theme.text.primary }]}>
+              <Text
+                style={[
+                  styles.regular,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
                 {productDetails?.title}
               </Text>
             </View>
@@ -828,13 +850,29 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             <>
               {!editableView ? (
                 <View style={styles.productName}>
-                  <Text style={[styles.regular, { color: theme.text.primary }]}>
+                  <Text
+                    style={[
+                      styles.regular,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
                     {productDetails?.title}
                   </Text>
                 </View>
               ) : (
                 <View style={styles.productName}>
-                  <Text style={[styles.regular, { color: theme.text.primary }]}>
+                  <Text
+                    style={[
+                      styles.regular,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
                     {productDetails?.title}
                   </Text>
                 </View>
@@ -857,7 +895,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
 
 const styles = StyleSheet.create({
   text: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 13,
     color: colors.manatee.color,
     lineHeight: 18,
@@ -882,7 +920,7 @@ const styles = StyleSheet.create({
   },
   regular: {
     fontSize: 20,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     // color: colors.white.color,
   },
   divider: {
@@ -953,7 +991,7 @@ const styles = StyleSheet.create({
   text2: {
     color: colors.white.color,
     fontSize: 18,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
   },
   facetValue: {
     width: 'auto',

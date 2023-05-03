@@ -6,15 +6,18 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 //todo
 import Icon from 'react-native-easy-icon';
-import {
-  userOperations,
-  workspacesOperations,
-  sessionOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   workspacesOperations,
+//   sessionOperations,
+// } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 
 const SuccessScreen = (props) => {
-  const { writeSessionData, workspace } = props;
+  // const { writeSessionData, workspace } = props;
   const [spaceName, setSpaceName] = useState('');
   const theme = useTheme();
   //@ts-ignore
@@ -22,23 +25,23 @@ const SuccessScreen = (props) => {
 
   const onSubmit = async () => {
     console.log('onSubmit', 12345);
-    writeSessionData({
-      param: 'isOnBoardingSuccess',
-      value: false,
-    });
+    // writeSessionData({
+    //   param: 'isOnBoardingSuccess',
+    //   value: false,
+    // });
   };
-  useEffect(() => {
-    console.log('workspace', workspace, workspace?.principal);
-    const principals = workspace?.principal;
-    let workspaceSpaceName = '';
-    if (principals) {
-      const senderWorkspace = principals[0];
-      workspaceSpaceName = senderWorkspace?.spaceName;
-    } else {
-      workspaceSpaceName = workspace?.spaceName;
-    }
-    setSpaceName(workspaceSpaceName);
-  }, [workspace]);
+  // useEffect(() => {
+  //   console.log('workspace', workspace, workspace?.principal);
+  //   const principals = workspace?.principal;
+  //   let workspaceSpaceName = '';
+  //   if (principals) {
+  //     const senderWorkspace = principals[0];
+  //     workspaceSpaceName = senderWorkspace?.spaceName;
+  //   } else {
+  //     workspaceSpaceName = workspace?.spaceName;
+  //   }
+  //   setSpaceName(workspaceSpaceName);
+  // }, [workspace]);
 
   return (
     <View
@@ -197,18 +200,18 @@ const styles = EStyleSheet.create({
   },
 });
 const mapStateToProps = ({ sessionData }) => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaces = workspacesOperations.getAllWorkspaces();
-  console.log('workspaces', workspaces);
-  return {
-    user,
-    workspace: workspaces[0],
-  };
+  // const user = userOperations.getUser();
+  // //@ts-ignore
+  // const workspaces = workspacesOperations.getAllWorkspaces();
+  // console.log('workspaces', workspaces);
+  // return {
+  //   user,
+  //   workspace: workspaces[0],
+  // };
 };
 
 const mapDispatchToProps = {
-  writeSessionData: sessionOperations.writeSessionData,
+  // writeSessionData: sessionOperations.writeSessionData,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SuccessScreen);

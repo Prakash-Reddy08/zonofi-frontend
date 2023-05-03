@@ -3,7 +3,10 @@ import { Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { getInvoicePaymentStatusAsset } from '../helpers';
-import { InvoicesEntity } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
@@ -24,7 +27,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.INVOICE_DATE}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      // InvoicesEntity
+      accessor: (data) => {
         return (
           <View style={styles.flexAlignCenter}>
             <div
@@ -54,7 +58,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.INVOICE_NUMBER}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return <Text style={styles.textAccessor}>{data.docNumber}</Text>;
       },
       alignment: 'flex-end',
@@ -66,7 +71,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.CUSTOMER_NAME}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {data.customerName.length > 0 ? data.customerName : '-'}
@@ -82,7 +88,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.DUE_ON}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      // InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {data.dueDate ? moment(data.dueDate).format('Do MMM, YYYY') : ''}
@@ -97,7 +104,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.AMOUNT}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {currencyFormat.format(data.invoiceAmount)}
@@ -112,7 +120,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.AMOUNT_PAID}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <Text style={styles.textAccessor}>
             {data?.paidAmount === 0
@@ -129,7 +138,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.PAYMENT_ID}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         return (
           <View
             style={{
@@ -176,7 +186,8 @@ export const Columns = (handleCheckBoxSelection) => {
       Header: () => {
         return <Text style={styles.thead}>{STRINGS.STATUS}</Text>;
       },
-      accessor: (data: InvoicesEntity) => {
+      //InvoicesEntity
+      accessor: (data) => {
         let isOverDue =
           (data.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
             data.invoiceStatus ===
@@ -221,27 +232,6 @@ export const Columns = (handleCheckBoxSelection) => {
     },
   ];
 };
-
-export const ActualInvoiceTableData = [
-  {
-    id: '3e092e41-1337-4510-b9cc-7f0700375d7d',
-    createdDate: '2021-12-29T13:13:57.247Z',
-    updatedDate: '2021-12-29T13:13:57.000Z',
-    referenceInvoiceNumber: '',
-    supTyp: '',
-    invoiceDate: '2021-12-29T13:13:57.000Z',
-    invoiceAmount: 2147483647,
-    irn: '',
-    customerName: 'Alex 651 Com',
-    docType: '',
-    docNumber: 'BRNQAE29B04',
-    status: 'P',
-    workspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
-    inviteId: '8fe92aad-9b54-4aee-a177-2569d5d0a229',
-    linkedWorkspacesId: '',
-    eInvoice: [],
-  },
-];
 
 const styles = EStyleSheet.create({
   thead: {

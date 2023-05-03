@@ -1,15 +1,15 @@
-import { currencyFormat, Strings } from '@zonofi/shared';
+import { currencyFormat, Strings, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/shared';
-import { ActiveOrderResponse, CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse, Order } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 interface OrderDetailsSummaryProps {
-  orderDetails: ActiveOrderResponse;
+  orderDetails: CreateOrderResponse;
   outstandingAmount: number;
   handleShowModal: () => void;
   filterType?: string;
@@ -21,6 +21,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   handleShowModal,
   filterType,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const renderSortValue = (sortValue: string) => {
     switch (sortValue) {
       case 'ALL':
@@ -38,25 +40,62 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     }
   };
   return (
-    <View style={[styles.mainContainer]}>
+    <View style={[styles.mainContainer, { backgroundColor: theme.table.card }]}>
       <Divider style={styles.divider} />
       <View style={styles.bottomContainer}>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_DATE}</Text>
-          <Text style={styles.fontWhite14}>
+          <Text
+            style={[
+              styles.fontGrey14,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          >
+            {Strings.OUTSTANDING_DATE}
+          </Text>
+          <Text style={[styles.fontWhite14, { color: theme.text.primary }]}>
             {moment(orderDetails?.createdAt).format('D MMM, YYYY')}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{Strings.OUTSTANDING_AMOUNT}</Text>
-          <Text style={styles.fontWhite14}>
+          <Text
+            style={[
+              styles.fontGrey14,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          >
+            {Strings.OUTSTANDING_AMOUNT}
+          </Text>
+          <Text
+            style={[
+              styles.fontWhite14,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
             {currencyFormat.format(outstandingAmount)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.fontGrey14}>{Strings.NET_VALUE_DOT}</Text>
-          <Text style={styles.fontWhite14}>
-            {currencyFormat.format(orderDetails?.subTotalWithTax)}
+          <Text
+            style={[
+              styles.fontGrey14,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          >
+            {Strings.NET_VALUE_DOT}
+          </Text>
+          <Text
+            style={[
+              styles.fontWhite14,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
+            {currencyFormat.format(orderDetails?.subTotalWithTaxAmount)}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', width: '15%' }}>
@@ -76,8 +115,23 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             onPress={() => handleShowModal()}
             style={{ width: '100%', display: 'flex', flexDirection: 'row' }}
           >
-            <Text style={[styles.fontGrey14]}>{Strings.SORT_BY}</Text>
-            <Text style={[styles.fontWhite14]}>
+            <Text
+              style={[
+                styles.fontGrey14,
+                { fontFamily: theme.fontConfig.regular.fontFamily },
+              ]}
+            >
+              {Strings.SORT_BY}
+            </Text>
+            <Text
+              style={[
+                styles.fontWhite14,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
               {filterType && renderSortValue(filterType)}
               <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
             </Text>
@@ -96,9 +150,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   mainContainer: {
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
     paddingVertical: '1%',
     zIndex: -1,
+    borderBottomLeftRadius: 10,
+    borderBottomRightRadius: 10,
+    marginHorizontal: 10,
   },
   container: {
     paddingLeft: '2%',
@@ -111,12 +168,12 @@ const styles = StyleSheet.create({
   fontGrey14: {
     color: colors.metallicSilver.color,
     fontSize: 14,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
   },
   fontWhite14: {
-    color: colors.white.color,
+    // color: colors.white.color,
     fontSize: 14,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
   },
   row: { flexDirection: 'row', width: '18%' },
   statusContainer: { paddingHorizontal: '1%', alignItems: 'flex-start' },

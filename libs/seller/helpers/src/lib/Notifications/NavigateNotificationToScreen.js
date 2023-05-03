@@ -5,7 +5,10 @@ import axios from 'axios';
 // import Api from '../Middlewares/Api';
 import moment from 'moment';
 // import { createUUID } from './CreateUUID';
-import { userOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations } from '@zonofi/seller-store';
 
 // export const navigateLinkToScreen = async (url, queryInputs) => {
 //   // ["path": "zono://Offers/Chat/:deal_5ce3983532e63208ceb24e2a_0d186e47-0055-4d04-9e4a-f9bc8bf1558a_4b5d2c28-d365-4fed-b021-9a564bc44b56"
@@ -187,7 +190,7 @@ import { userOperations } from '@zonofi/seller-store';
 // };
 
 export const navigatePathToScreen = (linkTo, path, params) => {
-  let user = userOperations.getUser();
+  // let user = userOperations.getUser();
   let newParams;
 
   if (typeof params === 'string' || params instanceof String) {
@@ -197,9 +200,9 @@ export const navigatePathToScreen = (linkTo, path, params) => {
   }
   // console.log('params in NavPathToScreen', user, path, params, newParams);
 
-  if (!(user && user.firstName)) {
-    return false;
-  }
+  // if (!(user && user.firstName)) {
+  //   return false;
+  // }
 
   if (path.startsWith('/Channels')) {
     linkTo('/admin/channels');

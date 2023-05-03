@@ -14,8 +14,9 @@ import {
   getProductsDetailsRequest,
   LatestOrderDetailsResponse,
   LatestOrderDetailsRequest,
-  ActiveOrderResponse,
-  AddItemToActiveOrder,
+  AddItemToActiveOrderRequest,
+  ActiveOrder,
+  AddItemToActiveOrderResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -88,7 +89,7 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
     getActiveOrder: builder.query<
-      ActiveOrderResponse,
+      ActiveOrder,
       { sellerWorkspaceId: string; customerInviteId: string }
     >({
       query: (args) => ({
@@ -120,8 +121,8 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
     UpdateActiveOrderItem: builder.mutation<
-      CreateOrderResponse,
-      { body: AddItemToActiveOrder; sellerWorkspaceId: string }
+      AddItemToActiveOrderResponse,
+      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
@@ -130,14 +131,18 @@ export const ordersApi = Api.injectEndpoints({
       }),
       invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(
-            ordersApi.endpoints.getActiveOrder.initiate({
-              sellerWorkspaceId: request?.sellerWorkspaceId,
-              customerInviteId: request?.body.customerId,
-            })
-          );
-        });
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.getActiveOrder.initiate({
+                sellerWorkspaceId: request?.sellerWorkspaceId,
+                customerInviteId: request?.body.customerId,
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
       },
     }),
     getLatestOrdersDetails: builder.query<
@@ -150,6 +155,37 @@ export const ordersApi = Api.injectEndpoints({
           method: 'GET',
           params: args,
         };
+      },
+    }),
+    sumbitCartOrder: builder.mutation<
+      AddItemToActiveOrderResponse,
+      {
+        customerId: string;
+        sellerWorkspaceId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/checkout/${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: {
+          customerId: args.customerId,
+          sellerWorkspaceId: args.sellerWorkspaceId,
+        },
+      }),
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.getActiveOrder.initiate({
+                sellerWorkspaceId: request?.sellerWorkspaceId,
+                customerInviteId: request?.customerId,
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
       },
     }),
   }),
@@ -169,4 +205,5 @@ export const {
   useUpdateOrderMutation,
   useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,
+  useSumbitCartOrderMutation,
 } = ordersApi;

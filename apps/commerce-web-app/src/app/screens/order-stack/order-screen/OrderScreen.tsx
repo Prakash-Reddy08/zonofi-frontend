@@ -2,13 +2,11 @@ import React, { useContext, useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-
 import {
   useAppSelector,
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
-  useLazyGetActiveOrderQuery,
-  getActiveOrder,
+  getOrder,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -53,7 +51,7 @@ export const OrderScreen: React.FC = () => {
   const handleSortBy = (value: string, type: string) => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
-  const activeOrder = useAppSelector(getActiveOrder);
+  const activeOrder = getOrder(1);
 
   const navigate = useNavigate();
 
@@ -109,7 +107,7 @@ export const OrderScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1, paddingBottom: '0.5%' }}
     >
       <LinearGradientCard
         cardStyle={{

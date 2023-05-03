@@ -1,6 +1,12 @@
 import { Location } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig, ReactTable, titleTruncate } from '@zonofi/shared';
-import React from 'react';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  ThemeContext,
+  titleTruncate,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -11,6 +17,8 @@ export interface CfaListProps {
 }
 
 export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -50,7 +58,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -76,8 +84,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.fulfillmentLocationCode}
@@ -102,8 +110,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {titleTruncate(data.fulfillmentAddress, 25)}
@@ -128,8 +136,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.GSTNumber}
@@ -154,8 +162,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.PAN}
@@ -180,8 +188,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.supplierName}
@@ -206,8 +214,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.stateCode}
@@ -232,8 +240,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.postalCode}

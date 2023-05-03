@@ -6,12 +6,15 @@ import { useTheme } from 'react-native-paper';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import Header from './header';
-import {
-  userOperations,
-  workspacesOperations,
-  sessionOperations,
-  dispatch,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   workspacesOperations,
+//   sessionOperations,
+//   dispatch,
+// } from '@zonofi/seller-store';
 import { Api } from '@zonofi/seller-helpers';
 import ListItem from './ListItem';
 import LedgerFloatingNav from '../LedgerFloatingNav';
@@ -31,24 +34,24 @@ const LedgerPartyList = (props) => {
   }, [isFocused]);
 
   const buildData = async () => {
-    try {
-      dispatch(
-        sessionOperations.writeSessionData({
-          param: 'isLedgerFetching',
-          value: true,
-        })
-      );
-      const response: any = await Api.get(`ledgers/party/${workspaceData.id}`);
-      setData(response.data);
-      dispatch(
-        sessionOperations.writeSessionData({
-          param: 'isLedgerFetching',
-          value: false,
-        })
-      );
-    } catch (error) {
-      console.log('error');
-    }
+    // try {
+    //   dispatch(
+    //     sessionOperations.writeSessionData({
+    //       param: 'isLedgerFetching',
+    //       value: true,
+    //     })
+    //   );
+    //   const response: any = await Api.get(`ledgers/party/${workspaceData.id}`);
+    //   setData(response.data);
+    //   dispatch(
+    //     sessionOperations.writeSessionData({
+    //       param: 'isLedgerFetching',
+    //       value: false,
+    //     })
+    //   );
+    // } catch (error) {
+    //   console.log('error');
+    // }
   };
 
   const onPressChannel = (id) => {
@@ -227,12 +230,12 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = () => {
-  let user = userOperations.getUser();
-  //@ts-ignore
-  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    workspaceData,
-  };
+  // let user = userOperations.getUser();
+  // //@ts-ignore
+  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // return {
+  //   workspaceData,
+  // };
 };
 
 export default connect(mapStateToProps)(LedgerPartyList);

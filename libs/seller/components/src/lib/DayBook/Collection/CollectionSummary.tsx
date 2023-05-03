@@ -136,7 +136,7 @@ const CollectionSummary = () => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
         `${route.params['teamMemeberId']}.${

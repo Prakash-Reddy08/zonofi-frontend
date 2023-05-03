@@ -24,7 +24,10 @@ import HSNTable from './hsnTable';
 import NilTable from './nilTable';
 import Gstr from './Gstr';
 import DateInput from './DateInput';
-import { userOperations, workspacesOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { userOperations, workspacesOperations } from '@zonofi/seller-store';
 import { Api } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
 const ReportsContainer = (props) => {
@@ -48,37 +51,37 @@ const ReportsContainer = (props) => {
       if (startDate && endDate) {
         let date = moment(startDate).format('DD/MM/YYYY');
         let lastDate = moment(endDate).format('DD/MM/YYYY');
-        const response = await Api.get(
-          `invoiceservice/reports/invoices/gstInvoiceRegister/${props.workspaceId}?startDate=${date}&endDate=${lastDate}`,
-          {
-            headers: {
-              module: 'integration',
-              workspaceId: props.workspaceId,
-            },
-          }
-        );
-        console.log('reports data', response.data);
-        let successStatus = response.data.invoices.filter(
-          (item) => item.status === 'U'
-        );
-        setData(successStatus);
-        setTotalData(response.data.total);
+        // const response = await Api.get(
+        //   `invoiceservice/reports/invoices/gstInvoiceRegister/${props.workspaceId}?startDate=${date}&endDate=${lastDate}`,
+        //   {
+        //     headers: {
+        //       module: 'integration',
+        //       workspaceId: props.workspaceId,
+        //     },
+        //   }
+        // );
+        // console.log('reports data', response.data);
+        // let successStatus = response.data.invoices.filter(
+        //   (item) => item.status === 'U'
+        // );
+        // setData(successStatus);
+        // setTotalData(response.data.total);
       } else {
-        const response = await Api.get(
-          `invoiceservice/reports/invoices/gstInvoiceRegister/${props.workspaceId}`,
-          {
-            headers: {
-              module: 'integration',
-              workspaceId: props.workspaceId,
-            },
-          }
-        );
-        console.log('reports data', response.data);
-        let successStatus = response.data.invoices.filter(
-          (item) => item.status === 'U'
-        );
-        setData(successStatus);
-        setTotalData(response.data.total);
+        // const response = await Api.get(
+        //   `invoiceservice/reports/invoices/gstInvoiceRegister/${props.workspaceId}`,
+        //   {
+        //     headers: {
+        //       module: 'integration',
+        //       workspaceId: props.workspaceId,
+        //     },
+        //   }
+        // );
+        // console.log('reports data', response.data);
+        // let successStatus = response.data.invoices.filter(
+        //   (item) => item.status === 'U'
+        // );
+        // setData(successStatus);
+        // setTotalData(response.data.total);
       }
     } catch (err) {
       console.log(err);
@@ -90,31 +93,31 @@ const ReportsContainer = (props) => {
       if (startDate && endDate) {
         let date = moment(startDate).format('DD/MM/YYYY');
         let lastDate = moment(endDate).format('DD/MM/YYYY');
-        const response = await Api(
-          `invoiceservice/reports/invoices/salesregister/${props.workspaceId}?startDate=${date}&endDate=${lastDate}`,
-          {
-            headers: {
-              module: 'integration',
-              workspaceId: props.workspaceId,
-            },
-          }
-        );
-        console.log('sales data', response.data);
+        // const response = await Api(
+        //   `invoiceservice/reports/invoices/salesregister/${props.workspaceId}?startDate=${date}&endDate=${lastDate}`,
+        //   {
+        //     headers: {
+        //       module: 'integration',
+        //       workspaceId: props.workspaceId,
+        //     },
+        //   }
+        // );
+        // console.log('sales data', response.data);
         // let successStatus = response.data.filter((item) => item.status === 'U');
-        setSalesRegisterData(response.data);
+        // setSalesRegisterData(response.data);
       } else {
-        const response = await Api.get(
-          `invoiceservice/reports/invoices/salesregister/${props.workspaceId}`,
-          {
-            headers: {
-              module: 'integration',
-              workspaceId: props.workspaceId,
-            },
-          }
-        );
-        console.log('sales data', response.data);
+        // const response = await Api.get(
+        //   `invoiceservice/reports/invoices/salesregister/${props.workspaceId}`,
+        //   {
+        //     headers: {
+        //       module: 'integration',
+        //       workspaceId: props.workspaceId,
+        //     },
+        //   }
+        // );
+        // console.log('sales data', response.data);
         // let successStatus = response.data.filter((item) => item.status === 'U');
-        setSalesRegisterData(response.data);
+        // setSalesRegisterData(response.data);
       }
     } catch (err) {
       console.log(err);
@@ -219,12 +222,12 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  //@ts-ignore
-  const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  return {
-    workspaceId: workspaceData.id,
-  };
+  // const user = userOperations.getUser();
+  // //@ts-ignore
+  // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  // return {
+  //   workspaceId: workspaceData.id,
+  // };
 };
 
 export default connect(mapStateToProps)(ReportsContainer);

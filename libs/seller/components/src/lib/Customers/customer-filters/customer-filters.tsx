@@ -1,12 +1,13 @@
 import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import React, { useContext } from 'react';
+import { ThemeContext } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import { ListInputItemOptions } from '@zonofi/seller-store';
+// import {ListInputItemOptions} from '@zonofi/seller-store'
 import SmartFilter from '../../SmartFilter/SmartFilter';
-import { ThemeContext } from '@zonofi/shared';
+
 interface CustomerFiltersProps {
   startRecord: number;
   endRecord: number;
@@ -26,7 +27,6 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
 }) => {
   const theme1 = useTheme() as any;
   const { fontSize } = theme1;
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const getPagination = () => {
@@ -34,9 +34,12 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
       <>
         <Text
           style={[
-            fontSize.p1,
+            // fontSize.p1,
             styles.totalRecordText,
-            { color: theme.text.primary },
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
           ]}
         >
           {`${startRecord}-${endRecord} of ${totalRecords}`}
@@ -103,6 +106,7 @@ const styles = EStyleSheet.create({
     // color: 'white',
     textAlign: 'right',
     minWidth: 120,
+    fontWeight: 'bold',
   },
   leftArrowStyle: {
     marginLeft: 5,

@@ -98,10 +98,23 @@ const PrincipalSelectionScreen = () => {
           { backgroundColor: theme.principalHeader.background },
         ]}
       >
-        <Text style={[styles.topTitle, { color: theme.text.primary }]}>
+        <Text
+          style={[
+            styles.topTitle,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
           Select a party
         </Text>
-        <Text style={styles.subTitle}>
+        <Text
+          style={[
+            styles.subTitle,
+            { fontFamily: theme.fontConfig.regular.fontFamily },
+          ]}
+        >
           View Transaction Details For Individual Firms
         </Text>
       </View>
@@ -109,19 +122,21 @@ const PrincipalSelectionScreen = () => {
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
-              <PrincipalCard
-                principal={principal}
-                summary={
-                  principalData?.length > 0
-                    ? principalData?.find(
-                        (x) =>
-                          x?.workspaceId === principal?.principalWorkspaceId
-                      )
-                    : undefined
-                }
-                isLoading={isLoading}
-                navigateTo={navigateTo}
-              />
+              <View style={{ width: '33%', padding: '1%' }}>
+                <PrincipalCard
+                  principal={principal}
+                  summary={
+                    principalData?.length > 0
+                      ? principalData?.find(
+                          (x) =>
+                            x?.workspaceId === principal?.principalWorkspaceId
+                        )
+                      : undefined
+                  }
+                  isLoading={isLoading}
+                  navigateTo={navigateTo}
+                />
+              </View>
             );
           })}
         </View>
@@ -161,7 +176,7 @@ const styles = EStyleSheet.create({
     // color: '#FFFFFF',
     fontSize: '18rem',
     lineHeight: '15rem',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     opacity: 1,
     fontWeight: 'bold',
     marginBottom: 8,
@@ -170,7 +185,7 @@ const styles = EStyleSheet.create({
     color: '#9295A5',
     fontSize: '14rem',
     lineHeight: '17rem',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     opacity: 1,
     textTransform: 'capitalize',
   },

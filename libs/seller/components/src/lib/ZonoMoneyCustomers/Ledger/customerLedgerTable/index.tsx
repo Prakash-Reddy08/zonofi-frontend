@@ -317,7 +317,6 @@ const CustomerLedgerTable = (props) => {
       <ReactTable
         columns={columns}
         data={data ?? []}
-        isCustomer={true}
         navigation={() => {}}
         padding={15}
       />

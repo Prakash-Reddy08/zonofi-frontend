@@ -38,7 +38,15 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     {
       title: 'Description',
       contents: (
-        <Text style={[styles.text, { color: theme.text.primary }]}>
+        <Text
+          style={[
+            styles.text,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
           {productDetails?.description}
         </Text>
       ),
@@ -112,7 +120,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 const styles = StyleSheet.create({
   text: {
     fontSize: 14,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     // color: colors.white.color,
   },
   identifiers: {

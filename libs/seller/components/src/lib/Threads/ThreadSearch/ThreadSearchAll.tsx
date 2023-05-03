@@ -5,35 +5,38 @@ import {
   GroupThread,
   IssueThread,
 } from './ThreadsSearchSections';
-import { threadOperations, userOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { threadOperations, userOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const ThreadSearchAll = (props) => {
   const [searchThread, setSearchThread] = useState();
-  const {
-    threadSearch,
-    getMemberSearch,
-    user,
-    createSingleThread,
-    setThreadSearch,
-    threadChannels,
-  } = props;
-  const workspaceId = user.workspaceId;
-  useEffect(() => {
-    getSearchData();
-  }, [threadSearch]);
+  // const {
+  //   threadSearch,
+    // getMemberSearch,
+    // user,
+    // createSingleThread,
+  //   setThreadSearch,
+  //   threadChannels,
+  // } = props;
+  // const workspaceId = user.workspaceId;
+  // useEffect(() => {
+  //   getSearchData();
+  // }, [threadSearch]);
 
-  const getSearchData = async () => {
-    const searchText = threadSearch?.trim();
-    if (searchText.length > 2) {
-      const res = await getMemberSearch({
-        workspaceId,
-        threadSearch: searchText,
-      });
-      setSearchThread(res);
-    }
-  };
+  // const getSearchData = async () => {
+  //   const searchText = threadSearch?.trim();
+  //   if (searchText.length > 2) {
+  //     const res = await getMemberSearch({
+  //       workspaceId,
+  //       threadSearch: searchText,
+  //     });
+  //     setSearchThread(res);
+  //   }
+  // };
 
   return (
     <>
@@ -49,7 +52,7 @@ const ThreadSearchAll = (props) => {
             marginBottom: isWeb() ? '7rem' : '69%',
           }}
         >
-          {searchThread && (
+          {/* {searchThread && (
             <Members
               //@ts-ignore
               searchThread={searchThread?.members}
@@ -58,15 +61,15 @@ const ThreadSearchAll = (props) => {
               workspaceId={user.workspaceId}
               threadChannels={threadChannels}
             />
-          )}
-          <GroupThread
+          )} */}
+          {/* <GroupThread
             searchThread={searchThread}
             setThreadSearch={setThreadSearch}
           />
           <IssueThread
             searchThread={searchThread}
             setThreadSearch={setThreadSearch}
-          />
+          /> */}
         </View>
       </ScrollView>
     </>
@@ -74,16 +77,16 @@ const ThreadSearchAll = (props) => {
 };
 
 const mapStateToProps = (props) => {
-  let user = userOperations.getUser();
+  // let user = userOperations.getUser();
 
-  return {
-    user,
-  };
+  // return {
+  //   user,
+  // };
 };
 
 const mapDispatchToProps = {
-  getMemberSearch: threadOperations.getMemberSearch,
-  createSingleThread: threadOperations.createSingleThread,
+  // getMemberSearch: threadOperations.getMemberSearch,
+  // createSingleThread: threadOperations.createSingleThread,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ThreadSearchAll);

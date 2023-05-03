@@ -62,6 +62,9 @@ const SettlementContainer = () => {
     } catch (error) {
       console.error(error);
     }
+  };
+
+  useEffect(() => {
     if (response.isSuccess && response.data) {
       setPagination({
         ...pagination,
@@ -70,7 +73,7 @@ const SettlementContainer = () => {
         totalCount: response?.data?.total,
       });
     }
-  };
+  }, [response]);
 
   const getDateRangeString = () => {
     if (date?.startDate && date?.endDate) {

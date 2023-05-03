@@ -1,8 +1,9 @@
 import Icon from 'react-native-easy-icon';
-import React from 'react';
+import React, { useContext } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { List } from 'react-native-paper';
 import { colors } from './colors';
+import { ThemeContext } from '@zonofi/shared';
 
 interface AccordionProps {
   list: {
@@ -15,6 +16,8 @@ interface AccordionProps {
 
 export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
   const [expandedId, setExpandedId] = React.useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <List.AccordionGroup
       expandedId={expandedId}
@@ -42,15 +45,16 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                 {
                   color:
                     expandedId === index.toString()
-                      ? colors.mayaBlue
-                      : colors.white,
+                      ? theme.filter.highlight
+                      : theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
               style={{
                 backgroundColor:
                   expandedId === index.toString()
-                    ? colors.gunmetal
-                    : colors.onyx,
+                    ? theme.filter.background
+                    : theme.filter.foreground,
                 padding: 0,
               }}
               right={() => (
@@ -69,7 +73,8 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                 style={[
                   {
                     backgroundColor:
-                      expandedId === index.toString() && colors.gunmetal,
+                      expandedId === index.toString() &&
+                      theme.filter.background,
                   },
                   styles.container,
                 ]}
@@ -88,7 +93,7 @@ const styles = StyleSheet.create({
   container: { padding: 12 },
   titleStyle: {
     fontSize: 14,
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontWeight: '600',
   },
 });

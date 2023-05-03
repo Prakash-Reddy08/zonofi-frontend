@@ -1,5 +1,8 @@
 import { fcmService } from '../FCM/FCMService';
-import { pubnubOperations, dispatch } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { pubnubOperations, dispatch } from '@zonofi/seller-store';
 import { navigatePathToScreen } from './NavigateNotificationToScreen';
 import { Platform } from 'react-native';
 import { localNotificationService } from './LocalNotificationService';
@@ -10,11 +13,11 @@ function onRegister(token) {
   localStorage.setItem('fcmToken', token);
 
   if (token) {
-    dispatch(
-      pubnubOperations.addFCMChannel({
-        fcmToken: token || '',
-      })
-    );
+    // dispatch(
+    //   pubnubOperations.addFCMChannel({
+    //     fcmToken: token || '',
+    //   })
+    // );
   }
 }
 

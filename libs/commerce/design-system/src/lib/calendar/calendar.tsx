@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import moment from 'moment';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -67,7 +67,6 @@ export const Calendar: React.FC<CalendarProps> = ({
         marginBottom: '5px',
         position: 'relative',
       }}
-      onMouseLeave={() => setOpenModal(false)}
     >
       <div
         className="dateRangeInput"
@@ -83,7 +82,7 @@ export const Calendar: React.FC<CalendarProps> = ({
           padding: '5px 10px 15px',
           flexWrap: 'wrap',
         }}
-        onClick={() => setOpenModal(true)}
+        onClick={() => setOpenModal(!openModal)}
       >
         <div
           style={{
@@ -122,51 +121,61 @@ export const Calendar: React.FC<CalendarProps> = ({
         />
       </div>
       {openModal && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            top: '40px',
-            zIndex: 200,
-            borderRadius: '4px',
-            flexDirection: 'column',
-          }}
-        >
-          <DateRangePicker
-            ranges={[selectionRange]}
-            onChange={handleSelect}
-            showMonthAndYearPickers={false}
-            rangeColors={[colors.venetianRed.color]}
-            maxDate={fiscalEnd}
+        <>
+          <TouchableOpacity
+            onPress={() => {
+              setOpenModal(false);
+            }}
+            style={[{ position: 'absolute', height: '180vh', width: '100vw' }]}
           />
-          <span
+          <div
             style={{
-              backgroundColor: colors.darkGunmetal.color,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              top: '40px',
+              zIndex: 200,
+              borderRadius: '4px',
+              flexDirection: 'column',
             }}
           >
-            <LinearGradient
-              colors={Object.values(colors.blueGreenLinearGradient)}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}
+            <DateRangePicker
+              ranges={[selectionRange]}
+              onChange={handleSelect}
+              showMonthAndYearPickers={false}
+              rangeColors={[colors.venetianRed.color]}
+              maxDate={fiscalEnd}
+            />
+            <span
+              style={{
+                backgroundColor: colors.darkGunmetal.color,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
             >
-              <Button
-                uppercase={false}
-                style={[styles.loginButton]}
-                onPress={onConfirm}
+              <LinearGradient
+                colors={Object.values(colors.blueGreenLinearGradient)}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
+                style={styles.linearGradient}
               >
-                <Text style={[{ color: colors.white.color, letterSpacing: 0 }]}>
-                  Confirm
-                </Text>
-              </Button>
-            </LinearGradient>
-          </span>
-        </div>
+                <Button
+                  uppercase={false}
+                  style={[styles.loginButton]}
+                  onPress={onConfirm}
+                >
+                  <Text
+                    style={[{ color: colors.white.color, letterSpacing: 0 }]}
+                  >
+                    Confirm
+                  </Text>
+                </Button>
+              </LinearGradient>
+            </span>
+          </div>
+        </>
       )}
     </div>
   );

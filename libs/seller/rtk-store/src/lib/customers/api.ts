@@ -41,6 +41,7 @@ import {
   updateVisits,
   updateMessageHistory,
 } from './slice';
+import { getQueryParams } from '@zonofi/shared';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -174,10 +175,10 @@ export const customersApi = Api.injectEndpoints({
       RemoveCustomerReminderRequest
     >({
       query(params: RemoveCustomerReminderRequest) {
+        const queryParams = getQueryParams(params);
         return {
-          url: `communication/reminder/delete`,
+          url: `communication/reminder/delete?${queryParams}`,
           method: 'GET',
-          params: params,
         };
       },
     }),
@@ -239,16 +240,14 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
-    updateMobileNumber: builder.mutation<
-      UpdateMobileNumberResponse,
-      UpdateMobileNumberRequest
-    >({
+    updateMobileNumber: builder.mutation<string, UpdateMobileNumberRequest>({
       query(params: UpdateMobileNumberRequest) {
         const { inviteId, ...bodyObject } = params;
         return {
           url: `customers/edit/${inviteId}`,
           method: 'PUT',
           body: bodyObject,
+          responseHandler: (response) => response.text(),
         };
       },
     }),
@@ -339,6 +338,16 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    addGroupsToCustomers: builder.mutation<any, any>({
+      query(arg) {
+        const { senderWorkspaceId, body } = arg;
+        return {
+          url: `customers/groupassignment/${senderWorkspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -369,4 +378,5 @@ export const {
   useLazyGetMessageHistoryQuery,
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
+  useAddGroupsToCustomersMutation,
 } = customersApi;

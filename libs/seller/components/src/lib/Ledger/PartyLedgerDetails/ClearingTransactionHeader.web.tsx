@@ -7,7 +7,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
-import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
 
 export default (props) => {
   const {
@@ -18,7 +21,7 @@ export default (props) => {
   } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  // const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   return (
     <View>
@@ -48,7 +51,7 @@ export default (props) => {
               style={styles.backIconStyle}
             />
           </Pressable>
-          <CustomAvatar
+          {/* <CustomAvatar
             style={[styles.imageStyle]}
             userName={selectedPrincipal?.customerName ?? ''}
             source={linkedWorkSpaceData?.profilePic}
@@ -56,7 +59,7 @@ export default (props) => {
               (selectedPrincipal?.customerName ?? '') ,
               1
             )}
-          />
+          /> */}
           <Text
             style={[
               theme.fonts.regular,
@@ -65,7 +68,7 @@ export default (props) => {
               { color: theme.colors.white },
             ]}
           >
-            {selectedPrincipal?.customerName ?? ''}
+            {/* {selectedPrincipal?.customerName ?? ''} */}
           </Text>
         </View>
         {/* <Appbar.Content

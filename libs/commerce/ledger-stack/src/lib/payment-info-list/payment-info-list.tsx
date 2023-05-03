@@ -5,9 +5,10 @@ import {
   fontConfig,
   ReactTable,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -16,6 +17,8 @@ export interface PaymentInfoListProps {
 }
 
 export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -53,7 +56,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -71,9 +74,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw', paddingLeft: 10 }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {moment(data?.invoice?.invoiceDate).format('Do MMM, YYYY')}
@@ -90,9 +93,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {moment(data?.invoice?.dueDate).format('Do MMM, YYYY')}
@@ -109,7 +112,7 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <div
               style={{
-                backgroundColor: colors.gunMetal.teritiary,
+                backgroundColor: theme.table.tag,
                 padding: 6,
                 borderRadius: 4,
                 width: 'fit-content',
@@ -139,9 +142,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(data?.invoice?.invoiceAmount)}
@@ -158,9 +161,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(data?.amountCleared)}
@@ -177,9 +180,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(data?.invoice?.paidAmount)}
@@ -196,9 +199,9 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(

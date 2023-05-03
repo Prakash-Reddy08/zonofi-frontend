@@ -9,6 +9,7 @@ import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
+import { CustomerFilters } from '../Customers';
 import {
   dispatch,
   useAppSelector,
@@ -31,6 +32,7 @@ import {
   InputItem,
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
+  getOutStandingCustomers,
 } from '@zonofi/seller-rtk-store';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
@@ -73,6 +75,7 @@ const Customers = () => {
   const outstandingData = customerState?.outStandingCustomers;
   const reminderPayload = customerState?.reminderPayload;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
   const customerList = data.slice(
     startRecord - 1,
     Math.ceil(endRecord / 20) * 20
@@ -95,6 +98,7 @@ const Customers = () => {
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
   const [uploadCustomers, uploadResponse] = useUploadCSVFileMutation();
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
+  const outStandingCustomers = useAppSelector(getOutStandingCustomers)
   const [fetchOutstandingCustomerList, outstandingCustomerListRes] =
     useGetCustomerInvoicesMutation();
   const [fetchCustomerSearchList, customerSearchListRes] =
@@ -232,7 +236,12 @@ const Customers = () => {
   };
 
   React.useEffect(() => {
-    setIsLoading(false);
+    if (customerSearchListRes?.data) {
+      setIsLoading(false);
+      setStartRecord(customerSearchListRes?.data?.startRecord);
+      setEndRecord(customerSearchListRes?.data?.endRecord);
+      pageNo === 1 && setTotalCount(customerSearchListRes?.data?.totalCount);
+    }
   }, [customerSearchListRes?.data]);
 
   const onNextPage = () => {
@@ -329,17 +338,6 @@ const Customers = () => {
     fetchCustomerPartyAccount(payloadObj);
   };
 
-  // const appliedFilterState = (filters: FilterInputs) => {
-  //   const state =
-  //     !_.isNil(filters) &&
-  //     (!_.isEmpty(filters.customerCode) ||
-  //       !_.isEmpty(filters.mobileNumber) ||
-  //       filters.customers.length > 0 ||
-  //       filters.routes.length > 0 ||
-  //       parseFloat(filters.pendingAmount.value) > 0);
-  //   return state;
-  // };
-
   useEffect(() => {
     if (appliedFilters) {
       const customerCode = appliedFilters?.stringInputItem
@@ -399,6 +397,13 @@ const Customers = () => {
           customerIds?.length > 0 ||
           mobileNumber?.length > 0 ||
           customerCode?.length > 0
+      );
+      setIsFilterApplied(
+        customerCode?.length > 0 ||
+          mobileNumber?.length > 0 ||
+          customerIds?.length > 0 ||
+          customerGroupId?.length > 0 ||
+          outstandingAmount?.length > 0
       );
     }
   }, [appliedFilters]);
@@ -472,130 +477,131 @@ const Customers = () => {
     }
   }, [customerSMSTemplateRes?.data]);
 
-  console.log(
-    showSearchedCustomers
-      ? isAllCustomersTab
-        ? searchList
-        : outstandingData
-      : isAllCustomersTab
-      ? customerList
-      : outstandingData,
-    `${showSearchedCustomers}, ${isAllCustomersTab}`,
-    'customerList'
-  );
-
   return (
-    <>
-      <LinearGradient
-        colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          width: '100%',
-          overflow: 'hidden',
-          height: '100%',
-        }}
-      >
-        {!isManageReminders ? (
+    <LinearGradient
+      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        height: '100%',
+      }}
+    >
+      {!isManageReminders ? (
+        <>
           <View style={styles.header}>
-            <ZonoMoneyHeader />
-            <Header
-              onNextPage={onNextPage}
-              onPreviousPage={onPreviousPage}
-              totalRecords={totalCount}
-              endRecord={endRecord}
-              startRecord={startRecord}
-              lastPage={lastPage}
-              pageNo={pageNo}
-              setPageNo={setPageNo}
-              screenName={'list'}
-              workspaceId={workspaceId}
-              appliedFilters={appliedFilters}
-              isAllCustomersTab={isAllCustomersTab}
-              isSendReminder={isSendReminder}
-              setIsSendReminder={setIsSendReminder}
-              setShowReminderMethod={setShowReminderMethod}
-              isSendSMS={isSendSMS}
-              setIsSendSMS={setIsSendSMS}
-              setShowTemplateModal={setShowTemplateModal}
-              isDisabledNextButton={
-                customerState?.reminderPayload?.inviteIds?.length <= 0
-              }
-            />
-          </View>
-        ) : (
-          <ReminderHeader
-            setIsManageReminders={setIsManageReminders}
+          <ZonoMoneyHeader />
+          <Header
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            totalRecords={totalCount}
+            endRecord={endRecord}
+            startRecord={startRecord}
+            lastPage={lastPage}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            screenName={'list'}
+            workspaceId={workspaceId}
+            appliedFilters={appliedFilters}
+            isAllCustomersTab={isAllCustomersTab}
+            isSendReminder={isSendReminder}
+            setIsSendReminder={setIsSendReminder}
             setShowReminderMethod={setShowReminderMethod}
-            deleteReminder={deleteReminder}
+            isSendSMS={isSendSMS}
+            setIsSendSMS={setIsSendSMS}
+            setShowTemplateModal={setShowTemplateModal}
+            isDisabledNextButton={
+              customerState?.reminderPayload?.inviteIds?.length <= 0
+            }
           />
-        )}
-        {(customerListRes.isFetching ||
-          outstandingCustomerListRes.isLoading) && (
-          <ActivityIndicator
-            color={Colors.zonoDarkGrey}
-            size={'large'}
-            style={{
-              height: '9.25vh',
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          />
-        )}
+        </View>
         <View
           style={{
-            display:
-              customerListRes.isFetching || outstandingCustomerListRes.isLoading
-                ? 'none'
-                : 'flex',
-            height: '91%',
-            width: '100%',
-          }}
-        >
-          <View style={styles.filterView}>
-            <AppliedSmartFilterView />
-          </View>
-          <View
-            style={[
-              styles.detailsContainer,
-              { height: appliedFilters ? '95%' : '100%' },
-            ]}
-          >
-            <CustomerList
-              customersList={
-                showSearchedCustomers
-                  ? isAllCustomersTab
-                    ? searchList
-                    : outstandingData
-                  : isAllCustomersTab
-                  ? customerList
-                  : outstandingData
-              }
-              pageNo={pageNo}
-              // inviteViaEmail={inviteViaEmail}
-              getCustomer={getCustomerData}
-              // getCustomerList={getCustomerList}
-              isAllCustomersTab={isAllCustomersTab}
-              isSendReminder={isSendReminder}
-              isManageReminders={isManageReminders}
-              setIsManageReminders={setIsManageReminders}
-              setShowReminderMethod={setShowReminderMethod}
-            />
-          </View>
-          {customerList?.length > 0 && !isManageReminders && (
-            <CustomersFloatingNav
-              navigateToImports={navigateToCustomerImports}
-              onAddCustomerClick={onAddCustomerClick}
-              handleCustomerUpload={handleCustomerUpload}
-              downloadFile={downloadSampleFile}
-              navigateToCustomerHelpSection={navigateToCustomerHelpSection}
-              setIsManageReminders={setIsManageReminders}
-            />
-          )}
+            marginLeft: 'auto',
+            marginRight: -90,
+            height: 40,
+          }}>
+          <CustomerFilters
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
+          />
         </View>
-        )
-      </LinearGradient>
+        </>
+      ) : (
+        <ReminderHeader
+          setIsManageReminders={setIsManageReminders}
+          setShowReminderMethod={setShowReminderMethod}
+          deleteReminder={deleteReminder}
+        />
+      )}
+      {(customerListRes.isFetching || outstandingCustomerListRes.isLoading) && (
+        <ActivityIndicator
+          color={Colors.zonoDarkGrey}
+          size={'large'}
+          style={{
+            height: '9.25vh',
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        />
+      )}
+      <View
+        style={{
+          display:
+            customerListRes.isFetching || outstandingCustomerListRes.isLoading
+              ? 'none'
+              : 'flex',
+          height: '91%',
+          width: '100%',
+        }}
+      >
+        <View style={styles.filterView}>
+          <AppliedSmartFilterView />
+        </View>
+        <View
+          style={[
+            styles.detailsContainer,
+            { height: isFilterApplied ? '87%' : '92%' },
+          ]}
+        >
+          <CustomerList
+            customersList={
+              showSearchedCustomers
+                ? isAllCustomersTab
+                  ? customerSearchListRes.data?.records ?? []
+                  : outStandingCustomers ?? []
+                : isAllCustomersTab
+                ? customerListRes.data?.records ?? []
+                : outstandingCustomerListRes.data?.customers ?? []
+            }
+            pageNo={pageNo}
+            getCustomer={getCustomerData}
+            isAllCustomersTab={isAllCustomersTab}
+            isSendReminder={isSendReminder}
+            isManageReminders={isManageReminders}
+            setIsManageReminders={setIsManageReminders}
+            setShowReminderMethod={setShowReminderMethod}
+          />
+        </View>
+        <View>
+        {customerList?.length > 0 && !isManageReminders && (
+          <CustomersFloatingNav
+            navigateToImports={navigateToCustomerImports}
+            onAddCustomerClick={onAddCustomerClick}
+            handleCustomerUpload={handleCustomerUpload}
+            downloadFile={downloadSampleFile}
+            navigateToCustomerHelpSection={navigateToCustomerHelpSection}
+            setIsManageReminders={setIsManageReminders}
+          />
+        )}
+        </View>
+      </View>
+      )
       {showReminderMethod && (
         <ReminderMethodModal
           showReminderMethod={showReminderMethod}
@@ -647,7 +653,7 @@ const Customers = () => {
           body={templateBody}
         />
       )}
-    </>
+    </LinearGradient>
   );
 };
 

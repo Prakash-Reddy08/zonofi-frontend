@@ -94,7 +94,15 @@ export const Header: React.FC<HeaderProps> = ({
               onPress={navBack}
             />
           )}
-          <Text style={[styles.headingText, { color: theme.text.primary }]}>
+          <Text
+            style={[
+              styles.headingText,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
             {title}
           </Text>
           {totalRecords ? (
@@ -104,8 +112,23 @@ export const Header: React.FC<HeaderProps> = ({
                 { backgroundColor: theme.tag },
               ]}
             >
-              <Text style={styles.regularText}>{Strings.TOTAL_RECORDS}</Text>
-              <Text style={[styles.boldText, { color: theme.text.primary }]}>
+              <Text
+                style={[
+                  styles.regularText,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >
+                {Strings.TOTAL_RECORDS}
+              </Text>
+              <Text
+                style={[
+                  styles.boldText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                  },
+                ]}
+              >
                 {totalRecords}
               </Text>
             </View>
@@ -163,7 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
               style={{
                 color: colors.metallicSilver.color,
                 fontSize: 12,
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {isDateRange ? Strings.SELECTED_DATES : moment().format('MMMM')}
@@ -173,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
                 // color: colors.white.color,
                 color: theme.text.primary,
                 fontSize: 16,
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {!isDateRange && dateSelectionRange
@@ -192,7 +215,7 @@ export const Header: React.FC<HeaderProps> = ({
             style={{
               color: colors.white.color,
               fontSize: 16,
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
             {Strings.SEARCH_MESSAGE.replace('X', searchText)}
@@ -251,6 +274,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     zIndex: 9999,
     borderRadius: 10,
+    margin: 10,
   },
   rowContainer: {
     flexDirection: 'row',
@@ -262,7 +286,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headingText: {
-    ...fontConfig.default.regular,
+    // fontFamily:theme.fontConfig.regular.fontFamily,
     fontSize: 22,
     // color: colors.white.color,
   },
@@ -277,13 +301,13 @@ const styles = StyleSheet.create({
   regularText: {
     color: colors.metallicSilver.primaryShade,
     fontSize: 12,
-    ...fontConfig.default.regular,
+    // fontFamily:theme.fontConfig.regular.fontFamily,
     lineHeight: 28,
   },
   boldText: {
     // color: colors.white.color,
     fontSize: 12,
-    ...fontConfig.default.semiBold,
+    // ...fontConfig.default.semiBold,
     lineHeight: 28,
   },
   actionButton: { marginHorizontal: 10 },

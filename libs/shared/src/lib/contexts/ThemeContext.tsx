@@ -71,6 +71,10 @@ const appTheme: AppTheme = {
       card: colors.darkGunmetal.color,
       tag: colors.gunMetal.secondary,
       highlight: colors.charlestonGreen.secondary,
+      foreground: {
+        primary: colors.darkGunmetal.color,
+        secondary: colors.gunMetal.teritiary,
+      },
     },
     header: {
       primary: colors.gunMetal.teritiary,
@@ -101,6 +105,25 @@ const appTheme: AppTheme = {
     filter: {
       background: colors.onyx.color,
       text: colors.white.color,
+      foreground: colors.onyx.color,
+      highlight: colors.mayaBlue.color,
+      input: colors.onyx.secondary,
+      border: colors.manatee.color,
+    },
+    principalSelection: {
+      border: colors.charlestonGreen.tertiary,
+      background: colors.eerieBlack.color,
+      divider: colors.charlestonGreen.color,
+      footer: colors.darkGunmetal.color,
+      header: colors.gunMetal.teritiary,
+      foreground: colors.gunMetal.color,
+      tag: colors.mediumAquamarine.opacity10,
+      text: colors.munsellGreen.color,
+    },
+    gradientButton: colors.blueLinearGradient,
+    gradientFilter: colors.blueGreenLinearGradient,
+    button: {
+      primary: colors.onyx.color,
     },
     fontConfig: {
       bold: {
@@ -213,6 +236,10 @@ const appTheme: AppTheme = {
       card: colors.antiFlashWhite.color,
       tag: colors.antiFlashWhite.color,
       highlight: colors.brightGray.primary,
+      foreground: {
+        primary: colors.manatee.opacity10,
+        secondary: colors.manatee.opacity10,
+      },
     },
     header: {
       primary: colors.white.color,
@@ -243,26 +270,45 @@ const appTheme: AppTheme = {
     filter: {
       background: colors.ghostWhite.color,
       text: colors.gray.primary,
+      foreground: colors.antiFlashWhite.color,
+      highlight: colors.steelBlue.color,
+      input: colors.white.color,
+      border: colors.gainsBoro.primary,
     },
+    principalSelection: {
+      border: colors.brightGray.secondary,
+      background: colors.ghostWhite.color,
+      divider: colors.antiFlashWhite.color,
+      footer: colors.ghostWhite.color,
+      header: colors.white.color,
+      foreground: colors.white.color,
+      tag: colors.apple.opacity10,
+      text: colors.apple.secondary,
+    },
+    gradientButton: colors.darkBlueLinearGradient,
+    button: {
+      primary: colors.gainsBoro.primary,
+    },
+    gradientFilter: colors.darkBlueLinearGradient,
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
         fontWeight: '900' as '900',
       },
       semiBold: {
-        fontFamily: '',
+        fontFamily: 'Segoe-UI-Bold',
         fontWeight: '600' as '600',
       },
       regular: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-Bold',
         fontWeight: '500' as '500',
       },
       medium: {
-        fontFamily: '',
+        fontFamily: 'Segoe-UI-Bold',
         fontWeight: '400' as '400',
       },
       light: {
-        fontFamily: '',
+        fontFamily: 'Segoe-UI',
         fontWeight: '300' as '300',
       },
       italic: {
@@ -278,7 +324,7 @@ const appTheme: AppTheme = {
         fontWeight: '600' as '600',
       },
       condensedRegular: {
-        fontFamily: '',
+        fontFamily: 'Segoe-UI-Bold',
         fontWeight: '500' as '500',
       },
       condensedSemiBold: {

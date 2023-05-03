@@ -105,7 +105,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
           style={{
             color: theme.text.primary,
             fontSize: RFPercentage(0.6),
-            fontFamily: 'Fira Sans',
+            fontFamily: theme.fontConfig.regular.fontFamily,
             lineHeight: RFPercentage(0.1),
             paddingRight: window.innerWidth * 0.06,
           }}
@@ -116,7 +116,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
           style={{
             color: theme.text.primary,
             fontSize: RFPercentage(0.6),
-            fontFamily: 'Fira Sans',
+            fontFamily: theme.fontConfig.regular.fontFamily,
             float: 'right',
             lineHeight: RFPercentage(0.13),
             display: 'flex',
@@ -143,8 +143,12 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
         <Text
           style={[
             fontSize.p1,
-            fonts.medium,
-            { color: theme.text.primary, marginLeft: '3%', fontWeight: 'bold' },
+            {
+              color: theme.text.primary,
+              marginLeft: '3%',
+              fontWeight: 'bold',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
           ]}
         >
           Mode Of Payment
@@ -193,7 +197,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
                     bottom: 30,
                     top: 40,
                     alignItems: 'center',
-                    fontFamily: 'Fira Sans',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                   }}
                 />
               </PieChart>

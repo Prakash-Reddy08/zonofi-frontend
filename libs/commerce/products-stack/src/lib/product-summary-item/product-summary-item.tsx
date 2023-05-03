@@ -19,8 +19,28 @@ export const ProductSummaryItem: React.FC<ProductSummaryItemProps> = ({
   const { theme } = currentTheme;
   return (
     <View style={[styles.mainContainer, { backgroundColor: theme.table.card }]}>
-      <Text style={[styles.text, { color: theme.text.primary }]}>{text}</Text>
-      <Text style={[styles.value, { color: color }]}>{value}</Text>
+      <Text
+        style={[
+          styles.text,
+          {
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.medium.fontFamily,
+          },
+        ]}
+      >
+        {text}
+      </Text>
+      <Text
+        style={[
+          styles.value,
+          {
+            color: color,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          },
+        ]}
+      >
+        {value}
+      </Text>
     </View>
   );
 };
@@ -39,10 +59,10 @@ const styles = StyleSheet.create({
   text: {
     // color: colors.white.color,
     fontSize: 20,
-    ...fontConfig.default.medium,
+    // ...fontConfig.default.medium,
   },
   value: {
-    ...fontConfig.default.bold,
+    // ...fontConfig.default.bold,
     fontSize: 15,
   },
 });

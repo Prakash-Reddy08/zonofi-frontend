@@ -1,6 +1,7 @@
 export const colors = {
   mediumAquamarine: {
     color: '#64E6BA',
+    opacity10: '#64E6BA1A',
     opacity20: '#64E6BA33',
     opacity30: '#64E6BA4D',
   },
@@ -270,6 +271,7 @@ export const colors = {
     color: '#6DBF50',
     primary: '#6bbe4e',
     secondary: '#6BBE4D',
+    opacity10: '#6BBE4D1A',
   },
   iguanaGreen: {
     color: '#68c37f',
@@ -280,6 +282,7 @@ export const colors = {
   },
   chineseWhite: {
     color: '#E1E1E1',
+    primary: '#DFE0E0',
   },
   steelBlue: {
     color: '#4481B4',
@@ -315,6 +318,7 @@ export const colors = {
   brightGray: {
     color: '#ECF0F5',
     primary: '#E4E8F0',
+    secondary: '#ECEEF2',
   },
   indigo: {
     color: '#293462',
@@ -330,5 +334,9 @@ export const colors = {
   },
   cadetBlue: {
     color: '#A7AEBC',
+  },
+  darkBlueLinearGradient: {
+    firstColor: '#4481B4',
+    secondColor: '#22415A',
   },
 };

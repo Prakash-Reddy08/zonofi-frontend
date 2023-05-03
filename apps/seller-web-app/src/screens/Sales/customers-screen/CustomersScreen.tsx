@@ -1,9 +1,12 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView } from 'libs/seller/components/src/lib/SmartFilter';
+import {
+  AppliedSmartFilterView,
+  SmartFilter,
+} from 'libs/seller/components/src/lib/SmartFilter';
 import {
   CustomerData,
   getAppliedFilters,
@@ -14,7 +17,11 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { Pagination, ThemeContext } from '@zonofi/shared';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 interface CustomersScreenProps {}
 
@@ -30,6 +37,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const pageSize = 20;
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -48,7 +56,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     let payloadObj: any = {
       workspaceId: workspaceId,
       pageNo: pageNo,
-      pageSize: 20,
+      pageSize: pageSize,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
     };
@@ -111,7 +119,54 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ paddingBottom: '0.5%', flex: 1 }}
     >
+      <View
+        style={{
+          flexDirection: 'row',
+          // zIndex: 9999,
+          // height: '4%',
+          // backgroundColor: 'red',
+          marginTop: hp(2),
+          marginBottom: hp(1),
+          alignItems: 'center',
+          marginHorizontal: 10,
+          justifyContent: 'space-between',
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            fontSize: 24,
+            color: theme.text.primary,
+          }}
+        >
+          Customers
+        </Text>
+        <View>
+          <SmartFilter
+            listInputItemOptions={[
+              ListInputItemOptions.customers,
+              ListInputItemOptions.routes,
+              ListInputItemOptions.divisions,
+            ]}
+            stringInputItemOptions={[
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ]}
+            salesPage={true}
+          />
+          <Pagination
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
+            pageNo={pageNo}
+            lastPage={Math.ceil(totalCount / pageSize)}
+            setPageNo={setPageNo}
+          />
+        </View>
+      </View>
+
       <LinearGradient
         colors={[
           theme.table.linearGradient.primary,
@@ -122,19 +177,19 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         style={{
           flex: 1,
           marginHorizontal: 10,
-          marginTop: 20,
           borderRadius: 10,
         }}
       >
-        <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}>
-          <CustomerFilters
+        {/* <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}> */}
+        {/* <CustomerFilters
             onNextPage={onNextPage}
             onPreviousPage={onPreviousPage}
             startRecord={startRecord}
             endRecord={endRecord}
             totalRecords={totalCount}
-          />
-        </View>
+          /> */}
+
+        {/* </View> */}
         <AppliedSmartFilterView />
         {isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
@@ -154,7 +209,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              height: '95%',
+              maxHeight: '92%',
             }}
           >
             <CustomersData customersList={customerList} />

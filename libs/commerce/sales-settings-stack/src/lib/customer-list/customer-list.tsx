@@ -1,5 +1,11 @@
-import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
-import React from 'react';
+import {
+  colors,
+  fontConfig,
+  LoadingSpinner,
+  ReactTable,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -19,6 +25,8 @@ export const CustomerList: React.FC<CustomerListProps> = ({
   data,
   isLoading,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -44,7 +52,8 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            // ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -62,9 +71,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           <div style={{ width: '13vw', flexDirection: 'column' }}>
             <div
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.customerName}
@@ -90,9 +99,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           <div style={{ width: '13vw' }}>
             <div
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {`${data?.mobile.slice(3)}`}
@@ -109,7 +118,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           <div style={{ width: '5vw' }}>
             <div
               style={{
-                backgroundColor: colors.onyx.color,
+                backgroundColor: theme.button.primary,
                 borderRadius: 6,
                 paddingLeft: 20,
                 paddingRight: 20,
@@ -122,7 +131,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
             >
               <div
                 style={{
-                  ...fontConfig.default.medium,
+                  fontFamily: theme.fontConfig.medium.fontFamily,
                   fontSize: 12,
                   color: colors.white.color,
                   textAlign: 'center',

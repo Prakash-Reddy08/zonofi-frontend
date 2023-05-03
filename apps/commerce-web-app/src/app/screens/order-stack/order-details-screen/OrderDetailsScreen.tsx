@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   checkRouteType,
   colors,
@@ -7,6 +7,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
 import {
   OrderDetailSort,
@@ -23,18 +24,20 @@ import {
   useLazyGetFulfillmentLocationsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
+  getOrder,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FloatingNav } from '@zonofi/commerce-design-system';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
-  const orderDetails = useAppSelector(getActiveOrder);
+  const orderDetails = getOrder(1);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -49,14 +52,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const [orderData, setOrderData] = useState<OrderLine[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const activeOrder = useAppSelector(getActiveOrder);
-  const orderId = parseInt(
-    searchParams.get('oid') || activeOrder?.id?.toString()
-  );
-
+  const orderId = parseInt(searchParams.get('oid'));
   const handleShowModal = () => {
     setModalVisible(true);
   };
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
@@ -105,14 +106,20 @@ export const OrderDetailsScreen: React.FC = () => {
           setOrderData(
             orderData
               .slice()
-              .sort((a, b) => a.linePriceWithTax - b.linePriceWithTax)
+              .sort(
+                (a, b) =>
+                  a.proratedLinePriceWithTax - b.proratedLinePriceWithTax
+              )
           );
           break;
         case 'VDESC':
           setOrderData(
             orderData
               .slice()
-              .sort((a, b) => b.linePriceWithTax - a.linePriceWithTax)
+              .sort(
+                (a, b) =>
+                  b.proratedLinePriceWithTax - a.proratedLinePriceWithTax
+              )
           );
           break;
       }
@@ -123,34 +130,34 @@ export const OrderDetailsScreen: React.FC = () => {
   const summaryData = [
     {
       label: Strings.TOTAL_ITEMS_COUNT,
-      value: orderDetails?.totalQuantity,
-      color: colors.white.color,
+      value: response.data?.orderLine?.length,
+      color: theme.text.primary,
     },
     {
       label: Strings.ORDER_VALUE,
-      value: currencyFormat.format(orderDetails?.subTotal),
+      value: currencyFormat.format(parseFloat(response.data?.subTotal) ?? 0),
       color: null,
     },
     {
       label: Strings.DISCOUNT,
-      value: orderDetails?.discount
-        ? currencyFormat.format(orderDetails?.discount)
-        : 0,
+      value: currencyFormat.format(response.data?.discount ?? 0),
       color: colors.manatee.color,
     },
     {
       label: Strings.TOTAL_ORDER_VALUE,
-      value: currencyFormat.format(orderDetails?.subTotalWithTaxAmount),
-      color: colors.white.color,
+      value: currencyFormat.format(response.data?.subTotalWithTaxAmount ?? 0),
+      color: theme.text.primary,
     },
     {
       label: Strings.TAX,
-      value: currencyFormat.format(orderDetails?.taxAmount),
-      color: colors.white.color,
+      value: currencyFormat.format(response.data?.taxAmount ?? 0),
+      color: theme.text.primary,
     },
     {
       label: Strings.NET_ORDER_VALUE,
-      value: currencyFormat.format(orderDetails?.subTotalWithTax),
+      value: currencyFormat.format(
+        parseFloat(response.data?.subTotalWithTax) ?? 0
+      ),
       color: colors.mediumAquamarine.color,
     },
   ];
@@ -170,15 +177,30 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (activeOrder) setOrderData(activeOrder?.orderLine);
+    if (activeOrder)
+      setOrderData(
+        activeOrder?.orders?.find((x) => x.id === orderId)?.orderLine
+      );
   }, [activeOrder]);
 
   const checkSales =
     checkRouteType(principalWorkspaceDetails?.type) === 'sales';
 
   return (
-    <>
-      <LinearGradientCard cardStyle={{ flex: 1 }}>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1, paddingBottom: '0.2%' }}
+    >
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginVertical: 10,
+        }}
+      >
         {response.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (
@@ -192,9 +214,10 @@ export const OrderDetailsScreen: React.FC = () => {
                 );
               }}
               summaryData={summaryData}
+              orderDetails={response?.data}
             />
             <OrderDetailsSummary
-              orderDetails={activeOrder}
+              orderDetails={response?.data}
               outstandingAmount={Math.abs(
                 principalLedgerResponse.data?.closingBalance ?? 0
               )}
@@ -203,7 +226,7 @@ export const OrderDetailsScreen: React.FC = () => {
             />
             <OrderDetailsTable
               orderStatus={response.data?.status}
-              orderLineData={activeOrder?.orderLine}
+              orderLineData={response.data?.orderLine}
               workspaceId={workspaceId}
               orderId={orderId}
             />
@@ -239,7 +262,7 @@ export const OrderDetailsScreen: React.FC = () => {
           workspaceId={workspaceId}
         />
       )}
-    </>
+    </LinearGradient>
   );
 };
 

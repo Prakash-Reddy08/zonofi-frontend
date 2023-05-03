@@ -1,5 +1,5 @@
 import { createEntityAdapter } from '@reduxjs/toolkit';
-import { store } from '../root';
+import { RootState, store } from '../root';
 import { User } from './model';
 
 export const userAdapter = createEntityAdapter<User>({
@@ -13,4 +13,14 @@ export const userSelectors = userAdapter.getSelectors(
 
 export const getUser = () => {
   return store.getState().userAuth.userData;
+};
+
+export const getAllTokens = (rootState: RootState) => {
+  return {
+    token: rootState?.userAuth?.token,
+
+    refreshToken: rootState?.userAuth?.refreshToken,
+
+    workspaceId: rootState?.workspace?.workspace?.id,
+  };
 };

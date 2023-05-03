@@ -13,9 +13,12 @@ export default (props) => {
   const { fonts } = theme;
   const [images, setImages] = useState([]);
   const pickImage = async () => {
-    const media = await mediaService.pickImagesWeb();
-    setImages(media);
-    onUpload(media);
+
+    // removed seller store
+
+    // const media = await mediaService.pickImagesWeb();
+    // setImages(media);
+    // onUpload(media);
   };
 
   const onUpload = async (media) => {
@@ -26,13 +29,13 @@ export default (props) => {
       localPath: media[0]?.path,
       destination: 'workspacesProfile',
     };
-    const isUploaded =  await mediaService.uploadMediaWeb(mediaItem);
-    if(isUploaded){
-      await updateWorkspaceDetails({
-        workspaceId: workspaceData?.id,
-        profilePic: 'profile.png'
-      })
-    }
+    // const isUploaded =  await mediaService.uploadMediaWeb(mediaItem);
+    // if(isUploaded){
+    //   await updateWorkspaceDetails({
+    //     workspaceId: workspaceData?.id,
+    //     profilePic: 'profile.png'
+    //   })
+    // }
   };
   return (
     <View>

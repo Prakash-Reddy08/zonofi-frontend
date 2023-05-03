@@ -23,9 +23,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         backgroundColor: theme.drawer.tab,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: focused
-          ? colors.mediumAquamarine.color
-          : colors.transparent.color,
+        borderColor: focused ? theme.status.success : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 10,
         flexDirection: 'row',
@@ -35,9 +33,9 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
       {icon}
       <Text
         style={{
-          ...fontConfig.default.bold,
+          fontFamily: theme.fontConfig.bold.fontFamily,
           fontSize: 14,
-          color: focused ? colors.mediumAquamarine.color : theme.text.primary,
+          color: focused ? theme.status.success : theme.text.primary,
           marginLeft: 10,
         }}
       >

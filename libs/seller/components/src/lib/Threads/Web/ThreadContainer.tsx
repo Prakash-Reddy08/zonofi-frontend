@@ -9,12 +9,15 @@ import {
 } from 'react-native';
 import { connect } from 'react-redux';
 import { ActivityIndicator, useTheme } from 'react-native-paper';
-import {
-  userOperations,
-  threadOperations,
-  dispatch,
-  pubnubOperations,
-} from '@zonofi/seller-store';
+
+// removed seller store
+
+// import {
+//   userOperations,
+//   threadOperations,
+//   dispatch,
+//   pubnubOperations,
+// } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ThreadsItem from './ThreadsItem';
@@ -33,207 +36,207 @@ const ThreadContainer = (props) => {
   const [isloading, setIsLoading] = useState(false);
   const [pageNumberCurrent, setPageNumberCurrent] = useState(1);
 
-  const {
-    threadsData,
-    user,
-    onChannelPress,
-    selectedthread,
-    threadChannels,
-    selectedChannelId,
-    getThreadsFromServer,
-    recentlyViewedChannelId,
-    route,
-    params,
-    setStreachInput,
-  } = props;
-  const channelID = route?.params?.threadChannelID ?? '';
+  // const {
+  //   threadsData,
+  //   user,
+  //   onChannelPress,
+  //   selectedthread,
+  //   threadChannels,
+  //   selectedChannelId,
+  //   getThreadsFromServer,
+  //   recentlyViewedChannelId,
+  //   route,
+  //   params,
+  //   setStreachInput,
+  // } = props;
+  // const channelID = route?.params?.threadChannelID ?? '';
 
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
 
-  useEffect(() => {
-    if (user?.id) {
-      setIsLoading(true);
-      const response = getThreadsFromServer({
-        page: pageNumberCurrent,
-      });
-      if (response) {
-        setIsLoading(false);
-      }
-    }
-  }, [pageNumberCurrent]);
+  // useEffect(() => {
+  //   if (user?.id) {
+  //     setIsLoading(true);
+  //     const response = getThreadsFromServer({
+  //       page: pageNumberCurrent,
+  //     });
+  //     if (response) {
+  //       setIsLoading(false);
+  //     }
+  //   }
+  // }, [pageNumberCurrent]);
 
-  const handleKeyDown = (e) => {
-    if (e.nativeEvent.key === 'Enter') {
-      setThreadSearch(threadSearch);
-    }
-  };
+  // const handleKeyDown = (e) => {
+  //   if (e.nativeEvent.key === 'Enter') {
+  //     setThreadSearch(threadSearch);
+  //   }
+  // };
 
-  const renderFooter = () => {
-    return (
-      isloading && (
-        <View style={styles.loader}>
-          <ActivityIndicator size="large" color="#1ebf7e" />
-        </View>
-      )
-    );
-  };
+  // const renderFooter = () => {
+  //   return (
+  //     isloading && (
+  //       <View style={styles.loader}>
+  //         <ActivityIndicator size="large" color="#1ebf7e" />
+  //       </View>
+  //     )
+  //   );
+  // };
 
-  const handleLoadMore = () => {
-    setPageNumberCurrent(pageNumberCurrent + 1);
-  };
+  // const handleLoadMore = () => {
+  //   setPageNumberCurrent(pageNumberCurrent + 1);
+  // };
 
-  const renderThreadChannels = ({ item, index }) => {
-    if (isWeb()) {
-      return (
-        <View>
-          {item && (
-            <View style={styles.mainContainerThread}>
-              <ThreadsItem
-                key={item?.id}
-                threadObj={item}
-                onChannelPress={onChannelPress}
-                selectedthread={selectedthread}
-                channelID={channelID}
-              />
-              {item?.id === selectedChannelId && (
-                <Text style={styles.selectedThreadShow} />
-              )}
-              {index === 0 && !selectedChannelId && (
-                <Text style={styles.selectedThreadShow} />
-              )}
-            </View>
-          )}
-        </View>
-      );
-    } else {
-      return (
-        <View style={{ marginTop: -10, marginBottom: 10 }}>
-          {threadsData.map((thread, i) => {
-            return (
-              <View>
-                <ThreadsItem
-                  key={i}
-                  threadObj={thread}
-                  onChannelPress={onChannelPress}
-                />
-              </View>
-            );
-          })}
-        </View>
-      );
-    }
-  };
+  // const renderThreadChannels = ({ item, index }) => {
+  //   if (isWeb()) {
+  //     return (
+  //       <View>
+  //         {item && (
+  //           <View style={styles.mainContainerThread}>
+  //             <ThreadsItem
+  //               key={item?.id}
+  //               threadObj={item}
+  //               onChannelPress={onChannelPress}
+  //               selectedthread={selectedthread}
+  //               channelID={channelID}
+  //             />
+  //             {item?.id === selectedChannelId && (
+  //               <Text style={styles.selectedThreadShow} />
+  //             )}
+  //             {index === 0 && !selectedChannelId && (
+  //               <Text style={styles.selectedThreadShow} />
+  //             )}
+  //           </View>
+  //         )}
+  //       </View>
+  //     );
+  //   } else {
+  //     return (
+  //       <View style={{ marginTop: -10, marginBottom: 10 }}>
+  //         {/* {threadsData.map((thread, i) => {
+  //           return (
+  //             <View>
+  //               <ThreadsItem
+  //                 key={i}
+  //                 threadObj={thread}
+  //                 onChannelPress={onChannelPress}
+  //               />
+  //             </View>
+  //           );
+  //         })} */}
+  //       </View>
+  //     );
+  //   }
+  // };
 
-  const headerSearchForWeb = () => {
-    if (isWeb()) {
-      return (
-        <>
-          <View style={styles.inputView}>
-            <TextInput
-              style={[
-                fonts.regular,
-                threadChannels?.length > 0
-                  ? styles.textINputWithThread
-                  : styles.textINputWithoutThread,
-              ]}
-              onChangeText={setThreadSearch}
-              value={threadSearch}
-              placeholder={'Search'}
-              placeholderTextColor="#9295a5"
-              onKeyPress={handleKeyDown}
-            />
-            {!threadSearch ? (
-              <Icon
-                type="entypo"
-                onPress={() => handleKeyDown}
-                name="magnifying-glass"
-                color="#9295a5"
-                size={19}
-                style={[
-                  threadChannels?.length > 0
-                    ? styles.threadSearchIconWithThreadPresent
-                    : styles.threadSearchIconNoThreadPresent,
-                ]}
-              />
-            ) : (
-              <Icon
-                type="entypo"
-                onPress={() => setThreadSearch('')}
-                name="cross"
-                color="#9295a5"
-                size={19}
-                style={[
-                  threadChannels?.length > 0
-                    ? styles.threadSearchIconWithThreadPresent
-                    : styles.threadSearchIconNoThreadPresent,
-                ]}
-              />
-            )}
-          </View>
-          {threadChannels?.length > 0 || threadSearch ? (
-            ''
-          ) : (
-            <CreateNewThread />
-          )}
-        </>
-      );
-    }
-  };
+  // const headerSearchForWeb = () => {
+  //   if (isWeb()) {
+  //     return (
+  //       <>
+  //         <View style={styles.inputView}>
+  //           <TextInput
+  //             style={[
+  //               fonts.regular,
+  //               threadChannels?.length > 0
+  //                 ? styles.textINputWithThread
+  //                 : styles.textINputWithoutThread,
+  //             ]}
+  //             onChangeText={setThreadSearch}
+  //             value={threadSearch}
+  //             placeholder={'Search'}
+  //             placeholderTextColor="#9295a5"
+  //             onKeyPress={handleKeyDown}
+  //           />
+  //           {!threadSearch ? (
+  //             <Icon
+  //               type="entypo"
+  //               onPress={() => handleKeyDown}
+  //               name="magnifying-glass"
+  //               color="#9295a5"
+  //               size={19}
+  //               style={[
+  //                 threadChannels?.length > 0
+  //                   ? styles.threadSearchIconWithThreadPresent
+  //                   : styles.threadSearchIconNoThreadPresent,
+  //               ]}
+  //             />
+  //           ) : (
+  //             <Icon
+  //               type="entypo"
+  //               onPress={() => setThreadSearch('')}
+  //               name="cross"
+  //               color="#9295a5"
+  //               size={19}
+  //               style={[
+  //                 threadChannels?.length > 0
+  //                   ? styles.threadSearchIconWithThreadPresent
+  //                   : styles.threadSearchIconNoThreadPresent,
+  //               ]}
+  //             />
+  //           )}
+  //         </View>
+  //         {threadChannels?.length > 0 || threadSearch ? (
+  //           ''
+  //         ) : (
+  //           <CreateNewThread />
+  //         )}
+  //       </>
+  //     );
+  //   }
+  // };
   /// moved code of Layout here
 
-  useEffect(() => {
-    let { recentlyViewedChannelId: id, threadsData } = props;
-    if (threadsData && threadsData?.length && params.startsWith('/threads')) {
-      const nowUtc = new Date().valueOf() * 10000;
+  // useEffect(() => {
+  //   let { recentlyViewedChannelId: id, threadsData } = props;
+  //   if (threadsData && threadsData?.length && params.startsWith('/threads')) {
+  //     const nowUtc = new Date().valueOf() * 10000;
 
-      if (!channelID) {
-        onChannelPress(threadsData[0]);
+  //     if (!channelID) {
+  //       onChannelPress(threadsData[0]);
 
-        dispatch(
-          pubnubOperations.updateLastUnreadMessegeTimetoken({
-            channelsId: threadsData[0]?.id,
-            time: nowUtc,
-          })
-        );
-      } else if ((id && !channelID) || (id && channelID && channelID !== id)) {
-        //@ts-ignore
-        let threads = threadsData ? threadOperations.getAllThreads() : [];
-        let defaultThread = threads.filter(
-          (channel) => channel?.id === channelID
-        );
+  //       dispatch(
+  //         pubnubOperations.updateLastUnreadMessegeTimetoken({
+  //           channelsId: threadsData[0]?.id,
+  //           time: nowUtc,
+  //         })
+  //       );
+  //     } else if ((id && !channelID) || (id && channelID && channelID !== id)) {
+  //       //@ts-ignore
+  //       let threads = threadsData ? threadOperations.getAllThreads() : [];
+  //       let defaultThread = threads.filter(
+  //         (channel) => channel?.id === channelID
+  //       );
 
-        dispatch(
-          pubnubOperations.updateLastUnreadMessegeTimetoken({
-            channelsId: defaultThread[0]?.id ?? threads[0]?.id,
-            time: nowUtc,
-          })
-        );
-        onChannelPress(defaultThread[0] ?? threads[0]);
-      }
-    }
-    if (channelID && channelID !== recentlyViewedChannelId) {
-      props.updateRecentlyViewedChannelInThreads(channelID);
-      setStreachInput(threadChannels.length);
-    }
-  }, [channelID]);
+  //       dispatch(
+  //         pubnubOperations.updateLastUnreadMessegeTimetoken({
+  //           channelsId: defaultThread[0]?.id ?? threads[0]?.id,
+  //           time: nowUtc,
+  //         })
+  //       );
+  //       onChannelPress(defaultThread[0] ?? threads[0]);
+  //     }
+  //   }
+  //   if (channelID && channelID !== recentlyViewedChannelId) {
+  //     props.updateRecentlyViewedChannelInThreads(channelID);
+  //     setStreachInput(threadChannels.length);
+  //   }
+  // }, [channelID]);
 
-  useEffect(() => {
-    setStreachInput(threadChannels.length);
-  }, [threadChannels]);
+  // useEffect(() => {
+  //   setStreachInput(threadChannels.length);
+  // }, [threadChannels]);
 
-  const toggleSwitch = (screen) => {
-    switch (screen) {
-      case 'channels':
-        //@ts-ignore
-        navigation.navigate('channels');
-        break;
-      case 'thread':
-      default:
-        //@ts-ignore
-        navigation.navigate('threads');
-        break;
-    }
-  };
+  // const toggleSwitch = (screen) => {
+  //   switch (screen) {
+  //     case 'channels':
+  //       //@ts-ignore
+  //       navigation.navigate('channels');
+  //       break;
+  //     case 'thread':
+  //     default:
+  //       //@ts-ignore
+  //       navigation.navigate('threads');
+  //       break;
+  //   }
+  // };
 
   return (
     <>
@@ -245,7 +248,7 @@ const ThreadContainer = (props) => {
           flex: 1,
         }}
       >
-        {
+        {/* {
           <>
             <View style={styles.viewSwitcher}>
               <TouchableOpacity
@@ -322,7 +325,7 @@ const ThreadContainer = (props) => {
               />
             )}
           </>
-        }
+        } */}
       </LinearGradient>
     </>
   );
@@ -423,28 +426,28 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = (props) => {
-  let user = userOperations.getUser();
-  let page = threadOperations.getTotalRecordsThreads();
-  //@ts-ignore
-  let threadsData = threadOperations.getAllThreads();
-  //@ts-ignore
-  let threadChannels = threadOperations.getAllThreads();
-  const recentlyViewedChannelId =
-    threadOperations?.getRecentlyViewedChannelInThreads ?? '';
+  // let user = userOperations.getUser();
+  // let page = threadOperations.getTotalRecordsThreads();
+  // //@ts-ignore
+  // let threadsData = threadOperations.getAllThreads();
+  // //@ts-ignore
+  // let threadChannels = threadOperations.getAllThreads();
+  // const recentlyViewedChannelId =
+  //   threadOperations?.getRecentlyViewedChannelInThreads ?? '';
 
-  return {
-    user,
-    threadChannels,
-    page,
-    recentlyViewedChannelId,
-    threadsData,
-  };
+  // return {
+  //   user,
+  //   threadChannels,
+  //   page,
+  //   recentlyViewedChannelId,
+  //   threadsData,
+  // };
 };
 
 const mapDispatchToProps = {
-  getThreadsFromServer: threadOperations.getThreadsFromServer,
-  updateRecentlyViewedChannelInThreads:
-    threadOperations.updateRecentlyViewedChannelInThreads,
+  // getThreadsFromServer: threadOperations.getThreadsFromServer,
+  // updateRecentlyViewedChannelInThreads:
+  //   threadOperations.updateRecentlyViewedChannelInThreads,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ThreadContainer);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -17,18 +17,21 @@ import {
   fontConfig,
   Strings,
   Button,
-  OrderStatus,
+  ThemeContext,
 } from '@zonofi/shared';
 import {
   closeCartModal,
   dispatch,
-  getActiveOrder,
+  getOrder,
   getCartModalState,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetActiveOrderQuery,
   useUpdateOrderMutation,
+  getActiveOrder,
+  useSumbitCartOrderMutation,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 enum OperationType {
   SUBTRACT = 'SUB',
@@ -46,7 +49,10 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
     useState(false);
   const [updateOrder] = useUpdateOrderMutation();
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
-
+  const [submitCartOrder, submitCartOrderResponse] =
+    useSumbitCartOrderMutation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
       fetchActiveOrder({
@@ -58,13 +64,13 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
-      amount: activeOrder?.totalQuantity,
+      amount: activeOrder?.summary?.totalOrder,
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.totalWithTax?.toLocaleString()
+        activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
       ),
     },
 
@@ -72,7 +78,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       title: Strings.NET_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.total?.toLocaleString()
+        activeOrder?.summary?.totalSubTotal?.toLocaleString()
       ),
     },
   ];
@@ -80,22 +86,22 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
-      amount: activeOrder?.subTotal,
+      amount: activeOrder?.summary?.totalSubTotal,
       type: OperationType.NONE,
     },
     {
       label: Strings.DISCOUNT,
-      amount: 5400,
+      amount: activeOrder?.summary?.totalTaxAmount,
       type: OperationType.SUBTRACT,
     },
     {
       label: Strings.TOTAL_ORDER_VALUE,
-      amount: activeOrder?.subTotalWithTax,
+      amount: activeOrder?.summary?.totalSubTotalWithTaxAmount,
       type: OperationType.NONE,
     },
     {
       label: Strings.TAX,
-      amount: activeOrder?.taxAmount,
+      amount: activeOrder?.summary?.totalTaxAmount,
       type: OperationType.ADD,
     },
   ];
@@ -187,7 +193,9 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
               </View>
             ))}
           </View>
-          <OrderCartItemList orderLine={activeOrder?.orderLine || []} />
+          <OrderCartItemList
+            orderLine={_.flatMap(activeOrder?.orders, 'orderLine') || []}
+          />
           {paymentSummaryModalVisible && (
             <View style={styles.paymentModal}>
               <TouchableOpacity
@@ -235,7 +243,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                   <Text style={styles.munsellGreenBold22}>
                     {Strings.AMOUNT_RUPPES.replace(
                       'X',
-                      activeOrder?.subTotalWithTaxAmount?.toLocaleString()
+                      activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
                     )}
                   </Text>
                 </View>
@@ -247,24 +255,18 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                     <Text style={styles.munsellGreenBold22}>
                       {Strings.AMOUNT_RUPPES.replace(
                         'X',
-                        activeOrder?.subTotalWithTaxAmount?.toLocaleString()
+                        activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
                       )}
                     </Text>
                   </View>
                   <View style={styles.orderButtonContainer}>
                     <Button
-                      onPress={() =>
-                        activeOrder?.orderMetaData &&
-                        updateOrder({
-                          body: {
-                            documentDate: activeOrder?.documentDate,
-                            status: OrderStatus.WAITING_FOR_CONFIRMATION,
-                            orderMetaData: { ...activeOrder?.orderMetaData },
-                            orderLine: [],
-                          },
-                          workspaceId: selectedPrincipal?.sellerId,
-                        })
-                      }
+                      onPress={() => {
+                        submitCartOrder({
+                          customerId: selectedPrincipal?.inviteId,
+                          sellerWorkspaceId: selectedPrincipal?.sellerId,
+                        });
+                      }}
                       text={Strings.PLACE_ORDER}
                       variant="gradient"
                       gradientColors={Object.values(
@@ -284,7 +286,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                 setPaymentSummaryModalVisible(true);
               }}
             >
-              <View style={{ height: 68 }} />
+              <View style={{ height: '9vh' }} />
               <Image source={{ uri: PNGS.ArrowUp }} style={styles.arrowUp} />
             </TouchableOpacity>
           )}

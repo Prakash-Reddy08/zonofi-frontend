@@ -46,6 +46,7 @@ import Icon from 'react-native-easy-icon';
 import queryString from 'query-string';
 import _ from 'lodash';
 import {
+  clearAppliedFilter,
   clearSession,
   dispatch,
   getAllSessionData,
@@ -123,8 +124,15 @@ const WorkspaceList = (props) => {
 };
 
 const WithLayout = (WrappedComponent) => (props) => {
-  const { navigation, threadCount, channelCount, isInZonoMoney, user, linkTo } =
-    props;
+  const {
+    navigation,
+    threadCount,
+    channelCount,
+    isInZonoMoney,
+    user,
+    linkTo,
+    route,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const renderAddWorkSpaceIcon = () => {
@@ -191,7 +199,8 @@ const WithLayout = (WrappedComponent) => (props) => {
                 channelCount,
                 isInZonoMoney,
                 user,
-                linkTo
+                linkTo,
+                route
               )}
             </View>
             <View
@@ -421,12 +430,32 @@ const linking = {
               invoices: {
                 path: 'invoices',
               },
-              ledger: {
-                path: 'ledger',
+              ledgers: {
+                path: 'ledgers',
                 screens: { details: { path: 'details' } },
               },
               customers: {
                 path: 'customers',
+                screens: {
+                  list: {
+                    path: 'list',
+                  },
+                  profile: {
+                    path: 'profile',
+                  },
+                  ledger: {
+                    path: 'ledger',
+                  },
+                  invoice: {
+                    path: 'invoice',
+                  },
+                  transaction: {
+                    path: 'transaction',
+                  },
+                  accountDetails: {
+                    path: 'accountDetails',
+                  },
+                },
               },
               schemes: {
                 path: 'schemes',
@@ -943,12 +972,10 @@ function Routes() {
                     component={SuccessScreen}
                   />
                 )}
-                {isWorkspaceCreationFlowInApp && (
-                  <Stack.Screen
-                    name="CreateWorkspace"
-                    component={CreateWorkspaceStackNavigator}
-                  />
-                )}
+                <Stack.Screen
+                  name="CreateWorkspace"
+                  component={CreateWorkspaceStackNavigator}
+                />
               </>
             )}
           </Stack.Navigator>
@@ -981,7 +1008,8 @@ const renderAppSidebar = (
   channelCount,
   isInZonoMoney,
   user,
-  linkTo
+  linkTo,
+  route
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -992,7 +1020,12 @@ const renderAppSidebar = (
     return { path, params };
   };
   let { path, params } = getPathAndParamsFromLocation(window.location);
-
+  let currentPath = !_.isUndefined(route?.params?.screen)
+    ? route?.params?.screen
+    : window.location.pathname;
+  if (currentPath === '/login' || !!_.isUndefined(currentPath)) {
+    currentPath = 'home';
+  }
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
@@ -1019,6 +1052,7 @@ const renderAppSidebar = (
             } else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
+            dispatch(clearAppliedFilter());
           }}
         >
           {prop.path === 'home' && (
@@ -1038,42 +1072,45 @@ const renderAppSidebar = (
                     : 'transparent',
                   justifyContent: 'center',
                   alignItems: 'center',
+                  paddingVertical: 8,
                 }}
               >
-                {/* {path.includes('admin/home') ? (
+                <View>
+                  {/* {currentPath.includes('home') ? (
+                    <img
+                      src={SVGS.Subtraction}
+                      height={26}
+                      width={26}
+                      style={{
+                        alignSelf: 'center',
+                        paddingBottom: 2,
+                      }}
+                    />
+                  ) : ( */}
                   <img
-                    src={SVGS.Subtraction}
+                    src={SVGS.HomeIcon}
                     height={26}
                     width={26}
                     style={{
                       alignSelf: 'center',
-                      paddingBottom: 2,
+                      // marginTop: 6,
+                      padding: 3,
                     }}
                   />
-                ) : ( */}
-                <img
-                  src={SVGS.HomeIcon}
-                  height={26}
-                  width={26}
-                  style={{
-                    alignSelf: 'center',
-                    // marginTop: 6,
-                    padding: 3,
-                  }}
-                />
-                {/* )} */}
-                <Text
-                  style={{
-                    marginBottom: 10,
-                    color: colors.white.color,
-                    // color: path.includes('admin/home') ? '#64e6ba' : '#a1a3b4',
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Home
-                </Text>
+                  {/* )} */}
+                  <Text
+                    style={{
+                      // marginBottom: 10,
+                      color: colors.white.color,
+                      // color: path.includes('admin/home') ? '#64e6ba' : '#a1a3b4',
+                      textAlign: 'center',
+                      fontSize: 12,
+                      fontFamily: '"Fira Sans", sans-serif',
+                    }}
+                  >
+                    Home
+                  </Text>
+                </View>
               </View>
             </View>
           )}
@@ -1098,6 +1135,7 @@ const renderAppSidebar = (
                         : 'transparent',
                     justifyContent: 'center',
                     alignItems: 'center',
+                    paddingVertical: 5,
                   }}
                 >
                   <Icon
@@ -1122,7 +1160,6 @@ const renderAppSidebar = (
                       //     ? '#64e6ba'
                       //     : '#a1a3b4',
                       color: colors.white.color,
-
                       textAlign: 'center',
                       fontSize: 12,
                       fontFamily: '"Fira Sans", sans-serif',
@@ -1167,6 +1204,7 @@ const renderAppSidebar = (
                     backgroundColor: path.includes('admin/communication')
                       ? theme.sideBar.background
                       : 'transparent',
+                    paddingVertical: 5,
                   }}
                 >
                   <View
@@ -1225,26 +1263,29 @@ const renderAppSidebar = (
                     backgroundColor: path.includes('admin/sales')
                       ? theme.sideBar.background
                       : 'transparent',
+                    paddingVertical: 6,
                   }}
                 >
-                  <View
+                  {/* <View
                     style={{
                       paddingBottom: 3,
                     }}
-                  >
-                    <SalesIcon
-                      // color={path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4'}
-                      color={colors.white.color}
-                      width={24}
-                      height={24}
-                    />
-                  </View>
+                  > */}
+                  <SalesIcon
+                    // color={
+                    //   currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'
+                    // }
+                    color={colors.white.color}
+                    width={24}
+                    height={24}
+                  />
+                  {/* </View> */}
                   <Text
                     style={{
-                      marginBottom: 10,
                       color: colors.white.color,
-
-                      // color: path.includes('admin/sales') ? '#64e6ba' : '#a1a3b4',
+                      // color: currentPath.includes('sales')
+                      //   ? '#64e6ba'
+                      //   : '#a1a3b4',
                       textAlign: 'center',
                       fontSize: 12,
                       fontFamily: '"Fira Sans", sans-serif',
@@ -1273,6 +1314,7 @@ const renderAppSidebar = (
                   backgroundColor: path.includes('admin/principal')
                     ? theme.sideBar.background
                     : 'transparent',
+                  paddingVertical: 5,
                 }}
               >
                 <View
@@ -1282,7 +1324,7 @@ const renderAppSidebar = (
                 >
                   <PrincipalIcon
                     // color={
-                    //   path.includes('admin/principal') ? '#64e6ba' : '#a1a3b4'
+                    //   currentPath.includes('principal') ? '#64e6ba' : '#a1a3b4'
                     // }
                     color={colors.white.color}
                     width={24}
@@ -1291,8 +1333,8 @@ const renderAppSidebar = (
                 </View>
                 <Text
                   style={{
-                    marginBottom: 10,
-                    // color: path.includes('admin/principal')
+                    // marginBottom: 10,
+                    // color: currentPath.includes('principal')
                     //   ? '#64e6ba'
                     //   : '#a1a3b4',
                     color: colors.white.color,
@@ -1347,6 +1389,7 @@ const renderAppSidebar = (
                   backgroundColor: path.includes('admin/payments')
                     ? theme.sideBar.background
                     : 'transparent',
+                  paddingVertical: 5,
                 }}
               >
                 <View
@@ -1354,16 +1397,19 @@ const renderAppSidebar = (
                     paddingBottom: 3,
                   }}
                 >
-                  {/* {path.includes('admin/payments/') ? (
-                  <ZonoMoneySelected />
-                ) : ( */}
+                  {/* {
+                    currentPath.includes('payments') && (
+                      //   ? (
+                      //   <ZonoMoneySelected />
+                      // ) : (
+                        )
+                        // )
+                      } */}
                   <ZonoMoneyIcon />
-                  {/* )} */}
                 </View>
                 <Text
                   style={{
-                    marginBottom: 10,
-                    // color: path.includes('admin/payments/')
+                    // color: currentPath.includes('payments')
                     //   ? '#64e6ba'
                     //   : '#a1a3b4',
                     color: colors.white.color,
@@ -1385,6 +1431,7 @@ const renderAppSidebar = (
                 size={24}
                 color={colors.white.color}
                 // color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
+                // color={currentPath.includes('invoices') ? '#64e6ba' : '#a1a3b4'}
                 style={{ alignSelf: 'center' }}
               />
 
@@ -1416,7 +1463,7 @@ const renderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/reports')
+                  backgroundColor: currentPath.includes('reports')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 10,

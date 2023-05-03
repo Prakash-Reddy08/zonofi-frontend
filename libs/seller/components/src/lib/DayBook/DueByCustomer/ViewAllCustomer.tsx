@@ -101,7 +101,7 @@ const ViewAllCustomer = () => {
   };
 
   useEffect(() => {
-    if (downloadResponse?.isSuccess) {
+    if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
         `due_by_customers.${downloadType === 'CSV' ? 'csv' : 'pdf'}`

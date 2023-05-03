@@ -183,6 +183,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1, paddingBottom: '0.2%' }}
     >
       <LinearGradientCard
         cardStyle={{

@@ -26,7 +26,7 @@ const App = ({
   appliedFilters,
   principalWorkspaceId,
 }) => {
-  const [fetchUser] = useLazyGetUserQuery();
+  // const [fetchUser] = useLazyGetUserQuery();
   const tokenValue = useAppSelector(getToken);
 
   React.useEffect(() => {
@@ -55,9 +55,9 @@ const App = ({
     }
   }, [principalWorkspaceId]);
 
-  React.useEffect(() => {
-    if (tokenValue) fetchUser();
-  }, [tokenValue]);
+  // React.useEffect(() => {
+  //   if (tokenValue) fetchUser();
+  // }, [tokenValue]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

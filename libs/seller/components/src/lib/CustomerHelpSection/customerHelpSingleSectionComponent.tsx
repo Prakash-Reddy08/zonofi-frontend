@@ -13,7 +13,10 @@ import {
 } from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-import { paymentInvoiceOperations } from '@zonofi/seller-store';
+
+// removed seller store
+
+// import { paymentInvoiceOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 
 interface CustomerHelpSingleSectionContentProps {
@@ -46,13 +49,13 @@ const CustomerHelpSingleSectionContent = (
     const fileUploadResult = await pickCustomersDocuments();
 
     if (fileUploadResult.type !== 'fail') {
-      await props.uploadCustomers(
-        {
-          files: fileUploadResult.output,
-          onSuccess: onSuccess,
-        },
-        'Customer'
-      );
+      // await props.uploadCustomers(
+      //   {
+      //     files: fileUploadResult.output,
+      //     onSuccess: onSuccess,
+      //   },
+      //   'Customer'
+      // );
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
     }
@@ -253,8 +256,8 @@ const styles = EStyleSheet.create({
 });
 
 const mapDispatchToProps = {
-  uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
-  uploadCustomers: paymentInvoiceOperations.uploadCSVFile,
+  // uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
+  // uploadCustomers: paymentInvoiceOperations.uploadCSVFile,
 };
 
 export default connect(

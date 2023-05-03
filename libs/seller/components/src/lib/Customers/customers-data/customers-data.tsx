@@ -3,12 +3,18 @@ import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
-import { Pressable, View, Text } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import ReactTable from '../../ReactTable';
-import { CustomerData } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-
+import {
+  CustomerData,
+  getCustomerState,
+  useAppSelector,
+  getWorkspaceId,
+  useLazyGetCustomerPartyAccountQuery,
+} from '@zonofi/seller-rtk-store';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
 interface CustomerListProps {
   customersList?: CustomerData[];
 }
@@ -16,13 +22,47 @@ interface CustomerListProps {
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
 }) => {
+  const linkTo = useLinkTo();
+  const navigation = useNavigation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const customerState = useAppSelector(getCustomerState);
+  const [fetchCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const getCustomer = async (id: string) => {
+    const ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: id,
+      startDate: `${ledgerDate.startDate} 00:00:00`,
+      endDate: `${ledgerDate.endDate} 23:59:59`,
+      includeLastPayment: true,
+      pageSize: 20,
+      pageNo: 1,
+      includeDueInvoice: true,
+      includeOpeningBalance: true,
+    };
+    fetchCustomerPartyAccount(payloadObj);
+  };
   const imageChar = (name) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(theme, 'theme');
+
+  const editCustomer = (event, id) => {
+    event.stopPropagation();
+    linkTo(`/admin/invites/addcustomers?id=${id}&from=zonomoney`);
+  };
+
+  const viewProfile = (event, id) => {
+    event.stopPropagation();
+    getCustomer(id);
+    linkTo('/admin/sales/customers/profile');
+  };
+
   const renderGroups = (customerGroups) => {
     if (customerGroups.length) {
       return (
@@ -56,7 +96,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   style={{
                     color: theme.text.primary,
                     fontSize: 10,
-                    fontFamily: 'Fira Sans',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                     textAlign: 'center',
                   }}
                 >
@@ -116,7 +156,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         >
           <div
             style={{
-              backgroundColor: '#34353e',
+              // backgroundColor: '#34353e',
+              backgroundColor: theme.graphs.header,
               paddingLeft: 15,
               paddingRight: 15,
               paddingBottom: 15,
@@ -128,7 +169,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <p
               style={{
                 fontSize: 12,
-                fontFamily: 'Fira Sans',
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 color: '#9295a5',
                 letterSpacing: 1,
               }}
@@ -136,7 +177,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               MORE OPTIONS
             </p>
             <div>
-              <Pressable
+              <TouchableOpacity
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -146,14 +187,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 <p
                   style={{
                     fontSize: 14,
-                    fontFamily: 'Fira Sans',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
                     fontWeight: 'bolder',
-                    color: '#fff',
+                    color: theme.text.primary,
                   }}
                 >
                   Assign to a Group
                 </p>
-              </Pressable>
+              </TouchableOpacity>
             </div>
 
             {item?.customerGroups?.length > 0 && (
@@ -164,16 +205,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   paddingVertical: 8,
                 }}
               >
-                <Pressable>
+                <TouchableOpacity>
                   <Text
                     style={{
-                      color: '#fff',
+                      color: theme.text.primary,
                       fontWeight: '600',
                     }}
                   >
                     Edit Assigned Groups
                   </Text>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             )}
           </div>
@@ -210,7 +251,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
                 fontSize: 12,
                 color: '#9295a5',
@@ -273,7 +314,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               <span
                 style={{
                   textDecoration: 'none',
-                  fontFamily: 'Fira Sans',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   fontWeight: 600,
                   fontSize: 16,
                   color: theme.text.primary,
@@ -305,7 +346,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   <span
                     style={{
                       fontSize: 12,
-                      fontFamily: 'Fira Sans',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
                       color: theme.text.primary,
                       marginLeft: 5,
                     }}
@@ -334,7 +375,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
                 fontSize: 12,
                 color: '#9295a5',
@@ -359,7 +400,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             {customerCode.length < 13 ? (
               <span
                 style={{
-                  fontFamily: 'Fira Sans',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 14,
                   fontWeight: 500,
                   color: theme.text.primary,
@@ -373,7 +414,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 trigger={
                   <span
                     style={{
-                      fontFamily: 'Fira Sans',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
                       fontSize: 14,
                       fontWeight: 500,
                       color: theme.text.primary,
@@ -405,7 +446,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   <span
                     style={{
                       fontSize: 12,
-                      fontFamily: 'Fira Sans',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
                       color: theme.text.primary,
                     }}
                   >
@@ -433,7 +474,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
                 fontSize: 12,
                 color: '#9295a5',
@@ -457,11 +498,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
                 textAlign: 'center',
+                marginLeft: 23,
               }}
             >
               {mobileNumber}
@@ -485,58 +527,24 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 12,
                 fontWeight: 500,
                 color: '#9295a5',
                 paddingLeft: '10px',
               }}
             >
-              Route Group
+              routeGroups
             </span>
           </div>
         );
       },
-      accessor: (data: { routeGroups }) => {
-        const routeGroups = data?.routeGroups ?? [];
+      accessor: (data: { customerGroups: any }) => {
+        const routeGroups = data?.customerGroups ?? [];
         return (
-          <div style={{ width: '13rem' }}>
-            {renderGroups(routeGroups) ?? '-'}
+          <div style={{ width: '13rem', marginLeft: 25 }}>
+            {renderGroups(routeGroups)}
           </div>
-        );
-      },
-    },
-    {
-      id: 'groups',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 30,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              display: 'flex',
-              width: '13rem',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 12,
-                fontWeight: 500,
-                color: '#9295a5',
-                paddingLeft: '10px',
-              }}
-            >
-              Other Groups
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { customerGroups }) => {
-        const customerGroups = data?.customerGroups ?? [];
-        return (
-          <div style={{ width: '13rem' }}>{renderGroups(customerGroups)}</div>
         );
       },
     },
@@ -567,15 +575,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               flexDirection: 'row',
             }}
           >
-            <Pressable style={{ marginRight: '15%' }}>
-              <img src={SVGS.UploadInvoice} alt="upload!" />
-            </Pressable>
-            <Pressable style={{ marginRight: '15%' }}>
+            <TouchableOpacity
+              style={{ marginRight: '15%' }}
+              onPress={(event) => editCustomer(event, data?.id)}
+            >
               <img src={SVGS.CreateIcon} alt="create!" />
-            </Pressable>
-            <Pressable style={{ marginRight: '15%' }}>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginRight: '15%' }}
+              onPress={(event) => viewProfile(event, data?.id)}
+            >
               <img src={SVGS.User} alt="user" />
-            </Pressable>
+            </TouchableOpacity>
             {renderPopOver(data)}
           </div>
         );
@@ -587,7 +598,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     <ReactTable
       columns={columns}
       data={customersList ?? []}
-      isCustomer={true}
       navigation={() => {}}
       padding={6}
     />

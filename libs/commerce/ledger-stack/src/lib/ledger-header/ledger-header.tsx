@@ -98,15 +98,20 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       style={{
         // backgroundColor: colors.darkGunmetal.color,
         backgroundColor: theme.table.card,
-        width: '100%',
+        width: '99%',
         paddingVertical: '1%',
-        paddingHorizontal: '2%',
+        // paddingHorizontal: '2%',
         flexDirection: 'row',
         alignItems: 'center',
         zIndex: 300,
         justifyContent: 'space-between',
-        borderTopLeftRadius: 10,
-        borderTopRightRadius: 10,
+        // borderTopLeftRadius: 10,
+        // borderTopRightRadius: 10,
+        paddingRight: 10,
+        paddingLeft: 20,
+        borderRadius: 10,
+        margin: 10,
+        alignSelf: 'center',
       }}
     >
       {checkRouteType(principalWorkspaceDetails?.type ?? '') === 'sales' && (
@@ -116,7 +121,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         />
       )}
       <LedgerSummaryCard data={summary} />
-      <View style={{ paddingHorizontal: 3, alignItems: 'flex-end' }}>
+      <View style={{ marginRight: 5, alignItems: 'flex-end' }}>
         <Calendar
           startDate={dateSelectionRange?.startDate ?? new Date()}
           endDate={dateSelectionRange?.endDate ?? new Date()}

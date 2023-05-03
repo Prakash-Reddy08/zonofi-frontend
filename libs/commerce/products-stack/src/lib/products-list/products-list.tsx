@@ -3,8 +3,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
 import {
   useAppSelector,
-  getActiveOrder,
-  addProductsToOrderData,
+  getOrder,
   Product,
   updateModifiedProductsList,
   dispatch,
@@ -13,7 +12,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ReactTable } from '@zonofi/shared';
 import _ from 'lodash';
-import { xml } from 'd3';
 
 interface ProductQnty {
   id: number;
@@ -34,14 +32,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   deleteItem,
 }) => {
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const order = useAppSelector(getActiveOrder);
-  const orderLine = order?.orderLine ?? [];
+  const order = getOrder(1);
+  const orderLine = order?.order?.orderLine ?? [];
   const [focusedInputId, setFocusedInputId] = useState<number>();
   const modifiedProducts = useAppSelector(getModifiedProductsList);
   const modifiedIds =
-    modifiedProducts?.map((x: ModifiedProducts) =>
-      parseInt(x.productVariantId)
-    ) ?? [];
+    modifiedProducts?.map((x: ModifiedProducts) => x.productVariantId) ?? [];
 
   useEffect(() => {
     const data = orderLine?.map((x) => {
@@ -56,20 +52,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             id: product?.productVariants[0]?.id,
             quantity: !_.isUndefined(
               addedProducts?.find(
-                (x) =>
-                  parseInt(x.productVariantId) ===
-                  product?.productVariants[0]?.id
+                (x) => x.productVariantId === product?.productVariants[0]?.id
               )?.quantity
             )
               ? addedProducts?.find(
-                  (x) =>
-                    parseInt(x.productVariantId) ===
-                    product?.productVariants[0]?.id
-                )?.quantity ?? 1
+                (x) => x.productVariantId === product?.productVariants[0]?.id
+              )?.quantity ?? 1
               : !_.isUndefined(product?.productVariants[0]?.minOrderQty) &&
                 product?.productVariants[0]?.minOrderQty !== 0
-              ? product?.productVariants[0]?.minOrderQty
-              : 1,
+                ? product?.productVariants[0]?.minOrderQty
+                : 1,
           };
         })
       );
@@ -100,18 +92,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     ) {
       const data = modifiedIds?.includes(productId)
         ? modifiedProducts?.map((x) =>
-            parseInt(x.productVariantId) === productId
-              ? { ...x, quantity: parseInt(value) }
-              : x
-          )
+          x.productVariantId === productId
+            ? { ...x, quantity: parseInt(value) }
+            : x
+        )
         : [
-            ...modifiedProducts,
-            { productVariantId: String(productId), quantity: parseInt(value) },
-          ];
+          ...modifiedProducts,
+          { productVariantId: productId, quantity: parseInt(value) },
+        ];
       dispatch(updateModifiedProductsList(data));
     } else {
       const data = modifiedProducts?.filter(
-        (x) => x.productVariantId !== String(productId)
+        (x) => x.productVariantId !== productId
       );
       dispatch(updateModifiedProductsList(data));
     }
@@ -126,35 +118,33 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const qnty = productQnty?.find((x) => x.id === id)?.quantity ?? 1;
     if (fromSchemes) {
       const data = modifiedIds?.includes(id)
-        ? modifiedProducts?.filter((x) => x.productVariantId !== String(id))
+        ? modifiedProducts?.filter((x) => x.productVariantId !== id)
         : [
-            ...modifiedProducts,
-            {
-              productVariantId: String(id),
-              quantity: qnty,
-            },
-          ];
+          ...modifiedProducts,
+          {
+            productVariantId: id,
+            quantity: qnty,
+          },
+        ];
       dispatch(updateModifiedProductsList(data));
     } else {
       const data = modifiedIds?.includes(id)
-        ? modifiedProducts?.filter((x) => x.productVariantId !== String(id))
+        ? modifiedProducts?.filter((x) => x.productVariantId !== id)
         : qnty >= minQty && maxQty >= qnty && qnty % qntyMultiplier === 0
-        ? [
+          ? [
             ...modifiedProducts,
             {
-              productVariantId: String(id),
+              productVariantId: id,
               quantity: qnty,
             },
           ]
-        : modifiedProducts;
+          : modifiedProducts;
       dispatch(updateModifiedProductsList(data));
     }
   };
 
   const onDelete = (id: number) => {
-    const data = modifiedProducts?.filter(
-      (x) => x.productVariantId !== String(id)
-    );
+    const data = modifiedProducts?.filter((x) => x.productVariantId !== id);
     dispatch(updateModifiedProductsList(data));
     deleteItem && deleteItem(id);
   };
@@ -193,17 +183,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       accessor: (data: Product) => {
         const minOrderQty =
           _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
-          data?.productVariants[0]?.minOrderQty === 0
+            data?.productVariants[0]?.minOrderQty === 0
             ? 1
             : data?.productVariants[0]?.minOrderQty;
         const maxOrderQty =
           _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
-          data?.productVariants[0]?.maxOrderQty === 0
+            data?.productVariants[0]?.maxOrderQty === 0
             ? 1000
             : data?.productVariants[0]?.maxOrderQty;
         const qtyMultiplier =
           _.isUndefined(data?.productVariants[0]?.qtyMultiplier) ||
-          data?.productVariants[0]?.qtyMultiplier === 0
+            data?.productVariants[0]?.qtyMultiplier === 0
             ? 1
             : data?.productVariants[0]?.qtyMultiplier ?? 1;
         return (
@@ -312,17 +302,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             ?.quantity ?? 1;
         const minOrderQty =
           _.isUndefined(data?.productVariants[0]?.minOrderQty) ||
-          data?.productVariants[0]?.minOrderQty === 0
+            data?.productVariants[0]?.minOrderQty === 0
             ? 1
             : data?.productVariants[0]?.minOrderQty;
         const maxOrderQty =
           _.isUndefined(data?.productVariants[0]?.maxOrderQty) ||
-          data?.productVariants[0]?.maxOrderQty === 0
+            data?.productVariants[0]?.maxOrderQty === 0
             ? 1000
             : data?.productVariants[0]?.maxOrderQty;
         const qtyMultiplier =
           _.isUndefined(data?.productVariants[0]?.qtyMultiplier) ||
-          data?.productVariants[0]?.qtyMultiplier === 0
+            data?.productVariants[0]?.qtyMultiplier === 0
             ? 1
             : data?.productVariants[0]?.qtyMultiplier ?? 1;
         const isAllowedMultiplier =
@@ -394,7 +384,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         }}
                       >
                         {qnty % qtyMultiplier !== 0
-                          ? `Please enter a quantity in multipliers of 
+                          ? `Please enter a quantity in multipliers of
                         ${qtyMultiplier}`
                           : `Please enter a quantity between the range ${minOrderQty}
                         - ${maxOrderQty}`}
@@ -408,8 +398,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   modifiedIds?.includes(data.productVariants[0]?.id)
                     ? 'editInputBoxSuccess'
                     : isAllowedMultiplier
-                    ? 'editInputBoxFailed'
-                    : 'editInputBox'
+                      ? 'editInputBoxFailed'
+                      : 'editInputBox'
                 }
                 style={{
                   borderWidth: 2,
@@ -696,11 +686,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   const requiredColumns = fromSchemes
     ? columns.filter((x) =>
-        ['sku', 'title', 'price', 'uom', 'hsn'].includes(x.id)
-      )
+      ['sku', 'title', 'price', 'uom', 'hsn'].includes(x.id)
+    )
     : columns.filter((x) =>
-        ['sku', 'title', 'price', 'quantity', 'uom', 'value'].includes(x.id)
-      );
+      ['sku', 'title', 'price', 'quantity', 'uom', 'value'].includes(x.id)
+    );
 
   return (
     <ReactTable
@@ -708,7 +698,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       columns={requiredColumns}
       padding={16}
       isCustomer={false}
-      navigation={() => {}}
+      navigation={() => { }}
     />
   );
 };

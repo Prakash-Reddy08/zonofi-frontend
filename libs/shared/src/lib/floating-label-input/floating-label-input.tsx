@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   StyleProp,
   TextStyle,
@@ -21,6 +21,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { ThemeContext } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
@@ -108,6 +109,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     }
     setIsValid(isValid);
   };
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={{ marginVertical: hp(0.5) }}>
       <View
@@ -135,19 +138,31 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
         >
           <TextInput
             onFocus={() => setFocus(true)}
-            label={<Text style={[styles.labelStyle, labelStyle]}>{label}</Text>}
+            label={
+              <Text
+                style={[
+                  styles.labelStyle,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  },
+                  labelStyle,
+                ]}
+              >
+                {label}
+              </Text>
+            }
             multiline={multiline}
             selectionColor={cursorColor}
             underlineColor="transparent"
             theme={{
               colors: {
                 primary: 'transparent',
-                text: '#FFFFFF',
+                text: theme.text.primary,
                 accent: 'transparent',
                 background: 'transparent',
                 placeholder: 'rgba(255, 255, 255, 0.5)',
               },
-
               fonts: {
                 regular: styles.inputFontStyle,
               },
@@ -288,5 +303,8 @@ const styles = StyleSheet.create({
   boxStyle: {
     borderColor: colors.containerColor.color,
   },
-  labelStyle: { color: colors.labelColor.grey, fontSize: 14 },
+  labelStyle: {
+    // color: colors.labelColor.grey,
+    fontSize: 14,
+  },
 });
