@@ -22,7 +22,6 @@ const CommerceWebApp = React.lazy(
   async () => await import('commerce-web-app/Module')
 );
 
-
 export const CommunicationWebAppScreen: React.FC = () => {
   const tokens = useAppSelector(getToken);
   const [getTimelineEvents] = useLazyGetEventsQuery();
@@ -39,7 +38,7 @@ export const CommunicationWebAppScreen: React.FC = () => {
   useEffect(() => {
     if (channelsNav === 'ordersList') {
       // @ts-ignore
-      navigation.navigate('principal', { screen: 'order' });
+      navigation.navigate('principal', { screen: 'orders' });
     } else if (channelsNav === 'claimsList') {
       // @ts-ignore
       navigation.navigate('principal', { screen: 'claims' });
@@ -74,21 +73,21 @@ export const CommunicationWebAppScreen: React.FC = () => {
           </View>
           {showTimeLine && (
             <View
-              style={{
-                width: '33%',
-                height: '100%',
-                marginHorizontal: '1%',
-                position: 'absolute',
-                right: '0.5%',
-              }}
-            >
-              <TimeLine
-                getEvents={getTimelineEvents}
-                workSpaceId={workspace.id}
-                events={events}
-                workspaceObject={workspace}
-              />
-            </View>
+                style={{
+                  width: '33%',
+                  height: '100%',
+                  marginHorizontal: '1%',
+                  position: 'absolute',
+                  right: '0.5%',
+                }}
+              >
+                <TimeLine
+                  getEvents={getTimelineEvents}
+                  workSpaceId={workspace.id}
+                  events={events}
+                  workspaceObject={workspace}
+                />
+              </View>
           )}
         </View>
       </Suspense>
