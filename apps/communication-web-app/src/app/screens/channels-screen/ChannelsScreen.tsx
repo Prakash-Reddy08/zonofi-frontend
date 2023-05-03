@@ -11,6 +11,7 @@ import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import {
   getSelectedChannel,
   getSelectedChannelWorkspaceId,
+  getSelectedPrincipal,
   useAppSelector,
   useLazyGetThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +30,7 @@ export const ChannelsScreen = () => {
   const channelID =
     queryParameters.get('channelId') || queryParameters.get('threadChannelID');
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [forwardModal, setForwardModal] = useState({
@@ -135,6 +137,14 @@ export const ChannelsScreen = () => {
               navigation(
                 `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
               );
+            }}
+            navigateToOrdersScreen={() => {
+              navigation(
+                `/admin/principal/orders?appId=ORDAPP01&id=${selectedPrincipal?.inviteId}`
+              );
+            }}
+            navigateToClaimsScreen={() => {
+              navigation(``);
             }}
           />
         )}
