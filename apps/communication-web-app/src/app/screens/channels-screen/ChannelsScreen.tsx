@@ -9,8 +9,11 @@ import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import {
+  dispatch,
   getSelectedChannel,
   getSelectedChannelWorkspaceId,
+  getSelectedPrincipal,
+  updateChannelNavigation,
   useAppSelector,
   useLazyGetThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +32,7 @@ export const ChannelsScreen = () => {
   const channelID =
     queryParameters.get('channelId') || queryParameters.get('threadChannelID');
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [forwardModal, setForwardModal] = useState({
@@ -135,6 +139,12 @@ export const ChannelsScreen = () => {
               navigation(
                 `${COMMUNICATION_WEB_APP_ROUTES.CHANNELS_DETAILS_SCREEN}?channelId=${channelID}`
               );
+            }}
+            navigateToOrdersScreen={() => {
+              dispatch(updateChannelNavigation('ordersList'));
+            }}
+            navigateToClaimsScreen={() => {
+              dispatch(updateChannelNavigation('claimsList'));
             }}
           />
         )}

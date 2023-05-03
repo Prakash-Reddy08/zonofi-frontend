@@ -15,4 +15,5 @@ export const ROUTES = {
   CREATE_SCHEMES_SCREEN: '/admin/sales/createScheme',
   CFA_SCREEN: '/admin/sales/settings/cfa',
   DIVISIONS_SCREEN: '/admin/sales/settings/division',
+  COMMUNICATION_ORDER_DETAILS: '/admin/communication/order/details',
 };

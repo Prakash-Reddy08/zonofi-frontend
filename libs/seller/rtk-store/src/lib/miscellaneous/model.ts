@@ -12,6 +12,7 @@ export enum ThreadTypesEnum {
   SingleThread = 'THS',
   GroupThread = 'THG',
 }
+
 export interface Miscellaneous {
   notificationData: {
     notification?: Notification;
@@ -29,8 +30,6 @@ export interface Miscellaneous {
     };
   };
   appParams: AppParams;
-  selectedFilters?: FilterInputs;
-  searchKey?: string;
   selectedChannelWorkspaceID: string;
   cartModalState?: boolean;
   retryPolicies: {
@@ -39,6 +38,7 @@ export interface Miscellaneous {
       time: number;
     };
   };
+  navigateFromChannel: string;
 }
 
 export interface AppParams {
