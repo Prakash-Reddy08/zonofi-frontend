@@ -20,7 +20,8 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
-  retryPolicies: {}
+  retryPolicies: {},
+  navigateFromChannel: '',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -63,12 +64,6 @@ export const miscellaneousSlice = createSlice({
     updateAppParams(state, action: PayloadAction<AppParams>) {
       state.appParams = action.payload;
     },
-    updateSelectedFilters(state, action: PayloadAction<FilterInputs>) {
-      state.selectedFilters = action.payload;
-    },
-    // updateSearchKey(state, action: PayloadAction<string>) {
-    //   state.searchKey = action.payload;
-    // },
     updateSelectedChannelWorkspaceID(state, action: PayloadAction<string>) {
       state.selectedChannelWorkspaceID = action.payload;
     },
@@ -93,6 +88,9 @@ export const miscellaneousSlice = createSlice({
     ) {
       state.retryPolicies[action.payload.id] = action.payload.params;
     },
+    updateChannelNavigation(state, action: PayloadAction<string>) {
+      state.navigateFromChannel = action.payload;
+    },
   },
 });
 
@@ -103,13 +101,12 @@ export const {
   selectChannelInfo,
   updateSellerWebAppTokens,
   updateAppParams,
-  updateSelectedFilters,
-  // updateSearchKey,
   updateSelectedChannelWorkspaceID,
   openCartModal,
   closeCartModal,
   toggleCartModal,
   updateRetryPolicy,
+  updateChannelNavigation,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -136,15 +133,11 @@ export const getAppParams = createSelector(
   (state) => state?.appParams
 );
 
-export const getSelectedFilters = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.selectedFilters
-);
-
 export const getSelectedChannelWorkspaceId = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedChannelWorkspaceID
 );
+
 export const getCartModalState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.cartModalState
@@ -160,4 +153,9 @@ export const selectRetryPolicy = createSelector(
       }
     );
   }
+);
+
+export const getChannelNavigation = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.navigateFromChannel
 );

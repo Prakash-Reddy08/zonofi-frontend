@@ -106,7 +106,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
 
   React?.useEffect(() => {
     if (selectedChannelWorkspaceId) {
-      if (channel?.workspaceId !== selectedChannelWorkspaceId)
+      if (
+        channel?.workspaceId &&
+        channel?.workspaceId !== selectedChannelWorkspaceId
+      )
         setChannel(
           getChannelById(
             channels?.find((x) => x?.channelName === 'General')?.id ||
@@ -453,12 +456,8 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 navigateToChannelDetailsScreen();
                 setOpenDetails(true);
               }}
-              navigateToOrders={() => {
-                navigateToOrdersScreen && navigateToOrdersScreen();
-              }}
-              navigateToClaims={() => {
-                navigateToClaimsScreen && navigateToClaimsScreen();
-              }}
+              navigateToOrders={navigateToOrdersScreen}
+              navigateToClaims={navigateToClaimsScreen}
             />
 
             <Conversation

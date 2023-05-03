@@ -264,6 +264,7 @@ export enum SchemeTypes {
 export enum RouteType {
   SALES = 'S',
   PRINCIPAL = 'P',
+  COMMUNICATION = 'C',
 }
 
 export const UploadInvoiceKeyMapper = [

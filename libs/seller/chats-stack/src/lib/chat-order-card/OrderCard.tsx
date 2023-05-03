@@ -5,10 +5,15 @@ import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
-import { imageTitle, isWeb } from '@zonofi/shared';
+import {
+  COMMUNICATION_WEB_APP_ROUTES,
+  imageTitle,
+  isWeb,
+} from '@zonofi/shared';
 import { ProgressiveDocuments, CustomAvatar } from '../../lib';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useNavigate } from 'react-router-dom';
+import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
 
 export const OrderCard = (props) => {
   const { currentMessage, modeType } = props;
@@ -28,8 +33,9 @@ export const OrderCard = (props) => {
       });
     } else {
       navigate(
-        `/admin/principal/orderDetails?oid=${currentMessage?.data?.orderId}`
+        `${COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN}?oid=${currentMessage?.data?.orderId}`
       );
+      dispatch(updateChannelNavigation(`order`));
     }
   };
   //@ts-ignore

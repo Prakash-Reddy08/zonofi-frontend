@@ -28,7 +28,7 @@ import {
   getWorkspace,
   getLinkedWorkspaces,
   toggleCartModal,
-  getOrder,
+  updateChannelNavigation,
   getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { colors, getConfigValue } from '@zonofi/shared';
@@ -53,7 +53,14 @@ const PrincipalHeader = ({ disable = false }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const activeOrder = useAppSelector(getActiveOrder);
   console.log(activeOrder, 'activeOrder');
-  const cartCount = activeOrder?.orders?.reduce((sum, order) => sum + order.orderLine.length, 0);
+  const cartCount = activeOrder?.orders?.reduce(
+    (sum, order) => sum + order.orderLine.length,
+    0
+  );
+
+  React.useEffect(() => {
+    dispatch(updateChannelNavigation(''));
+  }, []);
 
   const NewAppPrincipalIds: string[] = getConfigValue(
     'NEW_COMMERCE_APP_PIDs'
