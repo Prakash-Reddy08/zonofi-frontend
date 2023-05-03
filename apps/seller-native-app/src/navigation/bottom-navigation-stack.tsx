@@ -10,19 +10,30 @@ import { Svgs } from '../assets/svgs';
 import { SettingsStack } from './settings-stack';
 import { CustomerSideStackHeader } from '@zonofi/seller-customer-stack';
 import { CustomerPaymentStackPaymentsHeader } from '@zonofi/seller-payment-stack';
+import {
+  WithSafeAreaInsetsProps,
+  withSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
 
-export const BottomNavigationStack: React.FC<
-  BottomNavigationStackProps
-> = () => {
+const BottomNavigationStack: React.FC<
+  BottomNavigationStackProps & WithSafeAreaInsetsProps
+> = (props) => {
   return (
     <Tab.Navigator
       screenOptions={{
         tabBarActiveTintColor: colors.mediumAquamarine.color,
         tabBarInactiveTintColor: colors.metallicSilver.color,
-        tabBarStyle: styles.tabStyle,
+        tabBarStyle: {
+          borderTopWidth: 0,
+          backgroundColor: colors.darkGunmetal.secondary,
+          height: 60 + props.insets.bottom,
+          paddingTop: 5,
+          alignItems: 'center',
+          elevation: 10,
+        },
         tabBarLabelStyle: styles.tabLabelStyle,
       }}
     >
@@ -92,6 +103,8 @@ export const BottomNavigationStack: React.FC<
     </Tab.Navigator>
   );
 };
+
+export default withSafeAreaInsets(BottomNavigationStack);
 
 const styles = StyleSheet.create({
   tabStyle: {

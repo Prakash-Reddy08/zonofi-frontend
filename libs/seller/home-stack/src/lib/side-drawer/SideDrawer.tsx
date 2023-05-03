@@ -39,6 +39,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
       <DrawerContentScrollView {...props}>
         {workspaces.map((workspace) => (
           <TouchableOpacity
+            key={workspace.id}
             style={styles.container}
             onPress={() => {
               onChangeWorkspacePress(workspace);

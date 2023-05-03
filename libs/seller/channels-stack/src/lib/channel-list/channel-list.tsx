@@ -16,19 +16,17 @@ import { Platform, StyleSheet } from 'react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { useSearchParams } from 'react-router-dom';
 
 export const ChannelList = (props: any) => {
   const theme = useTheme();
   // const navigation = useNavigation();
   const { appNavigation } = useAppNavigation();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { channel, key } = props;
 
   const channelName = channel?.channelName;
   const unreadMessageCountFontColor = channel?.unreadMessageCount
     ? //@ts-ignore
-    theme.colors.white
+      theme.colors.white
     : '#9295a5';
 
   const backGrounds = [
@@ -58,14 +56,17 @@ export const ChannelList = (props: any) => {
         onPress={() => {
           //TO-DO
           Platform.OS === 'web'
-            ? setSearchParams({ channelId: channel.id })
-            : appNavigation(
-              (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
-              {
-                screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
-                params: { channelId: channel?.id },
+            ? import('react-router-dom').then((some) => {
+                const [searchParams, setSearchParams] = some.useSearchParams();
+                setSearchParams({ channelId: channel.id });
               })
-            );
+            : appNavigation(
+                (SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
+                {
+                  screen: SELLER_NATIVE_APP_ROUTES.CHATBOX_SCREEN,
+                  params: { channelId: channel?.id },
+                })
+              );
           dispatch(selectChannelInfo({ id: channel?.id }));
           if (channel.channelType === 'C') {
             const payload = {
@@ -81,7 +82,7 @@ export const ChannelList = (props: any) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingLeft: 10
+            paddingLeft: 10,
           }}
         >
           <Text

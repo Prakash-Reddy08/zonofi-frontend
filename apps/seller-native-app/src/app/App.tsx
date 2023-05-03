@@ -37,7 +37,7 @@ const pubNubClient = new PubNub({
 const App = () => {
   //SUBSCRIBE TO FIREBASE
   React.useEffect(() => {
-    NativeModules.InAppUpdate.checkUpdate();
+    // NativeModules.InAppUpdate.checkUpdate();
     const unsubscribe = messaging().onMessage(displayNotifications);
     return () => {
       unsubscribe();

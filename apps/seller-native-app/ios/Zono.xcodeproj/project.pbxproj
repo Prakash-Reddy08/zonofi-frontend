@@ -33,6 +33,8 @@
 		67FFC3452FB44AB0873D6282 /* FiraSansCondensed-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BC1A40180984EFBA9112EC3 /* FiraSansCondensed-Light.ttf */; };
 		6928D9CED23A4A63AE1BACF3 /* CircularStd-BoldItalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 80E17EB5339342CD8E83A4F9 /* CircularStd-BoldItalic.otf */; };
 		6CD63BD478E842A594BBD2B9 /* zono-icon.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14ECDAE8A6234CA9BD6CF4A1 /* zono-icon.ttf */; };
+		7087B8F02A011D8B00CD1E91 /* GoogleService-Info.com.Zono.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7087B8EF2A011D8B00CD1E91 /* GoogleService-Info.com.Zono.plist */; };
+		709987B02A0241D200A2F7FA /* GoogleService-Info.com.ZonoQa.plist in Resources */ = {isa = PBXBuildFile; fileRef = 709987AF2A0241D200A2F7FA /* GoogleService-Info.com.ZonoQa.plist */; };
 		709A6EDB29EFFD5200BB17FD /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		709A6EDC29EFFD5200BB17FD /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		709A6EE029EFFD5200BB17FD /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -167,6 +169,8 @@
 		67635B786A9046D99A6BE05C /* FiraSansCondensed-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-SemiBold.ttf"; path = "../src/assets/fonts/FiraSansCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
 		6B73855B15AC4C5A8CCE13CA /* FiraSansCondensed-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-BlackItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-BlackItalic.ttf"; sourceTree = "<group>"; };
 		6BA8EF2A354A468D90F792C3 /* FiraSansCondensed-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-ThinItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-ThinItalic.ttf"; sourceTree = "<group>"; };
+		7087B8EF2A011D8B00CD1E91 /* GoogleService-Info.com.Zono.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.com.Zono.plist"; sourceTree = "<group>"; };
+		709987AF2A0241D200A2F7FA /* GoogleService-Info.com.ZonoQa.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.com.ZonoQa.plist"; sourceTree = "<group>"; };
 		709A6F1929EFFD5200BB17FD /* ZonoQa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZonoQa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		709A6F5E29EFFDC000BB17FD /* ZonoQa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ZonoQa-Info.plist"; path = "/Users/symplrr/Desktop/Projects/ReactNativeProjects/zonofi/apps/seller-native-app/ios/ZonoQa-Info.plist"; sourceTree = "<absolute>"; };
 		72A605FE7F094D959A4DF4AA /* FiraSansCondensed-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "FiraSansCondensed-MediumItalic.ttf"; path = "../src/assets/fonts/FiraSansCondensed-MediumItalic.ttf"; sourceTree = "<group>"; };
@@ -338,6 +342,8 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				709987AF2A0241D200A2F7FA /* GoogleService-Info.com.ZonoQa.plist */,
+				7087B8EF2A011D8B00CD1E91 /* GoogleService-Info.com.Zono.plist */,
 				13B07FAE1A68108700A75B9A /* Zono */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* ZonoTests */,
@@ -415,6 +421,7 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				008B4F7B86487974DE0A0884 /* [CP] Embed Pods Frameworks */,
 				36D976CC0C650FBB5A66D02D /* [CP] Copy Pods Resources */,
+				709987B12A02455100A2F7FA /* Copy Google Service */,
 			);
 			buildRules = (
 			);
@@ -437,6 +444,7 @@
 				709A6F1229EFFD5200BB17FD /* Bundle React Native code and images */,
 				709A6F1329EFFD5200BB17FD /* [CP] Embed Pods Frameworks */,
 				709A6F1429EFFD5200BB17FD /* [CP] Copy Pods Resources */,
+				709987B22A02465C00A2F7FA /* Copy Google Services */,
 			);
 			buildRules = (
 			);
@@ -525,6 +533,7 @@
 				0B14F19A9F1542C68106F3B4 /* FiraSans-SemiBold.ttf in Resources */,
 				657AC0F18DB140608F13E8A6 /* FiraSans-SemiBoldItalic.ttf in Resources */,
 				072C385D902E4D31BBBF6A09 /* FiraSans-Thin.ttf in Resources */,
+				7087B8F02A011D8B00CD1E91 /* GoogleService-Info.com.Zono.plist in Resources */,
 				8EFFF5EC04C54306A9CE3FC5 /* FiraSans-ThinItalic.ttf in Resources */,
 				ED21ABBD23614C1493BA3398 /* FiraSansCondensed-Black.ttf in Resources */,
 				437C29DC70524B0C93C817B7 /* FiraSansCondensed-BlackItalic.ttf in Resources */,
@@ -576,6 +585,7 @@
 				709A6EF429EFFD5200BB17FD /* FiraSans-Italic.ttf in Resources */,
 				709A6EF529EFFD5200BB17FD /* FiraSans-Light.ttf in Resources */,
 				709A6EF629EFFD5200BB17FD /* FiraSans-LightItalic.ttf in Resources */,
+				709987B02A0241D200A2F7FA /* GoogleService-Info.com.ZonoQa.plist in Resources */,
 				709A6EF729EFFD5200BB17FD /* FiraSans-Medium.ttf in Resources */,
 				709A6EF829EFFD5200BB17FD /* FiraSans-MediumItalic.ttf in Resources */,
 				709A6EF929EFFD5200BB17FD /* FiraSans-Regular.ttf in Resources */,
@@ -719,6 +729,42 @@
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
+		};
+		709987B12A02455100A2F7FA /* Copy Google Service */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Google Service";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "PATH_TO_CONFIG=$SRCROOT/GoogleService-Info.s$PRODUCT_BUNDLE_IDENTIFIER.plist\nFILENAME_IN_BUNDLE=GoogleService-Info.plist\nBUILD_APP_DIR=${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\necho cp $PATH_TO_CONFIG \"$BUILD_APP_DIR/$FILENAME_IN_BUNDLE\"\ncp $PATH_TO_CONFIG \"$BUILD_APP_DIR/$FILENAME_IN_BUNDLE\"\n";
+		};
+		709987B22A02465C00A2F7FA /* Copy Google Services */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Google Services";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "PATH_TO_CONFIG=$SRCROOT/GoogleService-Info.$PRODUCT_BUNDLE_IDENTIFIER.plist\nFILENAME_IN_BUNDLE=GoogleService-Info.plist\nBUILD_APP_DIR=${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\necho cp $PATH_TO_CONFIG \"$BUILD_APP_DIR/$FILENAME_IN_BUNDLE\"\ncp $PATH_TO_CONFIG \"$BUILD_APP_DIR/$FILENAME_IN_BUNDLE\"\n";
 		};
 		709A6ED829EFFD5200BB17FD /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -960,7 +1006,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.Zono;
 				PRODUCT_NAME = Zono;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -987,7 +1033,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.Zono;
 				PRODUCT_NAME = Zono;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -1014,7 +1060,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ZonoQa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -1041,7 +1087,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ZonoQa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";

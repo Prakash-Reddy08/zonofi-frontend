@@ -22,6 +22,7 @@
     "open:android": "open -a '/Applications/Android Studio.app'",
     "ios:fc-native": "nx run-ios fc-native-app",
     "seller:android": "nx run-android seller-native-app",
+    "seller:ios": "nx run-ios seller-native-app",
     "seller:ios:qa": "ENVFILE=.env.seller.qa nx run-ios seller-native-app --scheme=ZonoQa",
     "ios:cc": "ENVFILE=.env react-native run-ios --scheme=CreditCrushStaging",
     "start-seller-android:qa": "nx run-android seller-native-app --variant=qadebug",
@@ -281,6 +282,7 @@
     "react-native-gesture-handler": "2.8.0",
     "@types/react": "17.0.14",
     "@types/react-native": "0.70.0",
-    "@types/react-dom": "17.0.14"
+    "@types/react-dom": "17.0.14",
+    "**/metro-file-map": "0.76.0"
   }
 }

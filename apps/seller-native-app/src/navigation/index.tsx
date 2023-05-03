@@ -10,7 +10,7 @@ import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
-import { BottomNavigationStack } from './bottom-navigation-stack';
+import BottomNavigationStack from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 import {
   onNotificationEvent,

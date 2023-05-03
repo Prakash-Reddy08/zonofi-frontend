@@ -5,7 +5,7 @@ import { Avatar, Header as HeaderX } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getEvents,
-  getFeedsScreenLastVisitedTime,
+  updateFeedsScreenLastVisitedTime,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
@@ -27,20 +27,20 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const events = useAppSelector(getEvents);
-  const lastRefreshedDateTime = useAppSelector(getFeedsScreenLastVisitedTime);
+  // const lastRefreshedDateTime = useAppSelector(updateFeedsScreenLastVisitedTime);
 
   const [badgeCount, setBadgeCount] = useState(0);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (events) {
-        const count = events?.filter(
-          (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
-        )?.length;
-        setBadgeCount(count ?? 0);
-      }
-    }, [events, lastRefreshedDateTime])
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (events) {
+  //       const count = events?.filter(
+  //         (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
+  //       )?.length;
+  //       setBadgeCount(count ?? 0);
+  //     }
+  //   }, [events, lastRefreshedDateTime])
+  // );
 
   return (
     <HeaderX

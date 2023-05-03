@@ -106,13 +106,13 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         setChannel(
           getChannelById(
             channels?.find((x) => x?.channelName === 'General')?.id ||
-            channels[0]?.id
+              channels[0]?.id
           )
         );
     }
     setPrincipalChannels(
       workspaces.find((x) => x.id === selectedChannelWorkspaceId)?.principal ??
-      []
+        []
     );
   }, [selectedChannelWorkspaceId]);
 
@@ -303,10 +303,8 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
     }
   };
 
-
-
   return (
-      <View style={styles.mainView}>
+    <View style={styles.mainView}>
       {!customerGroupResponse.isFetching ? (
         <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
@@ -314,11 +312,12 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            style={{ maxHeight: '100vh' }}
+            style={isWeb && { maxHeight: '100vh' }}
           >
-            <List.AccordionGroup 
-            expandedId={expandedId}
-            onAccordionPress={onAccordionPress}>
+            <List.AccordionGroup
+              expandedId={expandedId}
+              onAccordionPress={onAccordionPress}
+            >
               <List.Accordion
                 right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
                 left={({ color }) => (
