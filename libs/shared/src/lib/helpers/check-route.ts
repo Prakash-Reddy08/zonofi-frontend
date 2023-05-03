@@ -6,6 +6,8 @@ export const checkRouteType = (type: string) => {
       return 'sales';
     case RouteType.PRINCIPAL:
       return 'principal';
+    case RouteType.COMMUNICATION:
+      return 'communication';
     default:
       return '';
   }

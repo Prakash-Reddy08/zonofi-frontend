@@ -9,9 +9,11 @@ import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import {
+  dispatch,
   getSelectedChannel,
   getSelectedChannelWorkspaceId,
   getSelectedPrincipal,
+  updateChannelNavigation,
   useAppSelector,
   useLazyGetThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -139,12 +141,10 @@ export const ChannelsScreen = () => {
               );
             }}
             navigateToOrdersScreen={() => {
-              navigation(
-                `/admin/principal/orders?appId=ORDAPP01&id=${selectedPrincipal?.inviteId}`
-              );
+              dispatch(updateChannelNavigation('ordersList'));
             }}
             navigateToClaimsScreen={() => {
-              navigation(``);
+              dispatch(updateChannelNavigation('claimsList'));
             }}
           />
         )}
