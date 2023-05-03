@@ -34,7 +34,7 @@ import {
   ConfigDetailsRequest,
   Hierarchy,
   Config,
-  CreateConfigSettingsRequest
+  CreateConfigSettingsRequest,
 } from '@zonofi/seller-rtk-store';
 
 interface Details {
@@ -100,7 +100,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [module, setModule] = useState(options[0]);
   const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
-  const [createConfigSettings, createConfigSettingsRes] = useCreateConfigSettingsMutation();
+  const [createConfigSettings, createConfigSettingsRes] =
+    useCreateConfigSettingsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (open) {
@@ -108,12 +109,17 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [module, open]);
 
-
   const DROP_DOWN_VALUES = [
     { id: '1', mainText: 'value1' },
     { id: '2', mainText: 'value2' },
     { id: '3', mainText: 'value3' },
   ];
+
+  useEffect(() => {
+    if (hierarchy === Hierarchy.WORKSPACE) {
+      setModule(details?.title);
+    }
+  }, [open]);
 
   const generateSettings = (obj: ConfigSetting, name: string) => {
     let nameOfSetting;
@@ -133,22 +139,21 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const obj = { id: `${key}`, mainText: x.toString() };
       return obj;
     });
-    const j = 2;
-     const settingsObj: configSettings = {
-        id: v4(),
-        buttonVarient: obj?.description ?? '',
-        name: nameOfSetting,
-        settingName: settingName,
-        setting: name,
-        settingsNames: [settingName],
-        settingsValues: settingsValues,
-        settingValue: { mainText: '', id: '' },
-        createDate: '20/9/2022',
-        validTill: '20/9/2023',
-        dropDownValues: [],
-        isEdit: false,
-        hierarchy: obj?.hierarchy[0],
-     };
+    const settingsObj: configSettings = {
+      id: v4(),
+      buttonVarient: obj?.description ?? '',
+      name: nameOfSetting,
+      settingName: settingName,
+      setting: name,
+      settingsNames: [settingName],
+      settingsValues: settingsValues,
+      settingValue: { mainText: '', id: '' },
+      createDate: '20/9/2022',
+      validTill: '20/9/2023',
+      dropDownValues: [],
+      isEdit: false,
+      hierarchy: obj?.hierarchy[0],
+    };
     if (configDetailsRes?.data) {
       Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
         const settingValue: dropDown = settingsObj.settingsValues.filter(
@@ -174,7 +179,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         return null;
       });
       const hierarchySettingsList = settingsList.filter(
-        (x) => x.hierarchy === hierarchy
+        (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
       setConfigSettingsList(hierarchySettingsList);
     }
@@ -202,10 +207,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       }
       getConfigDetails(payload);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchConfigDetails()
+    fetchConfigDetails();
   }, [open, module]);
 
   const getSelectedDay = (date: string) => {
@@ -217,10 +222,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   };
 
   useEffect(() => {
-    if(createConfigSettingsRes?.data) {
-      fetchConfigDetails()
+    if (createConfigSettingsRes?.data) {
+      fetchConfigDetails();
     }
-  },[createConfigSettingsRes])
+  }, [createConfigSettingsRes]);
 
   useEffect(() => {
     const newConfigSettings = configSettingsList.map((y) =>
@@ -237,8 +242,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     );
     setConfigSettingsList(newConfigSettings);
   }, [validTillDate]);
-
-  const isCreateSettingsVisable = configSettingsList.some((x) => x.isEdit);
 
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
     return (
@@ -258,26 +261,26 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       isEdit: false,
     }));
     setConfigSettingsList(newConfigSettings);
-    const updatedSettings: Config = {}
+    const updatedSettings: Config = {};
     let value: any;
     configSettingsList?.map((x) => {
-      value = x.settingValue.mainText
+      value = x.settingValue.mainText;
       if (Number(value)) {
-        value = Number(value)
-      } else if (['true','false'].includes(value)) {
+        value = Number(value);
+      } else if (['true', 'false'].includes(value)) {
         const regexPattern = new RegExp('true');
         value = regexPattern.test(value);
       }
       //@ts-ignore
-      updatedSettings[x.setting] = value
-      return null
-    })
-    const payload:CreateConfigSettingsRequest = {
+      updatedSettings[x.setting] = value;
+      return null;
+    });
+    const payload: CreateConfigSettingsRequest = {
       config: updatedSettings,
       module: module as ConfigModule,
       hierarchy: hierarchy as Hierarchy,
       workspaceId: workspaceId,
-    }
+    };
     switch (hierarchy) {
       case Hierarchy.DIVISION:
         payload.divisionId = details?.id;
@@ -291,7 +294,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       default:
         break;
     }
-    createConfigSettings(payload)
+    createConfigSettings(payload);
   };
 
   return (
@@ -318,7 +321,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <View style={styles.container}>
           <View>
             <SelectDropDown
-              data={options}
+              data={hierarchy === Hierarchy.WORKSPACE ? [module] : options}
               label={'Select Module'}
               title={'Module'}
               labelStyle={{ color: '#fff', paddingTop: 10 }}
@@ -461,17 +464,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           />
                         )}
                       </View>
-                      {/* <View style={{ marginTop: 20 }}>
-                        <Text style={styles.moduleText}>Do Settings</Text>
-                        <DropDown
-                          title={'Select the drop-down values'}
-                          style={{ width: '100%' }}
-                          optionList={DROP_DOWN_VALUES}
-                          multiSelect={true}
-                          onSelect={onSetDropDownValues}
-                          initialValue={x.dropDownValues}
-                        />
-                      </View> */}
                     </View>
                   ) : (
                     <View>{renderButton(x.name, onOpenSettings)}</View>
@@ -481,28 +473,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             })}
           </ScrollView>
         </View>
-        {!isCreateSettingsVisable && (
-          <View style={[styles.buttonCont, { marginTop: -50 }]}>
-            <Button
-              variant={'plain'}
-              text={'Add New Settings'}
-              Icon={
-                <Icon
-                  name="plus"
-                  type={'antdesign'}
-                  color="#50C9FF"
-                  size={20}
-                />
-              }
-              onPress={() => {}}
-              style={[styles.button, styles.button3]}
-              textStyle={[
-                styles.buttonText,
-                { color: '#50C9FF', marginLeft: 6 },
-              ]}
-            />
-          </View>
-        )}
         <View style={styles.buttonCont}>
           <Button
             variant={'gradient'}
