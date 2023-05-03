@@ -7,20 +7,28 @@ import {
   ConfigSettingsHeader,
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
+import {
+  Hierarchy
+} from '@zonofi/seller-rtk-store'
 
 interface Data {
   id: string;
-  customers: string;
+  customer: string;
   totalMembers: number;
   moduleName: string;
   activeSettings: string;
   lastUpdated: string;
 }
 
+interface Selected {
+  id: string;
+  title: string;
+} 
+
 const DummyData: Data[] = [
   {
     id: '1',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -28,7 +36,7 @@ const DummyData: Data[] = [
   },
   {
     id: '2',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -36,7 +44,7 @@ const DummyData: Data[] = [
   },
   {
     id: '3',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -44,7 +52,7 @@ const DummyData: Data[] = [
   },
   {
     id: '4',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -52,7 +60,7 @@ const DummyData: Data[] = [
   },
   {
     id: '5',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -60,7 +68,7 @@ const DummyData: Data[] = [
   },
   {
     id: '6',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -68,7 +76,7 @@ const DummyData: Data[] = [
   },
   {
     id: '7',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -76,7 +84,7 @@ const DummyData: Data[] = [
   },
   {
     id: '8',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -84,7 +92,7 @@ const DummyData: Data[] = [
   },
   {
     id: '9',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -92,7 +100,7 @@ const DummyData: Data[] = [
   },
   {
     id: '10',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -100,7 +108,7 @@ const DummyData: Data[] = [
   },
   {
     id: '11',
-    customers: 'sridhar',
+    customer: 'sridhar',
     totalMembers: 234,
     moduleName: '01 Module',
     activeSettings: '05 settings',
@@ -118,11 +126,11 @@ export const CustomersScreen: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState('');
   const filterData = ['filter1', 'filter2', 'filter3'];
   const [data, setData] = useState(DummyData);
-  const [selectedData, setSelectedData] = useState<Data>();
+  const [selectedData, setSelectedData] = useState<Selected>();
 
   React.useEffect(() => {
     const filteredData = data.filter((x) =>
-      x.customers.toLowerCase().replace(' ', '').includes(searchText)
+      x.customer.toLowerCase().replace(' ', '').includes(searchText)
     );
     const newData = filterData?.length === 0 ? data : filteredData;
     setData(newData);
@@ -131,7 +139,7 @@ export const CustomersScreen: React.FC = () => {
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData(data);
+    setSelectedData({id: data?.id, title: data?.customer});
   };
 
   const onCloseDrawer = () => {
@@ -169,7 +177,7 @@ export const CustomersScreen: React.FC = () => {
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-            selectedTab={'customers'}
+            hierarchy={Hierarchy.CUSTOMER}
           />
         </>
       )}

@@ -4,9 +4,9 @@ import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import {
   useAppSelector,
   useLazyGetDivisionsQuery,
-  getPrincipalWorkspaceDetails,
   useLazyGetConfigSummaryQuery,
   Hierarchy,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -16,7 +16,6 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
-
 interface DivisionData {
   id: string;
   division: string;
@@ -25,6 +24,11 @@ interface DivisionData {
   activeSettings: string;
   lastUpdated: string;
 }
+
+interface Selected {
+  id: string;
+  title: string;
+} 
 
 export const DivisionsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -39,8 +43,8 @@ export const DivisionsScreen: React.FC = () => {
   const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
   const [data, setData] = useState<DivisionData[]>([]);
   const [searchData, setSearchData] = useState<DivisionData[]>([]);
-  const [selectedData, setSelectedData] = useState<DivisionData>();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
+  const [selectedData, setSelectedData] = useState<Selected>();
+  const workspaceId = useAppSelector(getWorkspaceId)
 
   console.log('workspaceId', workspaceId);
   const getSelectedDay = (date: string) => {
@@ -65,7 +69,7 @@ export const DivisionsScreen: React.FC = () => {
   const onOpenDrawer = (data: DivisionData) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData(data);
+    setSelectedData({id: data?.id, title: data?.division});
   };
 
   const onCloseDrawer = () => {
@@ -91,9 +95,19 @@ export const DivisionsScreen: React.FC = () => {
         activeSettings: '05 settings',
         lastUpdated: getSelectedDay(x.updatedDate),
       }));
+      // if (configSummaryRes?.data) {
+      //   configSummaryRes?.data?.map(x => {
+          
+      //   },[])
+      // }
       setData(data);
     }
+
   }, [divisionRes?.data]);
+  let data_ = searchData?.length > 0 ? searchData : data
+  if (!data_) {
+    data_ = []
+  }
 
   return (
     <LinearGradientCard
@@ -121,7 +135,7 @@ export const DivisionsScreen: React.FC = () => {
             filterData={filterData}
           />
           <DivisionsList
-            data={searchData?.length > 0 ? searchData : data}
+            data={data_}
             onOpenDrawer={onOpenDrawer}
           />
           <ConfigSettingsDrawer
@@ -129,7 +143,7 @@ export const DivisionsScreen: React.FC = () => {
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-            selectedTab={'divisions'}
+            hierarchy={Hierarchy.DIVISION}
           />
         </>
       )}

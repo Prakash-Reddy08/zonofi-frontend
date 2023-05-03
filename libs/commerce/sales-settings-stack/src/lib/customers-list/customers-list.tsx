@@ -5,7 +5,7 @@ import Icon from 'react-native-easy-icon';
 
 interface Data {
   id: string;
-  customers: string;
+  customer: string;
   totalMembers: number;
   moduleName: string;
   activeSettings: string;
@@ -84,7 +84,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {titleTruncate(data.customers, 30)}
+              {titleTruncate(data.customer, 30)}
             </p>
           </div>
         );

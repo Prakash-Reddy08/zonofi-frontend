@@ -5,8 +5,78 @@ export enum Hierarchy {
     CUSTOMER = 'Customer',
 }
 
+export enum ConfigModule {
+    CATALOGUE = 'Catalogue',
+    PROMOTIONS = 'Promotions',
+    ORDER = 'Order',
+    INVOICE = 'Invoice',
+    CUSTOMER = 'Customer',
+    TAX = 'Tax',
+} 
+
 export interface ConfigSummaryRequest {
     workspaceId: string;
     hierarchy: Hierarchy;
-    entityIds: string;
+    entityIds?: string;
+}
+export interface ConfigSummaryResponse {
+    workspaceId: string;
+    noOfSettings: string;
+    noOfModule: string;
+    lastUpdatedAt: string,
+}
+
+export interface ConfigDetailsRequest {
+    workspaceId: string;
+    divisionId?: string;
+    customerGroupId?: string;
+    customerId?: string;
+    teamMemberId?: string;
+    module: ConfigModule;
+    rollback: boolean;
+}
+
+interface Config {
+    cfaApprovalRequired?: boolean;
+    orderCutOffTime?: number;
+    MOQ_delta?: number;
+    priceCalculationStrategy?: string;
+    distributorMargin?: number;
+}
+export interface ConfigDetailsResponse {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    config: Config;
+    workspaceId: string;
+    divisionId: string | null;
+    customerGroupId: string | null;
+    customerId: string | null;
+    teamMemberId: string | null;
+}
+
+export type CreateConfigSettingsResponse =  ConfigDetailsResponse
+export interface CreateConfigSettingsRequest {
+    config: Config;
+    module: ConfigModule;
+    hierarchy: Hierarchy;
+    workspaceId: string;
+    divisionId?: string;
+    customerGroupId?: string;
+    customerId?: string;
+    teamMemberId?: string;
+}
+
+export interface ConfigSchemaRequest {
+    module: ConfigModule;
+}
+
+export interface ConfigSetting {
+    description: string;
+    type: string;
+    inputType: string;
+    options: number[] | string[];
+    hierarchy: string[];
+    required: boolean;
+    settingName?: string;
 }

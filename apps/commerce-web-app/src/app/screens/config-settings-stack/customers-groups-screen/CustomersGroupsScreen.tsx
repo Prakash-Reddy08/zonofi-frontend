@@ -7,6 +7,9 @@ import {
   ConfigSettingsHeader,
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
+import {
+  Hierarchy
+} from '@zonofi/seller-rtk-store'
 
 interface Data {
   id: string;
@@ -107,6 +110,10 @@ const DummyData: Data[] = [
     lastUpdated: '20 sep, 2022',
   },
 ];
+interface Selected {
+  id: string;
+  title: string;
+} 
 
 export const CustomersGroupsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -117,13 +124,13 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
   const [data, setData] = useState(DummyData);
-  const [selectedData, setSelectedData] = useState<Data>();
+  const [selectedData, setSelectedData] = useState<Selected>();
   const filterData = ['filter1', 'filter2', 'filter3'];
 
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data?.id);
     setOpen(true);
-    setSelectedData(data);
+    setSelectedData({id: data?.id, title: data?.customersGroups});
   };
 
   const onCloseDrawer = () => {
@@ -169,7 +176,7 @@ export const CustomersGroupsScreen: React.FC = () => {
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-            selectedTab={'customersGroups'}
+            hierarchy={Hierarchy.CUSTOMER_GROUPS}
           />
         </>
       )}

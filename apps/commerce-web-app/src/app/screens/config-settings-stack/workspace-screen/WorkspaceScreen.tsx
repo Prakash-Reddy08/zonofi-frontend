@@ -1,6 +1,13 @@
 import { Text, View} from 'react-native'
 import React, {useState} from 'react'
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared'
+  
+import {
+  useAppSelector,
+  useLazyGetConfigSummaryQuery,
+  Hierarchy,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 
 import {
   ConfigSettingsHeader,
@@ -15,6 +22,11 @@ interface Data {
   activeSettings: string;
   lastUpdated: string;
 }
+
+interface Selected {
+  id: string;
+  title: string;
+} 
 
 const DummyData: Data[] = [
   {
@@ -117,12 +129,14 @@ export const WorkspaceScreen: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState('')
   const filterData = ['filter1', 'filter2', 'filter3']
   const [data, setData] = useState(DummyData)
-  const [selectedData, setSelectedData] = useState<Data>()
+  const [selectedData, setSelectedData] = useState<Selected>()
+  const workspaceId = useAppSelector(getWorkspaceId)
+  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
 
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData(data)
+    setSelectedData({id: data?.id, title: data?.workspace})
   };
 
   const onCloseDrawer = () => {
@@ -135,6 +149,14 @@ export const WorkspaceScreen: React.FC = () => {
     const newData = filterData?.length === 0 ? data : filteredData
     setData(newData)
   },[searchText])
+
+  React.useEffect(() => {
+      fetchConfigSummary({
+        hierarchy: Hierarchy.WORKSPACE,
+        workspaceId: workspaceId,
+      });
+      
+  },[]);
 
   return (
     <LinearGradientCard
@@ -167,7 +189,7 @@ export const WorkspaceScreen: React.FC = () => {
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-            selectedTab={'workspace'}
+            hierarchy={Hierarchy.WORKSPACE}
           />
         </>
       )}
