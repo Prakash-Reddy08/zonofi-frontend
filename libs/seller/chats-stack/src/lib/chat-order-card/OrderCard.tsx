@@ -8,22 +8,29 @@ import { useNavigation } from '@react-navigation/native';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import { ProgressiveDocuments, CustomAvatar } from '../../lib';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { useNavigate } from 'react-router-dom';
 
 export const OrderCard = (props) => {
   const { currentMessage, modeType } = props;
   console.log(currentMessage, 'currentMessage');
   const navigation = useNavigation();
-
+  const navigate = useNavigate();
   const navigateToOrderDetailsScreen = () => {
-    //@ts-ignore
     //TO-DO
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-      params: {
-        orderId: currentMessage?.data?.orderId,
-        channelId: currentMessage.cId,
-      },
-    });
+    if (!isWeb()) {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+        params: {
+          orderId: currentMessage?.data?.orderId,
+          channelId: currentMessage.cId,
+        },
+      });
+    } else {
+      navigate(
+        `/admin/principal/orderDetails?oid=${currentMessage?.data?.orderId}`
+      );
+    }
   };
   //@ts-ignore
   const calculateTimeLeft = () => {

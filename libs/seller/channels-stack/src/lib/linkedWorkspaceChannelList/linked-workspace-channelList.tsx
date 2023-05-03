@@ -49,7 +49,7 @@ const LinkedWorkspaceChannelList = (props) => {
               { backgroundColor: colors.borderColorsList[index % 7] },
             ]}
           />
-          {orderedChannels?.map((channel, index) => {
+          {channels?.map((channel, index) => {
             return (
               <View key={index}>
                 {!forward ? (
