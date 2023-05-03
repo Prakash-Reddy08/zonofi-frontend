@@ -32,9 +32,10 @@ export const OrderCard = (props) => {
         },
       });
     } else {
-      dispatch(
-        updateChannelNavigation(`order-${currentMessage?.data?.orderId}`)
+      navigate(
+        `${COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN}?oid=${currentMessage?.data?.orderId}`
       );
+      dispatch(updateChannelNavigation(`order`));
     }
   };
   //@ts-ignore
