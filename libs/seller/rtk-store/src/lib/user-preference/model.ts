@@ -22,6 +22,8 @@ export enum SelectedDateFilterType {
   TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
   RECEIVE_PAYMENTS = 'receivePaymentsFilters',
   SALES_INVOICE = 'salesInvoiceFilters',
+  COMMERCE_LEDGER = 'commerceLedgerFilters',
+  COMMERCE_ORDERS = 'commerceOrdersFilters',
 }
 
 export enum FilterType {

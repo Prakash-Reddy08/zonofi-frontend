@@ -30,9 +30,13 @@ import {
   toggleCartModal,
   getOrder,
   getActiveOrder,
+  updateDateFilter,
+  SelectedDateFilterType,
+  FilterType,
 } from '@zonofi/seller-rtk-store';
 import { colors, getConfigValue } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 const PrincipalHeader = ({ disable = false }) => {
   const theme = useTheme() as any;
@@ -53,7 +57,10 @@ const PrincipalHeader = ({ disable = false }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const activeOrder = useAppSelector(getActiveOrder);
   console.log(activeOrder, 'activeOrder');
-  const cartCount = activeOrder?.orders?.reduce((sum, order) => sum + order.orderLine.length, 0);
+  const cartCount = activeOrder?.orders?.reduce(
+    (sum, order) => sum + order.orderLine.length,
+    0
+  );
 
   const NewAppPrincipalIds: string[] = getConfigValue(
     'NEW_COMMERCE_APP_PIDs'
@@ -69,6 +76,22 @@ const PrincipalHeader = ({ disable = false }) => {
     setIsSearchActive(false);
     setText('');
     dispatch(updateSearchKey(''));
+    dispatch(
+      updateDateFilter({
+        segment: SelectedDateFilterType.COMMERCE_LEDGER,
+        startDate: moment().startOf('month').format('YYYY-MM-DD'),
+        endDate: moment().endOf('month').format('YYYY-MM-DD'),
+        type: FilterType.SELECT_DATE_RANGE,
+      })
+    );
+    dispatch(
+      updateDateFilter({
+        segment: SelectedDateFilterType.COMMERCE_ORDERS,
+        startDate: moment().startOf('month').format('YYYY-MM-DD'),
+        endDate: moment().endOf('month').format('YYYY-MM-DD'),
+        type: FilterType.SELECT_DATE_RANGE,
+      })
+    );
   };
 
   React.useEffect(() => {
