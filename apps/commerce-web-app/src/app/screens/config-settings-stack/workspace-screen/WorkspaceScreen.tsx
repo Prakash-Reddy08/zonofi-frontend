@@ -32,74 +32,7 @@ interface Selected {
   title: string;
 }
 
-const DummyData: workspaceData[] = [
-  {
-    id: '1',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '2',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '3',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '4',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '5',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '6',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '7',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '8',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '9',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '10',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '11',
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-];
+let workspaceData: workspaceData[] = [];
 
 export const WorkspaceScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -112,11 +45,12 @@ export const WorkspaceScreen: React.FC = () => {
   const filterData = ['filter1', 'filter2', 'filter3'];
   const [data, setData] = useState<workspaceData[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
+  const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
   const [getConigDetails] = useLazyGetConfigDetailsQuery();
   const [getSchema] = useLazyGetConfigSchemaQuery();
-  
+
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
@@ -125,7 +59,7 @@ export const WorkspaceScreen: React.FC = () => {
       return '';
     }
   };
-  
+
   const onOpenDrawer = (data: workspaceData) => {
     setSelectedId(data.id);
     setOpen(true);
@@ -145,11 +79,13 @@ export const WorkspaceScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    const filteredData = DummyData.filter((x) =>
-      x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
-    );
+    const filteredData = workspaceData
+      .slice(0, 5)
+      .filter((x) =>
+        x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
+      );
     const newData = filterData?.length === 0 ? data : filteredData;
-    setData(newData);
+    setFilteredData(newData);
   }, [searchText]);
 
   const getActiveSetting = (module: string) => {
@@ -165,37 +101,36 @@ export const WorkspaceScreen: React.FC = () => {
       activeSettings: '0 settings',
       lastUpdated: '-',
     };
-    
+
     schemaResonse?.then((x) => {
       if (x?.data) {
         let length =
-        Object.keys(x?.data)?.length >= 10
-          ? Object.keys(x?.data)?.length
-          : `0${Object.keys(x?.data)?.length}`;
-         if (length === `00`) {
-          length = 0
-         } 
+          Object.keys(x?.data)?.length >= 10
+            ? Object.keys(x?.data)?.length
+            : `0${Object.keys(x?.data)?.length}`;
+        if (length === `00`) {
+          length = 0;
+        }
         workspaceData.activeSettings = `${length} settings`;
       }
     });
     configDetailsRes?.then((x) => {
       if (x?.data) {
-        workspaceData.lastUpdated = getSelectedDay(x?.data.updatedDate)
+        workspaceData.lastUpdated = getSelectedDay(x?.data.updatedDate);
       }
-    })
-    return workspaceData
+    });
+    return workspaceData;
   };
 
   React.useEffect(() => {
-    setIsLoading(true)
-    const workspaceData: workspaceData[] = []
+    setIsLoading(true);
     modules.forEach((x) => {
-     const data =  getActiveSetting(x)
-     workspaceData.push(data)
+      const data = getActiveSetting(x);
+      workspaceData = [...workspaceData, data];
     });
-    setData(workspaceData)
-    setIsLoading(false)
-  }, [open]);
+    setData(workspaceData);
+    setIsLoading(false);
+  }, [configSummaryRes]);
 
   React.useEffect(() => {
     fetchConfigSummary({
@@ -229,7 +164,14 @@ export const WorkspaceScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <WorkspaceList data={data} onOpenDrawer={onOpenDrawer} />
+          <WorkspaceList
+            data={
+              filteredData?.length > 0
+                ? filteredData
+                : workspaceData.slice(0, 5)
+            }
+            onOpenDrawer={onOpenDrawer}
+          />
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
