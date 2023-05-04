@@ -160,7 +160,7 @@ export const WorkspaceScreen: React.FC = () => {
       rollback: false,
     });
     const workspaceData: workspaceData = {
-      id: '',
+      id: v4(),
       moduleName: module,
       activeSettings: '0 settings',
       lastUpdated: '-',
@@ -179,7 +179,6 @@ export const WorkspaceScreen: React.FC = () => {
       }
     });
     configDetailsRes?.then((x) => {
-      workspaceData.id = v4()
       if (x?.data) {
         workspaceData.lastUpdated = getSelectedDay(x?.data.updatedDate)
       }
