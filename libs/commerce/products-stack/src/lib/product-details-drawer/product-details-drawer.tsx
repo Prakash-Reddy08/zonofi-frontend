@@ -361,7 +361,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const taxCategory = () => {
     if (tax && tax?.data) {
       setTaxResponse(
-        tax?.data?.taxCategory?.map((item) => {
+        tax?.data?.taxCategories?.map((item) => {
           return { mainText: item?.name ?? '', id: item?.id.toString() ?? '' };
         })
       );

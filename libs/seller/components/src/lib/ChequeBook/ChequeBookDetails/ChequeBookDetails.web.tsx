@@ -194,7 +194,6 @@ const ChequeBookDetails = () => {
     try {
       if (selectedPrincipal && selectedPrincipal?.principalWorkspaceId) {
         let payloadObj: ChequeBookRequest = {
-          workspaceId: selectedPrincipal?.principalWorkspaceId,
           pageNo: pageNo,
           pageSize: 10,
           partyWorkspaceId: selectedPrincipal?.id,

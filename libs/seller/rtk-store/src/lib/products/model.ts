@@ -233,7 +233,7 @@ export interface VariantAttributes {
 }
 
 export interface TaxCategoryResponse {
-  taxCategory: ProductTaxCategory[];
+  taxCategories: ProductTaxCategory[];
   totalRecords: number;
   startRecord: number;
   endRecord: number;

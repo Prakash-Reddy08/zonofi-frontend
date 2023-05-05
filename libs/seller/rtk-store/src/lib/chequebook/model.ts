@@ -86,7 +86,7 @@ export interface ChequeBookRequest {
   partyType?: string;
   fromDate?: string;
   toDate?: string;
-  workspaceId: string;
+  workspaceId?: string;
   filter?: any;
   searchKey?: string;
   chequeNo?: any;
