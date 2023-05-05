@@ -42,8 +42,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const searchKey = useAppSelector(getSearchKey);
 
   const getData = (filter: {
-    facetFilter: ProductFacetFilter[];
-    divisionIdFilter: string[];
+    facetValueIds: string[];
+    divisionIds: string[];
   }) => {
     editIcon
       ? post({
@@ -80,7 +80,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
     if (selectedFilters) {
-      let temp: ProductFacet[] = [];
+      let temp: any[] = [];
       let selectedDivisions: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
@@ -89,16 +89,18 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
-          return { facetId: x?.parentId, facetValueId: [x?.id] };
+          return x?.id;
         } else {
           return null;
         }
       });
 
       const filterResult = {
-        facetFilter: tempArr?.filter((x) => !_.isNull(x)),
-        divisionIdFilter: selectedDivisions
+        facetValueIds: tempArr?.filter((x) => !_.isNull(x)),
+        divisionIds: selectedDivisions
+
           .filter((x) => x.selected)
+
           .map((x) => x.id),
       };
       if (!editableView) {
@@ -106,7 +108,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       }
     } else {
       if (!editableView) {
-        getData({ facetFilter: [], divisionIdFilter: [] });
+        getData({ facetValueIds: [], divisionIds: [] });
       }
     }
   }, [selectedPrincipal, pageNo, appliedFilters, editableView, searchKey]);

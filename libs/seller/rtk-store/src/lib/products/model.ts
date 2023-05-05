@@ -91,9 +91,12 @@ export interface ProductsTaxCategory {
 export interface ProductsRequestBody {
   includeFacets: boolean;
   searchKey?: string;
-  facetFilter?: FacetFilter[];
+  facetValueIds?: string[];
   includeDivisions?: boolean;
-  divisionIdFilter?: string[];
+  divisionIds?: string[];
+  divisionOperator?: boolean;
+  facetValueOperator?: boolean;
+  collectionId?: string;
 }
 
 export interface ProductsRequestParams {
