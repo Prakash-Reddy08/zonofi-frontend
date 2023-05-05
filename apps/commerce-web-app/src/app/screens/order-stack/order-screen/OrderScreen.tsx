@@ -7,7 +7,7 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
   getOrder,
-  getLatestOrderId,
+  getCurrentOrderId,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -23,9 +23,9 @@ import _ from 'lodash';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
-  const latestOrder = useAppSelector(getLatestOrderId);
-  if (latestOrder && !_.isEmpty(latestOrder)) {
-    navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}?oid=${latestOrder}`);
+  const currentOrder = useAppSelector(getCurrentOrderId);
+  if (currentOrder && !_.isEmpty(currentOrder)) {
+    navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}?oid=${currentOrder}`);
   }
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
