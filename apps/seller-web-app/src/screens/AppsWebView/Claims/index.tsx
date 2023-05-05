@@ -6,6 +6,7 @@ import {
   useIsFocused,
   useLinkTo,
   useNavigation,
+  useRoute,
 } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import _pickBy from 'lodash/pickBy';
@@ -29,7 +30,8 @@ import { createUUID } from '@zonofi/seller-utilities';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
-const ClaimsAppWebView = (props) => {
+const ClaimsAppWebView = () => {
+  const route = useRoute();
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
   const [timeStamp, setTimeStamp] = useState('');
@@ -45,7 +47,7 @@ const ClaimsAppWebView = (props) => {
   const [post, response] = useRegenerateTokenMutation();
 
   let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.id;
+  let claimId = route?.params?.id;
   let workspaceId = useAppSelector(getWorkspaceId);
 
   let inviteId = selectedPrincipal?.inviteId;
@@ -93,14 +95,9 @@ const ClaimsAppWebView = (props) => {
     };
   }, [webviewRoute]);
 
-  const onChannelPress = (item) => {
-    props.navigation.setParams({ claimId: null });
-    linkTo(`/admin/channels/chat?channelID=${item.id}`);
-  };
-
   const hardwareBackPress = () => {
     if (webviewRoute === '/') {
-      props.navigation.goBack();
+      navigation.goBack();
     } else {
       webviewRef.current.goBack();
     }
@@ -131,7 +128,7 @@ const ClaimsAppWebView = (props) => {
   const onReceiveMessage = (event) => {
     const data = event?.data;
     if (data?.goBack) {
-      if (props?.navigation) {
+      if (navigation) {
         window.history.back();
       } else {
         linkTo(`/admin/channels/chat?channelID=${id}`);
@@ -162,7 +159,7 @@ const ClaimsAppWebView = (props) => {
 
   let URL;
   URL = `${webviewUrl}`;
-  if (claimId && claimId !== 'null') {
+  if (claimId || claimId !== 'null') {
     URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${accessToken}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;

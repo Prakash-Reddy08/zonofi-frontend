@@ -1096,7 +1096,7 @@ const renderAppSidebar = (
               </View>
             </View>
           )}
-          {communicationAppV1WIds?.includes(user?.workspaceId) &&
+          {/* {communicationAppV1WIds?.includes(user?.workspaceId) &&
             prop.path === 'channels' && (
               <View
                 style={{
@@ -1146,9 +1146,10 @@ const renderAppSidebar = (
                   </View>
                 )}
               </View>
-            )}
+            )} */}
 
-          {!communicationAppV1WIds?.includes(user?.workspaceId) &&
+          {
+            // !communicationAppV1WIds?.includes(user?.workspaceId) &&
             prop.path === 'communication' && (
               <View
                 style={{
@@ -1187,7 +1188,8 @@ const renderAppSidebar = (
                   Communication
                 </Text>
               </View>
-            )}
+            )
+          }
           {
             // !_isEmpty(salesWorkspaceIds) &&
             // salesWorkspaceIds.includes(workspaceId) &&
