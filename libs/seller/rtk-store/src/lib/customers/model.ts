@@ -28,7 +28,7 @@ export interface CreateCustomerReminderResponse {
 }
 
 export interface CustomerListResponse {
-  records?: CustomerData[];
+  customers?: CustomerData[];
   totalCount: number | null;
   startRecord: number | null;
   endRecord: number | null;
