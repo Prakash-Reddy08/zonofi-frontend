@@ -7,8 +7,8 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
   getOrder,
+  getLatestOrderId,
 } from '@zonofi/seller-rtk-store';
-
 import {
   checkRouteType,
   colors,
@@ -19,8 +19,14 @@ import { View } from 'react-native';
 import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
 import { SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 export const OrderScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const latestOrder = useAppSelector(getLatestOrderId);
+  if (latestOrder && !_.isEmpty(latestOrder)) {
+    navigate(`${ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}?oid=${latestOrder}`);
+  }
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
@@ -49,8 +55,6 @@ export const OrderScreen: React.FC = () => {
     setSortParams({ sortBy: type, sortOrder: value });
   };
   const activeOrder = getOrder(1);
-
-  const navigate = useNavigate();
 
   React.useEffect(() => {
     let temp: string[] = [];

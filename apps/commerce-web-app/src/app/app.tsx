@@ -3,17 +3,17 @@ import { Provider } from 'react-redux';
 import {
   addToken,
   dispatch,
-  getToken,
   persistor,
   store,
+  updateLatestOrderId,
   updatePrincipalWorkspaceDetails,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { OrderCartModal } from '@zonofi/commerce-order-stack';
+import _ from 'lodash';
 
 const App = ({
   token,
@@ -22,7 +22,12 @@ const App = ({
   inviteId,
   principalId,
   principalWorkspaceId,
+  orderId = '',
 }) => {
+  React.useEffect(() => {
+    dispatch(updateLatestOrderId(orderId));
+  }, [orderId]);
+
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
