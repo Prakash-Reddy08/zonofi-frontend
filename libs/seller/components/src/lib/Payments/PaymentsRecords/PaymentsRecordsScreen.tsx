@@ -254,7 +254,7 @@ const PaymentsRecordsScreen: React.FC = () => {
       customerResponse.isSuccess &&
       customerResponse.data
     ) {
-      let data = customerResponse.data.records[0];
+      let data = customerResponse.data.customers[0];
       let recordDetailsCopy = _.cloneDeep(recordDetails);
       recordDetailsCopy.customerName = data.companyName;
       recordDetailsCopy.teamMemberId = data.teamMemberId ?? '';
