@@ -187,7 +187,10 @@ export const Card: React.FC<CardProps> = ({
               <Text
                 style={[
                   styles.valueText,
-                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  },
                 ]}
               >
                 {value}
@@ -460,7 +463,6 @@ export const Card: React.FC<CardProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: '#1A1B23',
     borderRadius: 6,
     width: '49.2%',
     height: '100%',
@@ -470,7 +472,6 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     height: '20%',
-    // backgroundColor: '#2D2F39',
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopLeftRadius: 6,
@@ -478,28 +479,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerLeft: {
-    // color: theme.text.primary,
-    // fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 16,
   },
   highLight: {
     height: 2,
-    // backgroundColor: theme.text.primary,
     marginTop: '3%',
   },
   headerRight: {
     textAlign: 'right',
     fontSize: 12,
-    // fontFamily: 'Fira Sans, Regular',
   },
   title: {
     letterSpacing: 1.2,
-    // color: theme.text.primary,
     opacity: 0.8,
   },
   info: {
-    // color: theme.text.primary,
     textDecorationLine: 'underline',
   },
   detailsContainer: {
@@ -517,17 +512,13 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   headingText: {
-    // fontFamily: 'Fira Sans, Light',
     fontSize: 12,
-    // color: theme.text.primary,
     letterSpacing: 1.2,
     opacity: 0.7,
   },
   valueText: {
-    // fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 14,
-    // color: theme.text.primary,
   },
   footer: {
     width: '92%',
@@ -550,9 +541,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
   },
   bannerText: {
-    // fontFamily: 'Fira Sans',
     fontSize: 10,
-    // color: '#FFF',
   },
   subHeaderRight: {
     flexDirection: 'row',
@@ -561,17 +550,13 @@ const styles = StyleSheet.create({
     paddingTop: '1%',
   },
   ordersFooterHeading: {
-    // fontFamily: 'Fira Sans, Light',
     fontSize: 10,
-    // color: theme.text.primary,
     opacity: 0.7,
     letterSpacing: 1,
   },
   ordersFooterContent: {
-    // fontFamily: 'Fira Sans, Medium',
     fontWeight: 'bold',
     fontSize: 14,
-    // color: theme.text.primary,
   },
   orderFooterContainer: {
     flexDirection: 'row',
@@ -589,16 +574,15 @@ const styles = StyleSheet.create({
     paddingVertical: '2%',
   },
   claimsFooterContent: {
-    // fontFamily: 'Fira Sans',
     fontSize: 12,
-    // color: '#fff'
   },
-  valueContainer: { flexDirection: 'row', alignItems: 'baseline' },
+  valueContainer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
   taxText: {
-    // fontFamily: 'Fira Sans',
     fontSize: 8,
     fontWeight: '100',
-    // color: '#fff',
   },
   emptyState: {
     justifyContent: 'center',

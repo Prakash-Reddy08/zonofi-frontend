@@ -433,7 +433,15 @@ export const Claims: React.FC<ClaimsProps> = ({
               />
             ),
             value: (
-              <Text style={styles.footerContent}>
+              <Text
+                style={[
+                  styles.footerContent,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
                 Claim is approved by ABI - eInvoice not generated
                 <LinearGradient
                   colors={['#49CCA0', '#00AA70']}
@@ -585,5 +593,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#fff',
   },
-  footerContent: { fontFamily: 'Fira Sans', fontSize: 12, color: '#fff' },
+  footerContent: {
+    fontSize: 12,
+  },
 });

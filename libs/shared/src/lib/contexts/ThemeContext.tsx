@@ -19,7 +19,7 @@ const appTheme: AppTheme = {
       primary: colors.arsenic.color,
     },
     principalCard: {
-      background: colors.darkGunmetal.color,
+      background: colors.eerieBlack.color,
       default: colors.crayolaGreen.color,
       heading: colors.metallicSilver.color,
       success: colors.crayolaGreen.color,
@@ -50,6 +50,9 @@ const appTheme: AppTheme = {
       primary: colors.charlestonGreen.secondary,
       secondary: colors.onyx.color,
       teritiary: colors.white.color,
+      divider: {
+        primary: colors.onyx.primary,
+      },
     },
     datepicker: {
       text: colors.manatee.color,
@@ -125,6 +128,7 @@ const appTheme: AppTheme = {
     button: {
       primary: colors.onyx.color,
     },
+    enableEdit: true,
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -215,6 +219,9 @@ const appTheme: AppTheme = {
       primary: colors.brightGray.primary,
       secondary: colors.brightGray.primary,
       teritiary: colors.mariGold.primary,
+      divider: {
+        primary: colors.onyx.primary,
+      },
     },
     datepicker: {
       background: colors.cultured.primary,
@@ -290,6 +297,7 @@ const appTheme: AppTheme = {
       primary: colors.gainsBoro.primary,
     },
     gradientFilter: colors.darkBlueLinearGradient,
+    enableEdit: false,
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',

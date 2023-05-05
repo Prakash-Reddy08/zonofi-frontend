@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { TimeLine } from './TimeLine/TimeLine';
@@ -39,6 +39,10 @@ import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
 import { ThemeContext } from '@zonofi/shared';
 import { Button } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -162,7 +166,7 @@ const Home = () => {
             </Text>
           </Button>
         </View>
-        <div
+        {/* <div
           style={{
             display: 'flex',
             flexDirection: 'row',
@@ -170,12 +174,27 @@ const Home = () => {
             height: !_.isEmpty(linkedWorkSpaces) ? '93%' : '100%',
             position: 'relative',
           }}
-        >
-          <OnHoverScrollContainer
+        > */}
+        <View style={styles.scrollContainer}>
+          {/* <OnHoverScrollContainer
             className={undefined}
             style={{ rightPosition: '5px', height: '100%' }}
+          > */}
+          <ScrollView
+            style={[
+              styles.flexColumn,
+              {
+                backgroundColor: theme.feed.background,
+                width: wp(60),
+              },
+            ]}
+            contentContainerStyle={{
+              width: '100%',
+              alignItems: 'center',
+            }}
+            showsVerticalScrollIndicator={false}
           >
-            <View style={styles.flexColumn}>
+            <View style={[styles.flexColumn, { width: wp(58.5) }]}>
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingTeamInvites) &&
                   pendingTeamInvites?.map((x) => {
@@ -237,10 +256,13 @@ const Home = () => {
                       <Text
                         style={[
                           styles.zonoMoneyText,
-                          { color: theme.text.primary },
+                          {
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.semiBold.fontFamily,
+                          },
                         ]}
                       >
-                        zono.money Dashboard
+                        Dashboard
                       </Text>
                     </View>
                     <Header
@@ -277,8 +299,8 @@ const Home = () => {
                 </>
               )}
             </View>
-          </OnHoverScrollContainer>
-
+            {/* </OnHoverScrollContainer> */}
+          </ScrollView>
           <View style={styles.timeline}>
             <TimeLine
               workSpaceId={workspace?.id}
@@ -286,9 +308,11 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
+              height={'86.5vh'}
             />
           </View>
-        </div>
+        </View>
+        {/* </div> */}
         {openDatePickerModal && (
           <DateRangePickerModal
             openDialog={openDatePickerModal}
@@ -332,8 +356,11 @@ const styles = EStyleSheet.create({
     flexDirection: 'column',
     display: 'flex',
     height: '100%',
-    width: '60%',
-    marginLeft: '1.5%',
+    // width: '60%',
+    // marginLeft: '1.5%',
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    // width: wp(60),
   },
   textView: {
     display: 'flex',
@@ -375,13 +402,15 @@ const styles = EStyleSheet.create({
     marginTop: '1.5%',
   },
   timeline: {
-    display: 'flex',
+    // display: 'flex',
     width: '36%',
-    height: '100%',
-    marginHorizontal: '1%',
-    position: 'absolute',
-    right: '0.5%',
-    zIndex: 9999,
+    // height: '100%',
+    // marginHorizontal: '1%',
+    // position: 'absolute',
+    // right: '0.5%',
+    // zIndex: 9999,
+    paddingLeft: wp(0.3),
+    height: hp(88),
   },
   highLight: {
     height: 2,
@@ -394,7 +423,7 @@ const styles = EStyleSheet.create({
     zIndex: 9999,
   },
   zonoMoneyText: {
-    fontFamily: 'Fira Sans, SemiBold',
+    // fontFamily: 'Fira Sans, SemiBold',
     fontSize: 14,
     lineHeight: 30,
     // color: '#FFFFFF',
@@ -422,6 +451,13 @@ const styles = EStyleSheet.create({
     width: '100%',
     overflow: 'hidden',
     height: '100%',
+  },
+  scrollContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
+    marginLeft: 10,
   },
 });
 

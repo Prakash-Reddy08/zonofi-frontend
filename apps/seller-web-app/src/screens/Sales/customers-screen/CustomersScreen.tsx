@@ -143,7 +143,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         >
           Customers
         </Text>
-        <View>
+        <View style={{ flexDirection: 'row' }}>
           <SmartFilter
             listInputItemOptions={[
               ListInputItemOptions.customers,
@@ -163,6 +163,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             pageNo={pageNo}
             lastPage={Math.ceil(totalCount / pageSize)}
             setPageNo={setPageNo}
+            enable={true}
           />
         </View>
       </View>

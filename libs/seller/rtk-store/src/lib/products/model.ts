@@ -8,6 +8,9 @@ export interface Products {
   totalInactive?: number;
   totalUnderPromotions?: number;
   divisionSummary: Divisions[];
+  status?: string;
+  statusCode?: number;
+  input?: Input;
 }
 
 export interface Facets {
@@ -91,9 +94,14 @@ export interface ProductsTaxCategory {
 export interface ProductsRequestBody {
   includeFacets: boolean;
   searchKey?: string;
-  facetFilter?: FacetFilter[];
+  // facetFilter?: FacetFilter[];
   includeDivisions?: boolean;
-  divisionIdFilter?: string[];
+  // divisionIdFilter?: string[];
+  divisionOperator?: boolean;
+  divisionIds?: string[];
+  facetValueIds?: string[];
+  facetValueOperator?: boolean;
+  collectionId?: string;
 }
 
 export interface ProductsRequestParams {
@@ -313,14 +321,9 @@ export interface ProductsFacetValue {
 
 export interface ProductFacet {
   id: number;
-  parentId: number;
+  parentId?: number;
   selected: boolean;
   value: string;
-}
-
-export interface ProductFacetFilter {
-  facetId: number;
-  facetValueId: number[];
 }
 
 export interface ModifiedProducts {
@@ -344,4 +347,9 @@ export interface AddDivisionsToProductResponse {
   updatedDate: any;
   divisionId: string;
   productVariantId: string;
+}
+export interface Input {
+  facetValueIds: any[];
+  skip: number;
+  take: string;
 }

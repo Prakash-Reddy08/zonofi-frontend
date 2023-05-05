@@ -136,13 +136,13 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
 const styles = EStyleSheet.create({
   container: {
     // backgroundColor: '#2D2F39',
-    width: '98%',
+    width: '98.7%',
     height: '7%',
     minHeight: '68rem',
     zIndex: 9999,
     borderRadius: 10,
     marginVertical: 10,
-    marginLeft: 20,
+    marginLeft: 10,
   },
   accordian: {
     width: '13.5%',

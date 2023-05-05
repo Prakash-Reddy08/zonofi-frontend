@@ -88,14 +88,18 @@ const PrincipalSelectionScreen = () => {
         styles.mainView,
         {
           backgroundColor: theme.linearGradient.primary,
-          borderRadius: 10,
+          // backgroundColor: 'black',
+
+          // borderRadius: 10,
         },
       ]}
     >
       <View
         style={[
           styles.header,
-          { backgroundColor: theme.principalHeader.background },
+          {
+            backgroundColor: theme.principalHeader.background,
+          },
         ]}
       >
         <Text
@@ -118,7 +122,15 @@ const PrincipalSelectionScreen = () => {
           View Transaction Details For Individual Firms
         </Text>
       </View>
-      <View style={styles.bodyStyle}>
+      <View
+        style={[
+          styles.bodyStyle,
+          {
+            backgroundColor: theme.principalHeader.background,
+            alignSelf: 'center',
+          },
+        ]}
+      >
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
@@ -162,11 +174,13 @@ const styles = EStyleSheet.create({
     marginTop: 10,
   },
   bodyStyle: {
-    height: '91.25%',
-    width: '100%',
-    padding: 20,
+    height: '89%',
+    width: '99%',
+    // padding: 20,
     display: 'flex',
     justifyContent: 'space-between',
+    borderRadius: 10,
+    marginTop: '0.5%',
   },
   topContainer: {
     height: '8%',

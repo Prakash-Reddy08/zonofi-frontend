@@ -1,6 +1,7 @@
 import {
   LinearGradientCard,
   LoadingSpinner,
+  Pagination,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
@@ -18,16 +19,22 @@ import {
   getSearchKey,
   getAppliedFilters,
   ProductFacet,
-  ProductFacetFilter,
+  // ProductFacetFilter,
   ProductVariants,
   useAppSelector,
   useGetProductsListMutation,
   getCreateProduct,
   updateCreateProduct,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { Header } from '@zonofi/commerce-design-system';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { SmartFilter } from '@zonofi/seller-components';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 interface ProductsScreenProps {}
 
@@ -49,8 +56,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const getData = (filter: {
-    facetFilter: ProductFacetFilter[];
-    divisionIdFilter: string[];
+    facetValueIds: string[];
+    divisionIds: string[];
   }) => {
     editIcon
       ? post({
@@ -87,7 +94,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
     if (selectedFilters) {
-      let temp: ProductFacet[] = [];
+      let temp: any[] = [];
       let selectedDivisions: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
@@ -96,15 +103,16 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
-          return { facetId: x?.parentId, facetValueId: [x?.id] };
+          // return { facetId: x?.parentId, facetValueId: [x?.id] };
+          return x?.id;
         } else {
           return null;
         }
       });
 
       const filterResult = {
-        facetFilter: tempArr?.filter((x) => !_.isNull(x)),
-        divisionIdFilter: selectedDivisions
+        facetValueIds: tempArr?.filter((x) => !_.isNull(x)),
+        divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
       };
@@ -113,7 +121,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       }
     } else {
       if (!editableView) {
-        getData({ facetFilter: [], divisionIdFilter: [] });
+        getData({ facetValueIds: [], divisionIds: [] });
       }
     }
   }, [selectedPrincipal, pageNo, appliedFilters, editableView, searchKey]);
@@ -181,26 +189,68 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [createProduct]);
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
-    >
-      <LinearGradientCard
-        cardStyle={{
-          width: '99%',
-          height: '98%',
-          borderRadius: 10,
-          marginHorizontal: 10,
-          marginTop: editIcon ? 20 : 10,
+    <>
+      <LinearGradient
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+        style={{
+          flex: 1,
+          // paddingBottom: '0.2%'
         }}
       >
-        {submitResponse?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <LoadingSpinner size={'large'} />
+        <View
+          style={{
+            flexDirection: 'row',
+            // zIndex: 9999,
+            // height: '4%',
+            // backgroundColor: 'red',
+            marginTop: hp(2),
+            marginBottom: hp(1),
+            alignItems: 'center',
+            marginHorizontal: 10,
+            justifyContent: 'space-between',
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontSize: 24,
+              color: theme.text.primary,
+            }}
+          >
+            Customers
+          </Text>
+          <View style={{ flexDirection: 'row' }}>
+            <SmartFilter
+              listInputItemOptions={[ListInputItemOptions.products]}
+              salesPage={true}
+            />
+            <Pagination
+              startRecord={submitResponse?.data?.startRecord ?? 0}
+              endRecord={submitResponse?.data?.endRecord ?? 0}
+              totalRecords={submitResponse?.data?.total ?? 0}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(submitResponse?.data?.total / pageSize)}
+              enable={true}
+            />
           </View>
-        ) : (
-          <>
-            {editIcon ? (
+        </View>
+        <LinearGradientCard
+          cardStyle={{
+            width: '99%',
+            height: '98%',
+            borderRadius: 10,
+            marginHorizontal: 10,
+            marginTop: editIcon ? 20 : 10,
+          }}
+        >
+          {submitResponse?.isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : (
+            <>
+              {/* {editIcon ? (
               <ProductsHeader
                 startRecord={submitResponse?.data?.startRecord ?? 0}
                 endRecord={submitResponse?.data?.endRecord ?? 0}
@@ -229,36 +279,37 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                   allowFilter={false}
                 />
               </View>
-            )}
-            <div
-              style={{
-                height: selectedPrincipal?.type === 'S' ? '78%' : '80%',
-              }}
-            >
-              <ProductsDisplayList
-                facets={facets}
-                data={molecule ?? []}
-                setEditableView={setEditableView}
-                setIsOpen={setIsOpen}
-                setSelectedId={setSelectedId}
-              />
-            </div>
-          </>
-        )}
-      </LinearGradientCard>
-      <ProductDetailsDrawer
-        open={isOpen}
-        closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
-          setEditableView(false);
-          dispatch(updateCreateProduct(false));
-        }}
-        selectedId={selectedId}
-        enableIcon={editIcon}
-        editableView={editableView}
-        createProduct={createProduct}
-      />
-    </LinearGradient>
+            )} */}
+              <div
+                style={{
+                  height: selectedPrincipal?.type === 'S' ? '78%' : '90%',
+                }}
+              >
+                <ProductsDisplayList
+                  facets={facets}
+                  data={molecule ?? []}
+                  setEditableView={setEditableView}
+                  setIsOpen={setIsOpen}
+                  setSelectedId={setSelectedId}
+                />
+              </div>
+            </>
+          )}
+        </LinearGradientCard>
+        <ProductDetailsDrawer
+          open={isOpen}
+          closeDrawer={() => {
+            setIsOpen(false);
+            setSelectedId(0);
+            setEditableView(false);
+            dispatch(updateCreateProduct(false));
+          }}
+          selectedId={selectedId}
+          enableIcon={editIcon}
+          editableView={editableView}
+          createProduct={createProduct}
+        />
+      </LinearGradient>
+    </>
   );
 };

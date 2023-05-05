@@ -87,13 +87,20 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
     <View
       style={[
         styles.container,
-        { backgroundColor: theme.principalSelection.background },
+        {
+          backgroundColor: theme.principalSelection.background,
+          borderColor: theme.principalSelection.border,
+        },
       ]}
     >
       <TouchableOpacity
         style={[
           styles.headerContainer,
-          { backgroundColor: theme.principalSelection.header },
+          {
+            backgroundColor: theme.principalSelection.header,
+            borderBottomColor: theme.principalSelection.border,
+            borderBottomWidth: 1,
+          },
         ]}
         onPress={() => {
           updateSelectedPrincipalData();
@@ -215,6 +222,7 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
+    borderWidth: 1,
   },
   headerContainer: {
     borderTopLeftRadius: 6,

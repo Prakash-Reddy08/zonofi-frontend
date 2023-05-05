@@ -102,7 +102,8 @@ export const Calendar: React.FC<CalendarProps> = ({
           <div
             className="dateRangeInputContent"
             style={{
-              color: colors.manatee.color,
+              // color: colors.manatee.color,
+              color: theme.text.primary,
               fontSize: '14px',
               paddingRight: '5px',
               paddingLeft: '12px',
@@ -126,7 +127,13 @@ export const Calendar: React.FC<CalendarProps> = ({
             onPress={() => {
               setOpenModal(false);
             }}
-            style={[{ position: 'absolute', height: '180vh', width: '100vw' }]}
+            style={[
+              {
+                position: 'absolute',
+                height: '180vh',
+                width: '100vw',
+              },
+            ]}
           />
           <div
             style={{

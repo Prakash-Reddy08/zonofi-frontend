@@ -25,6 +25,7 @@ export interface TimeLineProps {
   entityTypes?: EntityType[];
   selectedPrincipal?: string;
   workspaceObject: {};
+  height?: string;
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
@@ -34,6 +35,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   selectedPrincipal,
   workspaceObject,
   events,
+  height,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,7 +97,13 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
   return (
     <View
-      style={[styles.container, { backgroundColor: theme.feed.background }]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.feed.background,
+          height: height ? height : '100vh',
+        },
+      ]}
     >
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
         Live Feed
@@ -105,16 +113,16 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
-      <ClassnameWrapper>
-        <FlatList
-          data={data}
-          renderItem={({ item }) => (
-            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
-          )}
-          onEndReached={onFetchNewData}
-          extraData={data}
-        />
-      </ClassnameWrapper>
+      {/* <ClassnameWrapper> */}
+      <FlatList
+        data={data}
+        renderItem={({ item }) => (
+          <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+        )}
+        onEndReached={onFetchNewData}
+        extraData={data}
+      />
+      {/* </ClassnameWrapper> */}
 
       {/* </OnHoverScrollContainer> */}
     </View>
@@ -124,16 +132,13 @@ export const TimeLine: React.FC<TimeLineProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
-    height: '100vh',
     width: '100%',
-    // backgroundColor: Colors.darkGunMetal,
     margin: '1%',
     padding: '1%',
     paddingBottom: '3%',
     paddingTop: '3%',
   },
   headingText: {
-    // color: Colors.white,
     fontSize: 14,
     fontFamily: 'Fira Sans',
     fontWeight: '600',

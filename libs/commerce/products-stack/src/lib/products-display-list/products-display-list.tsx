@@ -179,6 +179,50 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       alignment: 'flex-end',
     },
     {
+      id: 'upc',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 0.1,
+              borderBottomColor: '#292933',
+              justifyContent: 'flex-start',
+              color: '#9295A5',
+              fontSize: 12,
+              width: '10%',
+              height: 14,
+              marginLeft: 30,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'start',
+            }}
+          >
+            UPC
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '10%',
+              display: 'flex',
+              flexDirection: 'row',
+              fontSize: 14,
+              justifyContent: 'flex-end',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'end',
+              color: data.color,
+              marginLeft: 30,
+            }}
+          >
+            {data?.ean ?? '-'}
+          </div>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
       id: 'product-title',
       Header: () => {
         return (
@@ -219,93 +263,49 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       },
       alignment: 'flex-start',
     },
-    {
-      id: 'upc',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-end',
-              color: '#9295A5',
-              fontSize: 12,
-              width: '20%',
-              height: 14,
-              marginLeft: 60,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'center',
-            }}
-          >
-            UPC
-          </div>
-        );
-      },
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              width: '20%',
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 14,
-              justifyContent: 'flex-end',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'end',
-              color: data.color,
-              marginLeft: 60,
-            }}
-          >
-            {data?.ean ?? '-'}
-          </div>
-        );
-      },
-      alignment: 'flex-end',
-    },
-    {
-      id: 'base-uom',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-start',
-              color: '#9295A5',
-              fontSize: 12,
-              width: '30%',
-              height: 14,
-              // marginLeft: 10,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'start',
-            }}
-          >
-            Base UOM
-          </div>
-        );
-      },
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              width: '30%',
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 14,
-              justifyContent: 'flex-end',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: data.color,
-              textAlign: 'end',
-            }}
-          >
-            {data?.baseUom ?? '-'}
-          </div>
-        );
-      },
-      alignment: 'flex-end',
-    },
+    // {
+    //   id: 'base-uom',
+    //   Header: () => {
+    //     return (
+    //       <div
+    //         style={{
+    //           borderBottomWidth: 0.1,
+    //           borderBottomColor: '#292933',
+    //           justifyContent: 'flex-start',
+    //           color: '#9295A5',
+    //           fontSize: 12,
+    //           width: '30%',
+    //           height: 14,
+    //           // marginLeft: 10,
+    //           fontFamily: theme.fontConfig.regular.fontFamily,
+    //           textAlign: 'start',
+    //         }}
+    //       >
+    //         Base UOM
+    //       </div>
+    //     );
+    //   },
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           alignItems: 'center',
+    //           width: '30%',
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           fontSize: 14,
+    //           justifyContent: 'flex-end',
+    //           fontFamily: theme.fontConfig.regular.fontFamily,
+    //           color: data.color,
+    //           textAlign: 'end',
+    //         }}
+    //       >
+    //         {data?.baseUom ?? '-'}
+    //       </div>
+    //     );
+    //   },
+    //   alignment: 'flex-end',
+    // },
     {
       id: 'mrp',
       Header: () => {
@@ -322,7 +322,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               fontSize: 12,
             }}
           >
-            Price
+            PTS
           </div>
         );
       },
@@ -385,6 +385,106 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             }}
           >
             {data?.taxCategory?.name}
+          </div>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'division',
+      Header: () => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              textAlign: 'start',
+              width: '32%',
+              color: '#9295A5',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
+            }}
+          >
+            Division
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '70%',
+              display: 'flex',
+              justifyContent: 'flex-start',
+              flexDirection: 'row',
+              fontSize: 8,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'center',
+              // marginLeft: '12%',
+              color: data.color,
+              // flexWrap: 'wrap',
+            }}
+          >
+            {data?.division?.map((division: any, index: any) => {
+              const colors = [
+                { color: '#DBD1F5', bgColor: '#24118A' },
+                { color: '#EFFBDA', bgColor: '#7AA049' },
+                { color: '#F6DDD4', bgColor: '#893227' },
+                { color: '#DEF0FC', bgColor: '#3F6899' },
+                { color: '#FDF6D6', bgColor: '#957F39' },
+                { color: '#DFFBEF', bgColor: '#5E9A75' },
+                { color: '#E3FEFE', bgColor: '#65A49E' },
+              ];
+              // const background = ['#24118A', '#7AA049', '#893227'];
+              return (
+                <>
+                  {index <= 1 ? (
+                    <div
+                      key={index}
+                      style={{
+                        height: 20,
+                        borderRadius: 4,
+                        // border: `1px solid ${colors[index]}`,
+                        padding: 4,
+                        backgroundColor: `${colors[index].color}`,
+                        paddingTop: 4,
+                        marginRight: 6,
+                        marginTop: 4,
+                        paddingBottom: 4,
+                        textAlign: 'center',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: `${colors[index].bgColor}`,
+                          fontSize: 10,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          textAlign: 'center',
+                          alignSelf: 'center',
+                        }}
+                      >
+                        {titleTruncate(division?.name ?? '-', 18)}
+                      </span>
+                    </div>
+                  ) : (
+                    <span
+                      style={{
+                        color: theme.text.primary,
+                        fontSize: 14,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {`+${data.division.length - 2}`}{' '}
+                    </span>
+                  )}
+                </>
+              );
+            })}
           </div>
         );
       },
@@ -822,19 +922,34 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   ];
 
   const requiredColumns = editIcon
-    ? columns.filter((x) =>
-        [
-          'sku-code',
-          'product-title',
-          'upc',
-          'base-uom',
-          'mrp',
-          'hsn-code',
-          'drug',
-          'molecule',
-          'edit',
-        ].includes(x.id)
-      )
+    ? theme.enableEdit
+      ? columns.filter((x) =>
+          [
+            'sku-code',
+            'product-title',
+            'upc',
+            'base-uom',
+            'mrp',
+            'hsn-code',
+            'drug',
+            'molecule',
+            'edit',
+            'division',
+          ].includes(x.id)
+        )
+      : columns.filter((x) =>
+          [
+            'sku-code',
+            'product-title',
+            'upc',
+            'base-uom',
+            'mrp',
+            'hsn-code',
+            'drug',
+            'molecule',
+            'division',
+          ].includes(x.id)
+        )
     : columns.filter((x) =>
         [
           'sku-code',
@@ -846,6 +961,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           'drug',
           'molecule',
           'addToCart',
+          'division',
         ].includes(x.id)
       );
 

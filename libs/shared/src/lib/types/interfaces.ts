@@ -157,6 +157,9 @@ export interface Theme {
     primary: string;
     secondary: string;
     teritiary: string;
+    divider: {
+      primary: string;
+    };
   };
   datepicker: {
     background: string;
@@ -232,6 +235,7 @@ export interface Theme {
     primary: string;
   };
   gradientFilter: object;
+  enableEdit: boolean;
   // background: {
   //   primary: string;
   //   secondary: string;

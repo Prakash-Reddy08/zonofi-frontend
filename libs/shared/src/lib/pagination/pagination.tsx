@@ -21,6 +21,7 @@ export interface PaginationProps {
   setPageNo?: (value: number) => void;
   lastPage: number;
   optionList?: DropDownOptions[];
+  enable?: boolean;
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -31,12 +32,21 @@ export const Pagination: React.FC<PaginationProps> = ({
   setPageNo,
   lastPage,
   optionList,
+  enable = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
     <View
-      style={[styles.container, { backgroundColor: theme.dropDown.background }]}
+      style={
+        enable
+          ? [
+              styles.container,
+              styles.enable,
+              { backgroundColor: theme.dropDown.background },
+            ]
+          : [styles.container]
+      }
     >
       {totalRecords !== 0 && (
         <>
@@ -77,22 +87,26 @@ export const Pagination: React.FC<PaginationProps> = ({
           >
             {`${startRecord} - ${endRecord} of ${totalRecords}`}
           </Text>
-          <View
-            style={{
-              width: 2,
-              height: hp(2.3),
-              backgroundColor: 'red',
-            }}
-          ></View>
-          <View
-            style={{
-              maxWidth: wp(12),
-              // height: hp(3.5),
-              justifyContent: 'center',
-            }}
-          >
-            <SelectDropDown optionList={optionList ?? []} height={10} />
-          </View>
+          {enable && (
+            <>
+              <View
+                style={{
+                  width: 2,
+                  height: hp(2.3),
+                  backgroundColor: theme.highlight.divider.primary,
+                }}
+              ></View>
+              <View
+                style={{
+                  maxWidth: wp(10),
+                  // height: hp(3.5),
+                  justifyContent: 'center',
+                }}
+              >
+                <SelectDropDown optionList={optionList ?? []} height={10} />
+              </View>
+            </>
+          )}
         </>
       )}
     </View>
@@ -103,10 +117,12 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: hp(4),
-    width: wp(30),
     borderRadius: 6,
+  },
+  enable: {
     justifyContent: 'space-around',
+    height: hp(4.2),
+    width: wp(20),
   },
   text: {
     fontSize: 14,
