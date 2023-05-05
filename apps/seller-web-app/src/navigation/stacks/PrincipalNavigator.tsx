@@ -80,36 +80,31 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="products"
-            // component={ProductsLayout}
             component={CommerceProducts}
             options={{
               header: () => <PrincipalHeader />,
             }}
           />
-          {!newOrderAppNeeded ? (
-            <Principal.Screen
-              name="order"
-              component={OrdersAppWebView}
-              initialParams={{
-                appId: 'ORDAPP01',
-                id: orderId[0]?.id,
-              }}
-              options={{
-                header: () => <PrincipalHeader />,
-              }}
-            />
-          ) : (
-            <Principal.Screen
-              name="orders"
-              component={CommerceOrderAppWebView}
-              initialParams={{
-                appId: 'ORDAPP01',
-              }}
-              options={{
-                header: () => <PrincipalHeader />,
-              }}
-            />
-          )}
+          <Principal.Screen
+            name="order"
+            component={OrdersAppWebView}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+          />
+          <Principal.Screen
+            name="orders"
+            component={CommerceOrderAppWebView}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+          />
           <Principal.Screen
             name="claims"
             component={ClaimsAppWebView}

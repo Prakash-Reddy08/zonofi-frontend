@@ -42,8 +42,15 @@ export const CommunicationWebAppScreen: React.FC = () => {
     } else if (channelsNav === 'claimsList') {
       // @ts-ignore
       navigation.navigate('principal', { screen: 'claims' });
+    } else if (channelsNav.includes('order')) {
+      const orderId = channelsNav.split('-')[1];
+      // @ts-ignore
+      navigation.navigate('principal', {
+        screen: 'orders',
+        params: { orderId: orderId },
+      });
     }
-    setShowTimeLine(channelsNav !== 'claim' && channelsNav !== 'order');
+    setShowTimeLine(channelsNav !== 'claim');
   }, [channelsNav]);
 
   return (
@@ -57,19 +64,7 @@ export const CommunicationWebAppScreen: React.FC = () => {
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: showTimeLine ? '60vw' : '95vw', zIndex: 999 }}>
-            {channelsNav === 'order' ? (
-              <CommerceWebApp
-                token={tokens}
-                clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                //@ts-ignore
-                transactionType={'C'}
-                inviteId={selectedPrincipal?.inviteId}
-                principalId={selectedPrincipal?.id}
-                principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-              />
-            ) : (
-              <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
-            )}
+            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
           </View>
           {showTimeLine && (
             <View

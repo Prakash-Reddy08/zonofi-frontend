@@ -47,7 +47,7 @@ const ClaimsAppWebView = () => {
   const [post, response] = useRegenerateTokenMutation();
 
   let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = route?.params?.id;
+  let claimId = route?.params?.claimId;
   let workspaceId = useAppSelector(getWorkspaceId);
 
   let inviteId = selectedPrincipal?.inviteId;
@@ -107,15 +107,13 @@ const ClaimsAppWebView = () => {
   const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
   // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
 
-  let payload = {};
-  payload = { ...payload, token: accessToken };
-  payload = {
-    ...payload,
+  let payload = {
+    token: accessToken,
     workspaceId:
       channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId,
+    inviteId: linkedWorkspace?.inviteId,
+    userWorkspaceId: workspaceId,
   };
-  payload = { ...payload, inviteId: linkedWorkspace?.inviteId };
-  payload = { ...payload, userWorkspaceId: workspaceId };
 
   const params = _pickBy(payload, _identity);
 
@@ -159,7 +157,7 @@ const ClaimsAppWebView = () => {
 
   let URL;
   URL = `${webviewUrl}`;
-  if (claimId || claimId !== 'null') {
+  if (claimId && claimId !== null) {
     URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${accessToken}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
