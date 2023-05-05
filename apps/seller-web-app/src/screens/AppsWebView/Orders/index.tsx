@@ -6,40 +6,36 @@ import {
   useIsFocused,
   useLinkTo,
   useNavigation,
+  useRoute,
 } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import IframeComm from 'react-iframe-comm';
-
-// removed seller store
-
 import {
   dispatch,
   store,
   getAllTokens,
   getAllChannels,
-  updateUserTokens,
   logOut,
   getWorkspaceId,
   getSelectedPrincipal,
   useAppSelector,
   getUser,
   getLinkedWorkspaces,
-  Api,
+  getRefreshToken,
+  getToken,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  AlertMessage,
-  PrincipalHeader,
-  SalesHeader,
-} from '@zonofi/seller-components';
-import { createUUID, envConfig } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/seller-components';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import { createUUID } from '@zonofi/seller-utilities';
+import { getConfigValue } from '@zonofi/shared';
 
-const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
-console.log('APPS_ENDPOINT', APPS_ENDPOINT);
+const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
-const OrdersAppWebView = (props) => {
+const OrdersAppWebView = () => {
+  const route = useRoute();
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
   const [webviewRoute, setWebviewRoute] = useState('/');
@@ -52,12 +48,10 @@ const OrdersAppWebView = (props) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const user = getUser();
   const linkedWorkspaceId = selectedPrincipal?.id;
-  const orderId = props?.route ? props?.route?.params?.id : props?.id;
+  const orderId = route ? route?.params?.id : id;
   const mode = 'new';
   const salesPage =
-    props?.route?.name === 'orders' || props?.route?.name === 'products'
-      ? true
-      : false;
+    route?.name === 'orders' || route?.name === 'products' ? true : false;
 
   console.log(salesPage, 'mooo');
   const channel = getAllChannels()?.find(
@@ -72,6 +66,9 @@ const OrdersAppWebView = (props) => {
   const [show, setShow] = useState(true);
   const [index, setIndex] = useState(1);
   const navigation = useNavigation();
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+  const [post, response] = useRegenerateTokenMutation();
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -101,7 +98,7 @@ const OrdersAppWebView = (props) => {
   }, [webviewRoute]);
 
   // useEffect(() => {
-  //   let downloaded = props?.downloadedFiles.filter((d) => {
+  //   let downloaded = downloadedFiles.filter((d) => {
   //     return d.id === downloadFileId;
   //   });
 
@@ -110,39 +107,48 @@ const OrdersAppWebView = (props) => {
   //   } else if (downloaded[0]?.status === 'F') {
   //     setIsLoading(false);
   //   }
-  // }, [props?.downloadedFiles]);
+  // }, [downloadedFiles]);
 
   const hardwareBackPress = () => {
     if (webviewRoute === '/') {
-      props.navigation.goBack();
+      navigation.goBack();
     } else {
       webviewRef.current.goBack();
     }
     return true;
   };
 
+  useEffect(() => {
+    if (response?.error) {
+      dispatch(logOut());
+      AlertMessage('ERROR', 'Too many active sessions found. Please relogin');
+    }
+  }, [response]);
+
   const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
   // const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
-  let payload = {};
-  payload.sellerWorkspaceId =
-    channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
+  let payload: any = {
+    token: accessToken,
+    sellerWorkspaceId:
+      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId,
+    transactionType: channelType === 'P' ? 'P' : 'S',
+  };
+
   if (channelType === 'P') {
-    payload.customerWorksapceId = linkedWorkspace?.clientWorkspaceId;
+    payload = {
+      ...payload,
+      customerWorksapceId: linkedWorkspace?.clientWorkspaceId ?? '',
+    };
   } else {
-    payload.customerGroupId = channel?.customerGroupId;
+    payload = { ...payload, customerGroupId: channel?.customerGroupId };
   }
-  payload.transactionType = channelType === 'P' ? 'P' : 'S';
-  if (salesPage) {
-    payload.transactionType = 'S';
-  }
-  payload.token = tokens.token;
 
   if (salesPage) {
     payload = {
       transactionType: 'S',
       sellerWorkspaceId: workspaceId,
-      token: token,
+      token: accessToken,
     };
   }
 
@@ -159,12 +165,12 @@ const OrdersAppWebView = (props) => {
     const data = event?.data;
     // console.log('onReceiveMessage', data);
     // if (data?.error) {
-    //   props.navigation.goBack();
+    //   navigation.goBack();
     // }
     // data?.route && setWebviewRoute(data.route);
     if (data?.goBack) {
-      if (props?.navigation) {
-        // props.navigation.goBack();
+      if (navigation) {
+        // navigation.goBack();
         // navigation.dispatch(state => {
         //   console.log("wqeqeqwewqewq", state);
         //   const routes = [{name: 'channels'}, ...state.routes];
@@ -181,7 +187,7 @@ const OrdersAppWebView = (props) => {
         linkTo(`/admin/channels/chat?channelID=${id}`);
       }
     }
-    // data?.goBack && props.navigation.goBack();
+    // data?.goBack && navigation.goBack();
     // data?.goBack && linkTo(`/admin/channels/chat?channelID=${id}`);
     if (data?.isDownload) {
       setIsDownload(true);
@@ -191,22 +197,9 @@ const OrdersAppWebView = (props) => {
     }
     if (data?.isUnauthorized) {
       setIsLoading(true);
-      Api.post('regenerate/token', tokens).then((res) => {
-        if (res?.status === 200) {
-          dispatch(
-            updateUserTokens({
-              token: res.data.token,
-              refreshToken: res.data.refreshToken,
-            })
-          );
-          setTimeout(() => setIsLoading(false), 2300);
-        } else if (res?.status === 401) {
-          dispatch(logOut());
-          AlertMessage(
-            'ERROR',
-            'Too many active sessions found. Please relogin'
-          );
-        }
+      post({
+        refreshToken: refreshToken,
+        token: accessToken,
       });
     }
     if (data?.modeType) {
@@ -229,7 +222,7 @@ const OrdersAppWebView = (props) => {
 
   let URL;
   if (orderId) {
-    URL = `${webviewUrl}?view=details&sellerWorkspaceId=${payload.sellerWorkspaceId}&orderId=${orderId}&token=${tokens.token}&isWeb=true&mode=${mode}`;
+    URL = `${webviewUrl}?view=details&sellerWorkspaceId=${payload.sellerWorkspaceId}&orderId=${orderId}&token=${accessToken}&isWeb=true&mode=${mode}`;
   } else {
     URL = `${webviewUrl}?${queryParams}&timeStamp=${timeStamp}&isWeb=true&mode=${mode}`;
   }
@@ -257,7 +250,7 @@ const OrdersAppWebView = (props) => {
       DocumentDownloaderWeb.downloadText(response.data, `${refId}.${type}`);
     }
     setIsLoading(false);
-    // props.downloadOrder({
+    // downloadOrder({
     //   id: refId,
     //   createdDate,
     //   status,
@@ -330,7 +323,7 @@ const styles = EStyleSheet.create({
 });
 
 // const mapStateToProps = ({}, props) => {
-//   let id = props.route?.params?.id ?? '';
+//   let id = route?.params?.id ?? '';
 //   let getPendingOrderDownloadTasks =
 //     downloadsOperations.getPendingOrderDownloadTasks(id);
 //   let downloadedFiles = downloadsOperations.getAllDownloads();
