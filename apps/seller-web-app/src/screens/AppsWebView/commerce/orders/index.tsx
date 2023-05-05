@@ -17,7 +17,7 @@ const CommerceOrderAppWebView: React.FC = () => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const route = useRoute();
+  const route = useRoute() as any;
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -47,16 +47,15 @@ const CommerceOrderAppWebView: React.FC = () => {
                   <CommerceWebApp
                     token={token}
                     clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                    //@ts-ignore
                     transactionType={route?.params?.salesPage ? 'S' : 'P'}
                     inviteId={selectedPrincipal?.inviteId}
                     principalId={selectedPrincipal?.id}
                     principalWorkspaceId={
-                      //@ts-ignore
                       route?.params?.salesPage
                         ? workspaceData?.id
                         : linkedWorkspace?.principalWorkspaceId
                     }
+                    orderId={route?.params?.orderId ?? ''}
                   />
                 </View>
               </Suspense>

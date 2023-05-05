@@ -5,7 +5,7 @@ import {
   dispatch,
   persistor,
   store,
-  updateLatestOrderId,
+  updateCurrentOrderId,
   updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -25,7 +25,7 @@ const App = ({
   orderId = '',
 }) => {
   React.useEffect(() => {
-    dispatch(updateLatestOrderId(orderId));
+    dispatch(updateCurrentOrderId(orderId));
   }, [orderId]);
 
   React.useEffect(() => {
