@@ -31,6 +31,10 @@ export const AppNavigator = () => {
           element={<OrderDetailsScreen />}
         />
         <Route
+          path={ROUTES.COMMUNICATION_ORDER_DETAILS}
+          element={<OrderDetailsScreen />}
+        />
+        <Route
           path={ROUTES.EMPTY_ORDERS_SCREEN}
           element={<EmptyOrderScreen />}
         />

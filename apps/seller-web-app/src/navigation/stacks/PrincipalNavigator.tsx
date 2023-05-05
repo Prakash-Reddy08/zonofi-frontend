@@ -104,7 +104,6 @@ const PrincipalsNavigator = () => {
               component={CommerceOrderAppWebView}
               initialParams={{
                 appId: 'ORDAPP01',
-                id: orderId[0]?.id,
               }}
               options={{
                 header: () => <PrincipalHeader />,
@@ -116,7 +115,6 @@ const PrincipalsNavigator = () => {
             component={ClaimsAppWebView}
             initialParams={{
               appId: 'CLMAPP01',
-              id: claimId[0]?.id,
             }}
             options={{
               header: () => <PrincipalHeader />,

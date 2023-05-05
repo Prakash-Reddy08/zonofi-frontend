@@ -101,7 +101,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
       setTotalCount(response.data?.totalCount);
-      setCustomerList(response.data?.records ?? []);
+      setCustomerList(response.data?.customers ?? []);
     }
   };
 

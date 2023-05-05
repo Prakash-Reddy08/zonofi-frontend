@@ -91,7 +91,7 @@ export const customersSlice = createSlice({
   initialState: initialCustomerState,
   reducers: {
     addCustomerList(state, action: PayloadAction<CustomerListResponse>) {
-      const customers = action.payload.records;
+      const customers = action.payload.customers;
       customers?.forEach((constomer) => {
         state.customers[constomer.id] = constomer;
       });
@@ -120,10 +120,10 @@ export const customersSlice = createSlice({
       state.isSelectAllCustomers = updatedCustomers.every(
         (x) => x.isSelected === true
       );
-      
+
       //@ts-ignore
       state.outStandingCustomers = updatedCustomers;
-      console.log('outStandingCustomers', state.outStandingCustomers)
+      console.log('outStandingCustomers', state.outStandingCustomers);
     },
     addRemindersData(state, action: PayloadAction<ReminderRecord[]>) {
       const data = action.payload;
@@ -143,7 +143,7 @@ export const customersSlice = createSlice({
     },
     getSearchedList(state, action: PayloadAction<CustomerListResponse>) {
       state.searchedCustomer = {};
-      const customers = action.payload.records;
+      const customers = action.payload.customers;
       customers?.forEach((customer) => {
         state.searchedCustomer[customer.id] = customer;
         state.customers[customer.id] = customer;
@@ -219,7 +219,7 @@ export const customersSlice = createSlice({
         : updateRemoved;
     },
     updateCustomerSelectionById(state, action) {
-      console.log('state', state)
+      console.log('state', state);
       const index = state.outStandingCustomers.findIndex(
         (x) => x.id === action.payload?.id
       );
@@ -315,14 +315,14 @@ export const customersSlice = createSlice({
       state.reminderPayload = initialCustomerState.reminderPayload;
     },
     addFilterCustomerList(state, action: PayloadAction<CustomerListResponse>) {
-      const customers = action.payload.records;
+      const customers = action.payload.customers;
       customers?.forEach((constomer) => {
         state.filterCustomerData[constomer.id] = constomer;
       });
     },
     filterSearchedList(state, action: PayloadAction<CustomerListResponse>) {
       state.filterSearchedCustomer = {};
-      const customers = action.payload.records;
+      const customers = action.payload.customers;
       customers?.forEach((customer) => {
         state.filterSearchedCustomer[customer.id] = customer;
       });
@@ -381,4 +381,4 @@ export const getInviteId = createSelector(
 export const getOutStandingCustomers = createSelector(
   getCustomersSliceState,
   (state) => state.outStandingCustomers
-)
+);

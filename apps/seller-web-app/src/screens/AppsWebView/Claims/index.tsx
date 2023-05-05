@@ -1,7 +1,4 @@
-/* eslint-disable prefer-const */
-//@ts-nocheck
-
-// removed seller store
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,33 +6,32 @@ import {
   useIsFocused,
   useLinkTo,
   useNavigation,
+  useRoute,
 } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
-import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
   dispatch,
   store,
-  getAllTokens,
   getAllChannels,
   logOut,
   getWorkspaceId,
   getSelectedPrincipalAccount,
   useAppSelector,
-  getUser,
   getLinkedWorkspaces,
-  Api,
   useRegenerateTokenMutation,
   getToken,
   getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { createUUID, envConfig } from '@zonofi/seller-helpers';
+import { getConfigValue } from '@zonofi/shared';
+import { createUUID } from '@zonofi/seller-utilities';
 
-const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
+const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
-const ClaimsAppWebView = (props) => {
+const ClaimsAppWebView = () => {
+  const route = useRoute();
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
   const [timeStamp, setTimeStamp] = useState('');
@@ -51,7 +47,7 @@ const ClaimsAppWebView = (props) => {
   const [post, response] = useRegenerateTokenMutation();
 
   let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.id;
+  let claimId = route?.params?.id;
   let workspaceId = useAppSelector(getWorkspaceId);
 
   let inviteId = selectedPrincipal?.inviteId;
@@ -99,14 +95,9 @@ const ClaimsAppWebView = (props) => {
     };
   }, [webviewRoute]);
 
-  const onChannelPress = (item) => {
-    props.navigation.setParams({ claimId: null });
-    linkTo(`/admin/channels/chat?channelID=${item.id}`);
-  };
-
   const hardwareBackPress = () => {
     if (webviewRoute === '/') {
-      props.navigation.goBack();
+      navigation.goBack();
     } else {
       webviewRef.current.goBack();
     }
@@ -117,11 +108,14 @@ const ClaimsAppWebView = (props) => {
   // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
 
   let payload = {};
-  payload.token = accessToken;
-  payload.workspaceId =
-    channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
-  payload.inviteId = linkedWorkspace?.inviteId;
-  payload.userWorkspaceId = workspaceId;
+  payload = { ...payload, token: accessToken };
+  payload = {
+    ...payload,
+    workspaceId:
+      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId,
+  };
+  payload = { ...payload, inviteId: linkedWorkspace?.inviteId };
+  payload = { ...payload, userWorkspaceId: workspaceId };
 
   const params = _pickBy(payload, _identity);
 
@@ -134,7 +128,7 @@ const ClaimsAppWebView = (props) => {
   const onReceiveMessage = (event) => {
     const data = event?.data;
     if (data?.goBack) {
-      if (props?.navigation) {
+      if (navigation) {
         window.history.back();
       } else {
         linkTo(`/admin/channels/chat?channelID=${id}`);
@@ -165,7 +159,7 @@ const ClaimsAppWebView = (props) => {
 
   let URL;
   URL = `${webviewUrl}`;
-  if (claimId && claimId !== 'null') {
+  if (claimId || claimId !== 'null') {
     URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${accessToken}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
