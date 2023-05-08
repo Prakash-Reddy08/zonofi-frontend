@@ -414,8 +414,7 @@ export interface PaymentSummaryDetailsList {
 }
 
 export interface CustomerSearchRecordsResponse {
-  customers: any;
-  records?: CustomerRecordsEntity[] | null;
+  customers?: CustomerRecordsEntity[] | null;
   totalCount: number;
   startRecord: number;
   endRecord: number;

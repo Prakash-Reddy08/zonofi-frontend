@@ -18,7 +18,6 @@ import {
   useRemoveCustomerFromCfaAndDivisionMutation,
   RemoveRequest,
 } from '@zonofi/seller-rtk-store';
-import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import SearchModal from '../search-modal/search-modal';
 
@@ -42,7 +41,7 @@ export interface CustomerData {
   mobile: string;
   divisions?: Division[];
 }
-
+let c = 0;
 export const CustomerList: React.FC<CustomerListProps> = ({
   data,
   isLoading,
@@ -63,11 +62,24 @@ export const CustomerList: React.FC<CustomerListProps> = ({
       setOpenModal(false);
     }
   }, [removeCustomerRes]);
-  const backGrounds = [colors.manatee.color];
+  const backGrounds = [
+    colors.colorVarient.varientA,
+    colors.colorVarient.varientC,
+    colors.colorVarient.varientD,
+    colors.colorVarient.varientE,
+    colors.colorVarient.varientF,
+    colors.colorVarient.varientG,
+    colors.colorVarient.varientH,
+    colors.colorVarient.varientI,
+    colors.colorVarient.varientJ,
+    colors.colorVarient.varientK,
+    colors.colorVarient.varientB,
+  ];
 
   const getTag = (mainText: string, truncate: number, styleType: number) => {
     const bgColor = backGrounds[hash(mainText, backGrounds.length)];
     const width = styleType === 0 ? 80 : 'auto';
+    c += 1;
     return (
       <View
         style={[
@@ -182,7 +194,6 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         if (data?.id === selectDivisionId) {
           maxLimit = data?.divisions ? data?.divisions?.length : 2;
         }
-        // const marginBottom = selectDivisionId === data?.id ? 37: 0;
         return (
           <>
             {data?.id === selectDivisionId && (
@@ -203,17 +214,6 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                 alignItems: 'flex-start',
               }}
             >
-              {/* {selectDivisionId === data?.id && (
-              <View
-                style={[
-                  styles.blur,
-                  {
-                    height: Dimensions.get('screen').height,
-                    width: Dimensions.get('screen').width,
-                  },
-                ]}
-              />
-            )} */}
               {data?.divisions && (
                 <View
                   style={{
@@ -224,12 +224,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                     width: 225,
                   }}
                 >
-                  <View
-
-                        style={[
-                          styles.container2,
-                        ]}
-                  >
+                  <View style={[styles.container2]}>
                     <View
                       style={{
                         flexDirection: 'row',
@@ -242,113 +237,59 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                         .slice(0, maxLimit)
                         .map((item) => getTag(item.name, 11, 0))}
                     </View>
-                    {data?.divisions.length > maxLimit && (
-                      // <View
-                      //   style={[
-                      //     styles.tagContainer,
-                      //     {
-                      //       backgroundColor: colors.transparent.color,
-                      //       borderColor: colors.transparent.color,
-                      //     },
-                      //   ]}
-                      // >
-                        <TouchableOpacity
-                          onPress={() => {
-                            setSelectDivisionId(
-                              selectDivisionId.length > 0 ? '' : data?.id
-                            );
-                            maxLimit = data?.divisions
-                              ? data?.divisions?.length
-                              : 2;
-                          }}
-                          style={styles.tagContainer2}
-                        >
-                          {selectDivisionId === data?.id ? (
-                            <Icon
-                              type={'antdesign'}
-                              name={'caretup'}
-                              size={16}
-                              color={colors.manatee.color}
-                            />
-                          ) : (
-                            <View
-                              style={[
-                                {
-                                  borderColor:
-                                    backGrounds[
-                                      hash(
-                                        `+ ${
-                                          data?.divisions.length - maxLimit
-                                        }`,
-                                        backGrounds.length
-                                      )
-                                    ],
-                                  borderStyle: 'solid',
-                                  borderWidth: 1,
-                                  borderRadius: 4,
-                                },
-                                
-                              ]}
-                            >
-                              <Text style={[styles.extraValue]}>
-                                {`+ ${data?.divisions.length - maxLimit}`}
-                              </Text>
-                            </View>
-                          )}
-                        </TouchableOpacity>
+                    {data?.divisions.length > 2 && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectDivisionId(
+                            selectDivisionId.length > 0 ? '' : data?.id
+                          );
+                          maxLimit = data?.divisions
+                            ? data?.divisions?.length
+                            : 2;
+                        }}
+                        style={styles.tagContainer2}
+                      >
+                        {selectDivisionId === data?.id ? (
+                          <Icon
+                            type={'antdesign'}
+                            name={'caretup'}
+                            size={16}
+                            color={colors.manatee.color}
+                          />
+                        ) : (
+                          <View
+                            style={[
+                              {
+                                borderColor: colors.manatee.color,
+                                borderStyle: 'solid',
+                                borderWidth: 1,
+                                borderRadius: 4,
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.extraValue]}>
+                              {`+ ${data?.divisions.length - maxLimit}`}
+                            </Text>
+                          </View>
+                        )}
+                      </TouchableOpacity>
                     )}
                   </View>
                   <View>
-                    <Popup
-                      ref={ref}
-                      trigger={
-                        <View>
-                          <Icon
-                            type="material"
-                            name="edit"
-                            size={24}
-                            color={colors.manatee.color}
-                          />
-                        </View>
-                      }
-                      on={['click']}
-                      position={[
-                        'bottom right',
-                        'bottom left',
-                        'bottom center',
-                      ]}
-                      arrowStyle={{ color: '#34353e' }}
-                      contentStyle={{ zIndex: 99999 }}
-                      closeOnEscape
-                      closeOnDocumentClick
+                    <TouchableOpacity
+                      onPress={() => {
+                        setSelectedId(data?.id);
+                        variant === 'cfa' && setOpenModal(true);
+                      }}
+                      style={{ marginLeft: 4 }}
                     >
-                      <TouchableOpacity
-                        onPress={() => {
-                          setSelectedId(data?.id);
-                          variant === 'cfa' && setOpenModal(true);
-                          ref?.current?.close();
-                        }}
-                      >
-                        <View
-                          style={{
-                            backgroundColor: '#34353e',
-                            paddingHorizontal: 20,
-                            paddingVertical: 10,
-                            width: 'auto',
-                          }}
-                        >
-                          <Text
-                            style={{
-                              color: 'white',
-                              fontSize: 14,
-                              fontFamily: 'Fira Sans',
-                            }}
-                          >
-                            Remove Customer
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    </Popup>
+                      <Icon
+                        type={'antdesign'}
+                        name={'delete'}
+                        size={17}
+                        color={colors.manatee.color}
+                      />
+                    </TouchableOpacity>
                     {selectedId === data?.id && (
                       <SearchModal
                         openModal={openModal}
@@ -425,7 +366,7 @@ const styles = StyleSheet.create({
   },
   tagContainer2: {
     minWidth: 25,
-    marginLeft: -4,
+    marginLeft: -7,
     justifyContent: 'center',
     alignItems: 'center',
   },
