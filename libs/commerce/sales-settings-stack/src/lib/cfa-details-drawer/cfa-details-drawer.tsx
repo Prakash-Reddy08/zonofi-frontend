@@ -318,12 +318,9 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
 
   useEffect(() => {
     if (
-      (selectedTab === 1 &&
-        assignCustomerToCfaAndDivisionResponse.isSuccess &&
-        assignCustomerToCfaAndDivisionResponse.data) ||
-      (selectedTab === 2 &&
-        assignTeamMemberResponse.isSuccess &&
-        assignTeamMemberResponse.data)
+      selectedTab === 1 &&
+      assignCustomerToCfaAndDivisionResponse.isSuccess &&
+      assignCustomerToCfaAndDivisionResponse.data
     ) {
       setOpenModal(false);
     }
@@ -350,8 +347,39 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+      onClose();
     }
-  }, [assignCustomerToCfaAndDivisionResponse, assignTeamMemberResponse]);
+  }, [assignCustomerToCfaAndDivisionResponse]);
+
+  useEffect(() => {
+    if (
+      selectedTab === 2 &&
+      assignTeamMemberResponse.isSuccess &&
+      assignTeamMemberResponse.data
+    ) {
+      setOpenTMModal(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Team member created successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      onClose();
+    } else if (assignTeamMemberResponse?.isError) {
+      setOpenTMModal(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error creating team member',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      onClose();
+    }
+  }, [assignTeamMemberResponse]);
 
   const getButtonDetails = () => {
     switch (selectedTab) {
@@ -382,7 +410,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       case 2:
         return {
           buttonText: 'Add Team Member',
-          onPress: () => setOpenModal(true),
+          onPress: () => setOpenTMModal(true),
         };
       default:
         return {
@@ -453,7 +481,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         onClose={() => setOpenTMModal(false)}
         variant={'team-member'}
         onSubmit={onSubmitTM}
-        multiSelect={true}
+        multiSelect={false}
       />
       <CustomerModal
         openModal={openModal}
