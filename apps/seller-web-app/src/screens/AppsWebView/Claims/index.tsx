@@ -104,8 +104,8 @@ const ClaimsAppWebView = () => {
     return true;
   };
 
-  // const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
-  const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
+  const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
+  // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
 
   let payload = {
     token: accessToken,
