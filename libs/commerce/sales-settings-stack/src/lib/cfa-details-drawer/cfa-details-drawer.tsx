@@ -36,6 +36,7 @@ import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
 import CustomerModal, {selected} from '../customer-modal/customer-modal';
 import SearchModal, { ListItem } from '../search-modal/search-modal';
+
 import TeamMemberList, {
   TeamMemberData,
 } from '../team-member-list/team-member-list';
@@ -69,7 +70,6 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [editable, setEditable] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [openModal, setOpenModal] = useState(false);
-  const [selectDivisionModal, setSelectDivisionModal] = useState(false);
   const [fetch, response] = useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [details, setDetails] = useState<CfaUpdateRequest>(emptyState);
@@ -294,11 +294,6 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     }
   }, [createResponse]);
 
-  const onContinue = (id: string) => {
-    setCustomerId(id);
-    setSelectDivisionModal(true);
-    setOpenModal(false)
-  };
 
   const onSubmit = (listItem: selected) => {
     if (selectedTab === 1) {
@@ -332,13 +327,31 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         assignTeamMemberResponse.data)
     ) {
       setOpenModal(false);
-      setSelectDivisionModal(false);
     }
     if (assignCustomerToCfaAndDivisionResponse.isSuccess) {
       fetchCfaAndDivisionCustomers({
         workspaceId: workspaceId,
         fullFillmentLocationId: locationId,
       })
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Customer created successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      onClose()
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error creating customer',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
+
     }
   }, [assignCustomerToCfaAndDivisionResponse, assignTeamMemberResponse]);
 
