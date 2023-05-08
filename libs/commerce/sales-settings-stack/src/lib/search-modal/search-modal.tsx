@@ -78,7 +78,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     fetchDivisions({ workspaceId: workspaceId });
   }, [searchKey, workspaceId]);
 
-  console.log('customers47', customersResponse?.data)
 
   useEffect(() => {
     if (

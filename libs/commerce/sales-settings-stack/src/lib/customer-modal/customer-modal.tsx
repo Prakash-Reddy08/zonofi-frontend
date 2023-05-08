@@ -74,6 +74,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const [cfaCustomerDivisionList, setCfaCustomerDivisionList] = useState<
     ListItems[]
   >([]);
+  const [currentCustomers, setCurrentCustomers] = useState<DropDownOptions[]>([])
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
@@ -103,7 +104,22 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         setErrorMsg('');
       }
     });
+    
   }, [selectedCustomerDivision]);
+
+  useEffect(() => {
+    const customerIds = [...cfaCustomerDivisionList.map((x) => x.customerId),
+      selectedCustomerDivision?.map((x) => x.customerId)
+    ];
+      const customers = customerList?.filter((x) => !customerIds?.includes(x.id));
+      setCurrentCustomers(customers)
+  },[cfaCustomerDivisionList, selectedCustomerDivision])
+
+  console.log('customers47', currentCustomers)
+
+  useEffect(() => {
+    currentCustomers?.length > 0 && setErrorMsg('');
+  },[currentCustomers])
 
   useEffect(() => {
     if (removeCustomerRes?.isSuccess) {
@@ -453,16 +469,20 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             <TouchableOpacity
               style={{ flexDirection: 'row', justifyContent: 'flex-end' }}
               onPress={() => {
-                setCfaCustomerDivisionList([
-                  ...cfaCustomerDivisionList,
-                  {
-                    id: v4(),
-                    customerId: '',
-                    mainText: '',
-                    divisions: [{ id: '', mainText: '' }],
-                  },
-                ]);
-              }}
+                if (currentCustomers.length > 0) {
+                  setCfaCustomerDivisionList([
+                    ...cfaCustomerDivisionList,
+                    {
+                      id: v4(),
+                      customerId: '',
+                      mainText: '',
+                      divisions: [{ id: '', mainText: '' }],
+                    },
+                  ]);
+                } else {
+                  setErrorMsg('No customers to Add');
+                }
+              }} 
             >
               <Text style={styles.errorMsg}>Add New Customer</Text>
             </TouchableOpacity>

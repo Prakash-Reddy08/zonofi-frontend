@@ -34,7 +34,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
-import CustomerModal, {selected} from '../customer-modal/customer-modal';
+import CustomerModal, { selected } from '../customer-modal/customer-modal';
 import SearchModal, { ListItem } from '../search-modal/search-modal';
 
 import TeamMemberList, {
@@ -81,7 +81,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [customerData, setCustomersData] = useState<CustomerData[]>([]);
   const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
   const [customerId, setCustomerId] = useState('');
-  const [openTMModal, setOpenTMModal] = useState(false)
+  const [openTMModal, setOpenTMModal] = useState(false);
 
   const [
     assignCustomerToCfaAndDivision,
@@ -294,7 +294,6 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     }
   }, [createResponse]);
 
-
   const onSubmit = (listItem: selected) => {
     if (selectedTab === 1) {
       assignCustomerToCfaAndDivision({
@@ -315,7 +314,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         isDefault: true,
       });
     }
-  }
+  };
 
   useEffect(() => {
     if (
@@ -332,7 +331,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       fetchCfaAndDivisionCustomers({
         workspaceId: workspaceId,
         fullFillmentLocationId: locationId,
-      })
+      });
       dispatch(
         showToast({
           canDisplay: true,
@@ -341,8 +340,8 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      onClose()
-    } else if (assignCustomerToCfaAndDivisionResponse?.isError){
+      onClose();
+    } else if (assignCustomerToCfaAndDivisionResponse?.isError) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -351,7 +350,6 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
-
     }
   }, [assignCustomerToCfaAndDivisionResponse, assignTeamMemberResponse]);
 
@@ -461,7 +459,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         openModal={openModal}
         onClose={() => setOpenModal(false)}
         onSubmit={onSubmit}
-        locationId={locationId}      
+        locationId={locationId}
       />
     </Modal>
   );
@@ -485,7 +483,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  button: { paddingHorizontal: '2%', paddingVertical: '1%', marginTop: -14 },
   divider: {
     backgroundColor: colors.davysGrey.primary,
     height: 1,
