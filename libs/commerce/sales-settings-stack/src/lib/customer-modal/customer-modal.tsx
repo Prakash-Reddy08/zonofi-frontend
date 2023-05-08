@@ -85,17 +85,12 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const ref = useRef() as any;
   const [errorMsg, setErrorMsg] = useState('');
 
-
-  
-  
   useEffect(() => {
     fetchCustomers({
       workspaceId: workspaceId,
       searchKey: searchKey,
     });
   }, [searchKey, workspaceId]);
-
-
 
   useEffect(() => {
     selectedCustomerDivision?.forEach((x) => {
@@ -152,9 +147,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           };
         }
       );
-      // const customerIds = data.map(x => x.customerId)
-      // const newCustomerList = customerList?.filter(x => !customerIds?.includes(x.id))
-      // setCustomerList(newCustomerList)
+
       if (cfaAndDivisionCustomersRes?.data.customers?.length === 0) {
         setCfaCustomerDivisionList([
           {
@@ -305,7 +298,16 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       setCfaCustomerDivisionList(newcfaCustomerDivisionList);
     };
 
-    console.log('selectedCustomerDivision', selectedCustomerDivision)
+    let customers = customerList;
+    if (listItem?.customerId === '') {
+      let customerIds =  cfaCustomerDivisionList.map(x => x.customerId)
+      selectedCustomerDivision?.forEach((x) => {
+        if (x.id !== listItem?.id) {
+          customerIds = [...customerIds, x.customerId] 
+        }
+      })
+      customers = customerList?.filter(x => !customerIds?.includes(x.id))
+    }
 
     return (
       <View style={styles.listContainer}>
@@ -364,7 +366,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           onSelect={(customerId) =>
             onSelectedCustomer({ id: listItem.id, customerId: customerId })
           }
-          optionList={customerList}
+          optionList={customers}
           initialValue={
             listItem?.customerId
               ? [{ id: listItem?.customerId, mainText: listItem.mainText }]
