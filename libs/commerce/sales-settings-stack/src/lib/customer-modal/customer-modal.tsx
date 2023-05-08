@@ -6,8 +6,10 @@ import {
   useAppSelector,
   useLazyGetCfaAndDivisionCustomersQuery,
   useRemoveCustomerFromCfaAndDivisionMutation,
+  showToast,
+  dispatch
 } from '@zonofi/seller-rtk-store';
-import { Button, colors, fontConfig } from '@zonofi/shared';
+import { Button, ErrorVariants, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -83,12 +85,16 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const ref = useRef() as any;
   const [errorMsg, setErrorMsg] = useState('');
 
+
+  
+  
   useEffect(() => {
     fetchCustomers({
       workspaceId: workspaceId,
       searchKey: searchKey,
     });
   }, [searchKey, workspaceId]);
+
 
 
   useEffect(() => {
@@ -103,6 +109,19 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       }
     }) 
   },[selectedCustomerDivision])
+
+  useEffect(() => {
+    if (removeCustomerRes?.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Customer removed successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  },[removeCustomerRes])
 
   useEffect(() => {
     fetchCfaAndDivisionCustomers({
@@ -133,6 +152,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           };
         }
       );
+      // const customerIds = data.map(x => x.customerId)
+      // const newCustomerList = customerList?.filter(x => !customerIds?.includes(x.id))
+      // setCustomerList(newCustomerList)
       if (cfaAndDivisionCustomersRes?.data.customers?.length === 0) {
         setCfaCustomerDivisionList([
           {
@@ -224,7 +246,6 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       })
       //@ts-ignore
       const value: selected[] = newList.filter(i => !_.isUndefined(i.customerId));
-      console.log('isIncludes', value)
       newSelectedCustomerDivision = [...selectedCustomerDivision, ...value];
     } else {
       const selectedDivision = cfaCustomerDivisionList?.filter((x) =>  x.id === obj.id)[0];
