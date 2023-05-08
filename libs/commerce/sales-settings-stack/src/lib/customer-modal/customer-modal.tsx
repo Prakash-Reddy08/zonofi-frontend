@@ -173,15 +173,27 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     }
   }, [divisionsResponse]);
 
+  const removeDivision = (id: string, customerId: string) => {
+    const divisionId = divisionsResponse.data?.divisions.filter(x => x.code === id)[0].id
+    removeCustomer({
+      divisionId: divisionId ? divisionId : '',
+      customerId: customerId ?? '',
+      fulfillmentLocationId: locationId,
+    });
+  }
+
   const onSelecteDivision = (obj: selectedDivision) => {
     let newSelectedCustomerDivision:selected[] = []
     const isEntitiyIncludes = selectedCustomerDivision?.some(x => x.id === obj.id)
-    const isIncludes = cfaCustomerDivisionList?.filter(x => x.id === obj.id)[0].divisions?.length > 0
+    const entity = cfaCustomerDivisionList?.filter(x => x.id === obj.id)[0]
+    
+
     if (isEntitiyIncludes) {
       newSelectedCustomerDivision = selectedCustomerDivision?.map((x) => {
         if (x.id === obj.id) {
           let newDivisionIds: string[];
           if (x.divisionIds.includes(obj.divisionId)) {
+            removeDivision(obj?.divisionId, x.customerId)
             newDivisionIds = x.divisionIds.filter((y) => y !== obj.divisionId);
           } else {
             newDivisionIds = [...x.divisionIds, obj.divisionId];
@@ -191,11 +203,12 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           return x;
         }
       });
-    } else if (isIncludes) {
+    } else if (entity?.divisions?.length > 0 && !isEntitiyIncludes) {
       const newList = cfaCustomerDivisionList?.map((x) => {
         if (x.id === obj.id) {
           let newDivisionIds: string[];
           if (x.divisions.some(y => y.id === obj.divisionId)) {
+            removeDivision(obj?.divisionId, x.customerId)
             newDivisionIds = x.divisions.filter((y) => y.id !== obj.divisionId).map(z => z.id);
           } else {
             newDivisionIds = [...x.divisions.map(s => s.id), obj.divisionId];
@@ -209,10 +222,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           return {};
         }
       })
-      console.log('isIncludes', newList)
       //@ts-ignore
       const value: selected[] = newList.filter(i => !_.isUndefined(i.customerId));
-      setSelectedCustomerDivision([...selectedCustomerDivision, ...value]);
+      console.log('isIncludes', value)
+      newSelectedCustomerDivision = [...selectedCustomerDivision, ...value];
     } else {
       const selectedDivision = cfaCustomerDivisionList?.filter((x) =>  x.id === obj.id)[0];
       newSelectedCustomerDivision = [...selectedCustomerDivision, 
