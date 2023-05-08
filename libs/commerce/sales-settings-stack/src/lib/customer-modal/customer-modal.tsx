@@ -74,7 +74,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const [cfaCustomerDivisionList, setCfaCustomerDivisionList] = useState<
     ListItems[]
   >([]);
-  const [currentCustomers, setCurrentCustomers] = useState<DropDownOptions[]>([])
+  const [currentCustomers, setCurrentCustomers] = useState<DropDownOptions[]>(
+    []
+  );
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
@@ -104,22 +106,21 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         setErrorMsg('');
       }
     });
-    
   }, [selectedCustomerDivision]);
 
   useEffect(() => {
-    const customerIds = [...cfaCustomerDivisionList.map((x) => x.customerId),
-      selectedCustomerDivision?.map((x) => x.customerId)
-    ];
-      const customers = customerList?.filter((x) => !customerIds?.includes(x.id));
-      setCurrentCustomers(customers)
-  },[cfaCustomerDivisionList, selectedCustomerDivision])
+    const customerIds = [
+      ...cfaCustomerDivisionList.map((x) => x.customerId),
+      selectedCustomerDivision?.map((x) => x.customerId),
+    ].flat(1);
+    const customers = customerList?.filter((x) => !customerIds?.includes(x.id));
 
-  console.log('customers47', currentCustomers)
+    setCurrentCustomers(customers);
+  }, [cfaCustomerDivisionList, selectedCustomerDivision]);
 
   useEffect(() => {
     currentCustomers?.length > 0 && setErrorMsg('');
-  },[currentCustomers])
+  }, [currentCustomers]);
 
   useEffect(() => {
     if (removeCustomerRes?.isSuccess) {
@@ -340,6 +341,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         }
       });
       customers = customerList?.filter((x) => !customerIds?.includes(x.id));
+      // setCurrentCustomers(customers)
     }
 
     return (
@@ -449,12 +451,23 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               />
             </TouchableOpacity>
           </View>
+          {cfaCustomerDivisionList?.length % 2 === 0 && (
+            <View style={{ position: 'absolute', left: 1800 }}>
+              <SelectDropDown
+                title={'Divisions'}
+                onSelect={() => {}}
+                optionList={divisionsList}
+                multiSelect={true}
+                enableSearch={true}
+              />
+            </View>
+          )}
           <Text style={styles.text}>Select customer and map the divisions</Text>
           <View style={styles.dataContainer}>
             <ScrollView
               ref={scrollViewRef}
               onContentSizeChange={() =>
-                scrollViewRef.current.scrollToEnd({ animated: true })
+                scrollViewRef?.current?.scrollToEnd({ animated: true })
               }
               style={{
                 maxHeight: 125 * 4.2,
@@ -469,7 +482,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             <TouchableOpacity
               style={{ flexDirection: 'row', justifyContent: 'flex-end' }}
               onPress={() => {
-                if (currentCustomers.length > 0) {
+                if (
+                  currentCustomers.length > 0 &&
+                  customerList?.length > cfaCustomerDivisionList?.length
+                ) {
                   setCfaCustomerDivisionList([
                     ...cfaCustomerDivisionList,
                     {
@@ -480,9 +496,13 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     },
                   ]);
                 } else {
-                  setErrorMsg('No customers to Add');
+                  if (currentCustomers.length === 0) {
+                    setErrorMsg('No customers to Add');
+                  } else {
+                    setErrorMsg('Please select customer');
+                  }
                 }
-              }} 
+              }}
             >
               <Text style={styles.errorMsg}>Add New Customer</Text>
             </TouchableOpacity>
@@ -502,6 +522,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                   if (x.divisionIds.length === 0) {
                     setErrorMsg('Please select division');
                   } else {
+                    setErrorMsg('');
                     onSubmit(x);
                   }
                 });

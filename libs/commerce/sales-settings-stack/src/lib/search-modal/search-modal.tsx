@@ -6,7 +6,7 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { Button, CheckListItem, colors, fontConfig } from '@zonofi/shared';
+import { Button, CheckListItem, SelectDropDown, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState, useEffect } from 'react';
 import {
