@@ -7,7 +7,7 @@ import {
   useLazyGetCfaAndDivisionCustomersQuery,
   useRemoveCustomerFromCfaAndDivisionMutation,
   showToast,
-  dispatch
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { Button, ErrorVariants, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
@@ -95,15 +95,15 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   useEffect(() => {
     selectedCustomerDivision?.forEach((x) => {
       if (x.customerId !== '' && x.divisionIds?.length > 0) {
-        setErrorMsg('')
+        setErrorMsg('');
       }
-    })
+    });
     cfaCustomerDivisionList.forEach((x) => {
       if (x.customerId === '') {
-        setErrorMsg('')
+        setErrorMsg('');
       }
-    }) 
-  },[selectedCustomerDivision])
+    });
+  }, [selectedCustomerDivision]);
 
   useEffect(() => {
     if (removeCustomerRes?.isSuccess) {
@@ -116,7 +116,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         })
       );
     }
-  },[removeCustomerRes])
+  }, [removeCustomerRes]);
 
   useEffect(() => {
     fetchCfaAndDivisionCustomers({
@@ -155,12 +155,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             customerId: '',
             mainText: '',
             divisions: [{ id: '', mainText: '' }],
-          }
-        ])
+          },
+        ]);
       } else {
         setCfaCustomerDivisionList(data);
       }
-      
     }
   }, [cfaAndDivisionCustomersRes]);
 
@@ -189,26 +188,29 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   }, [divisionsResponse]);
 
   const removeDivision = (id: string, customerId: string) => {
-    const divisionId = divisionsResponse.data?.divisions.filter(x => x.code === id)[0].id
+    const divisionId = divisionsResponse.data?.divisions.filter(
+      (x) => x.code === id
+    )[0].id;
     removeCustomer({
       divisionId: divisionId ? divisionId : '',
       customerId: customerId ?? '',
       fulfillmentLocationId: locationId,
     });
-  }
+  };
 
   const onSelecteDivision = (obj: selectedDivision) => {
-    let newSelectedCustomerDivision:selected[] = []
-    const isEntitiyIncludes = selectedCustomerDivision?.some(x => x.id === obj.id)
-    const entity = cfaCustomerDivisionList?.filter(x => x.id === obj.id)[0]
-    
+    let newSelectedCustomerDivision: selected[] = [];
+    const isEntitiyIncludes = selectedCustomerDivision?.some(
+      (x) => x.id === obj.id
+    );
+    const entity = cfaCustomerDivisionList?.filter((x) => x.id === obj.id)[0];
 
     if (isEntitiyIncludes) {
       newSelectedCustomerDivision = selectedCustomerDivision?.map((x) => {
         if (x.id === obj.id) {
           let newDivisionIds: string[];
           if (x.divisionIds.includes(obj.divisionId)) {
-            removeDivision(obj?.divisionId, x.customerId)
+            removeDivision(obj?.divisionId, x.customerId);
             newDivisionIds = x.divisionIds.filter((y) => y !== obj.divisionId);
           } else {
             newDivisionIds = [...x.divisionIds, obj.divisionId];
@@ -222,60 +224,75 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       const newList = cfaCustomerDivisionList?.map((x) => {
         if (x.id === obj.id) {
           let newDivisionIds: string[];
-          if (x.divisions.some(y => y.id === obj.divisionId)) {
-            removeDivision(obj?.divisionId, x.customerId)
-            newDivisionIds = x.divisions.filter((y) => y.id !== obj.divisionId).map(z => z.id);
+          if (x.divisions.some((y) => y.id === obj.divisionId)) {
+            removeDivision(obj?.divisionId, x.customerId);
+            newDivisionIds = x.divisions
+              .filter((y) => y.id !== obj.divisionId)
+              .map((z) => z.id);
           } else {
-            newDivisionIds = [...x.divisions.map(s => s.id), obj.divisionId];
+            newDivisionIds = [...x.divisions.map((s) => s.id), obj.divisionId];
           }
-          return { 
+          return {
             id: x.id,
             customerId: x.customerId,
-            divisionIds: newDivisionIds 
+            divisionIds: newDivisionIds,
           };
         } else {
           return {};
         }
-      })
+      });
       //@ts-ignore
-      const value: selected[] = newList.filter(i => !_.isUndefined(i.customerId));
+      const value: selected[] = newList.filter(
+        (i) => !_.isUndefined(i.customerId)
+      );
       newSelectedCustomerDivision = [...selectedCustomerDivision, ...value];
     } else {
-      const selectedDivision = cfaCustomerDivisionList?.filter((x) =>  x.id === obj.id)[0];
-      newSelectedCustomerDivision = [...selectedCustomerDivision, 
+      const selectedDivision = cfaCustomerDivisionList?.filter(
+        (x) => x.id === obj.id
+      )[0];
+      newSelectedCustomerDivision = [
+        ...selectedCustomerDivision,
         {
           id: obj?.id,
-          customerId: selectedDivision?.customerId ? selectedDivision?.customerId : '',
+          customerId: selectedDivision?.customerId
+            ? selectedDivision?.customerId
+            : '',
           divisionIds: [obj.divisionId],
-        }]
+        },
+      ];
     }
     setSelectedCustomerDivision(newSelectedCustomerDivision);
   };
 
   const onSelectedCustomer = (obj: selectedCustomer) => {
-    const isIncludes = selectedCustomerDivision?.some(x => x.customerId === obj.customerId)
-    let newSelectedCustomerDivision:selected[] = []
+    const isIncludes = selectedCustomerDivision?.some(
+      (x) => x.customerId === obj.customerId
+    );
+    let newSelectedCustomerDivision: selected[] = [];
     if (!isIncludes) {
-      const isEntityPresent = selectedCustomerDivision?.some(x => x.id === obj.id)
+      const isEntityPresent = selectedCustomerDivision?.some(
+        (x) => x.id === obj.id
+      );
       if (isEntityPresent) {
-        newSelectedCustomerDivision = selectedCustomerDivision?.map(x => {
+        newSelectedCustomerDivision = selectedCustomerDivision?.map((x) => {
           if (x.id === obj.id) {
-            return {...x, customerId: obj.customerId}
+            return { ...x, customerId: obj.customerId };
           } else {
-            return x
+            return x;
           }
-        })
+        });
       } else {
-        newSelectedCustomerDivision = [...selectedCustomerDivision, 
+        newSelectedCustomerDivision = [
+          ...selectedCustomerDivision,
           {
             id: obj?.id,
             customerId: obj?.customerId,
             divisionIds: [],
-        }]
+          },
+        ];
       }
       setSelectedCustomerDivision(newSelectedCustomerDivision);
     }
-    
   };
 
   const renderCustomerDetails = (listItem: ListItems, index: number) => {
@@ -300,13 +317,13 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
     let customers = customerList;
     if (listItem?.customerId === '') {
-      let customerIds =  cfaCustomerDivisionList.map(x => x.customerId)
+      let customerIds = cfaCustomerDivisionList.map((x) => x.customerId);
       selectedCustomerDivision?.forEach((x) => {
         if (x.id !== listItem?.id) {
-          customerIds = [...customerIds, x.customerId] 
+          customerIds = [...customerIds, x.customerId];
         }
-      })
-      customers = customerList?.filter(x => !customerIds?.includes(x.id))
+      });
+      customers = customerList?.filter((x) => !customerIds?.includes(x.id));
     }
 
     return (
@@ -384,7 +401,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           multiSelect={true}
           enableSearch={true}
           maxLimit={3}
-          initialValue={listItem?.divisions[0]?.id ? listItem?.divisions: null}
+          initialValue={listItem?.divisions[0]?.id ? listItem?.divisions : null}
         />
         <View style={{ height: 20 }} />
       </View>
@@ -397,9 +414,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       transparent
       visible={openModal}
       onDismiss={() => {
-        onClose()
-        setSelectedCustomerDivision([])
-        setErrorMsg('')
+        onClose();
+        setSelectedCustomerDivision([]);
+        setErrorMsg('');
       }}
     >
       <View style={styles.blur} />
@@ -428,10 +445,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 height: 700,
               }}
             >
-              {cfaCustomerDivisionList.length > 0
-                && cfaCustomerDivisionList.map((item, index) =>
-                    renderCustomerDetails(item, index + 1)
-              )}
+              {cfaCustomerDivisionList.length > 0 &&
+                cfaCustomerDivisionList.map((item, index) =>
+                  renderCustomerDetails(item, index + 1)
+                )}
             </ScrollView>
             <TouchableOpacity
               style={{ flexDirection: 'row', justifyContent: 'flex-end' }}
@@ -458,20 +475,20 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               onPress={() => {
                 cfaCustomerDivisionList.forEach((x) => {
                   if (x.customerId === '') {
-                    setErrorMsg('Please select customer')
+                    setErrorMsg('Please select customer');
                   }
-                }) 
+                });
                 selectedCustomerDivision.forEach((x) => {
                   if (x.divisionIds.length === 0) {
-                    setErrorMsg('Please select division')
+                    setErrorMsg('Please select division');
                   } else {
-                    onSubmit(x)
+                    onSubmit(x);
                   }
-                })
+                });
               }}
             />
-            <View style={{height: 15}}>
-            <Text style={styles.errorMsg}>{errorMsg}</Text>
+            <View style={{ height: 15 }}>
+              <Text style={styles.errorMsg}>{errorMsg}</Text>
             </View>
           </View>
         </View>
@@ -619,7 +636,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#ce4837',
     fontFamily: 'Fira Sans',
-    
   },
 });
 
