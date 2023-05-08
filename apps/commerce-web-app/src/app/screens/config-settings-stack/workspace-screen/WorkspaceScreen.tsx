@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { Text, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
@@ -13,138 +12,31 @@ import {
   useLazyGetConfigDetailsQuery,
   ConfigModule,
 } from '@zonofi/seller-rtk-store';
-=======
-import { Text, View} from 'react-native'
-import React, {useState} from 'react'
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared'
->>>>>>> 70c45a484 (config)
 
 import {
   ConfigSettingsHeader,
   WorkspaceList,
   ConfigSettingsDrawer,
-<<<<<<< HEAD
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
 interface workspaceData {
   id: string;
-=======
-} from '@zonofi/commerce-sales-settings-stack'
-interface Data {
-  id: string;
-  workspace: string;
-  totalMembers: number;
->>>>>>> 70c45a484 (config)
   moduleName: string;
   activeSettings: string;
   lastUpdated: string;
 }
 
-<<<<<<< HEAD
 interface Selected {
   id: string;
   title: string;
 }
 
 let workspaceData: workspaceData[] = [];
-=======
-const DummyData: Data[] = [
-  {
-    id: '1',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '2',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '3',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '4',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '5',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '6',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '7',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '8',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '9',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '10',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '11',
-    workspace: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  }
-]
->>>>>>> 70c45a484 (config)
 
 export const WorkspaceScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
-<<<<<<< HEAD
   const [isLoading, setIsLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -246,33 +138,6 @@ export const WorkspaceScreen: React.FC = () => {
       workspaceId: workspaceId,
     });
   }, []);
-=======
-  const [isLoading, setIsLoading] = useState(false)
-  const [searchText, setSearchText] = useState('')
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [selectedFilter, setSelectedFilter] = useState('')
-  const filterData = ['filter1', 'filter2', 'filter3']
-  const [data, setData] = useState(DummyData)
-  const [selectedData, setSelectedData] = useState<Data>()
-
-  const onOpenDrawer = (data: Data) => {
-    setSelectedId(data.id);
-    setOpen(true);
-    setSelectedData(data)
-  };
-
-  const onCloseDrawer = () => {
-    setOpen(false);
-  }
-
-  React.useEffect(() => {
-    const filteredData = DummyData.filter((x) => 
-    x.workspace.toLowerCase().replace(' ','').includes(searchText))
-    const newData = filterData?.length === 0 ? data : filteredData
-    setData(newData)
-  },[searchText])
->>>>>>> 70c45a484 (config)
 
   return (
     <LinearGradientCard
@@ -287,11 +152,7 @@ export const WorkspaceScreen: React.FC = () => {
         </View>
       ) : (
         <>
-<<<<<<< HEAD
           <ConfigSettingsHeader
-=======
-          <ConfigSettingsHeader 
->>>>>>> 70c45a484 (config)
             title={'Workspace'}
             setSearchText={setSearchText}
             searchText={searchText}
@@ -303,7 +164,6 @@ export const WorkspaceScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-<<<<<<< HEAD
           <WorkspaceList
             data={
               filteredData?.length > 0
@@ -313,31 +173,16 @@ export const WorkspaceScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
           />
           <ConfigSettingsDrawer
-=======
-          <WorkspaceList data={data} onOpenDrawer={onOpenDrawer} />
-          <ConfigSettingsDrawer 
->>>>>>> 70c45a484 (config)
             open={open}
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-<<<<<<< HEAD
             hierarchy={Hierarchy.WORKSPACE}
-=======
-            selectedTab={'workspace'}
->>>>>>> 70c45a484 (config)
           />
         </>
       )}
     </LinearGradientCard>
-<<<<<<< HEAD
   );
 };
 
 export default WorkspaceScreen;
-=======
-  )
-}
-
-export default WorkspaceScreen
->>>>>>> 70c45a484 (config)

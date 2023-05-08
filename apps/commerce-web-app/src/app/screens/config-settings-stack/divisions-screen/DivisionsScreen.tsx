@@ -1,5 +1,4 @@
 import { Text, View } from 'react-native';
-<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import {
@@ -9,131 +8,27 @@ import {
   Hierarchy,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-=======
-import React, { useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
->>>>>>> 70c45a484 (config)
 
 import {
   ConfigSettingsHeader,
   DivisionsList,
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
-<<<<<<< HEAD
 import moment from 'moment';
 import _ from 'lodash';
 interface DivisionData {
   id: string;
   division: string;
-=======
-
-interface Data {
-  id: string;
-  divisions: string;
->>>>>>> 70c45a484 (config)
   totalDivisions: number;
   moduleName: string;
   activeSettings: string;
   lastUpdated: string;
 }
 
-<<<<<<< HEAD
 interface Selected {
   id: string;
   title: string;
 } 
-=======
-const DummyData: Data[] = [
-  {
-    id: '1',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '2',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '3',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '4',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '5',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '6',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '7',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '8',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '9',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '10',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '11',
-    divisions: 'stationary',
-    totalDivisions: 157,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-];
->>>>>>> 70c45a484 (config)
 
 export const DivisionsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -144,7 +39,6 @@ export const DivisionsScreen: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
   const filterData = ['filter1', 'filter2', 'filter3'];
-<<<<<<< HEAD
   const [fetchDivisions, divisionRes] = useLazyGetDivisionsQuery();
   const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
   const [data, setData] = useState<DivisionData[]>([]);
@@ -176,29 +70,11 @@ export const DivisionsScreen: React.FC = () => {
     setSelectedId(data.id);
     setOpen(true);
     setSelectedData({id: data?.id, title: data?.division});
-=======
-  const [data, setData] = useState(DummyData);
-  const [selectedData, setSelectedData] = useState<Data>();
-
-  React.useEffect(() => {
-    const filteredData = DummyData.filter((x) =>
-      x.divisions.toLowerCase().replace(' ', '').includes(searchText)
-    );
-    const newData = filterData?.length === 0 ? data : filteredData;
-    setData(newData);
-  }, [searchText]);
-
-  const onOpenDrawer = (data: Data) => {
-    setSelectedId(data.id);
-    setOpen(true);
-    setSelectedData(data);
->>>>>>> 70c45a484 (config)
   };
 
   const onCloseDrawer = () => {
     setOpen(false);
   };
-<<<<<<< HEAD
   useEffect(() => {
     fetchDivisions({ workspaceId: workspaceId });
   }, []);
@@ -232,8 +108,6 @@ export const DivisionsScreen: React.FC = () => {
   if (!data_) {
     data_ = []
   }
-=======
->>>>>>> 70c45a484 (config)
 
   return (
     <LinearGradientCard
@@ -260,24 +134,16 @@ export const DivisionsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-<<<<<<< HEAD
           <DivisionsList
             data={data_}
             onOpenDrawer={onOpenDrawer}
           />
-=======
-          <DivisionsList data={data} onOpenDrawer={onOpenDrawer} />
->>>>>>> 70c45a484 (config)
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-<<<<<<< HEAD
             hierarchy={Hierarchy.DIVISION}
-=======
-            selectedTab={'divisions'}
->>>>>>> 70c45a484 (config)
           />
         </>
       )}

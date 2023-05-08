@@ -5,11 +5,6 @@ import Icon from 'react-native-easy-icon';
 
 interface Data {
   id: string;
-<<<<<<< HEAD
-=======
-  workspace: string;
-  totalMembers: number;
->>>>>>> 70c45a484 (config)
   moduleName: string;
   activeSettings: string;
   lastUpdated: string;
@@ -67,113 +62,6 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
     );
   };
   const columns = [
-<<<<<<< HEAD
-    // {
-    //   id: 'workspace',
-    //   Header: () => tableHeader('workspace'),
-    //   accessor: (data: Data) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'flex-start',
-    //           width: '15vw',
-    //         }}
-    //       >
-    //         <p
-    //           style={{
-    //             fontSize: 14,
-    //             color: colors.white.color,
-    //             ...fontConfig.default.regular,
-    //           }}
-    //         >
-    //           {titleTruncate(data.workspace, 30)}
-    //         </p>
-    //       </div>
-    //     );
-    //   },
-    // },
-    // {
-    //   id: 'totalMembers',
-    //   Header: () => tableHeader('Total Members'),
-    //   accessor: (data: Data) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'flex-start',
-    //           width: '9vw',
-    //         }}
-    //       >
-    //         <p
-    //           style={{
-    //             fontSize: 14,
-    //             color: colors.white.color,
-    //             ...fontConfig.default.regular,
-    //           }}
-    //         >
-    //           {`${data.totalMembers} Members`}
-    //         </p>
-    //       </div>
-    //     );
-    //   },
-    // },
-=======
-    {
-      id: 'workspace',
-      Header: () => tableHeader('workspace'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '15vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
-              }}
-            >
-              {titleTruncate(data.workspace, 30)}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'totalMembers',
-      Header: () => tableHeader('Total Members'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
-              }}
-            >
-              {`${data.totalMembers} Members`}
-            </p>
-          </div>
-        );
-      },
-    },
->>>>>>> 70c45a484 (config)
     {
       id: 'moduleName',
       Header: () => tableHeader('Module Name'),

@@ -7,12 +7,9 @@ import {
   ConfigSettingsHeader,
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
-<<<<<<< HEAD
 import {
   Hierarchy
 } from '@zonofi/seller-rtk-store'
-=======
->>>>>>> 70c45a484 (config)
 
 interface Data {
   id: string;
@@ -113,13 +110,10 @@ const DummyData: Data[] = [
     lastUpdated: '20 sep, 2022',
   },
 ];
-<<<<<<< HEAD
 interface Selected {
   id: string;
   title: string;
 } 
-=======
->>>>>>> 70c45a484 (config)
 
 export const CustomersGroupsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -130,21 +124,13 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
   const [data, setData] = useState(DummyData);
-<<<<<<< HEAD
   const [selectedData, setSelectedData] = useState<Selected>();
-=======
-  const [selectedData, setSelectedData] = useState<Data>();
->>>>>>> 70c45a484 (config)
   const filterData = ['filter1', 'filter2', 'filter3'];
 
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data?.id);
     setOpen(true);
-<<<<<<< HEAD
     setSelectedData({id: data?.id, title: data?.customersGroups});
-=======
-    setSelectedData(data);
->>>>>>> 70c45a484 (config)
   };
 
   const onCloseDrawer = () => {
@@ -190,11 +176,7 @@ export const CustomersGroupsScreen: React.FC = () => {
             onClose={onCloseDrawer}
             selectedId={selectedId}
             details={selectedData}
-<<<<<<< HEAD
             hierarchy={Hierarchy.CUSTOMER_GROUPS}
-=======
-            selectedTab={'customersGroups'}
->>>>>>> 70c45a484 (config)
           />
         </>
       )}

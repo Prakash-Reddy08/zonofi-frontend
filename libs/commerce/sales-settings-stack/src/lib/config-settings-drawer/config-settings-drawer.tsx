@@ -11,10 +11,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-<<<<<<< HEAD
 import { v4 } from 'uuid';
-=======
->>>>>>> 70c45a484 (config)
 import {
   Dimensions,
   Modal,
@@ -26,7 +23,6 @@ import {
 } from 'react-native';
 import { SelectDropDown as DropDown } from '@zonofi/shared';
 import moment from 'moment';
-<<<<<<< HEAD
 import {
   ConfigSetting,
   ConfigModule,
@@ -45,20 +41,12 @@ interface Details {
   id: string;
   title: string;
 }
-=======
-
->>>>>>> 70c45a484 (config)
 export interface ConfigSettingsDrawerProps {
   open: boolean;
   onClose: () => void;
   selectedId: string;
-<<<<<<< HEAD
   details: Details;
   hierarchy: string;
-=======
-  details: any;
-  selectedTab: string;
->>>>>>> 70c45a484 (config)
 }
 
 export interface dropDown {
@@ -68,27 +56,18 @@ export interface dropDown {
 
 export interface configSettings {
   id: string;
-<<<<<<< HEAD
   name: string;
   buttonVarient: string;
   settingName: dropDown;
   settingsNames: dropDown[];
   settingValue: dropDown;
   settingsValues: dropDown[];
-=======
-  buttonVarient: string;
-  settingName: dropDown;
-  settingValue: dropDown;
->>>>>>> 70c45a484 (config)
   createDate: string;
   validTill: string;
   dropDownValues: dropDown[];
   isEdit: boolean;
-<<<<<<< HEAD
   hierarchy: string;
   setting: string;
-=======
->>>>>>> 70c45a484 (config)
 }
 
 export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
@@ -96,11 +75,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   onClose,
   selectedId,
   details,
-<<<<<<< HEAD
   hierarchy,
-=======
-  selectedTab,
->>>>>>> 70c45a484 (config)
 }) => {
   const [showModuleDropDown, setShowModuleDropDown] = useState(false);
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
@@ -109,7 +84,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     selectedDate: '',
     id: '',
   });
-<<<<<<< HEAD
   const [configSettingsList, setConfigSettingsList] = useState<
     configSettings[]
   >([]);
@@ -134,27 +108,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       getConfigSchema({ module: module as ConfigModule });
     }
   }, [module, open]);
-=======
-  const [dateType, setDateType] = useState('');
-  const scrollViewRef = useRef() as any;
-  const options = ['Order', 'Promotions', 'Catalogue', 'Payment'];
-  const [module, setModule] = useState(options[1]);
-
-  useEffect(() => {
-    setConfigSettingsList(generateSettings());
-  }, [module]);
-
-  const SETTINGS_NAMES = [
-    { id: '1', mainText: 'Settings 1' },
-    { id: '2', mainText: 'Settings 2' },
-    { id: '3', mainText: 'Settings 3' },
-    { id: '4', mainText: 'Settings 4' },
-  ];
-  const SETTINGS_VALUE = [
-    { id: '1', mainText: 'Drop-down' },
-    { id: '2', mainText: 'Search' },
-  ];
->>>>>>> 70c45a484 (config)
 
   const DROP_DOWN_VALUES = [
     { id: '1', mainText: 'value1' },
@@ -162,7 +115,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     { id: '3', mainText: 'value3' },
   ];
 
-<<<<<<< HEAD
   useEffect(() => {
     if (hierarchy === Hierarchy.WORKSPACE) {
       setModule(details?.title);
@@ -261,8 +213,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     fetchConfigDetails();
   }, [open, module]);
 
-=======
->>>>>>> 70c45a484 (config)
   const getSelectedDay = (date: string) => {
     if (!_.isUndefined(date)) {
       return `${moment(date, 'DD/MM/YYYY').format('Do MMM, YYYY')}`;
@@ -271,44 +221,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   };
 
-<<<<<<< HEAD
   useEffect(() => {
     if (createConfigSettingsRes?.data) {
       fetchConfigDetails();
     }
   }, [createConfigSettingsRes]);
-=======
-  const generateSettings = () => {
-    const j = 5;
-    let settingsList: configSettings[] = [];
-    for (let i = 1; i < j; i++) {
-      const count = `0${i}`;
-      settingsList = [
-        ...settingsList,
-        {
-          id: `${i}`,
-          buttonVarient: `${module} Setting ${count}`,
-          settingName: {
-            id: SETTINGS_NAMES[0].id,
-            mainText: SETTINGS_NAMES[0].mainText,
-          },
-          settingValue: {
-            id: SETTINGS_VALUE[0].id,
-            mainText: SETTINGS_VALUE[0].id,
-          },
-          createDate: '20/9/2022',
-          validTill: '20/9/2023',
-          dropDownValues: [],
-          isEdit: false,
-        },
-      ];
-    }
-    return settingsList;
-  };
-  const [configSettingsList, setConfigSettingsList] = useState<
-    configSettings[]
-  >(generateSettings());
->>>>>>> 70c45a484 (config)
 
   useEffect(() => {
     const newConfigSettings = configSettingsList.map((y) =>
@@ -326,11 +243,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     setConfigSettingsList(newConfigSettings);
   }, [validTillDate]);
 
-<<<<<<< HEAD
-=======
-  const isCreateSettingsVisable = configSettingsList.some((x) => x.isEdit);
-
->>>>>>> 70c45a484 (config)
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
     return (
       <TouchableOpacity
@@ -349,7 +261,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       isEdit: false,
     }));
     setConfigSettingsList(newConfigSettings);
-<<<<<<< HEAD
     const updatedSettings: Config = {};
     let value: any;
     configSettingsList?.map((x) => {
@@ -384,8 +295,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         break;
     }
     createConfigSettings(payload);
-=======
->>>>>>> 70c45a484 (config)
   };
 
   return (
@@ -406,21 +315,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         />
         <DrawerHeader
           header={Strings.MANAGE_SETTINGS}
-<<<<<<< HEAD
           subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
-=======
-          subHeader={!_.isEmpty(selectedId) ? details[selectedTab] ?? '' : ''}
->>>>>>> 70c45a484 (config)
           onClose={onClose}
         />
         <View style={styles.container}>
           <View>
             <SelectDropDown
-<<<<<<< HEAD
               data={hierarchy === Hierarchy.WORKSPACE ? [module] : options}
-=======
-              data={options}
->>>>>>> 70c45a484 (config)
               label={'Select Module'}
               title={'Module'}
               labelStyle={{ color: '#fff', paddingTop: 10 }}
@@ -459,26 +360,16 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                 );
                 setConfigSettingsList(newConfigSettings);
               };
-<<<<<<< HEAD
               const onSetSettingsName = (id: string, obj: dropDown[]) => {
                 const val = obj.filter((s) => s.id === id)[0];
-=======
-              const onSetSettingsName = (id: string) => {
-                const val = SETTINGS_NAMES.filter((s) => s.id === id)[0];
->>>>>>> 70c45a484 (config)
 
                 const newConfigSettings = configSettingsList.map((y) =>
                   y.id === x.id ? { ...y, settingName: val } : y
                 );
                 setConfigSettingsList(newConfigSettings);
               };
-<<<<<<< HEAD
               const onSetSettingsValue = (id: string, obj: dropDown[]) => {
                 const val = obj.filter((s) => s.id === id)[0];
-=======
-              const onSetSettingsValue = (id: string) => {
-                const val = SETTINGS_VALUE.filter((s) => s.id === id)[0];
->>>>>>> 70c45a484 (config)
                 const newConfigSettings = configSettingsList.map((y) =>
                   y.id === x.id ? { ...y, settingValue: val } : y
                 );
@@ -524,42 +415,20 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                         <DropDown
                           title={'Settings Name'}
                           style={{ width: '48%' }}
-<<<<<<< HEAD
                           optionList={x.settingsNames}
                           initialValue={[x.settingName]}
                           onSelect={(id) =>
                             onSetSettingsName(id, x.settingsNames)
                           }
-=======
-                          optionList={SETTINGS_NAMES}
-                          initialValue={[
-                            {
-                              id: x.settingName.id,
-                              mainText: x.settingName.mainText,
-                            },
-                          ]}
-                          onSelect={onSetSettingsName}
->>>>>>> 70c45a484 (config)
                         />
                         <DropDown
                           title={'Settings Value'}
                           style={{ width: '48%' }}
-<<<<<<< HEAD
                           optionList={x.settingsValues}
                           initialValue={[x.settingValue]}
                           onSelect={(id) =>
                             onSetSettingsValue(id, x.settingsValues)
                           }
-=======
-                          optionList={SETTINGS_VALUE}
-                          initialValue={[
-                            {
-                              id: x.settingValue.id,
-                              mainText: x.settingValue.mainText,
-                            },
-                          ]}
-                          onSelect={onSetSettingsValue}
->>>>>>> 70c45a484 (config)
                         />
                       </View>
                       <View style={styles.container2}>
@@ -595,57 +464,15 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           />
                         )}
                       </View>
-<<<<<<< HEAD
                     </View>
                   ) : (
                     <View>{renderButton(x.name, onOpenSettings)}</View>
-=======
-                      <View style={{ marginTop: 20 }}>
-                        <Text style={styles.moduleText}>Do Settings</Text>
-                        <DropDown
-                          title={'Select the drop-down values'}
-                          style={{ width: '100%' }}
-                          optionList={DROP_DOWN_VALUES}
-                          multiSelect={true}
-                          onSelect={onSetDropDownValues}
-                          initialValue={x.dropDownValues}
-                        />
-                      </View>
-                    </View>
-                  ) : (
-                    <View>{renderButton(x.buttonVarient, onOpenSettings)}</View>
->>>>>>> 70c45a484 (config)
                   )}
                 </View>
               );
             })}
           </ScrollView>
         </View>
-<<<<<<< HEAD
-=======
-        {!isCreateSettingsVisable && (
-          <View style={[styles.buttonCont, { marginTop: -50 }]}>
-            <Button
-              variant={'plain'}
-              text={'Add New Settings'}
-              Icon={
-                <Icon
-                  name="plus"
-                  type={'antdesign'}
-                  color="#50C9FF"
-                  size={20}
-                />
-              }
-              onPress={() => {}}
-              style={[styles.button, styles.button3]}
-              textStyle={[
-                styles.buttonText,
-                { color: '#50C9FF', marginLeft: 6 },
-              ]}
-            />
-          </View>
-        )}
->>>>>>> 70c45a484 (config)
         <View style={styles.buttonCont}>
           <Button
             variant={'gradient'}
@@ -663,11 +490,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 
 const styles = StyleSheet.create({
   drawer: {
-<<<<<<< HEAD
     width: '35%',
-=======
-    width: '30%',
->>>>>>> 70c45a484 (config)
     backgroundColor: colors.darkGunmetal.color,
     borderColor: colors.onyx.color,
   },
@@ -738,11 +561,7 @@ const styles = StyleSheet.create({
   },
   settingsContainer: {
     backgroundColor: colors.darkGunmetal.color,
-<<<<<<< HEAD
     height: 200,
-=======
-    height: 300,
->>>>>>> 70c45a484 (config)
     marginTop: 10,
     width: '100%',
     borderRadius: 6,

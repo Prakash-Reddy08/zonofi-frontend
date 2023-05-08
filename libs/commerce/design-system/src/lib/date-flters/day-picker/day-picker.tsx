@@ -31,11 +31,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         justifyContent: 'space-between',
         alignItems: 'center',
         backgroundColor: DashboardColors.zonoPrimaryDark,
-<<<<<<< HEAD
         borderColor: DashboardColors.zonoMidnightSkyBackground,
-=======
-        borderColor: DashboardColors.zonoDarkGrey,
->>>>>>> 70c45a484 (config)
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,

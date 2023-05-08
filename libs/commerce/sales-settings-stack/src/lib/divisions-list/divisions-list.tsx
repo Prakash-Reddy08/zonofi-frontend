@@ -3,28 +3,17 @@ import React from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-<<<<<<< HEAD
 interface DivisionData {
   id: string;
   division: string;
-=======
-interface Data {
-  id: string;
-  divisions: string;
->>>>>>> 70c45a484 (config)
   totalDivisions: number;
   moduleName: string;
   activeSettings: string;
   lastUpdated: string;
 }
 export interface DivisionsListProps {
-<<<<<<< HEAD
   onOpenDrawer: (data: DivisionData) => void;
   data: DivisionData[];
-=======
-  onOpenDrawer: (data: Data) => void;
-  data: Data[];
->>>>>>> 70c45a484 (config)
 }
 
 export const DivisionsList: React.FC<DivisionsListProps> = ({
@@ -76,15 +65,9 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
   };
   const columns = [
     {
-<<<<<<< HEAD
       id: 'Division',
       Header: () => tableHeader('Division'),
       accessor: (data: DivisionData) => {
-=======
-      id: 'Divisions',
-      Header: () => tableHeader('Divisions'),
-      accessor: (data: Data) => {
->>>>>>> 70c45a484 (config)
         return (
           <div
             style={{
@@ -101,11 +84,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-<<<<<<< HEAD
               {titleTruncate(data.division, 30)}
-=======
-              {titleTruncate(data.divisions, 30)}
->>>>>>> 70c45a484 (config)
             </p>
           </div>
         );
@@ -114,11 +93,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
     {
       id: 'totalDivisions',
       Header: () => tableHeader('Total Divisions'),
-<<<<<<< HEAD
       accessor: (data: DivisionData) => {
-=======
-      accessor: (data: Data) => {
->>>>>>> 70c45a484 (config)
         return (
           <div
             style={{
@@ -144,11 +119,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
     {
       id: 'moduleName',
       Header: () => tableHeader('Module Name'),
-<<<<<<< HEAD
       accessor: (data: DivisionData) => {
-=======
-      accessor: (data: Data) => {
->>>>>>> 70c45a484 (config)
         return (
           <div
             style={{
@@ -174,11 +145,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
     {
       id: 'activeSettings',
       Header: () => tableHeader('Active Settings'),
-<<<<<<< HEAD
       accessor: (data: DivisionData) => {
-=======
-      accessor: (data: Data) => {
->>>>>>> 70c45a484 (config)
         return (
           <div
             style={{
@@ -204,11 +171,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
     {
       id: 'lastUpdated',
       Header: () => tableHeader('Last Updated'),
-<<<<<<< HEAD
       accessor: (data: DivisionData) => {
-=======
-      accessor: (data: Data) => {
->>>>>>> 70c45a484 (config)
         return (
           <div
             style={{
@@ -234,11 +197,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
     {
       id: 'actions',
       Header: () => tableHeader('Actions'),
-<<<<<<< HEAD
       accessor: (data: DivisionData) => {
-=======
-      accessor: (data: Data) => {
->>>>>>> 70c45a484 (config)
         return (
           <div
             style={{
