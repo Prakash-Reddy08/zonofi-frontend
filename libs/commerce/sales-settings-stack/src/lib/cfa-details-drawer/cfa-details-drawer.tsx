@@ -34,6 +34,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
+import CustomerModal, {selected} from '../customer-modal/customer-modal';
 import SearchModal, { ListItem } from '../search-modal/search-modal';
 import TeamMemberList, {
   TeamMemberData,
@@ -80,7 +81,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [customerData, setCustomersData] = useState<CustomerData[]>([]);
   const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
   const [customerId, setCustomerId] = useState('');
-  const [selectedCustomers, setSelectedCustomers] = useState<ListItem[]>([]);
+  const [openTMModal, setOpenTMModal] = useState(false)
 
   const [
     assignCustomerToCfaAndDivision,
@@ -299,26 +300,27 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     setOpenModal(false)
   };
 
-  const onSubmit = (ids: any) => {
-    const payload: AssignRequest = {
-      workspaceId: workspaceId,
-    };
+  const onSubmit = (listItem: selected) => {
     if (selectedTab === 1) {
       assignCustomerToCfaAndDivision({
-        ...payload,
-        customerIds: [customerId],
-        divisionCodes: ids,
+        workspaceId: workspaceId,
+        customerIds: [listItem.customerId],
+        divisionCodes: listItem.divisionIds,
         cfaCode,
       });
-    } else if (selectedTab === 2) {
+    }
+  };
+
+  const onSubmitTM = (ids: any) => {
+    if (selectedTab === 2) {
       assignTeamMember({
-        ...payload,
+        workspaceId: workspaceId,
         fulfillmentLocationId: locationId,
         teamMemberId: ids,
         isDefault: true,
       });
     }
-  };
+  }
 
   useEffect(() => {
     if (
@@ -436,22 +438,17 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         </View>
       </Drawer>
       <SearchModal
+        openModal={openTMModal}
+        onClose={() => setOpenTMModal(false)}
+        variant={'team-member'}
+        onSubmit={onSubmitTM}
+        multiSelect={true}
+      />
+      <CustomerModal
         openModal={openModal}
         onClose={() => setOpenModal(false)}
-        variant={selectedTab === 1 ? 'customer' : 'team-member'}
-        onSubmit={selectedTab === 1 ? onContinue : onSubmit}
-        updateItems={setSelectedCustomers}
-        multiSelect={selectedTab === 1 ? false : true}
-      />
-      <SearchModal
-        openModal={selectDivisionModal}
-        onClose={() => setSelectDivisionModal(false)}
-        variant={'division'}
         onSubmit={onSubmit}
-        openAnotherModal={() => setOpenModal(true)}
-        updateItems={setSelectedCustomers}
-        updatedItems={selectedCustomers}
-        multiSelect={true}
+        locationId={locationId}      
       />
     </Modal>
   );

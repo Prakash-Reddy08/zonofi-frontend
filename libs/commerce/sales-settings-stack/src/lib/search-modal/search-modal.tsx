@@ -78,15 +78,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     fetchDivisions({ workspaceId: workspaceId });
   }, [searchKey, workspaceId]);
 
+  console.log('customers47', customersResponse?.data)
+
   useEffect(() => {
     if (
       customersResponse.isSuccess &&
       customersResponse.data &&
-      customersResponse.data.records
+      customersResponse.data.customers
     ) {
       setCustomerList(
-        customersResponse.data.records.map((x: any) => {
-          return { id: x.id, name: x.companyName };
+        customersResponse.data?.customers.map((x: any) => {
+          return { id: x.id, name: x.companyName}
+
         })
       );
     }

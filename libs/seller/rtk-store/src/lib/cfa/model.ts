@@ -27,6 +27,7 @@ interface Divisions {
   name: string;
   isActive: boolean;
   isDefault: boolean;
+  code: string;
 }
 export interface CfaCustomer {
   id: string;
