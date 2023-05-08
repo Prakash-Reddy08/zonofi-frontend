@@ -342,7 +342,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         })
       );
       onClose()
-    } else {
+    } else if (assignCustomerToCfaAndDivisionResponse?.isError){
       dispatch(
         showToast({
           canDisplay: true,
