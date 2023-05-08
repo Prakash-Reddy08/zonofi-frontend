@@ -267,18 +267,6 @@ export const initialUserPreferenceState: userPreferenceState = {
       startDate: moment().format('DD/MM/YYYY'),
       type: FilterType.TODAY,
     },
-    [SelectedDateFilterType.COMMERCE_ORDERS]: {
-      segment: SelectedDateFilterType.COMMERCE_ORDERS,
-      startDate: moment().startOf('month').format('YYYY-MM-DD'),
-      endDate: moment().endOf('month').format('YYYY-MM-DD'),
-      type: FilterType.SELECT_DATE_RANGE,
-    },
-    [SelectedDateFilterType.COMMERCE_LEDGER]: {
-      segment: SelectedDateFilterType.COMMERCE_LEDGER,
-      startDate: moment().startOf('month').format('YYYY-MM-DD'),
-      endDate: moment().endOf('month').format('YYYY-MM-DD'),
-      type: FilterType.SELECT_DATE_RANGE,
-    },
   },
   dayBookLastRefreshedDateTime: null,
   homePageLastRefreshedDateTime: null,

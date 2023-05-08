@@ -20,11 +20,6 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetActiveOrderQuery,
   useLazyGetCustomerSearchRecordsQuery,
-  dispatch,
-  getDateFilters,
-  SelectedDateFilterType,
-  updateDateFilter,
-  FilterType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -43,15 +38,13 @@ export const LedgerScreen: React.FC = () => {
   const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [summaryData, setSummaryData] = useState<Customer>();
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+  });
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
-  const selectedDateFilters = useAppSelector(getDateFilters);
-  const date = selectedDateFilters[SelectedDateFilterType.COMMERCE_LEDGER];
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(date.startDate),
-    endDate: new Date(date.endDate),
-  });
 
   const navigateToPaymentDetails = (id: string) => {
     navigate(
@@ -60,17 +53,6 @@ export const LedgerScreen: React.FC = () => {
       )}/ledger/details?paymentId=${id}`
     );
   };
-
-  useEffect(() => {
-    dispatch(
-      updateDateFilter({
-        segment: SelectedDateFilterType.COMMERCE_LEDGER,
-        startDate: `${dateSelectionRange.startDate}`,
-        endDate: `${dateSelectionRange.endDate}`,
-        type: FilterType.SELECT_DATE_RANGE,
-      })
-    );
-  }, [dateSelectionRange]);
 
   useEffect(() => {
     fetchActiveOrder({

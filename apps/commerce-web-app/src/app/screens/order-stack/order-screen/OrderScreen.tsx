@@ -7,11 +7,6 @@ import {
   useLazyListOrdersQuery,
   getPrincipalWorkspaceDetails,
   getOrder,
-  getDateFilters,
-  SelectedDateFilterType,
-  dispatch,
-  updateDateFilter,
-  FilterType,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -26,13 +21,10 @@ import { FloatingAction } from 'react-native-floating-action';
 import { SVGS } from '@zonofi/commerce-design-system';
 
 export const OrderScreen: React.FC = () => {
-  const selectedDateFilters = useAppSelector(getDateFilters);
-  const date = selectedDateFilters[SelectedDateFilterType.COMMERCE_ORDERS];
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(date.startDate),
-    endDate: new Date(date.endDate),
+    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
-
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isDateRange, setIsDateRange] = useState(false);
 
@@ -68,17 +60,6 @@ export const OrderScreen: React.FC = () => {
     }
     setFilters(temp);
   }, [selectedFilters]);
-
-  React.useEffect(() => {
-    dispatch(
-      updateDateFilter({
-        segment: SelectedDateFilterType.COMMERCE_ORDERS,
-        startDate: `${dateSelectionRange.startDate}`,
-        endDate: `${dateSelectionRange.endDate}`,
-        type: FilterType.SELECT_DATE_RANGE,
-      })
-    );
-  }, [dateSelectionRange]);
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
