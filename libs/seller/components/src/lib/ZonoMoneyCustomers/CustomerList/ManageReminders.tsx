@@ -84,6 +84,11 @@ const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   };
   const singleReminder = (selectedId, isSelected) => {
     dispatch(selectSingleReminder({ id: selectedId, selected: isSelected }));
+    setRemindersData(
+      remindersData.map((x) => {
+        return x.id === selectedId ? { ...x, isSelected: isSelected } : x;
+      })
+    );
   };
 
   const buildReminderData = async () => {

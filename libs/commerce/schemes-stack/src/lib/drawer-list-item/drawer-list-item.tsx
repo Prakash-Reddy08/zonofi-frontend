@@ -5,26 +5,22 @@ import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface DrawerListItemProps {
-  name: string
-  price: number
-  skuCode: string
-  mdmCode: string,
-  upcCode: string,
+  name: string;
+  price: number;
+  skuCode: string;
+  upcCode: string;
 }
 
 export const DrawerListItem: React.FC<DrawerListItemProps> = ({
   name,
   price,
   skuCode,
-  mdmCode,
-  upcCode
+  upcCode,
 }) => {
   return (
     <View style={styles.container}>
       <View style={styles.section}>
-        <Text style={styles.regular14}>
-          {name}
-        </Text>
+        <Text style={styles.regular14}>{name}</Text>
         <Text style={styles.regular18}>{currencyFormat.format(price)}</Text>
       </View>
       <Divider style={styles.divider} />
@@ -32,10 +28,6 @@ export const DrawerListItem: React.FC<DrawerListItemProps> = ({
         <View>
           <Text style={styles.boldText}>SKU</Text>
           <Text style={styles.regular16}>{skuCode}</Text>
-        </View>
-        <View>
-          <Text style={styles.boldText}>MDM CODE </Text>
-          <Text style={styles.regular16}>{mdmCode}</Text>
         </View>
         <View>
           <Text style={styles.boldText}>UPC CODE </Text>

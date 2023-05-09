@@ -22,6 +22,7 @@ interface OrderData {
   modifiedProductIds: number[];
   activeOrder: ActiveOrder | null;
   cartOrderLine: OrderLine[] | null;
+  currentOrderId: string;
 }
 
 export const initialOrderState: OrderData = {
@@ -37,6 +38,7 @@ export const initialOrderState: OrderData = {
   modifiedProductIds: [],
   activeOrder: null,
   cartOrderLine: [],
+  currentOrderId: '',
 };
 
 export const ordersSlice = createSlice({
@@ -64,6 +66,9 @@ export const ordersSlice = createSlice({
 
     updateActiveOrder(state, action: PayloadAction<ActiveOrder>) {
       state.activeOrder = action.payload;
+    },
+    updateCurrentOrderId(state, action: PayloadAction<string>) {
+      state.currentOrderId = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -103,6 +108,7 @@ export const {
   addOrderRequest,
   updateModifiedProductIds,
   updateActiveOrder,
+  updateCurrentOrderId,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -147,4 +153,9 @@ export const getOrder = createSelector(
       summary: state?.activeOrder?.summary,
     };
   }
+);
+
+export const getCurrentOrderId = createSelector(
+  getOrdersSliceState,
+  (state) => state?.currentOrderId
 );

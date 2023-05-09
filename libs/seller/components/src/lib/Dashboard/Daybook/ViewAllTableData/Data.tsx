@@ -18,6 +18,7 @@ import {
   getWorkspaceId,
   updateInviteId,
   useAppSelector,
+  useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
@@ -27,46 +28,35 @@ import {
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
 
-const handleClickCustomer = async (inviteId, customerName) => {
-  const navigation = useNavigation();
-  const customerState = useAppSelector(getCustomerState);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
-  const [getCustomerSearchList] = useLazyGetCustomerListSearchQuery();
-
-  dispatch(updateInviteId(inviteId));
-  await getCustomerSearchList({
-    workspaceId: workspaceId,
-    searchKey: customerName,
-  });
-  let ledgerDate = {
-    startDate: customerState?.ledgerSearchFilterInputs.startDate,
-    endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-  };
-  const payloadObj = {
-    sellerWorkspaceId: workspaceId,
-    inviteId: inviteId,
-    startDate: ledgerDate.startDate,
-    endDate: ledgerDate.endDate,
-  };
-
-  await getCustomerPartyAccount(payloadObj);
-
-  navigation.reset({
-    //@ts-ignore
-    routes: [{ name: 'payments' }],
-  });
-  //@ts-ignore
-  navigation.navigate('customers', {
-    screen: 'profile',
-  });
-};
-
 export const CollectionColumns = () => {
   const navigation = useNavigation();
-  // const user = userOperations.getUser();
-  // const user = useAppSelector(getUserData);
-  // console.log(user, 'userOperations.getUser');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const customerState = useAppSelector(getCustomerState);
+
+  const handleClickCustomer = async (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    await getCustomerList({
+      workspaceId: workspaceId,
+    });
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: inviteId,
+      startDate: ledgerDate.startDate,
+      endDate: ledgerDate.endDate,
+    };
+    await getCustomerPartyAccount(payloadObj);
+
+    // @ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
 
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({
@@ -92,7 +82,7 @@ export const CollectionColumns = () => {
         return (
           <Pressable
             onPress={() => {
-              handleClickCustomer(data.inviteId, data.customerName);
+              handleClickCustomer(data.inviteId);
             }}
             style={styles.textAccessor}
           >
@@ -120,7 +110,7 @@ export const CollectionColumns = () => {
           >
             <div
               onClick={() => {
-                handleClickCustomer(data.inviteId, data.customerName);
+                handleClickCustomer(data.inviteId);
               }}
               style={{
                 fontFamily: 'Fira Sans',
@@ -249,9 +239,33 @@ export const CollectionColumns = () => {
 
 export const DueColumns = (setSort, sortBy) => {
   const navigation = useNavigation();
-  const customerState = useAppSelector(getCustomerState);
-  // const user = userOperations.getUser();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const customerState = useAppSelector(getCustomerState);
+
+  const handleClickCustomer = async (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    await getCustomerList({
+      workspaceId: workspaceId,
+    });
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: inviteId,
+      startDate: ledgerDate.startDate,
+      endDate: ledgerDate.endDate,
+    };
+    await getCustomerPartyAccount(payloadObj);
+
+    // @ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
 
   const [show, setShow] = useState({
     due: false,
@@ -399,7 +413,7 @@ export const DueColumns = (setSort, sortBy) => {
         return (
           <Pressable
             onPress={() => {
-              handleClickCustomer(data.inviteId, data.customerName);
+              handleClickCustomer(data.inviteId);
             }}
             style={styles.textAccessor}
           >
@@ -531,9 +545,33 @@ export const DueColumns = (setSort, sortBy) => {
 };
 export const DepositedColumns = () => {
   const navigation = useNavigation();
-  // const user = userOperations.getUser();
-  const customerState = useAppSelector(getCustomerState);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const customerState = useAppSelector(getCustomerState);
+
+  const handleClickCustomer = async (inviteId) => {
+    dispatch(updateInviteId(inviteId));
+    await getCustomerList({
+      workspaceId: workspaceId,
+    });
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: inviteId,
+      startDate: ledgerDate.startDate,
+      endDate: ledgerDate.endDate,
+    };
+    await getCustomerPartyAccount(payloadObj);
+
+    // @ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
 
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({
@@ -613,7 +651,7 @@ export const DepositedColumns = () => {
         return (
           <Pressable
             onPress={() => {
-              handleClickCustomer(data.inviteId, data.customerName);
+              handleClickCustomer(data.inviteId);
             }}
             style={styles.textAccessor}
           >

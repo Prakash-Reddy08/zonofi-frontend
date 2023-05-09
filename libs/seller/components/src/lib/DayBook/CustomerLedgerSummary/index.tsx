@@ -44,6 +44,7 @@ const CustomerLedgerSummary = (props) => {
           .thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
+        pageSize: 20,
       });
     }
     if (workspaceId) {

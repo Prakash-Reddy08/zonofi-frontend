@@ -2,7 +2,7 @@ import { Profile } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const CustomerProfileLayout = (props) => {
+export const CustomerProfileLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}

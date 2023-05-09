@@ -6,11 +6,13 @@ import DaySelectionOptionGroup from '../DaySelectionOptionGroup/DaySelectionOpti
 interface DayFilterPickerModalProps {
   getDateSelectedId: (dateSelectedId: string) => void;
   selectedId: string;
+  isDateRangeRequired?: boolean;
 }
 
 const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
   getDateSelectedId,
   selectedId,
+  isDateRangeRequired,
 }) => {
   return (
     <ScrollView
@@ -35,6 +37,7 @@ const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
       <DaySelectionOptionGroup
         getSelectedId={(selectedId) => getDateSelectedId(selectedId)}
         selectedId={selectedId}
+        isDateRangeRequired={isDateRangeRequired}
       />
     </ScrollView>
   );

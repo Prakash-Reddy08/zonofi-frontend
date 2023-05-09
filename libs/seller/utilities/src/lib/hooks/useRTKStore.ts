@@ -3,7 +3,6 @@ import {
   FilterInputs,
   store,
   updateSearchKey,
-  updateSelectedFilters,
   updateCreateProduct,
   RootState,
   toggleCartModal,
@@ -11,10 +10,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const useRTKStore = () => {
-  const dispatchAppliedFilters = async (filterInputs: FilterInputs) => {
-    dispatch(updateSelectedFilters(filterInputs));
-  };
-
   const dispatchSearchKey = async (searchKey: string) => {
     dispatch(updateSearchKey(searchKey));
   };
@@ -51,7 +46,6 @@ export const useRTKStore = () => {
   }
 
   return {
-    dispatchAppliedFilters,
     dispatchSearchKey,
     dispatchToggleCartModal,
     selectCommerceRoute,

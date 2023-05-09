@@ -7,14 +7,14 @@ import { CustomAvatar } from '../../lib';
 import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom';
 import { useNavigation } from '@react-navigation/native';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
+import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
 
 export const ClaimCard = (props) => {
   const { currentMessage } = props;
   const isActive = currentMessage?.data?.status === 'Active';
-
 
   const statuses = [
     { code: 'INIT', name: 'Initiated', color: '#00A66D' },
@@ -59,7 +59,10 @@ export const ClaimCard = (props) => {
 
   const navigateToClaimDetailsScreen = () => {
     if (isWeb()) {
-      navigate(`${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}?claimId=${currentMessage?.data?.claimId}`)
+      navigate(
+        `${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}?claimId=${currentMessage?.data?.claimId}`
+      );
+      dispatch(updateChannelNavigation('claim'));
     } else {
       //TO-DO
       //@ts-ignore
@@ -69,9 +72,9 @@ export const ClaimCard = (props) => {
           claimId: currentMessage?.data?.claimId,
           channelId: currentMessage.cId,
         },
-    });
-    }   
-  }
+      });
+    }
+  };
 
   return (
     <View style={styles.container}>

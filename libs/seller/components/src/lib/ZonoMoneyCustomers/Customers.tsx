@@ -98,7 +98,7 @@ const Customers = () => {
   const [showSearchedCustomers, setShowSearchedCustomers] = useState(false);
   const [uploadCustomers, uploadResponse] = useUploadCSVFileMutation();
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
-  const outStandingCustomers = useAppSelector(getOutStandingCustomers)
+  const outStandingCustomers = useAppSelector(getOutStandingCustomers);
   const [fetchOutstandingCustomerList, outstandingCustomerListRes] =
     useGetCustomerInvoicesMutation();
   const [fetchCustomerSearchList, customerSearchListRes] =
@@ -491,45 +491,46 @@ const Customers = () => {
       {!isManageReminders ? (
         <>
           <View style={styles.header}>
-          <ZonoMoneyHeader />
-          <Header
-            onNextPage={onNextPage}
-            onPreviousPage={onPreviousPage}
-            totalRecords={totalCount}
-            endRecord={endRecord}
-            startRecord={startRecord}
-            lastPage={lastPage}
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            screenName={'list'}
-            workspaceId={workspaceId}
-            appliedFilters={appliedFilters}
-            isAllCustomersTab={isAllCustomersTab}
-            isSendReminder={isSendReminder}
-            setIsSendReminder={setIsSendReminder}
-            setShowReminderMethod={setShowReminderMethod}
-            isSendSMS={isSendSMS}
-            setIsSendSMS={setIsSendSMS}
-            setShowTemplateModal={setShowTemplateModal}
-            isDisabledNextButton={
-              customerState?.reminderPayload?.inviteIds?.length <= 0
-            }
-          />
-        </View>
-        <View
-          style={{
-            marginLeft: 'auto',
-            marginRight: -90,
-            height: 40,
-          }}>
-          <CustomerFilters
-            onNextPage={onNextPage}
-            onPreviousPage={onPreviousPage}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-          />
-        </View>
+            <ZonoMoneyHeader />
+            <Header
+              onNextPage={onNextPage}
+              onPreviousPage={onPreviousPage}
+              totalRecords={totalCount}
+              endRecord={endRecord}
+              startRecord={startRecord}
+              lastPage={lastPage}
+              pageNo={pageNo}
+              setPageNo={setPageNo}
+              screenName={'list'}
+              workspaceId={workspaceId}
+              appliedFilters={appliedFilters}
+              isAllCustomersTab={isAllCustomersTab}
+              isSendReminder={isSendReminder}
+              setIsSendReminder={setIsSendReminder}
+              setShowReminderMethod={setShowReminderMethod}
+              isSendSMS={isSendSMS}
+              setIsSendSMS={setIsSendSMS}
+              setShowTemplateModal={setShowTemplateModal}
+              isDisabledNextButton={
+                customerState?.reminderPayload?.inviteIds?.length <= 0
+              }
+            />
+          </View>
+          <View
+            style={{
+              marginLeft: 'auto',
+              marginRight: -90,
+              height: 40,
+            }}
+          >
+            <CustomerFilters
+              onNextPage={onNextPage}
+              onPreviousPage={onPreviousPage}
+              startRecord={startRecord}
+              endRecord={endRecord}
+              totalRecords={totalCount}
+            />
+          </View>
         </>
       ) : (
         <ReminderHeader
@@ -573,10 +574,10 @@ const Customers = () => {
             customersList={
               showSearchedCustomers
                 ? isAllCustomersTab
-                  ? customerSearchListRes.data?.records ?? []
+                  ? customerSearchListRes.data?.customers ?? []
                   : outStandingCustomers ?? []
                 : isAllCustomersTab
-                ? customerListRes.data?.records ?? []
+                ? customerListRes.data?.customers ?? []
                 : outstandingCustomerListRes.data?.customers ?? []
             }
             pageNo={pageNo}
@@ -589,16 +590,16 @@ const Customers = () => {
           />
         </View>
         <View>
-        {customerList?.length > 0 && !isManageReminders && (
-          <CustomersFloatingNav
-            navigateToImports={navigateToCustomerImports}
-            onAddCustomerClick={onAddCustomerClick}
-            handleCustomerUpload={handleCustomerUpload}
-            downloadFile={downloadSampleFile}
-            navigateToCustomerHelpSection={navigateToCustomerHelpSection}
-            setIsManageReminders={setIsManageReminders}
-          />
-        )}
+          {customerList?.length > 0 && !isManageReminders && (
+            <CustomersFloatingNav
+              navigateToImports={navigateToCustomerImports}
+              onAddCustomerClick={onAddCustomerClick}
+              handleCustomerUpload={handleCustomerUpload}
+              downloadFile={downloadSampleFile}
+              navigateToCustomerHelpSection={navigateToCustomerHelpSection}
+              setIsManageReminders={setIsManageReminders}
+            />
+          )}
         </View>
       </View>
       )

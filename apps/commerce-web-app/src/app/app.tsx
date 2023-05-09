@@ -3,19 +3,17 @@ import { Provider } from 'react-redux';
 import {
   addToken,
   dispatch,
-  getToken,
   persistor,
   store,
+  updateCurrentOrderId,
   updatePrincipalWorkspaceDetails,
-  useAppSelector,
-  useLazyGetUserQuery,
-  updateSelectedFilters,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { OrderCartModal } from '@zonofi/commerce-order-stack';
+import _ from 'lodash';
 
 const App = ({
   token,
@@ -23,23 +21,18 @@ const App = ({
   transactionType,
   inviteId,
   principalId,
-  appliedFilters,
   principalWorkspaceId,
+  orderId = '',
 }) => {
-  // const [fetchUser] = useLazyGetUserQuery();
-  const tokenValue = useAppSelector(getToken);
+  React.useEffect(() => {
+    dispatch(updateCurrentOrderId(orderId));
+  }, [orderId]);
 
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
     }
   }, [token]);
-
-  React.useEffect(() => {
-    if (appliedFilters) {
-      dispatch(updateSelectedFilters(appliedFilters));
-    }
-  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (principalWorkspaceId) {
@@ -54,10 +47,6 @@ const App = ({
       );
     }
   }, [principalWorkspaceId]);
-
-  // React.useEffect(() => {
-  //   if (tokenValue) fetchUser();
-  // }, [tokenValue]);
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

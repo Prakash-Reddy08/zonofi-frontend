@@ -398,9 +398,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              textAlign: 'start',
-              width: '32%',
+              justifyContent: 'center',
+              textAlign: 'center',
+              width: '100%',
               color: '#9295A5',
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 12,
@@ -417,7 +417,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               alignItems: 'center',
               width: '70%',
               display: 'flex',
-              justifyContent: 'flex-start',
+              justifyContent: 'center',
               flexDirection: 'row',
               fontSize: 8,
               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -716,7 +716,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             }}
           >
             {prductInACart === 0 ? (
-              <div style={{ width: '8vw' }}>
+              <div style={{ width: '100%' }}>
                 <TouchableOpacity
                   onPress={async () => {
                     await updateQuantity(data?.id, minOrderQty);

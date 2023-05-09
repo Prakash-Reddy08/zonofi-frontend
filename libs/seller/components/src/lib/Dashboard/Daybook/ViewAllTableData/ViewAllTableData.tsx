@@ -319,6 +319,10 @@ const ViewAllTableData = () => {
     // setSmsLoading(false);
   };
 
+  useEffect(() => {
+    if (showTemplateModal) getCommunicationMessageData();
+  }, [showTemplateModal]);
+
   const getCommunicationMessageData = async () => {
     setIsTemplateLoading(true);
     const invoiceIds = selectState
@@ -522,7 +526,8 @@ const ViewAllTableData = () => {
   useEffect(() => {
     if (
       collectionDownloadResponse?.isSuccess &&
-      collectionDownloadResponse?.data
+      collectionDownloadResponse?.data &&
+      !collectionDownloadResponse?.isFetching
     ) {
       const fileName =
         route.name === 'collection'
@@ -555,7 +560,8 @@ const ViewAllTableData = () => {
   useEffect(() => {
     if (
       outstandingDownloadResponse?.isSuccess &&
-      outstandingDownloadResponse?.data
+      outstandingDownloadResponse?.data &&
+      !outstandingDownloadResponse?.isFetching
     ) {
       downloadText(
         outstandingDownloadResponse?.data,

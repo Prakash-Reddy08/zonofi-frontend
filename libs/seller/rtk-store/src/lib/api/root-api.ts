@@ -8,6 +8,7 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import { store } from '../../lib';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
+import { getConfigValue } from '@zonofi/shared';
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -17,7 +18,7 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: 'https://stage.zonocloud.zonoapp.com/',
+  baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     console.log(accessToken, 'accessToken');
@@ -36,7 +37,6 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  console.log("Rakshit12345",store.getState(),getRefreshToken(store.getState()));
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
@@ -55,7 +55,6 @@ export const baseQueryWithReauth: BaseQueryFn<
       api,
       extraOptions
     );
-    console.log("Rakshit1234",refreshResult);
     if (refreshResult.data) {
       //@ts-ignore
       const tokens: RefreshTokenResponse = refreshResult.data;

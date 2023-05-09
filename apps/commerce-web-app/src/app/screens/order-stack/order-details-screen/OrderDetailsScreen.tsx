@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   checkRouteType,
   colors,
+  COMMUNICATION_WEB_APP_ROUTES,
   currencyFormat,
   getCurrentFinancialYearDates,
   LinearGradientCard,
@@ -25,6 +26,9 @@ import {
   useLazyGetPrincipalLedgerBalanceQuery,
   OrderLine,
   getOrder,
+  dispatch,
+  updateChannelNavigation,
+  getSelectedChannel,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { View } from 'react-native';
@@ -37,7 +41,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
-  const orderDetails = getOrder(1);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -53,6 +56,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
   const activeOrder = useAppSelector(getActiveOrder);
   const orderId = parseInt(searchParams.get('oid'));
+  const selectedChannel = useAppSelector(getSelectedChannel);
+
   const handleShowModal = () => {
     setModalVisible(true);
   };
@@ -186,6 +191,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const checkSales =
     checkRouteType(principalWorkspaceDetails?.type) === 'sales';
 
+  const checkCommunication =
+    checkRouteType(principalWorkspaceDetails?.type) === 'communication';
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -207,11 +215,17 @@ export const OrderDetailsScreen: React.FC = () => {
           <>
             <OrderSummaryHeader
               navigate={() => {
-                navigate(
-                  checkSales
-                    ? `${ROUTES.SALES_ORDER_LIST}`
-                    : `${ROUTES.PRINCIPAL_ORDER_LIST}`
-                );
+                if (checkCommunication) {
+                  dispatch(updateChannelNavigation('orderBack'));
+                  navigate(
+                    `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${selectedChannel?.id}`
+                  );
+                } else
+                  navigate(
+                    checkSales
+                      ? `${ROUTES.SALES_ORDER_LIST}`
+                      : `${ROUTES.PRINCIPAL_ORDER_LIST}`
+                  );
               }}
               summaryData={summaryData}
               orderDetails={response?.data}
@@ -244,7 +258,7 @@ export const OrderDetailsScreen: React.FC = () => {
             </View>
           </>
         )}
-        {principalWorkspaceDetails?.type !== 'S' &&
+        {!checkSales &&
           !['Billed', 'Confirmed', 'WaitingForCNF'].includes(
             response?.data?.status
           ) && (

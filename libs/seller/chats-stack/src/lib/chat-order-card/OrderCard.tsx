@@ -5,25 +5,37 @@ import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
-import { imageTitle, isWeb } from '@zonofi/shared';
+import {
+  COMMUNICATION_WEB_APP_ROUTES,
+  imageTitle,
+  isWeb,
+} from '@zonofi/shared';
 import { ProgressiveDocuments, CustomAvatar } from '../../lib';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { useNavigate } from 'react-router-dom';
+import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
 
 export const OrderCard = (props) => {
   const { currentMessage, modeType } = props;
   console.log(currentMessage, 'currentMessage');
   const navigation = useNavigation();
-
+  const navigate = useNavigate();
   const navigateToOrderDetailsScreen = () => {
-    //@ts-ignore
     //TO-DO
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-      params: {
-        orderId: currentMessage?.data?.orderId,
-        channelId: currentMessage.cId,
-      },
-    });
+    if (!isWeb()) {
+      //@ts-ignore
+      navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+        screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+        params: {
+          orderId: currentMessage?.data?.orderId,
+          channelId: currentMessage.cId,
+        },
+      });
+    } else {
+      dispatch(
+        updateChannelNavigation(`order-${currentMessage?.data?.orderId}`)
+      );
+    }
   };
   //@ts-ignore
   const calculateTimeLeft = () => {

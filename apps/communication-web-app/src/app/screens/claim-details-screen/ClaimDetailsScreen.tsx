@@ -1,7 +1,9 @@
 import {
+  dispatch,
   getSelectedChannel,
   getToken,
   getWorkspaceId,
+  updateChannelNavigation,
 } from '@zonofi/seller-rtk-store';
 
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -105,6 +107,7 @@ export const ClaimDetailsScreen: React.FC = () => {
       navigate(
         `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${selectedChannel?.id}`
       );
+      dispatch(updateChannelNavigation(''));
     }
   };
 

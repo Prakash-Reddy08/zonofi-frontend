@@ -75,11 +75,11 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             title={'PRICE'}
             value={`₹${productDetails?.price}`}
           />
-          <ProductDetailsItemInfo title={'UPC'} value={productDetails?.upc} />
           <ProductDetailsItemInfo
             title={'TAX CODE'}
             value={productDetails?.taxCategoryName}
           />
+          <ProductDetailsItemInfo title={''} value={''} />
         </View>
       ),
     },

@@ -101,12 +101,12 @@ const Container = () => {
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      if (response?.data?.records?.length) {
+      if (response?.data?.customers?.length) {
         setStopFetching(true);
         setStartRecord(response?.data?.startRecord);
         setEndRecord(response?.data?.endRecord);
         setTotalRecords(response?.data?.totalCount);
-        setCustomerList(response.data?.records);
+        setCustomerList(response.data?.customers);
       } else {
         setStopFetching(false);
       }
@@ -252,7 +252,7 @@ const Container = () => {
       searchKey: searchCustomer,
     });
 
-    if (response?.data?.records?.length) {
+    if (response?.data?.customers?.length) {
       isWeb() &&
         linkTo(`/admin/invites/customers?&searchKey=${searchCustomer}`);
       setStopFetching(true);

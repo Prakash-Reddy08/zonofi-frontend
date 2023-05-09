@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import CompanyDetails from './CompanyDetails';
@@ -10,13 +9,10 @@ import { MessagesHistory } from './MessagesHistory';
 import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Header from '../Header';
-
 import { getCustomerState, useAppSelector } from '@zonofi/seller-rtk-store';
 
 const Profile = () => {
   const customerData = useAppSelector(getCustomerState);
-  const customer = customerData?.customers[customerData?.inviteId];
-
   return (
     <View style={styles.profileContainer}>
       <View style={styles.header}>

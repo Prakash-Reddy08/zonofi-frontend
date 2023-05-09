@@ -1,7 +1,4 @@
-/* eslint-disable prefer-const */
-//@ts-nocheck
-
-// removed seller store
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,31 +6,32 @@ import {
   useIsFocused,
   useLinkTo,
   useNavigation,
+  useRoute,
 } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
-import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
   dispatch,
   store,
-  getAllTokens,
   getAllChannels,
-  updateUserTokens,
   logOut,
   getWorkspaceId,
   getSelectedPrincipalAccount,
   useAppSelector,
-  getUser,
   getLinkedWorkspaces,
-  Api,
+  useRegenerateTokenMutation,
+  getToken,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { createUUID, envConfig } from '@zonofi/seller-helpers';
+import { getConfigValue } from '@zonofi/shared';
+import { createUUID } from '@zonofi/seller-utilities';
 
-const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
+const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
-const ClaimsAppWebView = (props) => {
+const ClaimsAppWebView = () => {
+  const route = useRoute();
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
   const [timeStamp, setTimeStamp] = useState('');
@@ -44,10 +42,12 @@ const ClaimsAppWebView = (props) => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const tokens = getAllTokens(store.getState());
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+  const [post, response] = useRegenerateTokenMutation();
 
   let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.id;
+  let claimId = route?.params?.claimId;
   let workspaceId = useAppSelector(getWorkspaceId);
 
   let inviteId = selectedPrincipal?.inviteId;
@@ -64,11 +64,18 @@ const ClaimsAppWebView = (props) => {
   useEffect(() => {
     if (selectedPrincipal) {
       navigation.setParams({
-        id: selectedPrincipal?.id,
+        id: selectedPrincipal?.id ?? '',
       });
       setIndex((index) => index + 1);
     }
   }, [selectedPrincipal]);
+
+  useEffect(() => {
+    if (response?.error) {
+      dispatch(logOut());
+      AlertMessage('ERROR', 'Too many active sessions found. Please relogin');
+    }
+  }, [response]);
 
   useEffect(() => {
     if (isFocused) {
@@ -88,14 +95,9 @@ const ClaimsAppWebView = (props) => {
     };
   }, [webviewRoute]);
 
-  const onChannelPress = (item) => {
-    props.navigation.setParams({ claimId: null });
-    linkTo(`/admin/channels/chat?channelID=${item.id}`);
-  };
-
   const hardwareBackPress = () => {
     if (webviewRoute === '/') {
-      props.navigation.goBack();
+      navigation.goBack();
     } else {
       webviewRef.current.goBack();
     }
@@ -103,14 +105,15 @@ const ClaimsAppWebView = (props) => {
   };
 
   const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
-  // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
+  // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
 
-  let payload = {};
-  payload.token = tokens.token;
-  payload.workspaceId =
-    channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
-  payload.inviteId = linkedWorkspace?.inviteId;
-  payload.userWorkspaceId = workspaceId;
+  let payload = {
+    token: accessToken,
+    workspaceId:
+      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId,
+    inviteId: linkedWorkspace?.inviteId,
+    userWorkspaceId: workspaceId,
+  };
 
   const params = _pickBy(payload, _identity);
 
@@ -123,7 +126,7 @@ const ClaimsAppWebView = (props) => {
   const onReceiveMessage = (event) => {
     const data = event?.data;
     if (data?.goBack) {
-      if (props?.navigation) {
+      if (navigation) {
         window.history.back();
       } else {
         linkTo(`/admin/channels/chat?channelID=${id}`);
@@ -132,22 +135,9 @@ const ClaimsAppWebView = (props) => {
     }
     if (data?.isUnauthorized) {
       setIsLoading(true);
-      Api.post('regenerate/token', tokens).then((res) => {
-        if (res?.status === 200) {
-          dispatch(
-            updateUserTokens({
-              token: res.data.token,
-              refreshToken: res.data.refreshToken,
-            })
-          );
-          setTimeout(() => setIsLoading(false), 2300);
-        } else if (res?.status === 401) {
-          dispatch(logOut());
-          AlertMessage(
-            'ERROR',
-            'Too many active sessions found. Please relogin'
-          );
-        }
+      post({
+        refreshToken: refreshToken,
+        token: accessToken,
       });
     }
     if (data?.modeType) {
@@ -167,8 +157,8 @@ const ClaimsAppWebView = (props) => {
 
   let URL;
   URL = `${webviewUrl}`;
-  if (claimId && claimId !== 'null') {
-    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${tokens.token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
+  if (claimId && claimId !== null) {
+    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${accessToken}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
   } else {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   }

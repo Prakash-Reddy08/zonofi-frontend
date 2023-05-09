@@ -49,6 +49,8 @@ interface ChannelsContainerProps {
   navigate?: () => void;
   channelID: string;
   navigateToChannelDetailsScreen: () => void;
+  navigateToOrdersScreen: () => void;
+  navigateToClaimsScreen: () => void;
   setOpenChannelModal: (val: boolean) => void;
   selectedChannelWorkspaceId?: string;
 }
@@ -59,6 +61,8 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   setOpenDetails,
   channelID,
   navigateToChannelDetailsScreen,
+  navigateToOrdersScreen,
+  navigateToClaimsScreen,
   selectedChannelWorkspaceId,
 }) => {
   const isWeb = Platform.OS === 'web';
@@ -102,17 +106,20 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
 
   React?.useEffect(() => {
     if (selectedChannelWorkspaceId) {
-      if (channel?.workspaceId !== selectedChannelWorkspaceId)
+      if (
+        channel?.workspaceId &&
+        channel?.workspaceId !== selectedChannelWorkspaceId
+      )
         setChannel(
           getChannelById(
             channels?.find((x) => x?.channelName === 'General')?.id ||
-            channels[0]?.id
+              channels[0]?.id
           )
         );
     }
     setPrincipalChannels(
       workspaces.find((x) => x.id === selectedChannelWorkspaceId)?.principal ??
-      []
+        []
     );
   }, [selectedChannelWorkspaceId]);
 
@@ -300,13 +307,13 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           </Text>
         </TouchableOpacity>
       );
+    } else {
+      return null;
     }
   };
 
-
-
   return (
-      <View style={styles.mainView}>
+    <View style={styles.mainView}>
       {!customerGroupResponse.isFetching ? (
         <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
@@ -316,9 +323,10 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
             showsHorizontalScrollIndicator={false}
             style={{ maxHeight: '100vh' }}
           >
-            <List.AccordionGroup 
-            expandedId={expandedId}
-            onAccordionPress={onAccordionPress}>
+            <List.AccordionGroup
+              expandedId={expandedId}
+              onAccordionPress={onAccordionPress}
+            >
               <List.Accordion
                 right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
                 left={({ color }) => (
@@ -448,6 +456,8 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 navigateToChannelDetailsScreen();
                 setOpenDetails(true);
               }}
+              navigateToOrders={navigateToOrdersScreen}
+              navigateToClaims={navigateToClaimsScreen}
             />
 
             <Conversation

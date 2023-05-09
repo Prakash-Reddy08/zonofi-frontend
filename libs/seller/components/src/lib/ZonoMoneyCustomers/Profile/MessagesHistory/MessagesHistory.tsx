@@ -1,22 +1,22 @@
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
-//todo
 import {
   useAppSelector,
   getCustomerState,
   getWorkspaceId,
   useLazyGetMessageHistoryQuery,
+  getInviteId,
 } from '@zonofi/seller-rtk-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { NoMessagesView } from './NoMessagesView';
-
 import moment from 'moment-timezone';
 
 const MessagesHistory = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerState = useAppSelector(getCustomerState);
-  const customer = customerState?.customers[customerState?.inviteId];
+  const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
+  const customer = customerState?.customers[selectedId];
   const data = customer?.messageHistory;
   const [fetchMessageHistory] = useLazyGetMessageHistoryQuery();
 

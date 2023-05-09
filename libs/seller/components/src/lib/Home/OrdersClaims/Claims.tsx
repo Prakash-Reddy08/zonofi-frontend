@@ -1,6 +1,6 @@
 //@ts-nocheck
 import Icon from 'react-native-easy-icon';
-import { useLinkTo } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useContext } from 'react';
@@ -25,7 +25,8 @@ export const Claims: React.FC<ClaimsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const linkTo = useLinkTo();
+  // const linkTo = useLinkTo();
+  const navigation = useNavigation();
   useEffect(() => {
     if (
       selectedPrincipal?.principalWorkspaceId &&
@@ -571,9 +572,16 @@ export const Claims: React.FC<ClaimsProps> = ({
       isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
-        linkTo(
-          `/admin/principal/claims?claimId=${claimsState?.claim?.id}&inviteId=${selectedPrincipal?.inviteId}&workspaceId=${selectedPrincipal?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
-        )
+        navigation.navigate('principal', {
+          screen: 'claims',
+          params: {
+            claimId: `${claimsState?.claim?.id}`,
+            inviteId: `${selectedPrincipal?.inviteId}`,
+            workspaceId: `${selectedPrincipal?.principalWorkspaceId}`,
+            appId: `CLMAPP01`,
+            mode: `new`,
+          },
+        })
       }
     />
   );
