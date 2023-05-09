@@ -5,7 +5,7 @@ import {
   DayPickerModal,
   DateFilterOption,
 } from '@zonofi/commerce-design-system';
-import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
+import { Button, colors, ErrorVariants, fontConfig, Strings } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import Icon from 'react-native-easy-icon';
@@ -35,6 +35,8 @@ import {
   Hierarchy,
   Config,
   CreateConfigSettingsRequest,
+  dispatch,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 
 interface Details {
@@ -100,7 +102,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [module, setModule] = useState(options[0]);
   const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
-  const [createConfigSettings] = useCreateConfigSettingsMutation();
+  const [createConfigSettings, createConfigSettingsRes] = useCreateConfigSettingsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (open) {
@@ -167,6 +169,30 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
     return settingsObj;
   };
+
+  useEffect(() => {
+    if (createConfigSettingsRes?.isSuccess && createConfigSettingsRes?.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Settings updated successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      onClose()
+    } else if (configSchemaRes?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error updating setting',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      onClose()
+    }
+  },[createConfigSettingsRes])
 
   useEffect(() => {
     if (configSchemaRes?.data && open) {
@@ -256,6 +282,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     setConfigSettingsList(newConfigSettings);
     const updatedSettings: Config = {};
     let value: any;
+    let hierarchy: any;
     configSettingsList?.map((x) => {
       value = x.settingValue.mainText;
       if (Number(value)) {
@@ -264,6 +291,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         const regexPattern = new RegExp('true');
         value = regexPattern.test(value);
       }
+      hierarchy = x.hierarchy;
       //@ts-ignore
       updatedSettings[x.setting] = value;
       return null;
@@ -315,22 +343,22 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           <View>
             {hierarchy !== Hierarchy.WORKSPACE && (
               <SelectDropDown
-              data={options}
-              label={'Select Module'}
-              title={'Module'}
-              labelStyle={{ color: '#fff', paddingTop: 10 }}
-              iconStyle={styles.iconStyle}
-              containerStyle={[
-                styles.dropDownContainerStyle,
-                { marginRight: 30 },
-              ]}
-              showDropdown={showModuleDropDown}
-              setShowDropdown={setShowModuleDropDown}
-              selectedValue={module}
-              changeSelected={(v) => {
-                setModule(v);
-                setShowModuleDropDown(false);
-              }}
+                data={options}
+                label={'Select Module'}
+                title={'Module'}
+                labelStyle={{ color: '#fff', paddingTop: 10 }}
+                iconStyle={styles.iconStyle}
+                containerStyle={[
+                  styles.dropDownContainerStyle,
+                  { marginRight: 30 },
+                ]}
+                showDropdown={showModuleDropDown}
+                setShowDropdown={setShowModuleDropDown}
+                selectedValue={module}
+                changeSelected={(v) => {
+                  setModule(v);
+                  setShowModuleDropDown(false);
+                }}
             />
             )}
             <View>
