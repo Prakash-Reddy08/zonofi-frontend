@@ -109,8 +109,7 @@ const ClaimsAppWebView = () => {
 
   let payload = {
     token: accessToken,
-    workspaceId:
-      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId,
+    workspaceId: linkedWorkspace?.principalWorkspaceId,
     inviteId: linkedWorkspace?.inviteId,
     userWorkspaceId: workspaceId,
   };
