@@ -341,7 +341,6 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         }
       });
       customers = customerList?.filter((x) => !customerIds?.includes(x.id));
-      // setCurrentCustomers(customers)
     }
 
     return (
@@ -440,98 +439,116 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       <View style={styles.blur} />
       <View style={styles.modalContainer}>
         <View style={styles.container}>
-          <View style={styles.row}>
-            <Text style={styles.heading}>Add Customer</Text>
-            <TouchableOpacity style={styles.iconView} onPress={onClose}>
-              <Image
-                style={styles.image}
-                source={{
-                  uri: SVGS.CloseIcon,
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-          {cfaCustomerDivisionList?.length % 2 === 0 && (
-            <View style={{ position: 'absolute', left: 1800 }}>
-              <SelectDropDown
-                title={'Divisions'}
-                onSelect={() => {}}
-                optionList={divisionsList}
-                multiSelect={true}
-                enableSearch={true}
-              />
-            </View>
+          {customerList?.length > 0 ? (
+            <>
+              <View style={styles.row}>
+                <Text style={styles.heading}>Add Customer</Text>
+                <TouchableOpacity style={styles.iconView} onPress={onClose}>
+                  <Image
+                    style={styles.image}
+                    source={{
+                      uri: SVGS.CloseIcon,
+                    }}
+                  />
+                </TouchableOpacity>
+              </View>
+              {cfaCustomerDivisionList?.length % 2 === 0 && (
+                <View style={{ position: 'absolute', left: 1800 }}>
+                  <SelectDropDown
+                    title={'Divisions'}
+                    onSelect={() => {}}
+                    optionList={divisionsList}
+                    multiSelect={true}
+                    enableSearch={true}
+                  />
+                </View>
+              )}
+              <Text style={styles.text}>
+                Select customer and map the divisions
+              </Text>
+              <View style={styles.dataContainer}>
+                <ScrollView
+                  ref={scrollViewRef}
+                  onContentSizeChange={() =>
+                    scrollViewRef?.current?.scrollToEnd({ animated: true })
+                  }
+                  style={{
+                    maxHeight: 125 * 4.2,
+                    height: 700,
+                  }}
+                >
+                  {cfaCustomerDivisionList.length > 0 &&
+                    cfaCustomerDivisionList.map((item, index) =>
+                      renderCustomerDetails(item, index + 1)
+                    )}
+                </ScrollView>
+                <TouchableOpacity
+                  style={{ flexDirection: 'row', justifyContent: 'flex-end' }}
+                  onPress={() => {
+                    if (
+                      currentCustomers.length > 0 &&
+                      customerList?.length > cfaCustomerDivisionList?.length
+                    ) {
+                      setCfaCustomerDivisionList([
+                        ...cfaCustomerDivisionList,
+                        {
+                          id: v4(),
+                          customerId: '',
+                          mainText: '',
+                          divisions: [{ id: '', mainText: '' }],
+                        },
+                      ]);
+                    } else {
+                      if (currentCustomers.length === 0) {
+                        setErrorMsg('No customers to Add');
+                      } else {
+                        setErrorMsg('Please select customer');
+                      }
+                    }
+                  }}
+                >
+                  <Text style={styles.errorMsg}>Add New Customer</Text>
+                </TouchableOpacity>
+                <Button
+                  text="Add Customers"
+                  variant="gradient"
+                  gradientColors={Object.values(colors.blueGreenLinearGradient)}
+                  style={styles.button}
+                  textStyle={styles.buttonText}
+                  onPress={() => {
+                    cfaCustomerDivisionList.forEach((x) => {
+                      if (x.customerId === '') {
+                        setErrorMsg('Please select customer');
+                      }
+                    });
+                    selectedCustomerDivision.forEach((x) => {
+                      if (x.divisionIds.length === 0) {
+                        setErrorMsg('Please select division');
+                      } else {
+                        setErrorMsg('');
+                        onSubmit(x);
+                      }
+                    });
+                  }}
+                />
+                <View style={{ height: 15 }}>
+                  <Text style={styles.errorMsg}>{errorMsg}</Text>
+                </View>
+              </View>
+            </>
+          ) : (
+            <>
+              <TouchableOpacity style={styles.iconView} onPress={onClose}>
+                <Image
+                  style={styles.image}
+                  source={{
+                    uri: SVGS.CloseIcon,
+                  }}
+                />
+              </TouchableOpacity>
+              <Text style={styles.text3}>No customer data to add</Text>
+            </>
           )}
-          <Text style={styles.text}>Select customer and map the divisions</Text>
-          <View style={styles.dataContainer}>
-            <ScrollView
-              ref={scrollViewRef}
-              onContentSizeChange={() =>
-                scrollViewRef?.current?.scrollToEnd({ animated: true })
-              }
-              style={{
-                maxHeight: 125 * 4.2,
-                height: 700,
-              }}
-            >
-              {cfaCustomerDivisionList.length > 0 &&
-                cfaCustomerDivisionList.map((item, index) =>
-                  renderCustomerDetails(item, index + 1)
-                )}
-            </ScrollView>
-            <TouchableOpacity
-              style={{ flexDirection: 'row', justifyContent: 'flex-end' }}
-              onPress={() => {
-                if (
-                  currentCustomers.length > 0 &&
-                  customerList?.length > cfaCustomerDivisionList?.length
-                ) {
-                  setCfaCustomerDivisionList([
-                    ...cfaCustomerDivisionList,
-                    {
-                      id: v4(),
-                      customerId: '',
-                      mainText: '',
-                      divisions: [{ id: '', mainText: '' }],
-                    },
-                  ]);
-                } else {
-                  if (currentCustomers.length === 0) {
-                    setErrorMsg('No customers to Add');
-                  } else {
-                    setErrorMsg('Please select customer');
-                  }
-                }
-              }}
-            >
-              <Text style={styles.errorMsg}>Add New Customer</Text>
-            </TouchableOpacity>
-            <Button
-              text="Add Customers"
-              variant="gradient"
-              gradientColors={Object.values(colors.blueGreenLinearGradient)}
-              style={styles.button}
-              textStyle={styles.buttonText}
-              onPress={() => {
-                cfaCustomerDivisionList.forEach((x) => {
-                  if (x.customerId === '') {
-                    setErrorMsg('Please select customer');
-                  }
-                });
-                selectedCustomerDivision.forEach((x) => {
-                  if (x.divisionIds.length === 0) {
-                    setErrorMsg('Please select division');
-                  } else {
-                    setErrorMsg('');
-                    onSubmit(x);
-                  }
-                });
-              }}
-            />
-            <View style={{ height: 15 }}>
-              <Text style={styles.errorMsg}>{errorMsg}</Text>
-            </View>
-          </View>
         </View>
       </View>
     </Modal>
@@ -671,6 +688,13 @@ const styles = StyleSheet.create({
     ...fontConfig.default.bold,
     fontFamily: 'Fira Sans',
     color: '#6BBE4D',
+  },
+  text3: {
+    color: colors.white.color,
+    fontSize: 14,
+    ...fontConfig.default.semiBold,
+    textAlign: 'center',
+    margin: 'auto',
   },
   errorMsg: {
     textAlign: 'center',
