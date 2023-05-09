@@ -16,7 +16,7 @@ import {
 } from 'react-native-responsive-screen';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import OrderStatusSteps from '../OrderStatusSteps/OrderStatusSteps';
-import { SVGS } from '../../Assets';
+import { PNGS, SVGS } from '../../Assets';
 
 const HomeDashborad = ({}) => {
   const data = [
@@ -52,8 +52,13 @@ const HomeDashborad = ({}) => {
           <Text style={styles.textBold}>{Strings.PLACE_ORDER}</Text>
           <Text style={styles.text}>{Strings.FIRST_ORDER_TEXT}</Text>
         </View>
-        <View style={styles.header}>
-          <OrderStatusSteps />
+        <View style={styles.orderSteps}>
+          <View style={{ width: '65%' }}>
+            <OrderStatusSteps />
+          </View>
+          <View style={{ paddingLeft: '15%' }}>
+            <img src={PNGS.SearchDirectory} height={80} width={80} />
+          </View>
         </View>
         <View style={styles.header}>
           <Text
@@ -141,6 +146,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
+  },
+  orderSteps: {
+    display: 'flex',
+    marginTop: '1.5%',
+    paddingTop: '1.5%',
+    marginBottom: '0.5%',
+    paddingBottom: '1.5%',
+    backgroundColor: '#292933',
+    flexDirection: 'row',
   },
 });
 

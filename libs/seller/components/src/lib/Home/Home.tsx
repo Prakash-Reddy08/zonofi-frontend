@@ -38,7 +38,8 @@ import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
 import HomeDashborad from './Dashboard/HomeDashboard';
-import YouTubePlayer from './YouTubePlayer/YouTubePlayer';
+import ReactPlayer from 'react-player';
+import { Colors } from './colors';
 
 const Home = () => {
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
@@ -248,7 +249,28 @@ const Home = () => {
           </OnHoverScrollContainer>
 
           <View style={styles.timeline}>
-            {/* <YouTubePlayer /> */}
+            <View style={styles.videoContainer}>
+              <View style={styles.video}>
+                <ReactPlayer
+                  url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                  height="193px"
+                  width="346px"
+                  style={{ paddingTop: '5%' }}
+                />
+              </View>
+              <Text
+                style={{
+                  paddingLeft: '5%',
+                  paddingTop: '5%',
+                  fontSize: 14,
+                  fontFamily: 'Fira Sans, SemiBold',
+                  color: '#FFFFFF',
+                  fontWeight: 'bold',
+                }}
+              >
+                Introduction Video
+              </Text>
+            </View>
             <TimeLine
               workSpaceId={workspace?.id}
               events={events}
@@ -391,6 +413,15 @@ const styles = EStyleSheet.create({
     width: '100%',
     overflow: 'hidden',
     height: '100%',
+  },
+  videoContainer: {
+    display: 'flex',
+    height: '34%',
+    width: '100%',
+    backgroundColor: Colors.darkGunMetal,
+  },
+  video: {
+    alignItems: 'center',
   },
 });
 

@@ -23,7 +23,15 @@ const OrderStatusStep = (data: any) => {
           <Text style={styles.number}>{data?.data?.item?.stepNumber}</Text>
         </View>
         <View style={styles.stepTitle}>
-          <Text style={{ fontSize: 16, color: 'white' }}>
+          <Text
+            style={{
+              fontSize: 14,
+              fontFamily: 'Fira Sans, SemiBold',
+              color: '#FFFFFF',
+              fontWeight: 'bold',
+              paddingTop: '0.5%',
+            }}
+          >
             {data?.data?.item?.stepTitle}
           </Text>
         </View>

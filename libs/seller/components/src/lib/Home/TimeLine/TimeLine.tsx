@@ -15,6 +15,7 @@ import _ from 'lodash';
 import OnHoverScrollContainer, {
   ClassnameWrapper,
 } from '../../CustomScrollDiv';
+import { PNGS } from '../../Assets';
 
 export interface TimeLineProps {
   getEvents?: any;
@@ -92,22 +93,60 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
   return (
     <View style={styles.container}>
-      <Text style={styles.headingText}>Live Feed</Text>
+      <Text style={styles.headingText}>Feeds</Text>
       <Divider style={styles.divider} />
+
       {/* <OnHoverScrollContainer
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
-      <ClassnameWrapper>
-        <FlatList
-          data={data}
-          renderItem={({ item }) => (
-            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
-          )}
-          onEndReached={onFetchNewData}
-          extraData={data}
-        />
-      </ClassnameWrapper>
+      {/* {data ? (
+        <ClassnameWrapper>
+          <FlatList
+            data={data}
+            renderItem={({ item }) => (
+              <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+            )}
+            onEndReached={onFetchNewData}
+            extraData={data}
+          />
+        </ClassnameWrapper>
+      ) : ( */}
+      <View
+        style={{
+          alignItems: 'center',
+          backgroundColor: 'white',
+          height: '100%',
+        }}
+      >
+        <View
+          style={{
+            paddingTop: '35%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          <img
+            src={PNGS.EmptyFeed}
+            style={{
+              height: 80,
+              width: 80,
+            }}
+          />
+          <Text
+            style={{
+              color: Colors.zonoBlack,
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+              fontWeight: '400',
+            }}
+          >
+            You don't have any feeds at this time
+          </Text>
+        </View>
+      </View>
+      {/* )} */}
 
       {/* </OnHoverScrollContainer> */}
     </View>
