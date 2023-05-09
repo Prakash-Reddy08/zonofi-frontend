@@ -113,7 +113,7 @@ const AddCustomerGroups = (props) => {
   const onAddGroup = async () => {
     setLoading(true);
     if (teamMemberPage === 'customer') {
-      let body = {
+      const body = {
         customerGroups: [id],
         inviteId: route?.params?.id,
         linkedWorkspacesId: linkedWorkspaceId,
@@ -140,7 +140,7 @@ const AddCustomerGroups = (props) => {
         navigation.goBack();
       }
     } else {
-      let body = {
+      const body = {
         customerGroups: [id],
         inviteId: route?.params?.id,
       };

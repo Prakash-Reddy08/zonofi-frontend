@@ -29,8 +29,8 @@ const HirerachyGroup = () => {
   const [parentArray, setParentArray] = useState([]);
   const navigation = useNavigation();
   const getParentGroupID = (arr, prevParentId) => {
-    let parentGroup = arr.filter((g) => g.parentDimensionId === prevParentId);
-    return parentGroup[0];
+    const parentGroup = arr && arr.filter((g) => g.parentDimensionId === prevParentId);
+    return parentGroup && parentGroup[0];
   };
   const route = useRoute();
   const [getHierarchy] = useLazyGetHierarchyListQuery();
@@ -49,11 +49,11 @@ const HirerachyGroup = () => {
     const response = await getHierarchy({
       workspaceId: workspaceData?.id,
       groupsHierarchyId: groupsHierarchyId,
-    });
-    let dimensionArray = response.data[0].groupsHierarchyDimensions;
+    }).unwrap();
+    const dimensionArray = response[0].groupsHierarchyDimensions;
     // let dimensionArray = data12[0].groupsHierarchyDimensions;
     //converting api response to level wise array based on parentGroupId
-    let arr = [];
+    const arr = [];
     let parentGroup = getParentGroupID(dimensionArray, null);
     let level = 1;
     parentGroup = { ...parentGroup, level: level };
@@ -87,9 +87,9 @@ const HirerachyGroup = () => {
   };
 
   const onExpand = (item) => {
-    let groupsMap = new Map(groupsData);
+    const groupsMap = new Map(groupsData);
     let modifiedObj = {};
-    let modifiedArray = [];
+    const modifiedArray = [];
     let parentGroupObj;
     Array.from(groupsMap.values()).filter((obj) => {
       if (obj.id === item) {
@@ -125,7 +125,7 @@ const HirerachyGroup = () => {
     modifiedArray.map((i) => {
       return groupsMap.set(`${i.id}`, i);
     });
-    let modifiedParentObj = {
+    const modifiedParentObj = {
       ...parentGroupObj,
       isOpen: true,
     };
@@ -137,7 +137,7 @@ const HirerachyGroup = () => {
     let level;
     let nodeData;
     // converting groups to map entities
-    let groupsMap = new Map(groupsData);
+    const groupsMap = new Map(groupsData);
     arr.map((obj: any) => {
       if (obj.groups) {
         obj.groups.map((group) => {
@@ -150,14 +150,14 @@ const HirerachyGroup = () => {
       Array.from(groupsMap.values()).filter((obj) => {
         if (obj.id === groupsHierarchyId) {
           parentGroupObj = groupsMap.get(`${obj.parentGroupId}`);
-          let modifiedObj = {
+          const modifiedObj = {
             ...obj,
             isOpen: true,
           };
           groupsMap.set(`${groupsHierarchyId}`, modifiedObj);
         }
       });
-      let modifiedParentObj = {
+      const modifiedParentObj = {
         ...parentGroupObj,
         isOpen: true,
       };
@@ -166,12 +166,12 @@ const HirerachyGroup = () => {
 
     setGroupsData(groupsMap);
 
-    let tempGroupsMap = new Map();
-    let tempArray = [];
+    const tempGroupsMap = new Map();
+    const tempArray = [];
     //@ts-ignore
     arr.map((obj: any) => {
       if (obj.groups) {
-        let groupArr = [];
+        const groupArr = [];
         obj.groups.map((group) => {
           groupArr.push(group.id);
         });
@@ -211,8 +211,8 @@ const HirerachyGroup = () => {
         level = nodeData?.level;
         return;
       }
-      let index = tempArray.findIndex((g) => g?.level === level);
-      let childGroup = tempArray[index];
+      const index = tempArray.findIndex((g) => g?.level === level);
+      const childGroup = tempArray[index];
       level = childGroup?.level + 1;
       childGroup.dimension = [...(childGroup?.dimension || []), item][0];
     });
@@ -280,7 +280,7 @@ const HirerachyGroup = () => {
       updateHierarchyCustomerGroupNameResponse.isSuccess &&
       updateHierarchyCustomerGroupNameResponse.data
     ) {
-      let groupsMap = new Map(groupsData);
+      const groupsMap = new Map(groupsData);
       groupsMap.set(
         updateHierarchyCustomerGroupNameResponse.originalArgs.groupId,
         updateHierarchyCustomerGroupNameResponse.data
