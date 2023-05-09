@@ -37,6 +37,8 @@ import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
+import HomeDashborad from './Dashboard/HomeDashboard';
+import YouTubePlayer from './YouTubePlayer/YouTubePlayer';
 
 const Home = () => {
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
@@ -187,7 +189,8 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                       />
                     </View>
-                    <View style={styles.OrdersClaims}>
+                    <HomeDashborad></HomeDashborad>
+                    {/* <View style={styles.OrdersClaims}>
                       <Orders
                         selectedPrincipal={selectedLinkedWorkSpace}
                         customerId={selectedLinkedWorkSpace?.inviteId}
@@ -210,7 +213,7 @@ const Home = () => {
                   <View style={styles.DateSelector}>
                     <View style={styles.zonoView}>
                       <Text style={styles.zonoMoneyText}>
-                        zono.money Dashboard
+                        Zono Money Dashboard
                       </Text>
                     </View>
                     <Header
@@ -238,13 +241,14 @@ const Home = () => {
                       workspaceID={workspace?.id}
                       date={date}
                     />
-                  </View>
-                </>
-              )}
+                  </View> */}
+                  </>
+                )}
             </View>
           </OnHoverScrollContainer>
 
           <View style={styles.timeline}>
+            {/* <YouTubePlayer /> */}
             <TimeLine
               workSpaceId={workspace?.id}
               events={events}

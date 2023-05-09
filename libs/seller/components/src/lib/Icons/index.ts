@@ -38,7 +38,7 @@ export { default as LocationIcon } from './LocationIcon';
 export { default as MoreVertIcon } from './MoreVertIcon';
 export { default as ThreadsIcon } from './Threads';
 export { default as CustomersIcon } from './Customers';
-export {default as LeftArrowCircleIcon} from "./LeftArrowCircleIcon"
+export { default as LeftArrowCircleIcon } from './LeftArrowCircleIcon';
 
 export { default as OrderIcon } from './OrderIcon';
 export { default as PaymentFailed } from './PaymentFailed';
@@ -48,7 +48,7 @@ export { default as PendingPayment } from './PendingPayment';
 export { default as PrincipalIcon } from './PrincipalIcon';
 export { default as Print } from './Print';
 export { default as RefreshIcon } from './RefreshIcon';
-export {default as SalesIcon} from "./SalesIcon"
+export { default as SalesIcon } from './SalesIcon';
 
 export { default as SearchIcon } from './SearchIcon';
 export { default as SendPaymentsIcon } from './SendPaymentsIcon';
