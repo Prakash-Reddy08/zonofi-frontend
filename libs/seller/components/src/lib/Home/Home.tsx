@@ -32,6 +32,9 @@ import {
   useLazyGetWorkspaceQuery,
   useLazyGetTeamInviteQuery,
   getEvents,
+  TeamInvite,
+  useLazyGetPrincipalInviteQuery,
+  PrincipalInvite,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -40,18 +43,40 @@ import OnHoverScrollContainer from '../CustomScrollDiv';
 
 const Home = () => {
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
-  const [fetchTeamInvites, teamInvitesresponse] = useLazyGetTeamInviteQuery();
+  const [fetchTeamInvites, teamInvitesResponse] = useLazyGetTeamInviteQuery();
+  const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] = useLazyGetPrincipalInviteQuery();
+
   const events = useAppSelector(getEvents);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
+  const [pendingInvites, setPendingInvites] = useState<TeamInvite[] | PrincipalInvite[]>([]);
 
-  let teamInvites = [];
-  if (teamInvitesresponse?.data) {
-    teamInvites = teamInvitesresponse?.data?.filter((i) =>
-      ['P', 'N'].includes(i.inviteStatus)
-    );
+  function isPrincipalInvite(
+    value: TeamInvite | PrincipalInvite
+  ): value is PrincipalInvite {
+    return (value as PrincipalInvite).status !== undefined;
   }
+
+  useEffect(() => {
+    if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
+      const teamInvite = teamInvitesResponse?.data?.filter((i) =>
+        ['P', 'N', 'pending'].includes(i.inviteStatus)
+      );
+      setPendingInvites(teamInvite);
+    }
+  }, [teamInvitesResponse])
+
+
+
+  useEffect(() => {
+    if (fetchPrincipalInvitesResponse?.isSuccess && fetchPrincipalInvitesResponse?.data) {
+      const teamInvite = fetchPrincipalInvitesResponse?.data?.filter((i) =>
+        ['P', 'N', 'pending'].includes(i.status)
+      );
+      setPendingInvites(teamInvite);
+    }
+  }, [fetchPrincipalInvitesResponse])
 
   const workspaceObject = {};
   linkedWorkSpaces?.map((el) => {
@@ -63,6 +88,7 @@ const Home = () => {
   React.useEffect(() => {
     fetchWorkspace();
     fetchTeamInvites();
+    fetchPrincipalInvites()
   }, []);
 
   React.useEffect(() => {
@@ -82,11 +108,10 @@ const Home = () => {
   }, [workspace?.id]);
 
   const [height, setHeight] = useState(0);
-  const pendingTeamInvites = teamInvites?.filter((invite) => {
-    return invite.inviteStatus === 'P';
-  });
+
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedInviteId, setSelectedInviteId] = useState('');
+  const [selectedInviteType, setSelectedInviteType] = useState<'PrincipalInvite' | 'TeamInvite'>('PrincipalInvite');
 
   useEffect(() => {
     const height = window.innerHeight;
@@ -99,10 +124,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -162,15 +187,19 @@ const Home = () => {
           >
             <View style={styles.flexColumn}>
               <View style={{ width: '100%' }}>
-                {!_.isEmpty(pendingTeamInvites) &&
-                  pendingTeamInvites?.map((x) => {
+                {!_.isEmpty(pendingInvites) &&
+                  pendingInvites?.map((x) => {
                     return (
                       <PendingInvite
                         principalName={x?.senderWorkspace?.spaceName}
                         setModalVisible={(visible) => {
                           setSelectedInviteId(x.id);
                           setModalVisible(visible);
+                          setModalVisible(visible);
+                          setSelectedInviteType(isPrincipalInvite(x) ? 'PrincipalInvite' : 'TeamInvite')
+
                         }}
+
                       />
                     );
                   })}
@@ -269,11 +298,14 @@ const Home = () => {
           modalVisible={modalVisible}
           setModalVisible={setModalVisible}
           inviteId={selectedInviteId}
+          type={selectedInviteType}
         />
       )}
     </LinearGradient>
   );
 };
+
+
 
 const styles = EStyleSheet.create({
   container: {
@@ -283,8 +315,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',
