@@ -206,6 +206,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
               justifyContent: 'flex-start',
               width: '7vw',
               alignItems: 'center',
+              minWidth: 110,
             }}
             onClick={() => onOpenDrawer(data)}
           >
@@ -213,6 +214,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
               style={{
                 fontSize: 14,
                 marginRight: 2,
+                minWidth: 110,
                 color: colors.mayaBlue.color,
                 ...fontConfig.default.semiBold,
               }}

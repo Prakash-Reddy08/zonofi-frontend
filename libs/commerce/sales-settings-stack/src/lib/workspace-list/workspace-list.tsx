@@ -158,6 +158,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
             <p
               style={{
                 fontSize: 14,
+                minWidth: 110,
                 marginRight: 2,
                 color: colors.mayaBlue.color,
                 ...fontConfig.default.semiBold,

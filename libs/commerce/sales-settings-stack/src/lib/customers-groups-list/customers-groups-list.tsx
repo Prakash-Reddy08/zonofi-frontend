@@ -213,6 +213,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
               style={{
                 fontSize: 14,
                 marginRight: 2,
+                minWidth: 110,
                 color: colors.mayaBlue.color,
                 ...fontConfig.default.semiBold,
               }}

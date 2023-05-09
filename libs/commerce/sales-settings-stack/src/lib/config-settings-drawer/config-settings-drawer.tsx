@@ -100,8 +100,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [module, setModule] = useState(options[0]);
   const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
-  const [createConfigSettings, createConfigSettingsRes] =
-    useCreateConfigSettingsMutation();
+  const [createConfigSettings] = useCreateConfigSettingsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (open) {
@@ -222,12 +221,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   };
 
   useEffect(() => {
-    if (createConfigSettingsRes?.data) {
-      fetchConfigDetails();
-    }
-  }, [createConfigSettingsRes]);
-
-  useEffect(() => {
     const newConfigSettings = configSettingsList.map((y) =>
       y.id === createDate.id ? { ...y, createDate: createDate.selectedDate } : y
     );
@@ -320,8 +313,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         />
         <View style={styles.container}>
           <View>
-            <SelectDropDown
-              data={hierarchy === Hierarchy.WORKSPACE ? [module] : options}
+            {hierarchy !== Hierarchy.WORKSPACE && (
+              <SelectDropDown
+              data={options}
               label={'Select Module'}
               title={'Module'}
               labelStyle={{ color: '#fff', paddingTop: 10 }}
@@ -338,6 +332,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                 setShowModuleDropDown(false);
               }}
             />
+            )}
             <View>
               <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
             </View>
