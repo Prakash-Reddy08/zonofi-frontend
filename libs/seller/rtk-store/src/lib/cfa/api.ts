@@ -11,6 +11,7 @@ import {
   AssignCustomerResponse,
   AssignRequest,
   Country,
+  RemoveRequest,
 } from './model';
 
 export const cfaApi = Api.injectEndpoints({
@@ -25,10 +26,13 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    getCfaCustomers: builder.query<CfaCustomer, CfaCustomerRequest>({
+    getCfaAndDivisionCustomers: builder.query<
+      { customers: CfaCustomer[] },
+      CfaCustomerRequest
+    >({
       query(arg) {
         return {
-          url: `fulfillment-locations/customers`,
+          url: `cfa/customers`,
           method: 'GET',
           params: arg,
         };
@@ -88,14 +92,14 @@ export const cfaApi = Api.injectEndpoints({
         }
       },
     }),
-    assignCustomerToCfa: builder.mutation<
+    assignCustomerToCfaAndDivision: builder.mutation<
       AssignCustomerResponse,
       AssignRequest
     >({
       query(arg) {
         {
           return {
-            url: `fulfillment-locations/customer`,
+            url: `cfa/customer`,
             method: 'POST',
             body: arg,
           };
@@ -113,18 +117,28 @@ export const cfaApi = Api.injectEndpoints({
         }
       },
     }),
+    removeCustomerFromCfaAndDivision: builder.mutation<string, RemoveRequest>({
+      query(arg) {
+        return {
+          url: `cfa/customer`,
+          method: 'DELETE',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetAllLocationsQuery,
-  useLazyGetCfaCustomersQuery,
+  useLazyGetCfaAndDivisionCustomersQuery,
   useUpdateCfaMutation,
   useLazyGetLocationDetailsByIdQuery,
   useGetAllStatesQuery,
   useCreateCfaMutation,
   useLazyGetCfaTeamMembersQuery,
-  useAssignCustomerToCfaMutation,
+  useAssignCustomerToCfaAndDivisionMutation,
   useAssignTeamMemberToCfaMutation,
   useGetAllCountriesQuery,
+  useRemoveCustomerFromCfaAndDivisionMutation,
 } = cfaApi;
