@@ -26,7 +26,7 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.isSuccess) {
-      setData(response.data?.divisions);
+      setData(response.data.divisions);
     }
   }, [response]);
 
