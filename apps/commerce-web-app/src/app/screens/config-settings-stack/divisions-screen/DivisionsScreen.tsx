@@ -7,6 +7,7 @@ import {
   useLazyGetConfigSummaryQuery,
   Hierarchy,
   getWorkspaceId,
+  ConfigSummary,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -18,9 +19,8 @@ import moment from 'moment';
 import _ from 'lodash';
 interface DivisionData {
   id: string;
-  division: string;
-  totalDivisions: number;
-  moduleName: string;
+  name: string;
+  noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
 }
@@ -46,7 +46,6 @@ export const DivisionsScreen: React.FC = () => {
   const [selectedData, setSelectedData] = useState<Selected>();
   const workspaceId = useAppSelector(getWorkspaceId)
 
-  console.log('workspaceId', workspaceId);
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
@@ -59,7 +58,7 @@ export const DivisionsScreen: React.FC = () => {
   React.useEffect(() => {
     if (data) {
       const filteredData = data?.filter((x) =>
-        x.division.toLowerCase().replace(' ', '').includes(searchText)
+        x.name.toLowerCase().replace(' ', '').includes(searchText)
       );
       const newData = filteredData?.length === 0 ? data : filteredData;
       setSearchData(newData);
@@ -69,7 +68,7 @@ export const DivisionsScreen: React.FC = () => {
   const onOpenDrawer = (data: DivisionData) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData({id: data?.id, title: data?.division});
+    setSelectedData({id: data?.id, title: data?.name});
   };
 
   const onCloseDrawer = () => {
@@ -78,6 +77,23 @@ export const DivisionsScreen: React.FC = () => {
   useEffect(() => {
     fetchDivisions({ workspaceId: workspaceId });
   }, []);
+
+  React.useEffect(() => {
+    if (configSummaryRes?.data?.length > 0) {
+      const newData = data?.map((y) => {
+        const obj: ConfigSummary = configSummaryRes?.data?.filter(
+          (x) => y.id === x?.divisionId
+        )[0];
+        return {
+          ...y,
+          activeSettings: obj?.noOfSettings ?? '0',
+          lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
+          noOfmodules: obj?.noOfModule ?? '',
+        };
+      });
+      setData(newData);
+    }
+  }, [configSummaryRes]);
 
   useEffect(() => {
     if (divisionRes?.data) {
@@ -89,21 +105,15 @@ export const DivisionsScreen: React.FC = () => {
       });
       const data = divisionRes.data?.divisions?.map((x) => ({
         id: x.id,
-        division: x.name,
-        totalDivisions: 157,
-        moduleName: '01 Module',
-        activeSettings: '05 settings',
-        lastUpdated: getSelectedDay(x.updatedDate),
+        name: x.name,
+        noOfModules: '0',
+        activeSettings: '0 settings',
+        lastUpdated: '-',
       }));
-      // if (configSummaryRes?.data) {
-      //   configSummaryRes?.data?.map(x => {
-          
-      //   },[])
-      // }
       setData(data);
     }
-
   }, [divisionRes?.data]);
+
   let data_ = searchData?.length > 0 ? searchData : data
   if (!data_) {
     data_ = []

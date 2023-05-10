@@ -5,9 +5,8 @@ import Icon from 'react-native-easy-icon';
 
 interface DivisionData {
   id: string;
-  division: string;
-  totalDivisions: number;
-  moduleName: string;
+  name: string;
+  noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
 }
@@ -48,6 +47,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          minWidth: 110,
           paddingLeft,
         }}
       >
@@ -84,15 +84,15 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {titleTruncate(data.division, 30)}
+              {titleTruncate(data.name, 30)}
             </p>
           </div>
         );
       },
     },
     {
-      id: 'totalDivisions',
-      Header: () => tableHeader('Total Divisions'),
+      id: 'noOfModules',
+      Header: () => tableHeader('No Of Modules'),
       accessor: (data: DivisionData) => {
         return (
           <div
@@ -110,33 +110,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {`${data.totalDivisions} Divisions`}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'moduleName',
-      Header: () => tableHeader('Module Name'),
-      accessor: (data: DivisionData) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
-              }}
-            >
-              {data?.moduleName}
+              {data?.noOfModules}
             </p>
           </div>
         );

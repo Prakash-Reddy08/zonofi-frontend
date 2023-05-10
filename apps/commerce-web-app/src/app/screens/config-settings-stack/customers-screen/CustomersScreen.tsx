@@ -43,7 +43,6 @@ export const CustomersScreen: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState('');
   const filterData = ['filter1', 'filter2', 'filter3'];
   const [data, setData] = useState<Data[]>([]);
-  const [fiterData, setFilterData] = useState<Data[]>([])
   const [selectedData, setSelectedData] = useState<Selected>();
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
@@ -93,14 +92,13 @@ export const CustomersScreen: React.FC = () => {
     getConfigSummary(customerListRes?.data)
   }, [customerListRes?.data]);
 
-
   React.useEffect(() => {
     if (configSummaryRes?.data?.length > 0) {
       const newData = data?.map(y => {
         const obj: ConfigSummary = configSummaryRes?.data?.filter((x) => y.id === x?.customerId)[0]
         return {
           ...y,
-          activeSettings: obj?.noOfSettings ?? '0', 
+          activeSettings: obj?.noOfSettings ?? '0',
           lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
           noOfmodules: obj?.noOfModule ?? '',
         }
