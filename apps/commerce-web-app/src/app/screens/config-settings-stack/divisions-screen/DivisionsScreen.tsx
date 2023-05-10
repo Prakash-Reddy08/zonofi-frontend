@@ -123,7 +123,7 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader
-            title={'Divisions'}
+            title={Hierarchy.DIVISION}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}
@@ -134,10 +134,12 @@ export const DivisionsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <DivisionsList
-            data={data_}
-            onOpenDrawer={onOpenDrawer}
-          />
+          <View style={{height: '87%'}}>
+            <DivisionsList
+              data={data_}
+              onOpenDrawer={onOpenDrawer}
+            />
+          </View>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}

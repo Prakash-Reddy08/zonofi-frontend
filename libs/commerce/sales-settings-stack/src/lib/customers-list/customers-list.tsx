@@ -5,9 +5,8 @@ import Icon from 'react-native-easy-icon';
 
 interface Data {
   id: string;
-  customer: string;
-  totalMembers: number;
-  moduleName: string;
+  name: string;
+  noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
 }
@@ -23,7 +22,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
-        case 'Customers':
+        case 'Customer Name':
           return '15vw';
         case 'Total Members':
           return '9vw';
@@ -48,6 +47,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          minWidth: 110,
           paddingLeft,
         }}
       >
@@ -65,8 +65,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   };
   const columns = [
     {
-      id: 'customers',
-      Header: () => tableHeader('Customers'),
+      id: 'customerName',
+      Header: () => tableHeader('Customer Name'),
       accessor: (data: Data) => {
         return (
           <div
@@ -75,6 +75,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '15vw',
+              alignSelf: 'center',
             }}
           >
             <p
@@ -84,15 +85,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {titleTruncate(data.customer, 30)}
+              {titleTruncate(data.name, 30)}
             </p>
           </div>
         );
       },
     },
     {
-      id: 'totalMembers',
-      Header: () => tableHeader('Total Members'),
+      id: 'noOfModules',
+      Header: () => tableHeader('No Of Modules'),
       accessor: (data: Data) => {
         return (
           <div
@@ -110,33 +111,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {data.totalMembers}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'moduleName',
-      Header: () => tableHeader('Module Name'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
-              }}
-            >
-              {data?.moduleName}
+              {data?.noOfModules}
             </p>
           </div>
         );

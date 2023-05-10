@@ -8,14 +8,22 @@ import {
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
-  Hierarchy
-} from '@zonofi/seller-rtk-store'
+  Hierarchy,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetConfigSummaryQuery,
+  useLazyGetCustomerListQuery,
+  ConfigSummary,
+  useLazyGetCustomerListSearchQuery,
+} from '@zonofi/seller-rtk-store';
+import { CustomerFilters } from '@zonofi/seller-components';
+import moment from 'moment';
+import _ from 'lodash';
 
 interface Data {
   id: string;
-  customer: string;
-  totalMembers: number;
-  moduleName: string;
+  name: string;
+  noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
 }
@@ -23,98 +31,7 @@ interface Data {
 interface Selected {
   id: string;
   title: string;
-} 
-
-const DummyData: Data[] = [
-  {
-    id: '1',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '2',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '3',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '4',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '5',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '6',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '7',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '8',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '9',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '10',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '11',
-    customer: 'sridhar',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-];
+}
 
 export const CustomersScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -125,21 +42,134 @@ export const CustomersScreen: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
   const filterData = ['filter1', 'filter2', 'filter3'];
-  const [data, setData] = useState(DummyData);
+  const [data, setData] = useState<Data[]>([]);
+  const [fiterData, setFilterData] = useState<Data[]>([])
   const [selectedData, setSelectedData] = useState<Selected>();
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageNo, setPageNo] = useState(1);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
+  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+ 
+  const getSelectedDay = (date: string) => {
+    const DATE = date?.split('T')[0];
+    if (!_.isUndefined(DATE)) {
+      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
+  };
+  
+  React.useEffect(() => {
+    if (customerListRes?.data) {
+      const data = customerListRes?.data.customers?.map((x) => ({
+        id: x.id,
+        name: x.companyName,
+        noOfModules: '0',
+        activeSettings: '0 settings',
+        lastUpdated: '-',
+      }));
+      setData(data);
+    }
+  }, [customerListRes]);
+
+
+  const getConfigSummary = (response) => {
+    if (response) {
+      const entityIds = response?.customers?.map((x) => x?.id);
+      fetchConfigSummary({
+        entityIds: entityIds?.join(','),
+        workspaceId: workspaceId,
+        hierarchy: Hierarchy.CUSTOMER,
+      });
+    }
+  }
 
   React.useEffect(() => {
-    const filteredData = data.filter((x) =>
-      x.customer.toLowerCase().replace(' ', '').includes(searchText)
-    );
-    const newData = filterData?.length === 0 ? data : filteredData;
-    setData(newData);
+    getConfigSummary(customerListRes?.data)
+  }, [customerListRes?.data]);
+
+
+  React.useEffect(() => {
+    if (configSummaryRes?.data?.length > 0) {
+      const newData = data?.map(y => {
+        const obj: ConfigSummary = configSummaryRes?.data?.filter((x) => y.id === x?.customerId)[0]
+        return {
+          ...y,
+          activeSettings: obj?.noOfSettings ?? '0', 
+          lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
+          noOfmodules: obj?.noOfModule ?? '',
+        }
+      })
+      setData(newData)
+    }
+  },[configSummaryRes])
+
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: searchText 
+    };
+    fetchCustomerSearchList(payloadObj);
+    setIsLoading(false);
   }, [searchText]);
+
+  React.useEffect(() => {
+    if (customerSearchListRes?.data) {
+      const data = customerSearchListRes?.data.customers?.map((x) => ({
+        id: x.id,
+        name: x.companyName,
+        noOfModules: '0',
+        activeSettings: '0 settings',
+        lastUpdated: '-',
+      }));
+      setData(data);
+      getConfigSummary(customerSearchListRes?.data)
+    }
+  },[customerSearchListRes])
+
+
+  const onNextPage = () => {
+    setPageNo(pageNo + 1);
+  };
+
+  const onPreviousPage = () => {
+    setPageNo(pageNo - 1);
+  };
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: 20,
+      includeWorkspaceMembers: 1,
+      includeCustomerGroupAssignments: 1,
+    };
+    fetchCustomerList(payloadObj);
+    setIsLoading(false);
+  }, [pageNo]);
+
+  React.useEffect(() => {
+    if (customerListRes?.data) {
+      setStartRecord(customerListRes?.data?.startRecord);
+      setEndRecord(customerListRes?.data?.endRecord);
+      setTotalCount(customerListRes?.data?.totalCount);
+    }
+  }, [customerListRes?.data]);
 
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData({id: data?.id, title: data?.customer});
+    setSelectedData({ id: data?.id, title: data?.name });
   };
 
   const onCloseDrawer = () => {
@@ -160,7 +190,7 @@ export const CustomersScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader
-            title={'Customers'}
+            title={Hierarchy.CUSTOMER}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}
@@ -171,7 +201,26 @@ export const CustomersScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
+          <View
+            style={{
+              marginLeft: 'auto',
+              marginRight: -90,
+              height: 10,
+              paddingTop: 20,
+            }}
+          >
+            <CustomerFilters
+              onNextPage={onNextPage}
+              onPreviousPage={onPreviousPage}
+              startRecord={startRecord}
+              endRecord={endRecord}
+              totalRecords={totalCount}
+            />
+          </View>
+          <View style={{ height: '87%' }}>
+            <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
+          </View>
+
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}

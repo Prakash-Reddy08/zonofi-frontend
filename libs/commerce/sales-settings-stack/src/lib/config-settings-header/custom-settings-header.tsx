@@ -64,6 +64,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
         borderLeftWidth: 1,
         borderLeftColor: '#34353e',
         paddingBottom: 6,
+        height: 48,
       }}
     >
       <View

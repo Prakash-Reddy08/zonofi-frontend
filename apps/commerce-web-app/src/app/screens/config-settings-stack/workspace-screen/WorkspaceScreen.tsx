@@ -77,7 +77,7 @@ export const WorkspaceScreen: React.FC = () => {
   const onCloseDrawer = () => {
     setOpen(false);
   };
-
+  
   React.useEffect(() => {
     const filteredData = workspaceData
       .slice(0, 5)
@@ -153,7 +153,7 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader
-            title={'Workspace'}
+            title={Hierarchy.WORKSPACE}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}

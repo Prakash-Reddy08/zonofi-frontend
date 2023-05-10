@@ -159,7 +159,7 @@ export const CustomersGroupsScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader
-            title={'Customers Groups'}
+            title={Hierarchy.CUSTOMER_GROUPS}
             setSearchText={setSearchText}
             searchText={searchText}
             isSearchOpen={isSearchOpen}

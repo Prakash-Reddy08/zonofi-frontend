@@ -24,8 +24,12 @@ export interface ConfigSummaryResponse {
     noOfSettings: string;
     noOfModule: string;
     lastUpdatedAt: string,
+    divisionId?: string;
+    customerGroupId?: string;
+    customerId?: string;
+    teamMemberId?: string;
 }
-
+export type ConfigSummary = ConfigSummaryResponse;
 export interface ConfigDetailsRequest {
     workspaceId: string;
     divisionId?: string;
