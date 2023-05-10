@@ -106,7 +106,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
           return '5vw';
       }
     };
-    let marginLeft = headerText === 'Divisions' ? -106 : 0;
+    let marginLeft = headerText === 'Divisions' ? -75 : 0;
     if (headerText === 'Mobile Number') {
       marginLeft = -25;
     }
@@ -218,7 +218,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                 <View
                   style={{
                     flexDirection: 'row',
-                    marginLeft: -108,
+                    marginLeft: -75,
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     width: 225,
@@ -275,39 +275,7 @@ export const CustomerList: React.FC<CustomerListProps> = ({
                       </TouchableOpacity>
                     )}
                   </View>
-                  <View>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setSelectedId(data?.id);
-                        variant === 'cfa' && setOpenModal(true);
-                      }}
-                      style={{ marginLeft: 4 }}
-                    >
-                      <Icon
-                        type={'antdesign'}
-                        name={'delete'}
-                        size={17}
-                        color={colors.manatee.color}
-                      />
-                    </TouchableOpacity>
-                    {selectedId === data?.id && (
-                      <SearchModal
-                        openModal={openModal}
-                        onClose={() => setOpenModal(false)}
-                        variant={'remove-division'}
-                        onSubmit={(id: string) => {
-                          const props = {
-                            divisionId: id,
-                            customerId: data?.id,
-                            fulfillmentLocationId: locationId ? locationId : '',
-                          };
-                          onSubmit(props);
-                        }}
-                        updatedItems={data.divisions}
-                        multiSelect={false}
-                      />
-                    )}
-                  </View>
+     
                 </View>
               )}
             </View>
@@ -315,6 +283,47 @@ export const CustomerList: React.FC<CustomerListProps> = ({
         );
       },
     },
+    {
+      id:"delete",
+      Header :() => tableHeader(''),
+      accessor:(data: CustomerData) => {
+        return(
+          <View>
+          <TouchableOpacity
+            onPress={() => {
+              setSelectedId(data?.id);
+              variant === 'cfa' && setOpenModal(true);
+            }}
+            style={{ marginLeft: 4 }}
+          >
+            <Icon
+              type={'antdesign'}
+              name={'delete'}
+              size={17}
+              color={colors.manatee.color}
+            />
+          </TouchableOpacity>
+          {selectedId === data?.id && (
+            <SearchModal
+              openModal={openModal}
+              onClose={() => setOpenModal(false)}
+              variant={'remove-division'}
+              onSubmit={(id: string) => {
+                const props = {
+                  divisionId: id,
+                  customerId: data?.id,
+                  fulfillmentLocationId: locationId ? locationId : '',
+                };
+                onSubmit(props);
+              }}
+              updatedItems={data.divisions}
+              multiSelect={false}
+            />
+          )}
+        </View>
+        )
+      }
+    }
   ];
 
   return (

@@ -104,7 +104,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   };
 
   useEffect(() => {
-    setValue(options.filter((x) => selectedItem.includes(x.id)));
+    setValue(options?.filter((x) => selectedItem.includes(x.id)));
   }, [selectedItem]);
 
   useEffect(() => {
@@ -241,7 +241,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       />
     </View>
   );
-  const textStyle = !_.isUndefined(value[0]) ? styles.regularText14Grey : styles.boldText;
+  const textStyle = !_.isUndefined(value) && Object.keys(value).length > 0 ? styles.regularText14Grey : styles.boldText;
   return (
     <>
       <TouchableOpacity
@@ -296,7 +296,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             <Text style={[styles.boldText16,{
               color: colors.white.color,
               paddingTop: 6,
-            }]}>{!_.isUndefined(value[0]) ? value[0].mainText : ''}</Text>
+            }]}>{!_.isUndefined(value) && Object.keys(value).length > 0 ? value[0].mainText : ''}</Text>
           </View>
                   //   <TextInput
                   //   label={<Text style={styles.regularText14Grey}>{title}</Text>}
