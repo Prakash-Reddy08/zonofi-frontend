@@ -17,8 +17,11 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import OrderStatusSteps from '../OrderStatusSteps/OrderStatusSteps';
 import { PNGS, SVGS } from '../../Assets';
+import { useNavigation } from '@react-navigation/native';
+import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
 
 const HomeDashborad = ({}) => {
+  const navigation = useNavigation();
   const data = [
     {
       imageName: SVGS.SaleIcon,
@@ -54,7 +57,7 @@ const HomeDashborad = ({}) => {
         </View>
         <View style={styles.orderSteps}>
           <View style={{ width: '65%' }}>
-            <OrderStatusSteps />
+            <StepIndicatorComponent />
           </View>
           <View style={{ paddingLeft: '15%' }}>
             <img src={PNGS.SearchDirectory} height={80} width={80} />
