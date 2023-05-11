@@ -284,17 +284,21 @@ const Home = () => {
                       styles.highLight,
                       { backgroundColor: theme.highlight.primary },
                     ]}
-                  />
-                  <View style={styles.graphViewOne}>
-                    <InvoicesGraph workspaceID={workspace?.id} date={date} />
-                    <PaymentsGraph workspaceID={workspace?.id} date={date} />
-                  </View>
-                  <View style={styles.graphViewTwo}>
-                    <HomeInvoiceAging workspaceID={workspace?.id} date={date} />
-                    <PaymentsModeGraph
-                      workspaceID={workspace?.id}
-                      date={date}
-                    />
+                  >
+                    <View style={styles.graphViewOne}>
+                      <InvoicesGraph workspaceID={workspace?.id} date={date} />
+                      <PaymentsGraph workspaceID={workspace?.id} date={date} />
+                    </View>
+                    <View style={styles.graphViewTwo}>
+                      <HomeInvoiceAging
+                        workspaceID={workspace?.id}
+                        date={date}
+                      />
+                      <PaymentsModeGraph
+                        workspaceID={workspace?.id}
+                        date={date}
+                      />
+                    </View>
                   </View>
                 </>
               )}
@@ -390,7 +394,7 @@ const styles = EStyleSheet.create({
   OrdersClaims: {
     display: 'flex',
     flexDirection: 'row',
-    height: '35%',
+    height: hp(35),
     width: '100%',
     marginTop: '1%',
     minHeight: '230rem',
@@ -413,7 +417,7 @@ const styles = EStyleSheet.create({
     height: hp(88),
   },
   highLight: {
-    height: 2,
+    height: hp(100),
     // backgroundColor: '#292933',
     width: '100%',
     marginBottom: '1%',

@@ -160,6 +160,7 @@ export const Orders: React.FC<OrdersProps> = ({
 
   const getData = (type: OrderVariants) => {
     return [
+      { heading: 'ERP ORDER NO', value: order?.erpOrderNumber },
       {
         heading: 'ORDER DATE',
         value:
@@ -176,7 +177,7 @@ export const Orders: React.FC<OrdersProps> = ({
               : '-',
           }
         : {
-            heading: 'OFFER ITEMS',
+            heading: 'TOTAL ITEMS',
             value:
               order?.lineCountBySkuType
                 .find((x) => x.skuType === 'OF')

@@ -17,6 +17,8 @@ import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
+import { OrderCartIcon } from '@zonofi/commerce-order-stack';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -39,41 +41,59 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       style={[styles.container, { backgroundColor: theme.dropDown.background }]}
     >
       <View style={styles.accordian}>
-        <Pressable
-          style={styles.dropDownContainer}
-          disabled={disableDropDown}
-          onPress={() => {
-            handlePress();
+        <View
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
           }}
         >
-          <View style={styles.title}>
-            <CustomAvatar
-              style={styles.avatar}
-              userName={
-                disableDropDown
+          <Pressable
+            style={styles.dropDownContainer}
+            disabled={disableDropDown}
+            onPress={() => {
+              handlePress();
+            }}
+          >
+            <View style={styles.title}>
+              <CustomAvatar
+                style={styles.avatar}
+                userName={
+                  disableDropDown
+                    ? customerName
+                    : selectedLinkedWorkSpace?.spaceName
+                }
+                source={''}
+                title={imageTitle(
+                  disableDropDown
+                    ? customerName
+                    : selectedLinkedWorkSpace?.spaceName,
+                  1
+                )}
+              />
+              <Text
+                style={[styles.selectedText, { color: theme.text.secondary }]}
+              >
+                {disableDropDown
                   ? customerName
-                  : selectedLinkedWorkSpace?.spaceName
-              }
-              source={''}
-              title={imageTitle(
-                disableDropDown
-                  ? customerName
-                  : selectedLinkedWorkSpace?.spaceName,
-                1
-              )}
-            />
-            <Text
-              style={[styles.selectedText, { color: theme.text.secondary }]}
+                  : selectedLinkedWorkSpace?.spaceName}
+              </Text>
+            </View>
+            {!disableDropDown && (
+              <img src={SVGS.DropdownIcon} height={10} width={17} />
+            )}
+          </Pressable>
+          <TouchableOpacity>
+            <View
+              style={{
+                height: '80%',
+                borderRadius: 20,
+              }}
             >
-              {disableDropDown
-                ? customerName
-                : selectedLinkedWorkSpace?.spaceName}
-            </Text>
-          </View>
-          {!disableDropDown && (
-            <img src={SVGS.DropdownIcon} height={10} width={17} />
-          )}
-        </Pressable>
+              <OrderCartIcon />
+            </View>
+          </TouchableOpacity>
+        </View>
+
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>
             <ScrollView
