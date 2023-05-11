@@ -5,54 +5,53 @@ import LinearGradient from 'react-native-linear-gradient';
 
 export const OrderCartIcon = () => {
   return (
-    <View style={styles.container}>
-      <LinearGradient
-        colors={['transparent', '#4481B4', '#22415A']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={styles.cartIconContainer}
+    <LinearGradient
+      colors={['#4481B4', '#22415A']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={styles.cartIconContainer}
+    >
+      <EasyIcon
+        name={'shopping-cart'}
+        type={'feather'}
+        color="white"
+        size={15}
+      />
+      <Text
+        style={{
+          fontSize: 14,
+          fontFamily: 'Fira Sans, SemiBold',
+          color: '#FFFFFF',
+          fontWeight: 'bold',
+          marginHorizontal: '10px',
+        }}
       >
-        <EasyIcon
-          name={'shopping-cart'}
-          type={'feather'}
-          color="white"
-          style={{ paddingLeft: '10%' }}
-          size={25}
-        />
-        <Text
-          style={{
-            fontSize: 14,
-            fontFamily: 'Fira Sans, SemiBold',
-            color: '#FFFFFF',
-            fontWeight: 'bold',
-            marginHorizontal: '10%',
-          }}
-        >
-          Cart
+        Cart
+      </Text>
+      <View style={styles.cartItemCountContainer}>
+        <Text style={{ fontSize: 12, color: 'black', alignItems: 'center' }}>
+          2
         </Text>
-        <View style={styles.cartItemCountContainer}>
-          <Text style={{ fontSize: 12, color: 'white' }}>2</Text>
-        </View>
-      </LinearGradient>
-    </View>
+      </View>
+    </LinearGradient>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   cartIconContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 25,
-    padding: 8,
+    paddingVertical: '10px',
+    paddingHorizontal: '15px',
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'center',
   },
   cartItemCountContainer: {
     borderRadius: 50,
+    height: '14px',
+    width: '16px',
     backgroundColor: '#F39C26',
     alignItems: 'center',
     justifyContent: 'center',

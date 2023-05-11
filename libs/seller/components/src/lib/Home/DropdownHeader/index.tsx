@@ -36,63 +36,72 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   const handlePress = () => setShowDropdown(!showDropdown);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   return (
     <View
-      style={[styles.container, { backgroundColor: theme.dropDown.background }]}
+      style={[
+        {
+          backgroundColor: theme.dropDown.background,
+        },
+        styles.container,
+      ]}
     >
       <View style={styles.accordian}>
-        <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
+        {/* <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          > */}
+        <Pressable
+          style={styles.dropDownContainer}
+          disabled={disableDropDown}
+          onPress={() => {
+            handlePress();
           }}
         >
-          <Pressable
-            style={styles.dropDownContainer}
-            disabled={disableDropDown}
-            onPress={() => {
-              handlePress();
-            }}
-          >
-            <View style={styles.title}>
-              <CustomAvatar
-                style={styles.avatar}
-                userName={
-                  disableDropDown
-                    ? customerName
-                    : selectedLinkedWorkSpace?.spaceName
-                }
-                source={''}
-                title={imageTitle(
-                  disableDropDown
-                    ? customerName
-                    : selectedLinkedWorkSpace?.spaceName,
-                  1
-                )}
-              />
-              <Text
-                style={[styles.selectedText, { color: theme.text.secondary }]}
-              >
-                {disableDropDown
+          <View style={styles.title}>
+            <CustomAvatar
+              style={styles.avatar}
+              userName={
+                disableDropDown
                   ? customerName
-                  : selectedLinkedWorkSpace?.spaceName}
-              </Text>
-            </View>
+                  : selectedLinkedWorkSpace?.spaceName
+              }
+              source={''}
+              title={imageTitle(
+                disableDropDown
+                  ? customerName
+                  : selectedLinkedWorkSpace?.spaceName,
+                1
+              )}
+            />
+            <Text
+              style={[styles.selectedText, { color: theme.text.secondary }]}
+            >
+              {disableDropDown
+                ? customerName
+                : selectedLinkedWorkSpace?.spaceName}
+            </Text>
+
             {!disableDropDown && (
               <img src={SVGS.DropdownIcon} height={10} width={17} />
             )}
-          </Pressable>
-          <TouchableOpacity>
-            <View
-              style={{
-                height: '80%',
-                borderRadius: 20,
-              }}
-            >
-              <OrderCartIcon />
-            </View>
-          </TouchableOpacity>
-        </View>
+          </View>
+        </Pressable>
+
+        <TouchableOpacity>
+          <View
+            style={{
+              height: '80%',
+              borderRadius: 20,
+            }}
+          >
+            <OrderCartIcon />
+          </View>
+        </TouchableOpacity>
+        {/* </View> */}
 
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>
@@ -165,8 +174,12 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
   },
   accordian: {
-    width: '13.5%',
-    height: '100%',
+    height: '95%',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '92%',
   },
   dropDownContainer: {
     height: '100%',
