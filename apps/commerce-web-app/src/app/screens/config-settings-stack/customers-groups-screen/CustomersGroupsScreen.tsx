@@ -149,10 +149,12 @@ export const CustomersGroupsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <CustomersGroupsList
-            data={data_}
-            onOpenDrawer={onOpenDrawer}
-          />
+          <View style={{ height: '90%' }}>
+            <CustomersGroupsList
+              data={data_}
+              onOpenDrawer={onOpenDrawer}
+            />
+          </View>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
