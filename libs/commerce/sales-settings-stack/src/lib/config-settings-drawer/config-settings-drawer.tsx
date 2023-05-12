@@ -125,17 +125,17 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const generateSettings = (obj: ConfigSetting, name: string) => {
     let nameOfSetting;
     if (name.includes('_')) {
-      nameOfSetting = name.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+      nameOfSetting = name?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
         c ? c.toUpperCase() : ' ' + d.toUpperCase()
       );
     } else {
-      const name_ = name.replace(/([A-Z])/g, ' $1');
+      const name_ = name?.replace(/([A-Z])/g, ' $1');
       nameOfSetting = name_.charAt(0).toUpperCase() + name_.slice(1);
     }
 
     const settingName = { id: '1', mainText: nameOfSetting };
     let key = 0;
-    const settingsValues = obj.options.map((x) => {
+    const settingsValues = obj?.options?.map((x) => {
       key += 1;
       const obj = { id: `${key}`, mainText: x.toString() };
       return obj;
@@ -153,7 +153,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       validTill: '20/9/2023',
       dropDownValues: [],
       isEdit: false,
-      hierarchy: obj?.hierarchy[0],
+      hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
     if (configDetailsRes?.data) {
       Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
@@ -197,9 +197,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   useEffect(() => {
     if (configSchemaRes?.data && open) {
       const settingsList: configSettings[] = [];
-      Object.keys(configSchemaRes?.data)?.map((x: string) => {
+      Object.keys(configSchemaRes?.data[0])?.map((x: string) => {
         //@ts-ignore
-        const configSchema = generateSettings(configSchemaRes?.data[x], x);
+        const configSchema = generateSettings(configSchemaRes?.data[0][x], x);
         settingsList.push(configSchema);
         return null;
       });

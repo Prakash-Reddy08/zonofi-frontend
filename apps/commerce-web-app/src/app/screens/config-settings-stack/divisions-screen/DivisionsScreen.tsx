@@ -4,7 +4,7 @@ import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
 import {
   useAppSelector,
   useLazyGetDivisionsQuery,
-  useLazyGetConfigSummaryQuery,
+  useConfigSummaryMutation,
   Hierarchy,
   getWorkspaceId,
   ConfigSummary,
@@ -40,7 +40,7 @@ export const DivisionsScreen: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState('');
   const filterData = ['filter1', 'filter2', 'filter3'];
   const [fetchDivisions, divisionRes] = useLazyGetDivisionsQuery();
-  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
+  const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
   const [data, setData] = useState<DivisionData[]>([]);
   const [searchData, setSearchData] = useState<DivisionData[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
@@ -88,7 +88,7 @@ export const DivisionsScreen: React.FC = () => {
           ...y,
           activeSettings: obj?.noOfSettings ?? '0',
           lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
-          noOfmodules: obj?.noOfModule ?? '',
+          noOfModules: obj?.noOfModule ?? '',
         };
       });
       setData(newData);
@@ -99,7 +99,7 @@ export const DivisionsScreen: React.FC = () => {
     if (divisionRes?.data) {
       const entityIds = divisionRes?.data?.divisions?.map((x) => x?.id);
       fetchConfigSummary({
-        entityIds: entityIds?.join(','),
+        entityIds: entityIds,
         workspaceId: workspaceId,
         hierarchy: Hierarchy.DIVISION,
       });

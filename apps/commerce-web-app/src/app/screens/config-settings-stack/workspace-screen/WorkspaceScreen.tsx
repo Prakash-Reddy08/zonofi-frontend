@@ -5,7 +5,7 @@ import { v4 } from 'uuid';
 
 import {
   useAppSelector,
-  useLazyGetConfigSummaryQuery,
+  useConfigSummaryMutation,
   Hierarchy,
   getWorkspaceId,
   useLazyGetConfigSchemaQuery,
@@ -32,8 +32,6 @@ interface Selected {
   title: string;
 }
 
-let workspaceData: workspaceData[] = [];
-
 export const WorkspaceScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
@@ -47,9 +45,9 @@ export const WorkspaceScreen: React.FC = () => {
   const [selectedData, setSelectedData] = useState<Selected>();
   const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
-  const [getConigDetails] = useLazyGetConfigDetailsQuery();
-  const [getSchema] = useLazyGetConfigSchemaQuery();
+  const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
+  const [getConigDetails, getConfigDetailsRes] = useLazyGetConfigDetailsQuery();
+  const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -79,7 +77,7 @@ export const WorkspaceScreen: React.FC = () => {
   };
   
   React.useEffect(() => {
-    const filteredData = workspaceData
+    const filteredData = data
       .slice(0, 5)
       .filter((x) =>
         x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
@@ -88,31 +86,18 @@ export const WorkspaceScreen: React.FC = () => {
     setFilteredData(newData);
   }, [searchText]);
 
-  const getActiveSetting = (module: string) => {
-    const schemaResonse = getSchema({ module: module as ConfigModule });
+  const getActiveSetting = (module: string, activeSettings) => {
+
+    const workspaceData: workspaceData = {
+      id: v4(),
+      moduleName: module,
+      activeSettings: `${activeSettings ?? 0 } settings`,
+      lastUpdated: '-',
+    };
     const configDetailsRes = getConigDetails({
       workspaceId: workspaceId,
       module: module as ConfigModule,
       rollback: false,
-    });
-    const workspaceData: workspaceData = {
-      id: v4(),
-      moduleName: module,
-      activeSettings: '0 settings',
-      lastUpdated: '-',
-    };
-
-    schemaResonse?.then((x) => {
-      if (x?.data) {
-        let length =
-          Object.keys(x?.data)?.length >= 10
-            ? Object.keys(x?.data)?.length
-            : `0${Object.keys(x?.data)?.length}`;
-        if (length === `00`) {
-          length = 0;
-        }
-        workspaceData.activeSettings = `${length} settings`;
-      }
     });
     configDetailsRes?.then((x) => {
       if (x?.data) {
@@ -124,13 +109,21 @@ export const WorkspaceScreen: React.FC = () => {
 
   React.useEffect(() => {
     setIsLoading(true);
-    modules.forEach((x) => {
-      const data = getActiveSetting(x);
-      workspaceData = [...workspaceData, data];
-    });
-    setData(workspaceData);
-    setIsLoading(false);
-  }, [configSummaryRes]);
+    getSchema({});
+  },[])
+
+  React.useEffect(() => {
+    
+    if (schemaResonse?.data) {
+      let workspaceData: workspaceData[] = [];
+      schemaResonse?.data?.forEach((x) => {
+        const workspace = getActiveSetting(x.module, Object.keys(x).length - 1 )
+        workspaceData = [...workspaceData, workspace]
+      })
+      setData(workspaceData);
+      setIsLoading(false);
+    }
+  }, [schemaResonse]);
 
   React.useEffect(() => {
     fetchConfigSummary({
@@ -168,7 +161,7 @@ export const WorkspaceScreen: React.FC = () => {
             data={
               filteredData?.length > 0
                 ? filteredData
-                : workspaceData.slice(0, 5)
+                : data
             }
             onOpenDrawer={onOpenDrawer}
           />

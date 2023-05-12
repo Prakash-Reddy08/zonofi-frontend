@@ -6,8 +6,8 @@ import Icon from 'react-native-easy-icon';
 interface Data {
   id: string;
   customersGroups: string;
-  totalMembers: number;
-  moduleName: string;
+  // totalMembers: number;
+  noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
 }
@@ -90,34 +90,34 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
         );
       },
     },
+    // {
+    //   id: 'totalMembers',
+    //   Header: () => tableHeader('Total Members'),
+    //   accessor: (data: Data) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-start',
+    //           width: '9vw',
+    //         }}
+    //       >
+    //         <p
+    //           style={{
+    //             fontSize: 14,
+    //             color: colors.white.color,
+    //             ...fontConfig.default.regular,
+    //           }}
+    //         >
+    //           {`${data.totalMembers} Members`}
+    //         </p>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
-      id: 'totalMembers',
-      Header: () => tableHeader('Total Members'),
-      accessor: (data: Data) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
-              }}
-            >
-              {`${data.totalMembers} Members`}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'moduleName',
+      id: 'noOfModules',
       Header: () => tableHeader('Module Name'),
       accessor: (data: Data) => {
         return (
@@ -136,7 +136,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
                 ...fontConfig.default.regular,
               }}
             >
-              {data?.moduleName}
+              {data?.noOfModules}
             </p>
           </div>
         );

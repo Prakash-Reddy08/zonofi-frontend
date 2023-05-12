@@ -12,15 +12,15 @@ import {
 
 export const configApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getConfigSummary: builder.query<
+    configSummary: builder.mutation<
       ConfigSummaryResponse[],
       ConfigSummaryRequest
     >({
       query(arg) {
         return {
           url: `configsettings/config/summary`,
-          params: arg,
-          method: 'GET',
+          body: arg,
+          method: 'POST',
         };
       },
     }),
@@ -48,7 +48,7 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-    getConfigSchema: builder.query<ConfigSchema, ConfigSchemaRequest>({
+    getConfigSchema: builder.query<ConfigSchema[], ConfigSchemaRequest>({
       query(arg) {
         return {
           url: `configsettings/schema`,
@@ -61,8 +61,7 @@ export const configApi = Api.injectEndpoints({
 });
 
 export const {
-  useGetConfigSummaryQuery,
-  useLazyGetConfigSummaryQuery,
+  useConfigSummaryMutation,
   useCreateConfigSettingsMutation,
   useLazyGetConfigDetailsQuery,
   useLazyGetConfigSchemaQuery,

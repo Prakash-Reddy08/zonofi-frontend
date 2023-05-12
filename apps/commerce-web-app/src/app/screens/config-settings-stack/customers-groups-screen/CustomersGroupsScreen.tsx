@@ -8,112 +8,29 @@ import {
   ConfigSettingsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
-  Hierarchy
-} from '@zonofi/seller-rtk-store'
+  ConfigSummary,
+  Hierarchy,
+  getWorkspaceId,
+  useAppSelector,
+  useConfigSummaryMutation,
+} from '@zonofi/seller-rtk-store';
+import { useLazyGetCustomersGroupsQuery } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
 
 interface Data {
   id: string;
   customersGroups: string;
-  totalMembers: number;
-  moduleName: string;
+  // totalMembers: number;
+  noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
 }
 
-const DummyData: Data[] = [
-  {
-    id: '1',
-    customersGroups: 'Sri Karilali Amman Agency',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '2',
-    customersGroups: 'Enterprises Banjarahills',
-    totalMembers: 134,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '3',
-    customersGroups: 'ML Traders Group',
-    totalMembers: 344,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '4',
-    customersGroups: 'Kanha Motors',
-    totalMembers: 544,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '5',
-    customersGroups: 'Banjarahills Group',
-    totalMembers: 34,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '6',
-    customersGroups: '20180-248B01',
-    totalMembers: 980,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '7',
-    customersGroups: 'Group of ML Traders',
-    totalMembers: 234,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '8',
-    customersGroups: 'AK Enterprises',
-    totalMembers: 344,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '9',
-    customersGroups: 'RR Enterprises',
-    totalMembers: 125,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '10',
-    customersGroups: 'ML Traders',
-    totalMembers: 84,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-  {
-    id: '11',
-    customersGroups: 'RK Traders',
-    totalMembers: 114,
-    moduleName: '01 Module',
-    activeSettings: '05 settings',
-    lastUpdated: '20 sep, 2022',
-  },
-];
 interface Selected {
   id: string;
   title: string;
-} 
+}
 
 export const CustomersGroupsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -123,14 +40,27 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
-  const [data, setData] = useState(DummyData);
+  const [data, setData] = useState<Data[]>([]);
+  const [searchData, setSearchData] = useState<Data[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
+  const workspaceId = useAppSelector(getWorkspaceId);
   const filterData = ['filter1', 'filter2', 'filter3'];
-
+  const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
+  const [fetchCustomerGroups, customerGroupsResponse] =
+    useLazyGetCustomersGroupsQuery();
   const onOpenDrawer = (data: Data) => {
     setSelectedId(data?.id);
     setOpen(true);
-    setSelectedData({id: data?.id, title: data?.customersGroups});
+    setSelectedData({ id: data?.id, title: data?.customersGroups });
+  };
+
+  const getSelectedDay = (date: string) => {
+    const DATE = date?.split('T')[0];
+    if (!_.isUndefined(DATE)) {
+      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
   };
 
   const onCloseDrawer = () => {
@@ -138,12 +68,61 @@ export const CustomersGroupsScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    const filteredData = DummyData.filter((x) =>
+    const filteredData = data?.filter((x) =>
       x.customersGroups.toLowerCase().replace(' ', '').includes(searchText)
     );
     const newData = filterData?.length === 0 ? data : filteredData;
-    setData(newData);
+    setSearchData(newData);
   }, [searchText]);
+
+  React.useEffect(() => {
+    fetchCustomerGroups({
+      workspaceId: workspaceId,
+      hierarchy: 'route',
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (configSummaryRes?.data?.length > 0) {
+      const newData = data?.map((y) => {
+        const obj: ConfigSummary = configSummaryRes?.data?.filter(
+          (x) => y.id === x?.customerGroupId
+        )[0];
+        return {
+          ...y,
+          activeSettings: obj?.noOfSettings ?? '0',
+          lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
+          noOfModules: obj?.noOfModule ?? '',
+        };
+      });
+      setData(newData);
+    }
+  }, [configSummaryRes]);
+
+  React.useEffect(() => {
+    if (customerGroupsResponse?.data) {
+      const entityIds = customerGroupsResponse?.data?.map(
+        (x) => x?.customerGroupId
+      );
+      fetchConfigSummary({
+        entityIds: entityIds,
+        workspaceId: workspaceId,
+        hierarchy: Hierarchy.DIVISION,
+      });
+      const data = customerGroupsResponse?.data?.map((x) => ({
+        id: x.customerGroupId,
+        customersGroups: x.customerGroupName,
+        noOfModules: '0',
+        activeSettings: '0 settings',
+        lastUpdated: '-',
+      }));
+      setData(data);
+    }
+  }, [customerGroupsResponse]);
+  let data_ = searchData?.length > 0 ? searchData : data
+  if (!data_) {
+    data_ = []
+  }
 
   return (
     <LinearGradientCard
@@ -170,7 +149,10 @@ export const CustomersGroupsScreen: React.FC = () => {
             selectedFilter={selectedFilter}
             filterData={filterData}
           />
-          <CustomersGroupsList data={data} onOpenDrawer={onOpenDrawer} />
+          <CustomersGroupsList
+            data={data_}
+            onOpenDrawer={onOpenDrawer}
+          />
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}

@@ -16,8 +16,8 @@ export enum ConfigModule {
 
 export interface ConfigSummaryRequest {
     workspaceId: string;
-    hierarchy: Hierarchy;
-    entityIds?: string;
+    hierarchy?: Hierarchy;
+    entityIds?: string[];
 }
 export interface ConfigSummaryResponse {
     workspaceId: string;
@@ -73,7 +73,7 @@ export interface CreateConfigSettingsRequest {
 }
 
 export interface ConfigSchemaRequest {
-    module: ConfigModule;
+    module?: ConfigModule;
 }
 
 export interface ConfigSetting {
@@ -92,4 +92,5 @@ export interface ConfigSchema {
     MOQ_delta?: ConfigSetting;
     priceCalculationStrategy?: ConfigSetting;
     distributorMargin?: ConfigSetting;
+    module: string; 
 }

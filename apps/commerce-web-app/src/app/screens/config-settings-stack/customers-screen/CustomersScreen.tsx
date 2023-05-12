@@ -11,7 +11,7 @@ import {
   Hierarchy,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetConfigSummaryQuery,
+  useConfigSummaryMutation,
   useLazyGetCustomerListQuery,
   ConfigSummary,
   useLazyGetCustomerListSearchQuery,
@@ -50,7 +50,8 @@ export const CustomersScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
-  const [fetchConfigSummary, configSummaryRes] = useLazyGetConfigSummaryQuery();
+  const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
+  
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
  
@@ -76,12 +77,11 @@ export const CustomersScreen: React.FC = () => {
     }
   }, [customerListRes]);
 
-
   const getConfigSummary = (response) => {
     if (response) {
       const entityIds = response?.customers?.map((x) => x?.id);
       fetchConfigSummary({
-        entityIds: entityIds?.join(','),
+        entityIds: entityIds,
         workspaceId: workspaceId,
         hierarchy: Hierarchy.CUSTOMER,
       });
@@ -100,7 +100,7 @@ export const CustomersScreen: React.FC = () => {
           ...y,
           activeSettings: obj?.noOfSettings ?? '0',
           lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
-          noOfmodules: obj?.noOfModule ?? '',
+          noOfModules: obj?.noOfModule ?? '0',
         }
       })
       setData(newData)
@@ -172,8 +172,8 @@ export const CustomersScreen: React.FC = () => {
 
   const onCloseDrawer = () => {
     setOpen(false);
+    getConfigSummary(customerListRes?.data)
   };
-
   return (
     <LinearGradientCard
       cardStyle={{
