@@ -1,0 +1,171 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { TextInput } from 'react-native-paper';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { InputKeyboardType } from '../types';
+import _ from 'lodash';
+import { useInput } from '../hooks';
+import { TextInputMaskOptionProp } from 'react-native-masked-text';
+import { ValidationRule } from '../helpers';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
+
+/* eslint-disable-next-line */
+export interface InputFieldProps {
+  label: string;
+  initialValue?: string;
+  validationRules: ValidationRule[];
+  prefix?: string;
+  maxLength?: number;
+  keyboardType?: InputKeyboardType;
+  disabled?: boolean;
+  pasteDisabled?: boolean;
+  onChangeText?: (text: string) => void;
+  onValidate?: (isValid: boolean, text: string) => void;
+  mask?: TextInputMaskOptionProp;
+  maskType?: string;
+  editable?: boolean;
+}
+
+export const InputField: React.FC<InputFieldProps> = ({
+  label,
+  initialValue = '',
+  prefix,
+  maxLength,
+  keyboardType,
+  pasteDisabled = false,
+  onChangeText,
+  mask,
+  maskType,
+  validationRules,
+  onValidate,
+  disabled = false,
+  editable = true,
+}) => {
+  const [text, setText] = useState(initialValue);
+  const [focus, setFocus] = useState(false);
+  const { checkValue } = useInput();
+  const [errors, setErrors] = useState('');
+  const validate = (isValid: boolean, text: string) => {
+    if (!_.isUndefined(onValidate)) {
+      onValidate(isValid, text);
+    }
+  };
+
+  return (
+    <View style={styles.paddingV1}>
+      <TextInput
+        label={
+          <Text
+            style={[
+              styles.label,
+              focus || !_.isEmpty(text)
+                ? {
+                    ...fontConfig.default.segoeBold,
+                    backgroundColor: colors.white.color,
+                  }
+                : {
+                    ...fontConfig.default.segoeRegular,
+                    backgroundColor: colors.transparent.color,
+                  },
+              {
+                color:
+                  editable && !disabled
+                    ? colors.indigo.color
+                    : colors.cadetBlue.primary,
+              },
+            ]}
+          >
+            {label}
+          </Text>
+        }
+        value={text}
+        onChangeText={(text) => {
+          if (!_.isUndefined(onChangeText)) {
+            onChangeText(text);
+          }
+          checkValue(
+            text,
+            mask,
+            maskType,
+            setText,
+            undefined,
+            validationRules,
+            [],
+            setErrors,
+            validate
+          );
+        }}
+        mode={editable ? 'outlined' : 'flat'}
+        theme={{
+          colors: {
+            primary: colors.indigo.opacity50,
+            accent: colors.indigo.opacity50,
+            text: colors.eerieBlack.teritiary,
+            placeholder: colors.indigo.color,
+            background: colors.transparent.color,
+            disabled: colors.indigo.opacity20,
+          },
+        }}
+        left={
+          !_.isUndefined(prefix) && (
+            <TextInput.Affix text={prefix} textStyle={styles.text} />
+          )
+        }
+        style={styles.text}
+        outlineColor={disabled ? colors.indigo.opacity20 : colors.indigo.color}
+        activeOutlineColor={
+          disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
+        }
+        underlineColor={colors.transparent.color}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        disabled={editable && disabled}
+        onKeyPress={(event) => {
+          if (pasteDisabled) {
+            if (
+              //@ts-ignore
+              event.key === 'Control' ||
+              //@ts-ignore
+              event.key === 'V' ||
+              //@ts-ignore
+              event.key === 'v' ||
+              //@ts-ignore
+              event.key === 'Meta'
+            ) {
+              setText('');
+            }
+          }
+        }}
+        maxLength={maxLength}
+        keyboardType={keyboardType}
+        editable={editable}
+      />
+      <View style={styles.errorsContainer}>
+        {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  paddingV1: { paddingVertical: hp(1) },
+  errorsContainer: { paddingVertical: hp(0.5) },
+  label: {
+    paddingHorizontal: 4,
+  },
+  text: {
+    fontSize: 20,
+    lineHeight: 28,
+    ...fontConfig.default.segoeRegular,
+    color: colors.eerieBlack.teritiary,
+  },
+  errors: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 12,
+    color: colors.steelBlue.color,
+    lineHeight: 15,
+  },
+});
+
+export default InputField;

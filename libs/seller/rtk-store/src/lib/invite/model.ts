@@ -103,7 +103,10 @@ export interface AcceptInviteResponse {
 }
 
 export interface CustomerInviteResponse {
+  id: string;
   inviteId: string;
+  status: string;
+  userType: null | string;
   seller: InviteSeller;
   buyer: InviteBuyer;
 }
@@ -111,18 +114,19 @@ export interface CustomerInviteResponse {
 export interface InviteSeller {
   workspaceId: string;
   name: string;
-  shortName?: string;
-  address?: any;
+  shortName: string;
+  address: null | string;
   phone: string;
-  userId?: string;
+  userId: string;
 }
 
 export interface InviteBuyer {
-  workspaceId: string;
+  workspaceId: null | string;
   name: string;
   address?: any;
   phone: string;
-  customerCode?: string;
+  email: string;
+  customerCode: string;
   userId?: string;
 }
 

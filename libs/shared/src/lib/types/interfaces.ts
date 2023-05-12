@@ -104,3 +104,11 @@ export interface DropDownOptions {
   icon?: React.ReactChild;
   id: string;
 }
+
+export interface FileUploadOutput {
+  uri: string | null | ArrayBuffer;
+  name: string;
+  file: File;
+  lastModified: number;
+  size: number;
+}

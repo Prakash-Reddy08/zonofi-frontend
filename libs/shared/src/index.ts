@@ -1,3 +1,7 @@
+export * from './lib/upload-option/upload-option';
+export * from './lib/input-field/input-field';
+export * from './lib/upload-option/upload-option';
+export * from './lib/input-field/input-field';
 export * from './lib/increment-decrement-input/increment-decrement-input';
 export * from './lib/date-time-picker/date-time-picker';
 export * from './lib/select-drop-down/select-drop-down';

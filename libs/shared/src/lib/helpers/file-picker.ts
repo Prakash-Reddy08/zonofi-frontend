@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { convertCsvToJson } from './csvToJson';
+import { FileUploadOutput } from '../types';
 
 export const filePickerWeb = () => {
   return {
@@ -62,7 +63,7 @@ const getJSONDocumentAsync = async ({ type = '*/*', multiple = false }) => {
     input.dispatchEvent(event);
   });
 };
-const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
+export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   const input = document.createElement('input');
   input.style.display = 'none';
   input.setAttribute('type', 'file');
@@ -72,9 +73,12 @@ const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
     input.setAttribute('multiple', 'multiple');
   }
   document.body.appendChild(input);
-  return new Promise<{ type: string; output?: any[] }>((resolve, reject) => {
+  return new Promise<{
+    type: string;
+    output?: FileUploadOutput[];
+  }>((resolve, reject) => {
     input.addEventListener('change', () => {
-      const finalData: any[] = [];
+      const finalData: FileUploadOutput[] = [];
       if (input.files) {
         const files = input.files || [];
         for (let index = 0; index < files.length; index++) {

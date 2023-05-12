@@ -28,15 +28,21 @@ export interface User {
 }
 
 export interface SendOTPRequest {
-  mobile: string;
+  mobile?: string;
+  authChannel?: 'email' | 'mobile';
+  email?: string;
 }
 
 export interface VerifyOTPRequest {
-  mobile: string;
+  mobile?: string;
+  authChannel?: 'email' | 'mobile';
+  email?: string;
   otp: string;
 }
 
 export interface SendOTPResponse {
+  message?: string;
+  timeLeft?: number;
   status: string;
   attemptsLeft: number;
   resendAttemptsLeft: number;
