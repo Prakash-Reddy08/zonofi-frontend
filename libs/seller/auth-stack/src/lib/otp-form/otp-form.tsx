@@ -1,11 +1,11 @@
-import { ErrorVariants, OtpStatus, Strings } from '@zonofi/shared';
+import { Strings } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
+import { Button, colors, fontConfig } from '@zonofi/shared';
 import {
   CodeField,
   Cursor,
@@ -14,167 +14,45 @@ import {
 } from 'react-native-confirmation-code-field';
 import Icon from 'react-native-easy-icon';
 import CountDown from 'react-native-countdown-component';
+import _ from 'lodash';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   getOtp,
-  showToast,
+  useAppSelector,
   useSendOTPMutation,
   useVerifyOTPMutation,
-  useLazyGetWorkspaceQuery,
-  authenticate,
-  useLazyGetTeamInviteQuery,
-  useLazyGetPrincipalInviteQuery,
-  useLazyGetKycSummaryQuery,
-  updateKycSummary,
-  useLazyGetKycDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useDispatch } from 'react-redux';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
-  mobileNumber: string;
-  // navigateToHomeScreen: () => void;
+  value: string;
+  isMobile?: boolean;
+  navigate: () => void;
 }
 
-const THREE_MINUTES = 180;
+const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
-  mobileNumber,
-  // navigateToHomeScreen,
+  value,
+  isMobile,
+  navigate,
 }) => {
-  const [value, setValue] = useState('');
+  const [otp, setOtp] = useState('');
+  const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
-  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
-  const [fetchTeamInvite, fetchTeamInviteResponse] =
-    useLazyGetTeamInviteQuery();
-  const [fetchPrincipalInvite, fetchPrincipalInviteResponse] =
-    useLazyGetPrincipalInviteQuery();
-  const [fetchKycStatus, fetchKycStatusResponse] = useLazyGetKycDetailsQuery();
-  const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getOtp);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (otpFromStore) {
-      setValue(otpFromStore);
+      setOtp(otpFromStore);
     }
   }, [otpFromStore]);
-
-  useEffect(() => {
-    if (
-      sendOTPResponse?.isSuccess &&
-      sendOTPResponse?.data &&
-      //@ts-ignore
-      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
-    ) {
-      InitializeToast(
-        sendOTPResponse?.data?.loginAttemptsLeftMessage,
-        ErrorVariants.WARNING,
-        'Warning'
-      );
-    }
-  }, [sendOTPResponse]);
-
-  useEffect(() => {
-    if (
-      fetchWorkspaceResponse?.isSuccess &&
-      fetchTeamInviteResponse?.isSuccess &&
-      fetchPrincipalInviteResponse?.isSuccess &&
-      ((!_.isEmpty(fetchWorkspaceResponse.data) &&
-        fetchKycStatusResponse.isSuccess) ||
-        (_.isEmpty(fetchWorkspaceResponse.data) &&
-          fetchKycStatusResponse.isUninitialized))
-    ) {
-      dispatch(authenticate());
-    }
-  }, [
-    fetchWorkspaceResponse,
-    fetchTeamInviteResponse,
-    fetchPrincipalInviteResponse,
-    fetchKycStatusResponse,
-  ]);
-
-  useEffect(() => {
-    if (
-      fetchWorkspaceResponse.data &&
-      !_.isEmpty(fetchWorkspaceResponse.data) &&
-      !_.isEmpty(fetchWorkspaceResponse.data[0]?.id)
-    ) {
-      fetchKycStatus({
-        workspaceId: fetchWorkspaceResponse.data[0]?.id,
-        includeStep: true,
-      });
-    }
-  }, [fetchWorkspaceResponse]);
-
-  const InitializeToast = (
-    errorMsg: string,
-    errorType: ErrorVariants,
-    responseStatus: string
-  ) => {
-    dispatch(
-      showToast({
-        message: errorMsg,
-        type: errorType,
-        canDisplay: true,
-        responseStatus: responseStatus,
-      })
-    );
-  };
-  useEffect(() => {
-    if (verifyUserResponse) {
-      if (verifyUserResponse.isSuccess) {
-        if (
-          verifyUserResponse.data.alertMessage &&
-          verifyUserResponse.data.alertMessage ===
-            Strings.INVALID_OTP_MESSAGE &&
-          verifyUserResponse.data.attemptsLeft
-        ) {
-          InitializeToast(
-            variantToContent(ErrorVariants.WARNING).bodyText.replace(
-              'x',
-              verifyUserResponse.data.attemptsLeft.toString()
-            ),
-            ErrorVariants.WARNING,
-            variantToContent(ErrorVariants.WARNING).headerText
-          );
-        } else {
-          fetchTeamInvite();
-          fetchPrincipalInvite();
-          fetchWorkspace();
-        }
-      } else if (
-        verifyUserResponse.isError &&
-        //@ts-ignore
-        verifyUserResponse.error.status === 422 &&
-        //@ts-ignore
-        verifyUserResponse.error.data &&
-        //@ts-ignore
-        verifyUserResponse.error.data.message.message ===
-          Strings.ACCOUNT_LOCKED_RESPONSE
-      ) {
-        setIsValid(false);
-      } else if (verifyUserResponse.isError) {
-        InitializeToast(
-          //@ts-ignore
-          verifyUserResponse.error.data.message.message,
-          ErrorVariants.DANGER,
-          'Error'
-        );
-      }
-    }
-  }, [verifyUserResponse]);
-
-  const ref = useBlurOnFulfill({ value: value, cellCount: CELL_COUNT });
-  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
-    value,
-    setValue,
-  });
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -182,188 +60,264 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     return validCode;
   };
 
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: otp,
+    setValue: setOtp,
+  });
+
   useEffect(() => {
-    const codearr = value?.split('');
+    const codearr = otp?.split('');
     if (codearr.length === 4) {
       setIsOTPInputEmpty(false);
     } else {
       setIsOTPInputEmpty(true);
     }
-  }, [value]);
+  }, [otp]);
 
-  const variantToContent = (variant: string) => {
-    switch (variant) {
-      case ErrorVariants.DANGER:
-        return {
-          headerText: OtpStatus.INCORRECT_OTP,
-          bodyText: Strings.INCORRECT_OTP_ENTERED,
-        };
-      case ErrorVariants.SUCCESS:
-        return {
-          headerText: OtpStatus.OTP_RESENT,
-          bodyText: Strings.NEW_OTP_GENERATED,
-        };
-      case ErrorVariants.WARNING:
-        return {
-          headerText: OtpStatus.WARNING_OTP,
-          bodyText: Strings.ATTEMPTS_REMAINING,
-        };
-      default:
-        return {
-          headerText: OtpStatus.OTP_RESENT,
-          bodyText: Strings.NEW_OTP_GENERATED,
-        };
+  useEffect(() => {
+    if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
+      if (
+        verifyUserResponse.data.alertMessage &&
+        verifyUserResponse.data.alertMessage === Strings.INVALID_OTP_MESSAGE &&
+        verifyUserResponse.data.attemptsLeft
+      ) {
+        setError(
+          Strings.INCORRECT_OTP_ENTERED.replace(
+            'x',
+            verifyUserResponse.data.attemptsLeft.toString()
+          )
+        );
+      } else {
+        navigate();
+      }
+    } else if (
+      verifyUserResponse.isError &&
+      //@ts-ignore
+      verifyUserResponse.error.status === 422 &&
+      //@ts-ignore
+      verifyUserResponse.error.data &&
+      //@ts-ignore
+      verifyUserResponse.error.data.message.message ===
+        Strings.ACCOUNT_LOCKED_RESPONSE
+    ) {
+      setIsValid(false);
+    } else if (verifyUserResponse.isError) {
+      //@ts-ignore
+      setError(verifyUserResponse.error.data.message.message);
     }
-  };
+  }, [verifyUserResponse]);
 
   const resendOTPInput = () => {
-    InitializeToast(
-      variantToContent(ErrorVariants.SUCCESS).bodyText,
-      ErrorVariants.SUCCESS,
-      variantToContent(ErrorVariants.SUCCESS).headerText
-    );
-    sendOtp({ mobile: `091${mobileNumber}` });
-    setValue('');
+    isMobile
+      ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+      : sendOtp({ authChannel: 'email', email: value });
+    setOtp('');
   };
 
+  useEffect(() => {
+    if (
+      sendOTPResponse?.isSuccess &&
+      sendOTPResponse?.data &&
+      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
+    ) {
+      setError(sendOTPResponse?.data?.message ?? '');
+    }
+  }, [sendOTPResponse]);
+
   return (
-    <View style={{ flex: 1, justifyContent: 'space-between' }}>
+    <View style={styles.outerContainer}>
       <View style={styles.container}>
-        <Text style={styles.regularText16}>{Strings.INTRO}</Text>
-        <View style={{ paddingVertical: hp(2) }}>
-          <Text style={styles.regularText14}>{Strings.WE_SENT_CODE_ON}</Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-            <Text style={styles.regularText16}>
-              {`${Strings.MOBILE_PREFIX} ${mobileNumber}`}
+        <View style={styles.center}>
+          <img src={Z_SVGS.PharmarackVertical} />
+        </View>
+        <View style={styles.center}>
+          <Text style={styles.regular16}>
+            {`Get Real Time Information On Orders`}
+          </Text>
+        </View>
+        <View style={styles.center}>
+          <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
+          <Text style={styles.regular24}>{value}</Text>
+          <Text style={styles.regular14Light}>
+            {Strings.ENTER_4_DIGIT_CODE}
+          </Text>
+        </View>
+        <CodeField
+          {...props}
+          ref={ref}
+          value={otp}
+          onChangeText={(code: string) => {
+            setOtp(numberRegexCheck(code));
+          }}
+          cellCount={CELL_COUNT}
+          rootStyle={styles.codeFieldRoot}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          renderCell={({ index, symbol, isFocused }) => (
+            <Text
+              key={index}
+              style={[
+                styles.cell,
+                isFocused && styles.focusCell,
+                !_.isEmpty(error) && { borderColor: colors.venetianRed.color },
+                { marginLeft: index === 0 ? 0 : 10 },
+              ]}
+              onLayout={getCellOnLayoutHandler(index)}
+            >
+              {symbol || (isFocused ? <Cursor /> : null)}
             </Text>
-            <Button
-              style={styles.editButtonStyle}
-              onPress={() => {}}
-              text={Strings.EDIT.toLocaleUpperCase()}
-              variant={'plain'}
-              textStyle={styles.editButtonText}
-            />
+          )}
+        />
+        {!_.isEmpty(error) && (
+          <View style={styles.center}>
+            <Text style={styles.errorText}>{error}</Text>
           </View>
-        </View>
-        <View style={styles.otpContainer}>
-          <Text style={styles.regularText14}>{Strings.FOUR_DIGIT_BELOW}</Text>
-          <CodeField
-            ref={ref}
-            {...props}
-            value={value}
-            onChangeText={(code: string) => {
-              setValue(numberRegexCheck(code));
-            }}
-            cellCount={CELL_COUNT}
-            rootStyle={styles.codeFieldRoot}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            renderCell={({ index, symbol, isFocused }) => (
-              <Text
-                key={index}
-                style={[
-                  styles.cell,
-                  isFocused && styles.focusCell,
-                  { marginLeft: index === 0 ? 0 : 10 },
-                ]}
-                onLayout={getCellOnLayoutHandler(index)}
-              >
-                {symbol || (isFocused ? <Cursor /> : null)}
-              </Text>
-            )}
-          />
-        </View>
-        {resendCodeEnabled ? (
-          <TouchableOpacity
-            onPress={() => {
-              setResendCodeEnabled(false);
-              resendOTPInput();
-            }}
-            style={styles.resendCodeAlignment}
-          >
-            <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
-            <Icon
-              name="reload"
-              color={colors.mediumAquamarine.color}
-              size={18}
-              type="material-community"
-            />
-          </TouchableOpacity>
-        ) : (
-          <View>
+        )}
+        <View
+          style={[
+            styles.rowCenter,
+            { justifyContent: 'space-between', width: wp(25) },
+          ]}
+        >
+          <View style={styles.rowCenter}>
+            <Text style={styles.expireText}>{Strings.RESEND_OTP}</Text>
             <CountDown
-              until={THREE_MINUTES}
+              until={TIMEOUT}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
               onFinish={() => {
                 setResendCodeEnabled(true);
-                setValue('');
+                setOtp('');
               }}
               separatorStyle={styles.seperatorStyle}
               timeToShow={['M', 'S']}
               showSeparator
               timeLabels={{ m: '', s: '' }}
             />
-            <Text style={styles.expireText}>
-              {`(${Strings.OTP_WILL_EXPIRE})`}
-            </Text>
           </View>
-        )}
+          <TouchableOpacity
+            onPress={() => {
+              setResendCodeEnabled(false);
+              resendOTPInput();
+              setError('');
+            }}
+            style={styles.resendCodeAlignment}
+            disabled={!resendCodeEnabled}
+          >
+            <Text
+              style={[
+                styles.resendCodeText,
+                {
+                  color: resendCodeEnabled
+                    ? colors.apple.color
+                    : colors.gray.primary,
+                },
+              ]}
+            >
+              {Strings.RESEND_CODE}
+            </Text>
+            <Icon
+              name="reload"
+              color={
+                resendCodeEnabled ? colors.apple.color : colors.gray.primary
+              }
+              size={18}
+              type="material-community"
+            />
+          </TouchableOpacity>
+        </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty && !(isValid && value)}
+        disabled={isOTPInputEmpty && !(isValid && otp)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
-        text={Strings.CONFIRM_OTP}
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        text="Verify OTP"
+        plainColor={colors.chineseWhite.primary}
+        outerStyle={styles.buttonContainer}
+        textStyle={[
+          styles.buttonText,
+          {
+            color:
+              !isOTPInputEmpty && isValid
+                ? colors.white.color
+                : colors.gray.primary,
+          },
+        ]}
         onPress={() =>
-          verifyUser({
-            mobile: `091${mobileNumber}`,
-            otp: value,
-          })
+          isMobile
+            ? verifyUser({
+                authChannel: 'mobile',
+                mobile: `091${value}`,
+                otp: otp,
+              })
+            : verifyUser({ authChannel: 'email', email: value, otp: otp })
         }
       />
+      {isMobile && isOTPInputEmpty && !(isValid && otp) ? (
+        <View style={[styles.rowCenter, { justifyContent: 'center' }]}>
+          <Text style={styles.regular14}>
+            {Strings.UNABLE_TO_RECEIVE_ON_PHONE}
+          </Text>
+          <Text style={styles.bold14Green}>{Strings.GET_OVER_EMAIL}</Text>
+        </View>
+      ) : (
+        <View style={{ height: hp(0.5) }} />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { paddingTop: hp(1), paddingBottom: hp(3) },
-  regularText16: {
-    ...fontConfig.default.regular,
-    fontSize: 16,
-    color: colors.white.color,
-    textAlign: 'center',
+  outerContainer: {
+    paddingVertical: hp(5),
+    backgroundColor: colors.white.color,
+    height: hp(70),
+    width: wp(35),
+    alignSelf: 'center',
+    borderRadius: 22,
   },
-  regularText14: {
-    ...fontConfig.default.regular,
-    fontSize: 14,
+  container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
+  center: { alignItems: 'center' },
+  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  regular16: {
+    fontSize: 16,
     lineHeight: 20,
-    textAlign: 'center',
+    ...fontConfig.default.segoeRegular,
+    color: colors.eerieBlack.teritiary,
+  },
+  regular24: {
+    fontSize: 24,
+    lineHeight: 28,
+    ...fontConfig.default.segoeRegular,
+    color: colors.eerieBlack.teritiary,
+  },
+  regular14Light: {
+    fontSize: 14,
+    lineHeight: 19,
+    ...fontConfig.default.segoeRegular,
     color: colors.manatee.color,
   },
-  codeFieldRoot: { marginVertical: wp('2%') },
+  codeFieldRoot: { marginTop: hp(2) },
   cell: {
     borderWidth: 1,
     textAlign: 'center',
-    color: colors.white.color,
+    color: colors.eerieBlack.teritiary,
     borderRadius: 6,
     height: 70,
     width: 70,
-    borderColor: colors.arsenic.primary,
+    borderColor: colors.lavenderGray.color,
     fontSize: 28,
-    paddingTop: 10,
     lineHeight: 68,
+    ...fontConfig.default.barlowBold,
   },
   focusCell: {
-    borderColor: colors.burntSienna.color,
+    borderColor: colors.indigo.color,
   },
   resendCodeText: {
-    ...fontConfig.default.regular,
-    color: colors.mediumAquamarine.color,
+    ...fontConfig.default.segoeBold,
     textAlign: 'center',
-  },
-  otpContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    fontSize: 14,
+    lineHeight: 20,
   },
   resendCodeAlignment: { flexDirection: 'row', justifyContent: 'center' },
   digitBackgroundStyle: {
@@ -371,25 +325,42 @@ const styles = StyleSheet.create({
     width: 'auto',
     height: 'auto',
   },
-  digitTextStyle: { color: colors.white.color },
-  seperatorStyle: { color: 'white', marginTop: -4 },
+  digitTextStyle: {
+    color: colors.eerieBlack.teritiary,
+    ...fontConfig.default.segoeRegular,
+  },
+  seperatorStyle: { color: colors.eerieBlack.teritiary, marginTop: -4 },
   expireText: {
-    fontSize: 12,
-    color: colors.white.color,
+    fontSize: 14,
+    color: colors.manatee.color,
+    textAlign: 'center',
+    ...fontConfig.default.segoeRegular,
+  },
+  regular14: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 14,
+    color: colors.eerieBlack.teritiary,
+    lineHeight: 20,
+  },
+  bold14Green: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 14,
+    color: colors.apple.color,
+    lineHeight: 20,
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
     textAlign: 'center',
   },
-  editButtonStyle: {
-    backgroundColor: colors.charlestonGreen.primary,
-    paddingHorizontal: wp(1),
-    marginHorizontal: wp(1),
-    borderRadius: 4,
-    paddingVertical: 2,
-  },
-  editButtonText: {
-    ...fontConfig.default.bold,
-    fontSize: 10,
-    color: colors.manatee.color,
-    letterSpacing: 1,
+  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  errorText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 14,
+    lineHeight: 36,
+    color: colors.venetianRed.color,
+    textAlign: 'center',
   },
 });
+
 export default OtpForm;

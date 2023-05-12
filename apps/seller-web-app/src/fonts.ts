@@ -211,4 +211,23 @@ export const fonts = `
     font-family: 'CircularStd-Medium';
     src: url(${require('./assets/fonts/CircularStd-Medium.otf')}) format('truetype');
   }
-`;
+  @font-face {
+    font-family: 'Segoe-UI-Italic';
+    src: url(${require('./assets/fonts/Segoe-UI-Italic.ttf')}) format('truetype');    
+  }    
+  @font-face {
+    font-family: 'Segoe-UI-BoldItalic';
+    src: url(${require('./assets/fonts/Segoe-UI-BoldItalic.ttf')}) format('truetype');
+  }    
+  @font-face {    
+    font-family: 'Segoe-UI-Bold';
+    src: url(${require('./assets/fonts/Segoe-UI-Bold.ttf')}) format('truetype');    
+  }
+  @font-face {
+    font-family: 'Segoe-UI';
+    src: url(${require('./assets/fonts/Segoe-UI.ttf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'Barlow-Bold';
+    src: url(${require('./assets/fonts/Barlow-Bold.ttf')}) format('truetype');
+  }`;
