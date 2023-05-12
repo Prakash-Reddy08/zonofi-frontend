@@ -1,24 +1,11 @@
-import { Button } from '@zonofi/seller-design-system';
-import { getPrincipalInvite, updateFirmName } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import {
-  colors,
-  FloatingLabelInput,
-  fontConfig,
-  heightPercentageToDPBoundsViewPort as hvp,
-  Strings,
-  valueRequired,
-} from '@zonofi/shared';
-import { ZonoLogo } from '@zonofi/zono-money-design-system';
+import { Button, colors, fontConfig, InputField } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface FirmCreationFormProps {
@@ -28,74 +15,162 @@ export interface FirmCreationFormProps {
 export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   navigate,
 }) => {
-  const dispatch = useDispatch();
-  const principalInvite = useAppSelector(getPrincipalInvite);
-  let name = '';
-  if (principalInvite.length > 0) {
-    name = principalInvite[0]?.inviteDetails?.companyName;
-    dispatch(updateFirmName(name));
-  }
-  const [firmName, setfirmName] = useState(name);
-  const [isValid, setIsValid] = useState(!_.isEmpty(firmName));
+  const [editable, setEditable] = useState(false);
+  const onSubmit = () => {
+    setEditable(false);
+    navigate();
+  };
   return (
-    <>
-      <KeyboardAwareScrollView
-        contentContainerStyle={styles.center}
-        enableOnAndroid={true}
-      >
-        <View style={styles.center}>
-          <ZonoLogo align="latest" />
-        </View>
-        <View>
-          <Text style={styles.heading}>{Strings.NAME_YOUR_FIRM}</Text>
-          <Text style={styles.desc}>{Strings.CREATE_FIRM_DESC}</Text>
-        </View>
-        <View style={{ marginVertical: hp(2) }}>
-          <FloatingLabelInput
-            label={Strings.ENTER_FIRM_NAME}
-            initialValue={firmName}
-            validationRules={[valueRequired]}
-            onChangeText={(text) => setfirmName(text)}
-            onValidate={(isValid, text) => {
-              setIsValid(isValid);
-              if (isValid) {
-                dispatch(updateFirmName(text));
-              }
-            }}
-            cursorHidden={false}
+    <View>
+      <View style={styles.rowCenter}>
+        <Text style={styles.boldText}>Firm Details</Text>
+        {!editable && (
+          <Button
+            variant="gradient"
+            text="EDIT"
+            gradientColors={Object.values(colors.darkBlueLinearGradient)}
+            onPress={() => setEditable(true)}
+            style={styles.editButton}
+          />
+        )}
+      </View>
+      <View style={styles.row}>
+        <View style={styles.leftHalf}>
+          <InputField
+            label={'Firm Name*'}
+            validationRules={[]}
+            editable={editable}
+            initialValue="Padmasri Estate"
+          />
+          <InputField
+            label={'GST Number*'}
+            validationRules={[]}
+            editable={editable}
+            initialValue="22AAAAA0000A1Z5"
+            disabled={true}
           />
         </View>
-      </KeyboardAwareScrollView>
+        <View style={styles.rightHalf}>
+          <InputField
+            label={'Email Id*'}
+            validationRules={[]}
+            editable={editable}
+            initialValue="padmasri.estate@gmail.com"
+            disabled={true}
+          />
+        </View>
+      </View>
+      <Text style={styles.boldText16}>Firm Address</Text>
+      <View style={styles.row}>
+        <View style={styles.leftHalf}>
+          <InputField
+            label={'Address*'}
+            validationRules={[]}
+            editable={editable}
+            initialValue="Padmasri Estates, Shah Kote, Bandlaguda"
+          />
+          <View style={styles.row}>
+            <View style={styles.leftHalf}>
+              <InputField
+                label={'State*'}
+                validationRules={[]}
+                editable={editable}
+                initialValue="Telangana"
+              />
+            </View>
+            <View style={styles.rightHalf}>
+              <InputField
+                label={'Country*'}
+                validationRules={[]}
+                editable={editable}
+                initialValue="India"
+              />
+            </View>
+          </View>
+        </View>
+        <View style={[styles.row, styles.rightHalf]}>
+          <View style={styles.leftHalf}>
+            <InputField
+              label={'Pin Code*'}
+              validationRules={[]}
+              editable={editable}
+              initialValue="500023"
+            />
+          </View>
+          <View style={styles.rightHalf}>
+            <InputField
+              label={'City*'}
+              validationRules={[]}
+              editable={editable}
+              initialValue="Hyderabad"
+            />
+          </View>
+        </View>
+      </View>
+      <Text style={styles.boldText16}>License Details</Text>
+      <View style={[styles.row, styles.leftHalf]}>
+        <View style={styles.leftHalf}>
+          <InputField
+            label={'DL Number'}
+            validationRules={[]}
+            editable={false}
+            initialValue="D7788999QW34"
+          />
+        </View>
+        <View style={styles.rightHalf}>
+          <InputField
+            label={'Expire Date'}
+            validationRules={[]}
+            editable={false}
+            initialValue="12/02/26"
+          />
+        </View>
+      </View>
       <Button
-        variant={isValid ? 'gradient' : 'plain'}
-        text={Strings.NEXT}
-        onPress={navigate}
-        disabled={!isValid}
+        variant="gradient"
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        text={editable ? 'Save & Continue' : 'Continue'}
+        outerStyle={styles.button}
+        onPress={onSubmit}
       />
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  center: {
-    alignItems: 'center',
-    // flex: 1,
+  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  boldText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 20,
+    lineHeight: 28,
+    color: colors.eerieBlack.teritiary,
   },
-  heading: {
-    ...fontConfig.default.semiBold,
-    fontSize: 14,
+  boldText16: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: colors.eerieBlack.teritiary,
+  },
+  editButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginHorizontal: 5,
+    borderRadius: 4,
+  },
+  editText: {
     color: colors.manatee.color,
-    letterSpacing: 1.4,
-    lineHeight: 27,
-    textAlign: 'center',
+    fontSize: 12,
+    lineHeight: 16,
+    ...fontConfig.default.segoeBold,
   },
-  desc: {
-    ...fontConfig.default.regular,
-    fontSize: 14,
-    color: colors.white.color,
-    textAlign: 'center',
-    lineHeight: 25,
-    marginHorizontal: wp(5),
+  row: {
+    flexDirection: 'row',
+  },
+  leftHalf: { width: '50%', paddingRight: 5 },
+  rightHalf: { width: '50%', paddingLeft: 5 },
+  button: {
+    paddingVertical: hp(2),
+    marginHorizontal: wp(20),
   },
 });
 

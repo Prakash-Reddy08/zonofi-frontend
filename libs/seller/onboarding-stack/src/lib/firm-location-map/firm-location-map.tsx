@@ -1,48 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import Geolocation from '@react-native-community/geolocation';
-import { View, StyleSheet } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import { areNil, colors, getConfigValue } from '@zonofi/shared';
+import { Button, colors, fontConfig, getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
-  getPrincipalInvite,
-  updateFirmAddress,
-  updateLocation,
-} from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import { useDispatch } from 'react-redux';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import Icon from 'react-native-easy-icon';
+import { Text } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface FirmLocationMapProps {}
 
 export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');
-  const dispatch = useDispatch();
   const [userLatitude, setUserLatitude] = useState(0);
   const [userLongitude, setUserLongitude] = useState(0);
   const [currentLocation, setCurrentLocation] = useState({
     latitude: userLatitude,
     longitude: userLongitude,
   });
-  const principalInvite = useAppSelector(getPrincipalInvite);
-  let address = '';
-  if (principalInvite.length > 0) {
-    const inviteDetails = principalInvite[0].inviteDetails;
-    if (
-      !areNil([
-        inviteDetails.physicalAddress,
-        inviteDetails.cityName,
-        inviteDetails.postalCode,
-      ])
-    ) {
-      address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
-    } else if (!_.isNull(inviteDetails.postalCode)) {
-      address = inviteDetails.postalCode;
-    }
-  }
+
+  let address = '500032';
+
   const [userAddress, setUserAddress] = useState(address);
 
   const getUserGeocodes = async () => {
@@ -88,39 +71,52 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
 
   useEffect(() => {
     getUserLocation();
-    dispatch(updateFirmAddress(userAddress));
-    dispatch(
-      updateLocation([userLatitude.toString(), userLongitude.toString()])
-    );
   }, [userLatitude, userLongitude, userAddress]);
 
   return (
-    <View style={styles.container}>
-      <MapView
-        provider={PROVIDER_GOOGLE} // remove if not using Google Maps
-        style={styles.map}
-        region={{
-          latitude: userLatitude,
-          longitude: userLongitude,
-          latitudeDelta: 0.015,
-          longitudeDelta: 0.0121,
-        }}
-        onRegionChangeComplete={({ latitude, longitude }) => {
-          setUserLatitude(latitude);
-          setUserLongitude(longitude);
-        }}
-        zoomEnabled
-        scrollDuringRotateOrZoomEnabled
-      >
-        <Marker
-          coordinate={{
+    <View>
+      <View style={styles.container}>
+        <TouchableOpacity
+          onPress={getUserCurrentLocation}
+          // style={[
+          //   styles.locationView,
+          //   {
+          //     //@ts-ignore
+          //     backgroundColor: colors.bgDark2,
+          //   },
+          // ]}
+        >
+          <Icon type="material" name="my-location" />
+        </TouchableOpacity>
+        <MapView
+          provider={PROVIDER_GOOGLE} // remove if not using Google Maps
+          style={styles.map}
+          region={{
             latitude: userLatitude,
             longitude: userLongitude,
+            latitudeDelta: 0.015,
+            longitudeDelta: 0.0121,
           }}
-          pinColor={colors.munsellGreen.color}
+          onRegionChangeComplete={({ latitude, longitude }) => {
+            setUserLatitude(latitude);
+            setUserLongitude(longitude);
+          }}
+          zoomEnabled
+          scrollDuringRotateOrZoomEnabled
         />
-        <Z_SVGS.Location />
-      </MapView>
+      </View>
+      <Text style={styles.boldText}>Pinned Location</Text>
+      <Text style={styles.regularText}>
+        Padmasri Estates, Hyder Shah Kote, Bandlaguda Jagir, Hyderabad,
+        Telangana, India - 500 032
+      </Text>
+      <Button
+        variant="gradient"
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        text={'Confirm Location'}
+        outerStyle={styles.button}
+        // onPress={}
+      />
     </View>
   );
 };
@@ -128,13 +124,29 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
     alignItems: 'center',
-    height: hp(75),
+    height: hp(40),
   },
   map: {
     ...StyleSheet.absoluteFillObject,
     flex: 1,
+    borderRadius: 22,
+  },
+  button: {
+    paddingVertical: hp(2),
+    marginHorizontal: wp(20),
+  },
+  boldText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: colors.eerieBlack.color,
+  },
+  regularText: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.eerieBlack.color,
   },
 });
 
