@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React, { useState } from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -22,15 +22,26 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   const tabs = TabList.length === 0 ? 1 : TabList.length;
   const TAB_SIZE = 100 / tabs + 1;
   const [selectedId, setSelectedId] = useState(0);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <>
       <View
-        style={{ flexDirection: 'row', width: '100%', alignItems: 'center' }}
+        style={{
+          flexDirection: 'row',
+          width: '100%',
+          alignItems: 'center',
+          backgroundColor: theme.drawer.header,
+        }}
       >
         {TabList.map((item, index) => {
           return (
             <TouchableOpacity
-              style={{ width: `${TAB_SIZE}%`, paddingHorizontal: 5 }}
+              style={{
+                width: `${TAB_SIZE}%`,
+                paddingLeft: 20,
+                paddingRight: index === TabList.length - 1 ? 30 : 0,
+              }}
               onPress={() => {
                 setSelectedId(index);
                 setSelectedTab && setSelectedTab(index);

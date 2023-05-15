@@ -20,14 +20,17 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
     <View
       style={{
         // backgroundColor: colors.charlestonGreen.secondary,
-        backgroundColor: theme.drawer.tab,
-        borderRadius: 6,
-        borderWidth: 1,
-        borderColor: focused ? theme.status.success : colors.transparent.color,
+        // backgroundColor: theme.drawer.tab,
+        // borderRadius: 6,
+        borderBottomWidth: 1,
+        borderBottomColor: focused
+          ? theme.status.success
+          : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       {icon}

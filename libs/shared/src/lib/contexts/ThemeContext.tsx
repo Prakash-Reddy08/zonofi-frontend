@@ -78,6 +78,7 @@ const appTheme: AppTheme = {
         primary: colors.darkGunmetal.color,
         secondary: colors.gunMetal.teritiary,
       },
+      underline: colors.white.color,
     },
     header: {
       primary: colors.gunMetal.teritiary,
@@ -91,7 +92,7 @@ const appTheme: AppTheme = {
     },
     drawer: {
       background: colors.darkGunmetal.color,
-      header: colors.manatee.color,
+      header: colors.darkGunmetal.color,
       border: colors.gainsBoro.primary,
       foreground: colors.gunMetal.teritiary,
       expandedId: {
@@ -112,6 +113,8 @@ const appTheme: AppTheme = {
       highlight: colors.mayaBlue.color,
       input: colors.onyx.secondary,
       border: colors.manatee.color,
+      header: colors.onyx.color,
+      divider: colors.manatee.color,
     },
     principalSelection: {
       border: colors.charlestonGreen.tertiary,
@@ -247,6 +250,7 @@ const appTheme: AppTheme = {
         primary: colors.manatee.opacity10,
         secondary: colors.manatee.opacity10,
       },
+      underline: colors.steelBlue.color,
     },
     header: {
       primary: colors.white.color,
@@ -281,6 +285,8 @@ const appTheme: AppTheme = {
       highlight: colors.steelBlue.color,
       input: colors.white.color,
       border: colors.gainsBoro.primary,
+      header: colors.white.color,
+      divider: colors.chineseWhite.primary,
     },
     principalSelection: {
       border: colors.brightGray.secondary,
@@ -308,7 +314,7 @@ const appTheme: AppTheme = {
         fontWeight: '600' as '600',
       },
       regular: {
-        fontFamily: 'Segoe-UI-Bold',
+        fontFamily: 'Segoe-UI',
         fontWeight: '500' as '500',
       },
       medium: {

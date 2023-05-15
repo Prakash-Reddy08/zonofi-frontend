@@ -5,7 +5,7 @@ import {
   CfaList,
   CfaDetailsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
-import { FloatingNav } from '@zonofi/commerce-design-system';
+import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   Location,
@@ -13,6 +13,10 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
 
 export const CfaScreen: React.FC = () => {
@@ -22,11 +26,17 @@ export const CfaScreen: React.FC = () => {
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
-  const pageSize = 20;
+  // const pageSize = 20;
+  const [pageDetails, setPageSize] = useState(20);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   useEffect(() => {
-    fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageSize });
+    fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageDetails });
   }, [workspaceId]);
 
   useEffect(() => {
@@ -51,6 +61,25 @@ export const CfaScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
+      <View style={{ zIndex: 99999, marginTop: hp(1) }}>
+        <CustomHeader
+          heading={'CFA'}
+          includeFilter={true}
+          includePagination={true}
+          includeSearch={true}
+          startRecord={response.data?.startRecord ?? 0}
+          endRecord={response?.data?.endRecord ?? 0}
+          totalRecords={response?.data?.totalRecords ?? 0}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+          listInputItemOptions={[]}
+          onSelect={onSelectPage}
+          data={data}
+          searchText={searchTerm}
+          setSearchText={setSearchTerm}
+        />
+      </View>
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -60,10 +89,10 @@ export const CfaScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 10,
         }}
       >
-        <View style={{ alignItems: 'flex-end' }}>
+        {/* <View style={{ alignItems: 'flex-end' }}>
           <Pagination
             startRecord={response.data?.startRecord}
             endRecord={response.data?.endRecord}
@@ -71,7 +100,7 @@ export const CfaScreen: React.FC = () => {
             pageNo={pageNo}
             lastPage={Math.ceil(response.data?.totalRecords / pageSize)}
           />
-        </View>
+        </View> */}
         <CfaList onOpenDrawer={onOpenDrawer} data={data} />
         <FloatingNav
           onPress={() => {

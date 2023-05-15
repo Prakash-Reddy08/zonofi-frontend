@@ -401,7 +401,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         <View
           style={[
             styles.filterButton,
-            { backgroundColor: theme.filter.background },
+            { backgroundColor: theme.filter.header },
           ]}
         >
           <View style={{ paddingRight: 6 }}>

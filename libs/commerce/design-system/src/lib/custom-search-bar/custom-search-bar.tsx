@@ -1,0 +1,149 @@
+import { colors, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext, useEffect, useState } from 'react';
+import { FlatList, TouchableOpacity, View, Text } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { TextInput } from 'react-native-paper';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import SearchCard from '../search-card/search-card';
+import { ProductSearchCard } from '@zonofi/commerce-masters-stack';
+/* eslint-disable-next-line */
+export interface CustomSearchBarProps {
+  heading: string;
+  search: boolean;
+  setSearch: (value: boolean) => void;
+  searchText: string;
+  setSearchText?: (value: string) => void;
+  data?: any;
+  left?: JSX.Element;
+  right?: JSX.Element;
+}
+
+export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
+  heading,
+  search,
+  setSearch,
+  searchText,
+  setSearchText,
+  data,
+  left,
+  right,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [text, setText] = useState(searchText);
+  const onCancel = () => {
+    setSearch(!search);
+    setText('');
+    setSearchText && setSearchText('');
+  };
+
+  const onSubmit = () => {
+    setSearchText && setSearchText(text);
+  };
+  const getCard = (item: any, index: any) => {
+    switch (heading) {
+      case 'Products':
+        return (
+          <ProductSearchCard
+            name={item?.productVariants[0]?.name}
+            sku={item?.productVariants[0]?.sku}
+            pts={item?.productVariants[0]?.price}
+            moq={5}
+            currentStock={500}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  console.log(data, 'data custom', searchText);
+  return (
+    <View style={{ position: 'relative' }}>
+      <View
+        style={{
+          width: wp(62),
+          height: 35,
+          borderWidth: 1,
+          borderColor: '#5281B080',
+          flexDirection: 'row',
+          borderRadius: 6,
+          paddingVertical: 8,
+          paddingHorizontal: 10,
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            width: wp(59),
+          }}
+        >
+          <Icon
+            type={'feather'}
+            name={'search'}
+            size={20}
+            style={{ marginRight: 10 }}
+            color={colors.gray.primary}
+          />
+          <TextInput
+            style={{ width: '90%' }}
+            theme={{
+              colors: {
+                primary: colors.transparent.color,
+                text: theme.text.primary,
+                accent: colors.transparent.color,
+                background: colors.transparent.color,
+              },
+              fonts: {
+                regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              },
+            }}
+            underlineColor={colors.transparent.color}
+            value={text}
+            onChangeText={(txt) => {
+              setText(txt);
+              onSubmit();
+            }}
+            // onKeyPress={(event) => {
+            //   //@ts-ignore
+            //   console.log(event.key);
+            //   //@ts-ignore
+            //   if (event.key === 'Enter') {
+            //     onSubmit();
+            //   }
+            // }}
+          />
+        </View>
+        <TouchableOpacity onPress={onCancel}>
+          <Icon type={'antdesign'} name={'close'} size={20} />
+        </TouchableOpacity>
+      </View>
+      {!_.isEmpty(text) && (
+        <View
+          style={{
+            position: 'absolute',
+            backgroundColor: 'white',
+            marginTop: 50,
+            borderRadius: 6,
+          }}
+        >
+          <FlatList
+            data={data}
+            renderItem={({ item, index }) => getCard(item, index)}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+          />
+        </View>
+      )}
+    </View>
+  );
+};
+
+export default CustomSearchBar;

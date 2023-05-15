@@ -57,6 +57,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const { theme } = currentTheme;
   useEffect(() => {
     if (initialValue) {
+      console.log(initialValue, 'initialValue');
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
       // setSearckKey('');
@@ -245,7 +246,12 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         ref={DropdownButton}
         style={[
           styles.container,
-          { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+          {
+            paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0,
+            borderColor: theme.filter.divider,
+            paddingRight: height ? wp(1) : wp(2),
+            justifyContent: 'center',
+          },
         ]}
         onPress={toggleDropdown}
         disabled={disabled}
@@ -311,7 +317,10 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             }}
             value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
             editable={false}
-            style={{ width: '80%', height: height ? height : 'auto' }}
+            style={{
+              width: '80%',
+              height: height ? height : 'auto',
+            }}
             underlineColor={colors.transparent.color}
           />
         )}
@@ -351,12 +360,12 @@ const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 10,
-    paddingRight: wp(2),
+    // paddingRight: wp(2),
     paddingLeft: wp(1),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderColor: colors.onyx.color,
+    // borderColor: colors.onyx.color,
     marginVertical: hp(1),
   },
   regularText14Grey: {
