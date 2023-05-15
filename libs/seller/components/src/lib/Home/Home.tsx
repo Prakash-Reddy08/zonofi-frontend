@@ -32,6 +32,7 @@ import {
   useLazyGetWorkspaceQuery,
   useLazyGetTeamInviteQuery,
   getEvents,
+  useLazyGetLatestOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -43,6 +44,9 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
+import ReactPlayer from 'react-player';
+import { Colors } from './colors';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -53,6 +57,7 @@ const Home = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
+  const [fetch, response] = useLazyGetLatestOrderQuery();
 
   let teamInvites = [];
   if (teamInvitesresponse?.data) {
@@ -61,6 +66,14 @@ const Home = () => {
     );
   }
 
+  const loadOrders = () => {
+    const payload = {
+      sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
+      customerId: selectedLinkedWorkSpace?.inviteId,
+      requestedTotalItems: 1,
+    };
+    fetch(payload);
+  };
   const workspaceObject = {};
   linkedWorkSpaces?.map((el) => {
     workspaceObject[el?.id] = el.spaceName;
@@ -88,6 +101,11 @@ const Home = () => {
       );
     }
   }, [workspace?.id]);
+  useEffect(() => {
+    if (selectedLinkedWorkSpace?.principalWorkspaceId) {
+      loadOrders();
+    }
+  }, [selectedLinkedWorkSpace?.principalWorkspaceId, workspace]);
 
   const [height, setHeight] = useState(0);
   const pendingTeamInvites = teamInvites?.filter((invite) => {
@@ -231,17 +249,21 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                       />
                     </View>
-                    <View style={styles.OrdersClaims}>
-                      <Orders
-                        selectedPrincipal={selectedLinkedWorkSpace}
-                        customerId={selectedLinkedWorkSpace?.inviteId}
-                        workspaceId={workspace?.id}
-                      />
-                      <Claims
-                        selectedPrincipal={selectedLinkedWorkSpace}
-                        workspaceId={workspace?.id}
-                      />
-                    </View>
+                    {_.isEmpty(response?.data) ? (
+                      <View style={styles.OrdersClaims}>
+                        <Orders
+                          latestOrderResponse={response}
+                          workspaceId={workspace.id}
+                          selectedPrincipal={selectedLinkedWorkSpace}
+                        />
+                        <Claims
+                          selectedPrincipal={selectedLinkedWorkSpace}
+                          workspaceId={workspace?.id}
+                        />
+                      </View>
+                    ) : (
+                      <DistributorDashboard />
+                    )}
                   </>
                 )}
               {!workspace?.isInZonoMoney && (
@@ -306,6 +328,30 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
+            {!response?.data?.erpOrderNumber && (
+              <View style={styles.videoContainer}>
+                <View style={styles.video}>
+                  <ReactPlayer
+                    url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                    height="193px"
+                    width="346px"
+                    style={{ paddingTop: '5%' }}
+                  />
+                </View>
+                <Text
+                  style={{
+                    paddingLeft: '5%',
+                    paddingTop: '5%',
+                    fontSize: 14,
+                    fontFamily: 'Fira Sans, SemiBold',
+                    color: '#FFFFFF',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  Introduction Video
+                </Text>
+              </View>
+            )}
             <TimeLine
               workSpaceId={workspace?.id}
               events={events}
@@ -462,6 +508,18 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     flex: 1,
     marginLeft: 10,
+  },
+  videoContainer: {
+    display: 'flex',
+    height: '34%',
+    width: '100%',
+    backgroundColor: Colors.darkGunMetal,
+    marginTop: '2%',
+    marginLeft: '1%',
+    borderRadius: 10,
+  },
+  video: {
+    alignItems: 'center',
   },
 });
 

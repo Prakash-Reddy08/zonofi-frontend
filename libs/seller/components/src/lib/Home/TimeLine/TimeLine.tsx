@@ -16,6 +16,7 @@ import OnHoverScrollContainer, {
   ClassnameWrapper,
 } from '../../CustomScrollDiv';
 import { ThemeContext } from '@zonofi/shared';
+import { PNGS } from '../../Assets';
 
 export interface TimeLineProps {
   getEvents?: any;
@@ -106,7 +107,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       ]}
     >
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
-        Live Feed
+        Feeds
       </Text>
       {/* <Divider style={styles.divider} /> */}
       {/* <OnHoverScrollContainer
@@ -114,14 +115,52 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
       {/* <ClassnameWrapper> */}
-      <FlatList
-        data={data}
-        renderItem={({ item }) => (
-          <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
-        )}
-        onEndReached={onFetchNewData}
-        extraData={data}
-      />
+      {data && (
+        <FlatList
+          data={data}
+          renderItem={({ item }) => (
+            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+          )}
+          onEndReached={onFetchNewData}
+          extraData={data}
+        />
+      )}
+      {_.isEmpty(data) && (
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: 'white',
+            height: '100%',
+          }}
+        >
+          <View
+            style={{
+              paddingTop: '35%',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <img
+              src={PNGS.EmptyFeed}
+              style={{
+                height: 80,
+                width: 80,
+              }}
+            />
+            <Text
+              style={{
+                color: Colors.zonoBlack,
+                fontSize: 14,
+                fontFamily: 'Fira Sans',
+                fontWeight: '400',
+              }}
+            >
+              You don't have any feeds at this time
+            </Text>
+          </View>
+        </View>
+      )}
       {/* </ClassnameWrapper> */}
 
       {/* </OnHoverScrollContainer> */}
