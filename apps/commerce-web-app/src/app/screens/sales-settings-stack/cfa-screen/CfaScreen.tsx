@@ -4,6 +4,7 @@ import _ from 'lodash';
 import {
   CfaList,
   CfaDetailsDrawer,
+  UpdateProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
 import {
@@ -22,6 +23,7 @@ import LinearGradient from 'react-native-linear-gradient';
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
+  const [cfaCode, setCfaCode] = useState('');
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
@@ -45,9 +47,10 @@ export const CfaScreen: React.FC = () => {
     }
   }, [response]);
 
-  const onOpenDrawer = (id: string) => {
+  const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
-    setSelectedId(id);
+    setSelectedId(obj.id);
+    setCfaCode(obj.cfaCode);
   };
 
   const onCloseDrawer = () => {
@@ -104,12 +107,13 @@ export const CfaScreen: React.FC = () => {
         <CfaList onOpenDrawer={onOpenDrawer} data={data} />
         <FloatingNav
           onPress={() => {
-            onOpenDrawer('');
+            onOpenDrawer({id: '', cfaCode: ''});
           }}
         />
       </LinearGradientCard>
       <CfaDetailsDrawer
         open={open}
+        cfaCode={cfaCode}
         onClose={onCloseDrawer}
         locationId={selectedId}
       />

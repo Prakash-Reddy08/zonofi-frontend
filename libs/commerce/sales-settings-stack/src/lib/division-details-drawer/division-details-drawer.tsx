@@ -104,10 +104,10 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
   useEffect(() => {
     if (response.isSuccess && response.data) {
       setDetails({
-        workspaceId: response.data?.divisions[0].workspaceId,
-        name: response.data?.divisions[0].name,
-        code: response.data?.divisions[0].code,
-        id: response.data?.divisions[0].id,
+        workspaceId: response.data.divisions[0].workspaceId,
+        name: response.data.divisions[0].name,
+        code: response.data.divisions[0].code,
+        id: response.data.divisions[0].id,
       });
     }
   }, [response]);
@@ -191,6 +191,7 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         <CustomerList
           data={customerData}
           isLoading={divisionCustomers.isFetching}
+          variant={'division'}
         />
       ),
     },
@@ -379,6 +380,7 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         onClose={() => setOpenModal(false)}
         variant={selectedTab === 1 ? 'customer' : 'team-member'}
         onSubmit={onSubmit}
+        multiSelect={false}
       />
     </Modal>
   );

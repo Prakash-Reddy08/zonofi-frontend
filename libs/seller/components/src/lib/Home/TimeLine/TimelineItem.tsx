@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
-import { useLinkTo } from '@react-navigation/native';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../../AlertMessage';
@@ -20,7 +20,7 @@ import {
   Event,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, getConfigValue } from '@zonofi/shared';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -32,11 +32,12 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   selectedPrincipal,
 }) => {
   const linkTo = useLinkTo();
+  const navigation = useNavigation();
   switch (item.entity) {
     case EntityType.Payment:
       return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
     case EntityType.Order:
-      return getOrderFeed(item, item.addInfo as OrderAddInfo, linkTo);
+      return getOrderFeed(item, item.addInfo as OrderAddInfo, navigation);
     case EntityType.Customer:
       return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
     case EntityType.Invoice:
@@ -44,7 +45,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
     case EntityType.Settlement:
       return getSettlementFeed(item, item.addInfo as SettlementAddInfo, linkTo);
     case EntityType.Claim:
-      return getClaimFeed(item, item.addInfo as ClaimAddInfo, linkTo);
+      return getClaimFeed(item, item.addInfo as ClaimAddInfo, navigation);
     case EntityType.Ledger:
       return getLedgerFeed(
         item,
@@ -123,10 +124,13 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
     </TouchableOpacity>
   ) : null;
 };
-const getOrderFeed = (item: Event, addInfo: OrderAddInfo, linkTo: any) => {
+const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
+  const NewAppPrincipalIds: string[] = getConfigValue(
+    'NEW_COMMERCE_APP_PIDs'
+  )?.split(',');
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -134,9 +138,25 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, linkTo: any) => {
         const channelObj = getChannelById(addInfo?.channelId);
 
         if (channelObj) {
-          linkTo(
-            `/admin/principal/order?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
-          );
+          NewAppPrincipalIds.includes(addInfo?.principalWorkspaceId)
+            ? navigation.navigate('principal', {
+                screen: 'order',
+                params: {
+                  id: `${addInfo?.channelId}`,
+                  orderId: `${addInfo?.orderId}`,
+                  appId: 'ORDAPP01',
+                  mode: 'new',
+                },
+              })
+            : navigation.navigate('principal', {
+                screen: 'orders',
+                params: {
+                  id: `${addInfo?.channelId}`,
+                  orderId: `${addInfo?.orderId}`,
+                  appId: 'ORDAPP01',
+                  mode: 'new',
+                },
+              });
         } else {
           AlertMessage('Error', 'You are not authorized to view the order');
         }
@@ -397,7 +417,7 @@ const getCustomerFeed = (item: Event, addInfo: CustomerAddInfo) => {
     </View>
   );
 };
-const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, linkTo: any) => {
+const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, navigation: any) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
@@ -405,9 +425,16 @@ const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, linkTo: any) => {
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        linkTo(
-          `/admin/principal/claims?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
-        );
+        navigation.navigate('principal', {
+          screen: 'claims',
+          params: {
+            claimId: `${addInfo?.claimId}`,
+            inviteId: `${addInfo?.inviteId}`,
+            workspaceId: `${addInfo?.principalWorkspaceId}`,
+            appId: `CLMAPP01`,
+            mode: `new`,
+          },
+        });
       }}
     >
       <View

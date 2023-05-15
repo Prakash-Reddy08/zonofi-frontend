@@ -8,7 +8,13 @@ import {
   View,
   TouchableOpacity,
 } from 'react-native';
-import {useLazyGetTeamInviteQuery} from '@zonofi/seller-rtk-store'
+import {
+  getWorkspaceId,
+  useAcceptPrincipalInviteMutation,
+  useAcceptTeamInviteMutation,
+  useAppSelector,
+  useLazyGetTeamInviteQuery,
+} from '@zonofi/seller-rtk-store';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Api } from '@zonofi/seller-helpers';
@@ -18,22 +24,35 @@ interface InviteModalProps {
   setModalVisible: (visible: boolean) => void;
   modalVisible: boolean;
   inviteId: string;
+  type: 'PrincipalInvite' | 'TeamInvite';
 }
 
 const InviteModal: React.FC<InviteModalProps> = ({
   setModalVisible,
   modalVisible,
   inviteId,
+  type,
 }) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
 
-  const [fetchReceivedTeamInvites] = useLazyGetTeamInviteQuery()
+  const [fetchReceivedTeamInvites] = useLazyGetTeamInviteQuery();
+  const [acceptTeamInvite] = useAcceptTeamInviteMutation();
+  const [acceptPrincipalTeamInvite] = useAcceptPrincipalInviteMutation();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const onAcceptInvite = async () => {
     if (!_.isEmpty(inviteId)) {
-      const response = await Api.put(`teaminvite/accept/${inviteId}`);
-      if (response?.status === 200) {
+      const response =
+        type === 'TeamInvite'
+          ? await acceptTeamInvite(inviteId).unwrap()
+          : await acceptPrincipalTeamInvite({
+            inviteId: inviteId,
+            workspaceId: workspaceId,
+          }).unwrap();
+
+      if (response.success) {
         console.log(response, 'Success Accept');
         await fetchReceivedTeamInvites();
       }
@@ -76,7 +95,9 @@ const InviteModal: React.FC<InviteModalProps> = ({
               }}
             >
               <Text style={[fontSize.h4, fonts.bold, { color: colors.blue }]}>
-                Accept Team Invite
+                {type === 'PrincipalInvite'
+                  ? `Accept Principal Invite`
+                  : `Accept Team Invite`}
               </Text>
               <Text
                 style={[

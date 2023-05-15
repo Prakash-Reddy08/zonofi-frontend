@@ -16,13 +16,31 @@ export interface CfaCustomerRequest {
   fullFillmentLocationId: string;
 }
 
+interface CustomerDetails {
+  name?: string;
+  companyName?: string;
+  email: null | string;
+  distributorCode?: string;
+}
+interface Divisions {
+  id: string;
+  name: string;
+  isActive: boolean;
+  isDefault: boolean;
+  code: string;
+}
 export interface CfaCustomer {
-  status: string;
-  statusCode: number;
-  cfas: any[];
-  startRecord: number;
-  endRecord: number;
-  totalRecords: number;
+  id: string;
+  userType: null | string;
+  senderWorkspaceId?: string;
+  customerDetails: CustomerDetails;
+  workspaceId: null | string;
+  isActive : boolean;
+  divisions: Divisions[];
+  address?: null | string;
+  phone: string;
+  customerCode: null | string;
+  userId?: string;
 }
 
 export interface CfaRequest {
@@ -36,8 +54,6 @@ export interface CfaResponse {
   endRecord: number;
   totalRecords: number;
   cfas: Location[];
-  status: string;
-  statusCode: number;
 }
 
 export interface Location {
@@ -90,10 +106,17 @@ export interface CfaTeamMember {
 }
 export interface AssignRequest {
   workspaceId: string;
-  inviteId?: string;
-  fulfillmentLocationId: string;
-  isDefault: boolean;
+  customerIds?: string[];
+  cfaCode?: string;
+  fulfillmentLocationId?: string;
+  isDefault?: boolean;
+  divisionCodes?: string[];
   teamMemberId?: string;
+}
+export interface RemoveRequest {
+  customerId?: string;
+  fulfillmentLocationId: string;
+  divisionId: string;
 }
 
 export interface AssignCustomerResponse {

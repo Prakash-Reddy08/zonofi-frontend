@@ -103,14 +103,14 @@ const ClaimsAppWebView = (props) => {
   };
 
   const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
-  // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
+  // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
 
-  let payload = {};
-  payload.token = tokens.token;
-  payload.workspaceId =
-    channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
-  payload.inviteId = linkedWorkspace?.inviteId;
-  payload.userWorkspaceId = workspaceId;
+  let payload = {
+    token: accessToken,
+    workspaceId: linkedWorkspace?.principalWorkspaceId,
+    inviteId: linkedWorkspace?.inviteId,
+    userWorkspaceId: workspaceId,
+  };
 
   const params = _pickBy(payload, _identity);
 
