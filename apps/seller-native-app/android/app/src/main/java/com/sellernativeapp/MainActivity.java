@@ -19,11 +19,11 @@ public class MainActivity extends ReactActivity {
     return "Zono";
   }
 
-  @Override
-  protected void onCreate(Bundle savedInstanceState) {
-    RNBootSplash.init(this); // <- initialize the splash screen
-    super.onCreate(savedInstanceState); // or super.onCreate(null) with react-native-screens
-  }
+  // @Override
+  // protected void onCreate(Bundle savedInstanceState) {
+  //   // RNBootSplash.init(this); // <- initialize the splash screen
+  //   super.onCreate(savedInstanceState); // or super.onCreate(null) with react-native-screens
+  // }
 
   /**
   * Returns the instance of the {@link ReactActivityDelegate}. Here we use a util class {@link

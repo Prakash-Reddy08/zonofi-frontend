@@ -19,12 +19,6 @@ apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.grad
 import com.android.build.OutputFile
 
 
-// project.ext.react = [
-//     // the entry file for bundle generation
-//     entryFile: "src/main.tsx",
-//     root: "../../",
-//     enableHermes: true,  // clean and rebuild if changing
-// ]
 
 react {
     /* Folders */
@@ -55,13 +49,13 @@ react {
     // bundleAssetName = "MyApplication.android.bundle"
     //
     //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
-    entryFile = file("src/main.tsx")
+    entryFile = file("../../src/main.tsx")
     //
     //   A list of extra flags to pass to the 'bundle' commands.
     //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
     // extraPackagerArgs = []
     /* Hermes Commands */
-    enableHermes = true
+    // enableHermes = true
     //   The hermes compiler command to run. By default it is 'hermesc'
     // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
     //
@@ -126,6 +120,7 @@ android {
         applicationId "com.zono"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        compileSdkVersion rootProject.ext.compileSdkVersion
         versionCode 118
         versionName "3.1.7"
         resValue "string", "build_config_package", "com.zono"

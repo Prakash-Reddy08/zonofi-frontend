@@ -3,7 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "open:ios": "open ./ios/*.xcworkspace"
+    "open:ios": "open ./ios/*.xcworkspace",
+    "open:android": "open -a '/Applications/Android Studio.app'"
+
   },
   "dependencies": {
     "react-native-screens": "*",
