@@ -553,6 +553,58 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       },
     },
     {
+      id: 'dlNumber',
+      Header: () => {
+        return (
+          <div
+            style={{
+              width: '6rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 12,
+                fontWeight: 500,
+                color: '#9295a5',
+                paddingLeft: '10px',
+              }}
+            >
+              DL Number
+            </span>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+          style={{
+            width: '6rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: 10,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 14,
+              fontWeight: 500,
+              color: theme.text.primary,
+              textAlign: 'center',
+            }}
+          >
+            {data?.dlNumber ?? '-'}
+          </span>
+        </div>
+        );
+      },
+    },
+    {
       id: 'gstNumber',
       Header: () => {
         return (
@@ -586,7 +638,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            marginLeft: 45,
+            marginLeft: 48,
           }}
         >
           <span
@@ -637,7 +689,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            marginLeft: 26,
+            marginLeft: 28,
           }}
         >
           <span
@@ -666,7 +718,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               borderBottomColor: '#292933',
               justifyContent: 'center',
               width: '5rem',
-              marginLeft: 30,
             }}
           ></div>
         );
@@ -681,6 +732,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '100%',
               display: 'flex',
               flexDirection: 'row',
+              marginLeft: 30,
             }}
           >
             {renderPopOver(data)}
