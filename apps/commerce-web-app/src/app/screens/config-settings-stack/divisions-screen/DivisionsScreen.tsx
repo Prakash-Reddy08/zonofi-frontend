@@ -19,8 +19,16 @@ import moment from 'moment';
 import _ from 'lodash';
 interface DivisionData {
   id: string;
+  name: string;
   noOfModules: string;
+  activeSettings: string;
+  lastUpdated: string;
 }  
+
+interface Selected {
+  id: string;
+  title: string;
+}
 
 export const DivisionsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
